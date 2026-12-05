@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2204.01584"
+  description: "Lean 4 formalization of \"Synthesizing Attack-Aware Control and Active Sensing Strategies under Reactive Sensor Attacks\" (arXiv:2204.01584)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Synthesizing Attack-Aware Control and Active Sensing Strategies under Reactive Sensor Attacks"
+    authors:
+      - "Sumukha Udupa"
+      - "Abhishek N. Kulkarni"
+      - "Shuo Han"
+      - "Nandi O. Leslie"
+      - "Charles A. Kamhoua"
+      - "Jie Fu"
+    id: "https://arxiv.org/abs/2204.01584"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2204.01584"
+    source_category: "arxiv"
+    arxiv: "2204.01584"
+    arxiv_version: "v2"
+    submitted_date: "2022-03-28"
+    updated_date: "2022-11-29"
+    doi: "10.1109/LCSYS.2022.3187313"
+    venue: "LCSS vol.7(2022)265-270"
+    note: "source_tarball_sha256=c23c65b0b0be02e23488be7f38cb1252df759962dc79b5e721258bd4542a4ae2"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.GT"
+    - "cs.SY"
+    - "eess.SY"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

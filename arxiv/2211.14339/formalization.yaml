@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2211.14339"
+  description: "Lean 4 formalization of \"Incidence-free sets and edge domination in incidence graphs\" (arXiv:2211.14339)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Incidence-free sets and edge domination in incidence graphs"
+    authors:
+      - "Sam Spiro"
+      - "Sam Adriaensen"
+      - "Sam Mattheus"
+    id: "https://arxiv.org/abs/2211.14339"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2211.14339"
+    source_category: "arxiv"
+    arxiv: "2211.14339"
+    arxiv_version: "v1"
+    submitted_date: "2022-11-25"
+    updated_date: "2026-01-28"
+    doi: "10.1002/jcd.21925"
+    note: "source_tarball_sha256=6630cdf6e13abbf400828e79f79ca6363c8869aed3cc56de34308c0b4a2f4771"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

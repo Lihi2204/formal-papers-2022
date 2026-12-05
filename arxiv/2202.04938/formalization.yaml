@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2202.04938"
+  description: "Lean 4 formalization of \"A full characterization of Bertrand numeration systems\" (arXiv:2202.04938)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A full characterization of Bertrand numeration systems"
+    authors:
+      - "Émilie Charlier"
+      - "Célia Cisternino"
+      - "Manon Stipulanti"
+    id: "https://arxiv.org/abs/2202.04938"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2202.04938"
+    source_category: "arxiv"
+    arxiv: "2202.04938"
+    arxiv_version: "v1"
+    venue: "arXiv math.CO (2022)"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

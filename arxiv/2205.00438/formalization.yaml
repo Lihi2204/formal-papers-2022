@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2205.00438"
+  description: "Lean 4 formalization of \"On the combinatorial and rank properties of certain subsemigroups of full contractions of a finite chain\" (arXiv:2205.00438)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the combinatorial and rank properties of certain subsemigroups of full contractions of a finite chain"
+    authors:
+      - "Muhammad Mansur Zubairu"
+      - "Abdullahi Umar"
+      - "Muhammad Jada Aliyu"
+    id: "https://arxiv.org/abs/2205.00438"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2205.00438"
+    source_category: "arxiv"
+    arxiv: "2205.00438"
+    arxiv_version: "v1"
+    submitted_date: "2022-05-01"
+
+classification:
+  arxiv:
+    - "math.GR"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Ten printed discrepancies in main.tex (arXiv:2205.00438v1) are refuted by standard-Lean-axiom counterexamples and replaced by proved sharp repairs in Papers/arxiv_2205_00438/; see README.md (Refuted Key Results and Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

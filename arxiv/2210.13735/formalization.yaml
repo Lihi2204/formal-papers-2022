@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2210.13735"
+  description: "Lean 4 formalization of \"A polynomial with a root mod $p$ for every $p$ has a real root\" (arXiv:2210.13735)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A polynomial with a root mod $p$ for every $p$ has a real root"
+    authors:
+      - "Rodrigo Angelo"
+      - "Max Wenqiang Xu"
+    id: "https://arxiv.org/abs/2210.13735"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2210.13735"
+    source_category: "arxiv"
+    arxiv: "2210.13735"
+    arxiv_version: "v2"
+    submitted_date: "2022-10-24"
+    updated_date: "2024-06-20"
+    venue: "arXiv math.NT (2022)"
+    note: "source_tarball_sha256=54a432bf9fd98ca2887d10291179805032aa710f8a8ca674360cb06f2dd48667"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

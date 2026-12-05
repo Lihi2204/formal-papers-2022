@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2212.13531"
+  description: "Lean 4 formalization of \"Physics informed neural networks for elliptic equations with oscillatory differential operators\" (arXiv:2212.13531)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Physics informed neural networks for elliptic equations with oscillatory differential operators"
+    authors:
+      - "Arnav Gangal"
+      - "Luis Kim"
+      - "Sean P. Carney"
+    id: "https://arxiv.org/abs/2212.13531"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2212.13531"
+    source_category: "arxiv"
+    arxiv: "2212.13531"
+    arxiv_version: "v2"
+    submitted_date: "2022-12-27"
+    updated_date: "2023-10-12"
+    note: "source_tarball_sha256=caf6492b671e2ede3eefc4dcf1bd1fd8c598be022470eb69f9b3123d82dd29a7"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

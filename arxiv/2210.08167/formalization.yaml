@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2210.08167"
+  description: "Lean 4 formalization of \"Combinations without specified separations\" (arXiv:2210.08167)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Combinations without specified separations"
+    authors:
+      - "Michael A. Allen"
+    id: "https://arxiv.org/abs/2210.08167"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2210.08167"
+    source_category: "arxiv"
+    arxiv: "2210.08167"
+    arxiv_version: "v3"
+    updated_date: "2026-07-07"
+    doi: "10.22049/CCO.2024.29370.1959"
+    venue: "Communications in Combinatorics and Optimization, Vol.11, No.2, p.695-711 (2026)"
+    note: "source_tarball_sha256=2e067dada748c37cc5d6b6862af17d3bbfd1ec190087bf107b92945f87cffc25"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

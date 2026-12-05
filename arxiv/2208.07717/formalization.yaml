@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2208.07717"
+  description: "Lean 4 formalization of \"A new fractional model in Caputo sense for studying the dynamics of COVID-19 spread in France\" (arXiv:2208.07717)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A new fractional model in Caputo sense for studying the dynamics of COVID-19 spread in France"
+    authors:
+      - "Mahmoud H. A. Saleh"
+      - "Tarek M. Abed-Elhameed"
+    id: "https://arxiv.org/abs/2208.07717"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2208.07717"
+    source_category: "arxiv"
+    arxiv: "2208.07717"
+    arxiv_version: "v1"
+    submitted_date: "2022-08-11"
+
+classification:
+  arxiv:
+    - "physics.soc-ph"
+    - "math.DS"
+    - "q-bio.PE"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes): printed NGM matrices V and V⁻¹ (Sec. 5), omitted βq/(k₁k₂) term in Lyapunov weight Ψ₂ (Thm. 2), and negative γ₂ in Table 2."
+
+review:
+  status: "agent-reviewed"

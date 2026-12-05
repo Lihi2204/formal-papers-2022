@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2204.03367"
+  description: "Lean 4 formalization of \"A matrix for counting paths in acyclic colored digraphs\" (arXiv:2204.03367)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A matrix for counting paths in acyclic colored digraphs"
+    authors:
+      - "Sudip Bera"
+    id: "https://arxiv.org/abs/2204.03367"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2204.03367"
+    source_category: "arxiv"
+    arxiv: "2204.03367"
+    arxiv_version: "v2"
+    submitted_date: "2022-04-07"
+    updated_date: "2024-04-03"
+    doi: "10.1007/s00373-024-02785-6"
+    venue: "Graphs and Combinatorics(2024)"
+    note: "source_tarball_sha256=b49bf964224debaa79da64c9d132d1842e167f502e1ccf51c134286fc598cf09"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "One Section 3 proof-formula discrepancy in v2 (omitted overlapping q = r case in the W_2 formula, Equation (5)) is documented with a Lean counterexample and repaired formalization in README.md (## Formalization Notes), along with a note on the revised v2 Case 2 involution proof and the retained 11-vertex diagram witnesses."
+
+review:
+  status: "agent-reviewed"

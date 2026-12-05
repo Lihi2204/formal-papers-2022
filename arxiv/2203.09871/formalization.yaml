@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2203.09871"
+  description: "Lean 4 formalization of \"On Robust Regulation of PDEs: from Abstract Methods to PDE Controllers\" (arXiv:2203.09871)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Robust Regulation of PDEs: from Abstract Methods to PDE Controllers"
+    authors:
+      - "Lassi Paunonen"
+      - "Jukka-Pekka Humaloja"
+    id: "https://arxiv.org/abs/2203.09871"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2203.09871"
+    source_category: "arxiv"
+    arxiv: "2203.09871"
+    arxiv_version: "v1"
+    submitted_date: "2022-03-18"
+    updated_date: "2022-09-15"
+    doi: "10.1109/CDC51059.2022.9993119"
+    venue: "IEEE Conference on Decision and Control (CDC), pages 7352-7357, 2022"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

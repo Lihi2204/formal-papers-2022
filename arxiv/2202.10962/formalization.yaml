@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2202.10962"
+  description: "Lean 4 formalization of \"Adaptive Cut Selection in Mixed-Integer Linear Programming\" (arXiv:2202.10962)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Adaptive Cut Selection in Mixed-Integer Linear Programming"
+    authors:
+      - "Mark Turner"
+      - "Thorsten Koch"
+      - "Felipe Serrano"
+      - "Michael Winkler"
+    id: "https://arxiv.org/abs/2202.10962"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2202.10962"
+    source_category: "arxiv"
+    arxiv: "2202.10962"
+    arxiv_version: "v3"
+    submitted_date: "2022-02-22"
+    updated_date: "2023-02-23"
+    note: "source_tarball_sha256=e74b6c8c66ba9875bf357e7a2a935f01260e8cb9a6c26a06e7d683372b32f8fb"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.LG"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

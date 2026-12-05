@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2212.00923"
+  description: "Lean 4 formalization of \"A Tractable Probability Distribution with Applications in Three-Dimensional Statistics\" (arXiv:2212.00923)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Tractable Probability Distribution with Applications in Three-Dimensional Statistics"
+    authors:
+      - "Seyed Mohammad Azimi-Abarghouyi"
+    id: "https://arxiv.org/abs/2212.00923"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2212.00923"
+    source_category: "arxiv"
+    arxiv: "2212.00923"
+    arxiv_version: "v6"
+    submitted_date: "2022-12-01"
+    updated_date: "2023-12-15"
+    note: "source_tarball_sha256=2d9d196d15d64759f4ab63025fa3ab56f71c3b829cffbe683fd2289627b42a94"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+    - "math.PR"
+    - "math.ST"
+    - "stat.TH"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

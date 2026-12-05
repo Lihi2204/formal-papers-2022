@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2201.07405"
+  description: "Lean 4 formalization of \"Localization for Almost-Periodic Operators with Power-law Long-range Hopping: A Nash-Moser Iteration Type Reducibility Approach\" (arXiv:2201.07405)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Localization for Almost-Periodic Operators with Power-law Long-range Hopping: A Nash-Moser Iteration Type Reducibility Approach"
+    authors:
+      - "Yunfeng Shi"
+    id: "https://arxiv.org/abs/2201.07405"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2201.07405"
+    source_category: "arxiv"
+    arxiv: "2201.07405"
+    arxiv_version: "v3"
+    submitted_date: "2022-01-18"
+    updated_date: "2023-05-12"
+    doi: "10.1007/s00220-023-04756-z"
+    note: "source_tarball_sha256=a1960b9001485005e7102f0668d926280edd08a70be2197d2a90f55862a0e1cf"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.AP"
+    - "math.DS"
+    - "math.MP"
+    - "math.SP"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

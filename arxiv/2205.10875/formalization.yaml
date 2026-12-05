@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2205.10875"
+  description: "Lean 4 formalization of \"On an elastic strain-limiting special Cosserat rod model\" (arXiv:2205.10875)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On an elastic strain-limiting special Cosserat rod model"
+    authors:
+      - "K. R. Rajagopal"
+      - "Casey Rodriguez"
+    id: "https://arxiv.org/abs/2205.10875"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2205.10875"
+    source_category: "arxiv"
+    arxiv: "2205.10875"
+    arxiv_version: "v1"
+    submitted_date: "2022-05-22"
+    updated_date: "2022-09-21"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "cond-mat.soft"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

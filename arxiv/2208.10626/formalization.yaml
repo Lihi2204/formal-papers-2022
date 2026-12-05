@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2208.10626"
+  description: "Lean 4 formalization of \"Estimates for truncated area functionals on the Bloch space\" (arXiv:2208.10626)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Estimates for truncated area functionals on the Bloch space"
+    authors:
+      - "Iason Efraimidis"
+      - "Alejandro Mas"
+      - "Dragan Vukotić"
+    id: "https://arxiv.org/abs/2208.10626"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2208.10626"
+    source_category: "arxiv"
+    arxiv: "2208.10626"
+    submitted_date: "2022-08-22"
+    updated_date: "2022-12-22"
+    venue: "Proc. Amer. Math. Soc. 151 (2023), no. 9, 3845-3854"
+
+classification:
+  arxiv:
+    - "math.CV"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

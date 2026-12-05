@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2208.01224"
+  description: "Lean 4 formalization of \"Sums of $k$-bonacci Numbers\" (arXiv:2208.01224)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sums of $k$-bonacci Numbers"
+    authors:
+      - "Harold R. Parks"
+      - "Dean C. Wills"
+    id: "https://arxiv.org/abs/2208.01224"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2208.01224"
+    source_category: "arxiv"
+    arxiv: "2208.01224"
+    arxiv_version: "v1"
+    submitted_date: "2022-08-02"
+    updated_date: "2026-06-02"
+    doi: "10.1080/00150517.2023.12427409"
+    note: "source_tarball_sha256=7d4dd1647754d0fb65f00c1659627403bbf133f5356c8c8914999e5c1f37eced"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "cs.DM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

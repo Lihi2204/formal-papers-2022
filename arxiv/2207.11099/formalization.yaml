@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2207.11099"
+  description: "Lean 4 formalization of \"Efficient Emission Reduction Through Dynamic Supply Mode Selection\" (arXiv:2207.11099)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Efficient Emission Reduction Through Dynamic Supply Mode Selection"
+    authors:
+      - "Melvin Drent"
+      - "Poulad Moradi"
+      - "Joachim Arts"
+    id: "https://arxiv.org/abs/2207.11099"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2207.11099"
+    source_category: "arxiv"
+    arxiv: "2207.11099"
+    submitted_date: "2022-07-22"
+    updated_date: "2023-03-24"
+    doi: "10.1016/j.ejor.2023.06.004"
+    venue: "European Journal of Operational Research 2023"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

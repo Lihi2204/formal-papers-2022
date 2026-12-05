@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2212.01390"
+  description: "Lean 4 formalization of \"A Lambert's Problem Solution via the Koopman Operator with Orthogonal Polynomials\" (arXiv:2212.01390)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Lambert's Problem Solution via the Koopman Operator with Orthogonal Polynomials"
+    authors:
+      - "Julia Pasiecznik"
+      - "Simone Servadio"
+      - "Richard Linares"
+    id: "https://arxiv.org/abs/2212.01390"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2212.01390"
+    source_category: "arxiv"
+    arxiv: "2212.01390"
+    arxiv_version: "v1"
+    submitted_date: "2022-12-02"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "astro-ph.EP"
+    - "cs.NA"
+    - "math.DS"
+    - "physics.space-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes): Eq. (24) omits a factor of gamma in the second term of dchi/dtheta."
+
+review:
+  status: "agent-reviewed"

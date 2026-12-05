@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2205_00835"
+  description: "Lean 4 formalization of \"$\\pi$ Flux Phase and Superconductivity for Lattice Fermions Coupled to Classical Gauge Fields\" (arxiv:2205.00835)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "$\\pi$ Flux Phase and Superconductivity for Lattice Fermions Coupled to Classical Gauge Fields"
+    authors:
+      - "Tohru Koma"
+    id: "arxiv:2205.00835"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2205.00835"
+    source_category: "arxiv"
+    arxiv: "2205.00835"
+    arxiv_version: "v1"
+    submitted_date: "2022-05-02"
+    updated_date: "2022-05-02"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "cond-mat.stat-mech"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

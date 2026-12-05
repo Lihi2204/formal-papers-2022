@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2212.05023"
+  description: "Lean 4 formalization of \"Mesh Neural Networks for SE(3)-Equivariant Hemodynamics Estimation on the Artery Wall\" (arXiv:2212.05023)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Mesh Neural Networks for SE(3)-Equivariant Hemodynamics Estimation on the Artery Wall"
+    authors:
+      - "Julian Suk"
+      - "Pim de Haan"
+      - "Phillip Lippe"
+      - "Christoph Brune"
+      - "Jelmer M. Wolterink"
+    id: "https://arxiv.org/abs/2212.05023"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2212.05023"
+    source_category: "arxiv"
+    arxiv: "2212.05023"
+    arxiv_version: "v2"
+    submitted_date: "2022-12-09"
+    updated_date: "2024-06-14"
+    doi: "10.1016/j.compbiomed.2024.108328"
+    note: "source_tarball_sha256=cfb731279bce3bbdbebdf3c5be4d5b54b0176e8568365eca8d132c7f476460df"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.CV"
+    - "math.GR"
+    - "physics.flu-dyn"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

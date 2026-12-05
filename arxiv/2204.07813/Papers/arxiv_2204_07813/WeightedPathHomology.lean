@@ -1,0 +1,818 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Y. Muranov, A. Szczepkowska, V. Vershinin,
+   "Homology of weighted path complexes and directed hypergraphs", arXiv:2204.07813,
+   https://arxiv.org/abs/2204.07813. Original paper copyright (c) 2022 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Mathlib.Algebra.Homology.Homotopy
+public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+public import Mathlib.Algebra.Category.ModuleCat.Basic
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Finsupp.Basic
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import TauCeti.Algebra.Homology.Homotopy
+public import Papers.arxiv_2204_07813.PathComplex
+
+/-!
+# Weighted Path Homology and Homotopy Invariance (Lemma 2.5 and Theorem 2.6)
+
+This module formalizes the weighted path chain complex `\Omega_*^w(\Pi^\delta)`, the weighted
+path homology groups `H_*^{\mathbf{w}}(\Pi^\delta)`, the cylinder prism operator `\tau_n`,
+Lemma 2.5, and Theorem 2.6 of Muranov, Szczepkowska, and
+Vershinin (`arXiv:2204.07813`).
+
+## Main declarations
+
+- `Papers.arxiv_2204_07813.IsRegularPath`: regularity condition `i_k ≠ i_{k+1}` on `n`-paths.
+- `Papers.arxiv_2204_07813.RawPathModule`: free `R`-module `(ElemPath V n) →₀ R`.
+- `Papers.arxiv_2204_07813.weightedBoundaryRaw`: weighted boundary `\partial_n^w` on raw paths.
+- `Papers.arxiv_2204_07813.regBoundary`: regular weighted boundary `\partial_n^{w,\mathrm{reg}}`.
+- `Papers.arxiv_2204_07813.allowedRegularSubmodule`: `\mathcal{R}_n^{\mathrm{reg}}(P)`.
+- `Papers.arxiv_2204_07813.omegaWeightedSubmodule`: `\Omega_n^w(\Pi^\delta)`.
+- `Papers.arxiv_2204_07813.weightedPathChainComplex`:
+  `ChainComplex (ModuleCat R) ℕ` for `\Omega_*^w`.
+- `Papers.arxiv_2204_07813.weightedPathHomology`: `H_n^{\mathbf{w}}(\Pi^\delta)`.
+- `Papers.arxiv_2204_07813.prismRaw`, `Papers.arxiv_2204_07813.prismReg`:
+  cylinder prism `\tau_n`.
+- `Papers.arxiv_2204_07813.lemma_2_5_raw`, `Papers.arxiv_2204_07813.lemma_2_5`:
+  `\partial^w \tau(v) + \tau(\partial^w v) = v' - v`.
+- `Papers.arxiv_2204_07813.theorem_2_6_chainHomotopy`,
+  `Papers.arxiv_2204_07813.theorem_2_6`:
+  homotopy invariance of `H_*^{\mathbf{w}}`.
+-/
+
+@[expose] public section
+
+namespace Papers.arxiv_2204_07813
+
+universe u v w u₁ u₂
+
+open CategoryTheory
+
+section RegularPaths
+
+/-- An elementary path `p = (i_0 ... i_n)` is regular if `i_k ≠ i_{k+1}` for all `0 ≤ k < n`. -/
+def IsRegularPath {V : Type*} {n : ℕ} (p : ElemPath V n) : Prop :=
+  ∀ k : Fin n, p k.castSucc ≠ p k.succ
+
+lemma isRegularPath_iff {V : Type*} {n : ℕ} (p : ElemPath V n) :
+    IsRegularPath p ↔ ∀ k : Fin n, p k.castSucc ≠ p k.succ :=
+  Iff.rfl
+
+@[simp]
+lemma isRegularPath_zero {V : Type*} (p : ElemPath V 0) : IsRegularPath p :=
+  fun k ↦ Fin.elim0 k
+
+lemma isRegularPath_map_of_injective {V W : Type*} {f : V → W} (hf : Function.Injective f)
+    {n : ℕ} {p : ElemPath V n} (hp : IsRegularPath p) :
+    IsRegularPath (mapElemPath f p) :=
+  fun k h ↦ hp k (hf h)
+
+lemma isRegularPath_cylBridge {V : Type*} {n : ℕ} {p : ElemPath V n} (hp : IsRegularPath p)
+    (k : Fin (n + 1)) :
+    IsRegularPath (PathComplex.cylBridge p k) := by
+  intro j
+  by_cases hj1 : j.castSucc.val ≤ k.val
+  · by_cases hj2 : j.succ.val ≤ k.val
+    · rw [PathComplex.cylBridge_of_le p k hj1, PathComplex.cylBridge_of_le p k hj2]
+      intro h
+      injection h with h'
+      have hkn : k.val ≤ n := Nat.lt_succ_iff.mp k.isLt
+      have hj2' : j.val + 1 ≤ k.val := hj2
+      set j' : Fin n := ⟨j.val, by omega⟩
+      have hidx0 : (⟨j.castSucc.val, by omega⟩ : Fin (n + 1)) = j'.castSucc := by ext; rfl
+      have hidx1 : (⟨j.succ.val, by omega⟩ : Fin (n + 1)) = j'.succ := by ext; rfl
+      rw [hidx0, hidx1] at h'
+      exact hp j' h'
+    · rw [PathComplex.cylBridge_of_le p k hj1,
+        PathComplex.cylBridge_of_gt p k (Nat.lt_of_not_ge hj2)]
+      exact Sum.inl_ne_inr
+  · have hj1' : k.val < j.castSucc.val := Nat.lt_of_not_ge hj1
+    have hj2' : k.val < j.succ.val := by dsimp at hj1' ⊢; omega
+    rw [PathComplex.cylBridge_of_gt p k hj1', PathComplex.cylBridge_of_gt p k hj2']
+    intro h
+    injection h with h'
+    have hjn : j.val < n + 1 := j.isLt
+    have hj1'' : k.val < j.val := hj1'
+    set j' : Fin n := ⟨j.val - 1, by omega⟩
+    have hidx0 : (⟨j.castSucc.val - 1, by omega⟩ : Fin (n + 1)) = j'.castSucc := by
+      ext; simp only [Fin.val_castSucc, j']
+    have hidx1 : (⟨j.succ.val - 1, by omega⟩ : Fin (n + 1)) = j'.succ := by
+      ext; simp only [Fin.val_succ, j']; omega
+    rw [hidx0, hidx1] at h'
+    exact hp j' h'
+
+/-- The ambient free `R`-module `\mathcal{R}_n(V)` generated by elementary `n`-paths on `V`. -/
+abbrev RawPathModule (V R : Type*) [CommRing R] (n : ℕ) : Type _ :=
+  ElemPath V n →₀ R
+
+/-- Basis vector `e_p` in `\mathcal{R}_n(V)` corresponding to an elementary path `p`. -/
+noncomputable def basisPath {V R : Type*} [CommRing R] {n : ℕ} (p : ElemPath V n) :
+    RawPathModule V R n :=
+  Finsupp.single p 1
+
+lemma smul_basisPath {V R : Type*} [CommRing R] {n : ℕ} (r : R) (p : ElemPath V n) :
+    r • basisPath (R := R) p = Finsupp.single p r := by
+  simp [basisPath, Finsupp.smul_single]
+
+@[simp]
+lemma basisPath_apply_self {V R : Type*} [CommRing R] {n : ℕ} (p : ElemPath V n) :
+    basisPath (R := R) p p = 1 :=
+  Finsupp.single_eq_same
+
+lemma basisPath_apply_of_ne {V R : Type*} [CommRing R] {n : ℕ} {p q : ElemPath V n}
+    (h : p ≠ q) :
+    basisPath (R := R) p q = 0 :=
+  Finsupp.single_eq_of_ne h.symm
+
+/-- Linear extension of a map on elementary paths to `RawPathModule V R n`. -/
+noncomputable def liftPathMap {V R : Type*} [CommRing R] {M : Type*} [AddCommMonoid M]
+    [Module R M] {n : ℕ} (f : ElemPath V n → M) :
+    RawPathModule V R n →ₗ[R] M :=
+  Finsupp.linearCombination R f
+
+lemma liftPathMap_apply {V R : Type*} [CommRing R] {M : Type*} [AddCommMonoid M]
+    [Module R M] {n : ℕ} (f : ElemPath V n → M) (x : RawPathModule V R n) :
+    liftPathMap f x = Finsupp.linearCombination R f x :=
+  rfl
+
+@[simp]
+lemma liftPathMap_basisPath {V R : Type*} [CommRing R] {M : Type*} [AddCommMonoid M]
+    [Module R M] {n : ℕ} (f : ElemPath V n → M) (p : ElemPath V n) :
+    liftPathMap f (basisPath (R := R) p) = f p := by
+  simp [liftPathMap, basisPath]
+
+/-- Projection `\pi_{\mathrm{reg}} : \mathcal{R}_n(V) \to \mathcal{R}_n(V)` keeping regular
+elementary paths and sending non-regular elementary paths to `0`. -/
+noncomputable def regProj (V R : Type*) [CommRing R] (n : ℕ) :
+    RawPathModule V R n →ₗ[R] RawPathModule V R n := by
+  classical
+  exact liftPathMap fun p ↦ if IsRegularPath p then basisPath p else 0
+
+lemma regProj_basisPath_of_regular {V R : Type*} [CommRing R] {n : ℕ} {p : ElemPath V n}
+    (hp : IsRegularPath p) :
+    regProj V R n (basisPath p) = basisPath p := by
+  classical
+  simp [regProj, hp]
+
+lemma regProj_basisPath_of_not_regular {V R : Type*} [CommRing R] {n : ℕ} {p : ElemPath V n}
+    (hp : ¬ IsRegularPath p) :
+    regProj V R n (basisPath p) = 0 := by
+  classical
+  simp [regProj, hp]
+
+lemma regProj_apply {V R : Type*} [CommRing R] (n : ℕ) (x : RawPathModule V R n)
+    (p : ElemPath V n) :
+    regProj V R n x p = @ite _ (IsRegularPath p) (Classical.propDecidable _) (x p) 0 := by
+  classical
+  induction x using Finsupp.induction_linear with
+  | zero => simp
+  | add x y hx hy =>
+    simp only [map_add, Finsupp.add_apply, hx, hy]
+    split_ifs <;> simp
+  | single q r =>
+    have h1 : Finsupp.single q r = r • basisPath (R := R) q := by
+      simp [basisPath, Finsupp.smul_single]
+    rw [h1, map_smul, Finsupp.smul_apply, Finsupp.smul_apply]
+    by_cases hq : IsRegularPath q
+    · rw [regProj_basisPath_of_regular hq]
+      by_cases hpq : q = p
+      · subst hpq; simp [hq]
+      · simp [basisPath_apply_of_ne hpq]
+    · rw [regProj_basisPath_of_not_regular hq, Finsupp.zero_apply, smul_zero]
+      by_cases hpq : q = p
+      · subst hpq; simp [hq]
+      · simp [basisPath_apply_of_ne hpq]
+
+lemma regProj_idem {V R : Type*} [CommRing R] (n : ℕ) (x : RawPathModule V R n) :
+    regProj V R n (regProj V R n x) = regProj V R n x := by
+  ext p
+  rw [regProj_apply, regProj_apply]
+  split_ifs <;> rfl
+
+/-- Pushforward of raw paths along a vertex map `f : V → W` (before regular projection). -/
+noncomputable def pushRaw {V W R : Type*} [CommRing R] (f : V → W) (n : ℕ) :
+    RawPathModule V R n →ₗ[R] RawPathModule W R n :=
+  liftPathMap fun p ↦ basisPath (mapElemPath f p)
+
+@[simp]
+lemma pushRaw_basisPath {V W R : Type*} [CommRing R] (f : V → W) {n : ℕ} (p : ElemPath V n) :
+    pushRaw (R := R) f n (basisPath p) = basisPath (mapElemPath f p) :=
+  liftPathMap_basisPath _ p
+
+/-- Regular pushforward `f_* : \mathcal{R}_n(V) \to \mathcal{R}_n(W)` sending a regular path `p`
+to `e_{f \circ p}` if `f \circ p` is regular and `0` otherwise. -/
+noncomputable def pushReg {V W R : Type*} [CommRing R] (f : V → W) (n : ℕ) :
+    RawPathModule V R n →ₗ[R] RawPathModule W R n :=
+  (regProj W R n).comp ((pushRaw f n).comp (regProj V R n))
+
+lemma pushReg_apply {V W R : Type*} [CommRing R] (f : V → W) (n : ℕ) (x : RawPathModule V R n) :
+    pushReg (R := R) f n x = regProj W R n (pushRaw f n (regProj V R n x)) :=
+  rfl
+
+lemma pushReg_basisPath_of_not_regular {V W R : Type*} [CommRing R] (f : V → W)
+    {n : ℕ} {p : ElemPath V n} (hp : ¬ IsRegularPath p) :
+    pushReg (R := R) f n (basisPath p) = 0 := by
+  simp [pushReg, regProj_basisPath_of_not_regular hp]
+
+lemma pushReg_eq_regProj_pushRaw_of_regular {V W R : Type*} [CommRing R] (f : V → W)
+    {n : ℕ} {x : RawPathModule V R n} (hx : regProj V R n x = x) :
+    pushReg (R := R) f n x = regProj W R n (pushRaw f n x) := by
+  simp [pushReg, hx]
+
+lemma pushReg_id {V R : Type*} [CommRing R] (n : ℕ) (x : RawPathModule V R n) :
+    pushReg (R := R) id n x = regProj V R n x := by
+  induction x using Finsupp.induction_linear with
+  | zero => simp
+  | add x y hx hy => simp [hx, hy]
+  | single p r =>
+    have h1 : Finsupp.single p r = r • basisPath (R := R) p := by
+      simp [basisPath, Finsupp.smul_single]
+    rw [h1, map_smul, map_smul]
+    congr 1
+    simp only [pushReg, LinearMap.coe_comp, Function.comp_apply]
+    classical
+    by_cases hp : IsRegularPath p
+    · rw [regProj_basisPath_of_regular hp, pushRaw_basisPath, mapElemPath_id,
+        regProj_basisPath_of_regular hp]
+    · rw [regProj_basisPath_of_not_regular hp, map_zero, map_zero]
+
+lemma pushReg_comp {U V W R : Type*} [CommRing R] (g : V → W) (f : U → V) (n : ℕ)
+    (x : RawPathModule U R n) :
+    pushReg (R := R) g n (pushReg (R := R) f n x) = pushReg (R := R) (g ∘ f) n x := by
+  induction x using Finsupp.induction_linear with
+  | zero => simp
+  | add x y hx hy => simp [hx, hy]
+  | single p r =>
+    have h1 : Finsupp.single p r = r • basisPath (R := R) p := by
+      simp [basisPath, Finsupp.smul_single]
+    rw [h1, map_smul, map_smul, map_smul]
+    congr 1
+    simp only [pushReg, LinearMap.coe_comp, Function.comp_apply]
+    classical
+    by_cases hp : IsRegularPath p
+    · rw [regProj_basisPath_of_regular hp, pushRaw_basisPath]
+      by_cases hfp : IsRegularPath (mapElemPath f p)
+      · rw [regProj_basisPath_of_regular hfp, regProj_basisPath_of_regular hfp,
+          pushRaw_basisPath, pushRaw_basisPath, mapElemPath_comp]
+      · rw [regProj_basisPath_of_not_regular hfp]
+        simp only [map_zero, pushRaw_basisPath]
+        have hgfp : ¬ IsRegularPath (mapElemPath (g ∘ f) p) := fun h ↦
+          hfp fun k hk ↦ h k (congrArg g hk)
+        rw [regProj_basisPath_of_not_regular hgfp]
+    · rw [regProj_basisPath_of_not_regular hp]
+      simp
+
+end RegularPaths
+
+section WeightedBoundary
+
+/-- Alternating sign `(-1)^m` in a commutative ring `R`. -/
+def altSign (R : Type*) [CommRing R] (m : ℕ) : R :=
+  (-1 : R) ^ m
+
+lemma altSign_def (R : Type*) [CommRing R] (m : ℕ) :
+    altSign R m = (-1 : R) ^ m :=
+  rfl
+
+@[simp]
+lemma altSign_zero (R : Type*) [CommRing R] : altSign R 0 = 1 :=
+  pow_zero _
+
+@[simp]
+lemma altSign_succ (R : Type*) [CommRing R] (m : ℕ) :
+    altSign R (m + 1) = - altSign R m := by
+  simp [altSign, pow_succ, mul_comm]
+
+lemma altSign_add_altSign_succ (R : Type*) [CommRing R] (m : ℕ) :
+    altSign R m + altSign R (m + 1) = 0 := by
+  simp
+
+/-- Weighted boundary `\partial_{n+1}^w : \mathcal{R}_{n+1}(V) \to \mathcal{R}_n(V)` sending
+`e_{i_0 \dots i_{n+1}}` to
+`\sum_{s=0}^{n+1} (-1)^s \delta(i_s) e_{i_0 \dots \widehat{i_s} \dots i_{n+1}}`. -/
+noncomputable def weightedBoundaryRaw {V R : Type*} [CommRing R] (δ : V → R) (n : ℕ) :
+    RawPathModule V R (n + 1) →ₗ[R] RawPathModule V R n :=
+  liftPathMap fun p ↦
+    ∑ s : Fin (n + 2), (altSign R s.val * δ (p s)) • basisPath (Fin.removeNth s p)
+
+lemma weightedBoundaryRaw_basisPath {V R : Type*} [CommRing R] (δ : V → R) (n : ℕ)
+    (p : ElemPath V (n + 1)) :
+    weightedBoundaryRaw δ n (basisPath p) =
+      ∑ s : Fin (n + 2), (altSign R s.val * δ (p s)) • basisPath (Fin.removeNth s p) :=
+  liftPathMap_basisPath _ p
+
+private lemma removeNth_removeNth_of_le {V : Type*} {n : ℕ} (p : ElemPath V (n + 2))
+    (i : Fin (n + 2)) (j : Fin (n + 2)) (hij : i.val ≤ j.val) :
+    Fin.removeNth j (Fin.removeNth i.castSucc p) =
+      Fin.removeNth i (Fin.removeNth j.succ p) := by
+  ext r
+  simp only [Fin.removeNth]
+  congr 1
+  by_cases hri : r.val < i.val
+  · have h1 : r.castSucc < j := by simp only [Fin.lt_def, Fin.val_castSucc]; omega
+    have h2 : r.castSucc.castSucc < i.castSucc := by
+      simp only [Fin.lt_def, Fin.val_castSucc]; omega
+    have h3 : r.castSucc < i := by simp only [Fin.lt_def, Fin.val_castSucc]; omega
+    have h4 : r.castSucc.castSucc < j.succ := by
+      simp only [Fin.lt_def, Fin.val_castSucc, Fin.val_succ]; omega
+    rw [Fin.succAbove_of_castSucc_lt j r h1, Fin.succAbove_of_castSucc_lt i.castSucc r.castSucc h2,
+      Fin.succAbove_of_castSucc_lt i r h3, Fin.succAbove_of_castSucc_lt j.succ r.castSucc h4]
+  · by_cases hrj : r.val < j.val
+    · have h1 : r.castSucc < j := by simp only [Fin.lt_def, Fin.val_castSucc]; omega
+      have h2 : i.castSucc ≤ r.castSucc.castSucc := by
+        simp only [Fin.le_def, Fin.val_castSucc]; omega
+      have h3 : i ≤ r.castSucc := by simp only [Fin.le_def, Fin.val_castSucc]; omega
+      have h4 : r.succ.castSucc < j.succ := by
+        simp only [Fin.lt_def, Fin.val_castSucc, Fin.val_succ]; omega
+      rw [Fin.succAbove_of_castSucc_lt j r h1,
+        Fin.succAbove_of_le_castSucc i.castSucc r.castSucc h2,
+        Fin.succAbove_of_le_castSucc i r h3, Fin.succAbove_of_castSucc_lt j.succ r.succ h4]
+      ext; simp
+    · have h1 : j ≤ r.castSucc := by simp only [Fin.le_def, Fin.val_castSucc]; omega
+      have h2 : i.castSucc ≤ r.succ.castSucc := by
+        simp only [Fin.le_def, Fin.val_castSucc, Fin.val_succ]; omega
+      have h3 : i ≤ r.castSucc := by simp only [Fin.le_def, Fin.val_castSucc]; omega
+      have h4 : j.succ ≤ r.succ.castSucc := by
+        simp only [Fin.le_def, Fin.val_castSucc, Fin.val_succ]; omega
+      rw [Fin.succAbove_of_le_castSucc j r h1, Fin.succAbove_of_le_castSucc i.castSucc r.succ h2,
+        Fin.succAbove_of_le_castSucc i r h3, Fin.succAbove_of_le_castSucc j.succ r.succ h4]
+
+/-- Fundamental simplicial identity `(\partial^w)^2 = 0` on `\mathcal{R}_*(V)`. -/
+theorem weightedBoundaryRaw_comp_weightedBoundaryRaw {V R : Type*} [CommRing R]
+    (δ : V → R) (n : ℕ) (x : RawPathModule V R (n + 2)) :
+    weightedBoundaryRaw δ n (weightedBoundaryRaw δ (n + 1) x) = 0 := by
+  induction x using Finsupp.induction_linear with
+  | zero => simp
+  | add x y hx hy => simp [hx, hy]
+  | single p r =>
+    have h1 : Finsupp.single p r = r • basisPath (R := R) p := by
+      simp [basisPath, Finsupp.smul_single]
+    rw [h1, map_smul, map_smul]
+    suffices h : weightedBoundaryRaw δ n (weightedBoundaryRaw δ (n + 1) (basisPath p)) = 0 by
+      rw [h, smul_zero]
+    rw [weightedBoundaryRaw_basisPath, map_sum]
+    simp only [map_smul, weightedBoundaryRaw_basisPath, Finset.smul_sum, smul_smul]
+    have hsplit :
+        (∑ s : Fin (n + 3), ∑ t : Fin (n + 2),
+          (((altSign R s.val * δ (p s)) * (altSign R t.val * δ (Fin.removeNth s p t))) •
+            basisPath (R := R) (Fin.removeNth t (Fin.removeNth s p)) : RawPathModule V R n)) =
+        (∑ x ∈ Finset.univ.filter (fun x : Fin (n + 3) × Fin (n + 2) ↦ x.2.val < x.1.val),
+          (((altSign R x.1.val * δ (p x.1)) *
+            (altSign R x.2.val * δ (Fin.removeNth x.1 p x.2))) •
+            basisPath (R := R) (Fin.removeNth x.2 (Fin.removeNth x.1 p)) : RawPathModule V R n)) +
+        (∑ x ∈ Finset.univ.filter (fun x : Fin (n + 3) × Fin (n + 2) ↦ x.1.val ≤ x.2.val),
+          (((altSign R x.1.val * δ (p x.1)) *
+            (altSign R x.2.val * δ (Fin.removeNth x.1 p x.2))) •
+            basisPath (R := R)
+              (Fin.removeNth x.2 (Fin.removeNth x.1 p)) : RawPathModule V R n)) := by
+      rw [← Finset.sum_product']
+      simp only [Finset.univ_product_univ]
+      rw [← Finset.sum_filter_add_sum_filter_not Finset.univ
+        (fun x : Fin (n + 3) × Fin (n + 2) ↦ x.2.val < x.1.val)]
+      congr 2
+      ext x
+      simp [not_lt]
+    rw [hsplit, ← neg_eq_iff_add_eq_zero, ← Finset.sum_neg_distrib]
+    refine Finset.sum_nbij (M := RawPathModule V R n)
+      (fun x : Fin (n + 3) × Fin (n + 2) ↦
+        ((⟨x.2.val, by omega⟩, ⟨x.1.val - 1, by omega⟩) : Fin (n + 3) × Fin (n + 2)))
+      ?_ ?_ ?_ ?_
+    · intro x hx
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
+      omega
+    · intro x₁ hx₁ x₂ hx₂ h
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hx₁ hx₂
+      injection h with h1 h2
+      have h1' : x₁.2.val = x₂.2.val := Fin.mk.inj h1
+      have h2' : x₁.1.val - 1 = x₂.1.val - 1 := Fin.mk.inj h2
+      exact Prod.ext (Fin.ext (by omega)) (Fin.ext h1')
+    · intro y hy
+      simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hy
+      refine ⟨(y.2.succ, ⟨y.1.val, by omega⟩), ?_, ?_⟩
+      · simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and,
+          Fin.val_succ]
+        omega
+      · exact Prod.ext (Fin.ext (by simp)) (Fin.ext rfl)
+    · intro x hx
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
+      set i : Fin (n + 2) := ⟨x.2.val, by omega⟩
+      set j : Fin (n + 2) := ⟨x.1.val - 1, by omega⟩
+      have hij : i.val ≤ j.val := by dsimp [i, j]; omega
+      have hx1 : x.1 = j.succ := by ext; dsimp [j]; omega
+      have hx2 : x.2 = i := Fin.ext rfl
+      have hmap :
+          ((⟨x.2.val, by omega⟩, ⟨x.1.val - 1, by omega⟩) : Fin (n + 3) × Fin (n + 2)) =
+            (i.castSucc, j) := by
+        ext <;> simp [i, j]
+      rw [hmap, hx1, hx2]
+      dsimp only
+      have hrem : Fin.removeNth i (Fin.removeNth j.succ p) =
+          Fin.removeNth j (Fin.removeNth i.castSucc p) :=
+        (removeNth_removeNth_of_le p i j hij).symm
+      have hp1 : Fin.removeNth j.succ p i = p i.castSucc := by
+        simp [Fin.removeNth, Fin.succAbove, Fin.lt_def, hij]
+      have hp2 : Fin.removeNth i.castSucc p j = p j.succ := by
+        simp only [Fin.removeNth, Fin.succAbove, Fin.lt_def, Fin.val_castSucc]
+        split_ifs with hlt
+        · omega
+        · rfl
+      rw [hrem, hp1, hp2]
+      rw [← neg_smul]
+      congr 1
+      simp only [Fin.val_succ, Fin.val_castSucc, altSign_succ]
+      ring
+
+private lemma removeNth_eq_of_eq {V : Type*} {n : ℕ} {p : ElemPath V (n + 1)}
+    {k : Fin (n + 1)} (hk : p k.castSucc = p k.succ) :
+    Fin.removeNth k.castSucc p = Fin.removeNth k.succ p := by
+  ext r
+  simp only [Fin.removeNth, Fin.succAbove, Fin.lt_def, Fin.val_castSucc, Fin.val_succ]
+  split_ifs with h1 h2 h3
+  · rfl
+  · omega
+  · have hr : r.val = k.val := by omega
+    have hrc : r.castSucc = k.castSucc := by ext; simp [hr]
+    have hrs : r.succ = k.succ := by ext; simp [hr]
+    rw [hrc, hrs, hk]
+  · rfl
+
+private lemma not_isRegularPath_removeNth {V : Type*} {n : ℕ} {p : ElemPath V (n + 1)}
+    {k : Fin (n + 1)} (hk : p k.castSucc = p k.succ)
+    {s : Fin (n + 2)} (hs0 : s ≠ k.castSucc) (hs1 : s ≠ k.succ) :
+    ¬ IsRegularPath (Fin.removeNth s p) := by
+  have hs0' : s.val ≠ k.val := fun h ↦ hs0 (Fin.ext h)
+  have hs1' : s.val ≠ k.val + 1 := fun h ↦ hs1 (Fin.ext h)
+  intro hreg
+  by_cases hsk : s.val < k.val
+  · set r : Fin n := ⟨k.val - 1, by omega⟩
+    have hr := hreg r
+    simp only [Fin.removeNth] at hr
+    have hle1 : s ≤ r.castSucc.castSucc := by
+      simp only [Fin.le_def, Fin.val_castSucc, r]; omega
+    have hle2 : s ≤ r.succ.castSucc := by
+      simp only [Fin.le_def, Fin.val_castSucc, Fin.val_succ, r]; omega
+    rw [Fin.succAbove_of_le_castSucc s r.castSucc hle1,
+      Fin.succAbove_of_le_castSucc s r.succ hle2] at hr
+    have hc : r.castSucc.succ = k.castSucc := by ext; dsimp [r]; omega
+    have hs : r.succ.succ = k.succ := by ext; dsimp [r]; omega
+    rw [hc, hs] at hr
+    exact hr hk
+  · set r : Fin n := ⟨k.val, by omega⟩
+    have hr := hreg r
+    simp only [Fin.removeNth] at hr
+    have hlt1 : r.castSucc.castSucc < s := by
+      simp only [Fin.lt_def, Fin.val_castSucc, r]; omega
+    have hlt2 : r.succ.castSucc < s := by
+      simp only [Fin.lt_def, Fin.val_castSucc, Fin.val_succ, r]; omega
+    rw [Fin.succAbove_of_castSucc_lt s r.castSucc hlt1,
+      Fin.succAbove_of_castSucc_lt s r.succ hlt2] at hr
+    have hc : r.castSucc.castSucc = k.castSucc := by ext; dsimp [r]
+    have hs : r.succ.castSucc = k.succ := by ext; dsimp [r]
+    rw [hc, hs] at hr
+    exact hr hk
+
+/-- Non-regular paths map into non-regular paths under `\partial^w`. -/
+lemma regProj_weightedBoundaryRaw_of_not_regular {V R : Type*} [CommRing R] (δ : V → R) (n : ℕ)
+    {p : ElemPath V (n + 1)} (hp : ¬ IsRegularPath p) :
+    regProj V R n (weightedBoundaryRaw δ n (basisPath p)) = 0 := by
+  classical
+  simp only [IsRegularPath, not_forall, not_ne_iff] at hp
+  rcases hp with ⟨k, hk⟩
+  rw [weightedBoundaryRaw_basisPath]
+  have hne : k.castSucc ≠ k.succ := by
+    intro h
+    have := congrArg Fin.val h
+    simp at this
+  have h1 := Finset.add_sum_erase Finset.univ
+    (fun s : Fin (n + 2) ↦
+      ((altSign R s.val * δ (p s)) • basisPath (R := R) (Fin.removeNth s p) : RawPathModule V R n))
+    (Finset.mem_univ k.castSucc)
+  have h2 := Finset.add_sum_erase (Finset.univ.erase k.castSucc)
+    (fun s : Fin (n + 2) ↦
+      ((altSign R s.val * δ (p s)) • basisPath (R := R) (Fin.removeNth s p) : RawPathModule V R n))
+    (Finset.mem_erase.mpr ⟨hne.symm, Finset.mem_univ k.succ⟩)
+  rw [← h1, ← h2]
+  have hcancel :
+      (altSign R k.castSucc.val * δ (p k.castSucc)) •
+        basisPath (R := R) (Fin.removeNth k.castSucc p) +
+      (altSign R k.succ.val * δ (p k.succ)) •
+        basisPath (R := R) (Fin.removeNth k.succ p) = 0 := by
+    rw [removeNth_eq_of_eq hk, hk, ← add_smul]
+    simp [altSign_succ]
+  rw [← add_assoc, hcancel, zero_add, map_sum, Finset.sum_eq_zero]
+  intro s hs
+  simp only [Finset.mem_erase] at hs
+  rw [map_smul, regProj_basisPath_of_not_regular (not_isRegularPath_removeNth hk hs.2.1 hs.1),
+    smul_zero]
+
+lemma regProj_weightedBoundaryRaw_regProj {V R : Type*} [CommRing R] (δ : V → R) (n : ℕ)
+    (x : RawPathModule V R (n + 1)) :
+    regProj V R n (weightedBoundaryRaw δ n (regProj V R (n + 1) x)) =
+      regProj V R n (weightedBoundaryRaw δ n x) := by
+  induction x using Finsupp.induction_linear with
+  | zero => simp
+  | add x y hx hy => simp [hx, hy]
+  | single p r =>
+    have h1 : Finsupp.single p r = r • basisPath (R := R) p := by
+      simp [basisPath, Finsupp.smul_single]
+    suffices h : regProj V R n (weightedBoundaryRaw δ n (regProj V R (n + 1) (basisPath p))) =
+        regProj V R n (weightedBoundaryRaw δ n (basisPath p)) by
+      rw [h1]
+      simp only [map_smul, h]
+    classical
+    by_cases hp : IsRegularPath p
+    · rw [regProj_basisPath_of_regular hp]
+    · rw [regProj_basisPath_of_not_regular hp, map_zero, map_zero,
+        regProj_weightedBoundaryRaw_of_not_regular δ n hp]
+
+/-- Regular weighted boundary
+`\partial_{n+1}^{w,\mathrm{reg}} = \pi_{\mathrm{reg}} \circ \partial_{n+1}^w`. -/
+noncomputable def regBoundary {V R : Type*} [CommRing R] (δ : V → R) (n : ℕ) :
+    RawPathModule V R (n + 1) →ₗ[R] RawPathModule V R n :=
+  (regProj V R n).comp (weightedBoundaryRaw δ n)
+
+lemma regBoundary_apply {V R : Type*} [CommRing R] (δ : V → R) (n : ℕ)
+    (x : RawPathModule V R (n + 1)) :
+    regBoundary δ n x = regProj V R n (weightedBoundaryRaw δ n x) :=
+  rfl
+
+theorem regBoundary_comp_regBoundary {V R : Type*} [CommRing R] (δ : V → R) (n : ℕ)
+    (x : RawPathModule V R (n + 2)) :
+    regBoundary δ n (regBoundary δ (n + 1) x) = 0 := by
+  simp only [regBoundary, LinearMap.coe_comp, Function.comp_apply]
+  rw [regProj_weightedBoundaryRaw_regProj, weightedBoundaryRaw_comp_weightedBoundaryRaw, map_zero]
+
+lemma weightedBoundaryRaw_pushRaw {V W R : Type*} [CommRing R] {δV : V → R} {δW : W → R}
+    (f : V → W) (hf : ∀ v : V, δW (f v) = δV v) (n : ℕ) (x : RawPathModule V R (n + 1)) :
+    weightedBoundaryRaw δW n (pushRaw f (n + 1) x) =
+      pushRaw f n (weightedBoundaryRaw δV n x) := by
+  induction x using Finsupp.induction_linear with
+  | zero => simp
+  | add x y hx hy => simp [hx, hy]
+  | single p r =>
+    have h1 : Finsupp.single p r = r • basisPath (R := R) p := by
+      simp [basisPath, Finsupp.smul_single]
+    rw [h1, map_smul, map_smul, map_smul, map_smul]
+    congr 1
+    rw [pushRaw_basisPath, weightedBoundaryRaw_basisPath, weightedBoundaryRaw_basisPath,
+      map_sum]
+    refine Finset.sum_congr rfl fun s _ ↦ ?_
+    rw [map_smul, pushRaw_basisPath, mapElemPath_apply, hf]
+    rfl
+
+private lemma not_isRegularPath_mapElemPath {V W : Type*} (f : V → W) {n : ℕ} {p : ElemPath V n}
+    (hp : ¬ IsRegularPath p) :
+    ¬ IsRegularPath (mapElemPath f p) := by
+  simp only [IsRegularPath, not_forall, not_ne_iff] at hp ⊢
+  rcases hp with ⟨j, hj⟩
+  exact ⟨j, congrArg f hj⟩
+
+lemma regProj_pushRaw_regProj {V W R : Type*} [CommRing R] (f : V → W) (n : ℕ)
+    (x : RawPathModule V R n) :
+    regProj W R n (pushRaw f n (regProj V R n x)) =
+      regProj W R n (pushRaw f n x) := by
+  induction x using Finsupp.induction_linear with
+  | zero => simp
+  | add x y hx hy => simp [hx, hy]
+  | single p r =>
+    have h1 : Finsupp.single p r = r • basisPath (R := R) p := by
+      simp [basisPath, Finsupp.smul_single]
+    suffices h : regProj W R n (pushRaw f n (regProj V R n (basisPath p))) =
+        regProj W R n (pushRaw f n (basisPath p)) by
+      rw [h1]
+      simp only [map_smul, h]
+    classical
+    by_cases hp : IsRegularPath p
+    · rw [regProj_basisPath_of_regular hp]
+    · rw [regProj_basisPath_of_not_regular hp, map_zero, map_zero, pushRaw_basisPath,
+        regProj_basisPath_of_not_regular (not_isRegularPath_mapElemPath f hp)]
+
+theorem regBoundary_pushReg {V W R : Type*} [CommRing R] {δV : V → R} {δW : W → R}
+    (f : V → W) (hf : ∀ v : V, δW (f v) = δV v) (n : ℕ) (x : RawPathModule V R (n + 1)) :
+    regBoundary δW n (pushReg f (n + 1) x) =
+      pushReg f n (regBoundary δV n x) := by
+  simp only [regBoundary, pushReg, LinearMap.coe_comp, Function.comp_apply]
+  rw [regProj_weightedBoundaryRaw_regProj, weightedBoundaryRaw_pushRaw f hf,
+    regProj_idem, regProj_pushRaw_regProj,
+    ← regProj_pushRaw_regProj f n (weightedBoundaryRaw δV n (regProj V R (n + 1) x)),
+    regProj_weightedBoundaryRaw_regProj, regProj_pushRaw_regProj]
+
+end WeightedBoundary
+
+section WeightedChainComplex
+
+/-- The submodule `\mathcal{R}_n^{\mathrm{reg}}(P) \subset \mathcal{R}_n(V)` generated by
+regular elementary paths belonging to `P.paths n`. -/
+def allowedRegularSubmodule {V R : Type*} [CommRing R]
+    (P : WeightedPathComplex V R) (n : ℕ) : Submodule R (RawPathModule V R n) where
+  carrier := { x | ∀ p ∈ x.support, IsRegularPath p ∧ p ∈ P.paths n }
+  zero_mem' _ hp := by simp at hp
+  add_mem' {x y} hx hy p hp := by
+    classical
+    rcases Finset.mem_union.mp (Finsupp.support_add hp) with hxp | hyp
+    · exact hx p hxp
+    · exact hy p hyp
+  smul_mem' r {x} hx p hp := hx p (Finsupp.support_smul hp)
+
+lemma mem_allowedRegularSubmodule_iff {V R : Type*} [CommRing R]
+    (P : WeightedPathComplex V R) (n : ℕ) (x : RawPathModule V R n) :
+    x ∈ allowedRegularSubmodule P n ↔ ∀ p ∈ x.support, IsRegularPath p ∧ p ∈ P.paths n :=
+  Iff.rfl
+
+lemma regProj_eq_self_of_mem_allowedRegular {V R : Type*} [CommRing R]
+    {P : WeightedPathComplex V R} {n : ℕ} {x : RawPathModule V R n}
+    (hx : x ∈ allowedRegularSubmodule P n) :
+    regProj V R n x = x := by
+  classical
+  rw [mem_allowedRegularSubmodule_iff] at hx
+  ext p
+  rw [regProj_apply]
+  split_ifs with hreg
+  · rfl
+  · by_cases hp : p ∈ x.support
+    · exact False.elim (hreg (hx p hp).1)
+    · exact (Finsupp.notMem_support_iff.mp hp).symm
+
+lemma basisPath_mem_allowedRegular {V R : Type*} [CommRing R]
+    (P : WeightedPathComplex V R) {n : ℕ} {p : ElemPath V n}
+    (hreg : IsRegularPath p) (hp : p ∈ P.paths n) :
+    basisPath (R := R) p ∈ allowedRegularSubmodule P n := by
+  rw [mem_allowedRegularSubmodule_iff]
+  intro q hq
+  have hqp : q = p := Finset.mem_singleton.mp (Finsupp.support_single_subset hq)
+  subst hqp
+  exact ⟨hreg, hp⟩
+
+lemma regProj_mem_allowedRegular_of_support {V R : Type*} [CommRing R]
+    (P : WeightedPathComplex V R) {n : ℕ} {x : RawPathModule V R n}
+    (hx : ∀ p ∈ x.support, p ∈ P.paths n) :
+    regProj V R n x ∈ allowedRegularSubmodule P n := by
+  classical
+  rw [mem_allowedRegularSubmodule_iff]
+  intro p hp
+  rw [Finsupp.mem_support_iff, regProj_apply] at hp
+  split_ifs at hp with hreg
+  · exact ⟨hreg, hx p (Finsupp.mem_support_iff.mpr hp)⟩
+  · exact False.elim (hp rfl)
+
+lemma pushReg_mem_allowedRegular {V W R : Type*} [CommRing R]
+    {P : WeightedPathComplex V R} {Q : WeightedPathComplex W R}
+    (f : WeightedPathComplex.Hom P Q) (n : ℕ) {x : RawPathModule V R n}
+    (hx : x ∈ allowedRegularSubmodule P n) :
+    pushReg f n x ∈ allowedRegularSubmodule Q n := by
+  classical
+  have hx' := (mem_allowedRegularSubmodule_iff P n x).mp hx
+  rw [mem_allowedRegularSubmodule_iff]
+  intro q hq
+  simp only [pushReg, LinearMap.coe_comp, Function.comp_apply,
+    regProj_eq_self_of_mem_allowedRegular hx, Finsupp.mem_support_iff, regProj_apply] at hq
+  split_ifs at hq with hreg
+  · refine ⟨hreg, ?_⟩
+    have hsupp : q ∈ (pushRaw (R := R) f n x).support := Finsupp.mem_support_iff.mpr hq
+    rw [pushRaw, liftPathMap, Finsupp.linearCombination_apply] at hsupp
+    rcases Finset.mem_biUnion.mp (Finsupp.support_sum hsupp) with ⟨p, hp, hqp⟩
+    have hqp' : q = mapElemPath f p :=
+      Finset.mem_singleton.mp (Finsupp.support_single_subset (Finsupp.support_smul hqp))
+    subst hqp'
+    exact f.map_path (hx' p hp).2
+  · exact False.elim (hq rfl)
+
+/-- The `\partial^w`-invariant submodule `\Omega_n^w(\Pi^\delta)` for `n ≥ 0`. -/
+def omegaWeightedSubmodule {V R : Type*} [CommRing R]
+    (P : WeightedPathComplex V R) : (n : ℕ) → Submodule R (RawPathModule V R n)
+  | 0 => allowedRegularSubmodule P 0
+  | n + 1 =>
+    { carrier := { x | x ∈ allowedRegularSubmodule P (n + 1) ∧
+        regBoundary P.weight n x ∈ allowedRegularSubmodule P n }
+      zero_mem' := ⟨Submodule.zero_mem _, by simp⟩
+      add_mem' := fun {x y} hx hy ↦
+        ⟨Submodule.add_mem _ hx.1 hy.1, by
+          rw [map_add]
+          exact Submodule.add_mem _ hx.2 hy.2⟩
+      smul_mem' := fun r {x} hx ↦
+        ⟨Submodule.smul_mem _ r hx.1, by
+          rw [map_smul]
+          exact Submodule.smul_mem _ r hx.2⟩ }
+
+lemma omegaWeightedSubmodule_le_allowedRegular {V R : Type*} [CommRing R]
+    (P : WeightedPathComplex V R) (n : ℕ) :
+    omegaWeightedSubmodule P n ≤ allowedRegularSubmodule P n := by
+  cases n with
+  | zero => exact le_rfl
+  | succ n => exact fun _ hx ↦ hx.1
+
+/-- Restricted differential
+`\partial_{n+1}^w : \Omega_{n+1}^w(\Pi^\delta) \to \Omega_n^w(\Pi^\delta)`. -/
+noncomputable def omegaWeightedDifferential {V R : Type*} [CommRing R]
+    (P : WeightedPathComplex V R) (n : ℕ) :
+    omegaWeightedSubmodule P (n + 1) →ₗ[R] omegaWeightedSubmodule P n where
+  toFun x := ⟨regBoundary P.weight n x.1, by
+    cases n with
+    | zero => exact x.2.2
+    | succ n =>
+      refine ⟨x.2.2, ?_⟩
+      rw [regBoundary_comp_regBoundary]
+      exact Submodule.zero_mem _⟩
+  map_add' x y := Subtype.ext (map_add _ x.1 y.1)
+  map_smul' r x := Subtype.ext (map_smul _ r x.1)
+
+lemma omegaWeightedDifferential_comp_eq_zero {V R : Type*} [CommRing R]
+    (P : WeightedPathComplex V R) (n : ℕ) (x : omegaWeightedSubmodule P (n + 2)) :
+    omegaWeightedDifferential P n (omegaWeightedDifferential P (n + 1) x) = 0 :=
+  Subtype.ext (regBoundary_comp_regBoundary P.weight n x.1)
+
+/-- The weighted path chain complex `\Omega_*^w(\Pi^\delta)` as a `ChainComplex (ModuleCat R) ℕ`. -/
+noncomputable def weightedPathChainComplex {V : Type u} {R : Type v} [CommRing R]
+    (P : WeightedPathComplex V R) : ChainComplex (ModuleCat.{max u v, v} R) ℕ :=
+  ChainComplex.of
+    (fun n ↦ ModuleCat.of R (omegaWeightedSubmodule P n))
+    (fun n ↦ ModuleCat.ofHom (omegaWeightedDifferential P n))
+    (fun n ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦ omegaWeightedDifferential_comp_eq_zero P n x))
+
+lemma weightedPathChainComplex_d {V : Type u} {R : Type v} [CommRing R]
+    (P : WeightedPathComplex V R) (n : ℕ) :
+    (weightedPathChainComplex P).d (n + 1) n =
+      ModuleCat.ofHom (omegaWeightedDifferential P n) := by
+  simp only [weightedPathChainComplex, ChainComplex.of_d]
+
+/-- Degree-`n` linear map `f_*^\delta : \Omega_n^w(\Pi^\delta) \to \Omega_n^w(\Sigma^\delta)`
+induced by a weighted morphism `f^\delta : \Pi^\delta \to \Sigma^\delta`. -/
+noncomputable def omegaWeightedPush {V W R : Type*} [CommRing R]
+    {P : WeightedPathComplex V R} {Q : WeightedPathComplex W R}
+    (f : WeightedPathComplex.Hom P Q) (n : ℕ) :
+    omegaWeightedSubmodule P n →ₗ[R] omegaWeightedSubmodule Q n where
+  toFun x := ⟨pushReg f n x.1, by
+    cases n with
+    | zero => exact pushReg_mem_allowedRegular f 0 x.2
+    | succ n =>
+      refine ⟨pushReg_mem_allowedRegular f (n + 1) x.2.1, ?_⟩
+      rw [regBoundary_pushReg f f.weight_comp n x.1]
+      exact pushReg_mem_allowedRegular f n x.2.2⟩
+  map_add' x y := Subtype.ext (map_add _ x.1 y.1)
+  map_smul' r x := Subtype.ext (map_smul _ r x.1)
+
+/-- Chain map `f_*^\delta : \Omega_*^w(\Pi^\delta) \to \Omega_*^w(\Sigma^\delta)` for vertex types
+in the same universe `Type u`. -/
+noncomputable def weightedPathChainMap {V W : Type u} {R : Type v} [CommRing R]
+    {P : WeightedPathComplex V R} {Q : WeightedPathComplex W R}
+    (f : WeightedPathComplex.Hom P Q) :
+    weightedPathChainComplex P ⟶ weightedPathChainComplex Q where
+  f n := ModuleCat.ofHom (omegaWeightedPush f n)
+  comm' i j hij := by
+    obtain rfl : j + 1 = i := hij
+    simp only [weightedPathChainComplex, ChainComplex.of_d]
+    refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
+    simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+    refine Subtype.ext ?_
+    change regBoundary Q.weight j (pushReg f (j + 1) x.1) = pushReg f j (regBoundary P.weight j x.1)
+    exact regBoundary_pushReg f f.weight_comp j x.1
+
+lemma weightedPathChainMap_f {V W : Type u} {R : Type v} [CommRing R]
+    {P : WeightedPathComplex V R} {Q : WeightedPathComplex W R}
+    (f : WeightedPathComplex.Hom P Q) (n : ℕ) :
+    (weightedPathChainMap f).f n = ModuleCat.ofHom (omegaWeightedPush f n) :=
+  rfl
+
+/-- Weighted path homology `H_n^{\mathbf{w}}(\Pi^\delta)` of a weighted path complex. -/
+noncomputable def weightedPathHomology {V : Type u} {R : Type v} [CommRing R]
+    (P : WeightedPathComplex V R) (n : ℕ) : ModuleCat.{max u v, v} R :=
+  (weightedPathChainComplex P).homology n
+
+/-- Induced homomorphism on weighted path homology
+`f_*^\delta : H_n^{\mathbf{w}}(\Pi^\delta) \to H_n^{\mathbf{w}}(\Sigma^\delta)`. -/
+noncomputable def weightedPathHomologyMap {V W : Type u} {R : Type v} [CommRing R]
+    {P : WeightedPathComplex V R} {Q : WeightedPathComplex W R}
+    (f : WeightedPathComplex.Hom P Q) (n : ℕ) :
+    weightedPathHomology P n ⟶ weightedPathHomology Q n :=
+  HomologicalComplex.homologyMap (weightedPathChainMap f) n
+
+/-- Universe-lifting of a weighted path complex along `ULift.{w} V ≃ V`. -/
+def uliftWeightedPathComplex {V : Type u} {R : Type v} [CommRing R]
+    (P : WeightedPathComplex.{u, v} V R) : WeightedPathComplex.{max u w, v} (ULift.{w} V) R where
+  paths n := { p | mapElemPath ULift.down p ∈ P.paths n }
+  singleton_mem v := P.singleton_mem v.down
+  init_mem hp := P.init_mem hp
+  tail_mem hp := P.tail_mem hp
+  weight v := P.weight v.down
+
+/-- Lift a weighted morphism `f : P → Q` across `ULift` so vertex types share
+`Type (max u₁ u₂)`. -/
+def uliftWeightedHom {V : Type u₁} {W : Type u₂} {R : Type v} [CommRing R]
+    {P : WeightedPathComplex.{u₁, v} V R} {Q : WeightedPathComplex.{u₂, v} W R}
+    (f : WeightedPathComplex.Hom P Q) :
+    WeightedPathComplex.Hom (uliftWeightedPathComplex.{u₁, v, u₂} P)
+      (uliftWeightedPathComplex.{u₂, v, u₁} Q) where
+  toFun v := ULift.up (f v.down)
+  map_path {_ _} hp := f.map_path hp
+  weight_comp v := f.weight_comp v.down
+
+end WeightedChainComplex
+
+end Papers.arxiv_2204_07813

@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2206.06218"
+  description: "Lean 4 formalization of \"A proof of Frankl-Kupavskii's conjecture on edge-union condition\" (arxiv:2206.06218)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A proof of Frankl-Kupavskii's conjecture on edge-union condition"
+    authors:
+      - "Hongliang Lu"
+      - "Xuechun Zhang"
+    id: "arxiv:2206.06218"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2206.06218"
+    source_category: "arxiv"
+    arxiv: "2206.06218"
+    arxiv_version: "v2"
+    submitted_date: "2022-06-13"
+    updated_date: "2023-01-17"
+    doi: "10.1002/jgt.23073"
+    venue: "Journal of Graph Theory"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

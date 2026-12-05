@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2204.11679"
+  description: "Lean 4 formalization of \"Eigenstate Thermalization Hypothesis and Free Probability\" (arXiv:2204.11679)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Eigenstate Thermalization Hypothesis and Free Probability"
+    authors:
+      - "Silvia Pappalardi"
+      - "Laura Foini"
+      - "Jorge Kurchan"
+    id: "https://arxiv.org/abs/2204.11679"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2204.11679"
+    source_category: "arxiv"
+    arxiv: "2204.11679"
+    arxiv_version: "v2"
+    submitted_date: "2022-04-25"
+    updated_date: "2022-10-18"
+    doi: "10.1103/PhysRevLett.129.170603"
+    venue: "Phys. Rev. Lett. 129, 170603 (2022)"
+    note: "source_tarball_sha256=e5fca9151004f5cf3ef430f8dfd1c3f91c07db7cd6a115be4fd6317a2829a0bf"
+
+classification:
+  arxiv:
+    - "cond-mat.stat-mech"
+    - "hep-th"
+    - "math-ph"
+    - "math.MP"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

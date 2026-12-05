@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2205.06467"
+  description: "Lean 4 formalization of \"Extinction of multiple shocks in the modular Burgers equation\" (arXiv:2205.06467)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Extinction of multiple shocks in the modular Burgers equation"
+    authors:
+      - "Dmitry E. Pelinovsky"
+      - "Bjorn de Rijk"
+    id: "https://arxiv.org/abs/2205.06467"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2205.06467"
+    source_category: "arxiv"
+    arxiv: "2205.06467"
+    submitted_date: "2022-05-13"
+    updated_date: "2022-06-16"
+    doi: "10.1007/s11071-022-07873-x"
+
+classification:
+  arxiv:
+    - "math.AP"
+    - "math.DS"
+    - "nlin.PS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (no external megatheorem axioms)."

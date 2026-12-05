@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2202.00211"
+  description: "Lean 4 formalization of \"GNNRank: Learning Global Rankings from Pairwise Comparisons via Directed Graph Neural Networks\" (arXiv:2202.00211)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "GNNRank: Learning Global Rankings from Pairwise Comparisons via Directed Graph Neural Networks"
+    authors:
+      - "Yixuan He"
+      - "Quan Gan"
+      - "David Wipf"
+      - "Gesine Reinert"
+      - "Junchi Yan"
+      - "Mihai Cucuringu"
+    id: "https://arxiv.org/abs/2202.00211"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2202.00211"
+    source_category: "arxiv"
+    arxiv: "2202.00211"
+    arxiv_version: "v3"
+    submitted_date: "2022-01-31"
+    updated_date: "2022-07-19"
+    note: "source_tarball_sha256=784430d899a69b9050fc00864bc1fa12e3a3fc1cd90d94e5192f7c618d30603b"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "math.OC"
+    - "stat.ML"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

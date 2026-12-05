@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2212.06617"
+  description: "Lean 4 formalization of \"The Objective Deformation Component of a Velocity Field\" (arXiv:2212.06617)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Objective Deformation Component of a Velocity Field"
+    authors:
+      - "Bálint Kaszás"
+      - "Tiemo Pedergnana"
+      - "George Haller"
+    id: "https://arxiv.org/abs/2212.06617"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2212.06617"
+    source_category: "arxiv"
+    arxiv: "2212.06617"
+    arxiv_version: "v1"
+    submitted_date: "2022-12-13"
+    doi: "10.1016/j.euromechflu.2022.12.007"
+
+classification:
+  arxiv:
+    - "physics.flu-dyn"
+    - "math.DS"
+    - "nlin.CD"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Five minor discrepancies in arXiv:2212.06617v1 formalized with counterexamples and sharp repairs in Errata.lean (see README.md ## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2207.14152"
+  description: "Lean 4 formalization of \"Quantization for the mixtures of overlap probability distributions\" (arXiv:2207.14152)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Quantization for the mixtures of overlap probability distributions"
+    authors:
+      - "Asha Barua"
+      - "Angelina Chavera"
+      - "Ivan Djordjevic"
+      - "Valerie Manzano"
+      - "Sergio Soto Quintero"
+      - "Mrinal Kanti Roychowdhury"
+      - "Hilda Tejeda"
+    id: "https://arxiv.org/abs/2207.14152"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2207.14152"
+    source_category: "arxiv"
+    arxiv: "2207.14152"
+    arxiv_version: "v2"
+    submitted_date: "2025-08-10"
+    updated_date: "2025-08-12"
+    note: "source_tarball_sha256=6f59a4082e662cbdfb1bbabfb8ad545584bc78ce53660c8c0f7d555b1ec1539b"
+
+classification:
+  arxiv:
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

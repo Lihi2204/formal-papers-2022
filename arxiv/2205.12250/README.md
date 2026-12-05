@@ -1,0 +1,52 @@
+# Formalization of `arXiv:2205.12250v1`
+
+Lean 4 formalization of Nilin Abrahamsen and Lin Lin, *"Efficient anti-symmetrization of a neural network layer by taming the sign problem"* (`arXiv:2205.12250v1`).
+
+## Scope & Summary
+
+This package formalizes all definitions, lemmas, propositions, theorems, corollaries, and concrete activation instantiations (`ReLU` and `tanh`) from `main_jml.tex` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s and no megatheorem axioms:
+
+- **Core definitions and Fourier/overlap infrastructure** ([`Defs.lean`](Papers/arxiv_2205_12250/Defs.lean)): particle configuration spaces (`Config`, `configInner`, `configNormSq`, `configSupNorm`), permutation antisymmetrization (`permAct`, `IsAntisymmetric`, `antisym`), product and Gaussian envelopes (`prodMeasure`, `gaussEnv`, `rhoInner`, `rhoNormSq`), two-layer neural networks (`singleNeuron`, `twoLayerNN`), Xavier/He weight and readout measures (`xavierHeSingleWMeasure`, `xavierHeWMeasure`, `xavierHeAMeasure`, all with `scoped instance` probability measure instances), frequency decompositions (`highPass`, `lowPass`, `freqTail`, `tailDecay`, `HasFourierInversionDeg`, `IsSmoothActivation`, `IsRoughActivation`, `IsGeneralizedRoughActivation`, `IsStrictGeneralizedRoughActivation`), typicality and separation (`IsTypicalSingleWeight`, `weightSep`, `IsTypicalSep`, `concreteDelta`, `IsTypicalWeightMat`), and overlap kernels (`overlapMatrix`, `overlapKernel`, `overlapLine`, `projMeasure`, `tailSup`). Note that `tailDecay` formalizes the exact `limsup` exponent of `def:smoothrough`, while `IsStrictGeneralizedRoughActivation` formalizes the literal `θ ∈ ℝ \ [-1, 1]` threshold of `def:generalrough` and implies the theorem-facing `IsGeneralizedRoughActivation` (`∃ θ₀ ≥ 1`, which strictly generalizes Theorems 2–3 and enables `IsRoughActivation.isGeneralizedRoughActivation`), using two-sided `Filter.cocompact ℝ` pointwise-to-tail decay (equivalent to `Filter.atTop` for norm-even profiles via `tendsto_pointToTail_cocompact_of_atTop_of_norm_neg`) together with `HasUpperTailDecay` and `HasLowerTildeTailDecay`.
+- **First-moment reduction and weight concentration** ([`WeightConcentration.lean`](Papers/arxiv_2205_12250/WeightConcentration.lean)): conditional expectation identity (`lem:singleneuron_E`), chi-squared norm and supremum concentration, pair-separation tail bound (`lem:deltalowerbound`), high-probability typicality (`lem:highprob`), and unconditional non-vacuity witnesses.
+- **Overlap kernel and polynomial annihilation** ([`OverlapKernel.lean`](Papers/arxiv_2205_12250/OverlapKernel.lean)): weighted $L^2$ properties, Slater determinant identities, positive semidefiniteness and boundedness of `overlapKernel`, and vanishing of antisymmetrized polynomials of degree $\le n - 2$ (`lem:polynomial`).
+- **Fourier overlap representation and high-pass comparison** ([`FourierOverlap.lean`](Papers/arxiv_2205_12250/FourierOverlap.lean)): `lem:Eiint` overlap integral representation, separation lemma (`lem:delta`), Fourier approximation of the overlap kernel (`lem:almost_fourier_X`), high-pass norm comparison (`lem:highpass_A_or_not`), and adjugate/derivative bounds (`lem:gradbound`, `cor:Dgradbound`).
+- **Rank-one Taylor expansion and low-rank determinant bound** ([`RankOneDet.lean`](Papers/arxiv_2205_12250/RankOneDet.lean)): Taylor series rank-one decomposition (`lem:rank_one_terms`), counterexample and sharp singular-value / symmetric-PSD repairs for `lem:eigbound`, and determinant bound (`prop:detbound`, `abs_det_expInnerMatrix_le`).
+- **Super-polynomial decay for smooth activations** ([`SmoothDecay.lean`](Papers/arxiv_2205_12250/SmoothDecay.lean), [`SmoothDecayMain.lean`](Papers/arxiv_2205_12250/SmoothDecayMain.lean)): low-pass exponential decay (`lem:lpbound`), high-pass Gaussian concentration bound (`lem:hpbound`), finite-decay corollary (`cor:smooth`), and Theorem 1 (`thm:smooththm`, `smooth_activation_superpoly_decay`).
+- **Polynomial lower bound for rough activations** ([`RoughLowerBound.lean`](Papers/arxiv_2205_12250/RoughLowerBound.lean), [`RoughLowerBoundMain.lean`](Papers/arxiv_2205_12250/RoughLowerBoundMain.lean), [`RoughLowerBoundThm.lean`](Papers/arxiv_2205_12250/RoughLowerBoundThm.lean)): rough-to-generalized-rough implication, Gaussian quadrant lower bounds, cross-term lower lemma (`lem:lowerlemma`, `lowerlemma_bound` with `η`-independent `C_err` under `HasUpperTailDecay` and pointwise-to-tail decay), Theorem 2 (`thm:roughthm`, `rough_activation_poly_lower_bound`, `rough_activation_poly_lower_bound_of_strict`, `IsRoughActivation.tailDecay_eq`), and non-vacuity witness (`exists_rough_lower_bound_nonvacuous`).
+- **Deterministic polynomial-time Slater discretization algorithm** ([`SlaterDiscretization.lean`](Papers/arxiv_2205_12250/SlaterDiscretization.lean), [`EfficientAlgorithm.lean`](Papers/arxiv_2205_12250/EfficientAlgorithm.lean)): frequency-truncated antisymmetrization (`lem:truncerror`), evenly spaced Slater determinant sum (`lem:discerror`), Theorem 3 (`thm:efficient_multiplicative_error`, `efficient_multiplicative_error`), and non-vacuity witness (`exists_efficient_multiplicative_error_nonvacuous`).
+- **Concrete activations and rescaling remark** ([`ActivationExamples.lean`](Papers/arxiv_2205_12250/ActivationExamples.lean), [`TanhExample.lean`](Papers/arxiv_2205_12250/TanhExample.lean), [`Applications.lean`](Papers/arxiv_2205_12250/Applications.lean)): Fourier inversion formulas, origin bounds, `tailDecay` characterization lemmas (`coe_le_tailDecay_of_hasUpperTailDecay`, `tailDecay_le_coe_of_hasLowerTildeTailDecay`, `tailDecay_eq_top_of_isSmooth`), roughness and strict generalized roughness of `ReLU` (`tailDecay_reluHat`, `isStrictGeneralizedRoughActivation_reluHat`), smoothness of `tanh` (`tailDecay_tanhHat`), instantiations of Theorems 1–3 (`tanh_superpoly_decay`, `relu_poly_lower_bound`, `relu_efficient_multiplicative_error`), non-vacuity witness for Theorem 1 (`exists_smooth_superpoly_decay_nonvacuous`), and first-layer weight rescaling identities (`theremark`).
+
+## Modules
+
+- `Papers/arxiv_2205_12250.lean` — top-level umbrella re-exporting all modules below.
+- `Papers/arxiv_2205_12250/Defs.lean`
+- `Papers/arxiv_2205_12250/WeightConcentration.lean`
+- `Papers/arxiv_2205_12250/OverlapKernel.lean`
+- `Papers/arxiv_2205_12250/FourierOverlap.lean`
+- `Papers/arxiv_2205_12250/RankOneDet.lean`
+- `Papers/arxiv_2205_12250/SmoothDecay.lean`
+- `Papers/arxiv_2205_12250/SmoothDecayMain.lean`
+- `Papers/arxiv_2205_12250/RoughLowerBound.lean`
+- `Papers/arxiv_2205_12250/RoughLowerBoundMain.lean`
+- `Papers/arxiv_2205_12250/RoughLowerBoundThm.lean`
+- `Papers/arxiv_2205_12250/SlaterDiscretization.lean`
+- `Papers/arxiv_2205_12250/EfficientAlgorithm.lean`
+- `Papers/arxiv_2205_12250/ActivationExamples.lean`
+- `Papers/arxiv_2205_12250/TanhExample.lean`
+- `Papers/arxiv_2205_12250/Applications.lean`
+
+## Formalization Notes
+
+- **Singular-value vs. eigenvalue phrasing in `lem:eigbound` (`main_jml.tex:1356-1363`, `arXiv:2205.12250v1`):** The source proof applies Weyl's low-rank perturbation argument to the non-symmetric matrix $M_{ij} = \exp\langle v_i, w_j \rangle$ (`expInnerMatrix v w`) and states the decay bound for eigenvalues $\lambda_k$. For general non-symmetric configurations $v \ne w$, the literal eigenvalue bound does not hold because non-normal low-rank perturbations can exhibit larger eigenvalues: [`expInnerMatrix_eigenvalue_bound_counterexample`](Papers/arxiv_2205_12250/RankOneDet.lean) constructs explicit distinct-coordinate configurations $v, w$ with $n = 3$, $d = 1$, $p = 2$, $L = \binom{p+d-1}{d} = 2$, and $0 < \mu = \frac{1}{500} \le \frac{1}{2}$ for which every complex root $z \in \mathbb{C}$ of `((expInnerMatrix v w).map (algebraMap ℝ ℂ)).charpoly` satisfies $\frac{2n}{p!}\mu^p < \|z\|$. Two sharp repairs hold unconditionally under standard Lean axioms in [`RankOneDet.lean`](Papers/arxiv_2205_12250/RankOneDet.lean):
+  - **General configurations (`v, w`):** Weyl's inequality holds for the singular values $\sigma_k(M)$, formalized in `Papers.arxiv_2205_12250.singularValues_expInnerMatrix_zero_le` ($\sigma_0 \le n e^\mu$) and `Papers.arxiv_2205_12250.singularValues_expInnerMatrix_le` ($\sigma_L \le \frac{2n}{p!}\mu^p$ for $\mu \le \frac{1}{2}$).
+  - **Symmetric configurations (`v = w`):** `expInnerMatrix w w` is real symmetric and positive semidefinite (`Papers.arxiv_2205_12250.expInnerMatrix_self_isHermitian`, `Papers.arxiv_2205_12250.expInnerMatrix_self_posSemidef`), so the eigenvalue decay bound holds verbatim in `Papers.arxiv_2205_12250.eigenvalues₀_expInnerMatrix_self_zero_le` and `Papers.arxiv_2205_12250.eigenvalues₀_expInnerMatrix_self_le`.
+- **Unconditional validity of `prop:detbound` (`main_jml.tex:817-820, 1379`, `arXiv:2205.12250v1`):** Because $|\det M| = \prod_k \sigma_k(M)$, replacing eigenvalues with singular values (or bounding the Gram determinant directly via low-rank splitting and Hadamard's inequality) leaves `prop:detbound` (`Papers.arxiv_2205_12250.abs_det_expInnerMatrix_le`) completely intact. Note also that `main_jml.tex:1379` writes $\binom{p+d-1}{d} \le n/2$ over the reals/naturals while `abs_det_expInnerMatrix_le` uses `Nat.choose (p + d - 1) d ≤ n / 2` and holds unconditionally for every $n \in \mathbb{N}$ (both even and odd, including $n = 1$). All downstream results in [`SmoothDecay.lean`](Papers/arxiv_2205_12250/SmoothDecay.lean), [`SmoothDecayMain.lean`](Papers/arxiv_2205_12250/SmoothDecayMain.lean), [`EfficientAlgorithm.lean`](Papers/arxiv_2205_12250/EfficientAlgorithm.lean), and [`TanhExample.lean`](Papers/arxiv_2205_12250/TanhExample.lean) remain completely sound.
+
+## Source & Attribution
+
+- **Title:** Efficient anti-symmetrization of a neural network layer by taming the sign problem
+- **Authors:** Nilin Abrahamsen, Lin Lin
+- **Source:** `arXiv:2205.12250v1` (https://arxiv.org/abs/2205.12250)
+- **Original copyright & license:** Original paper copyright (c) 2022 the author(s), licensed under **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/; full legal code at https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Warranty disclaimer (CC BY 4.0 Section 5):** The source work and this adaptation are provided as-is without warranties of any kind.
+- **Adaptation notice:** This directory is an AI-generated Lean 4 formalization adapting the mathematical definitions, statements, and proofs of the source paper into Lean 4. No endorsement by the original authors is implied.

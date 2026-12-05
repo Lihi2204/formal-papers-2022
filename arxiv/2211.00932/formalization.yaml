@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2211.00932"
+  description: "Lean 4 formalization of \"PDM Klein-Gordon particles in Som-Raychaudhuri cosmic string spacetime with space-like dislocation and a non-uniform magnetic field: spacetime associated degeneracies, vorticity-energy, and charge-energy correlations\" (arXiv:2211.00932)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "PDM Klein-Gordon particles in Som-Raychaudhuri cosmic string spacetime with space-like dislocation and a non-uniform magnetic field: spacetime associated degeneracies, vorticity-energy, and charge-energy correlations"
+    authors:
+      - "Omar Mustafa"
+    id: "https://arxiv.org/abs/2211.00932"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2211.00932"
+    source_category: "arxiv"
+    arxiv: "2211.00932"
+    arxiv_version: "v2"
+    submitted_date: "2022-11-02"
+    updated_date: "2023-02-20"
+    doi: "10.1142/S0219887823502213"
+    venue: "International Journal of Geometric Methods in Modern Physics, 20 (2023) 2350221"
+    note: "source_tarball_sha256=4a800ce41111e1d2ee8dbde771aeebba472f46aeb4eb3f7a8dba64a50ef055b2"
+
+classification:
+  arxiv:
+    - "gr-qc"
+    - "math-ph"
+    - "math.MP"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel strictly under standard Lean axioms."

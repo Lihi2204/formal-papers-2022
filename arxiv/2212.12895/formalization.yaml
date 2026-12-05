@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2212.12895"
+  description: "Lean 4 formalization of \"Joint spectrum shrinking maps on projections\" (arXiv:2212.12895)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Joint spectrum shrinking maps on projections"
+    authors:
+      - "Wenhua Qian"
+      - "Dandan Xiao"
+      - "Tanghong Tao"
+      - "Wenming Wu"
+      - "Xin Yi"
+    id: "https://arxiv.org/abs/2212.12895"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2212.12895"
+    source_category: "arxiv"
+    arxiv: "2212.12895"
+    arxiv_version: "v1"
+    submitted_date: "2022-12-25"
+
+classification:
+  arxiv:
+    - "math.FA"
+    - "math.OA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

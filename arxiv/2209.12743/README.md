@@ -1,0 +1,41 @@
+# Effective Rigidity Away from the Boundary for Centrally-Symmetric Billiards
+
+Complete Lean 4 formalization of Misha Bialy's paper *Effective rigidity away from the boundary for centrally-symmetric billiards* (`arXiv:2209.12743v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+## Source & Attribution
+
+- **Title**: *Effective rigidity away from the boundary for centrally-symmetric billiards*
+- **Author(s)**: Misha Bialy
+- **Copyright**: Copyright © 2022 Misha Bialy (preprint 2022; revised and published 2023; retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2209.12743 (`arXiv:2209.12743v2`); DOI: https://doi.org/10.1017/etds.2023.70; Ergodic Theory and Dynamical Systems
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Formalization Notes
+
+None.
+
+## Scope & Overview
+
+Let $\gamma \subset \mathbb{R}^2$ be a $C^2$-smooth, centrally symmetric, strictly convex closed planar curve parametrized by its outer-normal angle $\psi \mapsto h(\psi)$ with positive radius of curvature $\rho(\psi) = h(\psi) + h''(\psi) > 0$, perimeter $P$, enclosed area $A$, and minimal curvature $\beta > 0$. Suppose the Birkhoff billiard map $T$ on the phase cylinder admits a continuous rotational invariant curve $\alpha$ of rotation number $1/4$ consisting of $4$-periodic orbits, and let $\bar{\alpha}$ be the time-reversed invariant curve of rotation number $3/4$.
+
+On the closed $T$-invariant connected domain $\mathcal{B}$ bounded between $\alpha$ and $\bar{\alpha}$, let $\mathcal{M}_{\mathcal{B}} = \mathcal{M} \cap \mathcal{B}$ denote the set of locally length-maximizing orbits (for the chord-length generating function $L(s, s_1) = |\tilde{\gamma}(s_1) - \tilde{\gamma}(s)|$ and variational principle $\mathcal{L}\{s_n\} = \sum_n L(s_n, s_{n+1})$, proved equivalent to $\mathcal{S}\{\varphi_n\} = \sum_n S(\varphi_n, \varphi_{n+1})$) and $\Delta_{\mathcal{B}} = \mathcal{B} \setminus \mathcal{M}_{\mathcal{B}}$ its complement. The formalization establishes Bialy's effective rigidity estimate
+$$\frac{3\beta}{16}(P^2 - 4\pi A) \le \mu(\Delta_{\mathcal{B}})$$
+in both $(p, \varphi)$ and $(\cos\delta, s)$ Birkhoff coordinates, together with all equality, coherent-$ds > 0$ line-field, and $\{s = \mathrm{const}\}$ / $\{\varphi = \mathrm{const}\}$ conjugate-point corollaries under standard Lean axioms.
+
+## Section-to-Module Mapping
+
+| Paper Section & Item | Lean Module (`Papers/arxiv_2209_12743/`) | Key Declarations |
+| :--- | :--- | :--- |
+| **Section 1**: Arclength parametrization $s(\psi)$, chord generating function $L(s, s_1)$, generating differential $T^*\lambda - \lambda = dL$, twist $L_{12} > 0$ (Eq. (1)), Remark on sign $+L$, and $(\cos\delta, s)$ measure preservation | `ArclengthBilliard.lean`, `ArclengthSymplectic.lean` | `arclengthParam`, `arclengthCurve`, `chordLengthGenFunc`, `chordL12_pos`, `arclengthBirkhoffCoord`, `chordLengthGenFunc_generating_differential`, `det_fderiv_arclengthBirkhoffCoord`, `volume_image_arclengthBirkhoffCoord` |
+| **Section 1 & Section 2.2**: Chord-length variational principle $\mathcal{L}\{s_n\}$, discrete $L$-Jacobi fields, Riccati slopes, and Bialy–Tsodikovich equivalence $\mathcal{M}_L = \mathcal{M}_S$ | `ArclengthJacobiDefs.lean`, `ArclengthSecondVariation.lean`, `ArclengthHopf.lean`, `BirkhoffEquivalence.lean` | `arclengthFiniteAction`, `IsLocallyMaxOrbitL`, `locallyMaxSetL`, `IsChordJacobiField`, `chordJacobiQuadForm_neg_of_pos_chordJacobiField`, `exists_pos_jacobiField_of_isLocallyMaxOrbit`, `exists_pos_chordJacobiField_of_isLocallyMaxOrbitL`, `isLocallyMaxOrbitL_iff_isLocallyMaxOrbit`, `locallyMaxSetL_eq_locallyMaxSet` |
+| **Section 1**: Main effective rigidity theorem (Theorem 1.1) and circle characterization (Corollary 1.2) in $\mathcal{M}_L$ and $(\cos\delta, s)$ coordinates (plus $(p,\varphi)$ form) | `EffectiveRigidity.lean`, `BirkhoffEquivalence.lean` | `effective_rigidity_isoperimetric_defect_L`, `effective_rigidity_isoperimetric_defect_arclength`, `effective_rigidity_isoperimetric_defect_arclengthStrip`, `nonMaximizingBetweenRegionL_eq_empty_iff_isCircle`, `locallyMaxBetweenRegionL_eq_betweenRegion_iff_isCircle`, `effective_rigidity_isoperimetric_defect` |
+| **Section 1**: Coherent orientation $ds > 0$ line-field rigidity (Corollary 1.3) | `ArclengthSymplectic.lean`, `EffectiveRigidity.lean` | `isCircle_of_invariant_arclength_lineField`, `circle_invariant_arclength_lineField`, `isCircle_of_invariant_nonvertical_lineField` |
+| **Section 1 & Section 2.2 Remark**: Existence of conjugate points in $\mathcal{B}$ along both vertical foliations $\{s = \mathrm{const}\}$ and $\{\varphi = \mathrm{const}\}$ (Corollary 1.4 & Remark) | `EffectiveRigidity.lean`, `ArclengthJacobiDefs.lean`, `ArclengthHopf.lean`, `BirkhoffEquivalence.lean` | `HasNoArclengthConjugatePoints`, `isLocallyMaxOrbitL_of_connected_no_arclengthConjugate`, `not_hasNoArclengthConjugatePoints_betweenRegion_of_not_isCircle`, `exists_arclength_conjugate_point_in_betweenRegion_of_not_isCircle`, `exists_conjugate_point_in_betweenRegion_of_not_isCircle`, `ellipse_exists_arclength_conjugate_point_of_ne` |
+| **Section 2.1 & 2.5**: Non-standard generating function $S(\varphi, \varphi_1) = 2h(\psi)\sin\delta$, Eq. (3), exact $1$-form $dF = \cos\delta\,ds - p\,d\varphi$, and second derivatives (Proposition 2.4) | `ArclengthBilliard.lean`, `ArclengthSymplectic.lean` | `generating_relations`, `second_partial_derivatives_S`, `twist_S12_pos`, `arclengthActionPotential`, `liouville_one_form_diff_eq_fderiv` |
+| **Section 2.3**: $4$-periodic invariant curve $\alpha$, parallelogram & rectangle geometry, orthoptic circle Remark ($h(\psi)^2 + h(\psi + \pi/2)^2 = R^2$), Corollary 2.2, and $C^2$ smoothness (Theorem 2.1 (A)–(D), Corollary 2.3) | `FourPeriodicCurve.lean`, `ArclengthBilliard.lean`, `ArclengthSymplectic.lean` | `FourPeriodicInvariantCurve`, `angleProfile_periodic_pi`, `orbit_vertices_parallelogram`, `orthoptic_rectangle`, `angleProfile_mem_Ioo_pi_div_two`, `angleProfile_quarter_turn`, `tan_angleProfile_eq`, `h_sq_add_shift_eq_orthopticRadius`, `orthopticPoint_mem_sphere`, `h_eq_orthopticRadius_mul_sin`, `contDiff_angleProfile`, `contDiff_phiOfPsi_two`, `contDiff_psiOfPhi_two`, `contDiff_pα` |
+| **Section 2.4**: E. Hopf slope function $\omega$, divergence inequality (Eq. (4)), and uniform bounds | `ArclengthBilliard.lean`, `PaperLib/Dynamics/Billiard/JacobiHopf.lean` | `hopf_omega_ineq`, `hopf_omega_between_S22_and_neg_S11`, `Dynamics.hopfOmega`, `Dynamics.hopfOmega_sub_ge` |
+| **Sections 1 & 4**: Reversed curve $\bar{\alpha}$, closed $T$-invariant connected region $\mathcal{B}$, $(\psi, \delta)$ period-strip integral bridge, and concrete circle/ellipse witnesses | `BetweenRegion.lean` | `FourPeriodicInvariantCurve.reversedGraph`, `betweenRegion`, `betweenRegion_eq_image_angular`, `isConnected_betweenRegion`, `betweenRegion_invariant`, `integral_strip_betweenRegion_eq_angular`, `circleFourPeriodicCurve`, `ellipseFourPeriodicCurve` |
+| **Section 3**: Hopf integral bounds on $\mathcal{M}_{\mathcal{B}}$, $\mathcal{B}$, and $\Delta_{\mathcal{B}}$ (Eq. (7), Eq. (8), Eq. (11)) | `EffectiveRigidity.lean` | `integral_strip_locallyMaxBetweenRegion_hopfIntegrand_nonpos`, `integral_strip_betweenRegion_le_nonMaximizing`, `integral_strip_betweenRegion_hopfIntegrand_eq_I`, `integral_strip_nonMaximizing_le_two_div_minCurvature` |
+| **Section 4**: Symmetrization, integration by parts, Lemma 4.2, and Wirtinger lower bound (Theorem 3.1, Theorem 4.1) | `IntegralInequality.lean` | `bracketOne_ge_three_pi_div_two`, `brackets_pos`, `integral_U_ge_isoperimetric_defect`, `integral_I_ge_three_eighths_isoperimetric_defect`, `circle_integral_I_eq_zero`, `ellipse_integral_I_pos_of_ne` |

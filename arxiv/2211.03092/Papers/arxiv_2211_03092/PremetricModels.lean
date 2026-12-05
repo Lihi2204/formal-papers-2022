@@ -1,0 +1,952 @@
+module
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Yakov Itin, "Hilbert's energy-momentum
+   tensor extended", arXiv:2211.03092 (v1), https://arxiv.org/abs/2211.03092. Original paper
+   copyright (c) 2022 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2211_03092.VacuumElectromagnetism
+
+import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.LinearAlgebra.Matrix.ToLin
+
+/-!
+# Premetric Electromagnetism and Premetric Coframe Gravity
+
+This module formalizes Sections 4.3–4.4 ("Premetric electromagnetism" and "Premetric gravity",
+`main.tex` lines 768–881) of Yakov Itin, *Hilbert's energy-momentum tensor extended*
+(`arXiv:2211.03092v1`):
+
+1. **Section 4.3: Premetric electromagnetism (`main.tex` lines 768–830)**:
+   - Algebraic constitutive space `PremetricEMSubmodule` (`χ^{αβγδ} = -χ^{βαγδ} = -χ^{αβδγ}`)
+     and the **Hehl–Obukhov `36 = 20 + 15 + 1` irreducible decomposition**:
+     - `finrank_premetricEMSubmodule` (`= 36`),
+     - `finrank_principalSubmodule` (`= 20`, satisfying `χ^{αβγδ} = χ^{γδαβ}` and `χ^{[αβγδ]} = 0`,
+       `main.tex` line 808),
+     - `finrank_skewonSubmodule` (`= 15`),
+     - `finrank_axionSubmodule` (`= 1`),
+     - `hehl_obukhov_decomposition` (`χ = principalPart χ + skewonPart χ + axionPart χ`).
+   - Physical vanishing theorems (`main.tex` lines 806–807):
+     - `skewon_lagrangian_eq_zero`: skewon constitutive maps contribute `0` to `F ∧ κ F`,
+     - `axion_hilbertCurrent_eq_zero`: axion constitutive maps `κ F = φ_ax ∧ F` contribute `0` to
+       Hilbert's energy-momentum current `Σ_α`.
+   - Premetric electromagnetic field equation `d(κ(dA)) = J` (`premetricEM_eulerLagrange_iff`,
+     `main.tex` line 815 from `L = (1 / 2) F ∧ H - A ∧ J`), Hilbert current formula
+     (`premetricEM_hilbertCurrent_eq`, `main.tex` lines 819, 824), and `4`D tracelessness
+     (`premetricEM_hilbertCurrent_traceless`, `main.tex` line 827).
+2. **Section 4.4: Premetric gravity (`main.tex` lines 831–881,
+   `\label{pr-gr-1}`–`\label{prem-eq}`)**:
+   - Gravitational field strength `gravFieldStrength C α = dϑ^α` (`dF^α = 0`),
+     coframe constitutive relation `H_α^{μν} = (1 / 2) χ_α^{μν}_β^{ρσ} F^β_{ρσ}`
+     (`\label{pr-gr-3}`–`\label{pr-gr-5}`), gravitational Maxwell-type Lagrangian
+     `gravLagrangianForm` (`-(1 / 2) ∑_α F^α ∧ H_α`), and gravitational
+     energy-momentum current `gravEnergyMomentumCurrent` (`main.tex` line 874).
+   - Full coframe variational derivation (`premetricGravity_lagrangian_variation`) and integral
+     Euler–Lagrange characterization (`premetricGravity_fieldEquation_iff`) of the premetric
+     gravitational field equation `dH_α = {}^{\mathrm{(gr)}}Σ_α + {}^{\mathrm{(mat)}}Σ_α` and
+     its Einstein-type form `dH_α - {}^{\mathrm{(gr)}}Σ_α =
+     {}^{\mathrm{(mat)}}Σ_α` (`main.tex` line 879).
+
+## Main declarations
+
+- `Papers.arxiv_2211_03092.PremetricEMSubmodule`,
+  `Papers.arxiv_2211_03092.principalSubmodule`,
+  `Papers.arxiv_2211_03092.skewonSubmodule`,
+  `Papers.arxiv_2211_03092.axionSubmodule`
+- `Papers.arxiv_2211_03092.finrank_premetricEMSubmodule`,
+  `Papers.arxiv_2211_03092.finrank_principalSubmodule`,
+  `Papers.arxiv_2211_03092.finrank_skewonSubmodule`,
+  `Papers.arxiv_2211_03092.finrank_axionSubmodule`,
+  `Papers.arxiv_2211_03092.hehl_obukhov_decomposition`
+- `Papers.arxiv_2211_03092.skewon_lagrangian_eq_zero`,
+  `Papers.arxiv_2211_03092.axion_hilbertCurrent_eq_zero`
+- `Papers.arxiv_2211_03092.premetricEM_eulerLagrange_iff`,
+  `Papers.arxiv_2211_03092.premetricEM_hilbertCurrent_eq`,
+  `Papers.arxiv_2211_03092.premetricEM_hilbertCurrent_traceless`
+- `Papers.arxiv_2211_03092.gravFieldStrength`,
+  `Papers.arxiv_2211_03092.gravLagrangianForm`,
+  `Papers.arxiv_2211_03092.gravEnergyMomentumCurrent`,
+  `Papers.arxiv_2211_03092.premetricGravity_lagrangian_variation`,
+  `Papers.arxiv_2211_03092.premetricGravity_fieldEquation_iff`
+
+## Source correspondence
+
+- `main.tex` (`arXiv:2211.03092v1`):
+  - Section 4.3, `\label{cons-rel}` (lines 768–830): `PremetricEMSubmodule`,
+    `hehl_obukhov_decomposition`, `finrank_premetricEMSubmodule`, `finrank_principalSubmodule`,
+    `finrank_skewonSubmodule`, `finrank_axionSubmodule`, `skewon_lagrangian_eq_zero`,
+    `axion_hilbertCurrent_eq_zero`, `premetricEM_eulerLagrange_iff`,
+    `premetricEM_hilbertCurrent_eq`, `premetricEM_hilbertCurrent_traceless`.
+  - Section 4.4, `\label{pr-gr-1}`–`\label{prem-eq}` (lines 831–881): `gravFieldStrength`,
+    `extDeriv_gravFieldStrength`, `gravExcitationComp`, `gravExcitationForm`, `gravLagrangianForm`,
+    `gravEnergyMomentumCurrent`, `gravEnergyMomentumCurrent_eq`,
+    `premetricGravity_lagrangian_variation`, `premetricGravity_fieldEquation_iff`.
+
+## Formalization Notes
+
+None.
+-/
+
+public section
+
+noncomputable section
+
+open Bundle Function Manifold Set TauCeti TauCeti.Manifold
+open scoped BigOperators ContDiff Manifold Matrix Topology
+
+namespace Papers.arxiv_2211_03092
+
+/-! ### Section 4.3: Premetric Electromagnetism and the Hehl–Obukhov `36 = 20 + 15 + 1` Split -/
+
+section HehlObukhovDecomposition
+
+/-- Ambient space of `4`-index real arrays `χ^{αβγδ}` on `Fin 4`. -/
+abbrev Tensor4 := Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ
+
+/-- The `6` strictly ordered index pairs `(α, β)` (`α < β`) of `Fin 4`. -/
+def orderedPairs6 : Fin 6 → Fin 4 × Fin 4 :=
+  ![(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+
+/-- Elementary bivector basis `e_i(α, β)` (`+1` on `orderedPairs6 i`, `-1` on its transpose, `0`
+otherwise). -/
+def bivectorBasis6 (i : Fin 6) (α β : Fin 4) : ℝ :=
+  if (α, β) = orderedPairs6 i then 1 else if (β, α) = orderedPairs6 i then -1 else 0
+
+private theorem bivectorBasis6_swap (i : Fin 6) (α β : Fin 4) :
+    bivectorBasis6 i β α = -bivectorBasis6 i α β := by
+  fin_cases i <;> fin_cases α <;> fin_cases β <;> simp [bivectorBasis6, orderedPairs6]
+
+private theorem bivectorBasis6_eval_pair (i j : Fin 6) :
+    bivectorBasis6 i (orderedPairs6 j).1 (orderedPairs6 j).2 = if i = j then 1 else 0 := by
+  fin_cases i <;> fin_cases j <;> simp [bivectorBasis6, orderedPairs6]
+
+/-- Subspace of premetric electromagnetic constitutive tensors `χ^{αβγδ}` skew-symmetric in both
+index pairs (`main.tex` line 804: `χ^{αβγδ} = -χ^{βαγδ} = -χ^{αβδγ}`). -/
+def PremetricEMSubmodule : Submodule ℝ Tensor4 where
+  carrier := {χ | ∀ α β γ δ : Fin 4, χ β α γ δ = -χ α β γ δ ∧ χ α β δ γ = -χ α β γ δ}
+  zero_mem' _ _ _ _ := by simp
+  add_mem' {χ₁ χ₂} h₁ h₂ α β γ δ := by
+    simp only [Pi.add_apply, (h₁ α β γ δ).1, (h₂ α β γ δ).1, (h₁ α β γ δ).2, (h₂ α β γ δ).2]
+    exact ⟨by ring, by ring⟩
+  smul_mem' c {χ} h α β γ δ := by
+    simp only [Pi.smul_apply, smul_eq_mul, (h α β γ δ).1, (h α β γ δ).2]
+    exact ⟨by ring, by ring⟩
+
+/-- Linear isomorphism between `PremetricEMSubmodule` and `6 × 6` real matrices `Matrix (Fin 6)
+(Fin 6) ℝ` (`main.tex` line 806). -/
+def premetricEMEquivMatrix : PremetricEMSubmodule ≃ₗ[ℝ] Matrix (Fin 6) (Fin 6) ℝ where
+  toFun χ := Matrix.of fun i j ↦
+    χ.1 (orderedPairs6 i).1 (orderedPairs6 i).2 (orderedPairs6 j).1 (orderedPairs6 j).2
+  map_add' _ _ := by ext i j; rfl
+  map_smul' _ _ := by ext i j; rfl
+  invFun P :=
+    ⟨fun α β γ δ ↦ ∑ i : Fin 6, ∑ j : Fin 6,
+        P i j * bivectorBasis6 i α β * bivectorBasis6 j γ δ,
+      fun α β γ δ ↦ by
+        constructor
+        · simp_rw [bivectorBasis6_swap _ α β, ← Finset.sum_neg_distrib]
+          refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+        · simp_rw [bivectorBasis6_swap _ γ δ, ← Finset.sum_neg_distrib]
+          refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring⟩
+  left_inv χ := by
+    ext α β γ δ
+    have hexp_left (u : Fin 4 → Fin 4 → ℝ) (hu : ∀ a b, u b a = -u a b) (a b : Fin 4) :
+        (∑ i : Fin 6, u (orderedPairs6 i).1 (orderedPairs6 i).2 * bivectorBasis6 i a b) =
+          u a b := by
+      fin_cases a <;> fin_cases b <;>
+        simp [Fin.sum_univ_six, orderedPairs6, bivectorBasis6]
+      all_goals
+        linarith [hu 0 0, hu 1 1, hu 2 2, hu 3 3, hu 0 1, hu 0 2, hu 0 3, hu 1 2, hu 1 3, hu 2 3]
+    simp only [Matrix.of_apply]
+    have houter :
+        (∑ i : Fin 6, ∑ j : Fin 6,
+          χ.1 (orderedPairs6 i).1 (orderedPairs6 i).2 (orderedPairs6 j).1 (orderedPairs6 j).2 *
+            bivectorBasis6 i α β * bivectorBasis6 j γ δ) =
+        ∑ i : Fin 6,
+          (∑ j : Fin 6,
+            χ.1 (orderedPairs6 i).1 (orderedPairs6 i).2 (orderedPairs6 j).1 (orderedPairs6 j).2 *
+              bivectorBasis6 j γ δ) * bivectorBasis6 i α β := by
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [Finset.sum_mul]
+      refine Finset.sum_congr rfl fun j _ ↦ by ring
+    rw [houter]
+    have hinner (i : Fin 6) :
+        (∑ j : Fin 6,
+          χ.1 (orderedPairs6 i).1 (orderedPairs6 i).2 (orderedPairs6 j).1 (orderedPairs6 j).2 *
+            bivectorBasis6 j γ δ) =
+        χ.1 (orderedPairs6 i).1 (orderedPairs6 i).2 γ δ :=
+      hexp_left (fun c d ↦ χ.1 (orderedPairs6 i).1 (orderedPairs6 i).2 c d)
+        (fun c d ↦ (χ.2 _ _ c d).2) γ δ
+    simp_rw [hinner]
+    exact hexp_left (fun a b ↦ χ.1 a b γ δ) (fun a b ↦ (χ.2 a b γ δ).1) α β
+  right_inv P := by
+    ext i j
+    simp only [Matrix.of_apply, bivectorBasis6_eval_pair]
+    rw [Finset.sum_eq_single i]
+    · rw [Finset.sum_eq_single j]
+      · simp
+      · intro j' _ hne; simp [hne]
+      · intro hm; exact absurd (Finset.mem_univ _) hm
+    · intro i' _ hne
+      refine Finset.sum_eq_zero fun j' _ ↦ ?_
+      simp [hne]
+    · intro hm; exact absurd (Finset.mem_univ _) hm
+
+/-- **`PremetricEMSubmodule` has dimension `36` (`main.tex` line 806).** -/
+theorem finrank_premetricEMSubmodule : Module.finrank ℝ PremetricEMSubmodule = 36 := by
+  rw [premetricEMEquivMatrix.finrank_eq, Module.finrank_matrix]
+  simp
+
+/-- Hodge / Levi-Civita pairing matrix `J` on `Fin 6` representing `ε^{αβγδ}` via Laplace
+expansion (`(0,1)↔(2,3)` `+1`, `(0,2)↔(1,3)` `-1`, `(0,3)↔(1,2)` `+1`). -/
+def hodgePairMatrix6 : Matrix (Fin 6) (Fin 6) ℝ :=
+  Matrix.of fun i j ↦
+    if (i, j) = (0, 5) ∨ (i, j) = (5, 0) ∨ (i, j) = (2, 3) ∨ (i, j) = (3, 2) then 1
+    else if (i, j) = (1, 4) ∨ (i, j) = (4, 1) then -1
+    else 0
+
+private theorem hodgePairMatrix6_isSymm : hodgePairMatrix6.IsSymm := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [hodgePairMatrix6]
+
+/-- `4`-dimensional Levi-Civita permutation tensor `ε^{αβγδ}` (`main.tex` line 801). -/
+def leviCivita4 : Tensor4 :=
+  (premetricEMEquivMatrix.symm hodgePairMatrix6).1
+
+theorem leviCivita4_mem : leviCivita4 ∈ PremetricEMSubmodule := by
+  exact (premetricEMEquivMatrix.symm hodgePairMatrix6).2
+
+theorem leviCivita4_0123 : leviCivita4 0 1 2 3 = 1 := by
+  have hm := premetricEMEquivMatrix.apply_symm_apply hodgePairMatrix6
+  have h05 := congrArg (fun P : Matrix (Fin 6) (Fin 6) ℝ ↦ P 0 5) hm
+  simpa [leviCivita4, premetricEMEquivMatrix, orderedPairs6, hodgePairMatrix6] using h05
+
+/-- Skewon projection `(1 / 2) (χ^{αβγδ} - χ^{γδαβ})` (`main.tex` line 806). -/
+def skewonPart (χ : Tensor4) : Tensor4 :=
+  fun α β γ δ ↦ 2⁻¹ * (χ α β γ δ - χ γ δ α β)
+
+/-- Normalized axion scalar `(1 / 6) ∑_{i,j} J_{ij} χ_{ij} = (1 / 24) ε_{αβγδ} χ^{αβγδ}`. -/
+def axionScalar (χ : Tensor4) : ℝ :=
+  6⁻¹ *
+    ∑ i : Fin 6, ∑ j : Fin 6,
+      hodgePairMatrix6 i j *
+        χ (orderedPairs6 i).1 (orderedPairs6 i).2 (orderedPairs6 j).1 (orderedPairs6 j).2
+
+private theorem axionScalar_add (a b : Tensor4) :
+    axionScalar (a + b) = axionScalar a + axionScalar b := by
+  simp only [axionScalar, Pi.add_apply, mul_add, Finset.sum_add_distrib]
+
+private theorem axionScalar_sub (a b : Tensor4) :
+    axionScalar (a - b) = axionScalar a - axionScalar b := by
+  simp only [axionScalar, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib]
+
+private theorem axionScalar_smul (c : ℝ) (a : Tensor4) :
+    axionScalar (c • a) = c * axionScalar a := by
+  unfold axionScalar
+  simp only [Pi.smul_apply, smul_eq_mul]
+  have hpull :
+      (∑ i : Fin 6, ∑ j : Fin 6,
+        hodgePairMatrix6 i j *
+          (c * a (orderedPairs6 i).1 (orderedPairs6 i).2
+            (orderedPairs6 j).1 (orderedPairs6 j).2)) =
+      c * ∑ i : Fin 6, ∑ j : Fin 6,
+        hodgePairMatrix6 i j *
+          a (orderedPairs6 i).1 (orderedPairs6 i).2
+            (orderedPairs6 j).1 (orderedPairs6 j).2 := by
+    simp only [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  rw [hpull]
+  ring
+
+/-- Axion projection `axionScalar(χ) • ε^{αβγδ}` (`main.tex` line 806). -/
+def axionPart (χ : Tensor4) : Tensor4 :=
+  axionScalar χ • leviCivita4
+
+/-- Principal-part projection `(1 / 2) (χ^{αβγδ} + χ^{γδαβ}) - axionPart χ` (`main.tex` lines
+806–809). -/
+def principalPart (χ : Tensor4) : Tensor4 :=
+  fun α β γ δ ↦ 2⁻¹ * (χ α β γ δ + χ γ δ α β) - axionPart χ α β γ δ
+
+/-- **Hehl–Obukhov decomposition (`main.tex` line 806):
+`χ = principalPart χ + skewonPart χ + axionPart χ`.** -/
+theorem hehl_obukhov_decomposition (χ : Tensor4) :
+    χ = principalPart χ + skewonPart χ + axionPart χ := by
+  ext α β γ δ
+  simp only [Pi.add_apply, principalPart, skewonPart, axionPart, Pi.smul_apply, smul_eq_mul]
+  ring
+
+/-- Skewon `15`-dimensional submodule (`χ ∈ PremetricEMSubmodule` with `χ^{γδαβ} = -χ^{αβγδ}`). -/
+def skewonSubmodule : Submodule ℝ Tensor4 where
+  carrier := {χ | χ ∈ PremetricEMSubmodule ∧ ∀ α β γ δ, χ γ δ α β = -χ α β γ δ}
+  zero_mem' := ⟨PremetricEMSubmodule.zero_mem, fun _ _ _ _ ↦ by simp⟩
+  add_mem' {a b} ha hb :=
+    ⟨PremetricEMSubmodule.add_mem ha.1 hb.1, fun α β γ δ ↦ by
+      simp only [Pi.add_apply, ha.2 α β γ δ, hb.2 α β γ δ]; ring⟩
+  smul_mem' c {a} ha :=
+    ⟨PremetricEMSubmodule.smul_mem c ha.1, fun α β γ δ ↦ by
+      simp only [Pi.smul_apply, smul_eq_mul, ha.2 α β γ δ]; ring⟩
+
+/-- Axion `1`-dimensional submodule spanned by `leviCivita4`. -/
+def axionSubmodule : Submodule ℝ Tensor4 :=
+  Submodule.span ℝ {leviCivita4}
+
+/-- Principal `20`-dimensional submodule (`main.tex` line 808: `χ ∈ PremetricEMSubmodule` with
+pair-exchange symmetry `χ^{αβγδ} = χ^{γδαβ}` and vanishing totally antisymmetric part
+`axionScalar χ = 0`, equivalently `χ^{[0123]} = 0`). -/
+def principalSubmodule : Submodule ℝ Tensor4 where
+  carrier :=
+    {χ | χ ∈ PremetricEMSubmodule ∧ (∀ α β γ δ, χ α β γ δ = χ γ δ α β) ∧ axionScalar χ = 0}
+  zero_mem' := ⟨PremetricEMSubmodule.zero_mem, fun _ _ _ _ ↦ rfl, by simp [axionScalar]⟩
+  add_mem' {a b} ha hb :=
+    ⟨PremetricEMSubmodule.add_mem ha.1 hb.1,
+      fun α β γ δ ↦ by simp [ha.2.1 α β γ δ, hb.2.1 α β γ δ],
+      by rw [axionScalar_add, ha.2.2, hb.2.2, add_zero]⟩
+  smul_mem' c {a} ha :=
+    ⟨PremetricEMSubmodule.smul_mem c ha.1,
+      fun α β γ δ ↦ by simp [ha.2.1 α β γ δ],
+      by rw [axionScalar_smul, ha.2.2, mul_zero]⟩
+
+/-- Vanishing of `axionScalar χ` is equivalent to vanishing of the totally antisymmetric sum
+`χ 0 1 2 3 - χ 0 2 1 3 + χ 0 3 1 2 + χ 1 2 0 3 - χ 1 3 0 2 + χ 2 3 0 1 = 0` (`main.tex` line
+808). -/
+theorem axionScalar_eq_zero_iff_totallySkew_zero (χ : Tensor4) :
+    axionScalar χ = 0 ↔
+      χ 0 1 2 3 - χ 0 2 1 3 + χ 0 3 1 2 + χ 1 2 0 3 - χ 1 3 0 2 + χ 2 3 0 1 = 0 := by
+  have hval :
+      axionScalar χ =
+        6⁻¹ * (χ 0 1 2 3 - χ 0 2 1 3 + χ 0 3 1 2 + χ 1 2 0 3 - χ 1 3 0 2 + χ 2 3 0 1) := by
+    simp [axionScalar, Fin.sum_univ_six, orderedPairs6, hodgePairMatrix6]
+    ring
+  rw [hval]
+  constructor <;> intro h <;> linarith
+
+theorem principalPart_mem {χ : Tensor4} (hχ : χ ∈ PremetricEMSubmodule) :
+    principalPart χ ∈ principalSubmodule := by
+  have hsym_mem : (fun α β γ δ ↦ 2⁻¹ * (χ α β γ δ + χ γ δ α β)) ∈ PremetricEMSubmodule := by
+    intro α β γ δ
+    dsimp only
+    exact ⟨by rw [(hχ α β γ δ).1, (hχ γ δ α β).2]; ring,
+      by rw [(hχ α β γ δ).2, (hχ γ δ α β).1]; ring⟩
+  have hax_mem : axionPart χ ∈ PremetricEMSubmodule :=
+    PremetricEMSubmodule.smul_mem (axionScalar χ) leviCivita4_mem
+  refine ⟨PremetricEMSubmodule.sub_mem hsym_mem hax_mem, ?_, ?_⟩
+  · intro α β γ δ
+    have hlc_sym : leviCivita4 α β γ δ = leviCivita4 γ δ α β := by
+      simp only [leviCivita4, premetricEMEquivMatrix, LinearEquiv.coe_symm_mk]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [hodgePairMatrix6_isSymm.apply j i]
+      ring
+    simp only [principalPart, axionPart, Pi.smul_apply, smul_eq_mul, hlc_sym]
+    ring
+  · have hax_lc : axionScalar leviCivita4 = 1 := by
+      have hm := premetricEMEquivMatrix.apply_symm_apply hodgePairMatrix6
+      have hentry (i j : Fin 6) :
+          leviCivita4 (orderedPairs6 i).1 (orderedPairs6 i).2
+            (orderedPairs6 j).1 (orderedPairs6 j).2 = hodgePairMatrix6 i j :=
+        congrArg (fun P : Matrix (Fin 6) (Fin 6) ℝ ↦ P i j) hm
+      simp [axionScalar, hentry, Fin.sum_univ_six, hodgePairMatrix6]
+      norm_num
+    have hax_sym :
+        axionScalar (fun α β γ δ ↦ 2⁻¹ * (χ α β γ δ + χ γ δ α β)) = axionScalar χ := by
+      simp only [axionScalar]
+      congr 1
+      have hswap :
+          (∑ i : Fin 6, ∑ j : Fin 6,
+            hodgePairMatrix6 i j *
+              χ (orderedPairs6 j).1 (orderedPairs6 j).2
+                (orderedPairs6 i).1 (orderedPairs6 i).2) =
+          ∑ i : Fin 6, ∑ j : Fin 6,
+            hodgePairMatrix6 i j *
+              χ (orderedPairs6 i).1 (orderedPairs6 i).2
+                (orderedPairs6 j).1 (orderedPairs6 j).2 := by
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+        rw [hodgePairMatrix6_isSymm.apply j i]
+      have hsplit :
+          (∑ i : Fin 6, ∑ j : Fin 6,
+            hodgePairMatrix6 i j *
+              (2⁻¹ *
+                (χ (orderedPairs6 i).1 (orderedPairs6 i).2
+                    (orderedPairs6 j).1 (orderedPairs6 j).2 +
+                  χ (orderedPairs6 j).1 (orderedPairs6 j).2
+                    (orderedPairs6 i).1 (orderedPairs6 i).2))) =
+          2⁻¹ *
+              (∑ i : Fin 6, ∑ j : Fin 6,
+                hodgePairMatrix6 i j *
+                  χ (orderedPairs6 i).1 (orderedPairs6 i).2
+                    (orderedPairs6 j).1 (orderedPairs6 j).2) +
+            2⁻¹ *
+              (∑ i : Fin 6, ∑ j : Fin 6,
+                hodgePairMatrix6 i j *
+                  χ (orderedPairs6 j).1 (orderedPairs6 j).2
+                    (orderedPairs6 i).1 (orderedPairs6 i).2) := by
+        simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+      rw [hsplit, hswap]
+      ring
+    have hlin :
+        axionScalar (principalPart χ) =
+          axionScalar (fun α β γ δ ↦ 2⁻¹ * (χ α β γ δ + χ γ δ α β)) -
+            axionScalar χ * axionScalar leviCivita4 := by
+      have hdef :
+          principalPart χ =
+            (fun α β γ δ ↦ 2⁻¹ * (χ α β γ δ + χ γ δ α β)) - axionScalar χ • leviCivita4 := by
+        ext α β γ δ; rfl
+      rw [hdef, axionScalar_sub, axionScalar_smul]
+    rw [hlin, hax_sym, hax_lc, mul_one, sub_self]
+
+/-- **`axionSubmodule` has dimension `1` (`main.tex` line 806).** -/
+theorem finrank_axionSubmodule : Module.finrank ℝ axionSubmodule = 1 := by
+  refine finrank_span_singleton ?_
+  intro h0
+  have h1 := leviCivita4_0123
+  rw [h0] at h1
+  norm_num at h1
+
+/-- **`skewonSubmodule` has dimension `15` (`main.tex` line 806).** -/
+theorem finrank_skewonSubmodule : Module.finrank ℝ skewonSubmodule = 15 := by
+  let Upper15 := {p : Fin 6 × Fin 6 // p.1 < p.2}
+  have hcard : Fintype.card Upper15 = 15 := by decide
+  let e : skewonSubmodule ≃ₗ[ℝ] (Upper15 → ℝ) :=
+    { toFun := fun χ u ↦ premetricEMEquivMatrix ⟨χ.1, χ.2.1⟩ u.1.1 u.1.2
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl
+      invFun := fun f ↦
+        let M : Matrix (Fin 6) (Fin 6) ℝ := Matrix.of fun i j ↦
+          if hlt : i < j then f ⟨(i, j), hlt⟩
+          else if hgt : j < i then -f ⟨(j, i), hgt⟩
+          else 0
+        have hM_skew (i j : Fin 6) : M j i = -M i j := by
+          simp only [M, Matrix.of_apply]
+          by_cases hij : i < j
+          · have hji : ¬ j < i := Nat.lt_asymm hij
+            simp [hij, hji]
+          · by_cases hji : j < i
+            · simp [hij, hji]
+            · simp [hij, hji]
+        let χ := premetricEMEquivMatrix.symm M
+        ⟨χ.1, χ.2, fun α β γ δ ↦ by
+          simp only [χ, premetricEMEquivMatrix, LinearEquiv.coe_symm_mk]
+          rw [Finset.sum_comm, ← Finset.sum_neg_distrib]
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [← Finset.sum_neg_distrib]
+          refine Finset.sum_congr rfl fun j _ ↦ ?_
+          rw [hM_skew j i]
+          ring⟩
+      left_inv := fun χ ↦ by
+        ext1
+        change (premetricEMEquivMatrix.symm _).1 = (⟨χ.1, χ.2.1⟩ : PremetricEMSubmodule).1
+        congr 1
+        apply premetricEMEquivMatrix.injective
+        rw [premetricEMEquivMatrix.apply_symm_apply]
+        ext i j
+        simp only [Matrix.of_apply]
+        by_cases hij : i < j
+        · simp only [hij, ↓reduceDIte]
+        · by_cases hji : j < i
+          · simp only [hij, ↓reduceDIte, hji]
+            exact (χ.2.2 _ _ _ _).symm
+          · have heq : i = j := le_antisymm (not_lt.mp hji) (not_lt.mp hij)
+            subst heq
+            simp only [lt_irrefl, ↓reduceDIte]
+            have h0 := χ.2.2 (orderedPairs6 i).1 (orderedPairs6 i).2
+              (orderedPairs6 i).1 (orderedPairs6 i).2
+            symm
+            linarith [show (premetricEMEquivMatrix ⟨χ.1, χ.2.1⟩) i i =
+              χ.1 (orderedPairs6 i).1 (orderedPairs6 i).2
+                (orderedPairs6 i).1 (orderedPairs6 i).2 from rfl]
+      right_inv := fun f ↦ by
+        ext ⟨⟨i, j⟩, hij⟩
+        dsimp only
+        rw [premetricEMEquivMatrix.apply_symm_apply]
+        simp [hij] }
+  rw [e.finrank_eq, Module.finrank_pi, hcard]
+
+/-- **`principalSubmodule` has dimension `20` (`main.tex` line 806).** -/
+theorem finrank_principalSubmodule : Module.finrank ℝ principalSubmodule = 20 := by
+  -- Construct the `21`-dimensional symmetric pair submodule `Sym21` (`Mᵀ = M`) and apply
+  -- rank-nullity to `axionScalar : Sym21 →ₗ[ℝ] ℝ`:
+  let SymSub : Submodule ℝ Tensor4 :=
+    { carrier := {χ | χ ∈ PremetricEMSubmodule ∧ ∀ α β γ δ, χ α β γ δ = χ γ δ α β}
+      zero_mem' := ⟨PremetricEMSubmodule.zero_mem, fun _ _ _ _ ↦ rfl⟩
+      add_mem' := fun {a b} ha hb ↦
+        ⟨PremetricEMSubmodule.add_mem ha.1 hb.1,
+          fun α β γ δ ↦ by simp [ha.2 α β γ δ, hb.2 α β γ δ]⟩
+      smul_mem' := fun c {a} ha ↦
+        ⟨PremetricEMSubmodule.smul_mem c ha.1, fun α β γ δ ↦ by simp [ha.2 α β γ δ]⟩ }
+  let UpperEq21 := {p : Fin 6 × Fin 6 // p.1 ≤ p.2}
+  have hcard21 : Fintype.card UpperEq21 = 21 := by decide
+  let eSym : SymSub ≃ₗ[ℝ] (UpperEq21 → ℝ) :=
+    { toFun := fun χ u ↦ premetricEMEquivMatrix ⟨χ.1, χ.2.1⟩ u.1.1 u.1.2
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl
+      invFun := fun f ↦
+        let M : Matrix (Fin 6) (Fin 6) ℝ := Matrix.of fun i j ↦
+          if hle : i ≤ j then f ⟨(i, j), hle⟩ else f ⟨(j, i), le_of_not_ge hle⟩
+        have hM_sym (i j : Fin 6) : M i j = M j i := by
+          simp only [M, Matrix.of_apply]
+          by_cases hij : i ≤ j
+          · by_cases hji : j ≤ i
+            · have heq : i = j := le_antisymm hij hji
+              subst heq; rfl
+            · simp [hij, hji]
+          · have hji : j ≤ i := le_of_not_ge hij
+            simp [hij, hji]
+        let χ := premetricEMEquivMatrix.symm M
+        ⟨χ.1, χ.2, fun α β γ δ ↦ by
+          simp only [χ, premetricEMEquivMatrix, LinearEquiv.coe_symm_mk]
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+          rw [hM_sym j i]
+          ring⟩
+      left_inv := fun χ ↦ by
+        ext1
+        change (premetricEMEquivMatrix.symm _).1 = (⟨χ.1, χ.2.1⟩ : PremetricEMSubmodule).1
+        congr 1
+        apply premetricEMEquivMatrix.injective
+        rw [premetricEMEquivMatrix.apply_symm_apply]
+        ext i j
+        simp only [Matrix.of_apply]
+        by_cases hij : i ≤ j
+        · simp only [hij, ↓reduceDIte]
+        · simp only [hij, ↓reduceDIte]
+          exact (χ.2.2 _ _ _ _).symm
+      right_inv := fun f ↦ by
+        ext ⟨⟨i, j⟩, hij⟩
+        dsimp only
+        rw [premetricEMEquivMatrix.apply_symm_apply]
+        simp [hij] }
+  have hfin21 : Module.finrank ℝ SymSub = 21 := by
+    rw [eSym.finrank_eq, Module.finrank_pi, hcard21]
+  have : FiniteDimensional ℝ SymSub :=
+    Module.Finite.equiv eSym.symm
+  let axLin : SymSub →ₗ[ℝ] ℝ :=
+    { toFun := fun χ ↦ axionScalar χ.1
+      map_add' := fun a b ↦ axionScalar_add a.1 b.1
+      map_smul' := fun c a ↦ by
+        simp only [SetLike.val_smul, RingHom.id_apply, smul_eq_mul, axionScalar_smul] }
+  have hlc_sym : leviCivita4 ∈ SymSub := by
+    refine ⟨leviCivita4_mem, fun α β γ δ ↦ ?_⟩
+    simp only [leviCivita4, premetricEMEquivMatrix, LinearEquiv.coe_symm_mk]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [hodgePairMatrix6_isSymm.apply j i]
+    ring
+  have hsurj : Function.Surjective axLin := by
+    intro r
+    have hax1 : axLin ⟨leviCivita4, hlc_sym⟩ = 1 := by
+      have hm := premetricEMEquivMatrix.apply_symm_apply hodgePairMatrix6
+      have hentry (i j : Fin 6) :
+          leviCivita4 (orderedPairs6 i).1 (orderedPairs6 i).2
+            (orderedPairs6 j).1 (orderedPairs6 j).2 = hodgePairMatrix6 i j :=
+        congrArg (fun P : Matrix (Fin 6) (Fin 6) ℝ ↦ P i j) hm
+      simp [axLin, axionScalar, hentry, Fin.sum_univ_six, hodgePairMatrix6]
+      norm_num
+    refine ⟨r • ⟨leviCivita4, hlc_sym⟩, ?_⟩
+    rw [map_smul, hax1, smul_eq_mul, mul_one]
+  have hrange : Module.finrank ℝ (LinearMap.range axLin) = 1 := by
+    rw [LinearMap.range_eq_top.mpr hsurj, finrank_top, Module.finrank_self]
+  have hrn := LinearMap.finrank_range_add_finrank_ker axLin
+  rw [hrange, hfin21] at hrn
+  let eKer : principalSubmodule ≃ₗ[ℝ] LinearMap.ker axLin :=
+    { toFun := fun χ ↦ ⟨⟨χ.1, χ.2.1, χ.2.2.1⟩, χ.2.2.2⟩
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl
+      invFun := fun χ ↦ ⟨χ.1.1, χ.1.2.1, χ.1.2.2, χ.2⟩
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl }
+  rw [eKer.finrank_eq]
+  omega
+
+end HehlObukhovDecomposition
+
+section PremetricElectromagnetism
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M]
+
+/-- **Skewon vanishing in the premetric Lagrangian (`main.tex` line 806).**
+For any skewon constitutive operator `κ_skew : Ω^2(M) →ₗ Ω^2_tw(M)` satisfying `F₁ ∧ κ_skew F₂ =
+- F₂ ∧ κ_skew F₁`, the Lagrangian term `F ∧ κ_skew F` vanishes identically. -/
+theorem skewon_lagrangian_eq_zero
+    (κ_skew : SmoothForm I M ℝ 2 →ₗ[C^∞⟮I, M; ℝ⟯] TwistedForm I M ℝ 2)
+    (hskew : ∀ F₁ F₂ : SmoothForm I M ℝ 2,
+      TwistedForm.wedgeLeft F₁ (κ_skew F₂) = -TwistedForm.wedgeLeft F₂ (κ_skew F₁))
+    (F : SmoothForm I M ℝ 2) :
+    TwistedForm.wedgeLeft F (κ_skew F) = 0 := by
+  have h2 : (2 : ℝ) • TwistedForm.wedgeLeft F (κ_skew F) = 0 := by
+    rw [two_smul]
+    nth_rw 1 [hskew F F]
+    exact neg_add_cancel _
+  exact (smul_eq_zero.mp h2).resolve_left two_ne_zero
+
+/-- **Axion vanishing in Hilbert's energy-momentum current (`main.tex` lines 806–807).**
+For an axion constitutive relation `H = φ_ax ∧ F` (`φ_ax : Ω^0_tw(M)`), Hilbert's energy-momentum
+current `hilbertCurrent` vanishes identically on every `2`-form `F`. -/
+theorem axion_hilbertCurrent_eq_zero {n : ℕ} (C : SmoothCoframe I M n)
+    (φ_ax : TwistedForm I M ℝ 0) (F : SmoothForm I M ℝ 2) (α : Fin n) :
+    hilbertCurrent C (show 2 + 2 = 3 + 1 by rfl) F
+      (TwistedForm.cast (Nat.zero_add 2) (TwistedForm.wedgeRight φ_ax F)) α = 0 := by
+  rw [hilbertCurrent_def]
+  simp only [neg_one_sq, one_smul, wedgeInteriorRight_succ, interiorWedgeLeft_succ]
+  have hint :
+      (TwistedForm.cast (Nat.zero_add 2) (TwistedForm.wedgeRight φ_ax F)).interior (C.frame α) =
+        TwistedForm.cast (Nat.zero_add 1)
+          (TwistedForm.wedgeRight φ_ax (F.interior (C.frame α))) :=
+    TwistedForm.interior_wedgeRight_zero_left (C.frame α) φ_ax F
+  rw [hint]
+  have hcomm_ax {k : ℕ} (w : SmoothForm I M ℝ k) :
+      TwistedForm.cast (Nat.zero_add k) (TwistedForm.wedgeRight φ_ax w) =
+        TwistedForm.wedgeLeft w φ_ax := by
+    rw [TwistedForm.wedgeRight_comm φ_ax w, zero_mul, pow_zero, one_smul, TwistedForm.cast_cast,
+      TwistedForm.cast_rfl]
+  have hw1 := TwistedForm.wedgeLeft_wedge (F.interior (C.frame α)) F φ_ax
+  have hw2 := TwistedForm.wedgeLeft_wedge F (F.interior (C.frame α)) φ_ax
+  rw [TwistedForm.cast_rfl] at hw1 hw2
+  rw [hcomm_ax F, hcomm_ax (F.interior (C.frame α)), TwistedForm.cast_rfl, TwistedForm.cast_rfl,
+    ← hw1, ← hw2, wedge_comm_castUntwisted F (F.interior (C.frame α))]
+  simp only [mul_one, neg_one_sq, one_smul, wedgeLeft_cast_left, TwistedForm.cast_rfl,
+    sub_self, smul_zero]
+
+/-- **Premetric electromagnetic field equation `dH = J` (`main.tex` line 775,
+line 815).**
+For the premetric Lagrangian `(1 / 2) F ∧ κ F - A ∧ J` (`F = dA`, equal to `-1` times
+`sourcedMaxwellActionDiff κ rfl J A δA`), `d(κ(dA)) = J` holds if and only if the action is
+stationary at `s = 0` for all compactly supported `1`-form perturbations `δA`. -/
+theorem premetricEM_eulerLagrange_iff [BoundarylessManifold I M] [T2Space M] [SigmaCompactSpace M]
+    (C : SmoothCoframe I M 4) (κ : HodgeTypeMap I M 4 2 2) (J : TwistedForm I M ℝ 3)
+    (A : SmoothForm I M ℝ 1) :
+    TwistedForm.extDeriv 2 (κ (mextDerivₗ I 1 A)) = J ↔
+      ∀ δA : SmoothForm I M ℝ 1,
+        IsCompact (_root_.tsupport (α := E [⋀^Fin 1]→L[ℝ] ℝ) δA.1) →
+        HasDerivAt (fun s ↦ -sourcedMaxwellActionDiff κ (show 1 + 3 = 4 by rfl) J A δA s) 0 0 := by
+  rw [euler_lagrange_sourced_iff C κ (show 1 + 3 = 4 by rfl) J A]
+  refine forall_congr' fun δA ↦ imp_congr_right fun _ ↦ ?_
+  constructor
+  · intro hd
+    have hneg := hd.neg
+    rwa [neg_zero] at hneg
+  · intro hd
+    have hneg := hd.neg
+    rw [neg_zero] at hneg
+    exact hneg.congr_of_eventuallyEq (Filter.Eventually.of_forall fun s ↦ (neg_neg _).symm)
+
+/-- **Premetric electromagnetic Hilbert energy-momentum current (`main.tex` lines 819, 824).**
+For `L = +(1 / 2) F ∧ H = - maxwellLagrangianForm rfl F H` (`H = κ F`), the coframe current
+`-hilbertCurrent` equals `(1 / 2) ((e_α ⌋ F) ∧ H - F ∧ (e_α ⌋ H))`. -/
+theorem premetricEM_hilbertCurrent_eq (C : SmoothCoframe I M 4) (F : SmoothForm I M ℝ 2)
+    (H : TwistedForm I M ℝ 2) (α : Fin 4) :
+    -hilbertCurrent C (show 2 + 2 = 3 + 1 by rfl) F H α =
+      (2⁻¹ : ℝ) •
+        (TwistedForm.cast (show 1 + 2 = 3 by rfl)
+            (TwistedForm.wedgeLeft (F.interior (C.frame α)) H) -
+          TwistedForm.cast (show 2 + 1 = 3 by rfl)
+            (TwistedForm.wedgeLeft F (H.interior (C.frame α)))) := by
+  rw [hilbertCurrent_def, ← smul_neg, neg_sub]
+  simp [wedgeInteriorRight_succ, interiorWedgeLeft_succ]
+
+/-- **`4`-dimensional tracelessness of the premetric electromagnetic Hilbert current (`main.tex`
+line 827).** -/
+theorem premetricEM_hilbertCurrent_traceless (C : SmoothCoframe I M 4) (F : SmoothForm I M ℝ 2)
+    (H : TwistedForm I M ℝ 2) :
+    (∑ α : Fin 4,
+      TwistedForm.cast (Nat.add_comm 1 3)
+        (TwistedForm.wedgeLeft (C.coframe α)
+          (-hilbertCurrent C (show 2 + 2 = 3 + 1 by rfl) F H α))) = 0 := by
+  simp only [map_neg, Finset.sum_neg_distrib, neg_eq_zero]
+  exact vacuumEM_hilbertCurrent_traceless C F H
+
+end PremetricElectromagnetism
+
+/-! ### Section 4.4: Premetric Coframe Gravity (`\label{pr-gr-1}`–`\label{prem-eq}`) -/
+
+section PremetricGravity
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M]
+
+/-- **Gravitational field strength (torsion `2`-form) `F^α = dϑ^α` (`main.tex` `\label{pr-gr-2}`,
+line 839).** -/
+def gravFieldStrength {n : ℕ} (C : SmoothCoframe I M n) (α : Fin n) : SmoothForm I M ℝ 2 :=
+  mextDerivₗ I 1 (C.coframe α)
+
+/-- **Homogeneous gravitational Bianchi identity `dF^α = 0` (`main.tex` `\label{pr-gr-1}`).** -/
+@[simp]
+theorem extDeriv_gravFieldStrength {n : ℕ} (C : SmoothCoframe I M n) (α : Fin n) :
+    mextDerivₗ I 2 (gravFieldStrength C α) = 0 := by
+  unfold gravFieldStrength
+  apply Subtype.ext; funext x; ext v
+  simp [mextDerivₗ_apply]
+
+/-- Premetric gravitational excitation components `H_α^{μν} = (1 / 2) ∑_{β,ρ,σ} χ_α^{μν}_β^{ρσ}
+F^β_{ρσ}` (`main.tex` `\label{pr-gr-4}`, line 850). -/
+def gravExcitationComp {n : ℕ} (C : SmoothCoframe I M n)
+    (χ_gr : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → C^∞⟮I, M; ℝ⟯)
+    (F : Fin n → SmoothForm I M ℝ 2) (α μ ν : Fin n) : C^∞⟮I, M; ℝ⟯ :=
+  (2⁻¹ : ℝ) •
+    ∑ β : Fin n, ∑ ρ : Fin n, ∑ σ : Fin n,
+      χ_gr α μ ν β ρ σ * C.untwistedComponent (F β) ![ρ, σ]
+
+/-- Premetric gravitational excitation `(n - 2)`-form `H_α = (1 / 2) ∑_{μ,ν} H_α^{μν}
+(e_μ ⌋ (e_ν ⌋ vol))` (`main.tex` `\label{pr-gr-3}`, line 844). -/
+def gravExcitationForm {n k : ℕ} (C : SmoothCoframe I M n) (vol : TwistedForm I M ℝ n)
+    (hk : 2 + k = n) (χ_gr : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → C^∞⟮I, M; ℝ⟯)
+    (F : Fin n → SmoothForm I M ℝ 2) (α : Fin n) : TwistedForm I M ℝ k :=
+  (2⁻¹ : ℝ) •
+    ∑ μ : Fin n, ∑ ν : Fin n,
+      gravExcitationComp C χ_gr F α μ ν •
+        (((TwistedForm.cast (show n = (k + 1) + 1 by omega) vol).interior
+          (C.frame ν)).interior (C.frame μ))
+
+/-- Skew-symmetry of `gravExcitationComp` in `(μ, ν)` from `\label{pr-gr-5}` (`main.tex` line
+854). -/
+theorem gravExcitationComp_skew {n : ℕ} (C : SmoothCoframe I M n)
+    (χ_gr : Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → C^∞⟮I, M; ℝ⟯)
+    (hχ_skew : ∀ α μ ν β ρ σ, χ_gr α ν μ β ρ σ = -χ_gr α μ ν β ρ σ)
+    (F : Fin n → SmoothForm I M ℝ 2) (α μ ν : Fin n) :
+    gravExcitationComp C χ_gr F α ν μ = -gravExcitationComp C χ_gr F α μ ν := by
+  unfold gravExcitationComp
+  have hsum :
+      (∑ β : Fin n, ∑ ρ : Fin n, ∑ σ : Fin n,
+        χ_gr α ν μ β ρ σ * C.untwistedComponent (F β) ![ρ, σ]) =
+      -∑ β : Fin n, ∑ ρ : Fin n, ∑ σ : Fin n,
+        χ_gr α μ ν β ρ σ * C.untwistedComponent (F β) ![ρ, σ] := by
+    simp only [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun β _ ↦ Finset.sum_congr rfl fun ρ _ ↦
+      Finset.sum_congr rfl fun σ _ ↦ ?_
+    rw [hχ_skew α μ ν β ρ σ, neg_mul]
+  rw [hsum, smul_neg]
+
+/-- **Gravitational Maxwell-type Lagrangian `4`-form `L_gr = -(1 / 2) ∑_α F^α ∧ H_α` (`main.tex`
+`\label{pr-gr-6}`, line 858).** -/
+def gravLagrangianForm (F : Fin 4 → SmoothForm I M ℝ 2) (H : Fin 4 → TwistedForm I M ℝ 2) :
+    TwistedForm I M ℝ 4 :=
+  ∑ α : Fin 4, maxwellLagrangianForm (show 2 + 2 = 4 by rfl) (F α) (H α)
+
+/-- **Gravitational energy-momentum `3`-form `{}^{\mathrm{(gr)}}Σ_α` (`main.tex` line 874).** -/
+def gravEnergyMomentumCurrent (C : SmoothCoframe I M 4) (F : Fin 4 → SmoothForm I M ℝ 2)
+    (H : Fin 4 → TwistedForm I M ℝ 2) (α : Fin 4) : TwistedForm I M ℝ 3 :=
+  -∑ β : Fin 4, hilbertCurrent C (show 2 + 2 = 3 + 1 by rfl) (F β) (H β) α
+
+/-- **Explicit formula
+`{}^{\mathrm{(gr)}}Σ_α = (1 / 2) ∑_β ((e_α ⌋ F^β) ∧ H_β - F^β ∧ (e_α ⌋ H_β))`
+(`main.tex` line 874).** -/
+theorem gravEnergyMomentumCurrent_eq (C : SmoothCoframe I M 4) (F : Fin 4 → SmoothForm I M ℝ 2)
+    (H : Fin 4 → TwistedForm I M ℝ 2) (α : Fin 4) :
+    gravEnergyMomentumCurrent C F H α =
+      (2⁻¹ : ℝ) •
+        ∑ β : Fin 4,
+          (TwistedForm.cast (show 1 + 2 = 3 by rfl)
+              (TwistedForm.wedgeLeft ((F β).interior (C.frame α)) (H β)) -
+            TwistedForm.cast (show 2 + 1 = 3 by rfl)
+              (TwistedForm.wedgeLeft (F β) ((H β).interior (C.frame α)))) := by
+  unfold gravEnergyMomentumCurrent
+  rw [← Finset.sum_neg_distrib, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun β _ ↦ premetricEM_hilbertCurrent_eq C (F β) (H β) α
+
+/-- **Coframe variation of the total premetric gravitational + matter Lagrangian `4`-form
+(`main.tex` `\label{pr-gr-6}`–`\label{prem-eq}`, lines 858–880).**
+Along any smooth `1`-parameter coframe family `C` with variation `δϑ^α`, `δ(dϑ^β) = d(δϑ^β)`,
+diagonal non-dynamical Hodge-type excitations `H_β = D_β(dϑ^β)`, and matter Lagrangian variation
+`δL_mat = ∑_α δϑ^α ∧ Σ_mat_α`,
+`δ(L_gr + L_mat) = - ∑_β d(δϑ^β ∧ H_β) - ∑_α δϑ^α ∧ (dH_α - {}^{\mathrm{(gr)}}Σ_α -
+{}^{\mathrm{(mat)}}Σ_α)`. -/
+theorem premetricGravity_lagrangian_variation [T2Space M]
+    {C : ℝ → SmoothCoframe I M 4} {δϑ : Fin 4 → SmoothForm I M ℝ 1}
+    (hϑ : ∀ α, HasUntwistedVariation (fun s ↦ (C s).coframe α) (δϑ α))
+    (hdϑ : ∀ β,
+      HasUntwistedVariation (fun s ↦ gravFieldStrength (C s) β) (mextDerivₗ I 1 (δϑ β)))
+    (D : Fin 4 → ℝ → HodgeTypeMap I M 4 2 2)
+    (hD : ∀ β, IsNonDynamicalTwistedMap C δϑ (fun s ↦ (D β s).toLinearMap))
+    {L_mat : ℝ → TwistedForm I M ℝ 4} {curMat : Fin 4 → TwistedForm I M ℝ 3}
+    (hmat : HasTwistedVariation L_mat
+      (∑ α : Fin 4, TwistedForm.wedgeLeft (δϑ α) (curMat α))) :
+    let F₀ : Fin 4 → SmoothForm I M ℝ 2 := fun β ↦ gravFieldStrength (C 0) β
+    let H₀ : Fin 4 → TwistedForm I M ℝ 2 := fun β ↦ D β 0 (F₀ β)
+    HasTwistedVariation
+      (fun s ↦
+        gravLagrangianForm (fun β ↦ gravFieldStrength (C s) β)
+          (fun β ↦ D β s (gravFieldStrength (C s) β)) + L_mat s)
+      (-(∑ β : Fin 4, TwistedForm.extDeriv 3 (TwistedForm.wedgeLeft (δϑ β) (H₀ β))) -
+        ∑ α : Fin 4,
+          TwistedForm.wedgeLeft (δϑ α)
+            (TwistedForm.extDeriv 2 (H₀ α) -
+              gravEnergyMomentumCurrent (C 0) F₀ H₀ α - curMat α)) := by
+  intro F₀ H₀
+  have hgr_β (β : Fin 4) :=
+    maxwellLagrangian_variation (show 2 + 2 = 3 + 1 by rfl) hϑ (D β) (hD β) (hdϑ β)
+  have hgr := HasTwistedVariation.sum Finset.univ fun β _ ↦ hgr_β β
+  have htot := hgr.add hmat
+  refine Eq.subst
+    (motive := HasTwistedVariation
+      (fun s ↦
+        gravLagrangianForm (fun β ↦ gravFieldStrength (C s) β)
+          (fun β ↦ D β s (gravFieldStrength (C s) β)) + L_mat s))
+    ?_ htot
+  -- Simplify `cast rfl` and expand `d(δϑ^β) ∧ H_β` via `maxwell_potential_leibniz`:
+  have hleib (β : Fin 4) :
+      TwistedForm.wedgeLeft (mextDerivₗ I 1 (δϑ β)) (H₀ β) =
+        TwistedForm.extDeriv 3 (TwistedForm.wedgeLeft (δϑ β) (H₀ β)) +
+          TwistedForm.wedgeLeft (δϑ β) (TwistedForm.extDeriv 2 (H₀ β)) := by
+    have hm := maxwell_potential_leibniz (show (1 + 1) + 2 = 3 + 1 by rfl) (δϑ β) (H₀ β)
+    simp only [pow_one, neg_one_smul, TwistedForm.cast_rfl, sub_neg_eq_add] at hm
+    exact hm
+  simp only [F₀, H₀, TwistedForm.cast_rfl, hleib]
+  have hcomb :
+      (∑ α : Fin 4,
+          TwistedForm.wedgeLeft (δϑ α)
+            (TwistedForm.extDeriv 2 ((D α 0) (gravFieldStrength (C 0) α)) -
+              gravEnergyMomentumCurrent (C 0) (fun β ↦ gravFieldStrength (C 0) β)
+                (fun β ↦ (D β 0) (gravFieldStrength (C 0) β)) α - curMat α)) =
+        (∑ α : Fin 4,
+            TwistedForm.wedgeLeft (δϑ α)
+              (TwistedForm.extDeriv 2 ((D α 0) (gravFieldStrength (C 0) α)))) +
+          (∑ α : Fin 4, ∑ β : Fin 4,
+              TwistedForm.wedgeLeft (δϑ α)
+                (hilbertCurrent (C 0) (show 2 + 2 = 3 + 1 by rfl) (gravFieldStrength (C 0) β)
+                  ((D β 0) (gravFieldStrength (C 0) β)) α)) -
+          ∑ α : Fin 4, TwistedForm.wedgeLeft (δϑ α) (curMat α) := by
+    unfold gravEnergyMomentumCurrent
+    simp_rw [sub_neg_eq_add, map_sub, map_add, map_sum]
+    rw [Finset.sum_sub_distrib, Finset.sum_add_distrib]
+  rw [hcomb]
+  simp only [neg_add_rev, sub_eq_add_neg, Finset.sum_add_distrib, Finset.sum_neg_distrib]
+  rw [Finset.sum_comm (f := fun x α ↦
+    TwistedForm.wedgeLeft (δϑ α)
+      (hilbertCurrent (C 0) (show 2 + 2 = 3 + 1 by rfl) (gravFieldStrength (C 0) x)
+        ((D x 0) (gravFieldStrength (C 0) x)) α))]
+  abel
+
+/-- **Variational Characterization of the Premetric Gravitational Field Equation
+(`main.tex` `\label{prem-eq}` and Einstein-type form line 879).**
+On a boundaryless Hausdorff `σ`-compact `4`-manifold `M`, the total coframe variation integral
+`∫_M (- ∑_β d(δϑ^β ∧ H_β) - ∑_α δϑ^α ∧ (dH_α - {}^{\mathrm{(gr)}}Σ_α - {}^{\mathrm{(mat)}}Σ_α))`
+vanishes for all compactly supported coframe variations `δϑ : Fin 4 → SmoothForm I M ℝ 1` **if and
+only if** `dH_α = {}^{\mathrm{(gr)}}Σ_α + {}^{\mathrm{(mat)}}Σ_α`, **if and
+only if** `dH_α - {}^{\mathrm{(gr)}}Σ_α = {}^{\mathrm{(mat)}}Σ_α` (`main.tex` line 879). -/
+theorem premetricGravity_fieldEquation_iff [BoundarylessManifold I M] [T2Space M]
+    [SigmaCompactSpace M] (C₀ : SmoothCoframe I M 4) (F₀ : Fin 4 → SmoothForm I M ℝ 2)
+    (H₀ : Fin 4 → TwistedForm I M ℝ 2) (curMat : Fin 4 → TwistedForm I M ℝ 3) :
+    let curGr := gravEnergyMomentumCurrent C₀ F₀ H₀
+    (∀ δϑ : Fin 4 → SmoothForm I M ℝ 1,
+        (∀ α, IsCompact (_root_.tsupport (α := E [⋀^Fin 1]→L[ℝ] ℝ) (δϑ α).1)) →
+        TwistedForm.integral C₀.dim_eq
+          (-(∑ β : Fin 4, TwistedForm.extDeriv 3 (TwistedForm.wedgeLeft (δϑ β) (H₀ β))) -
+            ∑ α : Fin 4,
+              TwistedForm.wedgeLeft (δϑ α)
+                (TwistedForm.extDeriv 2 (H₀ α) - curGr α - curMat α)) = 0) ↔
+      (∀ α : Fin 4, TwistedForm.extDeriv 2 (H₀ α) = curGr α + curMat α) ∧
+        (∀ α : Fin 4, TwistedForm.extDeriv 2 (H₀ α) - curGr α = curMat α) := by
+  intro curGr
+  have hequiv_eq :
+      ((∀ α : Fin 4, TwistedForm.extDeriv 2 (H₀ α) = curGr α + curMat α) ∧
+        (∀ α : Fin 4, TwistedForm.extDeriv 2 (H₀ α) - curGr α = curMat α)) ↔
+        ∀ α : Fin 4, TwistedForm.extDeriv 2 (H₀ α) - curGr α - curMat α = 0 := by
+    constructor
+    · rintro ⟨h1, _⟩ α
+      rw [h1 α]
+      abel
+    · intro h0
+      refine ⟨fun α ↦ ?_, fun α ↦ sub_eq_zero.mp (h0 α)⟩
+      have h := sub_eq_zero.mp (h0 α)
+      calc
+        TwistedForm.extDeriv 2 (H₀ α) = (TwistedForm.extDeriv 2 (H₀ α) - curGr α) + curGr α := by
+          abel
+        _ = curGr α + curMat α := by rw [h]; exact add_comm _ _
+  rw [hequiv_eq]
+  -- Show that Stokes' theorem eliminates the exact boundary term `- ∑_β d(δϑ^β ∧ H_β)`:
+  have hbd_zero (δϑ : Fin 4 → SmoothForm I M ℝ 1)
+      (hcomp : ∀ α, IsCompact (_root_.tsupport (α := E [⋀^Fin 1]→L[ℝ] ℝ) (δϑ α).1)) :
+      TwistedForm.integral C₀.dim_eq
+        (∑ β : Fin 4, TwistedForm.extDeriv 3 (TwistedForm.wedgeLeft (δϑ β) (H₀ β))) = 0 := by
+    rw [← map_sum, TwistedForm.integral_extDeriv_eq_zero C₀.dim_eq]
+    have hsum_comp :
+        ∀ (u : Finset (Fin 4)),
+          (∑ β ∈ u, TwistedForm.wedgeLeft (δϑ β) (H₀ β)).HasCompactSupport := by
+      intro u
+      induction u using Finset.induction_on with
+      | empty => simpa using TwistedForm.hasCompactSupport_zero
+      | insert a s ha ih =>
+        rw [Finset.sum_insert ha]
+        exact (TwistedForm.hasCompactSupport_wedgeLeft_of_left (hcomp a) (H₀ a)).add ih
+    exact hsum_comp Finset.univ
+  constructor
+  · intro hint α₀
+    -- Test with `δϑ β = if β = α₀ then φ else 0` for arbitrary compactly supported `1`-form `φ`:
+    set R := TwistedForm.extDeriv 2 (H₀ α₀) - curGr α₀ - curMat α₀
+    have : NeZero 4 := ⟨by decide⟩
+    refine C₀.eq_zero_of_forall_wedgeLeft_revBasisForm (show 3 + 1 = 4 by rfl) R fun μ ↦ ?_
+    apply (TwistedForm.cast (I := I) (M := M) (F := ℝ) (show 1 + 3 = 4 by rfl)).injective
+    rw [map_zero, TwistedForm.cast_rfl]
+    refine TwistedForm.eq_zero_of_forall_integral_smul_eq_zero C₀.dim_eq _ fun f hf ↦ ?_
+    let φ : SmoothForm I M ℝ 1 := f • C₀.revBasisForm μ
+    have hφ_comp : IsCompact (_root_.tsupport (α := E [⋀^Fin 1]→L[ℝ] ℝ) φ.1) := by
+      refine hf.of_isClosed_subset (isClosed_tsupport _) (closure_minimal ?_ (isClosed_tsupport f))
+      intro x hx
+      by_contra hnx
+      apply hx
+      have hf0 : f x = 0 := image_eq_zero_of_notMem_tsupport hnx
+      change (φ.1 x : TangentSpace I x [⋀^Fin 1]→L[ℝ] ℝ) = 0
+      ext vec
+      simp [φ, hf0]
+    let δϑ : Fin 4 → SmoothForm I M ℝ 1 := fun β ↦ if β = α₀ then φ else 0
+    have hδ_comp (β : Fin 4) :
+        IsCompact (_root_.tsupport (α := E [⋀^Fin 1]→L[ℝ] ℝ) (δϑ β).1) := by
+      by_cases hβ : β = α₀
+      · simpa [δϑ, hβ] using hφ_comp
+      · refine isCompact_empty.of_isClosed_subset (isClosed_tsupport _)
+          (closure_minimal ?_ isClosed_empty)
+        intro x hx
+        simp only [δϑ, hβ, ↓reduceIte] at hx
+        exact hx rfl
+    have hval := hint δϑ hδ_comp
+    have hbd_c :
+        (∑ β : Fin 4,
+          TwistedForm.extDeriv 3 (TwistedForm.wedgeLeft (δϑ β) (H₀ β))).HasCompactSupport := by
+      have h1 : ∀ u : Finset (Fin 4),
+          (∑ β ∈ u,
+            TwistedForm.extDeriv 3 (TwistedForm.wedgeLeft (δϑ β) (H₀ β))).HasCompactSupport := by
+        intro u
+        induction u using Finset.induction_on with
+        | empty => simpa using TwistedForm.hasCompactSupport_zero
+        | insert a s ha ih =>
+          rw [Finset.sum_insert ha]
+          have hca :
+              (TwistedForm.extDeriv 3
+                (TwistedForm.wedgeLeft (δϑ a) (H₀ a))).HasCompactSupport := by
+            have hcw := TwistedForm.hasCompactSupport_wedgeLeft_of_left (hδ_comp a) (H₀ a)
+            rw [TwistedForm.hasCompactSupport_iff] at hcw
+            rw [TwistedForm.hasCompactSupport_iff, TwistedForm.toCoverForm_extDeriv,
+              mextDerivₗ_apply]
+            exact hcw.of_isClosed_subset (isClosed_tsupport _)
+              (RoughForm.tsupport_mextDeriv_subset _)
+          exact hca.add ih
+      exact h1 Finset.univ
+    have hsum_single :
+        (∑ α : Fin 4,
+          TwistedForm.wedgeLeft (δϑ α) (TwistedForm.extDeriv 2 (H₀ α) - curGr α - curMat α)) =
+        TwistedForm.wedgeLeft φ R := by
+      rw [Finset.sum_eq_single α₀]
+      · simp [δϑ, R]
+      · intro α _ hne; simp [δϑ, hne]
+      · intro hm; exact absurd (Finset.mem_univ _) hm
+    rw [hsum_single] at hval
+    have hR_c : (TwistedForm.wedgeLeft φ R).HasCompactSupport :=
+      TwistedForm.hasCompactSupport_wedgeLeft_of_left hφ_comp R
+    rw [TwistedForm.integral_sub C₀.dim_eq hbd_c.neg hR_c, TwistedForm.integral_neg,
+      hbd_zero δϑ hδ_comp, neg_zero, zero_sub, neg_eq_zero] at hval
+    rw [← TwistedForm.wedgeLeft_smul_contMDiffMap_left]
+    exact hval
+  · intro h0 δϑ hcomp
+    simp_rw [h0, map_zero, Finset.sum_const_zero, sub_zero, TwistedForm.integral_neg,
+      hbd_zero δϑ hcomp, neg_zero]
+
+end PremetricGravity
+
+end Papers.arxiv_2211_03092

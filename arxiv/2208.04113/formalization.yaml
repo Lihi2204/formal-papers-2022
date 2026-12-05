@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2208.04113"
+  description: "Lean 4 formalization of \"Distribution of rooks on a chess-board representing a Latin square partitioned by a subsystem\" (arXiv:2208.04113)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Distribution of rooks on a chess-board representing a Latin square partitioned by a subsystem"
+    authors:
+      - "Béla Jónás"
+    id: "https://arxiv.org/abs/2208.04113"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2208.04113"
+    source_category: "arxiv"
+    arxiv: "2208.04113"
+    arxiv_version: "v2"
+    submitted_date: "2026-07-20"
+    updated_date: "2026-08-21"
+    venue: "Ann. Univ. Sci. Budapest. Sect. Math. 65 (2022), 43-68"
+    note: "source_tarball_sha256=3ac154adfe309041d23ceac90af6d00a5813eff51f64da7b981e568277fc9b0b"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Section 4, Corollary 4.41 (arXiv:2208.04113v2): existential vs. all-axis largeness for d >= 3; see README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

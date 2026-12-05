@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2208.05405"
+  description: "Complete Lean 4 formalization of Alexander Barvinok, *Computing the theta function* (`arXiv:2208.05405`, June 4, 2023 manuscript), covering Sections 1–8."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Computing the theta function"
+    authors:
+      - "Alexander Barvinok"
+    id: "https://arxiv.org/abs/2208.05405"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    updated_date: "2023-06-04"
+    url: "https://arxiv.org/abs/2208.05405"
+    source_category: "arxiv"
+    arxiv: "2208.05405"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.NA"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness gates."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and axiom checks."

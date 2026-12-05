@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2204.13241"
+  description: "Lean 4 formalization of \"Computational Approaches to Model X-ray Photon Correlation Spectroscopy from Molecular Dynamics\" (arXiv:2204.13241)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Computational Approaches to Model X-ray Photon Correlation Spectroscopy from Molecular Dynamics"
+    authors:
+      - "Shaswat Mohanty"
+      - "Christopher B. Cooper"
+      - "Hui Wang"
+      - "Mengning Liang"
+      - "Wei Cai"
+    id: "https://arxiv.org/abs/2204.13241"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2204.13241"
+    source_category: "arxiv"
+    arxiv: "2204.13241"
+    submitted_date: "2022-04-27"
+    updated_date: "2023-01-05"
+    doi: "10.1088/1361-651X/ac860c"
+    venue: "Modelling and Simulation in Materials Science and Engineering 30 (2022) 075004"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "physics.atom-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (minor Case-1 printed-index repair for eq:beta_alt_int)"
+
+review:
+  status: "agent-reviewed"

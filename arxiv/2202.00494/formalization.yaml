@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2202.00494"
+  description: "Lean 4 formalization of \"Optimal Decision Theory for Diagnostic Testing: Minimizing Indeterminate Classes with Applications to Saliva-Based SARS-CoV-2 Antibody Assays\" (arXiv:2202.00494)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Optimal Decision Theory for Diagnostic Testing: Minimizing Indeterminate Classes with Applications to Saliva-Based SARS-CoV-2 Antibody Assays"
+    authors:
+      - "Paul N. Patrone"
+      - "Prajakta Bedekar"
+      - "Nora Pisanic"
+      - "Yukari C. Manabe"
+      - "David L. Thomas"
+      - "Christopher D. Heaney"
+      - "Anthony J. Kearsley"
+    id: "https://arxiv.org/abs/2202.00494"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2202.00494"
+    source_category: "arxiv"
+    arxiv: "2202.00494"
+    arxiv_version: "v1"
+    submitted_date: "2022-01-31"
+    updated_date: "2022-01-31"
+    venue: "arXiv stat.ME (2022)"
+
+classification:
+  arxiv:
+    - "stat.ME"
+    - "math.OC"
+    - "math.PR"
+    - "physics.bio-ph"
+    - "q-bio.QM"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

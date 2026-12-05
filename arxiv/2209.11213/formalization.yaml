@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2209.11213"
+  description: "Lean 4 formalization of \"Timely Multi-Process Estimation with Erasures\" (arXiv:2209.11213)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Timely Multi-Process Estimation with Erasures"
+    authors:
+      - "Karim Banawan"
+      - "Ahmed Arafa"
+      - "Karim G. Seddik"
+    id: "https://arxiv.org/abs/2209.11213"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2209.11213"
+    source_category: "arxiv"
+    arxiv: "2209.11213"
+    arxiv_version: "v1"
+    submitted_date: "2022-09-22"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "cs.NI"
+    - "cs.SY"
+    - "eess.SP"
+    - "eess.SY"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Documented in README.md under Formalization Notes: (1) Section IV (main_Asilomar.tex:201, 210-224, 260) causal w(Z_prev) vs. same-epoch policySumMSE discrepancy, with exact K=1, eps=0 equivalence (causal_singleProcess_noErasure_avgMSE_eq_policySumMSE) and general decoupled-causal counterexample (thm1_causal_strictly_beaten_by_const, thm1_causal_not_isMinOn); (2) Section V Fig. 4 non-antitonicity of optimalThreshold in theta_2 at fmax=1.5, eps=0 (main_Asilomar.tex:301; not_antitoneOn_fig4_optimalThreshold_15_eps0); (3) Fig. 4 prose (line 301) vs. caption (line 312) parameter mismatch; (4) Fig. 3 K=2, fmax=0.95 binding at eps=0 (line 299; fig3_K2_fmax095_eps0_binding) and Fig. 2 rounded crossover near 0.696 (line 289)."
+
+review:
+  status: "agent-reviewed"

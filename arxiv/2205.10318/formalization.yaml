@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2205.10318"
+  description: "Lean 4 formalization of \"When action is not least for systems with action-dependent Lagrangians\" (arXiv:2205.10318)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "When action is not least for systems with action-dependent Lagrangians"
+    authors:
+      - "Joseph Ryan"
+    id: "https://arxiv.org/abs/2205.10318"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2205.10318"
+    source_category: "arxiv"
+    arxiv: "2205.10318"
+    arxiv_version: "v2"
+    submitted_date: "2022-05-18"
+    updated_date: "2023-03-20"
+    doi: "10.1063/5.0099612"
+    venue: "J. Math. Phys. 64, 032901 (2023)"
+    note: "source_tarball_sha256=b13ebe44b70ce280fe0c0d72e6c8bf1f26c00d31184a70770cfde0b7037ba17f"
+
+classification:
+  arxiv:
+    - "physics.class-ph"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound)."

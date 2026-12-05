@@ -1,0 +1,139 @@
+# Formalization of *A Criterion and a Cramér–Wold Device for Quasi-Infinite Divisibility for Discrete Multivariate Probability Laws* (`arXiv:2210.12313`)
+
+## Formalization Notes
+
+This document records the compiled-source statement discrepancy and proof-step refinements
+identified while formalizing I. A. Alexeev and A. A. Khartov, *A criterion and a Cramér–Wold
+device for quasi-infinite divisibility for discrete multivariate probability laws*
+(`arXiv:2210.12313`; published in *Electronic Journal of Probability*, 2023,
+DOI `10.1214/23-ejp1032`). Only the compiled body of the paper is considered; commented-out source
+lines are excluded.
+
+### Statement Discrepancies (with Counterexamples and Adjusted Formulations)
+
+### 1. Section 2, Equation (5) commentary (`main.tex`, p. 2, line 164)
+
+- **Compiled source statement**: Following the definition in Equation (5) of the coordinatewise
+  $\mathbb{Z}^d$-module span $\langle Y \rangle$ of a subset $Y \subset \mathbb{C}^d$ (applied in
+  the paper to subsets $Y \subset \mathbb{R}^d$), the text states:
+  > "It is easily seen that $Y \subset \langle Y \rangle$, $\bar{0} \in \langle Y \rangle$. If a
+  > countable set $Y \ne \varnothing$, then $\langle Y \rangle$ is an infinite countable set."
+- **Note**: For the singleton $Y = \{\bar{0}\} \subset \mathbb{R}^d$ (which arises as the
+  support $X = \{\bar{0}\}$ of the degenerate Dirac probability law $\delta_{\bar{0}}$, satisfying
+  all standing assumptions of Equation (3) with $x_1 = \bar{0}$ and $p_{x_1} = 1$), $Y$ is
+  nonempty and countable, yet $\langle \{\bar{0}\} \rangle = \{\bar{0}\}$ has cardinality $1$ and
+  is therefore finite rather than infinite.
+- **Compiling Lean counterexample**: `Papers.arxiv_2210_12313.not_infinite_coordZSpan_singleton_zero`
+  in [`Papers/arxiv_2210_12313/CoordModule.lean`](Papers/arxiv_2210_12313/CoordModule.lean) proves
+  for every $d \in \mathbb{N}$ that `{(0 : EuclideanSpace ℝ (Fin d))}` is nonempty and countable
+  while `¬ (coordZSpan {0}).Infinite` (with `Papers.arxiv_2210_12313.coordZSpan_singleton_zero`
+  proving `coordZSpan {0} = {0}`).
+- **Sharp amended statements**:
+  - `Papers.arxiv_2210_12313.countable_coordZSpan`
+    ([`Papers/arxiv_2210_12313/CoordModule.lean`](Papers/arxiv_2210_12313/CoordModule.lean)): for
+    every countable set $Y \subseteq \mathbb{R}^d$, $\langle Y \rangle$ is countable.
+  - `Papers.arxiv_2210_12313.infinite_coordZSpan_iff_exists_ne_zero`
+    ([`Papers/arxiv_2210_12313/CoordModule.lean`](Papers/arxiv_2210_12313/CoordModule.lean)): for
+    any set $Y \subseteq \mathbb{R}^d$, $\langle Y \rangle$ is infinite if and only if there exists
+    $y \in Y$ with $y \ne \bar{0}$.
+
+### Proof-Step Notes (Valid Statements)
+
+The following compiled theorem statements are mathematically valid as printed, though two
+intermediate basis-selection steps in Section 4 require minor algebraic refinements addressed
+directly in the Lean proofs:
+
+- **Section 4, Proof of Theorem 5, Case 2 (`main.tex`, p. 4, line 260)**:
+  For a finite support $Y = \{y_1, \dots, y_n\} \subset \mathbb{R}^d$ with coordinate projections
+  $Y^{(j)} = \{y_1^{(j)}, \dots, y_n^{(j)}\} \subset \mathbb{R}$, the proof states that one can
+  choose nonzero elements $\beta_1^{(j)}, \dots, \beta_{m_j}^{(j)} \in Y^{(j)}$ forming a
+  $\mathbb{Z}$-basis of $\mathrm{span}_{\mathbb{Z}}(Y^{(j)})$. A $\mathbb{Z}$-basis of
+  $\mathrm{span}_{\mathbb{Z}}(Y^{(j)})$ cannot in general be chosen as a subset of $Y^{(j)}$
+  itself: for $Y^{(j)} = \{0, 2, 3\} \subset \mathbb{R}$ (arising, for example, from the discrete
+  probability law $\frac{1}{2}\delta_0 + \frac{1}{4}\delta_2 + \frac{1}{4}\delta_3$ on
+  $\mathbb{R}$), $\mathrm{span}_{\mathbb{Z}}(\{0, 2, 3\}) = \mathbb{Z}$, whose $\mathbb{Z}$-bases
+  $\{\pm 1\}$ do not belong to $\{0, 2, 3\}$
+  (`Papers.arxiv_2210_12313.not_exists_zBasis_subset_two_three` in
+  [`Papers/arxiv_2210_12313/CoordModule.lean`](Papers/arxiv_2210_12313/CoordModule.lean)). By the
+  structure theorem for finitely generated torsion-free $\mathbb{Z}$-modules, a finite
+  $\mathbb{Z}$-linearly independent basis $\beta_1^{(j)}, \dots, \beta_{m_j}^{(j)}$ of
+  $\mathrm{span}_{\mathbb{Z}}(Y^{(j)})$ always exists inside
+  $\mathrm{span}_{\mathbb{Z}}(Y^{(j)}) \setminus \{0\}$
+  (`Papers.arxiv_2210_12313.exists_coord_int_basis_of_finite`), which suffices for the Kronecker
+  approximation argument in
+  [`Papers/arxiv_2210_12313/AlmostPeriodicLevy.lean`](Papers/arxiv_2210_12313/AlmostPeriodicLevy.lean).
+- **Section 4, Proof of Theorem 4 (`main.tex`, p. 8, lines 519–525)**:
+  For countable coordinate supports
+  $X^{(j)} = \{x_k^{(j)} : p_{x_k} > 0, k \in \mathbb{N}\} \subset \mathbb{R}$ with
+  $X^{(j)} \ne \{0\}$, the proof selects a countable $\mathbb{Z}$-linearly independent family
+  $\{\beta_l^{(j)} : l \in \mathcal{I}^{(j)}\} \subset X^{(j)}$ over which every $x_k^{(j)}$
+  expands as a finite $\mathbb{Z}$-linear combination. In general, a countable additive subgroup
+  of $\mathbb{R}$ generated by $X^{(j)}$ need not be a free $\mathbb{Z}$-module and need not
+  admit any $\mathbb{Z}$-basis: for the dyadic support
+  $D = \{2^{-(k+1)} : k \in \mathbb{N}\} \subset \mathbb{R}$ (arising, for example, from the
+  geometric discrete probability law $\sum_{k=0}^\infty 2^{-(k+1)}\delta_{2^{-(k+1)}}$),
+  $\mathrm{span}_{\mathbb{Z}}(D) = \mathbb{Z}[1/2]$ is $2$-divisible and not free over $\mathbb{Z}$
+  (`Papers.arxiv_2210_12313.not_exists_zBasis_dyadic_support` in
+  [`Papers/arxiv_2210_12313/CoordModule.lean`](Papers/arxiv_2210_12313/CoordModule.lean)).
+  Selecting the Cramér–Wold vector $c \in \mathbb{R}^d$ via the countable $\mathbb{Q}$-spans
+  $\mathrm{span}_{\mathbb{Q}}(X^{(j)})$
+  (`Papers.arxiv_2210_12313.exists_cramerWold_direction_of_countable`) furnishes both injectivity
+  of $u \mapsto \langle c, u \rangle$ on $\langle X \rangle$
+  (`Papers.arxiv_2210_12313.injOn_inner_coordZSpan`) and $\mathbb{Z}$-linear independence of the
+  finite-truncation coordinate $\mathbb{Z}$-bases
+  (`Papers.arxiv_2210_12313.linearIndependent_int_cramerWold_sigma`), completing both parts of
+  Theorem 4 in [`Papers/arxiv_2210_12313/MainResults.lean`](Papers/arxiv_2210_12313/MainResults.lean)
+  without assuming global countable $\mathbb{Z}$-bases.
+
+## Source & Attribution
+
+- **Title**: *A criterion and a Cramér–Wold device for quasi-infinite divisibility for discrete
+  multivariate probability laws*
+- **Author(s)**: I. A. Alexeev and A. A. Khartov
+- **Copyright**: Copyright © 2023 the authors (retained under CC BY 4.0)
+- **Source**: <https://arxiv.org/abs/2210.12313> (`arXiv:2210.12313`, 2022 preprint; published in
+  *Electronic Journal of Probability*, 2023, DOI `10.1214/23-ejp1032`)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`,
+  <https://creativecommons.org/licenses/by/4.0/>, legal code at
+  <https://creativecommons.org/licenses/by/4.0/legalcode>)
+- **Disclaimer of Warranties**: The source paper and this adapted formalization are provided
+  without warranties of any kind (see Section 5 of the CC BY 4.0 legal code at
+  <https://creativecommons.org/licenses/by/4.0/legalcode>).
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2210_12313.lean`,
+  `Papers/arxiv_2210_12313/*.lean`, and `README.md`) is an AI-generated adaptation translating and
+  verifying the definitions, lemmas, theorems, and corollaries of the paper in Lean 4. No
+  endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Mathematical Scope
+
+- **Scope**: Formalizes every formalizable definition, equation, theorem, and corollary in the
+  compiled body of `main.tex` (Sections 1–4, excluding commented-out lines) under standard Lean
+  axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- **Discrepancies and repairs**: One minor compiled-source statement discrepancy (Section 2, p. 2,
+  line 164, regarding infinitude of $\langle Y \rangle$ when $Y = \{\bar{0}\}$) and two proof-step
+  refinements (Section 4, p. 4, line 260, and p. 8, lines 519–525, regarding coordinate
+  $\mathbb{Z}$-bases versus countable $\mathbb{Q}$-spans) are documented in
+  [Formalization Notes](#formalization-notes) with compiling Lean counterexamples on genuine
+  carriers and sharp amended theorems.
+
+## Section-to-Module Mapping
+
+| Source section | Mathematical content | Lean module |
+|:--- |:--- |:--- |
+| Section 1 (background: Berger–Lindner, Balan–Krishtal, Gröchenig, Levitan–Zhikov) | Multidimensional torus Wiener logarithm theorem, Bohr compactification `BohrEuc d`, Wiener–Bohr $1/f$ theorem, Parseval bound, Bochner almost periodicity, second-difference bounds | `PaperLib.Analysis.Fourier.AlmostPeriodic.TorusWiener`, `PaperLib.Analysis.Fourier.AlmostPeriodic.BohrWiener` |
+| Section 1 (Berger–Kutlu–Lindner, Equation (1)) | Quasi-infinitely divisible probability measures, nonvanishing characteristic functions, unique continuous logarithms, signed quasi-Lévy triplets | `PaperLib.Probability.LevyProcess.QuasiInfinitelyDivisible` |
+| Section 2 (Equation (5)) & Section 4 | Coordinatewise $\mathbb{Z}^d$-module span `coordZSpan`, finite coordinate $\mathbb{Z}$-bases, Kronecker approximation, countable $\mathbb{Q}$-span Cramér–Wold selectors, counterexample witnesses | [`Papers/arxiv_2210_12313/CoordModule.lean`](Papers/arxiv_2210_12313/CoordModule.lean) |
+| Section 1 (Theorem 1) & Section 2 (Equations (3)–(4)) | Discrete multivariate probability laws `discreteLaw`, multivariate CDFs, characteristic functions, $\mathbb{Z}^d$ periodicity, 1D projections, discrete Lévy equivalences | [`Papers/arxiv_2210_12313/DiscreteLaw.lean`](Papers/arxiv_2210_12313/DiscreteLaw.lean) |
+| Section 3 (Theorems 5–6) & Section 4 | Sufficient positive-infimum criterion and four-way `TFAE` characterization for separated-from-zero almost periodic Fourier series | [`Papers/arxiv_2210_12313/AlmostPeriodicLevy.lean`](Papers/arxiv_2210_12313/AlmostPeriodicLevy.lean) |
+| Section 1 (Theorems 1–2) & Section 2 (Theorems 3–4) & Section 4 | Quasi-infinite divisibility criterion and $\langle X \rangle$-supported Lévy representation, Cramér–Wold devices for QID and ID, $\mathbb{Z}^d$ corollaries, $\mathbb{R}^2$ non-lattice witnesses | [`Papers/arxiv_2210_12313/MainResults.lean`](Papers/arxiv_2210_12313/MainResults.lean) |
+| Umbrella | Public re-export of all paper modules | [`Papers/arxiv_2210_12313.lean`](Papers/arxiv_2210_12313/) |
+
+## Verification
+
+From the repository root:
+
+```bash
+lake build
+lake exe runLinter --no-build
+lake exe axioms --module Papers.arxiv_2210_12313
+```

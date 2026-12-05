@@ -1,0 +1,1448 @@
+module
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Igor Konnov, "Primal-Dual Method for
+   Optimization Problems with Changing Constraints", arXiv:2201.00334,
+   https://arxiv.org/abs/2201.00334. Original paper copyright (c) 2022 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
+-/
+
+public import Papers.arxiv_2201_00334.MultiAgentGraph
+public import Papers.arxiv_2201_00334.PrimalDualMethod
+
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# Decentralized Primal-Dual Method for Multi-Agent Optimization with Changing Constraints
+
+This module formalizes the decentralized multi-agent primal-dual algorithm (PDMI), its exact
+equivalence with the general primal-dual method (PDM), repaired basic-index and Slater convergence
+results, unconditional convergence when unconstrained solutions lie in the consensus subspace,
+constant-stepsize convergence via uniform maximum-degree bounds, penalized feasibility convergence,
+a two-disk counterexample to the literal un-repaired basic-index statement, and a non-degenerate
+three-agent convergence witness under standard Lean axioms.
+
+## Main declarations
+
+- Decentralized PDMI sequence and PDM equivalence: `IsPDMISeq`, `isPDMISeq_def`,
+  `isPDMISeq_iff`, `IsPDMISeq.mem_X`, `IsPDMISeq.mem_dualSubspace`, `IsPDMISeq.lam_pos`,
+  `isPDMISeq_iff_isPDMSeq`, `existsUnique_isPDMISeq`.
+- Repaired basic-index and Slater corollaries: `pdmi_convergence_of_isBasicIndexSet`,
+  `pdmi_convergence_of_commGraph_connected`, `pdmi_convergence_of_multiAgentStepsizeCond`,
+  `pdmi_convergence_of_isBasicIndexSet_eventually`,
+  `pdmi_tendsto_of_isBasicIndexSet_of_subset_succ`,
+  `pdmi_tendsto_of_isBasicIndexSet_of_succ_subset`, `pdmi_convergence_of_interior_inter`,
+  `pdmi_convergence_of_eq_univ`.
+- Unconditional convergence when unconstrained minimizers satisfy consensus:
+  `pdmi_convergence_of_unconstrainedSolSet_inter`,
+  `pdmi_convergence_of_unconstrainedSolSet_inter_of_multiAgentStepsizeCond`,
+  `pdmi_convergence_of_unconstrainedSolSet_inter_of_commGraph_connected`,
+  `pdmi_convergence_of_unconstrainedSolSet_inter_eventually`,
+  `pdmi_tendsto_of_unconstrainedSolSet_inter_of_subset_succ`,
+  `pdmi_tendsto_of_unconstrainedSolSet_inter_of_succ_subset`.
+- Uniform degree-bound strategy and penalized feasibility convergence:
+  `pdmi_convergence_of_const_stepsize_of_maxDegree_le`,
+  `pdmi_unconstrained_convergence_of_const_stepsize_of_maxDegree_le`,
+  `pdmi_convergence_feasibility`.
+- Two-disk counterexample and three-agent witness: `twoDiskSet`, `twoDiskObj`,
+  `twoDisk_fullSaddlePointSet_empty`, `exists_counterexample_unrepaired_cor_4_1`,
+  `threeAgentCenter`, `threeAgentSet`, `threeAgentObj`,
+  `threeAgent_converges_of_const_stepsize`.
+
+## Source correspondence
+
+Formalizes Section 4 part 2 (, `main.tex` lines
+709–793 and lines 812–835):
+- Method (PDMI) (`\eqref{eq:4.6}`–`\eqref{eq:4.8}`, lines 709–760): `IsPDMISeq`,
+  `isPDMISeq_iff_isPDMSeq`, `existsUnique_isPDMISeq`.
+- Corollary (, lines 765–775): repaired statements
+  `pdmi_convergence_of_isBasicIndexSet`, `pdmi_convergence_of_commGraph_connected`,
+  `pdmi_convergence_of_multiAgentStepsizeCond`, `pdmi_convergence_of_isBasicIndexSet_eventually`,
+  monotone rules `pdmi_tendsto_of_isBasicIndexSet_of_{subset_succ,succ_subset}`, and Slater
+  corollaries `pdmi_convergence_of_{interior_inter,eq_univ}`.
+- Corollary (, lines 780–792):
+  `pdmi_convergence_of_unconstrainedSolSet_inter*` and monotone variants.
+- Constant-stepsize degree-bound strategy and penalized feasibility (lines 812–835):
+  `pdmi_convergence_of_const_stepsize_of_maxDegree_le`,
+  `pdmi_unconstrained_convergence_of_const_stepsize_of_maxDegree_le`,
+  `pdmi_convergence_feasibility`.
+
+## Formalization Notes
+
+In `main.tex`, Corollary  (lines 765–775)
+inherits the missing constraint qualification from Theorem : under assumptions
+(B1)–(B2) and the stepsize condition alone, even when $I_k = L$ is nonempty and connected for
+every $k$, the full saddle-point set $W^*$ can be empty and both parts (i) and (ii) fail. The
+two-disk instance (`twoDiskSet`, `twoDiskObj`, `exists_counterexample_unrepaired_cor_4_1`)
+exhibits an explicit counterexample. Adding `(fullSaddlePointSet ...).Nonempty` or an interior
+Slater / full-space qualification repairs both parts.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+namespace Papers.arxiv_2201_00334
+
+open Filter Topology
+open scoped InnerProductSpace
+
+/-! ### Method (PDMI) and equivalence with PDM -/
+
+section PDMI
+
+/-- Predicate characterizing sequences `(x, p, y)` generated by the decentralized multi-agent
+primal-dual method (PDMI) over constraint sets `X_i`, objectives `f_i`, arc endpoints
+`(src, tgt)`, active index sets `I`, and stepsizes `lam`. -/
+def IsPDMISeq {m l n : ℕ} (src tgt : Fin l → Fin m)
+    (X_i : Fin m → Set (EuclideanSpace ℝ (Fin n)))
+    (f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
+    (I : ℕ → Finset (Fin l)) (lam : ℕ → ℝ) (x : ℕ → PrimalSpace m n)
+    (p y : ℕ → DualSpace l n) : Prop :=
+  (∀ s : Fin m, primalBlock (x 0) s ∈ X_i s) ∧
+    (∀ i : Fin l, i ∉ I 0 → dualBlock (y 0) i = 0) ∧
+    ∀ k : ℕ, 1 ≤ k →
+      0 < lam k ∧
+      (∀ s : Fin m, ∀ i ∈ outArcs src (I k) s,
+        dualBlock (p k) i = dualBlock (y (k - 1)) i +
+          lam k • (primalBlock (x (k - 1)) (src i) - primalBlock (x (k - 1)) (tgt i))) ∧
+      (∀ i : Fin l, i ∉ I k → dualBlock (p k) i = 0) ∧
+      (∀ s : Fin m, IsProxMinOn (X_i s)
+        (fun u ↦ f_i s u + ⟪dualAggregate src tgt (I k) (p k) s, u⟫_ℝ)
+        (lam k) (primalBlock (x (k - 1)) s) (primalBlock (x k) s)) ∧
+      (∀ s : Fin m, ∀ i ∈ outArcs src (I k) s,
+        dualBlock (y k) i = dualBlock (y (k - 1)) i +
+          lam k • (primalBlock (x k) (src i) - primalBlock (x k) (tgt i))) ∧
+      (∀ i : Fin l, i ∉ I k → dualBlock (y k) i = 0)
+
+/-- Definition of `IsPDMISeq`. -/
+theorem isPDMISeq_def {m l n : ℕ} (src tgt : Fin l → Fin m)
+    (X_i : Fin m → Set (EuclideanSpace ℝ (Fin n)))
+    (f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
+    (I : ℕ → Finset (Fin l)) (lam : ℕ → ℝ) (x : ℕ → PrimalSpace m n)
+    (p y : ℕ → DualSpace l n) :
+    IsPDMISeq src tgt X_i f_i I lam x p y ↔
+      (∀ s : Fin m, primalBlock (x 0) s ∈ X_i s) ∧
+        (∀ i : Fin l, i ∉ I 0 → dualBlock (y 0) i = 0) ∧
+        ∀ k : ℕ, 1 ≤ k →
+          0 < lam k ∧
+          (∀ s : Fin m, ∀ i ∈ outArcs src (I k) s,
+            dualBlock (p k) i = dualBlock (y (k - 1)) i +
+              lam k • (primalBlock (x (k - 1)) (src i) - primalBlock (x (k - 1)) (tgt i))) ∧
+          (∀ i : Fin l, i ∉ I k → dualBlock (p k) i = 0) ∧
+          (∀ s : Fin m, IsProxMinOn (X_i s)
+            (fun u ↦ f_i s u + ⟪dualAggregate src tgt (I k) (p k) s, u⟫_ℝ)
+            (lam k) (primalBlock (x (k - 1)) s) (primalBlock (x k) s)) ∧
+          (∀ s : Fin m, ∀ i ∈ outArcs src (I k) s,
+            dualBlock (y k) i = dualBlock (y (k - 1)) i +
+              lam k • (primalBlock (x k) (src i) - primalBlock (x k) (tgt i))) ∧
+          (∀ i : Fin l, i ∉ I k → dualBlock (y k) i = 0) :=
+  Iff.rfl
+
+/-- Characterization of `IsPDMISeq`. -/
+@[simp, grind =]
+theorem isPDMISeq_iff {m l n : ℕ} {src tgt : Fin l → Fin m}
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} :
+    IsPDMISeq src tgt X_i f_i I lam x p y ↔
+      (∀ s : Fin m, primalBlock (x 0) s ∈ X_i s) ∧
+        (∀ i : Fin l, i ∉ I 0 → dualBlock (y 0) i = 0) ∧
+        ∀ k : ℕ, 1 ≤ k →
+          0 < lam k ∧
+          (∀ s : Fin m, ∀ i ∈ outArcs src (I k) s,
+            dualBlock (p k) i = dualBlock (y (k - 1)) i +
+              lam k • (primalBlock (x (k - 1)) (src i) - primalBlock (x (k - 1)) (tgt i))) ∧
+          (∀ i : Fin l, i ∉ I k → dualBlock (p k) i = 0) ∧
+          (∀ s : Fin m, IsProxMinOn (X_i s)
+            (fun u ↦ f_i s u + ⟪dualAggregate src tgt (I k) (p k) s, u⟫_ℝ)
+            (lam k) (primalBlock (x (k - 1)) s) (primalBlock (x k) s)) ∧
+          (∀ s : Fin m, ∀ i ∈ outArcs src (I k) s,
+            dualBlock (y k) i = dualBlock (y (k - 1)) i +
+              lam k • (primalBlock (x k) (src i) - primalBlock (x k) (tgt i))) ∧
+          (∀ i : Fin l, i ∉ I k → dualBlock (y k) i = 0) :=
+  Iff.rfl
+
+/-- Every primal iterate of a PDMI sequence belongs to `multiAgentSet X_i`. -/
+theorem IsPDMISeq.mem_X {m l n : ℕ} {src tgt : Fin l → Fin m}
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (h : IsPDMISeq src tgt X_i f_i I lam x p y) :
+    ∀ k : ℕ, x k ∈ multiAgentSet X_i
+  | 0 => h.1
+  | k + 1 => fun s ↦ ((h.2.2 (k + 1) (Nat.succ_pos k)).2.2.2.1 s).1
+
+/-- Every dual iterate `y k` of a PDMI sequence lies in `dualSubspace n (I k)`. -/
+theorem IsPDMISeq.mem_dualSubspace {m l n : ℕ} {src tgt : Fin l → Fin m}
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (h : IsPDMISeq src tgt X_i f_i I lam x p y) :
+    ∀ k : ℕ, y k ∈ dualSubspace n (I k)
+  | 0 => h.2.1
+  | k + 1 => (h.2.2 (k + 1) (Nat.succ_pos k)).2.2.2.2.2
+
+/-- Stepsizes along a PDMI sequence are positive. -/
+theorem IsPDMISeq.lam_pos {m l n : ℕ} {src tgt : Fin l → Fin m}
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (h : IsPDMISeq src tgt X_i f_i I lam x p y)
+    {k : ℕ} (hk : 1 ≤ k) : 0 < lam k :=
+  (h.2.2 k hk).1
+
+private lemma dual_proj_eq_iff_outArcs {m l n : ℕ} {src tgt : Fin l → Fin m}
+    (hne : ∀ i : Fin l, src i ≠ tgt i) (J : Finset (Fin l)) (c : ℝ)
+    (z yprev d : DualSpace l n) (u : PrimalSpace m n)
+    (hd : d = (dualSubspace n J).starProjection
+      (yprev + c • (matCLM (multiAgentMatrix src tgt n) u - 0))) :
+    d = z ↔
+      (∀ s : Fin m, ∀ i ∈ outArcs src J s,
+        dualBlock z i = dualBlock yprev i +
+          c • (primalBlock u (src i) - primalBlock u (tgt i))) ∧
+      (∀ i : Fin l, i ∉ J → dualBlock z i = 0) := by
+  rw [eq_comm, dual_ext_iff_dualBlock]
+  have hblk : ∀ i : Fin l, dualBlock d i =
+      if i ∈ J then dualBlock yprev i + c • (primalBlock u (src i) - primalBlock u (tgt i))
+      else 0 := by
+    intro i
+    rw [hd, dualBlock_starProjection_dualSubspace]
+    split_ifs with hi
+    · rw [sub_zero, dualBlock_add, dualBlock_smul, dualBlock_matCLM_multiAgentMatrix hne]
+    · rfl
+  simp_rw [hblk]
+  constructor
+  · intro h
+    refine ⟨fun s i hi ↦ ?_, fun i hi ↦ ?_⟩
+    · have hiJ : i ∈ J := (mem_outArcs_iff.mp hi).1
+      simpa [hiJ] using h i
+    · simpa [hi] using h i
+  · rintro ⟨hout, hzero⟩ i
+    by_cases hi : i ∈ J
+    · simpa [hi] using hout (src i) i (mem_outArcs_iff.mpr ⟨hi, rfl⟩)
+    · simpa [hi] using hzero i hi
+
+private lemma isProxMinOn_multiAgent_iff {m l n : ℕ} {src tgt : Fin l → Fin m}
+    (hne : ∀ i : Fin l, src i ≠ tgt i)
+    (X_i : Fin m → Set (EuclideanSpace ℝ (Fin n)))
+    (f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ)
+    {J : Finset (Fin l)} (c : ℝ)
+    (xprev xcur : PrimalSpace m n) {pcur : DualSpace l n}
+    (hp : pcur ∈ dualSubspace n J) :
+    IsProxMinOn (multiAgentSet X_i)
+        (fun z ↦ lagrangian (multiAgentObj f_i) (multiAgentMatrix src tgt n) 0 z pcur)
+        c xprev xcur ↔
+      ∀ s : Fin m, IsProxMinOn (X_i s)
+        (fun u ↦ f_i s u + ⟪dualAggregate src tgt J pcur s, u⟫_ℝ)
+        c (primalBlock xprev s) (primalBlock xcur s) := by
+  classical
+  let term : Fin m → EuclideanSpace ℝ (Fin n) → ℝ := fun j u ↦
+    f_i j u + ⟪dualAggregate src tgt J pcur j, u⟫_ℝ +
+      (2 * c)⁻¹ * ‖u - primalBlock xprev j‖ ^ 2
+  have hobj : ∀ z : PrimalSpace m n,
+      lagrangian (multiAgentObj f_i) (multiAgentMatrix src tgt n) 0 z pcur +
+          (2 * c)⁻¹ * ‖z - xprev‖ ^ 2 =
+        ∑ j : Fin m, term j (primalBlock z j) := by
+    intro z
+    rw [lagrangian_multiAgent_eq_sum_of_mem_dualSubspace hne f_i z hp,
+      norm_sq_primal_eq_sum_primalBlock, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    simp [term, primalBlock_sub]
+  constructor
+  · rintro ⟨hx_mem, hmin⟩ s
+    refine ⟨hx_mem s, fun u hu ↦ ?_⟩
+    let z : PrimalSpace m n := primalOfBlocks (Function.update (primalBlock xcur) s u)
+    have hz_mem : z ∈ multiAgentSet X_i := by
+      intro j
+      dsimp [z]
+      rw [primalBlock_primalOfBlocks]
+      by_cases hjs : j = s
+      · subst hjs; simpa using hu
+      · simpa [Function.update_of_ne hjs] using hx_mem j
+    have hle := hmin hz_mem
+    change lagrangian (multiAgentObj f_i) (multiAgentMatrix src tgt n) 0 xcur pcur +
+        (2 * c)⁻¹ * ‖xcur - xprev‖ ^ 2 ≤
+      lagrangian (multiAgentObj f_i) (multiAgentMatrix src tgt n) 0 z pcur +
+        (2 * c)⁻¹ * ‖z - xprev‖ ^ 2 at hle
+    rw [hobj xcur, hobj z] at hle
+    have hsplit_cur := Finset.add_sum_erase (Finset.univ : Finset (Fin m))
+      (fun j ↦ term j (primalBlock xcur j)) (Finset.mem_univ s)
+    have hsplit_z := Finset.add_sum_erase (Finset.univ : Finset (Fin m))
+      (fun j ↦ term j (primalBlock z j)) (Finset.mem_univ s)
+    have hrest : (∑ j ∈ Finset.univ.erase s, term j (primalBlock z j)) =
+        ∑ j ∈ Finset.univ.erase s, term j (primalBlock xcur j) := by
+      refine Finset.sum_congr rfl fun j hj ↦ ?_
+      have hne_s : j ≠ s := (Finset.mem_erase.mp hj).1
+      dsimp [z]
+      rw [primalBlock_primalOfBlocks, Function.update_of_ne hne_s]
+    have hzs : primalBlock z s = u := by
+      dsimp [z]; rw [primalBlock_primalOfBlocks, Function.update_self]
+    rw [hzs] at hsplit_z
+    change term s (primalBlock xcur s) ≤ term s u
+    linarith
+  · intro hmin
+    refine ⟨fun s ↦ (hmin s).1, fun z hz ↦ ?_⟩
+    change lagrangian (multiAgentObj f_i) (multiAgentMatrix src tgt n) 0 xcur pcur +
+        (2 * c)⁻¹ * ‖xcur - xprev‖ ^ 2 ≤
+      lagrangian (multiAgentObj f_i) (multiAgentMatrix src tgt n) 0 z pcur +
+        (2 * c)⁻¹ * ‖z - xprev‖ ^ 2
+    rw [hobj xcur, hobj z]
+    exact Finset.sum_le_sum fun s _ ↦ (hmin s).2 (hz s)
+
+/-- Equivalence between `IsPDMISeq` and `IsPDMSeq` for the multi-agent problem when all arcs are
+loopless. -/
+theorem isPDMISeq_iff_isPDMSeq {m l n : ℕ} {src tgt : Fin l → Fin m}
+    (hne : ∀ i : Fin l, src i ≠ tgt i)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} :
+    IsPDMISeq src tgt X_i f_i I lam x p y ↔
+      IsPDMSeq (multiAgentSet X_i) (multiAgentObj f_i) (multiAgentMatrix src tgt n) 0
+        I lam x p y := by
+  rw [isPDMISeq_iff, isPDMSeq_iff]
+  refine and_congr Iff.rfl (and_congr Iff.rfl (forall₂_congr fun k _ ↦ ?_))
+  refine and_congr Iff.rfl ?_
+  have hp_iff := (dual_proj_eq_iff_outArcs hne (I k) (lam k) (p k) (y (k - 1)) _
+    (x (k - 1)) rfl).symm
+  have hy_iff := (dual_proj_eq_iff_outArcs hne (I k) (lam k) (y k) (y (k - 1)) _
+    (x k) rfl).symm
+  constructor
+  · rintro ⟨hp_out, hp_zero, hx_prox, hy_out, hy_zero⟩
+    have hp_eq : p k = (dualSubspace n (I k)).starProjection
+        (y (k - 1) + lam k • (matCLM (multiAgentMatrix src tgt n) (x (k - 1)) - 0)) :=
+      (hp_iff.mp ⟨hp_out, hp_zero⟩).symm
+    have hp_mem : p k ∈ dualSubspace n (I k) := by
+      rw [hp_eq]; exact (dualSubspace n (I k)).starProjection_apply_mem _
+    exact ⟨hp_eq, (isProxMinOn_multiAgent_iff hne X_i f_i (lam k) (x (k - 1)) (x k) hp_mem).mpr
+      hx_prox, (hy_iff.mp ⟨hy_out, hy_zero⟩).symm⟩
+  · rintro ⟨hp_eq, hx_prox, hy_eq⟩
+    have hp_mem : p k ∈ dualSubspace n (I k) := by
+      rw [hp_eq]; exact (dualSubspace n (I k)).starProjection_apply_mem _
+    obtain ⟨hp_out, hp_zero⟩ := hp_iff.mpr hp_eq.symm
+    obtain ⟨hy_out, hy_zero⟩ := hy_iff.mpr hy_eq.symm
+    exact ⟨hp_out, hp_zero,
+      (isProxMinOn_multiAgent_iff hne X_i f_i (lam k) (x (k - 1)) (x k) hp_mem).mp hx_prox,
+      hy_out, hy_zero⟩
+
+/-- Existence and uniqueness of a PDMI trajectory from valid initial data `(x₀, y₀)`. -/
+theorem existsUnique_isPDMISeq {m l n : ℕ} {src tgt : Fin l → Fin m}
+    (hne : ∀ i : Fin l, src i ≠ tgt i)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} (hlam : ∀ k, 1 ≤ k → 0 < lam k)
+    {x₀ : PrimalSpace m n} {y₀ : DualSpace l n}
+    (hx₀ : ∀ s : Fin m, primalBlock x₀ s ∈ X_i s)
+    (hy₀ : ∀ i : Fin l, i ∉ I 0 → dualBlock y₀ i = 0) :
+    ∃ (x : ℕ → PrimalSpace m n) (p y : ℕ → DualSpace l n),
+      IsPDMISeq src tgt X_i f_i I lam x p y ∧ x 0 = x₀ ∧ p 0 = y₀ ∧ y 0 = y₀ ∧
+      ∀ x' p' y', IsPDMISeq src tgt X_i f_i I lam x' p' y' → x' 0 = x₀ → y' 0 = y₀ →
+        x' = x ∧ y' = y ∧ ∀ k, 1 ≤ k → p' k = p k := by
+  obtain ⟨x, p, y, hPDM, hx, hp, hy, huniq⟩ := existsUnique_isPDMSeq
+    (assumptionA1_of_assumptionB1_assumptionB2 hB1 hB2) (assumptionA2_of_assumptionB1 hB1)
+    hlam hx₀ hy₀
+  refine ⟨x, p, y, (isPDMISeq_iff_isPDMSeq hne).mpr hPDM, hx, hp, hy, fun x' p' y' h' hx' hy' ↦ ?_⟩
+  exact huniq x' p' y' ((isPDMISeq_iff_isPDMSeq hne).mp h') hx' hy'
+
+private def primalBlockLM (m n : ℕ) (j : Fin m) :
+    PrimalSpace m n →ₗ[ℝ] EuclideanSpace ℝ (Fin n) where
+  toFun x := primalBlock x j
+  map_add' x y := primalBlock_add x y j
+  map_smul' r x := primalBlock_smul r x j
+
+private lemma continuous_primalBlock {m n : ℕ} (j : Fin m) :
+    Continuous (fun x : PrimalSpace m n ↦ primalBlock x j) :=
+  (primalBlockLM m n j).continuous_of_finiteDimensional
+
+/-- When `0 < m` and a sequence of primal-dual pairs converges to a full saddle point, all agent
+primal blocks converge to a common solution of the centralized consensus problem. -/
+theorem exists_consensusSolSet_tendsto_of_tendsto_fullSaddlePointSet {m l n : ℕ}
+    {src tgt : Fin l → Fin m} (hm : 0 < m) (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    {x : ℕ → PrimalSpace m n} {y : ℕ → DualSpace l n} {wStar : PrimalDualSpace m l n}
+    (hwStar : wStar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+      (multiAgentMatrix src tgt n) 0)
+    (hlim : Tendsto (pdmPair x y) atTop (𝓝 wStar)) :
+    ∃ vStar ∈ consensusSolSet X_i f_i,
+      ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar) := by
+  have hx_sol : wStar.ofLp.1 ∈ fullSolSet (multiAgentSet X_i) (multiAgentObj f_i)
+      (multiAgentMatrix src tgt n) 0 :=
+    (mem_fullSaddlePointSet_iff_mem_fullSolSet_and_fullLagrangeMultiplierSet.mp hwStar).1
+  obtain ⟨vStar, hvStar_eq⟩ := (mem_fullAffineSet_multiAgent_iff_exists_diagPrimal hm hOrient).mp
+    hx_sol.1.2
+  have hvStar_sol : vStar ∈ consensusSolSet X_i f_i :=
+    (diagPrimal_mem_fullSolSet_iff hm hOrient X_i f_i vStar).mp (hvStar_eq ▸ hx_sol)
+  have hx_lim : Tendsto x atTop (𝓝 wStar.ofLp.1) := (tendsto_pdmPair_iff.mp hlim).1
+  refine ⟨vStar, hvStar_sol, fun j ↦ ?_⟩
+  have hblk := (continuous_primalBlock (m := m) (n := n) j).continuousAt.tendsto.comp hx_lim
+  change Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 (primalBlock wStar.ofLp.1 j)) at hblk
+  rw [hvStar_eq, primalBlock_diagPrimal] at hblk
+  exact hblk
+
+end PDMI
+
+/-! ### Repaired basic-index and Slater convergence for PDMI -/
+
+section BasicIndexConvergencePDMI
+
+/-- Repaired basic-index convergence for PDMI: assuming nonemptiness of `fullSaddlePointSet`,
+if a basic index set `J₀` satisfies `J₀ ⊆ I k` for all `k ≥ 1`, then (i) cluster points exist
+and belong to `fullSaddlePointSet`, and (ii) if `I` equals `J₀` along a strictly increasing
+subsequence, the full trajectory converges to a full saddle point (and all agents converge to a
+common consensus solution whenever `0 < m`). -/
+theorem pdmi_convergence_of_isBasicIndexSet {m l n : ℕ} {src tgt : Fin l → Fin m}
+    (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hW : (fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+      (multiAgentMatrix src tgt n) 0).Nonempty)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (hPDMI : IsPDMISeq src tgt X_i f_i I lam x p y)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hsteps : ∀ k, 1 ≤ k → StepsizeCond (multiAgentMatrix src tgt n) (I k) τ (lam k))
+    {J₀ : Finset (Fin l)} (hJ₀ : IsBasicIndexSet (multiAgentMatrix src tgt n) 0 J₀)
+    (hsub : ∀ k, 1 ≤ k → J₀ ⊆ I k) :
+    ((∃ wBar, MapClusterPt wBar atTop (pdmPair x y)) ∧
+      (∀ wBar, MapClusterPt wBar atTop (pdmPair x y) →
+        wBar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+          (multiAgentMatrix src tgt n) 0)) ∧
+    ((∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ s, I (φ s) = J₀) →
+      (∃ wStar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+          (multiAgentMatrix src tgt n) 0, Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+      (0 < m → ∃ vStar ∈ consensusSolSet X_i f_i,
+        ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar))) := by
+  have hPDM := (isPDMISeq_iff_isPDMSeq hOrient.ne).mp hPDMI
+  obtain ⟨hpart1, hpart2⟩ := pdm_convergence_of_isBasicIndexSet
+    (assumptionA1_of_assumptionB1_assumptionB2 hB1 hB2) (assumptionA2_of_assumptionB1 hB1)
+    hW hPDM hτ0 hτ1 hsteps hJ₀ hsub
+  refine ⟨hpart1, fun hfreq ↦ ?_⟩
+  obtain ⟨wStar, hwStar, hlim⟩ := hpart2 hfreq
+  exact ⟨⟨wStar, hwStar, hlim⟩, fun hm ↦
+    exists_consensusSolSet_tendsto_of_tendsto_fullSaddlePointSet hm hOrient hwStar hlim⟩
+
+/-- Connected-graph form of repaired basic-index convergence for PDMI. -/
+theorem pdmi_convergence_of_commGraph_connected {m l n : ℕ} {src tgt : Fin l → Fin m}
+    (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hW : (fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+      (multiAgentMatrix src tgt n) 0).Nonempty)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (hPDMI : IsPDMISeq src tgt X_i f_i I lam x p y)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hsteps : ∀ k, 1 ≤ k → StepsizeCond (multiAgentMatrix src tgt n) (I k) τ (lam k))
+    {J₀ : Finset (Fin l)} (hJ₀ : (commGraph src tgt J₀).Connected)
+    (hsub : ∀ k, 1 ≤ k → J₀ ⊆ I k) :
+    ((∃ wBar, MapClusterPt wBar atTop (pdmPair x y)) ∧
+      (∀ wBar, MapClusterPt wBar atTop (pdmPair x y) →
+        wBar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+          (multiAgentMatrix src tgt n) 0)) ∧
+    ((∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ s, I (φ s) = J₀) →
+      (∃ wStar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+          (multiAgentMatrix src tgt n) 0, Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+      (∃ vStar ∈ consensusSolSet X_i f_i,
+        ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar))) := by
+  obtain ⟨h1, h2⟩ := pdmi_convergence_of_isBasicIndexSet hOrient hB1 hB2 hW hPDMI hτ0 hτ1 hsteps
+    (isBasicIndexSet_of_commGraph_connected hOrient hJ₀) hsub
+  have hm : 0 < m := by simpa using Fintype.card_pos_iff.mpr hJ₀.nonempty
+  exact ⟨h1, fun hfreq ↦ ⟨(h2 hfreq).1, (h2 hfreq).2 hm⟩⟩
+
+/-- Basic-index convergence for PDMI under the decentralized degree-based stepsize condition
+`MultiAgentStepsizeCond`. -/
+theorem pdmi_convergence_of_multiAgentStepsizeCond {m l n : ℕ} {src tgt : Fin l → Fin m}
+    (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hW : (fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+      (multiAgentMatrix src tgt n) 0).Nonempty)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (hPDMI : IsPDMISeq src tgt X_i f_i I lam x p y)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hsteps : ∀ k, 1 ≤ k → MultiAgentStepsizeCond src tgt (I k) τ (lam k))
+    {J₀ : Finset (Fin l)} (hJ₀ : IsBasicIndexSet (multiAgentMatrix src tgt n) 0 J₀)
+    (hsub : ∀ k, 1 ≤ k → J₀ ⊆ I k) :
+    ((∃ wBar, MapClusterPt wBar atTop (pdmPair x y)) ∧
+      (∀ wBar, MapClusterPt wBar atTop (pdmPair x y) →
+        wBar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+          (multiAgentMatrix src tgt n) 0)) ∧
+    ((∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ s, I (φ s) = J₀) →
+      (∃ wStar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+          (multiAgentMatrix src tgt n) 0, Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+      (0 < m → ∃ vStar ∈ consensusSolSet X_i f_i,
+        ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar))) :=
+  pdmi_convergence_of_isBasicIndexSet hOrient hB1 hB2 hW hPDMI hτ0 hτ1
+    (fun k hk ↦ (hsteps k hk).stepsizeCond hOrient (hPDMI.lam_pos hk).le) hJ₀ hsub
+
+/-- Eventual version (`k ≥ k'`) of repaired basic-index convergence for PDMI. -/
+theorem pdmi_convergence_of_isBasicIndexSet_eventually {m l n : ℕ} {src tgt : Fin l → Fin m}
+    (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hW : (fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+      (multiAgentMatrix src tgt n) 0).Nonempty)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (hPDMI : IsPDMISeq src tgt X_i f_i I lam x p y) (k' : ℕ)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hsteps : ∀ k, max 1 k' ≤ k → StepsizeCond (multiAgentMatrix src tgt n) (I k) τ (lam k))
+    {J₀ : Finset (Fin l)} (hJ₀ : IsBasicIndexSet (multiAgentMatrix src tgt n) 0 J₀)
+    (hsub : ∀ k, max 1 k' ≤ k → J₀ ⊆ I k) :
+    ((∃ wBar, MapClusterPt wBar atTop (pdmPair x y)) ∧
+      (∀ wBar, MapClusterPt wBar atTop (pdmPair x y) →
+        wBar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+          (multiAgentMatrix src tgt n) 0)) ∧
+    ((∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ s, I (φ s) = J₀) →
+      (∃ wStar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+          (multiAgentMatrix src tgt n) 0, Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+      (0 < m → ∃ vStar ∈ consensusSolSet X_i f_i,
+        ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar))) := by
+  have hPDM := (isPDMISeq_iff_isPDMSeq hOrient.ne).mp hPDMI
+  obtain ⟨hpart1, hpart2⟩ := pdm_convergence_of_isBasicIndexSet_eventually
+    (assumptionA1_of_assumptionB1_assumptionB2 hB1 hB2) (assumptionA2_of_assumptionB1 hB1)
+    hW hPDM k' hτ0 hτ1 hsteps hJ₀ hsub
+  refine ⟨hpart1, fun hfreq ↦ ?_⟩
+  obtain ⟨wStar, hwStar, hlim⟩ := hpart2 hfreq
+  exact ⟨⟨wStar, hwStar, hlim⟩, fun hm ↦
+    exists_consensusSolSet_tendsto_of_tendsto_fullSaddlePointSet hm hOrient hwStar hlim⟩
+
+/-- Full convergence of PDMI under the monotone increasing index-set rule `I k ⊆ I (k + 1)`. -/
+theorem pdmi_tendsto_of_isBasicIndexSet_of_subset_succ {m l n : ℕ} {src tgt : Fin l → Fin m}
+    (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hW : (fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+      (multiAgentMatrix src tgt n) 0).Nonempty)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (hPDMI : IsPDMISeq src tgt X_i f_i I lam x p y) (k' : ℕ)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hsteps : ∀ k, max 1 k' ≤ k → StepsizeCond (multiAgentMatrix src tgt n) (I k) τ (lam k))
+    {J₀ : Finset (Fin l)} (hJ₀ : IsBasicIndexSet (multiAgentMatrix src tgt n) 0 J₀)
+    (hsub : ∀ k, max 1 k' ≤ k → J₀ ⊆ I k)
+    (hmono : ∀ k, k' ≤ k → I k ⊆ I (k + 1)) :
+    (∃ wStar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+        (multiAgentMatrix src tgt n) 0, Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+      (0 < m → ∃ vStar ∈ consensusSolSet X_i f_i,
+        ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar)) := by
+  have hPDM := (isPDMISeq_iff_isPDMSeq hOrient.ne).mp hPDMI
+  obtain ⟨wStar, hwStar, hlim⟩ := pdm_tendsto_of_isBasicIndexSet_of_subset_succ
+    (assumptionA1_of_assumptionB1_assumptionB2 hB1 hB2) (assumptionA2_of_assumptionB1 hB1)
+    hW hPDM k' hτ0 hτ1 hsteps hJ₀ hsub hmono
+  exact ⟨⟨wStar, hwStar, hlim⟩, fun hm ↦
+    exists_consensusSolSet_tendsto_of_tendsto_fullSaddlePointSet hm hOrient hwStar hlim⟩
+
+/-- Full convergence of PDMI under the monotone decreasing index-set rule `I (k + 1) ⊆ I k`. -/
+theorem pdmi_tendsto_of_isBasicIndexSet_of_succ_subset {m l n : ℕ} {src tgt : Fin l → Fin m}
+    (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hW : (fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+      (multiAgentMatrix src tgt n) 0).Nonempty)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (hPDMI : IsPDMISeq src tgt X_i f_i I lam x p y) (k' : ℕ)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hsteps : ∀ k, max 1 k' ≤ k → StepsizeCond (multiAgentMatrix src tgt n) (I k) τ (lam k))
+    {J₀ : Finset (Fin l)} (hJ₀ : IsBasicIndexSet (multiAgentMatrix src tgt n) 0 J₀)
+    (hsub : ∀ k, max 1 k' ≤ k → J₀ ⊆ I k)
+    (hanti : ∀ k, k' ≤ k → I (k + 1) ⊆ I k) :
+    (∃ wStar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+        (multiAgentMatrix src tgt n) 0, Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+      (0 < m → ∃ vStar ∈ consensusSolSet X_i f_i,
+        ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar)) := by
+  have hPDM := (isPDMISeq_iff_isPDMSeq hOrient.ne).mp hPDMI
+  obtain ⟨wStar, hwStar, hlim⟩ := pdm_tendsto_of_isBasicIndexSet_of_succ_subset
+    (assumptionA1_of_assumptionB1_assumptionB2 hB1 hB2) (assumptionA2_of_assumptionB1 hB1)
+    hW hPDM k' hτ0 hτ1 hsteps hJ₀ hsub hanti
+  exact ⟨⟨wStar, hwStar, hlim⟩, fun hm ↦
+    exists_consensusSolSet_tendsto_of_tendsto_fullSaddlePointSet hm hOrient hwStar hlim⟩
+
+/-- Interior Slater corollary of basic-index convergence for PDMI when
+`⋂ j, interior (X_i j)` is nonempty. -/
+theorem pdmi_convergence_of_interior_inter {m l n : ℕ} {src tgt : Fin l → Fin m}
+    (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hslater : (⋂ j : Fin m, interior (X_i j)).Nonempty)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (hPDMI : IsPDMISeq src tgt X_i f_i I lam x p y)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hsteps : ∀ k, 1 ≤ k → StepsizeCond (multiAgentMatrix src tgt n) (I k) τ (lam k))
+    {J₀ : Finset (Fin l)} (hJ₀ : IsBasicIndexSet (multiAgentMatrix src tgt n) 0 J₀)
+    (hsub : ∀ k, 1 ≤ k → J₀ ⊆ I k) :
+    ((∃ wBar, MapClusterPt wBar atTop (pdmPair x y)) ∧
+      (∀ wBar, MapClusterPt wBar atTop (pdmPair x y) →
+        wBar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+          (multiAgentMatrix src tgt n) 0)) ∧
+    ((∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ s, I (φ s) = J₀) →
+      (∃ wStar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+          (multiAgentMatrix src tgt n) 0, Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+      (0 < m → ∃ vStar ∈ consensusSolSet X_i f_i,
+        ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar))) := by
+  obtain ⟨v, hv⟩ := hslater
+  have hv_mem : diagPrimal m v ∈
+      interior (multiAgentSet X_i) ∩ fullAffineSet (multiAgentMatrix src tgt n) 0 :=
+    ⟨diagPrimal_mem_interior_multiAgentSet (Set.mem_iInter.mp hv),
+      diagPrimal_mem_fullAffineSet hOrient.ne v⟩
+  have hW := fullSaddlePointSet_nonempty_of_interior
+    (assumptionA1_of_assumptionB1_assumptionB2 hB1 hB2) (assumptionA2_of_assumptionB1 hB1)
+    ⟨diagPrimal m v, hv_mem⟩
+  exact pdmi_convergence_of_isBasicIndexSet hOrient hB1 hB2 hW hPDMI hτ0 hτ1 hsteps hJ₀ hsub
+
+/-- Full-space corollary (`∀ j, X_i j = Set.univ`) of basic-index convergence for PDMI. -/
+theorem pdmi_convergence_of_eq_univ {m l n : ℕ} {src tgt : Fin l → Fin m}
+    (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hX : ∀ j : Fin m, X_i j = Set.univ)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (hPDMI : IsPDMISeq src tgt X_i f_i I lam x p y)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hsteps : ∀ k, 1 ≤ k → StepsizeCond (multiAgentMatrix src tgt n) (I k) τ (lam k))
+    {J₀ : Finset (Fin l)} (hJ₀ : IsBasicIndexSet (multiAgentMatrix src tgt n) 0 J₀)
+    (hsub : ∀ k, 1 ≤ k → J₀ ⊆ I k) :
+    ((∃ wBar, MapClusterPt wBar atTop (pdmPair x y)) ∧
+      (∀ wBar, MapClusterPt wBar atTop (pdmPair x y) →
+        wBar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+          (multiAgentMatrix src tgt n) 0)) ∧
+    ((∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ s, I (φ s) = J₀) →
+      (∃ wStar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+          (multiAgentMatrix src tgt n) 0, Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+      (0 < m → ∃ vStar ∈ consensusSolSet X_i f_i,
+        ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar))) := by
+  have hX_univ : multiAgentSet X_i = Set.univ := by
+    ext z; simp [mem_multiAgentSet_iff, hX]
+  have hW := fullSaddlePointSet_nonempty_of_eq_univ
+    (assumptionA1_of_assumptionB1_assumptionB2 hB1 hB2) (assumptionA2_of_assumptionB1 hB1) hX_univ
+  exact pdmi_convergence_of_isBasicIndexSet hOrient hB1 hB2 hW hPDMI hτ0 hτ1 hsteps hJ₀ hsub
+
+end BasicIndexConvergencePDMI
+
+/-! ### Two-disk counterexample to the literal un-repaired basic-index statement -/
+
+section TwoDiskCounterexample
+
+/-- Closed unit disks centered at `(1, 0)` and `(-1, 0)` in `ℝ²` meeting tangentially at `0`. -/
+def twoDiskSet : Fin 2 → Set (EuclideanSpace ℝ (Fin 2))
+  | 0 => Metric.closedBall (WithLp.toLp 2 ![1, 0]) 1
+  | 1 => Metric.closedBall (WithLp.toLp 2 ![-1, 0]) 1
+
+/-- Linear objective `u ↦ u₁` for agent `0` and `0` for agent `1`. -/
+def twoDiskObj : Fin 2 → EuclideanSpace ℝ (Fin 2) → ℝ
+  | 0 => fun u ↦ u.ofLp 1
+  | 1 => fun _ ↦ 0
+
+private lemma mem_twoDiskSet_zero_iff (u : EuclideanSpace ℝ (Fin 2)) :
+    u ∈ twoDiskSet 0 ↔ (u.ofLp 0 - 1) ^ 2 + (u.ofLp 1) ^ 2 ≤ 1 := by
+  rw [twoDiskSet, Metric.mem_closedBall, dist_eq_norm]
+  have hsq : ‖u - WithLp.toLp 2 ![1, 0]‖ ^ 2 = (u.ofLp 0 - 1) ^ 2 + (u.ofLp 1) ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply, Fin.sum_univ_two]
+    simp [sq]
+  exact ⟨fun h ↦ by
+      have h1 := (sq_le_sq₀ (norm_nonneg _) zero_le_one).mpr h; rwa [one_pow, hsq] at h1,
+    fun h ↦ (sq_le_sq₀ (norm_nonneg _) zero_le_one).mp (by linarith)⟩
+
+private lemma mem_twoDiskSet_one_iff (u : EuclideanSpace ℝ (Fin 2)) :
+    u ∈ twoDiskSet 1 ↔ (u.ofLp 0 + 1) ^ 2 + (u.ofLp 1) ^ 2 ≤ 1 := by
+  rw [twoDiskSet, Metric.mem_closedBall, dist_eq_norm]
+  have hsq : ‖u - WithLp.toLp 2 ![-1, 0]‖ ^ 2 = (u.ofLp 0 + 1) ^ 2 + (u.ofLp 1) ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply, Fin.sum_univ_two]
+    simp [sq]
+  exact ⟨fun h ↦ by
+      have h1 := (sq_le_sq₀ (norm_nonneg _) zero_le_one).mpr h; rwa [one_pow, hsq] at h1,
+    fun h ↦ (sq_le_sq₀ (norm_nonneg _) zero_le_one).mp (by linarith)⟩
+
+private lemma twoDisk_consensusSet_eq_zero {u : EuclideanSpace ℝ (Fin 2)}
+    (hu : u ∈ consensusSet twoDiskSet) : u = 0 := by
+  rw [mem_consensusSet_iff] at hu
+  have h0 := (mem_twoDiskSet_zero_iff u).mp (hu 0)
+  have h1 := (mem_twoDiskSet_one_iff u).mp (hu 1)
+  have hu0 : u.ofLp 0 = 0 := by nlinarith
+  have hu1 : u.ofLp 1 = 0 := by nlinarith
+  ext c; fin_cases c <;> simp [hu0, hu1]
+
+/-- The two-disk multi-agent problem satisfies standing assumption `(B1)`. -/
+theorem twoDisk_assumptionB1 : AssumptionB1 twoDiskSet twoDiskObj := by
+  intro j
+  fin_cases j
+  · refine ⟨convex_closedBall _ 1, Metric.isClosed_closedBall, ?_⟩
+    exact ⟨convex_univ, fun _ _ _ _ _ _ _ _ _ ↦ by simp [twoDiskObj, smul_eq_mul]⟩
+  · refine ⟨convex_closedBall _ 1, Metric.isClosed_closedBall, ?_⟩
+    exact convexOn_const 0 convex_univ
+
+/-- The two-disk multi-agent problem satisfies standing assumption `(B2)`. -/
+theorem twoDisk_assumptionB2 :
+    AssumptionB2 (canonicalSrc 2) (canonicalTgt 2) twoDiskSet twoDiskObj := by
+  apply assumptionB2_of_consensusSolSet_nonempty (isCompleteOrientation_canonical 2)
+  refine ⟨0, ?_, fun u hu ↦ ?_⟩
+  · rw [mem_consensusSet_iff]
+    intro j; fin_cases j
+    · exact (mem_twoDiskSet_zero_iff 0).mpr (by norm_num)
+    · exact (mem_twoDiskSet_one_iff 0).mpr (by norm_num)
+  · rw [twoDisk_consensusSet_eq_zero hu]
+    exact le_rfl
+
+/-- Despite satisfying `(B1)` and `(B2)`, the two-disk problem has empty full saddle-point set. -/
+theorem twoDisk_fullSaddlePointSet_empty :
+    fullSaddlePointSet (multiAgentSet twoDiskSet) (multiAgentObj twoDiskObj)
+      (multiAgentMatrix (canonicalSrc 2) (canonicalTgt 2) 2) 0 = ∅ := by
+  rw [Set.eq_empty_iff_forall_notMem]
+  rintro wStar hwStar
+  have hOrient := isCompleteOrientation_canonical 2
+  obtain ⟨hx_mem, -, hx_eq, hmin⟩ :=
+    isSaddlePointFor_iff_submatCLM_eq_and_le.mp (mem_fullSaddlePointSet_iff.mp hwStar)
+  have hx_full : wStar.ofLp.1 ∈
+      fullAffineSet (multiAgentMatrix (canonicalSrc 2) (canonicalTgt 2) 2) 0 := by
+    rw [mem_fullAffineSet_iff, ← subvec_univ_eq_iff, ← submatCLM_eq_subvec_matCLM]
+    exact hx_eq
+  obtain ⟨v, hv_eq⟩ := (mem_fullAffineSet_multiAgent_iff_exists_diagPrimal (by norm_num) hOrient).mp
+    hx_full
+  have hv_mem : v ∈ consensusSet twoDiskSet := by
+    rw [mem_consensusSet_iff]
+    intro j
+    have hxj := hx_mem j
+    rw [hv_eq, primalBlock_diagPrimal] at hxj
+    exact hxj
+  have hv0 : v = 0 := twoDisk_consensusSet_eq_zero hv_mem
+  have hw1_zero : wStar.ofLp.1 = 0 := by
+    rw [hv_eq, hv0, primal_ext_iff_primalBlock]
+    intro j
+    simp
+  have hlag0 : lagrangian (multiAgentObj twoDiskObj)
+      (multiAgentMatrix (canonicalSrc 2) (canonicalTgt 2) 2) 0 wStar.ofLp.1 wStar.ofLp.2 = 0 := by
+    rw [lagrangian_def, hw1_zero, map_zero, sub_zero, inner_zero_right, add_zero,
+      multiAgentObj_def]
+    simp [twoDiskObj]
+  let i₀ : Fin 1 := 0
+  have hst : (canonicalSrc 2 i₀ = 0 ∧ canonicalTgt 2 i₀ = 1) ∨
+      (canonicalSrc 2 i₀ = 1 ∧ canonicalTgt 2 i₀ = 0) := by
+    obtain ⟨k, hk, _⟩ := hOrient.existsUnique (show (0 : Fin 2) ≠ 1 by decide)
+    have hk0 : k = i₀ := by ext; omega
+    rwa [← hk0]
+  have hsrc0 : canonicalSrc 2 i₀ = 0 := by
+    rcases hst with ⟨hs, _⟩ | ⟨hs, ht⟩
+    · exact hs
+    · exfalso
+      have hlt := canonicalSrc_lt_canonicalTgt 2 i₀
+      rw [hs, ht] at hlt
+      exact absurd hlt (by decide)
+  have htgt1 : canonicalTgt 2 i₀ = 1 := by
+    rcases hst with ⟨_, ht⟩ | ⟨hs, ht⟩
+    · exact ht
+    · exfalso
+      have hlt := canonicalSrc_lt_canonicalTgt 2 i₀
+      rw [hs, ht] at hlt
+      exact absurd hlt (by decide)
+  let cvec : EuclideanSpace ℝ (Fin 2) := dualBlock wStar.ofLp.2 i₀
+  let c0 : ℝ := cvec.ofLp 0
+  let c1 : ℝ := cvec.ofLp 1
+  have hlag_eval : ∀ x : PrimalSpace 2 2,
+      lagrangian (multiAgentObj twoDiskObj)
+        (multiAgentMatrix (canonicalSrc 2) (canonicalTgt 2) 2) 0 x wStar.ofLp.2 =
+        (primalBlock x 0).ofLp 1 +
+          c0 * ((primalBlock x 0).ofLp 0 - (primalBlock x 1).ofLp 0) +
+          c1 * ((primalBlock x 0).ofLp 1 - (primalBlock x 1).ofLp 1) := by
+    intro x
+    rw [lagrangian_def, sub_zero, inner_dual_eq_sum_dualBlock, Fin.sum_univ_one,
+      dualBlock_matCLM_multiAgentMatrix hOrient.ne, hsrc0, htgt1, multiAgentObj_def,
+      Fin.sum_univ_two]
+    simp only [twoDiskObj, add_zero, PiLp.inner_apply, RCLike.inner_apply, conj_trivial,
+      Fin.sum_univ_two, PiLp.sub_apply]
+    change (primalBlock x 0).ofLp 1 +
+        (((primalBlock x 0).ofLp 0 - (primalBlock x 1).ofLp 0) * c0 +
+         ((primalBlock x 0).ofLp 1 - (primalBlock x 1).ofLp 1) * c1) = _
+    ring
+  have hzero_le : ∀ x ∈ multiAgentSet twoDiskSet,
+      0 ≤ (primalBlock x 0).ofLp 1 +
+        c0 * ((primalBlock x 0).ofLp 0 - (primalBlock x 1).ofLp 0) +
+        c1 * ((primalBlock x 0).ofLp 1 - (primalBlock x 1).ofLp 1) := by
+    intro x hx
+    have h1 := hmin x hx
+    rw [hlag0, hlag_eval] at h1
+    exact h1
+  by_cases hc1 : 1 + c1 = 0
+  · let t : ℝ := min 1 (1 / (2 * (|c0| + 1)))
+    have ht_pos : 0 < t := lt_min one_pos (by positivity)
+    have ht_le1 : t ≤ 1 := min_le_left 1 _
+    let u1 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![-t ^ 2, -t]
+    let x : PrimalSpace 2 2 := primalOfBlocks ![0, u1]
+    have hx_mem : x ∈ multiAgentSet twoDiskSet := by
+      intro j; fin_cases j
+      · simpa [x] using (mem_twoDiskSet_zero_iff 0).mpr (by norm_num)
+      · change primalBlock x 1 ∈ twoDiskSet 1
+        rw [show primalBlock x 1 = u1 by simp [x]]
+        rw [mem_twoDiskSet_one_iff]
+        have hu10 : u1.ofLp 0 = -t ^ 2 := rfl
+        have hu11 : u1.ofLp 1 = -t := rfl
+        rw [hu10, hu11]
+        have ht_sq : t ^ 2 ≤ 1 := by nlinarith
+        nlinarith [sq_nonneg t]
+    have hineq := hzero_le x hx_mem
+    have hx00 : (primalBlock x 0).ofLp 0 = 0 := by simp [x]
+    have hx01 : (primalBlock x 0).ofLp 1 = 0 := by simp [x]
+    have hx10 : (primalBlock x 1).ofLp 0 = -t ^ 2 := by simp [x, u1]
+    have hx11 : (primalBlock x 1).ofLp 1 = -t := by simp [x, u1]
+    rw [hx00, hx01, hx10, hx11] at hineq
+    have hc1_eq : c1 = -1 := by linarith
+    rw [hc1_eq] at hineq
+    have hsimp : 0 ≤ -t + c0 * t ^ 2 := by linarith
+    have hc0t : c0 * t ≤ 1 / 2 := by
+      have h1 := mul_le_mul_of_nonneg_right (le_abs_self c0) ht_pos.le
+      have h2 := mul_le_mul_of_nonneg_left (min_le_right 1 (1 / (2 * (|c0| + 1)))) (abs_nonneg c0)
+      have h3 : |c0| * (1 / (2 * (|c0| + 1))) ≤ 1 / 2 := by
+        rw [mul_one_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+        linarith [abs_nonneg c0]
+      linarith
+    nlinarith
+  · let a : ℝ := |1 + c1|
+    have ha_pos : 0 < a := abs_pos.mpr hc1
+    let sgn : ℝ := if 0 < 1 + c1 then -1 else 1
+    have hsgn_sq : sgn ^ 2 = 1 := by dsimp [sgn]; split_ifs <;> norm_num
+    have hsgn_prod : (1 + c1) * sgn = -a := by
+      dsimp [sgn, a]
+      split_ifs with h
+      · rw [abs_of_pos h]; ring
+      · push Not at h
+        rw [abs_of_nonpos h]; ring
+    let t : ℝ := min 1 (a / (2 * (|c0| + 1)))
+    have ht_pos : 0 < t := lt_min one_pos (by positivity)
+    have ht_le1 : t ≤ 1 := min_le_left 1 _
+    let u0 : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![t ^ 2, sgn * t]
+    let x : PrimalSpace 2 2 := primalOfBlocks ![u0, 0]
+    have hx_mem : x ∈ multiAgentSet twoDiskSet := by
+      intro j; fin_cases j
+      · change primalBlock x 0 ∈ twoDiskSet 0
+        rw [show primalBlock x 0 = u0 by simp [x]]
+        rw [mem_twoDiskSet_zero_iff]
+        have hu00 : u0.ofLp 0 = t ^ 2 := rfl
+        have hu01 : u0.ofLp 1 = sgn * t := rfl
+        rw [hu00, hu01]
+        have hsq_sgn : (sgn * t) ^ 2 = t ^ 2 := by rw [mul_pow, hsgn_sq, one_mul]
+        rw [hsq_sgn]
+        have ht_sq : t ^ 2 ≤ 1 := by nlinarith
+        nlinarith [sq_nonneg t]
+      · simpa [x] using (mem_twoDiskSet_one_iff 0).mpr (by norm_num)
+    have hineq := hzero_le x hx_mem
+    have hx00 : (primalBlock x 0).ofLp 0 = t ^ 2 := by simp [x, u0]
+    have hx01 : (primalBlock x 0).ofLp 1 = sgn * t := by simp [x, u0]
+    have hx10 : (primalBlock x 1).ofLp 0 = 0 := by simp [x]
+    have hx11 : (primalBlock x 1).ofLp 1 = 0 := by simp [x]
+    rw [hx00, hx01, hx10, hx11] at hineq
+    have hsimp : 0 ≤ -a * t + c0 * t ^ 2 := by
+      have hid : sgn * t + c0 * (t ^ 2 - 0) + c1 * (sgn * t - 0) =
+          (1 + c1) * sgn * t + c0 * t ^ 2 := by ring
+      rw [hid, hsgn_prod] at hineq
+      linarith
+    have hc0t : c0 * t ≤ a / 2 := by
+      have h1 := mul_le_mul_of_nonneg_right (le_abs_self c0) ht_pos.le
+      have h2 := mul_le_mul_of_nonneg_left (min_le_right 1 (a / (2 * (|c0| + 1)))) (abs_nonneg c0)
+      have h3 : |c0| * (a / (2 * (|c0| + 1))) ≤ a / 2 := by
+        rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
+        nlinarith [abs_nonneg c0]
+      linarith
+    nlinarith
+
+/-- Stepsize verification for the two-disk counterexample with `I = Finset.univ`, `τ = 1 / 4`,
+and `lam = 1 / 4`. -/
+theorem twoDisk_multiAgentStepsizeCond :
+    MultiAgentStepsizeCond (canonicalSrc 2) (canonicalTgt 2) Finset.univ (1 / 4) (1 / 4) := by
+  refine ⟨le_rfl, ?_⟩
+  have hdeg : ((commGraph (canonicalSrc 2) (canonicalTgt 2) Finset.univ).maxDegree : ℝ) ≤ 1 := by
+    exact_mod_cast (maxDegree_commGraph_le (canonicalSrc 2) (canonicalTgt 2) Finset.univ)
+  have hsqrt : Real.sqrt
+      ((commGraph (canonicalSrc 2) (canonicalTgt 2) Finset.univ).maxDegree : ℝ) ≤ 1 := by
+    simpa using Real.sqrt_le_sqrt hdeg
+  have hmul : 2 * Real.sqrt
+      ((commGraph (canonicalSrc 2) (canonicalTgt 2) Finset.univ).maxDegree : ℝ) * (1 / 4 : ℝ) ≤
+      1 / 2 := by linarith
+  refine hmul.trans ((sq_le_sq₀ (by positivity) (Real.sqrt_nonneg _)).mp ?_)
+  rw [Real.sq_sqrt (by norm_num)]
+  norm_num
+
+/-- Connectedness of the full two-agent communication graph. -/
+theorem twoDisk_commGraph_connected :
+    (commGraph (canonicalSrc 2) (canonicalTgt 2) Finset.univ).Connected := by
+  rw [commGraph_univ_eq_top (isCompleteOrientation_canonical 2)]
+  refine ⟨fun u v ↦ ?_⟩
+  by_cases huv : u = v
+  · subst huv; rfl
+  · exact SimpleGraph.Adj.reachable (by simp [huv])
+
+/-- Explicit counterexample showing that the literal un-repaired multi-agent basic-index
+convergence statement fails without an extra constraint qualification or
+`fullSaddlePointSet.Nonempty` hypothesis. -/
+theorem exists_counterexample_unrepaired_cor_4_1 :
+    ∃ (I : ℕ → Finset (Fin 1)) (lam : ℕ → ℝ) (τ : ℝ)
+      (x : ℕ → PrimalSpace 2 2) (p y : ℕ → DualSpace 1 2),
+      IsPDMISeq (canonicalSrc 2) (canonicalTgt 2) twoDiskSet twoDiskObj I lam x p y ∧
+      0 < τ ∧ τ < 1 ∧
+      (∀ k, 1 ≤ k → MultiAgentStepsizeCond (canonicalSrc 2) (canonicalTgt 2) (I k) τ (lam k)) ∧
+      (∀ k, 1 ≤ k → StepsizeCond (multiAgentMatrix (canonicalSrc 2) (canonicalTgt 2) 2)
+        (I k) τ (lam k)) ∧
+      (∃ J₀ : Finset (Fin 1), J₀.Nonempty ∧
+        (commGraph (canonicalSrc 2) (canonicalTgt 2) J₀).Connected ∧
+        (∀ k, 1 ≤ k → J₀ ⊆ I k) ∧ (∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ s, I (φ s) = J₀)) ∧
+      ¬ ((∃ wBar, MapClusterPt wBar atTop (pdmPair x y)) ∧
+          (∀ wBar, MapClusterPt wBar atTop (pdmPair x y) →
+            wBar ∈ fullSaddlePointSet (multiAgentSet twoDiskSet) (multiAgentObj twoDiskObj)
+              (multiAgentMatrix (canonicalSrc 2) (canonicalTgt 2) 2) 0)) ∧
+      ¬ (∃ wStar ∈ fullSaddlePointSet (multiAgentSet twoDiskSet) (multiAgentObj twoDiskObj)
+            (multiAgentMatrix (canonicalSrc 2) (canonicalTgt 2) 2) 0,
+          Tendsto (pdmPair x y) atTop (𝓝 wStar)) := by
+  let I : ℕ → Finset (Fin 1) := fun _ ↦ Finset.univ
+  let lam : ℕ → ℝ := fun _ ↦ 1 / 4
+  have hOrient := isCompleteOrientation_canonical 2
+  have hx₀ : ∀ s : Fin 2, primalBlock (0 : PrimalSpace 2 2) s ∈ twoDiskSet s := by
+    intro s; fin_cases s
+    · simpa using (mem_twoDiskSet_zero_iff 0).mpr (by norm_num)
+    · simpa using (mem_twoDiskSet_one_iff 0).mpr (by norm_num)
+  have hy₀ : ∀ i : Fin 1, i ∉ I 0 → dualBlock (0 : DualSpace 1 2) i = 0 := by simp [I]
+  obtain ⟨x, p, y, hPDMI, -, -, -, -⟩ := existsUnique_isPDMISeq hOrient.ne
+    twoDisk_assumptionB1 twoDisk_assumptionB2 (I := I) (lam := lam) (fun _ _ ↦ by norm_num)
+    hx₀ hy₀
+  refine ⟨I, lam, 1 / 4, x, p, y, hPDMI, by norm_num, by norm_num,
+    fun _ _ ↦ twoDisk_multiAgentStepsizeCond,
+    fun _ _ ↦ twoDisk_multiAgentStepsizeCond.stepsizeCond hOrient (by norm_num),
+    ⟨Finset.univ, Finset.univ_nonempty, twoDisk_commGraph_connected,
+      fun _ _ ↦ Finset.Subset.rfl, ⟨id, strictMono_id, fun _ ↦ rfl⟩⟩,
+    fun ⟨⟨wBar, hwBar⟩, hm⟩ ↦ (twoDisk_fullSaddlePointSet_empty ▸ hm wBar hwBar).elim,
+    fun ⟨wStar, hw, _⟩ ↦ (twoDisk_fullSaddlePointSet_empty ▸ hw).elim⟩
+
+end TwoDiskCounterexample
+
+/-! ### Unconditional convergence when unconstrained minimizers satisfy consensus -/
+
+section UnconstrainedInterConvergencePDMI
+
+/-- Unconditional convergence of PDMI when the unconstrained solution set intersects the consensus
+subspace: (i) cluster points exist, (ii) if every `I k` (`k ≥ 1`) is basic, every cluster point
+belongs to `fullSaddlePointSet`, and (iii) if a basic `J₀` satisfies `J₀ ⊆ I k` (`k ≥ 1`) and
+repeats infinitely often, the full trajectory converges to a full saddle point (and all agents
+converge to a common consensus solution whenever `0 < m`). -/
+theorem pdmi_convergence_of_unconstrainedSolSet_inter {m l n : ℕ} {src tgt : Fin l → Fin m}
+    (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hne : (unconstrainedSolSet (multiAgentSet X_i) (multiAgentObj f_i) ∩
+      fullAffineSet (multiAgentMatrix src tgt n) 0).Nonempty)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (hPDMI : IsPDMISeq src tgt X_i f_i I lam x p y)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hsteps : ∀ k, 1 ≤ k → StepsizeCond (multiAgentMatrix src tgt n) (I k) τ (lam k)) :
+    (∃ wBar, MapClusterPt wBar atTop (pdmPair x y)) ∧
+      ((∀ k, 1 ≤ k → IsBasicIndexSet (multiAgentMatrix src tgt n) 0 (I k)) →
+        ∀ wBar, MapClusterPt wBar atTop (pdmPair x y) →
+          wBar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+            (multiAgentMatrix src tgt n) 0) ∧
+      (∀ J₀ : Finset (Fin l), IsBasicIndexSet (multiAgentMatrix src tgt n) 0 J₀ →
+        (∀ k, 1 ≤ k → J₀ ⊆ I k) →
+        (∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ s, I (φ s) = J₀) →
+        (∃ wStar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+            (multiAgentMatrix src tgt n) 0, Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+        (0 < m → ∃ vStar ∈ consensusSolSet X_i f_i,
+          ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar))) := by
+  have hPDM := (isPDMISeq_iff_isPDMSeq hOrient.ne).mp hPDMI
+  obtain ⟨h1, h2, h3⟩ := pdm_convergence_of_unconstrainedSolSet_inter
+    (assumptionA1_of_assumptionB1_assumptionB2 hB1 hB2) (assumptionA2_of_assumptionB1 hB1)
+    hne hPDM hτ0 hτ1 hsteps
+  refine ⟨h1, h2, fun J₀ hJ₀ hsub hfreq ↦ ?_⟩
+  obtain ⟨wStar, hwStar, hlim⟩ := h3 J₀ hJ₀ hsub hfreq
+  exact ⟨⟨wStar, hwStar, hlim⟩, fun hm ↦
+    exists_consensusSolSet_tendsto_of_tendsto_fullSaddlePointSet hm hOrient hwStar hlim⟩
+
+/-- Unconditional convergence of PDMI when unconstrained minimizers satisfy consensus, using the
+decentralized degree-based stepsize condition `MultiAgentStepsizeCond`. -/
+theorem pdmi_convergence_of_unconstrainedSolSet_inter_of_multiAgentStepsizeCond
+    {m l n : ℕ} {src tgt : Fin l → Fin m} (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hne : (unconstrainedSolSet (multiAgentSet X_i) (multiAgentObj f_i) ∩
+      fullAffineSet (multiAgentMatrix src tgt n) 0).Nonempty)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (hPDMI : IsPDMISeq src tgt X_i f_i I lam x p y)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hsteps : ∀ k, 1 ≤ k → MultiAgentStepsizeCond src tgt (I k) τ (lam k)) :
+    (∃ wBar, MapClusterPt wBar atTop (pdmPair x y)) ∧
+      ((∀ k, 1 ≤ k → IsBasicIndexSet (multiAgentMatrix src tgt n) 0 (I k)) →
+        ∀ wBar, MapClusterPt wBar atTop (pdmPair x y) →
+          wBar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+            (multiAgentMatrix src tgt n) 0) ∧
+      (∀ J₀ : Finset (Fin l), IsBasicIndexSet (multiAgentMatrix src tgt n) 0 J₀ →
+        (∀ k, 1 ≤ k → J₀ ⊆ I k) →
+        (∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ s, I (φ s) = J₀) →
+        (∃ wStar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+            (multiAgentMatrix src tgt n) 0, Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+        (0 < m → ∃ vStar ∈ consensusSolSet X_i f_i,
+          ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar))) :=
+  pdmi_convergence_of_unconstrainedSolSet_inter hOrient hB1 hB2 hne hPDMI hτ0 hτ1
+    fun k hk ↦ (hsteps k hk).stepsizeCond hOrient (hPDMI.lam_pos hk).le
+
+/-- Connected-graph form of unconditional convergence for PDMI when unconstrained minimizers
+satisfy consensus. -/
+theorem pdmi_convergence_of_unconstrainedSolSet_inter_of_commGraph_connected
+    {m l n : ℕ} {src tgt : Fin l → Fin m} (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hne : (unconstrainedSolSet (multiAgentSet X_i) (multiAgentObj f_i) ∩
+      fullAffineSet (multiAgentMatrix src tgt n) 0).Nonempty)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (hPDMI : IsPDMISeq src tgt X_i f_i I lam x p y)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hsteps : ∀ k, 1 ≤ k → StepsizeCond (multiAgentMatrix src tgt n) (I k) τ (lam k)) :
+    (∃ wBar, MapClusterPt wBar atTop (pdmPair x y)) ∧
+      ((∀ k, 1 ≤ k → (commGraph src tgt (I k)).Connected) →
+        ∀ wBar, MapClusterPt wBar atTop (pdmPair x y) →
+          wBar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+            (multiAgentMatrix src tgt n) 0) ∧
+      (∀ J₀ : Finset (Fin l), (commGraph src tgt J₀).Connected →
+        (∀ k, 1 ≤ k → J₀ ⊆ I k) →
+        (∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ s, I (φ s) = J₀) →
+        (∃ wStar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+            (multiAgentMatrix src tgt n) 0, Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+        (∃ vStar ∈ consensusSolSet X_i f_i,
+          ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar))) := by
+  obtain ⟨h1, h2, h3⟩ :=
+    pdmi_convergence_of_unconstrainedSolSet_inter hOrient hB1 hB2 hne hPDMI hτ0 hτ1 hsteps
+  refine ⟨h1, fun hconn ↦ h2 fun k hk ↦ isBasicIndexSet_of_commGraph_connected hOrient (hconn k hk),
+    fun J₀ hJ₀ hsub hfreq ↦ ?_⟩
+  have hm : 0 < m := by simpa using Fintype.card_pos_iff.mpr hJ₀.nonempty
+  obtain ⟨hw, hv⟩ := h3 J₀ (isBasicIndexSet_of_commGraph_connected hOrient hJ₀) hsub hfreq
+  exact ⟨hw, hv hm⟩
+
+/-- Eventual version (`k ≥ k'`) of unconditional PDMI convergence when unconstrained minimizers
+satisfy consensus. -/
+theorem pdmi_convergence_of_unconstrainedSolSet_inter_eventually
+    {m l n : ℕ} {src tgt : Fin l → Fin m} (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hne : (unconstrainedSolSet (multiAgentSet X_i) (multiAgentObj f_i) ∩
+      fullAffineSet (multiAgentMatrix src tgt n) 0).Nonempty)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (hPDMI : IsPDMISeq src tgt X_i f_i I lam x p y) (k' : ℕ)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hsteps : ∀ k, max 1 k' ≤ k → StepsizeCond (multiAgentMatrix src tgt n) (I k) τ (lam k)) :
+    (∃ wBar, MapClusterPt wBar atTop (pdmPair x y)) ∧
+      ((∀ k, max 1 k' ≤ k → IsBasicIndexSet (multiAgentMatrix src tgt n) 0 (I k)) →
+        ∀ wBar, MapClusterPt wBar atTop (pdmPair x y) →
+          wBar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+            (multiAgentMatrix src tgt n) 0) ∧
+      (∀ J₀ : Finset (Fin l), IsBasicIndexSet (multiAgentMatrix src tgt n) 0 J₀ →
+        (∀ k, max 1 k' ≤ k → J₀ ⊆ I k) →
+        (∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ s, I (φ s) = J₀) →
+        (∃ wStar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+            (multiAgentMatrix src tgt n) 0, Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+        (0 < m → ∃ vStar ∈ consensusSolSet X_i f_i,
+          ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar))) := by
+  have hPDM := (isPDMISeq_iff_isPDMSeq hOrient.ne).mp hPDMI
+  obtain ⟨h1, h2, h3⟩ := pdm_convergence_of_unconstrainedSolSet_inter_eventually
+    (assumptionA1_of_assumptionB1_assumptionB2 hB1 hB2) (assumptionA2_of_assumptionB1 hB1)
+    hne hPDM k' hτ0 hτ1 hsteps
+  refine ⟨h1, h2, fun J₀ hJ₀ hsub hfreq ↦ ?_⟩
+  obtain ⟨wStar, hwStar, hlim⟩ := h3 J₀ hJ₀ hsub hfreq
+  exact ⟨⟨wStar, hwStar, hlim⟩, fun hm ↦
+    exists_consensusSolSet_tendsto_of_tendsto_fullSaddlePointSet hm hOrient hwStar hlim⟩
+
+/-- Full convergence under the monotone increasing index-set rule `I k ⊆ I (k + 1)` when
+unconstrained minimizers satisfy consensus. -/
+theorem pdmi_tendsto_of_unconstrainedSolSet_inter_of_subset_succ
+    {m l n : ℕ} {src tgt : Fin l → Fin m} (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hne : (unconstrainedSolSet (multiAgentSet X_i) (multiAgentObj f_i) ∩
+      fullAffineSet (multiAgentMatrix src tgt n) 0).Nonempty)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (hPDMI : IsPDMISeq src tgt X_i f_i I lam x p y) (k' : ℕ)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hsteps : ∀ k, max 1 k' ≤ k → StepsizeCond (multiAgentMatrix src tgt n) (I k) τ (lam k))
+    {J₀ : Finset (Fin l)} (hJ₀ : IsBasicIndexSet (multiAgentMatrix src tgt n) 0 J₀)
+    (hsub : ∀ k, max 1 k' ≤ k → J₀ ⊆ I k)
+    (hmono : ∀ k, k' ≤ k → I k ⊆ I (k + 1)) :
+    (∃ wStar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+        (multiAgentMatrix src tgt n) 0, Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+      (0 < m → ∃ vStar ∈ consensusSolSet X_i f_i,
+        ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar)) := by
+  have hPDM := (isPDMISeq_iff_isPDMSeq hOrient.ne).mp hPDMI
+  obtain ⟨wStar, hwStar, hlim⟩ := pdm_tendsto_of_unconstrainedSolSet_inter_of_subset_succ
+    (assumptionA1_of_assumptionB1_assumptionB2 hB1 hB2) (assumptionA2_of_assumptionB1 hB1)
+    hne hPDM k' hτ0 hτ1 hsteps hJ₀ hsub hmono
+  exact ⟨⟨wStar, hwStar, hlim⟩, fun hm ↦
+    exists_consensusSolSet_tendsto_of_tendsto_fullSaddlePointSet hm hOrient hwStar hlim⟩
+
+/-- Full convergence under the monotone decreasing index-set rule `I (k + 1) ⊆ I k` when
+unconstrained minimizers satisfy consensus and every `I k` (`k ≥ max 1 k'`) is basic. -/
+theorem pdmi_tendsto_of_unconstrainedSolSet_inter_of_succ_subset
+    {m l n : ℕ} {src tgt : Fin l → Fin m} (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hne : (unconstrainedSolSet (multiAgentSet X_i) (multiAgentObj f_i) ∩
+      fullAffineSet (multiAgentMatrix src tgt n) 0).Nonempty)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {p y : ℕ → DualSpace l n} (hPDMI : IsPDMISeq src tgt X_i f_i I lam x p y) (k' : ℕ)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hsteps : ∀ k, max 1 k' ≤ k → StepsizeCond (multiAgentMatrix src tgt n) (I k) τ (lam k))
+    (hbasic : ∀ k, max 1 k' ≤ k → IsBasicIndexSet (multiAgentMatrix src tgt n) 0 (I k))
+    (hanti : ∀ k, k' ≤ k → I (k + 1) ⊆ I k) :
+    (∃ wStar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+        (multiAgentMatrix src tgt n) 0, Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+      (0 < m → ∃ vStar ∈ consensusSolSet X_i f_i,
+        ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar)) := by
+  have hPDM := (isPDMISeq_iff_isPDMSeq hOrient.ne).mp hPDMI
+  obtain ⟨wStar, hwStar, hlim⟩ := pdm_tendsto_of_unconstrainedSolSet_inter_of_succ_subset
+    (assumptionA1_of_assumptionB1_assumptionB2 hB1 hB2) (assumptionA2_of_assumptionB1 hB1)
+    hne hPDM k' hτ0 hτ1 hsteps hbasic hanti
+  exact ⟨⟨wStar, hwStar, hlim⟩, fun hm ↦
+    exists_consensusSolSet_tendsto_of_tendsto_fullSaddlePointSet hm hOrient hwStar hlim⟩
+
+end UnconstrainedInterConvergencePDMI
+
+/-! ### Uniform maximum-degree bound strategy and penalized feasibility convergence -/
+
+section DegreeBoundAndFeasibilityPDMI
+
+/-- Constant-stepsize cluster-point convergence of PDMI under a connected core subgraph `J₀` and a
+uniform maximum-degree bound `v` on the time-varying active communication graphs. -/
+theorem pdmi_convergence_of_const_stepsize_of_maxDegree_le
+    {m l n : ℕ} {src tgt : Fin l → Fin m} (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hW : (fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+      (multiAgentMatrix src tgt n) 0).Nonempty)
+    {I : ℕ → Finset (Fin l)} {x : ℕ → PrimalSpace m n} {p y : ℕ → DualSpace l n}
+    (k' : ℕ) {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1) {v : ℕ} (hv : 0 < v)
+    (hτ : τ ≤ (1 / 2 : ℝ) * Real.sqrt ((1 - τ) / (v : ℝ)))
+    (hPDMI : IsPDMISeq src tgt X_i f_i I
+      (fun _ ↦ (1 / 2 : ℝ) * Real.sqrt ((1 - τ) / (v : ℝ))) x p y)
+    {J₀ : Finset (Fin l)} (hJ₀ : (commGraph src tgt J₀).Connected)
+    (hsub : ∀ k, max 1 k' ≤ k → J₀ ⊆ I k ∧ (commGraph src tgt (I k)).maxDegree ≤ v) :
+    (∃ wBar, MapClusterPt wBar atTop (pdmPair x y)) ∧
+      (∀ wBar, MapClusterPt wBar atTop (pdmPair x y) →
+        wBar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+          (multiAgentMatrix src tgt n) 0) := by
+  have hlam_nonneg : 0 ≤ (1 / 2 : ℝ) * Real.sqrt ((1 - τ) / (v : ℝ)) := by positivity
+  have hsteps : ∀ k, max 1 k' ≤ k →
+      StepsizeCond (multiAgentMatrix src tgt n) (I k) τ
+        ((1 / 2 : ℝ) * Real.sqrt ((1 - τ) / (v : ℝ))) := fun k hk ↦
+    (multiAgentStepsizeCond_const_of_maxDegree_le hv (hsub k hk).2 hτ).stepsizeCond
+      hOrient hlam_nonneg
+  exact (pdmi_convergence_of_isBasicIndexSet_eventually hOrient hB1 hB2 hW hPDMI k' hτ0 hτ1 hsteps
+    (isBasicIndexSet_of_commGraph_connected hOrient hJ₀) (fun k hk ↦ (hsub k hk).1)).1
+
+/-- Unconditional constant-stepsize cluster-point convergence when unconstrained minimizers lie in
+the consensus subspace, under a connected core subgraph `J₀` and a uniform maximum-degree bound
+`v`. -/
+theorem pdmi_unconstrained_convergence_of_const_stepsize_of_maxDegree_le
+    {m l n : ℕ} {src tgt : Fin l → Fin m} (hOrient : IsCompleteOrientation src tgt)
+    {X_i : Fin m → Set (EuclideanSpace ℝ (Fin n))}
+    {f_i : Fin m → EuclideanSpace ℝ (Fin n) → ℝ}
+    (hB1 : AssumptionB1 X_i f_i) (hB2 : AssumptionB2 src tgt X_i f_i)
+    (hne : (unconstrainedSolSet (multiAgentSet X_i) (multiAgentObj f_i) ∩
+      fullAffineSet (multiAgentMatrix src tgt n) 0).Nonempty)
+    {I : ℕ → Finset (Fin l)} {x : ℕ → PrimalSpace m n} {p y : ℕ → DualSpace l n}
+    (k' : ℕ) {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1) {v : ℕ} (hv : 0 < v)
+    (hτ : τ ≤ (1 / 2 : ℝ) * Real.sqrt ((1 - τ) / (v : ℝ)))
+    (hPDMI : IsPDMISeq src tgt X_i f_i I
+      (fun _ ↦ (1 / 2 : ℝ) * Real.sqrt ((1 - τ) / (v : ℝ))) x p y)
+    {J₀ : Finset (Fin l)} (hJ₀ : (commGraph src tgt J₀).Connected)
+    (hsub : ∀ k, max 1 k' ≤ k → J₀ ⊆ I k ∧ (commGraph src tgt (I k)).maxDegree ≤ v) :
+    (∃ wBar, MapClusterPt wBar atTop (pdmPair x y)) ∧
+      (∀ wBar, MapClusterPt wBar atTop (pdmPair x y) →
+        wBar ∈ fullSaddlePointSet (multiAgentSet X_i) (multiAgentObj f_i)
+          (multiAgentMatrix src tgt n) 0) := by
+  have hlam_nonneg : 0 ≤ (1 / 2 : ℝ) * Real.sqrt ((1 - τ) / (v : ℝ)) := by positivity
+  have hsteps : ∀ k, max 1 k' ≤ k →
+      StepsizeCond (multiAgentMatrix src tgt n) (I k) τ
+        ((1 / 2 : ℝ) * Real.sqrt ((1 - τ) / (v : ℝ))) := fun k hk ↦
+    (multiAgentStepsizeCond_const_of_maxDegree_le hv (hsub k hk).2 hτ).stepsizeCond
+      hOrient hlam_nonneg
+  obtain ⟨h1, h2, -⟩ := pdmi_convergence_of_unconstrainedSolSet_inter_eventually hOrient hB1 hB2
+    hne hPDMI k' hτ0 hτ1 hsteps
+  have hJ₀_basic := isBasicIndexSet_of_commGraph_connected (n := n) hOrient hJ₀
+  exact ⟨h1, h2 fun k hk ↦ hJ₀_basic.superset (hsub k hk).1⟩
+
+private lemma consensusSolSet_feasibility_subset {m n : ℕ}
+    {h : Fin m → EuclideanSpace ℝ (Fin n) → ℝ} {p : ℝ} (hp : 1 ≤ p)
+    (hne : (feasibilitySet h).Nonempty)
+    {v : EuclideanSpace ℝ (Fin n)}
+    (hv : v ∈ consensusSolSet (fun _ : Fin m ↦ Set.univ) (feasibilityObj h p)) :
+    v ∈ feasibilitySet h := by
+  obtain ⟨u₀, hu₀⟩ := hne
+  have hle : (∑ j : Fin m, feasibilityObj h p j v) ≤ ∑ j : Fin m, feasibilityObj h p j u₀ :=
+    hv.2 (by simp)
+  have hzero_u₀ : (∑ j : Fin m, feasibilityObj h p j u₀) = 0 :=
+    Finset.sum_eq_zero fun j _ ↦ feasibilityObj_eq_zero_of_le hp (hu₀ j)
+  have hnonneg : ∀ j : Fin m, 0 ≤ feasibilityObj h p j v :=
+    fun j ↦ feasibilityObj_nonneg h hp j v
+  have hsum_zero : (∑ j : Fin m, feasibilityObj h p j v) = 0 :=
+    le_antisymm (hle.trans_eq hzero_u₀) (Finset.sum_nonneg fun j _ ↦ hnonneg j)
+  have hterm_zero : ∀ j : Fin m, feasibilityObj h p j v = 0 := fun j ↦
+    (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ hnonneg i).mp hsum_zero j (Finset.mem_univ j)
+  intro j
+  have hj := hterm_zero j
+  rw [feasibilityObj_def] at hj
+  have hp_pos : 0 < p := lt_of_lt_of_le zero_lt_one hp
+  have hpow : (max (h j v) 0) ^ p = 0 := by
+    rcases mul_eq_zero.mp hj with hinv | hpow
+    · exact absurd hinv (div_pos one_pos hp_pos).ne'
+    · exact hpow
+  have hmax : max (h j v) 0 = 0 :=
+    (Real.rpow_eq_zero (le_max_right _ _) hp_pos.ne').mp hpow
+  exact le_max_left (h j v) 0 |>.trans_eq hmax
+
+/-- Convergence of decentralized PDMI on the penalized convex feasibility problem: cluster points
+exist, basic index sets yield saddle-point cluster points, repeating connected subgraphs yield full
+saddle-point convergence, and every agent converges to a common point in `feasibilitySet h`. -/
+theorem pdmi_convergence_feasibility {m l n : ℕ} {src tgt : Fin l → Fin m}
+    (hOrient : IsCompleteOrientation src tgt)
+    {h : Fin m → EuclideanSpace ℝ (Fin n) → ℝ} {p : ℝ} (hp : 1 ≤ p)
+    (hh : ∀ i : Fin m, ConvexOn ℝ Set.univ (h i))
+    (hne : (feasibilitySet h).Nonempty)
+    {I : ℕ → Finset (Fin l)} {lam : ℕ → ℝ} {x : ℕ → PrimalSpace m n}
+    {pSeq y : ℕ → DualSpace l n}
+    (hPDMI : IsPDMISeq src tgt (fun _ ↦ Set.univ) (feasibilityObj h p) I lam x pSeq y)
+    {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1)
+    (hsteps : ∀ k, 1 ≤ k → MultiAgentStepsizeCond src tgt (I k) τ (lam k)) :
+    (∃ wBar, MapClusterPt wBar atTop (pdmPair x y)) ∧
+      ((∀ k, 1 ≤ k → IsBasicIndexSet (multiAgentMatrix src tgt n) 0 (I k)) →
+        ∀ wBar, MapClusterPt wBar atTop (pdmPair x y) →
+          wBar ∈ fullSaddlePointSet (multiAgentSet fun _ ↦ Set.univ)
+            (multiAgentObj (feasibilityObj h p)) (multiAgentMatrix src tgt n) 0) ∧
+      (∀ J₀ : Finset (Fin l), IsBasicIndexSet (multiAgentMatrix src tgt n) 0 J₀ →
+        (∀ k, 1 ≤ k → J₀ ⊆ I k) →
+        (∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ s, I (φ s) = J₀) →
+        ∃ wStar ∈ fullSaddlePointSet (multiAgentSet fun _ ↦ Set.univ)
+          (multiAgentObj (feasibilityObj h p)) (multiAgentMatrix src tgt n) 0,
+          Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+      (∀ J₀ : Finset (Fin l), (commGraph src tgt J₀).Connected →
+        (∀ k, 1 ≤ k → J₀ ⊆ I k) →
+        (∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ s, I (φ s) = J₀) →
+        ∃ uStar ∈ feasibilitySet h,
+          ∀ j : Fin m, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 uStar)) := by
+  have hB1 := assumptionB1_feasibility hp hh
+  have hB2 := assumptionB2_feasibility hOrient.ne hp hne
+  have hinter := nonempty_unconstrainedSolSet_inter_feasibility hOrient.ne hp hne
+  obtain ⟨h1, h2, h3⟩ := pdmi_convergence_of_unconstrainedSolSet_inter_of_multiAgentStepsizeCond
+    hOrient hB1 hB2 hinter hPDMI hτ0 hτ1 hsteps
+  refine ⟨h1, h2, fun J₀ hJ₀ hsub hfreq ↦ (h3 J₀ hJ₀ hsub hfreq).1,
+    fun J₀ hJ₀ hsub hfreq ↦ ?_⟩
+  have hm : 0 < m := by simpa using Fintype.card_pos_iff.mpr hJ₀.nonempty
+  obtain ⟨vStar, hvStar_sol, hvStar_lim⟩ :=
+    (h3 J₀ (isBasicIndexSet_of_commGraph_connected hOrient hJ₀) hsub hfreq).2 hm
+  exact ⟨vStar, consensusSolSet_feasibility_subset hp hne hvStar_sol, hvStar_lim⟩
+
+end DegreeBoundAndFeasibilityPDMI
+
+/-! ### Concrete three-agent 2D intended-domain convergence witness -/
+
+section ThreeAgentWitness
+
+/-- Centers `(0, 0)`, `(1, 0)`, `(0, 1)` for the three-agent 2D witness. -/
+def threeAgentCenter : Fin 3 → EuclideanSpace ℝ (Fin 2)
+  | 0 => WithLp.toLp 2 ![0, 0]
+  | 1 => WithLp.toLp 2 ![1, 0]
+  | 2 => WithLp.toLp 2 ![0, 1]
+
+/-- Closed disks of radius `2` around `threeAgentCenter j` in `ℝ²`. -/
+def threeAgentSet (j : Fin 3) : Set (EuclideanSpace ℝ (Fin 2)) :=
+  Metric.closedBall (threeAgentCenter j) 2
+
+/-- Quadratic distance objectives `u ↦ ‖u - threeAgentCenter j‖ ^ 2`. -/
+def threeAgentObj (j : Fin 3) (u : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+  ‖u - threeAgentCenter j‖ ^ 2
+
+private lemma convexOn_norm_sub_sq (c : EuclideanSpace ℝ (Fin 2)) :
+    ConvexOn ℝ Set.univ (fun u : EuclideanSpace ℝ (Fin 2) ↦ ‖u - c‖ ^ 2) := by
+  refine ⟨convex_univ, fun u _ v _ a b ha hb hab ↦ ?_⟩
+  change ‖(a • u + b • v) - c‖ ^ 2 ≤ a * ‖u - c‖ ^ 2 + b * ‖v - c‖ ^ 2
+  have hsub : (a • u + b • v) - c = a • (u - c) + b • (v - c) := by
+    calc (a • u + b • v) - c = (a • u + b • v) - (a + b) • c := by rw [hab, one_smul]
+      _ = a • (u - c) + b • (v - c) := by rw [add_smul, smul_sub, smul_sub]; abel
+  rw [hsub, norm_add_sq_real, norm_smul, norm_smul, Real.norm_of_nonneg ha,
+    Real.norm_of_nonneg hb, real_inner_smul_left, real_inner_smul_right]
+  have hdiff : 0 ≤ a * b * ‖(u - c) - (v - c)‖ ^ 2 := by positivity
+  rw [norm_sub_sq_real] at hdiff
+  have ha1 : a = a * (a + b) := by rw [hab, mul_one]
+  have hb1 : b = b * (a + b) := by rw [hab, mul_one]
+  nlinarith
+
+/-- The three-agent 2D witness satisfies standing assumption `(B1)`. -/
+theorem threeAgent_assumptionB1 : AssumptionB1 threeAgentSet threeAgentObj := fun j ↦
+  ⟨convex_closedBall _ 2, Metric.isClosed_closedBall, convexOn_norm_sub_sq (threeAgentCenter j)⟩
+
+private lemma threeAgent_norm_sq_sub_q (j : Fin 3) :
+    ‖WithLp.toLp 2 ![1 / 3, 1 / 3] - threeAgentCenter j‖ ^ 2 < 2 ^ 2 := by
+  rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply, Fin.sum_univ_two]
+  fin_cases j <;> simp [threeAgentCenter, sq] <;> norm_num
+
+/-- The point `(1 / 3, 1 / 3)` lies strictly inside the interior of every agent's disk. -/
+theorem threeAgent_interior_inter_nonempty :
+    (⋂ j : Fin 3, interior (threeAgentSet j)).Nonempty := by
+  let q : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1 / 3, 1 / 3]
+  refine ⟨q, Set.mem_iInter.mpr fun j ↦ ?_⟩
+  have hlt : ‖q - threeAgentCenter j‖ < 2 :=
+    (sq_lt_sq₀ (norm_nonneg _) (by norm_num)).mp (threeAgent_norm_sq_sub_q j)
+  exact (interior_maximal Metric.ball_subset_closedBall Metric.isOpen_ball)
+    (by simpa [Metric.mem_ball, dist_eq_norm] using hlt)
+
+/-- The three-agent 2D witness satisfies standing assumption `(B2)` via consensus minimizer
+`(1 / 3, 1 / 3)`. -/
+theorem threeAgent_assumptionB2 :
+    AssumptionB2 (canonicalSrc 3) (canonicalTgt 3) threeAgentSet threeAgentObj := by
+  apply assumptionB2_of_consensusSolSet_nonempty (isCompleteOrientation_canonical 3)
+  let q : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1 / 3, 1 / 3]
+  refine ⟨q, Set.mem_iInter.mpr fun j ↦ ?_, fun u _ ↦ ?_⟩
+  · have hlt : ‖q - threeAgentCenter j‖ < 2 :=
+      (sq_lt_sq₀ (norm_nonneg _) (by norm_num)).mp (threeAgent_norm_sq_sub_q j)
+    exact Metric.ball_subset_closedBall (by simpa [Metric.mem_ball, dist_eq_norm] using hlt)
+  · have hsum_zero : (∑ j : Fin 3, (q - threeAgentCenter j)) = 0 := by
+      ext c; fin_cases c <;> simp [q, threeAgentCenter, Fin.sum_univ_three]
+    have hexp : ∀ j : Fin 3, threeAgentObj j u =
+        ‖u - q‖ ^ 2 + 2 * ⟪u - q, q - threeAgentCenter j⟫_ℝ + threeAgentObj j q := fun j ↦ by
+      simp only [threeAgentObj]
+      rw [show u - threeAgentCenter j = (u - q) + (q - threeAgentCenter j) by abel,
+        norm_add_sq_real]
+    change (∑ j : Fin 3, threeAgentObj j q) ≤ ∑ j : Fin 3, threeAgentObj j u
+    simp_rw [hexp, Finset.sum_add_distrib, ← Finset.mul_sum, ← inner_sum, hsum_zero,
+      inner_zero_right, mul_zero, add_zero]
+    linarith [Finset.sum_nonneg (s := (Finset.univ : Finset (Fin 3)))
+      fun _ _ ↦ sq_nonneg ‖u - q‖]
+
+/-- Distinct quadratic centers ensure `unconstrainedSolSet ∩ fullAffineSet = ∅`. -/
+theorem threeAgent_unconstrainedSolSet_inter_empty :
+    unconstrainedSolSet (multiAgentSet threeAgentSet) (multiAgentObj threeAgentObj) ∩
+      fullAffineSet (multiAgentMatrix (canonicalSrc 3) (canonicalTgt 3) 2) 0 = ∅ := by
+  rw [Set.eq_empty_iff_forall_notMem]
+  rintro x ⟨hx_unc, hx_aff⟩
+  have hOrient := isCompleteOrientation_canonical 3
+  let c : PrimalSpace 3 2 := primalOfBlocks threeAgentCenter
+  have hc_mem : c ∈ multiAgentSet threeAgentSet := fun j ↦ by
+    simp [c, threeAgentSet]
+  have hle : multiAgentObj threeAgentObj x ≤ multiAgentObj threeAgentObj c := hx_unc.2 hc_mem
+  have hc0 : multiAgentObj threeAgentObj c = 0 := by
+    rw [multiAgentObj_def]
+    simp [threeAgentObj, c]
+  have hnonneg : ∀ j : Fin 3, 0 ≤ threeAgentObj j (primalBlock x j) :=
+    fun j ↦ sq_nonneg _
+  have hsum0 : (∑ j : Fin 3, threeAgentObj j (primalBlock x j)) = 0 :=
+    le_antisymm (hle.trans_eq hc0) (Finset.sum_nonneg fun j _ ↦ hnonneg j)
+  have hj_eq : ∀ j : Fin 3, primalBlock x j = threeAgentCenter j := fun j ↦ by
+    have h0 := (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ hnonneg i).mp hsum0 j
+      (Finset.mem_univ j)
+    exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp h0))
+  have hcons := (mem_fullAffineSet_multiAgent_iff hOrient).mp hx_aff 0 1
+  rw [hj_eq 0, hj_eq 1] at hcons
+  have hcoord := congr_arg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v.ofLp 0) hcons
+  simp [threeAgentCenter] at hcoord
+
+/-- Non-trivial three-agent 2D witness with alternating strict-subset connected topology,
+empty unconstrained intersection, interior Slater point, and constant maximum-degree stepsize
+converging to a full saddle point and consensus solution. -/
+theorem threeAgent_converges_of_const_stepsize :
+    ∃ (J₀ : Finset (Fin (3 * (3 - 1) / 2)))
+      (I : ℕ → Finset (Fin (3 * (3 - 1) / 2))) (τ : ℝ) (lam : ℕ → ℝ)
+      (x : ℕ → PrimalSpace 3 2) (p y : ℕ → DualSpace (3 * (3 - 1) / 2) 2),
+      J₀ ≠ Finset.univ ∧ (commGraph (canonicalSrc 3) (canonicalTgt 3) J₀).Connected ∧
+      (∀ k, 1 ≤ k → J₀ ⊆ I k ∧ (commGraph (canonicalSrc 3) (canonicalTgt 3) (I k)).maxDegree ≤ 2) ∧
+      (∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ s, I (φ s) = J₀) ∧
+      0 < τ ∧ τ < 1 ∧ (∀ k, 1 ≤ k → lam k = (1 / 2 : ℝ) * Real.sqrt ((1 - τ) / 2)) ∧
+      IsPDMISeq (canonicalSrc 3) (canonicalTgt 3) threeAgentSet threeAgentObj I lam x p y ∧
+      unconstrainedSolSet (multiAgentSet threeAgentSet) (multiAgentObj threeAgentObj) ∩
+        fullAffineSet (multiAgentMatrix (canonicalSrc 3) (canonicalTgt 3) 2) 0 = ∅ ∧
+      (∃ wStar ∈ fullSaddlePointSet (multiAgentSet threeAgentSet) (multiAgentObj threeAgentObj)
+          (multiAgentMatrix (canonicalSrc 3) (canonicalTgt 3) 2) 0,
+        Tendsto (pdmPair x y) atTop (𝓝 wStar)) ∧
+      (∃ vStar ∈ consensusSolSet threeAgentSet threeAgentObj,
+        ∀ j : Fin 3, Tendsto (fun k ↦ primalBlock (x k) j) atTop (𝓝 vStar)) := by
+  have hOrient := isCompleteOrientation_canonical 3
+  obtain ⟨i₀₁, hi₀₁, -⟩ := hOrient.existsUnique (show (0 : Fin 3) ≠ 1 by decide)
+  obtain ⟨i₁₂, hi₁₂, -⟩ := hOrient.existsUnique (show (1 : Fin 3) ≠ 2 by decide)
+  obtain ⟨i₀₂, hi₀₂, -⟩ := hOrient.existsUnique (show (0 : Fin 3) ≠ 2 by decide)
+  let J₀ : Finset (Fin (3 * (3 - 1) / 2)) := {i₀₁, i₁₂}
+  have hnot : i₀₂ ∉ J₀ := by
+    simp only [J₀, Finset.mem_insert, Finset.mem_singleton]
+    rintro (rfl | rfl)
+    · rcases hi₀₁ with ⟨h0, h1⟩ | ⟨h1, h0⟩ <;> rcases hi₀₂ with ⟨h0', h2'⟩ | ⟨h2', h0'⟩ <;>
+        simp_all
+    · rcases hi₁₂ with ⟨h1, h2⟩ | ⟨h2, h1⟩ <;> rcases hi₀₂ with ⟨h0', h2'⟩ | ⟨h2', h0'⟩ <;>
+        simp_all
+  have hJ₀_ne_univ : J₀ ≠ Finset.univ := fun heq ↦ hnot (heq ▸ Finset.mem_univ i₀₂)
+  have hadj01 : (commGraph (canonicalSrc 3) (canonicalTgt 3) J₀).Adj 0 1 :=
+    ⟨by decide, i₀₁, Finset.mem_insert_self _ _, hi₀₁⟩
+  have hadj12 : (commGraph (canonicalSrc 3) (canonicalTgt 3) J₀).Adj 1 2 :=
+    ⟨by decide, i₁₂, Finset.mem_insert_of_mem (Finset.mem_singleton_self _), hi₁₂⟩
+  have hJ₀_conn : (commGraph (canonicalSrc 3) (canonicalTgt 3) J₀).Connected := by
+    refine ⟨fun u v ↦ ?_⟩
+    have h0 : ∀ w : Fin 3, (commGraph (canonicalSrc 3) (canonicalTgt 3) J₀).Reachable 0 w := by
+      intro w; fin_cases w
+      · rfl
+      · exact hadj01.reachable
+      · exact hadj01.reachable.trans hadj12.reachable
+    exact (h0 u).symm.trans (h0 v)
+  let I : ℕ → Finset (Fin (3 * (3 - 1) / 2)) := fun k ↦ if Even k then J₀ else Finset.univ
+  let τ : ℝ := 1 / 10
+  let lam : ℕ → ℝ := fun _ ↦ (1 / 2 : ℝ) * Real.sqrt ((1 - τ) / 2)
+  have hτ0 : 0 < τ := by norm_num [τ]
+  have hτ1 : τ < 1 := by norm_num [τ]
+  have hτ_le : τ ≤ (1 / 2 : ℝ) * Real.sqrt ((1 - τ) / ((2 : ℕ) : ℝ)) := by
+    refine (sq_le_sq₀ hτ0.le (by positivity)).mp ?_
+    rw [mul_pow, Real.sq_sqrt (by norm_num [τ])]
+    norm_num [τ]
+  have hlam_pos : ∀ k, 1 ≤ k → 0 < lam k := fun _ _ ↦ by
+    dsimp [lam]; positivity
+  have hx₀ : ∀ s : Fin 3, primalBlock (0 : PrimalSpace 3 2) s ∈ threeAgentSet s := by
+    intro s
+    rw [threeAgentSet, Metric.mem_closedBall, dist_eq_norm, primalBlock_zero, zero_sub, norm_neg]
+    refine (sq_le_sq₀ (norm_nonneg _) (by norm_num)).mp ?_
+    rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply, Fin.sum_univ_two]
+    fin_cases s <;> simp [threeAgentCenter, sq] <;> norm_num
+  have hy₀ : ∀ i : Fin (3 * (3 - 1) / 2), i ∉ I 0 →
+      dualBlock (0 : DualSpace (3 * (3 - 1) / 2) 2) i = 0 := fun i _ ↦ dualBlock_zero i
+  obtain ⟨x, p, y, hPDMI, -, -, -, -⟩ := existsUnique_isPDMISeq hOrient.ne
+    threeAgent_assumptionB1 threeAgent_assumptionB2 hlam_pos hx₀ hy₀
+  have hsub_deg : ∀ k, 1 ≤ k →
+      J₀ ⊆ I k ∧ (commGraph (canonicalSrc 3) (canonicalTgt 3) (I k)).maxDegree ≤ 2 := fun k _ ↦ by
+    refine ⟨?_, maxDegree_commGraph_le (canonicalSrc 3) (canonicalTgt 3) (I k)⟩
+    dsimp [I]; split_ifs
+    · exact Finset.Subset.rfl
+    · exact Finset.subset_univ J₀
+  have hsteps : ∀ k, 1 ≤ k → StepsizeCond
+      (multiAgentMatrix (canonicalSrc 3) (canonicalTgt 3) 2) (I k) τ (lam k) := fun k hk ↦
+    (multiAgentStepsizeCond_const_of_maxDegree_le (by norm_num : 0 < (2 : ℕ))
+      (hsub_deg k hk).2 hτ_le).stepsizeCond hOrient (hlam_pos k hk).le
+  have hfreq : ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∀ s, I (φ s) = J₀ :=
+    ⟨fun s ↦ 2 * s, fun a b hab ↦ by dsimp; omega, fun s ↦ by simp [I]⟩
+  have hconv := (pdmi_convergence_of_interior_inter hOrient threeAgent_assumptionB1
+    threeAgent_assumptionB2 threeAgent_interior_inter_nonempty hPDMI hτ0 hτ1 hsteps
+    (isBasicIndexSet_of_commGraph_connected hOrient hJ₀_conn)
+    (fun k hk ↦ (hsub_deg k hk).1)).2 hfreq
+  exact ⟨J₀, I, τ, lam, x, p, y, hJ₀_ne_univ, hJ₀_conn, hsub_deg, hfreq, hτ0, hτ1,
+    fun _ _ ↦ rfl, hPDMI, threeAgent_unconstrainedSolSet_inter_empty, hconv.1,
+    hconv.2 (by decide)⟩
+
+end ThreeAgentWitness
+
+end Papers.arxiv_2201_00334
+
+end
+
+end

@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2202.06906"
+  description: "Lean 4 formalization of \"Exel-Pardo algebras of self-similar $k$-graphs\" (arXiv:2202.06906)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Exel-Pardo algebras of self-similar $k$-graphs"
+    authors:
+      - "Hossein Larki"
+    id: "https://arxiv.org/abs/2202.06906"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2202.06906"
+    source_category: "arxiv"
+    arxiv: "2202.06906"
+    arxiv_version: "v2"
+    updated_date: "2023-08-21"
+    venue: "arXiv math.RA (2022)"
+    note: "source_tarball_sha256=f1e47c6018daa49a462323e84aaafaed19455e6a9fb1e93a096c3e22545daa5b"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

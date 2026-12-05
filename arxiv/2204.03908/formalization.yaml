@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2204.03908"
+  description: "Lean 4 formalization of \"Second-order differential equation with indefinite and repulsive singularities\" (arXiv:2204.03908)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Second-order differential equation with indefinite and repulsive singularities"
+    authors:
+      - "Xiaoxiao Cui"
+      - "Yonghui Xia"
+    id: "https://arxiv.org/abs/2204.03908"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2204.03908"
+    source_category: "arxiv"
+    arxiv: "2204.03908"
+    arxiv_version: "v2"
+    submitted_date: "2022-04-08"
+    updated_date: "2022-04-29"
+    doi: "10.1007/s40840-023-01497-z"
+
+classification:
+  arxiv:
+    - "math.CA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Five statement discrepancies (Lemma 2.2 weight integrand, Lemma 3.1 boundedness of the outer open set, quantifier scope in Theorems 3.1-3.3 and Corollary 3.3, sign of b_* in (H1)/(H3), and derivative kernel supremum in Examples 4.1-4.3) are documented with compiling Lean counterexamples in README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

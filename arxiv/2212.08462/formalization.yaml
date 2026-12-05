@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2212.08462"
+  description: "Lean 4 formalization of \"Inhomogeneous random graphs with infinite-mean fitness variables\" (arXiv:2212.08462)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Inhomogeneous random graphs with infinite-mean fitness variables"
+    authors:
+      - "Luca Avena"
+      - "Diego Garlaschelli"
+      - "Rajat Subhra Hazra"
+      - "Margherita Lalli"
+    id: "https://arxiv.org/abs/2212.08462"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2212.08462"
+    source_category: "arxiv"
+    arxiv: "2212.08462"
+    arxiv_version: "v3"
+    updated_date: "2026-04-01"
+    doi: "10.1017/jpr.2025.10037"
+    venue: "J. Appl. Probab. 63 (2026) 375-400"
+    note: "source_tarball_sha256=15f68293aef39dbe0da38adfff2df4322109633a26a8236f91ee0cd679a86a94"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

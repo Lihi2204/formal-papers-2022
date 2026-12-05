@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2205.15810"
+  description: "Lean 4 formalization of \"The maximum number of copies of an even cycle in a planar graph\" (arXiv:2205.15810)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The maximum number of copies of an even cycle in a planar graph"
+    authors:
+      - "Zequn Lv"
+      - "Ervin Győri"
+      - "Zhen He"
+      - "Nika Salia"
+      - "Casey Tompkins"
+      - "Xiutao Zhu"
+    id: "https://arxiv.org/abs/2205.15810"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2205.15810"
+    source_category: "arxiv"
+    arxiv: "2205.15810"
+    submitted_date: "2022-05-31"
+    updated_date: "2022-06-08"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes): Lemma 2 (\\label{lemma_main}, main.tex:141-144) requires k >= 3 rather than k >= 2 (k = 2 counterexample exists_counterexample_lemma_main_two and k >= 3 proof eq_edgePathWeight_of_isMaximizer)."
+
+review:
+  status: "agent-reviewed"

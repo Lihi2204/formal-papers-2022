@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2208.02995"
+  description: "Lean 4 formalization of \"Parallel Energy-Minimization Prolongation for Algebraic Multigrid\" (arXiv:2208.02995)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Parallel Energy-Minimization Prolongation for Algebraic Multigrid"
+    authors:
+      - "Carlo Janna"
+      - "Andrea Franceschini"
+      - "Jacob B. Schroder"
+      - "Luke Olson"
+    id: "https://arxiv.org/abs/2208.02995"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2208.02995"
+    source_category: "arxiv"
+    arxiv: "2208.02995"
+    arxiv_version: "v1"
+    submitted_date: "2022-08-05"
+    updated_date: "2026-04-03"
+    doi: "10.1137/22M1513794"
+    note: "source_tarball_sha256=b7363e56a193291de57b81483a2292c8c8b291e5aea9ccd63f5f1e4320acee95"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

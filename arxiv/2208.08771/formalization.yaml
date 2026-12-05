@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2208.08771"
+  description: "Lean 4 formalization of \"Polynomial worst-case iteration complexity of quasi-Newton primal-dual interior point algorithms for linear programming\" (arXiv:2208.08771v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Polynomial worst-case iteration complexity of quasi-Newton primal-dual interior point algorithms for linear programming"
+    authors:
+      - "Jacek Gondzio"
+      - "Francisco N. C. Sobral"
+    id: "https://arxiv.org/abs/2208.08771"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2208.08771"
+    source_category: "arxiv"
+    arxiv: "2208.08771"
+    arxiv_version: "v1"
+    submitted_date: "2022-08-18"
+    updated_date: "2022-09-09"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes): two local source typos (Theorem 3 complementarity index shift at gs2.tex:3251-3254 and Subsection 3.2 missing (1 - sigma_k) contraction factor following Theorem 2 at gs2.tex:2504-2505) are formally refuted by constructive counterexamples in InfeasibleErratum.lean and repaired with full downstream complexity proofs."
+
+review:
+  status: "agent-reviewed"

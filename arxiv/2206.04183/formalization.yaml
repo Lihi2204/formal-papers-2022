@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2206.04183"
+  description: "Lean 4 formalization of \"High-order implicit time integration scheme with controllable numerical dissipation based on mixed-order Padé expansions\" (arXiv:2206.04183)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "High-order implicit time integration scheme with controllable numerical dissipation based on mixed-order Padé expansions"
+    authors:
+      - "Chongmin Song"
+      - "Xiaoran Zhang"
+      - "Sascha Eisenträger"
+      - "Ankit Ankit"
+    id: "https://arxiv.org/abs/2206.04183"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2206.04183"
+    source_category: "arxiv"
+    arxiv: "2206.04183"
+    arxiv_version: "v2"
+    submitted_date: "2022-10-05"
+    updated_date: "2026-10-16"
+    doi: "10.1016/j.compstruc.2023.107071"
+    venue: "Computers & Structures (2023), Vol. 285, Elsevier BV, p. 107071"
+    note: "source_tarball_sha256=e580cc430e1f4ff5f371d57ad23a01e5480ffb6c0f004088c940eab8a1438bf0"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

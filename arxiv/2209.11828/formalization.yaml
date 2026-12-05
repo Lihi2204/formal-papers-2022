@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2209.11828"
+  description: "Lean 4 formalization of \"Almost bi-Lipschitz embeddings and proper subsets of a Banach space -- An extension of a theorem by M.I. Ostrovskii\" (arXiv:2209.11828)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Almost bi-Lipschitz embeddings and proper subsets of a Banach space -- An extension of a theorem by M.I. Ostrovskii"
+    authors:
+      - "François Netillard"
+    id: "https://arxiv.org/abs/2209.11828"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2209.11828"
+    source_category: "arxiv"
+    arxiv: "2209.11828"
+    arxiv_version: "v5"
+    submitted_date: "2022-09-23"
+    updated_date: "2023-10-05"
+    note: "source_tarball_sha256=1fe1852de4ee52af9ea091c14efaa3ea7738720262bd57ef521f8ed93b527681"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

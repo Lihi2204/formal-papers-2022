@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2209.07713"
+  description: "Lean 4 formalization of \"The Ariki--Koike algebras and Rogers--Ramanujan type partitions\" (arXiv:2209.07713v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Ariki--Koike algebras and Rogers--Ramanujan type partitions"
+    authors:
+      - "Shane Chern"
+      - "Zhitai Li"
+      - "Dennis Stanton"
+      - "Ting Xue"
+      - "Ae Ja Yee"
+    id: "https://arxiv.org/abs/2209.07713v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2209.07713v1"
+    source_category: "arxiv"
+    arxiv: "2209.07713"
+    arxiv_version: "v1"
+    submitted_date: "2022-09-16"
+    updated_date: "2022-09-16"
+    venue: "arXiv preprint (later published in J. Algebr. Comb. 60 (2024), no. 2, 491-540, doi:10.1007/s10801-024-01340-z)"
+    note: "Formalizes arXiv:2209.07713v1 (submitted 2022-09-16); source_tarball_sha256=8deeb90ad15ae46f4c1c80f415292266c636bc4e0318a5b8d8b4e2f9014cc6b7"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.GR"
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

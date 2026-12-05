@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2207.14110"
+  description: "Lean 4 formalization of \"Well-posedness for Cauchy fractional problems involving discrete convolution operators\" (arXiv:2207.14110)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Well-posedness for Cauchy fractional problems involving discrete convolution operators"
+    authors:
+      - "Jorge González-Camus"
+    id: "https://arxiv.org/abs/2207.14110"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2207.14110"
+    source_category: "arxiv"
+    arxiv: "2207.14110"
+    arxiv_version: "v2"
+    submitted_date: "2022-07-28"
+    updated_date: "2022-08-16"
+    note: "source_tarball_sha256=2c7184ece658313a1c6732ebb357bfc349a36fd4c5172ccf9f46392b3498ccc8"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

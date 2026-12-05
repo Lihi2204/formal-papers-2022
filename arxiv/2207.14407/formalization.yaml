@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2207.14407"
+  description: "Lean 4 formalization of \"Instantons and transseries of the Mathieu potential deformed by a $\\mathcal{PT}$-symmetry parameter\" (arXiv:2207.14407)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Instantons and transseries of the Mathieu potential deformed by a $\\mathcal{PT}$-symmetry parameter"
+    authors:
+      - "N. M. Alvarenga"
+      - "E. Cavalcanti"
+      - "C. A. Linhares"
+      - "J. A. Lourenço"
+      - "J. R. P. Mahon"
+      - "F. Reis"
+    id: "https://arxiv.org/abs/2207.14407"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2207.14407"
+    source_category: "arxiv"
+    arxiv: "2207.14407"
+    arxiv_version: "v2"
+    submitted_date: "2022-07-28"
+    updated_date: "2024-09-19"
+    doi: "10.1007/s13538-024-01593-w"
+    venue: "Braz. J. Phys. 54, 215 (2024)"
+    note: "source_tarball_sha256=c304a9fc239190c26f60abb717a9bfd8037a3b947f5aba7c4a8589ffce3d342c"
+
+classification:
+  arxiv:
+    - "hep-th"
+    - "math-ph"
+    - "math.MP"
+    - "quant-ph"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2205.15710"
+  description: "Lean 4 formalization of \"Coverage Probability of STAR-RIS assisted Massive MIMO systems with Correlation and Phase Errors\" (arXiv:2205.15710)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Coverage Probability of STAR-RIS assisted Massive MIMO systems with Correlation and Phase Errors"
+    authors:
+      - "Anastasios Papazafeiropoulos"
+      - "Zaid Abdullah"
+      - "Pandelis Kourtessis"
+      - "Steven Kisseleff"
+      - "Ioannis Krikidis"
+    id: "https://arxiv.org/abs/2205.15710"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2205.15710"
+    source_category: "arxiv"
+    arxiv: "2205.15710"
+    arxiv_version: "v1"
+    submitted_date: "2022-05-31"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "eess.SP"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes and ## Refuted Key Results)"
+
+review:
+  status: "agent-reviewed"

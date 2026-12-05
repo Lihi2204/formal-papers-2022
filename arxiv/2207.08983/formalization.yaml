@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2207.08983"
+  description: "Lean 4 formalization of \"Uniform entropy and energy bounds for fully non-linear equations\" (arXiv:2207.08983)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Uniform entropy and energy bounds for fully non-linear equations"
+    authors:
+      - "Bin Guo"
+      - "Duong H. Phong"
+    id: "https://arxiv.org/abs/2207.08983"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2207.08983"
+    source_category: "arxiv"
+    arxiv: "2207.08983"
+    arxiv_version: "v1"
+    submitted_date: "2022-07-18"
+
+classification:
+  arxiv:
+    - "math.DG"
+    - "math.AP"
+    - "math.CV"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Theorem 1 (main.tex:336) omits K (and ω_X, q) from the parameter list for α, whereas Step 4 (main.tex:579-581) and theorem1_trudinger_and_energy allow α to depend on (n, p, q, ω_X, κ, γ, M_vol, K); necessity of K-dependence is proved on (CP^1, ω_FS) in theorem1_alpha_must_depend_on_entropy and theorem1_no_entropy_independent_alpha (see README.md ## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

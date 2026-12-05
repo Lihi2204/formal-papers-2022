@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2207.04120"
+  description: "Lean 4 formalization of \"Frieze matrices and friezes with coefficients\" (arXiv:2207.04120)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Frieze matrices and friezes with coefficients"
+    authors:
+      - "Juan Pablo Maldonado"
+    id: "https://arxiv.org/abs/2207.04120"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2207.04120"
+    source_category: "arxiv"
+    arxiv: "2207.04120"
+    arxiv_version: "v3"
+    submitted_date: "2022-07-08"
+    updated_date: "2023-10-20"
+    note: "source_tarball_sha256=6150be31c55d84e12b4890997aea18a8075978ae4be0b7599469ba04ef96e0ba"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

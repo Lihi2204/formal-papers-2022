@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2204_07618"
+  description: "Lean 4 formalization of \"Operator inequalities via accretive transforms\" (Gümüş, Moradi, and Sababheh, arXiv:2204.07618v1, 2022)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Operator inequalities via accretive transforms"
+    authors:
+      - "Ibrahim Halil Gümüş"
+      - "Hamid Reza Moradi"
+      - "Mohammad Sababheh"
+    id: "arxiv:2204.07618"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2204.07618"
+    source_category: "arxiv"
+    arxiv: "2204.07618"
+    arxiv_version: "v1"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Four printed statement discrepancies in arXiv:2204.07618v1 (Corollary 2.1, Remark 2.1 following Corollary 2.2 / Eq. (2.4), Corollary 2.3, and Theorem 3.3(ii) / Corollary 3.2) are repaired and paired with machine-checked 2x2 counterexamples in Papers/arxiv_2204_07618/Counterexamples.lean; see README.md."
+
+review:
+  status: "agent-reviewed"

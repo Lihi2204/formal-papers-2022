@@ -1,0 +1,44 @@
+# Polyhedral Estimation of $\mathcal{L}_1$ and $\mathcal{L}_\infty$ Incremental Gains of Nonlinear Systems
+
+Lean 4 formalization of Dimitris Kousoulidis and Fulvio Forni, *"Polyhedral Estimation of $\mathcal{L}_1$ and $\mathcal{L}_\infty$ Incremental Gains of Nonlinear Systems"* (`arXiv:2207.04334v1`, `paper.tex`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside the namespace `Papers.arxiv_2207_04334`.
+
+## Formalization Notes
+
+Formalization notes for Dimitris Kousoulidis and Fulvio Forni, *"Polyhedral Estimation of $\mathcal{L}_1$ and $\mathcal{L}_\infty$ Incremental Gains of Nonlinear Systems"* (`arXiv:2207.04334v1`, `paper.tex`).
+
+None.
+
+## Source & Attribution
+
+- **Title**: *Polyhedral Estimation of L-1 and L-infinity Incremental Gains of Nonlinear Systems*
+- **Author(s)**: Dimitris Kousoulidis, Fulvio Forni
+- **Copyright**: Copyright © 2022 Dimitris Kousoulidis, Fulvio Forni (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2207.04334 (`arXiv:2207.04334v1`); arXiv math.OC (2022)
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+All definitions, propositions, theorems, algorithms, and numerical/analytical case studies in `paper.tex` (`arXiv:2207.04334v1`) are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero external axioms and zero conditional hypotheses.
+
+## Module Map
+
+| Module | Paper Coverage | Main Declarations |
+|:--- |:--- |:--- |
+| `Papers/arxiv_2207_04334.lean` | Umbrella export | Re-exports all five formalization modules |
+| `Papers/arxiv_2207_04334/LinearAndAbstractGains.lean` | Sections 1–2, Section 3.2 variational homotopy | `l1SignalNorm`, `linftySignalNorm`, `lpSignalNorm`, `loneIncrGainRel`, `linftyIncrGainRel`, `impulseResponseOp`, `loneIncrGainRel_impulseResponseOp`, `linftyIncrGainRel_impulseResponseOp`, `lpSignalNorm_impulseResponseOp_le`, `integral_abs_eq_integral_of_nonneg`, `IsOpenStateSpaceTraj`, `loneIncrGainRel_openStateSpaceRel_le`, `linftyIncrGainRel_openStateSpaceRel_le`, `IsVariationalTraj`, `l1SignalNorm_sub_le_of_variational`, `linftySignalNorm_sub_le_of_variational` |
+| `Papers/arxiv_2207_04334/PolyhedralPreliminaries.lean` | Section 3.1, redundant-vertex criterion | `IsCSet`, `vRepSet`, `interior_vRepSet`, `hRepSet`, `interior_hRepSet`, `isCSet_hRepSet_transpose_iff`, `vRepGauge`, `isLeast_vRepGauge_primal`, `isGreatest_vRepGauge_dual`, `IsRedundantVertex`, `convexHull_cols_ne_eq_vRepSet`, `euclideanSubdiff`, `euclideanSubdiff_vRepGauge`, `vRepDirDeriv`, `isGreatest_vRepDirDeriv_primal`, `isLeast_vRepDirDeriv_dual`, `vRepGauge_sub_eq_integral_vRepDirDeriv` |
+| `Papers/arxiv_2207_04334/PolyhedralGainConditions.lean` | Sections 3.2–3.3 (Theorems 1–2, Nagumo invariance, adjoint duality, scaling) | `HasDiffPolyhedralRelaxation`, `hasDiffPolyhedralRelaxation_iff_mem_convexHull`, `lipschitzWith_of_hasDiffPolyhedralRelaxation`, `IsLoneGainFeasible`, `vRepDirDeriv_dissipation_of_isLoneGainFeasible`, `incr_lone_storage_dissipation`, `loneIncrGainRel_le_of_isLoneGainFeasible`, `IsLinftyGainFeasible`, `mem_hRepSet_of_nagumo_invariance`, `mem_hRepSet_of_isLinftyGainStateFeasible`, `incr_linfty_gain_bound`, `linftyIncrGainRel_le_of_isLinftyGainFeasible`, `isLoneGainFeasible_iff_isLinftyGainFeasible_adjoint`, `isLoneGainFeasible_unit_iff`, `isLinftyGainFeasible_unit_iff` |
+| `Papers/arxiv_2207_04334/GainComputationAndSynthesis.lean` | Section 4 (Algorithms 1–2, modification LPs, output-feedback synthesis, Euler discretization) | `sInf_loneGainFeasible_fixedV_eq_div`, `exists_isLoneGainInputFeasible_of_zero_mem_interior`, `exists_isLoneGainStateFeasible_of_decaying_polyhedral`, `IsLoneModLPFeasible`, `isLoneModLPFeasible_zero`, `loneOutputVertexNorms_add_subgrad_le`, `LoneAlgState`, `loneAlgStep`, `loneAlgRun`, `loneAlgRun_sound`, `linftyAlgRun`, `linftyAlgRun_sound`, `closedLoopField`, `closedLoopVertex`, `IsLoneSynthesisFeasible`, `IsLinftySynthesisFeasible`, `isLoneSynthesisFeasible_iff_isLinftySynthesisFeasible_adjoint`, `loneIncrGainRel_closedLoop_le`, `linftyIncrGainRel_closedLoop_le`, `IsLoneSynModLPFeasible`, `linftyIncrGainRel_le_of_euler_invariance` |
+| `Papers/arxiv_2207_04334/Examples.lean` | Section 5 (DC motor speed & position, 5-compartment pipe, small-gain robustness) | `impulseLinftyFormula_dcMotorNominalImpulse`, `dcMotorNominal_isLinftyGainFeasible`, `dcMotorNominal_linftyIncrGainRel_le`, `dcMotorSpeedA_mem_convexHull_uncertainVertices`, `impulseLinftyFormula_dcMotorWorstImpulse`, `dcMotorPosA_mem_convexHull_uncertainVertices`, `compartmentalA_mem_convexHull`, `compartmentalClosedLoopA_mem_convexHull`, `incremental_lone_small_gain_stability`, `incremental_linfty_small_gain_stability`, `compartmental_leak_small_gain_stability` |
+
+## Source Correspondence
+
+- **Section 1 (Incremental Gains & Interpolation)**: `loneIncrGainRel`, `linftyIncrGainRel`, and `lpSignalNorm_impulseResponseOp_le` formalize the incremental $\mathcal{L}_1$ and $\mathcal{L}_\infty$ gains and the Desoer–Vidyasagar $\mathcal{L}_p$ convolution interpolation bound.
+- **Section 2.1 (Linear Systems & Positive Systems)**: `loneIncrGainRel_impulseResponseOp` and `linftyIncrGainRel_impulseResponseOp` prove exact equality between the induced incremental gains of causal convolution operators and the column-sum / row-sum impulse-response formulas; `integral_abs_eq_integral_of_nonneg` formalizes Remark 1 for positive linear systems.
+- **Section 2.2 (Nonlinear State-Space Systems)**: `loneIncrGainRel_openStateSpaceRel_le`, `linftySignalNorm_output_le_of_unit_invariance`, and `linftyIncrGainRel_openStateSpaceRel_le` formalize the abstract storage-function dissipation inequality and set-invariance conditions for incremental $\mathcal{L}_1$ and $\mathcal{L}_\infty$ gains.
+- **Section 3.1 (Polyhedral Preliminaries & Proposition 1)**: `IsCSet`, `vRepSet`, `hRepSet`, `isCSet_hRepSet_transpose_iff`, `vRepGauge`, `isLeast_vRepGauge_primal`, `isGreatest_vRepGauge_dual`, `euclideanSubdiff_vRepGauge` (Proposition 1), `isGreatest_vRepDirDeriv_primal`, `isLeast_vRepDirDeriv_dual`, and `vRepGauge_sub_eq_integral_vRepDirDeriv` formalize C-sets, V-rep and H-rep polyhedra, polar duality, LP characterizations of the Minkowski gauge and its directional derivative, and trajectory integration.
+- **Sections 3.2–3.3 (Theorems 1 & 2, Nagumo Invariance & Adjoint Duality)**: `l1SignalNorm_sub_le_of_variational` and `linftySignalNorm_sub_le_of_variational` formalize the variational homotopy bound; `loneIncrGainRel_le_of_isLoneGainFeasible` proves Theorem 1 (polyhedral bound on incremental $\mathcal{L}_1$ gain); `mem_hRepSet_of_nagumo_invariance`, `incr_linfty_gain_bound`, and `linftyIncrGainRel_le_of_isLinftyGainFeasible` prove Nagumo H-representation forward invariance and Theorem 2 (polyhedral bound on incremental $\mathcal{L}_\infty$ gain); `isLoneGainFeasible_iff_isLinftyGainFeasible_adjoint` and `isLoneGainFeasible_unit_iff` / `isLinftyGainFeasible_unit_iff` establish adjoint duality and scale normalization.
+- **Section 4 (Algorithms 1 & 2, Synthesis & Discretization Comparison)**: `sInf_loneGainFeasible_fixedV_eq_div` proves the decoupled fixed-$V$ LP decomposition; `IsLoneModLPFeasible` and `loneOutputVertexNorms_add_subgrad_le` formalize the polyhedral modification LP and subgradient bound; `loneAlgRun_sound` and `linftyAlgRun_sound` prove soundness of Algorithms 1 and 2; `loneIncrGainRel_closedLoop_le`, `linftyIncrGainRel_closedLoop_le`, and `IsLoneSynModLPFeasible` formalize static output-feedback synthesis with linear inequality and sparsity constraints; `linftyIncrGainRel_le_of_euler_invariance` proves the continuous-time gain bound from forward Euler discrete-time invariance.
+- **Section 5 (DC Motor & Compartmental System Examples)**: `impulseLinftyFormula_dcMotorNominalImpulse` (`50 / 1001 = 1 / 20.02`), `dcMotorNominal_linftyIncrGainRel_le` (explicit 4-sided polyhedral certificate), `dcMotorSpeedA_mem_convexHull_uncertainVertices`, `impulseLinftyFormula_dcMotorWorstImpulse` (`400 / 189`), `dcMotorPosA_mem_convexHull_uncertainVertices`, `compartmentalA_mem_convexHull`, `compartmentalClosedLoopA_mem_convexHull`, and `compartmental_leak_small_gain_stability` formalize all analytical, polyhedral, and small-gain robustness claims in Section 5 and Table 1.

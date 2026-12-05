@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2201.03055"
+  description: "Lean 4 formalization of \"Subdifferential set of the joint numerical radius of a tuple of matrices\" (arXiv:2201.03055v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Subdifferential set of the joint numerical radius of a tuple of matrices"
+    authors:
+      - "Priyanka Grover"
+      - "Sushil Singla"
+    id: "https://arxiv.org/abs/2201.03055"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2201.03055"
+    source_category: "arxiv"
+    arxiv: "2201.03055"
+    arxiv_version: "v2"
+    doi: "10.1080/03081087.2022.2119194"
+    venue: "Linear Multilinear Algebra 71 (2023), no. 17, 2709-2718"
+    note: "source_tarball_sha256=d77010fd75d3cf5d9f1ea50fec936238583cde9fc4c324b2c7e4bdc6265e8769"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

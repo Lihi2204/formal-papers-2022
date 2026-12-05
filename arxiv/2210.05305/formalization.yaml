@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2210.05305"
+  description: "Lean 4 formalization of \"On the Efficiency of Energy Markets with Non-Merchant Storage\" (arXiv:2210.05305)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the Efficiency of Energy Markets with Non-Merchant Storage"
+    authors:
+      - "Linde Frölke"
+      - "Eléa Prat"
+      - "Pierre Pinson"
+      - "Richard M. Lusby"
+      - "Jalal Kazempour"
+    id: "https://arxiv.org/abs/2210.05305"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2210.05305"
+    source_category: "arxiv"
+    arxiv: "2210.05305"
+    arxiv_version: "v2"
+    updated_date: "2024-01-30"
+    doi: "10.1007/s12667-024-00660-0"
+    note: "source_tarball_sha256=8ce9ca11d67a5f00bbe6ef452eb1ad1766392b3f41f36022738290a7cc36085f"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

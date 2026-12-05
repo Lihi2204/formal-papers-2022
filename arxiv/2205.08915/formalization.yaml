@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2205.08915"
+  description: "Lean 4 formalization of \"Correlations in typicality and an affirmative solution to the exact catalytic entropy conjecture\" (arXiv:2205.08915)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Correlations in typicality and an affirmative solution to the exact catalytic entropy conjecture"
+    authors:
+      - "Henrik Wilming"
+    id: "https://arxiv.org/abs/2205.08915"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2205.08915"
+    source_category: "arxiv"
+    arxiv: "2205.08915"
+    arxiv_version: "v2"
+    submitted_date: "2022-05-18"
+    updated_date: "2022-11-07"
+    doi: "10.22331/q-2022-11-10-858"
+    venue: "Quantum 6, 858 (2022)"
+    note: "source_tarball_sha256=9699ebd47d511c275e4c646ca5d124fdd94b63b60f6c2ffedab4bc7ff6c40c79"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "math.MP"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

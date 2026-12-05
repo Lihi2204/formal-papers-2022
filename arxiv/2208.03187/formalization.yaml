@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2208.03187"
+  description: "Lean 4 formalization of \"External field and critical exponents in controlling dynamics on complex networks\" (arXiv:2208.03187)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "External field and critical exponents in controlling dynamics on complex networks"
+    authors:
+      - "Hillel Sanhedrai"
+      - "Shlomo Havlin"
+    id: "https://arxiv.org/abs/2208.03187"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2208.03187"
+    source_category: "arxiv"
+    arxiv: "2208.03187"
+    arxiv_version: "v1"
+    submitted_date: "2022-08-05"
+    doi: "10.1088/1367-2630/acb45a"
+
+classification:
+  arxiv:
+    - "physics.soc-ph"
+    - "math.DS"
+    - "physics.data-an"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

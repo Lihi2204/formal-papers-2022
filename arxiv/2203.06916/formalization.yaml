@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2203.06916"
+  description: "Lean 4 formalization of \"C*-algebraic Gauss-Lucas Theorem and C*-algebraic Sendov's Conjecture\" (arXiv:2203.06916)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "C*-algebraic Gauss-Lucas Theorem and C*-algebraic Sendov's Conjecture"
+    authors:
+      - "K. Mahesh Krishna"
+    id: "https://arxiv.org/abs/2203.06916"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2203.06916"
+    source_category: "arxiv"
+    arxiv: "2203.06916"
+    arxiv_version: "v1"
+    submitted_date: "2022-03-14"
+    updated_date: "2026-04-03"
+    doi: "10.26117/2079-6641-2026-54-1-56-63"
+    venue: "Vestnik KRAUNC, Fiziko-Matematicheskie Nauki, 2026, Volume 54, Number 1, Pages 56-63"
+    note: "source_tarball_sha256=03c13b430d414004ec21c91a5afe482c9c579a4d6c728bf16a07d51e47c54bb5"
+
+classification:
+  arxiv:
+    - "math.OA"
+    - "math.CV"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

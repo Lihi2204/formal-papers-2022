@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2211.04321"
+  description: "Lean 4 formalization of \"Sequences of operator algebras converging to odd spheres in the quantum Gromov-Hausdorff distance\" (arxiv:2211.04321)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sequences of operator algebras converging to odd spheres in the quantum Gromov-Hausdorff distance"
+    authors:
+      - "Tirthankar Bhattacharyya"
+      - "Sushil Singla"
+    id: "arxiv:2211.04321"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2211.04321"
+    source_category: "arxiv"
+    arxiv: "2211.04321"
+    arxiv_version: "v2"
+    submitted_date: "2022-11-08"
+    updated_date: "2023-01-08"
+    note: "source_tarball_sha256=3593ecc2b317fe4fd57e71f5e4661e9f0637d041f2053f36633b2913362034f4"
+
+classification:
+  arxiv:
+    - "math.OA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See Formalization Notes in Papers/arxiv-2211.04321/README.md (two source discrepancies in arXiv:2211.04321v2 at main.tex:126 and main.tex:178 are refuted by standard-Lean-axiom counterexample theorems and sharply repaired across the formalization, alongside a counterexample confirming the necessity of the Lip(K(H_n)) domain restriction adopted in v2 at main.tex:131)."
+
+review:
+  status: "agent-reviewed"

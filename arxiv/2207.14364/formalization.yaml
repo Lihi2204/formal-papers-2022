@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2207.14364"
+  description: "Lean 4 formalization of \"Regression verification of unbalanced recursive functions with multiple calls (long version)\" (arxiv:2207.14364)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Regression verification of unbalanced recursive functions with multiple calls (long version)"
+    authors:
+      - "Chaked R. J. Sayedoff"
+      - "Ofer Strichman"
+    id: "arxiv:2207.14364"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2207.14364"
+    source_category: "arxiv"
+    arxiv: "2207.14364"
+    language: "en"
+    note: "arXiv open-access under CC0-1.0 (http://creativecommons.org/publicdomain/zero/1.0/)."
+
+classification:
+  arxiv:
+    - "cs.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

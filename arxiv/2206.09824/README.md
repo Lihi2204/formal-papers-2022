@@ -1,0 +1,76 @@
+# The Carleman Convexification Method for Hamilton-Jacobi Equations on the Whole Space
+
+Formalization in Lean 4 of Huynh P. N. Le, Thuy T. Le, and Loc H. Nguyen, *The Carleman convexification method for Hamilton-Jacobi equations on the whole space* (`arXiv:2206.09824v1`, DOI `10.1016/j.camwa.2024.02.021`, *Computers and Mathematics with Applications* 159 (2024), 173–185).
+
+## Source & Attribution
+
+- **Title**: *The Carleman convexification method for Hamilton-Jacobi equations on the whole space*
+- **Author(s)**: Huynh P. N. Le, Thuy T. Le, Loc H. Nguyen
+- **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
+- **Source**: https://arxiv.org/abs/2206.09824 (`arXiv:2206.09824`); DOI: https://doi.org/10.1016/j.camwa.2024.02.021; Computers and Mathematics with Applications, 159 (2024), 173-185
+- **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Scope
+
+- All Lean declarations in `Papers.arxiv_2206_09824` are proved `sorry`-free **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom or megatheorem axioms.
+- The formalization builds directly on canonical shared carriers across `Mathlib`, `TauCeti`, and `PaperLib`:
+  - `Sobolev.SobolevHk` and supercritical $C^2(\overline{\Omega})$ jet embeddings (`Sobolev.SobolevHk.valBCFCLM`, `gradBCFCLM`, `laplacianBCFCLM`, `evalOnClosure`, `gradOnClosure`, `laplacianOnClosure`) in `PaperLib.Analysis.Sobolev.HilbertSpace.{TensorHS,Basic,SupercriticalJet}`;
+  - First-order viscosity solutions (`Viscosity.IsStrictGlobalFirstOrderSolution`, `Viscosity.mulTransformHamiltonian`) in `PaperLib.Analysis.Viscosity.StationaryHJExt`;
+  - Smooth bounded domains and Gauss–Green boundary identities (`TauCeti.PDE.IsSmoothBoundedDomain`, `TauCeti.PDE.surfaceMeasure`) in `PaperLib.Analysis.NonlinearParabolicRegularity.{SmoothDomain,SmoothDomainCharts,SmoothDomainGreen}`.
+- **Mathematical vs. numerical scope**: All analytical definitions, estimates, theorems, propositions, corollaries, and proofs across Sections 1–5 are formalized (`HasPolynomialGrowth`, Proposition 2.1, Theorem 3.1 and Corollaries 3.1–3.2 for $C^2(\overline{\Omega})$ functions and elliptic matrix fields under the sharp domain repair $\mathbf{x}_0 \notin \overline{\Omega}$, Theorem 4.1 Parts 1–3, Theorem 4.2, and Remark 4.2 for every $\beta > 1$, Algorithm 1 reconstruction error bounds, and analytical classical/viscosity verification of Tests 1–6 together with compiling counterexamples for all printed errata listed in [Formalization Notes](#formalization-notes)). Empirical finite-difference MATLAB runs, grid discretizations, and rendered solution/error figures (`1D_u_comp*.jpg`, `u_comp*.jpg`, `diff*.jpg`) in Section 5 are experimental outputs outside the analytical scope.
+
+## Module Map
+
+- [Papers/arxiv_2206_09824.lean](Papers/arxiv_2206_09824/): Top-level export module importing all leaf formalization modules.
+- [Papers/arxiv_2206_09824/Basic.lean](Papers/arxiv_2206_09824/Basic.lean): Radial distance $r(\mathbf{x}) = \|\mathbf{x} - \mathbf{x}_0\|$, Carleman exponential weights $e^{2\lambda r^{-\beta}}$ and $e^{\pm \lambda r^{-\beta}}$, radial calculus identities, local-to-global $C^2(\overline{\Omega})$ extension, `HasPolynomialGrowth`, `stationaryHJOperator`, and equivalence of `IsPaperViscositySolution` with `Viscosity.IsStrictGlobalFirstOrderSolution`.
+- [Papers/arxiv_2206_09824/SmoothDomainBridge.lean](Papers/arxiv_2206_09824/SmoothDomainBridge.lean): Dimension-general ($d \ge 1$) bridge from `TauCeti.PDE.IsSmoothBoundedDomain` to `MeasureTheory.IsBoundedLipschitzDomain`, surface measure finiteness, continuous boundary integrability, and Gauss–Green divergence bounds (including the $d = 1$ boundary-point formula).
+- [Papers/arxiv_2206_09824/PointwiseCarlemanDefs.lean](Papers/arxiv_2206_09824/PointwiseCarlemanDefs.lean): Symmetric uniformly elliptic $C^2(\overline{\Omega})$ matrix fields `EllipticMatrixField`, divergence operator `ellipticDivOp`, and Steps 1–2 conjugation and flux bounds.
+- [Papers/arxiv_2206_09824/PointwiseCarleman.lean](Papers/arxiv_2206_09824/PointwiseCarleman.lean): Steps 3–5 and `theorem_3_1_pointwise_carleman` (Theorem 3.1 pointwise Carleman estimate and $C^1$ flux norm bound for $u \in C^2(\overline{\Omega})$).
+- [Papers/arxiv_2206_09824/ChangeOfVariable.lean](Papers/arxiv_2206_09824/ChangeOfVariable.lean): Hypercube domain $\Omega = (-R, R)^d$, strict-cutoff impossibility counterexample `not_exists_strict_cutoff_on_proper_subdomain`, repaired cutoff predicate `IsDomainCutoff` with explicit concentric witness `isDomainCutoff_explicitDomainCutoff`, Remark 2.1 (`transformedHamiltonian_growth_bound`), Proposition 2.1 (`proposition_2_1_viscosity_equiv`), and boundary smallness estimates.
+- [Papers/arxiv_2206_09824/IntegralCarleman.lean](Papers/arxiv_2206_09824/IntegralCarleman.lean): Corollary 3.1 (`corollary_3_1_fixed_beta_carleman`), Corollary 3.2 (`corollary_3_2_integral_carleman`, `corollary_3_2_zero_cauchy_carleman`), boundary observation counterexamples (`carlemanWeight_unbounded_of_mem_frontier`, `not_integrableOn_carlemanWeight_of_mem_frontier`, `not_theorem_3_1_at_frontier`), and the $A = \mathrm{Id}$ bridge (`identityEllipticMatrixField`).
+- [Papers/arxiv_2206_09824/LaplacianCarleman.lean](Papers/arxiv_2206_09824/LaplacianCarleman.lean): All-$\beta > 0$ pointwise and global integral Carleman estimate (`integral_carleman_laplacian_all_beta`) for the Euclidean Laplacian $\Delta$ ($d \ge 1$).
+- [Papers/arxiv_2206_09824/SobolevCarleman.lean](Papers/arxiv_2206_09824/SobolevCarleman.lean): Sobolev $H^p(\Omega)$ Laplacian Carleman specialization (`corollary_3_2_sobolev_laplacian`) for every $\beta > 0$ via test-function density and compact $C^2(\overline{\Omega})$ jets.
+- [Papers/arxiv_2206_09824/Convexification.lean](Papers/arxiv_2206_09824/Convexification.lean): Carleman weighted mismatch functional `carlemanFunctional`, nonlinearity derivatives `partialSF`/`gradPF`, Fréchet derivative `carlemanFunctionalFDeriv`, and Theorem 4.1 Part 1 (`theorem_4_1_frechet_deriv`).
+- [Papers/arxiv_2206_09824/ConvexificationEstimate.lean](Papers/arxiv_2206_09824/ConvexificationEstimate.lean): Theorem 4.1 Parts 2–3 (`theorem_4_1_strong_convexity` and `theorem_4_1_unique_minimizer`) for all $\beta > 1$.
+- [Papers/arxiv_2206_09824/ErrorEstimate.lean](Papers/arxiv_2206_09824/ErrorEstimate.lean): Theorem 4.2 (`theorem_4_2_error_estimate`) and Remark 4.2 (`remark_4_2_h1_error_estimate`) for all $\beta > 1$ with $\delta$-independent constants, plus joint intended-domain witnesses in 2D and 1D (`joint_errorEstimate_witness_2d`, `joint_errorEstimate_witness_1d`).
+- [Papers/arxiv_2206_09824/Examples.lean](Papers/arxiv_2206_09824/Examples.lean): Algorithm 1 quotient reconstruction bounds (`reconstruction_interior_error_le`, `reconstruction_domain_error_le`), analytical classical/viscosity solutions for Tests 1–6, and compiling counterexamples for the unedited printed expressions in Tests 3, 4, and 6.
+
+## Formalization Notes
+
+This document records statements and displayed expressions in `main.tex` (`arXiv:2206.09824v1`) that are false as printed under the paper's standing assumptions, together with compiling Lean counterexamples and sharp mathematical repairs.
+
+1. **Cutoff function range on $\Omega \setminus G$ (`main.tex` line 247, Eq. (2.1), Section 2)**
+   - **Printed statement**: Requires $\chi_\delta \in C^\infty(\mathbb{R}^d)$ on $\Omega = (-R, R)^d$ to satisfy $\chi_\delta(\mathbf{x}) > c$ on $G$, $\chi_\delta(\mathbf{x}) \in (\delta, c)$ on all of $\Omega \setminus G$, and $\chi_\delta(\mathbf{x}) = \delta$ on $\mathbb{R}^d \setminus \Omega$, for a nonempty bounded domain $G$ compactly contained in $\Omega$ and constants $0 < \delta < 1$, $c > 0$.
+   - **Why false**: Whenever $\emptyset \neq G \subsetneq \Omega$, picking $\mathbf{x}_1 \in G$ and $\mathbf{x}_2 \in \Omega \setminus G$ gives a continuous path along the segment $[\mathbf{x}_1, \mathbf{x}_2] \subset \Omega$ (by convexity of $(-R, R)^d$) from $\chi_\delta(\mathbf{x}_1) > c$ to $\chi_\delta(\mathbf{x}_2) < c$. By the Intermediate Value Theorem there exists $\mathbf{z} \in \Omega$ with $\chi_\delta(\mathbf{z}) = c$, which lies in $\Omega \setminus G$ because $\chi_\delta > c$ on $G$.
+   - **Lean counterexample**: `Papers.arxiv_2206_09824.not_exists_strict_cutoff_on_proper_subdomain` in [Papers/arxiv_2206_09824/ChangeOfVariable.lean](Papers/arxiv_2206_09824/ChangeOfVariable.lean).
+   - **Sharp repair**: Replace $\chi_\delta(\mathbf{x}) \in (\delta, c)$ on $\Omega \setminus G$ with $\chi_\delta(\mathbf{x}) \in (\delta, c]$ on $\Omega \setminus G$ and $\chi_\delta(\mathbf{x}) \in (\delta, c)$ on $\Omega \setminus \overline{G}$ (`IsDomainCutoff`), inhabited on every concentric subcube $G = (-r_0, r_0)^d \subset (-R, R)^d$ ($0 < r_0 < R$) by `isDomainCutoff_explicitDomainCutoff`. Notice that only $\chi_\delta \ge \delta$ on $\Omega$, $\chi_\delta > c$ on $G$, and $\chi_\delta = \delta$ outside $\Omega$ are used in Proposition 2.1, the boundary estimates, and Algorithm 1.
+
+2. **Test 3 forcing term and corner subsolution argument (`main.tex` lines 1536–1551, Eq. (5.4), Section 5)**
+   - **Printed statement**: Studies $10u + \sqrt{|u'|^2 + 1} = g(x)$ with true solution $u^*(x) = -|2x| + \sin(x)$, writing
+     $$g(x) = 10(-|2x| + \sin(x)) + \sqrt{(\mp 2 + \sin(x))^2 + 1}$$
+     for $\pm x \ge 0$ (`main.tex` lines 1539, 1542), and claiming at $x_0 = 0$ that $\varphi'(0) \in [-2, 2]$ yields $10\varphi(0) + \sqrt{|\varphi'(0)|^2 + 1} \le \sqrt{5} = g(0)$ (`main.tex` lines 1549–1551).
+   - **Why false**:
+     - Away from $0$, the derivative of $-|2x| + \sin(x)$ is $\mp 2 + \cos(x)$, not $\mp 2 + \sin(x)$ (e.g., at $x = -\pi$, $\cos(-\pi) = -1$ whereas $\sin(-\pi) = 0$).
+     - At $x_0 = 0$, the superdifferential of $u^*$ is $[-2 + \sin'(0), 2 + \sin'(0)] = [-1, 3]$ rather than $[-2, 2]$. For the test function $\varphi(x) = \frac{3}{2}x + x^2 + \sin(x)$, $u^* - \varphi$ has a strict maximum at $0$ with $\varphi'(0) = 5/2 \in [-1, 3]$, giving $\sqrt{|\varphi'(0)|^2 + 1} = \sqrt{29/4} > \sqrt{5}$, so $u^*$ fails the viscosity subsolution inequality whenever $g(0) \le \sqrt{5}$.
+   - **Lean counterexamples**: `not_test3_viscosity_solution_unrepaired` (`test3UnrepairedRhs`) and `not_test3_viscosity_subsolution_sqrt5_at_zero` in [Papers/arxiv_2206_09824/Examples.lean](Papers/arxiv_2206_09824/Examples.lean).
+   - **Sharp repair**: Replace $\sin(x)$ inside the radical by $\cos(x)$ and take the sharp upper semicontinuous value $\sqrt{10}$ at $x = 0$ (achieved by $g^*(0) = \lim_{x \to 0^-} \sqrt{(2 + \cos x)^2 + 1} = \sqrt{10}$, defined in `test3Rhs`), under which `test3_viscosity_solution` proves $u^*$ is a global viscosity solution.
+
+3. **Test 4 forcing term sign error (`main.tex` lines 1571–1583, Eq. (5.5), Section 5)**
+   - **Printed statement**: States $u^*(\mathbf{x}) = \sin(\frac{\pi}{2}(x^2 + (y - 0.2)^2))$ is the true solution to $7u(\mathbf{x}) + \sqrt{|\nabla u|^2 + 1} = g_{\mathrm{raw}}(\mathbf{x})$, where the displayed right-hand side replaces $x^2 + (y - 0.2)^2$ throughout by $x^2 - (y - 0.2)^2$ (`main.tex` lines 1571–1579).
+   - **Why false**: Evaluating at $\mathbf{x}_0 = (0, 1.2)$ gives $u^*(\mathbf{x}_0) = \sin(\pi/2) = 1$ and $\nabla u^*(\mathbf{x}_0) = (0, 0)$, so LHS $= 8$, whereas the printed right-hand side evaluates to $7\sin(-\pi/2) + \frac{1}{2}\sqrt{4} = -6$.
+   - **Lean counterexample**: `not_test4_viscosity_solution_unrepaired` (`test4UnrepairedRhs`) in [Papers/arxiv_2206_09824/Examples.lean](Papers/arxiv_2206_09824/Examples.lean).
+   - **Sharp repair**: Restore $x^2 + (y - 0.2)^2$ in `test4Rhs`, verified by `test4_classical_solution` and `test4_viscosity_solution`.
+
+4. **Test 6 forcing term factor-of-2 typo (`main.tex` lines 1638–1652, Eq. (5.7), Section 5)**
+   - **Printed statement**: States $u^*(\mathbf{x}) = -|2x| + \cos(x^2 + \pi y)$ is the true solution to $10u + |u_x| - |u_y| = g_{\mathrm{raw}}(\mathbf{x})$, where the displayed right-hand side writes $2|1 \pm 2x \sin(x^2 + \pi y)|$ (`main.tex` lines 1641, 1645).
+   - **Why false**: For $x \neq 0$, $\partial_x(-|2x| + \cos(x^2 + \pi y)) = \mp 2 - 2x \sin(x^2 + \pi y) = \mp 2(1 \pm x \sin(x^2 + \pi y))$, so $|\partial_x u^*| = 2|1 \pm x \sin(x^2 + \pi y)|$ rather than $2|1 \pm 2x \sin(x^2 + \pi y)|$. At $(x, y) = (1, (\pi/2 - 1)/\pi)$, LHS minus $10u^* + \pi$ is $4$ whereas the printed formula gives $6$.
+   - **Lean counterexample**: `not_test6_viscosity_solution_unrepaired` (`test6UnrepairedRhs`) in [Papers/arxiv_2206_09824/Examples.lean](Papers/arxiv_2206_09824/Examples.lean).
+   - **Sharp repair**: Replace $2|1 \pm 2x \sin(x^2 + \pi y)|$ with $2|1 \pm x \sin(x^2 + \pi y)|$ (`test6Rhs`), under which `test6_viscosity_solution` proves $u^*$ is a global viscosity solution.
+
+5. **Boundary observation points $\mathbf{x}_0 \in \partial\Omega$ (`main.tex` lines 471, 1390, and 1411, Sections 3–5)**
+   - **Printed statement**: Section 3 (`main.tex:471`) and Algorithm 1 Step 2 (`main.tex:1411`) assume only $\mathbf{x}_0 \in \mathbb{R}^d \setminus \Omega$ (allowing $\mathbf{x}_0 \in \partial\Omega$), while Theorem 3.1 states Eq. (3.3) on $\overline{\Omega}$ with $U \in C^1$ and Remark 4.2 (`main.tex:1390`) claims that *"the Carleman weight function $e^{2\lambda r^{-\beta}}$ is bounded from below and above by positive constants"*.
+   - **Why false**: Whenever $\mathbf{x}_0 \in \partial\Omega \subset \mathbb{R}^d \setminus \Omega$ (for example $\Omega = B(0, 1) \subset \mathbb{R}^1$ and $\mathbf{x}_0 = 1 \in \partial\Omega$), $\inf_{\mathbf{x} \in \Omega} r(\mathbf{x}) = 0$, so for every $\lambda > 0$ and $\beta > 0$: (i) $e^{2\lambda r^{-\beta}}$ is unbounded above on $\Omega$, directly refuting `main.tex:1390`; (ii) $e^{2\lambda r^{-\beta}}$ fails to be integrable on $\Omega$, making Corollary 3.2 and $J_{\lambda,\eta}(1)$ divergent; and (iii) Theorem 3.1 (Eq. (3.3) on $\overline{\Omega}$ with $C^1$ flux field $U$) itself fails even for $A = \mathrm{Id}$ and $u \equiv 1$.
+   - **Lean counterexamples**: `carlemanWeight_unbounded_of_mem_frontier`, `not_integrableOn_carlemanWeight_of_mem_frontier`, and `not_theorem_3_1_at_frontier` in [Papers/arxiv_2206_09824/IntegralCarleman.lean](Papers/arxiv_2206_09824/IntegralCarleman.lean).
+   - **Sharp repair**: Require $\mathbf{x}_0 \notin \overline{\Omega}$ throughout Sections 3–4 (as satisfied by the Section 5 numerical choice $\mathbf{x}_0 = (9, 0) \notin [-2, 2]^d$), ensuring $r(\mathbf{x}) \ge \mathrm{dist}(\mathbf{x}_0, \overline{\Omega}) > 0$ on compact $\overline{\Omega}$ so $e^{2\lambda r^{-\beta}}$ is smooth and bounded above and below by positive constants.

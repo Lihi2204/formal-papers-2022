@@ -1,0 +1,33 @@
+# Bayesian Inference for the Multinomial Probit Model under Gaussian Prior Distribution (`arXiv:2206.00720v1`)
+
+This directory contains a Lean 4 formalization of the mathematical definitions, propositions,
+theorems, variational derivations, and algorithms in `arXiv:2206.00720v1`.
+
+## Source & Attribution
+
+- **Title**: *Bayesian Inference for the Multinomial Probit Model under Gaussian Prior Distribution*
+- **Author(s)**: Augusto Fasano, Giovanni Rebaudo, Niccolò Anceschi
+- **Copyright**: Copyright © 2022 Augusto Fasano, Giovanni Rebaudo, Niccolò Anceschi (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2206.00720 (`arXiv:2206.00720v1`); Book of Short Papers - SIS 2022, 871-876
+- **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
+- **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+
+## Module Map
+
+| Module | Paper Section | Formalized Content |
+| :--- | :--- | :--- |
+| `Papers/arxiv-2206.00720/Defs.lean` | Sections 1–3 | Discrete-choice MNP model (`eq1`), identifiability constraint $\boldsymbol{\beta}_L = \boldsymbol{0}$, isotropic Gaussian prior (`eq2`), contrast matrices $\mathbf{V}_{[-\ell]}$ and $\bar{\mathbf{V}}_{[-\ell]}$, Kronecker design blocks $\mathbf{X}_{i[-\ell]} = -\bar{\mathbf{V}}_{[-\ell]} \otimes \mathbf{x}_i^\intercal$, stacked design $\bar{\mathbf{X}}$, block-diagonal covariance $\boldsymbol{\Lambda}$, centered multivariate normal CDF $\Phi_h(\mathbf{u}; \mathbf{W})$, scale/correlation decomposition $\boldsymbol{\Omega} = \boldsymbol{\omega} \bar{\boldsymbol{\Omega}} \boldsymbol{\omega}$, Unified Skew-Normal (SUN) and truncated normal densities/measures, and posterior/variational matrices $\mathbf{s}$, $\boldsymbol{\Delta}_{\mathrm{pst}}$, $\boldsymbol{\Gamma}_{\mathrm{pst}}$, $\mathbf{V}$, and $\mathbf{H}$. |
+| `Papers/arxiv-2206.00720/SunPosterior.lean` | Section 2 (Part 1) | Scale/correlation matrix properties, truncated normal normalization, Proposition 1 (`prop2`, `eq4`) proving $p(\mathbf{y} \mid \boldsymbol{\beta}, \mathbf{X}) = \prod_{i=1}^n \Phi_{L-1}(\mathbf{X}_{i[-y_i]} \boldsymbol{\beta}; \mathbf{V}_{[-y_i]} \boldsymbol{\Sigma} \mathbf{V}_{[-y_i]}^\intercal) = \Phi_{n(L-1)}(\bar{\mathbf{X}} \boldsymbol{\beta}; \boldsymbol{\Lambda})$, and Theorem 1 (`teo1`, `eq5`) proving the closed-form SUN posterior density $\mathrm{SUN}_{p(L-1), n(L-1)}(\boldsymbol{0}, \boldsymbol{\Omega}_{\mathrm{pst}}, \boldsymbol{\Delta}_{\mathrm{pst}}, \boldsymbol{0}, \boldsymbol{\Gamma}_{\mathrm{pst}})$. |
+| `Papers/arxiv-2206.00720/SunAdditive.lean` | Section 2 (Part 2) | Full pushforward-law proof of the SUN additive characterization (`eq3`), probability normalization of `sunMeasure`, Algorithm 1 (`algo1`) exact i.i.d. posterior sampling law, and Bayes' rule verification for Theorem 1 (`theorem_1_sunPosteriorPDFReal_eq_bayes`). |
+| `Papers/arxiv-2206.00720/VariationalDual.lean` | Section 3 (Part 1) | Dual hierarchical latent-utility model (`eq6a`–`eq6c`), open positive-orthant likelihood equivalence, per-unit conditional independence, genuine dual joint posterior measure `dualJointPosteriorMeasure`, marginal posterior equivalence $p(\boldsymbol{\beta} \mid \mathbf{y}, \mathbf{X}) = \int p(\boldsymbol{\beta}, \bar{\mathbf{z}} \mid \bar{\mathbf{y}}, \bar{\mathbf{X}}) \, d\bar{\mathbf{z}}$ at both density and measure level, Gaussian completion of the square and joint posterior factorization into $p(\boldsymbol{\beta} \mid \bar{\mathbf{z}}, \bar{\mathbf{y}}, \bar{\mathbf{X}}) = \phi_{p(L-1)}(\boldsymbol{\beta} - \mathbf{V} \bar{\mathbf{X}}^\intercal \boldsymbol{\Lambda}^{-1} \bar{\mathbf{z}}; \mathbf{V})$ (`eq7`) and truncated normal marginal $p(\bar{\mathbf{z}} \mid \bar{\mathbf{y}}, \bar{\mathbf{X}})$, PFM-B variational family $\mathcal{Q}_{\mathrm{PFM-B}}$, measure-theoretic and density KL chain rules, and global optimality of $q^*(\boldsymbol{\beta} \mid \bar{\mathbf{z}})$ against `dualJointPosteriorMeasure`. |
+| `Papers/arxiv-2206.00720/CaviAlgorithm.lean` | Section 3 (Part 2) | Block-diagonal inversion of $\boldsymbol{\Lambda}$ with zero off-diagonal blocks, Woodbury identity $(\boldsymbol{\Lambda} + \nu^2 \bar{\mathbf{X}} \bar{\mathbf{X}}^\intercal)^{-1} = \boldsymbol{\Lambda}^{-1} - \mathbf{H}$, positive definiteness of $\boldsymbol{\Sigma}_i^* = (\boldsymbol{\Lambda}_{[i,i]}^{-1} - \mathbf{H}_{[i,i]})^{-1}$, block quadratic-form decomposition, exact full conditional density $p(\bar{\mathbf{z}}_i \mid \bar{\mathbf{z}}_{-i}, \bar{\mathbf{y}})$, mean-field expectation and coordinate-wise KL optimality of $q^*(\bar{\mathbf{z}}_i) = \mathrm{TN}_{L-1}(\boldsymbol{\mu}_i^*, \boldsymbol{\Sigma}_i^*; [0, \infty)^{L-1})$, and Algorithm 2 (`algo2`) Gauss–Seidel CAVI updates and fixed-point characterization. |
+| `Papers/arxiv-2206.00720/ApproxMoments.lean` | Section 3 (Part 3) | Measure-level conditional independence of Equation `(6b)`, unconditional $L^2$ integrability of multivariate truncated normal distributions, genuine marginal variational measure $q^*(\boldsymbol{\beta})$ and unconditional approximate posterior mean $\mathbb{E}_{q^*(\boldsymbol{\beta})}(\boldsymbol{\beta})$ and covariance $\mathrm{var}_{q^*(\boldsymbol{\beta})}(\boldsymbol{\beta})$ via the laws of total expectation and total variance, unconditional block-diagonal covariance structure of the factorized variational measure $q^*(\bar{\mathbf{z}})$, and non-degenerate $(n=2, L=3, p=2)$ non-vacuity witness. |
+| `Papers/arxiv-2206.00720/CaviOptimality.lean` | Section 3 (Part 4) | Factorized density-measure bridge and `InformationTheory.klDiv` correspondence, exact Section 3 mean-field log-posterior expectation equation, joint-KL coordinate decomposition and global coordinate optimality over factorized distributions, and unconditional monotone KL descent of Algorithm 2 single-coordinate updates and full Gauss–Seidel sweeps against `dualJointPosteriorMeasure`. |
+| `Papers/arxiv-2206.00720.lean` | All | Top-level umbrella module exporting the formalization. |
+
+## Formalization Notes
+
+- **Title**: *Bayesian Inference for the Multinomial Probit Model under Gaussian Prior Distribution*
+- **Author(s)**: Augusto Fasano, Giovanni Rebaudo, Niccolò Anceschi
+- **Version**: `arXiv:2206.00720v1`

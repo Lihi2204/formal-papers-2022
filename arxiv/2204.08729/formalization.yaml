@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2204.08729"
+  description: "Lean 4 formalization of \"Conditions for asymptotic stability of first order scalar differential-difference equation with complex coefficients\" (arXiv:2204.08729)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Conditions for asymptotic stability of first order scalar differential-difference equation with complex coefficients"
+    authors:
+      - "Rafał Kapica"
+      - "Radosław Zawiski"
+    id: "https://arxiv.org/abs/2204.08729"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2204.08729"
+    source_category: "arxiv"
+    arxiv: "2204.08729"
+    arxiv_version: "v2"
+    updated_date: "2022-10-24"
+    doi: "10.24425/acs.2023.146962"
+    venue: "arXiv math.DS (2022)"
+    note: "source_tarball_sha256=f2ea7f2b261e2d5d5d1f499997b54a382c9b69575d0c96b8287fd41c7865dd44"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

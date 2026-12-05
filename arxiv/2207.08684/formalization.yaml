@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2207.08684"
+  description: "Lean 4 formalization of \"Pre-measure spaces and pre-integration spaces in predicative Bishop-Cheng measure theory\" (arXiv:2207.08684)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Pre-measure spaces and pre-integration spaces in predicative Bishop-Cheng measure theory"
+    authors:
+      - "Iosif Petrakis"
+      - "Max Zeuner"
+    id: "https://arxiv.org/abs/2207.08684"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2207.08684"
+    source_category: "arxiv"
+    arxiv: "2207.08684"
+    arxiv_version: "v4"
+    submitted_date: "2022-07-18"
+    updated_date: "2024-10-03"
+    doi: "10.46298/lmcs-20(4:2)2024"
+    venue: "Logical Methods in Computer Science, Volume 20, Issue 4 (October 7, 2024) lmcs:9808"
+    note: "source_tarball_sha256=848165c2bea7d9a48e6417374b53961dc5c0038f2a0f0e05c6c610a907c286d0"
+
+classification:
+  arxiv:
+    - "math.LO"
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

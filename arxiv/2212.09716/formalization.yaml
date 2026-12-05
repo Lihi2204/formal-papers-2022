@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2212.09716"
+  description: "Lean 4 formalization of \"Differential geometry of space curves: Forgotten chapters\" (arXiv:2212.09716)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Differential geometry of space curves: Forgotten chapters"
+    authors:
+      - "Dmitry Fuchs"
+      - "Ivan Izmestiev"
+      - "Matteo Raffaelli"
+      - "Gudrun Szewieczek"
+      - "Serge Tabachnikov"
+    id: "https://arxiv.org/abs/2212.09716"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2212.09716"
+    source_category: "arxiv"
+    arxiv: "2212.09716"
+    arxiv_version: "v1"
+    submitted_date: "2022-12-19"
+    doi: "10.1007/s00283-023-10280-8"
+    venue: "Math. Intelligencer 46 (2024), no. 1, 9-21"
+
+classification:
+  arxiv:
+    - "math.DG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

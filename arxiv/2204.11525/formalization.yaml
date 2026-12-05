@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2204_11525"
+  description: "Lean 4 formalization of \"A Polynomial-Time Algorithm for 1/3-Approximate Nash Equilibria in Bimatrix Games\" (arXiv:2204.11525v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Polynomial-Time Algorithm for 1/3-Approximate Nash Equilibria in Bimatrix Games"
+    authors:
+      - "Argyrios Deligkas"
+      - "Michail Fasoulakis"
+      - "Evangelos Markakis"
+    id: "arxiv:2204.11525"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2204.11525v2"
+    source_category: "arxiv"
+    arxiv: "2204.11525"
+    arxiv_version: "v2"
+    language: "en"
+    note: "arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/); pinned to arXiv:2204.11525v2."
+
+classification:
+  arxiv:
+    - "cs.GT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

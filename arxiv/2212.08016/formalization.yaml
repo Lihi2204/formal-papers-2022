@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2212.08016"
+  description: "Lean 4 formalization of \"Graph comparison meets Alexandrov\" (arXiv:2212.08016)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Graph comparison meets Alexandrov"
+    authors:
+      - "Nina Lebedeva"
+      - "Anton Petrunin"
+    id: "https://arxiv.org/abs/2212.08016"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2212.08016"
+    source_category: "arxiv"
+    arxiv: "2212.08016"
+    submitted_date: "2022-12-15"
+    updated_date: "2023-06-09"
+    doi: "10.1134/S0037446623030102"
+    venue: "Sib. Math. J. 64, 624--628 (2023)"
+
+classification:
+  arxiv:
+    - "math.MG"
+    - "math.CO"
+    - "math.DG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

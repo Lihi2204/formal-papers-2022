@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2212_02217"
+  description: "Lean 4 formalization of \"The $\\mathcal{X}$-series of a $p$-group and complements of abelian subgroups\" (arxiv:2212.02217)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The $\\mathcal{X}$-series of a $p$-group and complements of abelian subgroups"
+    authors:
+      - "Stefanos Aivazidis"
+      - "Maria Loukaki"
+    id: "arxiv:2212.02217"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2212.02217"
+    source_category: "arxiv"
+    arxiv: "2212.02217"
+    arxiv_version: "v1"
+    submitted_date: "2022-12-05"
+    doi: "10.1007/s00025-023-01927-1"
+    venue: "Results in Mathematics 78, 161 (2023)"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2210.11985"
+  description: "Lean 4 formalization of \"On sub-graphs of the Johnson $\\mathcal{J}(n,k)$ graph induced by particle systems on simple graphs\" (arxiv:2210.11985)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On sub-graphs of the Johnson $\\mathcal{J}(n,k)$ graph induced by particle systems on simple graphs"
+    authors:
+      - "Jens Walter Fischer"
+    id: "arxiv:2210.11985"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2210.11985"
+    source_category: "arxiv"
+    arxiv: "2210.11985"
+    arxiv_version: "v2"
+    submitted_date: "2022-10-21"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Formal refutations with counterexamples for Thm. 3.4, Thm. 3.7, Thm. 3.9, and Prop. 5.8, plus sharp repaired formulations for Thm. 3.5 and Appendix Eq. (A.1); documented in README.md."
+
+review:
+  status: "agent-reviewed"

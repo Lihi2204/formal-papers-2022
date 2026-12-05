@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2209.11339"
+  description: "Lean 4 formalization of \"Machine Space I: Weak exponentials and quantification over compact spaces\" (arXiv:2209.11339v6)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Machine Space I: Weak exponentials and quantification over compact spaces"
+    authors:
+      - "Peter F. Faul"
+      - "Graham Manuell"
+    id: "https://arxiv.org/abs/2209.11339"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2209.11339"
+    source_category: "arxiv"
+    arxiv: "2209.11339"
+    arxiv_version: "v6"
+    submitted_date: "2026-04-06"
+    updated_date: "2026-04-15"
+    doi: "10.46298/lmcs-22(2:2)2026"
+    venue: "Logical Methods in Computer Science, Volume 22, Issue 2 (April 7, 2026) lmcs:12327"
+    note: "source_tarball_sha256=fd8d955172bacf4dcd167f9edcd294e6335df4476482579b891620c0daf5a275"
+
+classification:
+  arxiv:
+    - "math.GN"
+    - "cs.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

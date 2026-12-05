@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2212_07529"
+  description: "Lean 4 formalization of \"Homotopy of periodic two by two matrices\" (arxiv:2212.07529)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Homotopy of periodic two by two matrices"
+    authors:
+      - "Joseph E. Avron"
+      - "Ari M. Turner"
+    id: "arxiv:2212.07529"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2212.07529"
+    source_category: "arxiv"
+    arxiv: "2212.07529"
+    arxiv_version: "v3"
+    submitted_date: "2022-12-14"
+    updated_date: "2024-02-20"
+    note: "source_tarball_sha256=cf42ca27e0c5d72913e8cfb12dff58157bdc98dfce8411aad34a3675472832cb"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

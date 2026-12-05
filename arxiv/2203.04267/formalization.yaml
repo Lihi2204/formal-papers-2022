@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2203_04267"
+  description: "Formalization in Lean 4 of all definitions, constructions, lemmas, propositions, theorems, corollaries, and worked examples from Isaac Konan's paper (arXiv:2203.04267), proved entirely under standard Lean axioms (propext, Classical.choice, Quot.sound) with no external axioms or unproven hypotheses. Several minor statement/display discrepancies in the source text are paired with explicit counterexamples and repaired formulations documented in Formalization Notes in README.md."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Bijective Proof of a Generalization of the Non-Negative Crank-Odd Mex Identity"
+    authors:
+      - "Isaac Konan"
+    id: "https://arxiv.org/abs/2203.04267"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2203.04267"
+    source_category: "arxiv"
+    arxiv: "2203.04267"
+    arxiv_version: "v1"
+    language: "en"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified by the Lean 4 kernel and static checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (propext, Classical.choice, Quot.sound) with zero sorrys."

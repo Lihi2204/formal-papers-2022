@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2209.06420"
+  description: "Lean 4 formalization of \"Robust ab initio solution of the cryo-EM reconstruction problem at low resolution with small data sets\" (arXiv:2209.06420v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Robust ab initio solution of the cryo-EM reconstruction problem at low resolution with small data sets"
+    authors:
+      - "Aaditya V. Rangan"
+      - "Leslie Greengard"
+    id: "https://arxiv.org/abs/2209.06420"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2209.06420"
+    source_category: "arxiv"
+    arxiv: "2209.06420"
+    arxiv_version: "v2"
+    submitted_date: "2022-09-14"
+    venue: "arXiv math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Three analytical statements in arXiv:2209.06420v2 require side conditions or refinements (azimuthal phase ordering in Appendix A.7 at main.tex:1440, empirical second-moment CTF factor in Appendix A.15 at main.tex:1688-1712, and H < R noisy heterogeneous-CTF commuting-diagram remark in Appendix A.18 at main.tex:1952-1955); verified counterexamples and proved repairs are documented in Papers/arxiv_2209_06420/README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."

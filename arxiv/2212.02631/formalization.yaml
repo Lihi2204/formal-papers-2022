@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2212.02631"
+  description: "Lean 4 formalization of \"Branching with selection and mutation I: Mutant fitness of Fr\\'echet type\" (arXiv:2212.02631)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Branching with selection and mutation I: Mutant fitness of Fr\\'echet type"
+    authors:
+      - "Su-Chan Park"
+      - "Joachim Krug"
+      - "Léo Touzo"
+      - "Peter Mörters"
+    id: "https://arxiv.org/abs/2212.02631"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2212.02631"
+    source_category: "arxiv"
+    arxiv: "2212.02631"
+    doi: "10.1007/s10955-023-03125-3"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2204.09787"
+  description: "Lean 4 formalization of \"Reinforcement Learning from Partial Observation: Linear Function Approximation with Provable Sample Efficiency\" (arxiv:2204.09787)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Reinforcement Learning from Partial Observation: Linear Function Approximation with Provable Sample Efficiency"
+    authors:
+      - "Qi Cai"
+      - "Zhuoran Yang"
+      - "Zhaoran Wang"
+    id: "arxiv:2204.09787"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2204.09787"
+    source_category: "arxiv"
+    arxiv: "2204.09787"
+    arxiv_version: "v1"
+    submitted_date: "2022-04-20"
+    updated_date: "2024-03-31"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "math.OC"
+    - "stat.ML"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes): (1) Lemma F.7 (pinelis) requires initial-zero M_0 = 0 and deterministic step-wise L^inf increment bounds rather than pathwise quadratic variation (disproved via pinelis_pathwise_counterexample, sharply repaired via HilbertPinelis.martingale_measureReal_exists_le_norm_ge_le); (2) HasLinearApprox.backward_mem_hull uses mu_S-a.e. inclusion matching L^1(S) densities so LinearKernelAsmp1.asmp1_ver holds unconditionally on arbitrary state spaces; (3) LinearBridge.hasInvertibleEmission adds uniform boundedness hbdd for infinite theta-varying emissions (fixing Lemma A.3's suppressed theta-index, witnessed by the counterexample exists_linearKernelPOMDP_hasBridgeRKHSKernel_not_hasInvertibleEmission); (4) pointwise Bridge.bridge_property, Bellman.lemma_blemma_cond, and Bellman.lemma_coro1_cond include hpos/hint regularity guards (discharged in unconditional trajectory and linear-kernel versions); (5) forwardStateDensitySet uses 1 <= h <= H, obsTripleDensitySet uses shifted 2 <= h <= H, and RegretTransform.lemma_regret_transform repairs the s_{h-1} marginal index typo."
+
+review:
+  status: "agent-reviewed"

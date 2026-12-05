@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2208.14253"
+  description: "Lean 4 formalization of \"Split square and split carpet as examples of non-metrizable IFS attractors\" (arXiv:2208.14253)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Split square and split carpet as examples of non-metrizable IFS attractors"
+    authors:
+      - "Krzysztof Leśniak"
+      - "Magdalena Nowak"
+    id: "https://arxiv.org/abs/2208.14253"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2208.14253"
+    source_category: "arxiv"
+    arxiv: "2208.14253"
+    arxiv_version: "v2"
+    submitted_date: "2022-08-30"
+    updated_date: "2023-10-19"
+    doi: "10.4064/bc125-6"
+    venue: "Banach Center Publ. 125 (2023) 71-80"
+    note: "source_tarball_sha256=360851b1e87fde0615277232d072f47ad172adc17fc397cf509549e8c0dad3fc"
+
+classification:
+  arxiv:
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

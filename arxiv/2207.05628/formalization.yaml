@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2207.05628"
+  description: "Lean 4 formalization of \"Non-uniqueness theory in sampled STFT phase retrieval\" (arXiv:2207.05628)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Non-uniqueness theory in sampled STFT phase retrieval"
+    authors:
+      - "Philipp Grohs"
+      - "Lukas Liehr"
+    id: "https://arxiv.org/abs/2207.05628"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2207.05628"
+    source_category: "arxiv"
+    arxiv: "2207.05628"
+    arxiv_version: "v2"
+    submitted_date: "2022-07-12"
+    updated_date: "2023-09-27"
+    doi: "10.1137/22M1510224"
+    venue: "SIAM J. Math. Anal. Vol. 55, No. 5 (2023), pp. 4695-4726"
+    note: "source_tarball_sha256=489936af825b95a030a30d2fd6c35b162ac990dae4af29be4c9642c235ad77da"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

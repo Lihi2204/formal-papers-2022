@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2211.07433"
+  description: "Lean 4 formalization of \"On Some Applications to the Newton--Raphson Method\" (arXiv:2211.07433)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Some Applications to the Newton--Raphson Method"
+    authors:
+      - "Treanungkur Mal"
+    id: "https://arxiv.org/abs/2211.07433"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2211.07433"
+    source_category: "arxiv"
+    arxiv: "2211.07433"
+    arxiv_version: "v2"
+    submitted_date: "2026-09-16"
+    updated_date: "2026-09-17"
+    note: "source_tarball_sha256=04aea28842e9b7139dc8a5574be632fb96a0899f1ef93504164b413b51d32f83"
+
+classification:
+  arxiv:
+    - "math.GM"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

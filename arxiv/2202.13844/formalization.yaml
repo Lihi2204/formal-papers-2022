@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2202.13844"
+  description: "Lean 4 formalization of \"All Graphs with at most 8 nodes are 2-interval-PCGs\" (arXiv:2202.13844)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "All Graphs with at most 8 nodes are 2-interval-PCGs"
+    authors:
+      - "Tiziana Calamoneri"
+      - "Angelo Monti"
+      - "Fabrizio Petroni"
+    id: "https://arxiv.org/abs/2202.13844"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2202.13844"
+    source_category: "arxiv"
+    arxiv: "2202.13844"
+    arxiv_version: "v4"
+    updated_date: "2026-04-08"
+    doi: "10.46298/fi.12237"
+    venue: "Fundamenta Informaticae, Volume 193 (May 14, 2025) fi:12237"
+    note: "source_tarball_sha256=09f2eb16dbb6f475abcdbeba7101d2aba6ed14bdc33243d9e6195958f0d5b438"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

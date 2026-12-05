@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2211.12895"
+  description: "Lean 4 formalization of \"The vector form of Kundu-Eckhaus equation and its simplest solutions\" (arxiv:2211.12895)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The vector form of Kundu-Eckhaus equation and its simplest solutions"
+    authors:
+      - "Aleksandr O. Smirnov"
+      - "Aleksandra A. Caplieva"
+    id: "arxiv:2211.12895"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2211.12895"
+    source_category: "arxiv"
+    arxiv: "2211.12895"
+    arxiv_version: "v1"
+    submitted_date: "2022-11-23"
+    updated_date: "2022-11-29"
+    doi: "10.13108/2023-15-3-148"
+    venue: "Ufa Mathematical Journal, 2023, Volume 15, Issue 3, Pages 148-163"
+
+classification:
+  arxiv:
+    - "nlin.SI"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

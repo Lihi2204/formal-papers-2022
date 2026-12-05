@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2201.13446"
+  description: "Lean 4 formalization of \"A Note on the Relation between Recognisable Series and Regular Sequences, and their Minimal Linear Representations\" (arXiv:2201.13446)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Note on the Relation between Recognisable Series and Regular Sequences, and their Minimal Linear Representations"
+    authors:
+      - "Clemens Heuberger"
+      - "Daniel Krenn"
+      - "Gabriel F. Lipnik"
+    id: "https://arxiv.org/abs/2201.13446"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2201.13446"
+    source_category: "arxiv"
+    arxiv: "2201.13446"
+    arxiv_version: "v5"
+    submitted_date: "2022-01-31"
+    updated_date: "2024-01-03"
+    doi: "10.1016/j.jsc.2023.102295"
+    venue: "J. Symbolic Comput. 123 (2024), Paper No. 102295, 9 pp"
+    note: "source_tarball_sha256=61132ff4ad78376517c96bde054e138c91ff5f1ffe32d1d38a74c608a203c03a"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "cs.FL"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

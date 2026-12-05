@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2210.15325"
+  description: "Lean 4 formalization of \"Geodesic packing in graphs\" (arXiv:2210.15325)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Geodesic packing in graphs"
+    authors:
+      - "Paul Manuel"
+      - "Boštjan Brešar"
+      - "Sandi Klavžar"
+    id: "https://arxiv.org/abs/2210.15325"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2210.15325"
+    source_category: "arxiv"
+    arxiv: "2210.15325"
+    arxiv_version: "v3"
+    updated_date: "2023-07-05"
+    venue: "arXiv math.CO (2022)"
+    note: "source_tarball_sha256=4214540010f4a1f6d9944da42894862640d466084598d5e6f2778f8a127d5bcb"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."

@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2210.09736"
+  description: "Lean 4 formalization of \"Spectral solver for Cauchy problems in polar coordinates using discrete Hankel transforms\" (arXiv:2210.09736)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Spectral solver for Cauchy problems in polar coordinates using discrete Hankel transforms"
+    authors:
+      - "Rundong Zhou"
+      - "Nicolas Grisouard"
+    id: "https://arxiv.org/abs/2210.09736"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2210.09736"
+    source_category: "arxiv"
+    arxiv: "2210.09736"
+    arxiv_version: "v4"
+    submitted_date: "2022-10-18"
+    updated_date: "2023-07-23"
+    note: "source_tarball_sha256=b6338dc1fc0a9996d5066280bd625fb692d5a68ed7f7e664229fd6fb0d5d73d2"
+
+classification:
+  arxiv:
+    - "physics.comp-ph"
+    - "cond-mat.quant-gas"
+    - "cs.NA"
+    - "math.NA"
+    - "physics.flu-dyn"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2203.04470"
+  description: "Lean 4 formalization of \"General Null Lagrangians and Their Novel Role in Classical Dynamics\" (arXiv:2203.04470)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "General Null Lagrangians and Their Novel Role in Classical Dynamics"
+    authors:
+      - "Rupam Das"
+      - "Zdzislaw E. Musielak"
+    id: "https://arxiv.org/abs/2203.04470"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2203.04470"
+    source_category: "arxiv"
+    arxiv: "2203.04470"
+    submitted_date: "2022-03-08"
+    updated_date: "2022-03-24"
+    doi: "10.1088/1402-4896/aca2fe"
+    venue: "Physica Scripta, Volume 97, Number 12, 2022"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

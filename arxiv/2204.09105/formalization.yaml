@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2204_09105"
+  description: "Lean 4 formalization of \"An improved central limit theorem and fast convergence rates for entropic transportation costs\" (arXiv:2204.09105)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An improved central limit theorem and fast convergence rates for entropic transportation costs"
+    authors:
+      - "Eustasio del Barrio"
+      - "Alberto Gonzalez-Sanz"
+      - "Jean-Michel Loubes"
+      - "Jonathan Niles-Weed"
+    id: "https://arxiv.org/abs/2204.09105"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2023
+    url: "https://arxiv.org/abs/2204.09105"
+    source_category: "arxiv"
+    arxiv: "2204.09105"
+    arxiv_version: "v1"
+    submitted_date: "2023-07-21"
+    doi: "10.1137/22m149260x"
+    venue: "SIAM Journal on Mathematics of Data Science"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.ST"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization and verification on Formal Papers."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel build, axiom audit, and linter."

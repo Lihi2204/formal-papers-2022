@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2211.14853"
+  description: "Lean 4 formalization of \"Safety Envelope for Orthogonal Collocation Methods in Embedded Optimal Control\" (arXiv:2211.14853)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Safety Envelope for Orthogonal Collocation Methods in Embedded Optimal Control"
+    authors:
+      - "Jean Pierre Allamaa"
+      - "Panagiotis Patrinos"
+      - "Herman Van der Auweraer"
+      - "Tong Duy Son"
+    id: "https://arxiv.org/abs/2211.14853"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2211.14853"
+    source_category: "arxiv"
+    arxiv: "2211.14853"
+    arxiv_version: "v2"
+    submitted_date: "2022-11-27"
+    updated_date: "2023-07-09"
+    note: "source_tarball_sha256=bbea03063907cf6e7c8bfe15f74bab8c8f6aa38edf387ad1ac3453743e6446dc"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.SY"
+    - "eess.SY"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

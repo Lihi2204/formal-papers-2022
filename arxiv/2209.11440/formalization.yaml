@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2209.11440"
+  description: "Complete Lean 4 formalization of \"Distance spectra of some double join of graphs and some new families of distance equienergetic graphs\" (arXiv:2209.11440v1) by Rakshith B. R. and B. J. Manjunatha, including block-partitioned SVD spectral formulas, double-join distance spectra, shared-carrier disproofs of compiled-source typos/complement-ordering claims with sharp repaired theorems, and cycle-partition families of non-cospectral distance equienergetic graphs of diameter 3."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Distance spectra of some double join of graphs and some new families of distance equienergetic graphs"
+    authors:
+      - "Rakshith B. R."
+      - "B. J. Manjunatha"
+    id: "arxiv:2209.11440"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2209.11440"
+    source_category: "arxiv"
+    arxiv: "2209.11440"
+    arxiv_version: "v1"
+    submitted_date: "2022-09-23"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of all definitions, lemmas, theorems, remarks, Figure 1.1, and distance equienergetic families in arXiv:2209.11440v1, together with machine-checked shared-carrier disproofs and sharp repaired statements for six compiled-source discrepancies."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified zero sorry/admit, zero custom or megatheorem axioms, genuine SimpleGraph/Matrix carriers, joint-hypothesis non-cospectral distance equienergetic witness of diameter 3, and shared-carrier counterexamples alongside sharp repaired theorems for Lemma 3.1(b) and Theorems 3.3, 3.4, 3.5, and 3.6."

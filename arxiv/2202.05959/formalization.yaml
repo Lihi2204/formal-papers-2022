@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2202.05959"
+  description: "Lean 4 formalization of \"Formalization of a Stochastic Approximation Theorem\" (arXiv:2202.05959)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Formalization of a Stochastic Approximation Theorem"
+    authors:
+      - "Koundinya Vajjha"
+      - "Barry Trager"
+      - "Avraham Shinnar"
+      - "Vasily Pestun"
+    id: "https://arxiv.org/abs/2202.05959"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2202.05959"
+    source_category: "arxiv"
+    arxiv: "2202.05959"
+    arxiv_version: "v2"
+    submitted_date: "2022-02-11"
+    updated_date: "2022-08-08"
+    doi: "10.4230/LIPIcs.ITP.2022.31"
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "cs.LG"
+    - "cs.PL"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/IBM/FormalML"
+    relationship: "related"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None substantive; all five theorems/lemmas (Theorems 4–7 and Lemma 8), Section 4.2 variants, and Section 1 applications are faithfully formalized. Minor standard Lean 4 adaptations include 0-based indexing (Fin (n + 1) → ℝ), explicit MemLp (W n) 2 P assumptions for Bochner L^2 integrals, and generalizing Loève's theorem to finite measures (see README.md)."
+
+review:
+  status: "agent-reviewed"

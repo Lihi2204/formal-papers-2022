@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2205.02574"
+  description: "Lean 4 formalization of \"A Fibonacci analogue of the two's complement numeration system\" (arXiv:2205.02574)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Fibonacci analogue of the two's complement numeration system"
+    authors:
+      - "Sébastien Labbé"
+      - "Jana Lepšová"
+    id: "https://arxiv.org/abs/2205.02574"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2205.02574"
+    source_category: "arxiv"
+    arxiv: "2205.02574"
+    arxiv_version: "v5"
+    submitted_date: "2022-05-05"
+    updated_date: "2023-06-19"
+    doi: "10.1051/ita/2023007"
+    venue: "RAIRO - Theoretical Informatics and Applications 57 (2023) 12"
+    note: "source_tarball_sha256=856adc941fd01ec5fe8f8d377941e468bc3d593289a3b5d56eb92a52ae4ae109"
+
+classification:
+  arxiv:
+    - "cs.FL"
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Case 1 boundary refinement for Lemma 5.5 item 2 (k = 0) documented in README.md (Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

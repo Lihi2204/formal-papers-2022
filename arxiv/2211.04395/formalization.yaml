@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2211.04395"
+  description: "Lean 4 formalization of \"Expressing linear equality constraints in feedforward neural networks\" (arXiv:2211.04395)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Expressing linear equality constraints in feedforward neural networks"
+    authors:
+      - "Anand Rangarajan"
+      - "Pan He"
+      - "Jaemoon Lee"
+      - "Tania Banerjee"
+      - "Sanjay Ranka"
+    id: "https://arxiv.org/abs/2211.04395"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2211.04395"
+    source_category: "arxiv"
+    arxiv: "2211.04395"
+    arxiv_version: "v1"
+    submitted_date: "2022-11-08"
+    updated_date: "2023-01-07"
+    note: "source_tarball_sha256=f2f6310dfcd0111a12948379d2ab8c33c9411b5f1a8fa79095797445d916e7c7"
+
+classification:
+  arxiv:
+    - "cs.LG"
+    - "cs.CV"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

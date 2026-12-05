@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2212.09852"
+  description: "Lean 4 formalization of \"A $q$-analog of the Markoff injectivity conjecture holds\" (arXiv:2212.09852v4)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A $q$-analog of the Markoff injectivity conjecture holds"
+    authors:
+      - "Sébastien Labbé"
+      - "Mélodie Lapointe"
+      - "Wolfgang Steiner"
+    id: "https://arxiv.org/abs/2212.09852"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2212.09852"
+    source_category: "arxiv"
+    arxiv: "2212.09852"
+    arxiv_version: "v4"
+    submitted_date: "2022-12-19"
+    updated_date: "2024-05-21"
+    doi: "10.5802/alco.322"
+    venue: "Algebraic Combinatorics 6 (2023) 1677-1685"
+    note: "source_tarball_sha256=98660fd8567bf0fb02d55b7bbb2a27b793bdebd106859a1ba9339f8816521b2d"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None."
+
+review:
+  status: "agent-reviewed"

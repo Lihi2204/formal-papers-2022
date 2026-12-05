@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2204.01947"
+  description: "Lean 4 formalization of \"Tournaments and Even Graphs are Equinumerous\" (arXiv:2204.01947)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Tournaments and Even Graphs are Equinumerous"
+    authors:
+      - "Gordon F. Royle"
+      - "Cheryl E. Praeger"
+      - "S. P. Glasby"
+      - "Saul D. Freedman"
+      - "Alice Devillers"
+    id: "https://arxiv.org/abs/2204.01947"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2204.01947"
+    source_category: "arxiv"
+    arxiv: "2204.01947"
+    arxiv_version: "v2"
+    submitted_date: "2022-04-04"
+    updated_date: "2022-11-18"
+    doi: "10.1007/s10801-022-01197-0"
+    venue: "J. Algebraic Combin. 57 (2023), 515-524"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

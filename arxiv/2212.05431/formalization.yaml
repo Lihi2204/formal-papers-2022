@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_2212_05431"
+  description: "Lean 4 formalization of \"Sharp inequalities involving multiplicative chaos sums\" (arXiv:2212.05431v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sharp inequalities involving multiplicative chaos sums"
+    authors:
+      - "Grigori A. Karagulyan"
+    id: "https://arxiv.org/abs/2212.05431"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2212.05431"
+    source_category: "arxiv"
+    arxiv: "2212.05431"
+    arxiv_version: "v1"
+    submitted_date: "2022-12-11"
+    updated_date: "2025-12-09"
+    doi: "10.1007/s10474-024-01451-w"
+    venue: "Acta Mathematica Hungarica, Volume 173, pages 340-351, (2024)"
+    language: "en"
+    note: "source_tarball_sha256=8948cd560365751fcdfd8bbd94d5a4d862ebe7ac0d9353bbd52f6d71d07c8fe8"
+
+classification:
+  arxiv:
+    - "math.PR"
+    - "math.CA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2211.06645"
+  description: "Lean 4 formalization of \"A $\\delta$-first Whitehead Lemma\" (arXiv:2211.06645)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A $\\delta$-first Whitehead Lemma"
+    authors:
+      - "Arezoo Zohrabi"
+      - "Pasha Zusmanovich"
+    id: "https://arxiv.org/abs/2211.06645"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2211.06645"
+    source_category: "arxiv"
+    arxiv: "2211.06645"
+    arxiv_version: "v2"
+    submitted_date: "2022-11-12"
+    doi: "10.1016/j.jalgebra.2020.12.040"
+    venue: "J. Algebra 573 (2021), 476--491"
+
+classification:
+  arxiv:
+    - "math.RA"
+    - "math.RT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

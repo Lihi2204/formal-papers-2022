@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2209.01433"
+  description: "Lean 4 formalization of Gómez and Xie (arXiv:2209.01433), characterizing the convex hull of a separable quadratic constraint with binary indicator variables, its NP-hardness, its polyhedral facial structure, the natural and perspective relaxations with 4/5 and 5/4 approximation bounds, and the approximate robust counterpart with portfolio comparisons."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A note on quadratic constraints with indicator variables: Convex hull description and perspective relaxation"
+    authors:
+      - "Andrés Gómez"
+      - "Weijun Xie"
+    id: "arXiv:2209.01433"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2209.01433"
+    source_category: "arxiv"
+    arxiv: "2209.01433"
+    arxiv_version: "v1"
+    note: "arXiv:2209.01433v1 (math.OC, submitted 2022-09-03). Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode). Provided as-is without warranties (Section 5 of CC BY 4.0). Adapted into Lean 4 with no endorsement by the original authors implied."
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of all compiled definitions, lemmas, propositions, theorems, examples, and mathematical remarks in main.tex, plus concrete counterexamples and a corrected LP equivalence for the Section 6 budgeted-uncertainty linear program objective."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "In Section 6 (main.tex:406-410), the printed budgeted-uncertainty LP objective writes b * mu in place of k * mu; the formalization commits both overestimation and underestimation counterexamples for the printed objective and proves equivalence for the repaired objective with k * mu (see README.md Formalization Notes)."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

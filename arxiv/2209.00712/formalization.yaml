@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2209.00712"
+  description: "Lean 4 formalization of \"Lattice Size in Higher Dimension\" (arXiv:2209.00712)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Lattice Size in Higher Dimension"
+    authors:
+      - "Abdulrahman Alajmi"
+      - "Sayok Chakravarty"
+      - "Zachary Kaplan"
+      - "Jenya Soprunova"
+    id: "https://arxiv.org/abs/2209.00712"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2209.00712"
+    source_category: "arxiv"
+    arxiv: "2209.00712"
+    arxiv_version: "v2"
+    doi: "10.2140/involve.2024.17.153"
+    venue: "Involve 17 (2024) 153-162"
+    note: "source_tarball_sha256=4ada22640a95fa403b9b0d41524f1420774acae32bc3170a2d12d69f992a01a3"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

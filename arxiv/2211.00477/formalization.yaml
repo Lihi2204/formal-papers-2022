@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2211.00477"
+  description: "Lean 4 formalization of \"Light propagation in (2+1)-dimensional electrodynamics: the case of nonlinear constitutive laws\" (arxiv:2211.00477)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Light propagation in (2+1)-dimensional electrodynamics: the case of nonlinear constitutive laws"
+    authors:
+      - "Eduardo Bittencourt"
+      - "Elliton O. S. Brandão"
+      - "Érico Goulart"
+    id: "arxiv:2211.00477"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2211.00477"
+    source_category: "arxiv"
+    arxiv: "2211.00477"
+    arxiv_version: "v1"
+    submitted_date: "2022-11-01"
+    updated_date: "2026-02-26"
+    doi: "10.1088/1751-8121/acd48a"
+    venue: "2023 J. Phys. A: Math. Theor. 56 245701"
+    note: "source_tarball_sha256=84a38296d28ef0c820b341792bc9ee4a953d6582f40fac7b4d4ac662216e69c3"
+
+classification:
+  arxiv:
+    - "physics.optics"
+    - "gr-qc"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

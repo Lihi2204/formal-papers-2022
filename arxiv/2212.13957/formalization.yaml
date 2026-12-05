@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2212.13957"
+  description: "Lean 4 formalization of \"Deforming the ODE/IM correspondence with $\\mathrm{T}\\bar{\\mathrm{T}}$\" (arXiv:2212.13957)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Deforming the ODE/IM correspondence with $\\mathrm{T}\\bar{\\mathrm{T}}$"
+    authors:
+      - "Fabrizio Aramini"
+      - "Nicolò Brizio"
+      - "Stefano Negro"
+      - "Roberto Tateo"
+    id: "https://arxiv.org/abs/2212.13957"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2212.13957"
+    source_category: "arxiv"
+    arxiv: "2212.13957"
+    arxiv_version: "v1"
+    submitted_date: "2022-12-28"
+    doi: "10.1007/JHEP03(2023)084"
+
+classification:
+  arxiv:
+    - "hep-th"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Minor typographical sign, exponent, and orientation clarifications documented with counterexamples and repairs under Formalization Notes in README.md."
+
+review:
+  status: "agent-reviewed"

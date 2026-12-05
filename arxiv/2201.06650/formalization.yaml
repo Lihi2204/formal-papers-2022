@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Galois Connections in Persistent Homology"
+  description: "Complete Lean 4 formalization of Aziz Burak Gülen and Alexander McCleary, \"Galois Connections in Persistent Homology\" (arXiv:2201.06650), covering Rota's Galois Connection Theorem, constructible persistence modules and free presentations, birth-death and kernel functions, functoriality and positivity of persistence diagrams, interleavings, matchings, downset interpolation, bottleneck stability, multiparameter rank functions, and fibered barcodes under standard Lean axioms.\n"
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "Galois Connections in Persistent Homology"
+    authors:
+      - "Aziz Burak Gülen"
+      - "Alexander McCleary"
+    id: "arxiv:2201.06650"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2201.06650"
+    source_category: "arxiv"
+    arxiv: "2201.06650"
+    arxiv_version: "v1"
+
+classification:
+  arxiv:
+    - "math.AT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of Sections 2-8 of Gülen and McCleary, \"Galois Connections in Persistent Homology\" (arXiv:2201.06650), including counterexamples and sharp repairs for local hypotheses in the source manuscript.\n"
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "automated-reviewer"

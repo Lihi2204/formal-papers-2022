@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2205.10027"
+  description: "Lean 4 formalization of \"pISTA: preconditioned Iterative Soft Thresholding Algorithm for Graphical Lasso\" (arXiv:2205.10027)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "pISTA: preconditioned Iterative Soft Thresholding Algorithm for Graphical Lasso"
+    authors:
+      - "Gal Shalom"
+      - "Eran Treister"
+      - "Irad Yavneh"
+    id: "https://arxiv.org/abs/2205.10027"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2205.10027"
+    source_category: "arxiv"
+    arxiv: "2205.10027"
+    arxiv_version: "v2"
+    submitted_date: "2022-05-20"
+    updated_date: "2023-10-17"
+    note: "source_tarball_sha256=31da9d808ad613b13a28ecaedf96c8580b4fd7d56ad9449028c9cebccef7c72b"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.MS"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

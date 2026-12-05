@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2205.04988"
+  description: "Lean 4 formalization of \"Computation of $P(n,m)$, the Number of Integer Partitions of $n$ into Exactly $m$ Parts\" (arXiv:2205.04988)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Computation of $P(n,m)$, the Number of Integer Partitions of $n$ into Exactly $m$ Parts"
+    authors:
+      - "M. J. Kronenburg"
+    id: "https://arxiv.org/abs/2205.04988"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2205.04988"
+    source_category: "arxiv"
+    arxiv: "2205.04988"
+    arxiv_version: "v4"
+    submitted_date: "2022-05-10"
+    updated_date: "2022-06-06"
+    note: "source_tarball_sha256=b7f0c2cbba007ddb326ed899ffbab9b119f1b889e90bcc97d5b86dfd5947a072"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

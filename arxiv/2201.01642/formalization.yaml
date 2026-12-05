@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2201_01642"
+  description: "Lean 4 formalization of \"A conjecture of Baruah and Begum on the smallest parts function of restricted overpartitions\" (arxiv:2201.01642)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A conjecture of Baruah and Begum on the smallest parts function of restricted overpartitions"
+    authors:
+      - "Dazhao Tang"
+    id: "arxiv:2201.01642"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2201.01642"
+    source_category: "arxiv"
+    arxiv: "2201.01642"
+    arxiv_version: "v1"
+    submitted_date: "2022-06-22"
+    doi: "10.1007/s11139-022-00600-5"
+    venue: "The Ramanujan Journal"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

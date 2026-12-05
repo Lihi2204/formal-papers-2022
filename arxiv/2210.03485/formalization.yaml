@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2210.03485"
+  description: "Lean 4 formalization of \"Gradient-based optimisation of the conditional-value-at-risk using the multi-level Monte Carlo method\" (arxiv:2210.03485)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Gradient-based optimisation of the conditional-value-at-risk using the multi-level Monte Carlo method"
+    authors:
+      - "Sundar Ganesh"
+      - "Fabio Nobile"
+    id: "arxiv:2210.03485"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2210.03485"
+    source_category: "arxiv"
+    arxiv: "2210.03485"
+    arxiv_version: "v4"
+    submitted_date: "2022-10-07"
+    updated_date: "2023-10-13"
+    doi: "10.1016/j.jcp.2023.112523"
+    venue: "Journal of Computational Physics, Volume 495, 112523 (2023)"
+    note: "source_tarball_sha256=5075f553034385dd2c821260212628515c11dd8139717cd9337104f7e10d638f"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

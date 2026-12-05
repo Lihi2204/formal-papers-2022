@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2204.04725"
+  description: "Lean 4 formalization of \"The Hausdorff and packing measure of some digital expansions\" (arXiv:2204.04725)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Hausdorff and packing measure of some digital expansions"
+    authors:
+      - "Daniel Ingebretson"
+    id: "https://arxiv.org/abs/2204.04725"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2204.04725"
+    source_category: "arxiv"
+    arxiv: "2204.04725"
+    arxiv_version: "v2"
+    submitted_date: "2022-04-10"
+    updated_date: "2022-11-25"
+    note: "source_tarball_sha256=cfca4f39e20b75115cbb7d8552b9b24be464d5a972d70ac54b7c8f83f8733f1e"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

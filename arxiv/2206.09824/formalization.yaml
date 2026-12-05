@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2206.09824"
+  description: "Lean 4 formalization of \"The Carleman convexification method for Hamilton-Jacobi equations on the whole space\" (arXiv:2206.09824)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Carleman convexification method for Hamilton-Jacobi equations on the whole space"
+    authors:
+      - "Huynh P.N. Le"
+      - "Thuy T. Le"
+      - "Loc H. Nguyen"
+    id: "https://arxiv.org/abs/2206.09824"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2206.09824"
+    source_category: "arxiv"
+    arxiv: "2206.09824"
+    arxiv_version: "v1"
+    updated_date: "2026-09-16"
+    doi: "10.1016/j.camwa.2024.02.021"
+    note: "source_tarball_sha256=eac8e908216b4bb1b5c7522c00d7582abf0ba4c989bf9e6e394e34eb96fe3c73"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

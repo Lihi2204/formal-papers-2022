@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2208.02748"
+  description: "Lean 4 formalization of \"An online joint replenishment problem combined with single machine scheduling\" (arXiv:2208.02748)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An online joint replenishment problem combined with single machine scheduling"
+    authors:
+      - "Péter Györgyi"
+      - "Tamás Kis"
+      - "Tímea Tamási"
+    id: "https://arxiv.org/abs/2208.02748"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2208.02748"
+    source_category: "arxiv"
+    arxiv: "2208.02748"
+    arxiv_version: "v1"
+    submitted_date: "2022-08-04"
+    doi: "10.1007/s10878-023-01064-z"
+    venue: "J Comb Optim 45, 134 (2023)"
+
+classification:
+  arxiv:
+    - "cs.DS"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes): all five main theorems hold as stated; five intermediate statements have machine-checked counterexamples and repaired statements."
+
+review:
+  status: "agent-reviewed"

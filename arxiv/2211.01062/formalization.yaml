@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2211.01062"
+  description: "Lean 4 formalization of \"Polynomial Identity Testing via Evaluation of Rational Functions\" (arxiv:2211.01062)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Polynomial Identity Testing via Evaluation of Rational Functions"
+    authors:
+      - "Ivan Hu"
+      - "Dieter van Melkebeek"
+      - "Andrew Morgan"
+    id: "arxiv:2211.01062"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2211.01062"
+    source_category: "arxiv"
+    arxiv: "2211.01062"
+    submitted_date: "2022-11-02"
+    updated_date: "2025-01-02"
+    doi: "10.4086/toc.2024.v020a001"
+    venue: "Theory of Computing 20(1):1-70, 2024"
+
+classification:
+  arxiv:
+    - "cs.CC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

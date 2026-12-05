@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2209.02137"
+  description: "Complete Lean 4 formalization of Philipp Kunde, *There is no complete numerical invariant for smooth conjugacy of circle diffeomorphisms* (`arXiv:2209.02137`), including Main Theorem A (regularities from Hölder to $C^\\infty$), Section 5.1 singular and absolutely continuous realizations, and Section 6 Main Theorem B for free smooth $\\mathbb{Z}^d$ actions."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "There is no complete numerical invariant for smooth conjugacy of circle diffeomorphisms"
+    authors:
+      - "Philipp Kunde"
+    id: "https://arxiv.org/abs/2209.02137v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2209.02137v1"
+    source_category: "arxiv"
+    arxiv: "2209.02137v1"
+    submitted_date: "2022-09-05"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+  notes: "Autonomous Lean 4 formalization verified by kernel, linter, and axiom checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See Papers/arxiv-2209.02137/README.md (## Formalization Notes) for machine-checked source discrepancy counterexamples and repaired statements."
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified zero-sorry against source LaTeX under standard Lean axioms (propext, Classical.choice, Quot.sound)."

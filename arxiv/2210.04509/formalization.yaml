@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2210.04509"
+  description: "Lean 4 formalization of \"Screen Almost Semi-Invariant Lightlike Submanifolds of Indefinite Kaehler Manifolds\" (arXiv:2210.04509)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Screen Almost Semi-Invariant Lightlike Submanifolds of Indefinite Kaehler Manifolds"
+    authors:
+      - "Sema Kazan"
+      - "Cumali Yıldırım"
+    id: "https://arxiv.org/abs/2210.04509"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2210.04509"
+    source_category: "arxiv"
+    arxiv: "2210.04509"
+    arxiv_version: "v1"
+    submitted_date: "2022-10-10"
+
+classification:
+  arxiv:
+    - "math.DG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Minor repairs documented under ## Formalization Notes in README.md (Example 1 W_2 sign, Theorem 1(ii) strict IsIsotropic vs. S(TN)=0, Theorem 5(i) nabla^s sign, Theorem 7 and 8 necessity gaps, and Theorems 10-11 operator domain/metric, vacuous wE=0 on J D^*, and omitted h^l/h^s terms)."
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2208.07610"
+  description: "Lean 4 formalization of \"E-statistics, group invariance and anytime-valid testing\" (arXiv:2208.07610)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "E-statistics, group invariance and anytime-valid testing"
+    authors:
+      - "Muriel Felipe Pérez-Ortiz"
+      - "Tyron Lardy"
+      - "Rianne de Heide"
+      - "Peter Grünwald"
+    id: "https://arxiv.org/abs/2208.07610"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2208.07610"
+    source_category: "arxiv"
+    arxiv: "2208.07610"
+    arxiv_version: "v2"
+    updated_date: "2023-10-17"
+    doi: "10.1214/24-aos2394"
+    venue: "The Annals of Statistics"
+    note: "source_tarball_sha256=23bd826248de81e7ffe583233af04428a7480543100116c0a7447885c08f514a"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

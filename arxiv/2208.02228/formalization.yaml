@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2208.02228"
+  description: "Lean 4 formalization of \"5-Coloring Reconfiguration of Planar Graphs with No Short Odd Cycles\" (arXiv:2208.02228)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "5-Coloring Reconfiguration of Planar Graphs with No Short Odd Cycles"
+    authors:
+      - "Daniel W. Cranston"
+      - "Reem Mahmoud"
+    id: "https://arxiv.org/abs/2208.02228"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2208.02228"
+    source_category: "arxiv"
+    arxiv: "2208.02228"
+    submitted_date: "2022-08-03"
+    updated_date: "2022-08-16"
+    doi: "10.1002/jgt.23064"
+    venue: "Journal of Graph Theory. Vol. 105(4). April 2024. pp. 670-679"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md"
+
+review:
+  status: "agent-reviewed"

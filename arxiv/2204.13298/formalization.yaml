@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2204.13298"
+  description: "Lean 4 formalization of \"PDM Klein-Gordon particles in Gödel-type Som-Raychaudhuri cosmic string spacetime background\" (arXiv:2204.13298)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "PDM Klein-Gordon particles in Gödel-type Som-Raychaudhuri cosmic string spacetime background"
+    authors:
+      - "O. Mustafa"
+    id: "https://arxiv.org/abs/2204.13298"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2204.13298"
+    source_category: "arxiv"
+    arxiv: "2204.13298"
+    arxiv_version: "v1"
+    submitted_date: "2022-04-28"
+    updated_date: "2022-04-28"
+    doi: "10.1140/epjp/s13360-022-03630-6"
+    venue: "Eur. Phys. J. Plus 138 (2023) 21"
+
+classification:
+  arxiv:
+    - "gr-qc"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
