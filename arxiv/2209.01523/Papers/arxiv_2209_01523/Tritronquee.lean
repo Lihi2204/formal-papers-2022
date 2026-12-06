@@ -24,13 +24,14 @@ import Mathlib.Topology.Connected.LocallyConnected
 /-!
 # Tronquée and Tritronquée Solutions, Discrete Symmetry, and Negative-Axis Oscillations
 
-Existence of tronquée solutions, termwise `k`-th derivative Poincaré
-asymptotics (Corollary 3.6), existence and uniqueness of the tritronquée solution on interior
-closed subsectors `|\arg x| \le \delta < 2\pi / (\mu + 2)`, the
-discrete rotational symmetry, and Section 2 oscillatory asymptotics along
-the negative real axis for Holroyd and Joshi (`arXiv:2209.01523v1`),
-*On the Perturbed Second Painlevé Equation*, under standard Lean axioms (
-uses interior closed subsectors `|\arg x| \le \delta < 2\pi/(\mu+2)` as in its proof).
+Existence of tronquée solutions, termwise `k`-th derivative Poincaré asymptotics (Corollary 3.6),
+existence and uniqueness of the tritronquée solution on interior closed subsectors
+`|\arg x| \le \delta < 2\pi / (\mu + 2)`, the discrete rotational symmetry, and Section 2
+oscillatory asymptotics along the negative real axis for Holroyd and Joshi (`arXiv:2209.01523v1`),
+*On the Perturbed Second Painlevé Equation*, under standard Lean axioms (Section 2, Propositions
+3.4 and 3.7, Corollary 3.6, Eq. (3.5), `main.tex:153-158, 213-296`; see
+`README.md#formalization-notes`: Proposition 3.7 uses interior closed subsectors
+`|\arg x| \le \delta < 2\pi/(\mu+2)` as in its proof).
 -/
 
 public section
@@ -180,7 +181,7 @@ theorem exists_tronquee_solution_open {μ : ℕ} (hμ : 1 ≤ μ) (θ₀ : ℝ) 
     h2 ▸ mul_lt_mul_of_pos_left (hδ₁_lt_δ₂.trans hδ₂_lt) hα
   have hlam : Complex.I * Real.sqrt 2 ≠ 0 := mul_ne_zero Complex.I_ne_zero
     (Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr (by norm_num)))
-  obtain ⟨R_V, _, V, hV_open, hV_sub, _, w, hw_diff, _, hode, hw_exp, _⟩ :=
+  obtain ⟨R_V, _, V, hV_open, hV_sub, hV_ne, w, hw_diff, _, hode, hw_exp, _⟩ :=
     ODE.exists_holomorphic_irregularSingularSector hlam
       (isSuperlinearIrregularRHS_boutrouxShiftedRHS μ) (isFormalIrregularSol_boutrouxShiftedSeq μ)
       (α * θ₀) (mul_nonneg hα.le (hδ0.trans hδ_lt_δ₁.le)) hη
@@ -194,7 +195,7 @@ theorem exists_tronquee_solution_open {μ : ℕ} (hμ : 1 ≤ μ) (θ₀ : ℝ) 
   have hU_open := hz_diff.continuousOn.isOpen_inter_preimage
     (Complex.isOpen_rotatedOpenSector θ₀ δ₂) hV_open
   have hu_sol : IsBoutrouxSolOn μ u V := (isBoutrouxSolOn_iff _ _ _).mpr
-    ⟨hV_open, (differentiableOn_const _).add hw_diff, fun z hz ↦ by
+    ⟨hV_open, fun h0 ↦ hV_ne 0 h0 rfl, (differentiableOn_const _).add hw_diff, fun z hz ↦ by
       have hres := boutrouxShiftedRHS_residual_eq μ (w z) (deriv w z) (deriv (deriv w) z) z
       rw [hode z hz, sub_self] at hres; rw [deriv_const_add']; dsimp only [u]
       rw [add_comm (boutrouxCoeff μ 0) (w z)]; linear_combination -hres⟩

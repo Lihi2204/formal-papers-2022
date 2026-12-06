@@ -24,7 +24,7 @@ import Mathlib.Topology.MetricSpace.Contracting
 /-!
 # Principle of Linearized Instability for Retarded Delay Equations (Fact 2(ii))
 
-Formalizes part (ii) of Fact 2 (`\label{eq:characteristic_equation_general_linearized}`, L150) in
+Formalizes part (ii) of Fact 2 (Eq. (5), L150) in
 Kapica and Zawiski, *Conditions for asymptotic stability of first order scalar
 differential-difference equation with complex coefficients*, `arXiv:2204.08729` (2022-10-24): if
 $f$ is $C^1$ near an equilibrium $x_0$ and all characteristic roots of the linearized equation
@@ -41,8 +41,12 @@ stability.
 
 * `exists_backward_unstable_solution`: existence of a nontrivial $C^1$ shifted solution `y` on
   $(-\infty, 0]$ solving $y'(u) = f(x_0 + y(u), x_0 + y(u - \tau))$ for $u < 0$ with exponential
-  decay as $u \to -\infty$ and $y(-1) \ne 0$.
-* `fact2_unstable`: principle of linearized instability (`Fact 2(ii)`).
+  decay as $u \to -\infty$ and $y(-1) \ne 0$ (assuming `[NeZero n]`, i.e., $n \ge 1$, and
+  `ContDiffAt ℝ 1`).
+* `fact2_unstable`: principle of linearized instability (`Fact 2(ii)`), under `[NeZero n]` and
+  `ContDiffAt ℝ 1`.
+* `fact2_unstable_zero_degenerate`: verifies that `n = 0` is degenerate (`hspec` holds vacuously
+  because `characteristicDet = 1`, while `IsLyapunovStable` holds unconditionally).
 -/
 
 public section
@@ -1072,6 +1076,46 @@ theorem fact2_unstable {n : ℕ} [NeZero n]
   have hT_eq : ‖x T - x₀‖ = ε₀ := by
     simp [x, ε₀, show T - (T + 1) = -1 by ring]
   linarith
+
+/-- Zero-dimension degeneracy of Fact 2(ii): when `n = 0`, every characteristic determinant
+equals `1 ≠ 0` (so the spectral hypothesis `∀ s, det = 0 → s ∈ cPlus` holds vacuously), yet
+`EuclideanSpace ℝ (Fin 0)` is trivial and every equilibrium is Lyapunov stable (`¬ IsUnstable`).
+This explains why `[NeZero n]` (`n ≥ 1`, implicit in $\mathbb{R}^n$) is required in
+`fact2_unstable`. -/
+theorem fact2_unstable_zero_degenerate
+    (f : EuclideanSpace ℝ (Fin 0) → EuclideanSpace ℝ (Fin 0) → EuclideanSpace ℝ (Fin 0))
+    (τ : ℝ) (x₀ : EuclideanSpace ℝ (Fin 0)) :
+    (∀ s : ℂ, characteristicDet (jacobianFstC f x₀) (jacobianSndC f x₀) τ s = 0 → s ∈ cPlus) ∧
+      ¬ IsUnstable f τ x₀ := by
+  refine ⟨fun s hs ↦ ?_, ?_⟩
+  · simp [characteristicDet_apply] at hs
+  · rw [isUnstable_iff, not_not, isLyapunovStable_def]
+    intro ε hε
+    refine ⟨1, one_pos, fun T _ x _ _ t _ ↦ ?_⟩
+    simpa [Subsingleton.elim (x t) x₀] using hε
+
+/-- Concrete zero-dimension counterexample showing all standing hypotheses of `fact2_unstable`
+except `[NeZero n]` are jointly satisfied at `n = 0`, `f = 0`, `τ = 1`, `x₀ = 0`, yet
+`¬ IsUnstable f 1 0`. -/
+theorem fact2_unstable_zero_counterexample :
+    let f : EuclideanSpace ℝ (Fin 0) → EuclideanSpace ℝ (Fin 0) → EuclideanSpace ℝ (Fin 0) :=
+      fun _ _ ↦ 0
+    0 < (1 : ℝ) ∧ IsEquilibrium f 0 ∧ ContDiffAt ℝ 1 (Function.uncurry f) (0, 0) ∧
+      (∀ s : ℂ, characteristicDet (jacobianFstC f 0) (jacobianSndC f 0) 1 s = 0 → s ∈ cPlus) ∧
+      ¬ IsUnstable f 1 0 := by
+  dsimp only
+  have heq :
+      IsEquilibrium (fun _ _ : EuclideanSpace ℝ (Fin 0) ↦ (0 : EuclideanSpace ℝ (Fin 0))) 0 :=
+    (isEquilibrium_iff _ _).mpr rfl
+  have hf : ContDiffAt ℝ 1
+      (Function.uncurry (fun _ _ : EuclideanSpace ℝ (Fin 0) ↦ (0 : EuclideanSpace ℝ (Fin 0))))
+      (0, 0) := by
+    change ContDiffAt ℝ 1 (fun _ : EuclideanSpace ℝ (Fin 0) × EuclideanSpace ℝ (Fin 0) ↦
+      (0 : EuclideanSpace ℝ (Fin 0))) (0, 0)
+    exact contDiffAt_const
+  obtain ⟨hspec, hnot⟩ :=
+    fact2_unstable_zero_degenerate (fun _ _ ↦ (0 : EuclideanSpace ℝ (Fin 0))) 1 0
+  exact ⟨one_pos, heq, hf, hspec, hnot⟩
 
 end MainTheorems
 

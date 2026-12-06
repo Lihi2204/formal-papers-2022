@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,24 +35,23 @@ counterpart (`alg:markov_game_func` and `thm:Markov_game_convergence_func`).
   convergence bridge and uniform inner-loop guarantees for Markov-game stage matrices.
 * `TabMGONPGState`, `tabMGONPGStep`, `tabMGONPGIter`, `tabMGONPGTheta`, `tabMGONPGNu`,
   `tabMGONPG_Q_bound_and_err`, `thm_Markov_game_convergence_decomp`,
-  `thm_Markov_game_convergence`, `cor_MG_relation_unreg`: Algorithm 3 (`alg:markov_game`),
+  `thm_Markov_game_convergence`, `cor_MG_relation_unreg`: Algorithm 6 (`alg:markov_game`),
   Theorem 6.3 (`thm:Markov_game_convergence`), and Corollary 6.4 (`cor:MG_relation_unreg`).
 
 ## Source correspondence
 
-`Markov.tex` (Section 6.1: `\label{thm:Markov_game_convergence}`) and `Appendix.tex` (Appendix E:
-`\label{alg:markov_game}`).
+`Markov.tex` (Section 6.1, Theorem 6.3) and `Appendix.tex` (Appendix E, Algorithm 6).
 
 ## Formalization Notes
 
-In `Appendix.tex` lines 1470–1474 and Theorem `\label{thm:Markov_game_convergence}`, squaring
+In `Appendix.tex` lines 1470–1474 and Theorem 6.3, squaring
 `θ*_Q = -Q h*_Q / τ` produces a `1 / τ²` prefactor (and `1 / τ⁴` on the `‖Q*‖_F²` term via
 `lemma:smooth_wrtQ`) rather than `1 / τ`; `thm_Markov_game_convergence_decomp` and
 `thm_Markov_game_convergence` prove the repaired `1 / τ²` parameter sensitivity and resulting
 explicit logarithmic outer-loop complexity. See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology MeasureTheory InformationTheory GameTheory
 open ProbabilityTheory (IsProbDist isProbDist_iff l2Dist l2Dist_nonneg)
@@ -303,7 +302,7 @@ section HalfWidthBridge
 
 /-- Exact inner-loop ONPG stepsize for Markov games (`Markov.tex` line 274; `Appendix.tex` line
 1564): `η = (1 - γ) / (2 * (1 + τ * (log n + 1 - γ)))`. -/
-noncomputable def mgONPGStepsize (γ τ : ℝ) (n : ℕ) : ℝ :=
+@[expose] noncomputable def mgONPGStepsize (γ τ : ℝ) (n : ℕ) : ℝ :=
   (1 - γ) / (2 * (1 + τ * (Real.log (n : ℝ) + 1 - γ)))
 
 /-- Definitional equality for `mgONPGStepsize`. -/
@@ -788,11 +787,11 @@ theorem onpg_inner_value_and_param_uniform_bound {A B : Type*} [Fintype A] [Fint
 
 end HalfWidthBridge
 
-/-! ### 2. Algorithm 3 (`alg:markov_game`), Theorem 6.3, and Corollary 6.4 -/
+/-! ### 2. Algorithm 6 (`alg:markov_game`), Theorem 6.3, and Corollary 6.4 -/
 
 section TabularMGConvergence
 
-/-- Outer-loop state `(Q, θ, ν, V)` of Algorithm 3 (`alg:markov_game`, `Appendix.tex` lines
+/-- Outer-loop state `(Q, θ, ν, V)` of Algorithm 6 (`alg:markov_game`, `Appendix.tex` lines
 1313–1326). -/
 structure TabMGONPGState (S A B : Type*) where
   /-- Current state-action Q-value matrix table `Q_t : S → Matrix A B ℝ`. -/
@@ -804,10 +803,10 @@ structure TabMGONPGState (S A B : Type*) where
   /-- Latest inner-loop state-value estimate `V : S → ℝ`. -/
   V : S → ℝ
 
-/-- One outer iteration of Algorithm 3 (`alg:markov_game`): solve each state matrix `st.Q s` with
+/-- One outer iteration of Algorithm 6 (`alg:markov_game`): solve each state matrix `st.Q s` with
 `T_inner` inner steps of Algorithm 1 initialized at `(0, 0)`, evaluate the regularized stage value
 `V' s`, and update `Q' = mgQMat G V'`. -/
-noncomputable def tabMGONPGStep {S A B : Type*} [Fintype S] [Fintype A] [Fintype B]
+@[expose] noncomputable def tabMGONPGStep {S A B : Type*} [Fintype S] [Fintype A] [Fintype B]
     (G : ZeroSumMarkovGame S A B) (τ η : ℝ) (T_inner : ℕ) (st : TabMGONPGState S A B) :
     TabMGONPGState S A B :=
   let θ' : S → A → ℝ := fun s ↦ (onpgIter (st.Q s) η τ 0 0 T_inner).θ
@@ -815,21 +814,21 @@ noncomputable def tabMGONPGStep {S A B : Type*} [Fintype S] [Fintype A] [Fintype
   let V' : S → ℝ := fun s ↦ entrRegMatrixPayoff (st.Q s) τ (softmax (θ' s)) (softmax (ν' s))
   ⟨mgQMat G V', θ', ν', V'⟩
 
-/-- Outer-loop iterates of Algorithm 3 (`alg:markov_game`), initialized at `Q_0 = 0`. -/
-noncomputable def tabMGONPGIter {S A B : Type*} [Fintype S] [Fintype A] [Fintype B]
+/-- Outer-loop iterates of Algorithm 6 (`alg:markov_game`), initialized at `Q_0 = 0`. -/
+@[expose] noncomputable def tabMGONPGIter {S A B : Type*} [Fintype S] [Fintype A] [Fintype B]
     (G : ZeroSumMarkovGame S A B) (τ η : ℝ) (T_inner : ℕ) : ℕ → TabMGONPGState S A B
   | 0 => ⟨0, 0, 0, 0⟩
   | t + 1 => tabMGONPGStep G τ η T_inner (tabMGONPGIter G τ η T_inner t)
 
 /-- Player 1 parameter iterate output after running `T_inner` inner ONPG steps on `Q_t`
 (`Appendix.tex` lines 1463–1484). -/
-noncomputable def tabMGONPGTheta {S A B : Type*} [Fintype S] [Fintype A] [Fintype B]
+@[expose] noncomputable def tabMGONPGTheta {S A B : Type*} [Fintype S] [Fintype A] [Fintype B]
     (G : ZeroSumMarkovGame S A B) (τ η : ℝ) (T_inner t : ℕ) : S → A → ℝ :=
   (tabMGONPGIter G τ η T_inner (t + 1)).θ
 
 /-- Player 2 parameter iterate output after running `T_inner` inner ONPG steps on `Q_t`
 (`Appendix.tex` lines 1463–1484). -/
-noncomputable def tabMGONPGNu {S A B : Type*} [Fintype S] [Fintype A] [Fintype B]
+@[expose] noncomputable def tabMGONPGNu {S A B : Type*} [Fintype S] [Fintype A] [Fintype B]
     (G : ZeroSumMarkovGame S A B) (τ η : ℝ) (T_inner t : ℕ) : S → B → ℝ :=
   (tabMGONPGIter G τ η T_inner (t + 1)).ν
 
@@ -1055,7 +1054,7 @@ theorem sum_l2NormSq_le_of_decomp {S A : Type*} [Fintype S] [Fintype A]
 for any symmetric finite two-player zero-sum Markov game `G`, `0 < τ ≤ 1`, `ε > 0`, and exact
 stepsize `η = mgONPGStepsize G.γ τ |A|`, there exist explicit logarithmic iteration thresholds
 `T_in` and `T_out` (incorporating the repaired `1 / τ²` sensitivity scaling) such that for all
-`t_in ≥ T_in` and `t_out ≥ T_out`, Algorithm 3 satisfies `‖Q_{t_out} s - Q*_τ s‖ ≤ ε` for all `s`,
+`t_in ≥ T_in` and `t_out ≥ T_out`, Algorithm 6 satisfies `‖Q_{t_out} s - Q*_τ s‖ ≤ ε` for all `s`,
 global `ℓ²` parameter errors `∑ s, ‖θ_{t_out} s - θ*_τ s‖₂² ≤ ε²` and
 `∑ s, ‖ν_{t_out} s - ν*_τ s‖₂² ≤ ε²`, and hence per-state `max { l2Dist θ, l2Dist ν } ≤ ε`. -/
 theorem thm_Markov_game_convergence {S A : Type*} [Fintype S] [Nonempty S]
@@ -1189,7 +1188,7 @@ theorem thm_Markov_game_convergence {S A : Type*} [Fintype S] [Nonempty S]
 /-- **Corollary 6.4 (`cor:MG_relation_unreg`, `Markov.tex` lines 290–293)**:
 setting `τ = min 1 ((1 - γ) * ε / (4 * log |A|))` and `η = mgONPGStepsize G.γ τ |A|`, explicit
 logarithmic iteration thresholds `T_in = O((log n / ((1 - γ)² ε)) * log (1 / ε))` and
-`T_out = O((1 / (1 - γ)) * log (1 / ε))` guarantee that Algorithm 3 outputs an unregularized
+`T_out = O((1 / (1 - γ)) * log (1 / ε))` guarantee that Algorithm 6 outputs an unregularized
 parameterized `ε`-Nash equilibrium (`IsParamEpsNashMG G 0 ε`) for all `t_in ≥ T_in`,
 `t_out ≥ T_out`. -/
 theorem cor_MG_relation_unreg {S A : Type*} [Fintype S] [Fintype A] [Nonempty A]

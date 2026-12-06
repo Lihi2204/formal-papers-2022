@@ -29,7 +29,7 @@ axioms.
 
 * **Discrete Gronwall and error-energy inequality**:
   `discrete_gronwall_le`.
-* **Fully discrete `sESAV1` global $O(\tau + h^2)$ convergence (Theorem 3)**:
+* **Fully discrete `sESAV1` global $O(\tau + h^2)$ convergence (Theorem 3.3)**:
   `sESAV1_error_estimate_on_open`,
   `sESAV1_error_estimate`.
 * **Semidiscrete `sESAV1` $O(\tau)$ convergence (Remark 4)**:
@@ -41,17 +41,21 @@ axioms.
 ## Source correspondence
 
 * `sESAV_MBP_rev1.tex`:
-  *  (lines 1010–1178): `sESAV1_error_estimate_on_open`,
+  * Theorem 3.3 (lines 1010–1178): `sESAV1_error_estimate_on_open`,
     `sESAV1_error_estimate`.
   * Remark 4 (lines 1180–1191): `sESAV1_semidiscrete_error_estimate_on_open`,
     `sESAV1_semidiscrete_error_estimate`.
 
 ## Formalization Notes
 
-None.
+Theorem 3.3 (`sESAV_MBP_rev1.tex:1011`) states qualitatively that the exact solution is *"smooth
+enough on $[0, T] \times \overline{\Omega}$"*; `sESAV1_error_estimate_on_open` and
+`sESAV1_error_estimate` instantiate this explicitly as `ContDiff ℝ 4 uInit`,
+`ContDiff ℝ 4 (Function.uncurry uExact)`, and `ContDiffOn ℝ 2 f U` on convex open
+`U ⊇ [-β, β]` (or global `ContDiff ℝ 2 f`), see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -569,7 +573,7 @@ private lemma oneStep_error_energy_ineq
 
 end DiscreteGronwall
 
-/-! ### 2. Global $O(\tau + h^2)$ Convergence of `sESAV1` (Theorem 3) -/
+/-! ### 2. Global $O(\tau + h^2)$ Convergence of `sESAV1` (Theorem 3.3) -/
 
 section TheoremThree
 private lemma sum_three_nonneg_le_sqrt {a b c aCoeff ε R : ℝ}
@@ -776,9 +780,9 @@ private lemma abs_sub_le_of_hasDerivAt_Icc' {g g' : ℝ → ℝ} {a b C : ℝ} (
     (convex_Icc a b) (Set.left_mem_Icc.mpr hab) (Set.right_mem_Icc.mpr hab)
   simpa only [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hab)] using h
 
-/-- **Global $O(\tau + h^2)$ error estimate for `sESAV1` (convex open-domain version)**:
-given fixed $0 < T$, $0 < L$, $0 < \varepsilon$, convex open $U \subseteq \mathbb{R}$ with
-$[-\beta, \beta] \subseteq U$, $f \in C^2(U)$ with $F' = -f$ on $U$,
+/-- **Global $O(\tau + h^2)$ error estimate for `sESAV1` (Theorem 3.3, convex
+open-domain version)**: given fixed $0 < T$, $0 < L$, $0 < \varepsilon$, convex open
+$U \subseteq \mathbb{R}$ with $[-\beta, \beta] \subseteq U$, $f \in C^2(U)$ with $F' = -f$ on $U$,
 $f(\beta) \le 0 \le f(-\beta)$, $\kappa \ge \|f'\|_{C[-\beta, \beta]}$, smooth $L$-periodic
 initial datum $u_{\mathrm{init}} \in C^4$ with $|u_{\mathrm{init}}| \le \beta$, and $C^4$ classical
 Allen–Cahn solution $u_e$ taking values in $U$ on $[0, T]$, there exist constants $\tau_0 > 0$,
@@ -954,8 +958,8 @@ theorem sESAV1_error_estimate_on_open
         rw [← htk1_eq] at hex; exact hex
   exact ⟨τ₀, hτ₀_pos, h₀, hh₀_pos, C, by positivity, hW_step⟩
 
-/-- **Global $O(\tau + h^2)$ error estimate for `sESAV1`** for globally $C^2$ reactions
-$f$ with $F' = -f$ on $\mathbb{R}$. -/
+/-- **Global $O(\tau + h^2)$ error estimate for `sESAV1` (Theorem 3.3)** for globally $C^2$
+reactions $f$ with $F' = -f$ on $\mathbb{R}$. -/
 theorem sESAV1_error_estimate
     {L T ε β κ : ℝ} {F f : ℝ → ℝ}
     {uInit : ℝ × ℝ → ℝ} {uExact : ℝ → ℝ × ℝ → ℝ}

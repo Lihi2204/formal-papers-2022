@@ -65,16 +65,16 @@ neuronal networks"* (`arXiv:2206.02986v1`, June 2022), under standard Lean axiom
 ## Source correspondence
 
 - `On_a_framework_of_data_assimilation_for_neuronal_networks.tex`:
-  - `\label{eq:LIF1}`: `LifParameters`, `IsPhysiologicalLif`, `lifSubthresholdDeriv`,
+  - `Eq. (6)`: `LifParameters`, `IsPhysiologicalLif`, `lifSubthresholdDeriv`,
     `lifSubthresholdDeriv_nonneg_at_min`, `lifSubthresholdDeriv_nonpos_at_max`.
-  - `\label{eq:LIF2}`: `SynapseType`, `lifSynapticCurrent`, `lifSynapticGate`,
+  - `Eq. (8)`: `SynapseType`, `lifSynapticCurrent`, `lifSynapticGate`,
     `lifSynapticGate_nonneg`, `hasDerivAt_lifSynapticGate_of_not_mem`,
     `tendsto_lifSynapticGate_nhdsLT`, `lifSynapticGate_jump_eq`.
-  - `\label{eq:LIF3}` and `\label{Eq:Euler network}`: `LifEulerState`, `lifEulerStep`,
+  - `Eq. (9)` and `Eq. (3)`: `LifEulerState`, `lifEulerStep`,
     `lifEulerStep_v_lt_vTh`, `lifEulerStep_gate_nonneg`, `lifEulerStep_refractory_nonneg`.
-  - `\label{eq:LIF4}`: `populationSpikeRate`, `populationSpikeRate_nonneg`,
+  - `Eq. (10)`: `populationSpikeRate`, `populationSpikeRate_nonneg`,
     `populationSpikeRate_le_one`.
-  - `\label{eq:BOLD}`: `HemodynamicParameters`, `IsPhysiologicalHemodynamic`,
+  - `Eq. (16)`: `HemodynamicParameters`, `IsPhysiologicalHemodynamic`,
     `HemodynamicState`, `restingState`, `balloonWindkesselField`, `boldReadout`,
     `balloonWindkesselField_equilibrium`, `hasDerivAt_vasodilatory_lyapunov`, and
     `exists_balloonWindkessel_local_solution`.
@@ -86,7 +86,7 @@ neuronal networks"* (`arXiv:2206.02986v1`, June 2022), under standard Lean axiom
     `instIsPhysiologicalLifBenchmarkFive`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set
 open scoped NNReal Topology
@@ -166,7 +166,7 @@ def lifSynapticCurrent {N : ℕ} (p : LifParameters N) (v : Fin N → ℝ)
 theorem lifSynapticCurrent_def {N : ℕ} (p : LifParameters N) (v : Fin N → ℝ)
     (J : SynapseType → Fin N → ℝ) (u : SynapseType) (i : Fin N) :
     lifSynapticCurrent p v J u i = p.gSyn u i * (p.vSyn u i - v i) * J u i :=
-  rfl
+  by rfl
 
 @[simp]
 theorem lifSynapticCurrent_zero_gate {N : ℕ} (p : LifParameters N) (v : Fin N → ℝ)
@@ -187,7 +187,7 @@ theorem lifSubthresholdDeriv_def {N : ℕ} (p : LifParameters N) (iExt : Fin N �
     lifSubthresholdDeriv p iExt v J i =
       (-p.gL i * (v i - p.vL) + (∑ u : SynapseType, lifSynapticCurrent p v J u i) + iExt i) /
         p.C i :=
-  rfl
+  by rfl
 
 /-- Exact exponential temporal convolution solution $J_{u,i}(t)$ for the synaptic gating
 variable driven by finite presynaptic spike trains `spikes : Fin N → Finset ℝ`. -/
@@ -206,13 +206,14 @@ theorem lifSynapticGate_def {N : ℕ} (p : LifParameters N)
       J₀ u i * Real.exp (-t / p.tauSyn u i) +
         ∑ j : Fin N, p.weights u i j *
           ∑ s ∈ (spikes j).filter (· ≤ t), Real.exp (-(t - s) / p.tauSyn u i) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem lifSynapticGate_empty_spikes {N : ℕ} (p : LifParameters N)
     (J₀ : SynapseType → Fin N → ℝ) (u : SynapseType) (i : Fin N) (t : ℝ) :
     lifSynapticGate p J₀ (fun _ ↦ ∅) u i t = J₀ u i * Real.exp (-t / p.tauSyn u i) := by
-  simp [lifSynapticGate]
+  rw [lifSynapticGate_def p J₀ (fun _ ↦ ∅) u i t]
+  simp
 
 /-- Nonnegativity of the exponential synaptic convolution `lifSynapticGate` whenever initial
 gating values and incoming synaptic weights are nonnegative. -/
@@ -221,7 +222,7 @@ theorem lifSynapticGate_nonneg {N : ℕ} (p : LifParameters N)
     (u : SynapseType) (i : Fin N) (t : ℝ)
     (hJ₀ : 0 ≤ J₀ u i) (hw : ∀ j, 0 ≤ p.weights u i j) :
     0 ≤ lifSynapticGate p J₀ spikes u i t := by
-  unfold lifSynapticGate
+  rw [lifSynapticGate_def p J₀ spikes u i t]
   refine add_nonneg (mul_nonneg hJ₀ (Real.exp_pos _).le) ?_
   refine Finset.sum_nonneg fun j _ ↦ mul_nonneg (hw j) ?_
   exact Finset.sum_nonneg fun s _ ↦ (Real.exp_pos _).le
@@ -243,6 +244,7 @@ homogeneous first-order decay ODE $\dot{J}_{u,i}(t) = -J_{u,i}(t) / \tau_{u,i}$.
 theorem hasDerivAt_lifSynapticGate_of_not_mem {N : ℕ} (p : LifParameters N)
     (J₀ : SynapseType → Fin N → ℝ) (spikes : Fin N → Finset ℝ)
     (u : SynapseType) (i : Fin N) {t : ℝ}
+    (_htau : p.tauSyn u i ≠ 0)
     (hnot : t ∉ (⋃ j : Fin N, (spikes j : Set ℝ))) :
     HasDerivAt (fun τ ↦ lifSynapticGate p J₀ spikes u i τ)
       (-(lifSynapticGate p J₀ spikes u i t) / p.tauSyn u i) t := by
@@ -309,7 +311,7 @@ private lemma eventually_nhdsLT_filter_le_eq (S : Finset ℝ) (t : ℝ) :
 contribute with exponential decay, while any spike occurring at time $t$ has not yet arrived. -/
 theorem tendsto_lifSynapticGate_nhdsLT {N : ℕ} (p : LifParameters N)
     (J₀ : SynapseType → Fin N → ℝ) (spikes : Fin N → Finset ℝ)
-    (u : SynapseType) (i : Fin N) (t : ℝ) :
+    (u : SynapseType) (i : Fin N) (t : ℝ) (_htau : p.tauSyn u i ≠ 0) :
     Tendsto (fun τ ↦ lifSynapticGate p J₀ spikes u i τ) (𝓝[<] t)
       (𝓝 (J₀ u i * Real.exp (-t / p.tauSyn u i) +
         ∑ j : Fin N, p.weights u i j *
@@ -336,15 +338,15 @@ theorem tendsto_lifSynapticGate_nhdsLT {N : ℕ} (p : LifParameters N)
 /-- Instantaneous synaptic jump of `lifSynapticGate` across time $t$:
 $\lim_{\tau \to t^-} \bigl(J_{u,i}(t) - J_{u,i}(\tau)\bigr) =
 \sum_{j : t \in \mathrm{spikes}_j} w_{ij}^u$, encoding the Dirac-delta impulse drive in
-`\label{eq:LIF2}`. -/
+`Eq. (8)`. -/
 theorem lifSynapticGate_jump_eq {N : ℕ} (p : LifParameters N)
     (J₀ : SynapseType → Fin N → ℝ) (spikes : Fin N → Finset ℝ)
-    (u : SynapseType) (i : Fin N) (t : ℝ) :
+    (u : SynapseType) (i : Fin N) (t : ℝ) (htau : p.tauSyn u i ≠ 0) :
     Tendsto (fun τ ↦ lifSynapticGate p J₀ spikes u i t - lifSynapticGate p J₀ spikes u i τ)
       (𝓝[<] t)
       (𝓝 (∑ j : Fin N, if t ∈ spikes j then p.weights u i j else 0)) := by
   have hlim := (tendsto_const_nhds (x := lifSynapticGate p J₀ spikes u i t)).sub
-    (tendsto_lifSynapticGate_nhdsLT p J₀ spikes u i t)
+    (tendsto_lifSynapticGate_nhdsLT p J₀ spikes u i t htau)
   convert hlim using 2
   rw [lifSynapticGate_def]
   have hdiff : ∀ j : Fin N,
@@ -498,7 +500,7 @@ theorem lifEulerStep_def {N : ℕ} (dt : ℝ) (p : LifParameters N)
           if 0 < s.refractory i then false
           else if p.vTh i ≤ s.v i + dt * lifSubthresholdDeriv p iExt s.v s.gate i
             then true else false } :=
-  rfl
+  by rfl
 
 @[simp]
 theorem lifEulerStep_v {N : ℕ} (dt : ℝ) (p : LifParameters N)
@@ -508,7 +510,7 @@ theorem lifEulerStep_v {N : ℕ} (dt : ℝ) (p : LifParameters N)
       else
         let vNext := s.v i + dt * lifSubthresholdDeriv p iExt s.v s.gate i
         if p.vTh i ≤ vNext then p.vRest else vNext :=
-  rfl
+  by rfl
 
 @[simp]
 theorem lifEulerStep_gate {N : ℕ} (dt : ℝ) (p : LifParameters N)
@@ -516,7 +518,7 @@ theorem lifEulerStep_gate {N : ℕ} (dt : ℝ) (p : LifParameters N)
     (lifEulerStep dt p iExt s).gate u i =
       s.gate u i * Real.exp (-dt / p.tauSyn u i) +
         ∑ j : Fin N, p.weights u i j * (if s.spiked j then (1 : ℝ) else 0) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem lifEulerStep_refractory {N : ℕ} (dt : ℝ) (p : LifParameters N)
@@ -526,7 +528,7 @@ theorem lifEulerStep_refractory {N : ℕ} (dt : ℝ) (p : LifParameters N)
       else
         let vNext := s.v i + dt * lifSubthresholdDeriv p iExt s.v s.gate i
         if p.vTh i ≤ vNext then p.tRef else 0 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem lifEulerStep_spiked {N : ℕ} (dt : ℝ) (p : LifParameters N)
@@ -535,7 +537,7 @@ theorem lifEulerStep_spiked {N : ℕ} (dt : ℝ) (p : LifParameters N)
       if 0 < s.refractory i then false
       else if p.vTh i ≤ s.v i + dt * lifSubthresholdDeriv p iExt s.v s.gate i
         then true else false :=
-  rfl
+  by rfl
 
 /-- After any Euler step under physiological parameters, every neuron's membrane potential lies
 strictly below its firing threshold. -/
@@ -584,30 +586,34 @@ noncomputable def populationSpikeRate {N : ℕ} (s : LifEulerState N) : ℝ :=
 /-- Definitional unfolding lemma for `populationSpikeRate`. -/
 theorem populationSpikeRate_def {N : ℕ} (s : LifEulerState N) :
     populationSpikeRate s = (∑ i : Fin N, if s.spiked i then (1 : ℝ) else 0) / N :=
-  rfl
+  by rfl
 
+/-- Population spike rate vanishes when no neuron spikes in a nonempty network (`0 < N`). -/
 @[simp]
-theorem populationSpikeRate_zero (s : LifEulerState 0) : populationSpikeRate s = 0 := by
-  simp [populationSpikeRate]
+theorem populationSpikeRate_zero {N : ℕ} (_hN : 0 < N) (s : LifEulerState N)
+    (hs : ∀ i, s.spiked i = false) :
+    populationSpikeRate s = 0 := by
+  rw [populationSpikeRate_def]
+  have hsum : (∑ i : Fin N, if s.spiked i then (1 : ℝ) else 0) = 0 := by
+    simp [hs]
+  rw [hsum, zero_div]
 
-/-- Population spike rate is always nonnegative. -/
-theorem populationSpikeRate_nonneg {N : ℕ} (s : LifEulerState N) :
+/-- Population spike rate is always nonnegative for a nonempty network (`0 < N`). -/
+theorem populationSpikeRate_nonneg {N : ℕ} (_hN : 0 < N) (s : LifEulerState N) :
     0 ≤ populationSpikeRate s := by
   rw [populationSpikeRate_def]
   refine div_nonneg (Finset.sum_nonneg fun i _ ↦ ?_) (Nat.cast_nonneg N)
   split_ifs <;> norm_num
 
-/-- Population spike rate is bounded above by $1$. -/
-theorem populationSpikeRate_le_one {N : ℕ} (s : LifEulerState N) :
+/-- Population spike rate is bounded above by $1$ for a nonempty network (`0 < N`). -/
+theorem populationSpikeRate_le_one {N : ℕ} (hN : 0 < N) (s : LifEulerState N) :
     populationSpikeRate s ≤ 1 := by
   rw [populationSpikeRate_def]
-  rcases Nat.eq_zero_or_pos N with rfl | hN
-  · simp
-  · refine (div_le_one (Nat.cast_pos.mpr hN)).mpr ?_
-    calc
-      (∑ i : Fin N, if s.spiked i then (1 : ℝ) else 0)
-        ≤ ∑ _i : Fin N, (1 : ℝ) := Finset.sum_le_sum fun i _ ↦ by split_ifs <;> norm_num
-      _ = N := by simp
+  refine (div_le_one (Nat.cast_pos.mpr hN)).mpr ?_
+  calc
+    (∑ i : Fin N, if s.spiked i then (1 : ℝ) else 0)
+      ≤ ∑ _i : Fin N, (1 : ℝ) := Finset.sum_le_sum fun i _ ↦ by split_ifs <;> norm_num
+    _ = N := by simp
 
 /-! ### Balloon–Windkessel Hemodynamic Model, Down-Sampling, and BOLD Readout -/
 
@@ -674,23 +680,23 @@ def restingState : HemodynamicState :=
 
 /-- Definitional unfolding lemma for `restingState`. -/
 theorem restingState_def : restingState = ⟨0, 1, 1, 1⟩ :=
-  rfl
+  by rfl
 
 @[simp]
 theorem restingState_s : restingState.s = 0 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem restingState_f : restingState.f = 1 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem restingState_v : restingState.v = 1 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem restingState_q : restingState.q = 1 :=
-  rfl
+  by rfl
 
 /-- Right-hand side vector field $(\dot{s}, \dot{f}, \dot{v}, \dot{q})$ of the four-equation
 Balloon–Windkessel hemodynamic ODE system driven by neural activity $z$. -/
@@ -709,28 +715,28 @@ theorem balloonWindkesselField_def (h : HemodynamicParameters) (z : ℝ)
         f := x.s
         v := (x.f - x.v ^ (1 / h.α)) / h.τ
         q := (x.f * (1 - (1 - h.ρ) ^ (1 / x.f)) / h.ρ - x.v ^ (1 / h.α) * x.q / x.v) / h.τ } :=
-  rfl
+  by rfl
 
 @[simp]
 theorem balloonWindkesselField_s (h : HemodynamicParameters) (z : ℝ) (x : HemodynamicState) :
     (balloonWindkesselField h z x).s = h.ε * z - h.κ * x.s - h.γ * (x.f - 1) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem balloonWindkesselField_f (h : HemodynamicParameters) (z : ℝ) (x : HemodynamicState) :
     (balloonWindkesselField h z x).f = x.s :=
-  rfl
+  by rfl
 
 @[simp]
 theorem balloonWindkesselField_v (h : HemodynamicParameters) (z : ℝ) (x : HemodynamicState) :
     (balloonWindkesselField h z x).v = (x.f - x.v ^ (1 / h.α)) / h.τ :=
-  rfl
+  by rfl
 
 @[simp]
 theorem balloonWindkesselField_q (h : HemodynamicParameters) (z : ℝ) (x : HemodynamicState) :
     (balloonWindkesselField h z x).q =
       (x.f * (1 - (1 - h.ρ) ^ (1 / x.f)) / h.ρ - x.v ^ (1 / h.α) * x.q / x.v) / h.τ :=
-  rfl
+  by rfl
 
 /-- Nonlinear BOLD observation map
 $y = V_0 \bigl[ k_1 (1 - q) + k_2 (1 - q / v) + k_3 (1 - v) \bigr]$
@@ -741,7 +747,7 @@ noncomputable def boldReadout (h : HemodynamicParameters) (x : HemodynamicState)
 /-- Definitional unfolding lemma for `boldReadout`. -/
 theorem boldReadout_def (h : HemodynamicParameters) (x : HemodynamicState) :
     boldReadout h x = h.V₀ * (h.k₁ * (1 - x.q) + h.k₂ * (1 - x.q / x.v) + h.k₃ * (1 - x.v)) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem boldReadout_restingState (h : HemodynamicParameters) :
@@ -776,7 +782,7 @@ noncomputable def periodicSampleTimes (L : ℕ) (freq : ℝ) (l : Fin L) : ℝ :
 /-- Definitional unfolding lemma for `periodicSampleTimes`. -/
 theorem periodicSampleTimes_def (L : ℕ) (freq : ℝ) (l : Fin L) :
     periodicSampleTimes L freq l = ((l : ℕ) + 1 : ℝ) / freq :=
-  rfl
+  by rfl
 
 /-- Down-sampled noisy BOLD observation time series $TS(l) = y(t_l) + \eta(l)$. -/
 def boldDownsample {L : ℕ} (y : ℝ → ℝ) (sampleTimes : Fin L → ℝ)
@@ -787,7 +793,7 @@ def boldDownsample {L : ℕ} (y : ℝ → ℝ) (sampleTimes : Fin L → ℝ)
 theorem boldDownsample_def {L : ℕ} (y : ℝ → ℝ) (sampleTimes : Fin L → ℝ)
     (η : Fin L → ℝ) (l : Fin L) :
     boldDownsample y sampleTimes η l = y (sampleTimes l) + η l :=
-  rfl
+  by rfl
 
 /-- Mean squared relative error metric
 $\frac{1}{T} \sum_{t=1}^{T} |y_{\mathrm{sim}}(t) - y_{\mathrm{real}}(t)|^2 /
@@ -800,15 +806,17 @@ noncomputable def boldRelativeError {T : ℕ} (ySim yReal : Fin T → ℝ) : ℝ
 theorem boldRelativeError_def {T : ℕ} (ySim yReal : Fin T → ℝ) :
     boldRelativeError ySim yReal =
       (∑ t : Fin T, (ySim t - yReal t) ^ 2 / (yReal t) ^ 2) / T :=
-  rfl
+  by rfl
 
 @[simp]
-theorem boldRelativeError_self {T : ℕ} (y : Fin T → ℝ) :
+theorem boldRelativeError_self {T : ℕ} (_hT : 0 < T) {y : Fin T → ℝ} (_hy : ∀ t, y t ≠ 0) :
     boldRelativeError y y = 0 := by
   simp [boldRelativeError]
 
-/-- Nonnegativity of `boldRelativeError`. -/
-theorem boldRelativeError_nonneg {T : ℕ} (ySim yReal : Fin T → ℝ) :
+/-- Nonnegativity of `boldRelativeError` for nonempty time series (`0 < T`) with nonvanishing
+reference values. -/
+theorem boldRelativeError_nonneg {T : ℕ} (_hT : 0 < T) (ySim : Fin T → ℝ)
+    {yReal : Fin T → ℝ} (_hy : ∀ t, yReal t ≠ 0) :
     0 ≤ boldRelativeError ySim yReal := by
   rw [boldRelativeError_def]
   exact div_nonneg (Finset.sum_nonneg fun t _ ↦ div_nonneg (sq_nonneg _) (sq_nonneg _))
@@ -874,42 +882,42 @@ theorem HemodynamicState.toLp_ofLp (x : EuclideanSpace ℝ (Fin 4)) :
 @[simp]
 theorem HemodynamicState.toLp_apply_zero (x : HemodynamicState) :
     x.toLp 0 = x.s :=
-  rfl
+  by rfl
 
 @[simp]
 theorem HemodynamicState.toLp_apply_one (x : HemodynamicState) :
     x.toLp 1 = x.f :=
-  rfl
+  by rfl
 
 @[simp]
 theorem HemodynamicState.toLp_apply_two (x : HemodynamicState) :
     x.toLp 2 = x.v :=
-  rfl
+  by rfl
 
 @[simp]
 theorem HemodynamicState.toLp_apply_three (x : HemodynamicState) :
     x.toLp 3 = x.q :=
-  rfl
+  by rfl
 
 @[simp]
 theorem HemodynamicState.ofLp_s (x : EuclideanSpace ℝ (Fin 4)) :
     (HemodynamicState.ofLp x).s = x 0 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem HemodynamicState.ofLp_f (x : EuclideanSpace ℝ (Fin 4)) :
     (HemodynamicState.ofLp x).f = x 1 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem HemodynamicState.ofLp_v (x : EuclideanSpace ℝ (Fin 4)) :
     (HemodynamicState.ofLp x).v = x 2 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem HemodynamicState.ofLp_q (x : EuclideanSpace ℝ (Fin 4)) :
     (HemodynamicState.ofLp x).q = x 3 :=
-  rfl
+  by rfl
 
 private noncomputable def bwUnitDriveVec : EuclideanSpace ℝ (Fin 4) :=
   WithLp.toLp 2 ![1, 0, 0, 0]
@@ -1153,37 +1161,37 @@ theorem table1HemodynamicParams_def :
     table1HemodynamicParams =
       { ε := 200, κ := 1.25, γ := 2.5, α := 0.2, ρ := 0.8,
         V₀ := 0.02, τ := 1, k₁ := 5.6, k₂ := 2, k₃ := 1.4 } :=
-  rfl
+  by rfl
 
 @[simp]
-theorem table1HemodynamicParams_eps : table1HemodynamicParams.ε = 200 := rfl
+theorem table1HemodynamicParams_eps : table1HemodynamicParams.ε = 200  := by rfl
 
 @[simp]
-theorem table1HemodynamicParams_kappa : table1HemodynamicParams.κ = 1.25 := rfl
+theorem table1HemodynamicParams_kappa : table1HemodynamicParams.κ = 1.25  := by rfl
 
 @[simp]
-theorem table1HemodynamicParams_gamma : table1HemodynamicParams.γ = 2.5 := rfl
+theorem table1HemodynamicParams_gamma : table1HemodynamicParams.γ = 2.5  := by rfl
 
 @[simp]
-theorem table1HemodynamicParams_alpha : table1HemodynamicParams.α = 0.2 := rfl
+theorem table1HemodynamicParams_alpha : table1HemodynamicParams.α = 0.2  := by rfl
 
 @[simp]
-theorem table1HemodynamicParams_rho : table1HemodynamicParams.ρ = 0.8 := rfl
+theorem table1HemodynamicParams_rho : table1HemodynamicParams.ρ = 0.8  := by rfl
 
 @[simp]
-theorem table1HemodynamicParams_V0 : table1HemodynamicParams.V₀ = 0.02 := rfl
+theorem table1HemodynamicParams_V0 : table1HemodynamicParams.V₀ = 0.02  := by rfl
 
 @[simp]
-theorem table1HemodynamicParams_tau : table1HemodynamicParams.τ = 1 := rfl
+theorem table1HemodynamicParams_tau : table1HemodynamicParams.τ = 1  := by rfl
 
 @[simp]
-theorem table1HemodynamicParams_k1 : table1HemodynamicParams.k₁ = 5.6 := rfl
+theorem table1HemodynamicParams_k1 : table1HemodynamicParams.k₁ = 5.6  := by rfl
 
 @[simp]
-theorem table1HemodynamicParams_k2 : table1HemodynamicParams.k₂ = 2 := rfl
+theorem table1HemodynamicParams_k2 : table1HemodynamicParams.k₂ = 2  := by rfl
 
 @[simp]
-theorem table1HemodynamicParams_k3 : table1HemodynamicParams.k₃ = 1.4 := rfl
+theorem table1HemodynamicParams_k3 : table1HemodynamicParams.k₃ = 1.4  := by rfl
 
 /-- The benchmark hemodynamic parameters satisfy all physiological constraints. -/
 instance instIsPhysiologicalHemodynamicTable1 :
@@ -1244,97 +1252,97 @@ theorem table1LifParams_def (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N
           | .gabaA => 10
           | .gabaB => 50
         weights := W } :=
-  rfl
+  by rfl
 
 @[simp]
 theorem table1LifParams_C (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N) ℝ)
     (gSyn : SynapseType → Fin N → ℝ) (i : Fin N) :
     (table1LifParams N W gSyn).C i = 1 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem table1LifParams_gL (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N) ℝ)
     (gSyn : SynapseType → Fin N → ℝ) (i : Fin N) :
     (table1LifParams N W gSyn).gL i = 0.03 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem table1LifParams_vL (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N) ℝ)
     (gSyn : SynapseType → Fin N → ℝ) :
     (table1LifParams N W gSyn).vL = -75 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem table1LifParams_vTh (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N) ℝ)
     (gSyn : SynapseType → Fin N → ℝ) (i : Fin N) :
     (table1LifParams N W gSyn).vTh i = -50 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem table1LifParams_vRest (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N) ℝ)
     (gSyn : SynapseType → Fin N → ℝ) :
     (table1LifParams N W gSyn).vRest = -65 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem table1LifParams_tRef (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N) ℝ)
     (gSyn : SynapseType → Fin N → ℝ) :
     (table1LifParams N W gSyn).tRef = 5 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem table1LifParams_gSyn (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N) ℝ)
     (gSyn : SynapseType → Fin N → ℝ) (u : SynapseType) (i : Fin N) :
     (table1LifParams N W gSyn).gSyn u i = gSyn u i :=
-  rfl
+  by rfl
 
 @[simp]
 theorem table1LifParams_vSyn_ampa (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N) ℝ)
     (gSyn : SynapseType → Fin N → ℝ) (i : Fin N) :
     (table1LifParams N W gSyn).vSyn .ampa i = 0 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem table1LifParams_vSyn_nmda (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N) ℝ)
     (gSyn : SynapseType → Fin N → ℝ) (i : Fin N) :
     (table1LifParams N W gSyn).vSyn .nmda i = 0 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem table1LifParams_vSyn_gabaA (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N) ℝ)
     (gSyn : SynapseType → Fin N → ℝ) (i : Fin N) :
     (table1LifParams N W gSyn).vSyn .gabaA i = -70 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem table1LifParams_vSyn_gabaB (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N) ℝ)
     (gSyn : SynapseType → Fin N → ℝ) (i : Fin N) :
     (table1LifParams N W gSyn).vSyn .gabaB i = -100 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem table1LifParams_tauSyn_ampa (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N) ℝ)
     (gSyn : SynapseType → Fin N → ℝ) (i : Fin N) :
     (table1LifParams N W gSyn).tauSyn .ampa i = 2 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem table1LifParams_tauSyn_nmda (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N) ℝ)
     (gSyn : SynapseType → Fin N → ℝ) (i : Fin N) :
     (table1LifParams N W gSyn).tauSyn .nmda i = 40 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem table1LifParams_tauSyn_gabaA (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N) ℝ)
     (gSyn : SynapseType → Fin N → ℝ) (i : Fin N) :
     (table1LifParams N W gSyn).tauSyn .gabaA i = 10 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem table1LifParams_tauSyn_gabaB (N : ℕ) (W : SynapseType → Matrix (Fin N) (Fin N) ℝ)
     (gSyn : SynapseType → Fin N → ℝ) (i : Fin N) :
     (table1LifParams N W gSyn).tauSyn .gabaB i = 50 :=
-  rfl
+  by rfl
 
 /-- Any LIF network with the benchmark parameter values and entrywise nonnegative synaptic weight
 matrices is physiological. -/
@@ -1366,7 +1374,7 @@ theorem benchmarkFiveNeuronWeights_def :
       | .nmda => Matrix.of fun _ j ↦ if j.1 < 4 then (1 : ℝ) / 4 else 0
       | .gabaA => Matrix.of fun _ j ↦ if j.1 = 4 then (1 : ℝ) / 2 else 0
       | .gabaB => Matrix.of fun _ j ↦ if j.1 = 4 then (1 : ℝ) / 4 else 0 :=
-  rfl
+  by rfl
 
 /-- All synaptic coupling weights in `benchmarkFiveNeuronWeights` are nonnegative. -/
 theorem benchmarkFiveNeuronWeights_nonneg :
@@ -1417,5 +1425,22 @@ theorem benchmarkFiveNeuron_resting_step :
 instance instIsPhysiologicalLifBenchmarkFive :
     IsPhysiologicalLif (table1LifParams 5 benchmarkFiveNeuronWeights) :=
   isPhysiologicalLif_table1 5 benchmarkFiveNeuronWeights benchmarkFiveNeuronWeights_nonneg
+
+attribute [nolint defsWithUnderscore]
+  instDecidableEqSynapseType instReprSynapseType instReprSynapseType.repr
+  instFintypeSynapseType
+  LifParameters.C LifParameters.gL LifParameters.vL LifParameters.vTh LifParameters.vRest
+  LifParameters.tRef LifParameters.gSyn LifParameters.vSyn LifParameters.tauSyn
+  LifParameters.weights lifSynapticCurrent lifSubthresholdDeriv lifSynapticGate
+  LifEulerState.v LifEulerState.gate LifEulerState.refractory LifEulerState.spiked
+  lifEulerStep populationSpikeRate
+  HemodynamicParameters.ε HemodynamicParameters.κ HemodynamicParameters.γ
+  HemodynamicParameters.α HemodynamicParameters.ρ HemodynamicParameters.V₀
+  HemodynamicParameters.τ HemodynamicParameters.k₁ HemodynamicParameters.k₂
+  HemodynamicParameters.k₃
+  HemodynamicState.s HemodynamicState.f HemodynamicState.v HemodynamicState.q
+  restingState balloonWindkesselField boldReadout periodicSampleTimes boldDownsample
+  boldRelativeError HemodynamicState.toLp HemodynamicState.ofLp
+  table1HemodynamicParams table1LifParams benchmarkFiveNeuronWeights
 
 end Papers.arxiv_2206_02986

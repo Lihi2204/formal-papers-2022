@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812v1. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -450,7 +450,7 @@ variable [∀ s, Fintype (D₁ s)] [∀ s, Fintype (R₁ s)] [∀ s, DecidableEq
 variable [∀ s, Fintype (D₂ s)] [∀ s, Fintype (R₂ s)] [∀ s, DecidableEq (D₂ s)]
 
 /-- State-varying FA-projected soft Bellman optimality operator
-(`Appendix.tex` `\eqref{eq:soft_bellman_func}`). -/
+(`Appendix.tex`, Eq. (E.23)). -/
 @[expose] noncomputable def mgFAHetBellmanOp (e₁ : ∀ s, A ≃ D₁ s ⊕ R₁ s)
     (e₂ : ∀ s, B ≃ D₂ s ⊕ R₂ s) (G : ZeroSumMarkovGame S A B) (τ : ℝ) (V : S → ℝ) (s : S) : ℝ :=
   entrRegMatrixValue (hetFAProjQ (e₁ s) (e₂ s) (mgQMat G V s)) τ
@@ -518,7 +518,7 @@ private lemma mgFAHetOptValue_eq_fixedPoint (e₁ : ∀ s, A ≃ D₁ s ⊕ R₁
     (entrRegMatrixSaddle (mgFAProjQ (splitMat (e₁ s) (e₂ s) (mgFAHetOptQ e₁ e₂ G τ s))) τ).2)
 
 /-- Canonical finite-parameter equilibrium `θ*(s)` of Player 1
-(`Appendix.tex` `\eqref{eq:def_optimal_sol}`). -/
+(`Appendix.tex`, Eq. (E.19)). -/
 @[expose] noncomputable def mgFAHetOptTheta (e₁ : ∀ s, A ≃ D₁ s ⊕ R₁ s)
     (e₂ : ∀ s, B ≃ D₂ s ⊕ R₂ s) (M₁ : ∀ s, Matrix (D₁ s) (D₁ s) ℝ)
     (G : ZeroSumMarkovGame S A B) (τ : ℝ) (s : S) : D₁ s → ℝ :=
@@ -527,7 +527,7 @@ private lemma mgFAHetOptValue_eq_fixedPoint (e₁ : ∀ s, A ≃ D₁ s ⊕ R₁
     (splitVec (e₂ s) (mgFAHetOptPolicyH e₁ e₂ G τ s))
 
 /-- Canonical finite-parameter equilibrium `ν*(s)` of Player 2
-(`Appendix.tex` `\eqref{eq:def_optimal_sol}`). -/
+(`Appendix.tex`, Eq. (E.19)). -/
 @[expose] noncomputable def mgFAHetOptNu (e₁ : ∀ s, A ≃ D₁ s ⊕ R₁ s) (e₂ : ∀ s, B ≃ D₂ s ⊕ R₂ s)
     (M₂ : ∀ s, Matrix (D₂ s) (D₂ s) ℝ) (G : ZeroSumMarkovGame S A B) (τ : ℝ) (s : S) :
     D₂ s → ℝ :=

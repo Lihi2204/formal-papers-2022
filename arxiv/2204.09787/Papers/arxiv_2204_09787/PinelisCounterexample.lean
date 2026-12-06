@@ -17,13 +17,13 @@ public import Mathlib.Probability.Martingale.Basic
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Sharpness Counterexample for Pathwise Quadratic-Variation Pinelis Claims (`Lemma \ref{pinelis}`)
+# Sharpness Counterexample for Pathwise Quadratic-Variation Pinelis Claims (Lemma F.7)
 
 This module constructs an explicit stopped asymmetric Bernoulli martingale on `Fin 26` starting at
 `M 0 = 0` whose realized pathwise quadratic variation satisfies
 `∑' k, ‖M (k + 1) ω - M k ω‖ ^ 2 ≤ 1` everywhere, yet
 `μ.real {ω | ∃ j : ℕ, (25 / 7 : ℝ) ≤ ‖M j ω‖} = (5 / 6 : ℝ) ^ 25 > 2 * exp (-(25 / 7)^2 / 2)`.
-This refutes the pathwise sum-of-squares hypothesis in `Lemma \ref{pinelis}`
+This refutes the pathwise sum-of-squares hypothesis in Lemma F.7
 (`appendix.tex:1878-1887`).
 
 ## Main declarations
@@ -33,7 +33,7 @@ This refutes the pathwise sum-of-squares hypothesis in `Lemma \ref{pinelis}`
 
 ## Source correspondence & notes
 
-* `appendix.tex` §F.3 & §H (`Lemma \ref{pinelis}`, `appendix.tex:1878-1887`).
+* `appendix.tex` §F.7 (Lemma F.7, `appendix.tex:1878-1887`).
 -/
 
 public section
@@ -308,7 +308,7 @@ private lemma sharpWalk_eval_lt (ω : Fin 26) (hω : (ω : ℕ) < 25) (j : ℕ) 
     have hω_le : ((ω : ℕ) : ℝ) ≤ 24 := by exact_mod_cast Nat.le_of_lt_succ hω
     constructor <;> linarith
 
-/-- **Sharpness counterexample for Pinelis's inequality (`Lemma \ref{pinelis}`,
+/-- **Sharpness counterexample for Pinelis's inequality (Lemma F.7,
 `appendix.tex:1878-1887`)**: there exists a probability space, filtration, and real-valued
 martingale `M` with `M 0 = 0` whose pathwise quadratic variation satisfies
 `∀ ω, ∑ k ∈ Finset.range N, ‖M (k + 1) ω - M k ω‖ ^ 2 ≤ 1` (and

@@ -19,9 +19,9 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Value Function Representation, Uniform Value Bounds, and State-Conditioned Bellman Equivalence
 
 This module formalizes the state-conditioned expected total reward `stateQFun`, the bridge
-representation of the backward value function (`Lemma \ref{911118}`), the uniform value bound
-$|V^{\theta, \pi}_h(\overline{\tau}_h)| \le \gamma H$ (`Lemma \ref{coro2}`), and the
-state-conditioned Bellman equivalence (`Lemma \ref{blemma-g}`) from Cai, Yang, and Wang
+representation of the backward value function (Lemma F.3), the uniform value bound
+$|V^{\theta, \pi}_h(\overline{\tau}_h)| \le \gamma H$ (Lemma F.4), and the
+state-conditioned Bellman equivalence (Lemma F.2) from Cai, Yang, and Wang
 (`arXiv:2204.09787v1`).
 
 ## Main declarations
@@ -30,9 +30,9 @@ state-conditioned Bellman equivalence (`Lemma \ref{blemma-g}`) from Cai, Yang, a
   expected total reward
   $\mathbb{E}_{\theta, \pi}[\sum_{i=1}^H \mathbf{r}_i \mid \mathbf{s}_h = s, \sigma_{h-1}]$.
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_911118`: bridge representation of
-  $V^{\theta, \pi}_h$ (`Lemma \ref{911118}`).
+  $V^{\theta, \pi}_h$ (Lemma F.3).
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_coro2`: uniform value bound
-  $|V^{\theta, \pi}_h(\overline{\tau}_h)| \le \gamma H$ (`Lemma \ref{coro2}`).
+  $|V^{\theta, \pi}_h(\overline{\tau}_h)| \le \gamma H$ (Lemma F.4).
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.obsGivenPrevState`: one-step observation density
   $p_\theta(\mathbf{o}_{m+1} = o \mid \mathbf{s}_m = s, \mathbf{a}_m = a)$.
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.condExpFullGivenStateSigma`,
@@ -40,13 +40,13 @@ state-conditioned Bellman equivalence (`Lemma \ref{blemma-g}`) from Cai, Yang, a
   `Papers.arxiv_2204_09787.EpisodicPOMDP.condExpNextGivenStateSigma`: conditional expectations
   given $(\mathbf{s}_{h-1}, \sigma_{h-1})$.
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_blemma_g`: state-conditioned variant of
-  Operators Equivalence (`Lemma \ref{blemma-g}`).
+  Operators Equivalence (Lemma F.2).
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.abs_condExpNextGivenStateSigma_le`: sup-norm
   contraction of `condExpNextGivenStateSigma`.
 
 ## Source correspondence
 
-* `appendix.tex` §E.1.
+* `appendix.tex` §F.4–§F.5.
 
 ## Formalization Notes
 
@@ -227,8 +227,7 @@ lemma measurable_stateQFun [Finite A] [MeasurableSingletonClass A]
     ((((measurable_preActionHist_obs m).comp measurable_fst).prodMk
       ((measurable_preActionHist_acts m).comp measurable_fst)).prodMk measurable_snd)
 
-/-! ### Value Function Bridge Representation (`Lemma \ref{911118}`) and Uniform Bound
-(`Lemma \ref{coro2}`) -/
+/-! ### Value Function Bridge Representation (Lemma F.3) and Uniform Bound (Lemma F.4) -/
 
 private lemma integral_twoStepObsDensity_o2 (θ : Θ) (h : ℕ) (a : A) (s : S) (o₁ : O) :
     ∫ o₂ : O, M.twoStepObsDensity θ h a s o₁ o₂ ∂M.μO = M.emitDensity θ h o₁ s := by
@@ -290,7 +289,7 @@ private lemma measurePreserving_swapStateObsEquiv :
   exact (measurePreserving_prodAssoc (M.μO.prod M.μO) M.μS M.μS).symm.comp
     ((measurePreserving_prodAssoc M.μO M.μO (M.μS.prod M.μS)).symm.comp h2)
 
-/-- Bridge representation of the backward value function (`Lemma \ref{911118}`,
+/-- Bridge representation of the backward value function (Lemma F.3,
 `appendix.tex:1565-1670`): for every `m < M.H` (corresponding to $h = m + 1 \in [H]$) and
 $\overline{\tau}_h \in \overline{\Gamma}_h$,
 $V^{\theta, \pi}_h(\overline{\tau}_h) = \int_{\mathcal{S}} Q^{\theta, \pi}_h(\sigma_{h-1}, s_h)
@@ -541,7 +540,7 @@ theorem lemma_911118 [Finite A] [MeasurableSingletonClass A]
       dsimp only; rw [integral_mul_const, M.stateQFun_step θ π hm σ s]
     exact hLHS.symm.trans hRHS
 
-/-- Uniform bound on backward value functions (`Lemma \ref{coro2}`, `appendix.tex:1672-1693`):
+/-- Uniform bound on backward value functions (Lemma F.4, `appendix.tex:1672-1693`):
 $|V^{\theta, \pi}_h(\overline{\tau}_h)| \le \gamma H$ for every `m ≤ M.H` and
 `τ : FullHist O A (m + 1)`. -/
 theorem lemma_coro2 [Finite A] [MeasurableSingletonClass A]
@@ -578,7 +577,7 @@ theorem lemma_coro2 [Finite A] [MeasurableSingletonClass A]
       _ = 1 * (M.H : ℝ) := (one_mul _).symm
       _ ≤ A2.γ * (M.H : ℝ) := mul_le_mul_of_nonneg_right (M.one_le_gamma A2) (Nat.cast_nonneg M.H)
 
-/-! ### Conditional Density and Expectations Given `(s_{h-1}, σ_{h-1})` (`Lemma \ref{blemma-g}`) -/
+/-! ### Conditional Density and Expectations Given `(s_{h-1}, σ_{h-1})` (Lemma F.2) -/
 
 /-- One-step observation density conditioned on the previous state and action:
 $p_\theta(\mathbf{o}_{m+1} = o \mid \mathbf{s}_m = s, \mathbf{a}_m = a)$. -/
@@ -797,7 +796,7 @@ private lemma condExpFullGivenStateSigma_eq_next [Finite A] [MeasurableSingleton
       integral_prod _ hint_r, M.condExpNextGivenStateSigma_apply]
   exact hL.symm.trans hR
 
-/-- State-conditioned variant of Operators Equivalence (`Lemma \ref{blemma-g}`,
+/-- State-conditioned variant of Operators Equivalence (Lemma F.2,
 `appendix.tex:1508-1561`): for $h = m' + 2 \le H$, conditioning on $(\mathbf{s}_{h-1} = s,
 \sigma_{h-1} = \sigma)$, the finite-memory Bellman expectation equals the full state-observation
 expectation and the next-step conditional expectation of $f(\overline{\boldsymbol{\tau}}_{h+1})$. -/

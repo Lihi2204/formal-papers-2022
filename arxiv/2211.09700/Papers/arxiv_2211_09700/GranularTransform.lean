@@ -61,20 +61,20 @@ Lean axioms.
 ## Source correspondence
 
 From `abb.tex` (`arXiv:2211.09700v1`):
-- `\label{grgrft}` and uniform formulas (`abb.tex:161-174`): `grFTransformComp_const`,
+- Definition 3.1 and uniform formulas (`abb.tex:161-174`): `grFTransformComp_const`,
   `grFTransform_const`, `grFTransformComp_uniform_zero`, `grFTransformComp_uniform_last`,
   `grFTransformComp_uniform_interior`.
-- `\label{grp1}` (`abb.tex:176-188`): `grFTransformComp_hmf_fuzzy_linear`,
+- Proposition 3.1 (`abb.tex:176-188`): `grFTransformComp_hmf_fuzzy_linear`,
   `grFTransform_hmf_fuzzy_linear`, `grFTransformComp_linear_nonneg`,
   `grFTransform_linear_nonneg`, `grFTransformComp_ofReal_linear`, `grFTransformComp_le_of_le`.
-- `\label{grp2}` (`abb.tex:189-204`): `grSqErrorFunctional`, `hasDerivAt_grSqErrorFunctional_hmf`,
+- Proposition 3.2 (`abb.tex:189-204`): `grSqErrorFunctional`, `hasDerivAt_grSqErrorFunctional_hmf`,
   `grSqErrorFunctional_orthog_decomp`, `grSqErrorFunctional_min`, `grSqErrorFunctional_eq_min_iff`,
   `grFTransformComp_mem_endpoint_order_interval`.
-- `\label{grp3}` (`abb.tex:207-225`): `grDist_le_grModulus_grFTransformComp_left`,
+- Proposition 3.3 (`abb.tex:207-225`): `grDist_le_grModulus_grFTransformComp_left`,
   `grDist_le_grModulus_grFTransformComp_right`.
-- `\label{grp4}` (`abb.tex:226-245`): `grFTransformComp_hmf_exists_Icc_interior`,
+- Proposition 3.4 (`abb.tex:226-245`): `grFTransformComp_hmf_exists_Icc_interior`,
   `grFTransformComp_hmf_exists_Icc_zero`, `grFTransformComp_hmf_exists_Icc_last`.
-- `\label{grp5}` (`abb.tex:248-266`): `grDist_grFTransformComp_node_interior_O_step_sq`,
+- Proposition 3.5 (`abb.tex:248-266`): `grDist_grFTransformComp_node_interior_O_step_sq`,
   `grDist_grFTransformComp_node_boundary_O_step`,
   `grDist_grFTransformComp_node_boundary_O_step_sq_of_grDeriv_zero`,
   `grDist_grFTransformComp_node_interior_le`,
@@ -86,14 +86,14 @@ From `abb.tex` (`arXiv:2211.09700v1`):
 
 Three statement discrepancies in Section 3.1 of `arXiv:2211.09700v1` are analyzed with concrete
 counterexamples and sharp repairs (documented in `README.md#formalization-notes`):
-- In `\label{grp2}` (`abb.tex:189-192`), the order interval $S = \{\widehat{a} \in E^1 :
+- In Proposition 3.2 (`abb.tex:189-192`), the order interval $S = \{\widehat{a} \in E^1 :
   \widehat{g}(a_1) \le \widehat{a} \le \widehat{g}(a_2)\}$ need not contain
   $F_i^{\mathrm{gr}}[\widehat{g}]$ when $\widehat{g}$ is non-monotone
   (`erratum_prop3_2_nonmonotone_outside_S`); global optimality holds over all of $E^1$
   (`grSqErrorFunctional_eq_min_iff`) and inside $S$ under endpoint bounds.
-- In `\label{grp4}` (`abb.tex:226-232`), the mean-value cutoffs depend on $(\alpha, \mu) \in
+- In Proposition 3.4 (`abb.tex:226-232`), the mean-value cutoffs depend on $(\alpha, \mu) \in
   [0, 1]^2$ in general (`erratum_prop3_4_no_uniform_cutoff`).
-- In `\label{grp5}` (`abb.tex:248-266`), $O(h^2)$ nodal accuracy holds at interior nodes, whereas
+- In Proposition 3.5 (`abb.tex:248-266`), $O(h^2)$ nodal accuracy holds at interior nodes, whereas
   boundary nodes are $O(h)$ in general (`erratum_prop3_5_boundary_not_O_h_sq`) and $O(h^2)$ when
   the boundary derivative vanishes.
 -/
@@ -1307,7 +1307,7 @@ private lemma exists_hmf_bound_of_grContinuousOn {a₁ a₂ : ℝ} {f : ℝ → 
   exact ((f u).abs_hmf_le α hμ).trans
     ((hM₀ (Set.mem_image_of_mem b hu)).trans (le_max_right 0 M₀))
 
-/-- Proposition 3.5 (`\label{grp5}`, `abb.tex:248-266`, repaired interior $O(h^2)$ nodal accuracy):
+/-- Proposition 3.5 (`abb.tex:248-266`, repaired interior $O(h^2)$ nodal accuracy):
 for any `g` granular continuous on `[a₁, a₂]` and twice granular-continuously differentiable
 within `[a₁, a₂]`, there exists `C ≥ 0` such that across all uniform fuzzy partitions `P` of
 `[a₁, a₂]` and all interior nodes `i` (`0 < i` and `i + 1 < m`),
@@ -1328,7 +1328,7 @@ theorem grDist_grFTransformComp_node_interior_O_step_sq {a₁ a₂ : ℝ} {g g' 
     fun u hu ↦ hasDerivWithinAt_hmf_of_hasGrDerivWithinAt (hg₂ u hu) hα hμ,
     fun u hu ↦ hb₂ u hu α hα μ hμ⟩
 
-/-- Granular $C^1$ boundary $O(h)$ nodal accuracy (`\label{grp5}`, `abb.tex:248-266`): for any `g`
+/-- Granular $C^1$ boundary $O(h)$ nodal accuracy (Proposition 3.5, `abb.tex:248-266`): for any `g`
 granular continuous on `[a₁, a₂]` with granular-continuous first derivative `g'` within `[a₁, a₂]`,
 there exists `C ≥ 0` bounding both boundary errors by `C * P.step` across all uniform partitions. -/
 theorem grDist_grFTransformComp_node_boundary_O_step {a₁ a₂ : ℝ} {g g' : ℝ → FuzzyNumber}

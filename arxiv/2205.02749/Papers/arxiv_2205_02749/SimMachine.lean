@@ -39,7 +39,7 @@ array-machine combinators.
 
 ## Source correspondence
 
-- `proof-search.tex` ( item 3
+- `proof-search.tex` (Corollary 1, item 3, lines 354--366,
   and proof lines 365--366): polynomial-time deterministic verification of `proofSearch` along a
   guessed conjunctive coloring witness.
 
@@ -195,8 +195,7 @@ lemma rightChildAt_def (k : ℕ) (enc : List Bool) (t : SimTables) (u : ℕ) :
     rightChildAt k enc t u =
       firstLT (fun p : (List Bool × SimTables) × ℕ ↦ astLen k p.1.1 + 1)
         (fun r ↦ r.1.1.2.isEndMat.getD ((r.1.2 + 1) * (astLen k r.1.1.1 + 1) + r.2) false)
-        ((enc, t), u) := by
-  rfl
+        ((enc, t), u) := by rfl
 
 /-- Canonical least AST index `v < m` representing the same normalized subformula as `u`. -/
 def repAt (k : ℕ) (enc : List Bool) (t : SimTables) (u : ℕ) : ℕ :=
@@ -208,8 +207,7 @@ lemma repAt_def (k : ℕ) (enc : List Bool) (t : SimTables) (u : ℕ) :
     repAt k enc t u =
       firstLT (fun p : (List Bool × SimTables) × ℕ ↦ astLen k p.1.1)
         (fun r ↦ r.1.1.2.eqMat.getD (r.1.2 * astLen k r.1.1.1 + r.2) false)
-        ((enc, t), u) := by
-  rfl
+        ((enc, t), u) := by rfl
 
 /-- Bit-level atomic clash test across all active components. -/
 def simHasClash (k : ℕ) (p : SimInput × List Bool) : Bool :=

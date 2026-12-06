@@ -29,7 +29,7 @@ of Distributions"* (`arXiv:2212.05820v2`):
    `probTvDist P Q = a² / ((σP + σQ)² + a²)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -218,7 +218,7 @@ theorem kkt_support_classification_bound {m : ℕ} {mP σP mQ σQ : ℝ}
           rw [← hkkt.hq_sum, Finset.sum_eq_single i1]
           · intro j _ hj; exact hqz j hj
           · simp
-        have hvQ := hmem.2.2.2.2.2.2.2.2.2
+        have hvQ := (mem_momentPairSet_iff.mp hmem).2.2.2.2.2.2.2.2.2
         rw [variance_finiteAtomicMeasure x hkkt.hq_nn hkkt.hq_sum] at hvQ
         have hs1 : ∑ i, q i * x i = x i1 := by
           rw [Finset.sum_eq_single i1]
@@ -252,7 +252,7 @@ theorem kkt_support_classification_bound {m : ℕ} {mP σP mQ σQ : ℝ}
           rw [← hkkt.hp_sum, Finset.sum_eq_single i1]
           · intro j _ hj; exact hpz j hj
           · simp
-        have hvP := hmem.2.2.2.2.2.2.2.2.1
+        have hvP := (mem_momentPairSet_iff.mp hmem).2.2.2.2.2.2.2.2.1
         rw [variance_finiteAtomicMeasure x hkkt.hp_nn hkkt.hp_sum] at hvP
         have hs1 : ∑ i, p i * x i = x i1 := by
           rw [Finset.sum_eq_single i1]
@@ -340,7 +340,7 @@ theorem kkt_support_classification_bound {m : ℕ} {mP σP mQ σQ : ℝ}
         rw [← hkkt.hp_sum, Finset.sum_eq_single i2]
         · intro j _ hj; exact hp_only2 j hj
         · simp
-      have hvP := hmem.2.2.2.2.2.2.2.2.1
+      have hvP := (mem_momentPairSet_iff.mp hmem).2.2.2.2.2.2.2.2.1
       rw [variance_finiteAtomicMeasure x hkkt.hp_nn hkkt.hp_sum] at hvP
       have hs1 : ∑ i, p i * x i = x i2 := by
         rw [Finset.sum_eq_single i2]
@@ -445,7 +445,7 @@ theorem kkt_support_classification_bound {m : ℕ} {mP σP mQ σQ : ℝ}
         show q i3 = r by dsimp [r]; linarith]
       simp [x3, r]
     have hstar : (finiteAtomicMeasure p x, finiteAtomicMeasure q x) ∈ threePointStarSet :=
-      ⟨x3, r, ⟨hr0, hr1⟩, hP_eq, hQ_eq⟩
+      mem_threePointStarSet_iff.mpr ⟨x3, r, ⟨hr0, hr1⟩, hP_eq, hQ_eq⟩
     rcases mem_threePointStarSet_inter_momentPairSet_tv_cases hσP hσQ hm_ne ⟨hstar, hmem⟩ with
       hopt | hsubopt
     · exact Or.inl ⟨hopt, hstar⟩
@@ -880,7 +880,8 @@ theorem kkt_support_classification_bound {m : ℕ} {mP σP mQ σQ : ℝ}
           simp [x2, q2]
         have hmem2 : (finiteAtomicMeasure p x, finiteAtomicMeasure q x) ∈
             discretePairSet 2 ∩ momentPairSet mP σP mQ σQ :=
-          ⟨⟨x2, p2, q2, hp2_nn, hp2_sum, hq2_nn, hq2_sum, hP_eq, hQ_eq⟩, hmem⟩
+          ⟨mem_discretePairSet_iff.mpr
+            ⟨x2, p2, q2, hp2_nn, hp2_sum, hq2_nn, hq2_sum, hP_eq, hQ_eq⟩, hmem⟩
         exact twoPoint_probTvDist_gt_lowerBound_of_pos hσP hσQ hm_ne hmem2
 
 /-- **One-variance-positive KKT classification (Lemma 3, lines 444–452)**:
@@ -931,9 +932,9 @@ theorem kkt_oneVar_classification_bound {m : ℕ} {mP σP mQ : ℝ}
     by_contra hlt
     have hm1 : m ≤ 1 := Nat.lt_succ_iff.mp (Nat.lt_of_not_ge hlt)
     have hs1 : ∑ i, p i * x i = mP := by
-      have hmP := hmem.2.2.2.2.1
+      have hmP := (mem_momentPairSet_iff.mp hmem).2.2.2.2.1
       rwa [integral_finiteAtomicMeasure_real x hp_nn] at hmP
-    have hvP := hmem.2.2.2.2.2.2.2.2.1
+    have hvP := (mem_momentPairSet_iff.mp hmem).2.2.2.2.2.2.2.2.1
     rw [variance_finiteAtomicMeasure x hp_nn hp_sum, hs1] at hvP
     interval_cases m
     · simp at hp_sum
@@ -947,17 +948,16 @@ theorem kkt_oneVar_classification_bound {m : ℕ} {mP σP mQ : ℝ}
       discretePairSet 2 ∩ momentPairSet mP σP mQ 0 := by
     refine ⟨?_, hmem⟩
     rcases hex_mQ with ⟨i0, hi0⟩
+    rw [mem_discretePairSet_iff]
     fin_cases i0
     · dsimp at hi0
       refine ⟨x, p, ![1, 0], hp_nn, hp_sum,
         fun i ↦ by fin_cases i <;> norm_num, by simp [Fin.sum_univ_two], rfl, ?_⟩
-      dsimp only
       rw [finiteAtomicMeasure_def, Fin.sum_univ_two, hi0]
       simp
     · dsimp at hi0
       refine ⟨x, p, ![0, 1], hp_nn, hp_sum,
         fun i ↦ by fin_cases i <;> norm_num, by simp [Fin.sum_univ_two], rfl, ?_⟩
-      dsimp only
       rw [finiteAtomicMeasure_def, Fin.sum_univ_two, hi0]
       simp
   refine ⟨?_, hmem2.1⟩

@@ -49,24 +49,19 @@ for Congliang Chen, Li Shen, Wei Liu, and Zhi-Quan Luo,
 
 ## Source correspondence
 
-- `texfiles/preliminary.tex`: Problem `\eqref{problem}`, Assumption `\ref{assumption-f-grad}`,
-  Definitions `\ref{stationary-point-def}`, `\ref{quantization-mapping-def}`,
-  `\ref{compressor-def}`, Examples `\ref{quantization-mapping1}`, `\ref{quantization-mapping2}`,
-  and Remark `\ref{quantization-compressor}`.
-- `texfiles/efficient_Adam.tex`: Algorithms `\ref{alg1}` and `\ref{alg2}`, Assumption
-  `\ref{hyper-parameters}`, and constants $C_1, C_2, C_3, C_4$ in Theorem
-  `\ref{complexity-quantization}` and Corollary `\ref{bit-complexity-quantization}`.
-- `texfiles/supplementary_proof.tex`: Notation `\ref{notation-thm1}` and virtual-iterate
-  identities (Eqs. (2)--(3)).
+- `texfiles/preliminary.tex`: Problem (1), Assumption 1, Definitions 1, 2, 3, Examples 1, 2,
+  and Remark 1.
+- `texfiles/efficient_Adam.tex`: Algorithms 1 and 2, Assumption 2, and constants
+  $C_1, C_2, C_3, C_4$ in Theorem 1 and Corollary 1.
+- `texfiles/supplementary_proof.tex`: Notation 1 and virtual-iterate identities (Eqs. (3)--(4)).
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` and `Papers/arxiv_2205_14473/Errata.lean` regarding
-Example `\ref{quantization-mapping2}`, Corollary `\ref{bit-complexity-quantization}`, and
-Lemma `\ref{Mtmulbit}`.
+Example 2, Corollary 1, and Lemma 7.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14473
 
@@ -76,7 +71,7 @@ open scoped InnerProductSpace
 /-! ### Euclidean Coordinate Helpers and $L$-Smoothness Descent -/
 
 /-- Construct a vector in `EuclideanSpace ℝ (Fin d)` from a coordinate function `Fin d → ℝ`. -/
-def vecOfFn {d : ℕ} (v : Fin d → ℝ) : EuclideanSpace ℝ (Fin d) :=
+@[expose] def vecOfFn {d : ℕ} (v : Fin d → ℝ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 v
 
 /-- Definitional unfolding of `vecOfFn`. -/
@@ -105,7 +100,7 @@ theorem inner_eq_sum_mul {d : ℕ} (x y : EuclideanSpace ℝ (Fin d)) :
   simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, mul_comm]
 
 /-- Weighted squared Euclidean norm `‖x‖_η^2 = ∑ j, η j * (x j)^2`. -/
-def weightedSqNorm {d : ℕ} (η : Fin d → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
+@[expose] def weightedSqNorm {d : ℕ} (η : Fin d → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ j : Fin d, η j * (x j) ^ 2
 
 /-- Definitional unfolding of `weightedSqNorm`. -/
@@ -203,7 +198,7 @@ theorem smooth_quadratic_descent {E : Type*} [NormedAddCommGroup E] [InnerProduc
 
 /-- Restricted `(δ, δ')`-quantization condition on a subset `S ⊆ X`:
 `‖x - Q x‖ ≤ (1 - δ) * ‖x‖ + δ'` and `‖Q x‖ ≤ (2 - δ) * ‖x‖` for all `x ∈ S`. -/
-def IsQuantizationMapOn {X : Type*} [NormedAddCommGroup X] (S : Set X) (Q : X → X)
+@[expose] def IsQuantizationMapOn {X : Type*} [NormedAddCommGroup X] (S : Set X) (Q : X → X)
     (δ δ' : ℝ) : Prop :=
   0 < δ ∧ 0 ≤ δ' ∧
     (∀ x ∈ S, ‖x - Q x‖ ≤ (1 - δ) * ‖x‖ + δ') ∧
@@ -212,10 +207,9 @@ def IsQuantizationMapOn {X : Type*} [NormedAddCommGroup X] (S : Set X) (Q : X �
 /-- Global `(δ, δ')`-quantization mapping:
 `0 < δ`, `0 ≤ δ'`, `‖x - Q x‖ ≤ (1 - δ) * ‖x‖ + δ'`, and `‖Q x‖ ≤ (2 - δ) * ‖x‖`
 for all `x : X`. -/
-def IsQuantizationMap {X : Type*} [NormedAddCommGroup X] (Q : X → X) (δ δ' : ℝ) : Prop :=
+@[expose] def IsQuantizationMap {X : Type*} [NormedAddCommGroup X] (Q : X → X) (δ δ' : ℝ) : Prop :=
   IsQuantizationMapOn Set.univ Q δ δ'
 
-@[simp, grind =]
 theorem isQuantizationMapOn_iff {X : Type*} [NormedAddCommGroup X] (S : Set X) (Q : X → X)
     (δ δ' : ℝ) :
     IsQuantizationMapOn S Q δ δ' ↔
@@ -224,13 +218,12 @@ theorem isQuantizationMapOn_iff {X : Type*} [NormedAddCommGroup X] (S : Set X) (
         (∀ x ∈ S, ‖Q x‖ ≤ (2 - δ) * ‖x‖) :=
   Iff.rfl
 
-@[simp, grind =]
 theorem isQuantizationMap_iff {X : Type*} [NormedAddCommGroup X] (Q : X → X) (δ δ' : ℝ) :
     IsQuantizationMap Q δ δ' ↔
       0 < δ ∧ 0 ≤ δ' ∧
         (∀ x : X, ‖x - Q x‖ ≤ (1 - δ) * ‖x‖ + δ') ∧
         (∀ x : X, ‖Q x‖ ≤ (2 - δ) * ‖x‖) := by
-  simp [IsQuantizationMap]
+  simp [IsQuantizationMap, isQuantizationMapOn_iff]
 
 theorem IsQuantizationMap.toOn {X : Type*} [NormedAddCommGroup X] {Q : X → X} {δ δ' : ℝ}
     (hQ : IsQuantizationMap Q δ δ') (S : Set X) : IsQuantizationMapOn S Q δ δ' :=
@@ -266,10 +259,9 @@ theorem IsQuantizationMap.delta_le_one_euclidean {d : ℕ} [NeZero d]
   hQ.delta_le_one
 
 /-- `δ`-Compressor mapping: `0 < δ` and `‖x - Q x‖ ≤ (1 - δ) * ‖x‖` for all `x : X`. -/
-def IsCompressorMap {X : Type*} [NormedAddCommGroup X] (Q : X → X) (δ : ℝ) : Prop :=
+@[expose] def IsCompressorMap {X : Type*} [NormedAddCommGroup X] (Q : X → X) (δ : ℝ) : Prop :=
   0 < δ ∧ ∀ x : X, ‖x - Q x‖ ≤ (1 - δ) * ‖x‖
 
-@[simp, grind =]
 theorem isCompressorMap_iff {X : Type*} [NormedAddCommGroup X] (Q : X → X) (δ : ℝ) :
     IsCompressorMap Q δ ↔ 0 < δ ∧ ∀ x : X, ‖x - Q x‖ ≤ (1 - δ) * ‖x‖ :=
   Iff.rfl
@@ -289,7 +281,7 @@ theorem IsCompressorMap.isQuantizationMap {X : Type*} [NormedAddCommGroup X] {Q 
   simpa using hQ.2 x
 
 /-- Identity compressor (`δ = 1`, `δ' = 0`). -/
-def identityQuantizer (X : Type*) : X → X := id
+@[expose] def identityQuantizer (X : Type*) : X → X := id
 
 theorem identityQuantizer_def (X : Type*) (x : X) :
     identityQuantizer X x = x := rfl
@@ -308,7 +300,8 @@ theorem identityQuantizer_isQuantizationMap (X : Type*) [NormedAddCommGroup X] :
   (identityQuantizer_isCompressorMap X).isQuantizationMap
 
 /-- Linear contraction compressor `x ↦ (1 - c) • x` (`δ = 1 - c` when `0 ≤ c < 1`). -/
-def scaleQuantizer {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] (c : ℝ) (x : X) : X :=
+@[expose] def scaleQuantizer {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+    (c : ℝ) (x : X) : X :=
   (1 - c) • x
 
 theorem scaleQuantizer_def {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] (c : ℝ) (x : X) :
@@ -333,7 +326,7 @@ theorem scaleQuantizer_isCompressorMap {X : Type*} [NormedAddCommGroup X] [Norme
 
 /-- Concrete deadzone halving quantizer (`δ = 1 / 2`, `δ' = τ` for `0 ≤ τ`), globally satisfying
 `IsQuantizationMap` with nonzero additive offset `τ`. -/
-noncomputable def deadzoneQuantizer {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+@[expose] noncomputable def deadzoneQuantizer {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (τ : ℝ) (x : X) : X :=
   if ‖x‖ ≤ 2 * τ then 0 else (1 / 2 : ℝ) • x
 
@@ -415,12 +408,12 @@ theorem no_finite_range_compressor {X : Type*} [NormedAddCommGroup X] [NormedSpa
     nlinarith
 
 /-- Symmetric dyadic fractional grid `M₂ = {i / (2^k - 1) | i ∈ [-2^k + 1, 2^k - 1]}`. -/
-noncomputable def example1Grid (k : ℕ) : Finset ℝ :=
+@[expose] noncomputable def example1Grid (k : ℕ) : Finset ℝ :=
   (Finset.Icc (-(2 ^ k : ℤ) + 1) ((2 ^ k : ℤ) - 1)).image
     (fun i : ℤ ↦ (i : ℝ) / ((2 : ℝ) ^ k - 1))
 
 /-- Nearest-point projection onto a nonempty finite set of reals (tie-breaking by `min`). -/
-noncomputable def nearestInFinset (S : Finset ℝ) (hS : S.Nonempty) (r : ℝ) : ℝ :=
+@[expose] noncomputable def nearestInFinset (S : Finset ℝ) (hS : S.Nonempty) (r : ℝ) : ℝ :=
   let _ := Classical.propDecidable
   have hmin : (S.filter fun y ↦ ∀ z ∈ S, |r - y| ≤ |r - z|).Nonempty := by
     obtain ⟨y₀, hy₀, hle⟩ := S.exists_min_image (fun y ↦ |r - y|) hS
@@ -444,7 +437,7 @@ theorem example1Grid_def (k : ℕ) :
 
 /-- Nearest-point projection onto `M^d` for a nonempty finite set `M ⊂ ℝ`, computed
 coordinatewise since `‖x - y‖₂^2 = ∑ j, (x_j - y_j)^2`. -/
-noncomputable def nearestInBoxFinset {d : ℕ} (M : Finset ℝ) (hM : M.Nonempty)
+@[expose] noncomputable def nearestInBoxFinset {d : ℕ} (M : Finset ℝ) (hM : M.Nonempty)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   vecOfFn fun j ↦ nearestInFinset M hM (x j)
 
@@ -460,7 +453,7 @@ theorem example1Grid_nonempty (k : ℕ) : (example1Grid k).Nonempty := by
 
 /-- Floating-point normalized grid quantizer: given a scalar quantizer `Q₁` and positive integer
 `k`, quantizes `x` via `Q₁(‖x‖_∞) • Q₂(x / Q₁(‖x‖_∞))` onto `example1Grid k`. -/
-noncomputable def example1Quantizer {d : ℕ} (Q₁ : ℝ → ℝ) (k : ℕ)
+@[expose] noncomputable def example1Quantizer {d : ℕ} (Q₁ : ℝ → ℝ) (k : ℕ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   let s := Q₁ (⨆ j : Fin d, |x j|)
   if 0 < s then
@@ -477,7 +470,7 @@ theorem example1Quantizer_def {d : ℕ} (Q₁ : ℝ → ℝ) (k : ℕ)
       else 0 := rfl
 
 /-- Positive exponential grid `M = {2^k, 2^(k+1), ..., 2^K}`. -/
-noncomputable def example2Grid (k K : ℤ) : Finset ℝ :=
+@[expose] noncomputable def example2Grid (k K : ℤ) : Finset ℝ :=
   (Finset.Icc k K).image (fun m : ℤ ↦ (2 : ℝ) ^ m)
 
 theorem example2Grid_nonempty {k K : ℤ} (hkK : k ≤ K) : (example2Grid k K).Nonempty :=
@@ -488,7 +481,7 @@ theorem example2Grid_mem_iff {k K : ℤ} {y : ℝ} :
   simp [example2Grid, Finset.mem_image, Finset.mem_Icc, and_assoc]
 
 /-- Real sign function `sign(r) ∈ {-1, 0, 1}`. -/
-noncomputable def realSign (r : ℝ) : ℝ :=
+@[expose] noncomputable def realSign (r : ℝ) : ℝ :=
   if 0 < r then 1 else if r < 0 then -1 else 0
 
 @[simp]
@@ -522,7 +515,7 @@ theorem measurable_realSign : Measurable realSign := by
 
 /-- Nearest-point log-scale quantizer `Q(x) = sign(x) * argmin_{y ∈ M^d} ‖|x| - y‖` on the
 strictly positive grid `M = {2^k, 2^(k+1), ..., 2^K}` (without `0`). -/
-noncomputable def example2Quantizer {d : ℕ} (k K : ℤ) (hkK : k < K)
+@[expose] noncomputable def example2Quantizer {d : ℕ} (k K : ℤ) (hkK : k < K)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   let hM := example2Grid_nonempty (le_of_lt hkK)
   vecOfFn fun j ↦ realSign (x j) * nearestInFinset (example2Grid k K) hM |x j|
@@ -538,7 +531,7 @@ theorem example2Quantizer_apply {d : ℕ} (k K : ℤ) (hkK : k < K)
 
 /-- Scalar zero-augmented flooring log-quantizer on `{0} ∪ {2^k, 2^(k+1), ..., 2^K}`:
 maps `|r| < 2^k` to `0`, and `|r| ≥ 2^k` to `sign(r) * 2^(min K ⌊log₂ |r|⌋)`. -/
-noncomputable def logFloorScalar (k K : ℤ) (r : ℝ) : ℝ :=
+@[expose] noncomputable def logFloorScalar (k K : ℤ) (r : ℝ) : ℝ :=
   if |r| < (2 : ℝ) ^ k then 0
   else realSign r * (2 : ℝ) ^ (min K ⌊Real.logb 2 |r|⌋)
 
@@ -549,7 +542,7 @@ theorem logFloorScalar_def (k K : ℤ) (r : ℝ) :
   rfl
 
 /-- Vector zero-augmented flooring log-quantizer on `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def logFloorQuantizer {d : ℕ} (k K : ℤ)
+@[expose] noncomputable def logFloorQuantizer {d : ℕ} (k K : ℤ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   vecOfFn fun j ↦ logFloorScalar k K (x j)
 
@@ -585,7 +578,7 @@ theorem card_logFloorCode (k K : ℤ) :
   simp [LogFloorCode]
 
 /-- Decode a `LogFloorCode k K` back to its real value in `{0} ∪ {±2^m : k ≤ m ≤ K}`. -/
-noncomputable def decodeLogFloorCode (k K : ℤ) : LogFloorCode k K → ℝ
+@[expose] noncomputable def decodeLogFloorCode (k K : ℤ) : LogFloorCode k K → ℝ
   | none => 0
   | some (pos, idx) => (if pos then 1 else -1) * (2 : ℝ) ^ (k + (idx.val : ℤ))
 
@@ -801,24 +794,21 @@ theorem logFloorQuantizer_isQuantizationMapOn_box {d : ℕ} {k K : ℤ} (hkK : k
 /-! ### Efficient-Adam State, Iteration Scheme, and Virtual Iterates (Algorithms 1 & 2) -/
 
 /-- Step-size schedule `α_t = α / √T`. -/
-noncomputable def adamAlphaStep (α : ℝ) (T : ℕ) : ℝ :=
+@[expose] noncomputable def adamAlphaStep (α : ℝ) (T : ℕ) : ℝ :=
   α / Real.sqrt T
 
 /-- Second-moment exponential decay schedule `θ_t = 1 - θ / T`. -/
-noncomputable def adamThetaStep (θ : ℝ) (T : ℕ) : ℝ :=
+@[expose] noncomputable def adamThetaStep (θ : ℝ) (T : ℕ) : ℝ :=
   1 - θ / (T : ℝ)
 
 /-- Effective momentum-decay ratio `γ = β / (1 - θ / T)`. -/
-noncomputable def adamGamma (β θ : ℝ) (T : ℕ) : ℝ :=
+@[expose] noncomputable def adamGamma (β θ : ℝ) (T : ℕ) : ℝ :=
   β / adamThetaStep θ T
 
-@[simp, grind =]
 theorem adamAlphaStep_def (α : ℝ) (T : ℕ) : adamAlphaStep α T = α / Real.sqrt T := rfl
 
-@[simp, grind =]
 theorem adamThetaStep_def (θ : ℝ) (T : ℕ) : adamThetaStep θ T = 1 - θ / (T : ℝ) := rfl
 
-@[simp, grind =]
 theorem adamGamma_def (β θ : ℝ) (T : ℕ) : adamGamma β θ T = β / (1 - θ / (T : ℝ)) := rfl
 
 /-- Basic parameter inequalities under the constant-ratio schedule:
@@ -873,7 +863,7 @@ structure EfficientAdamState (d N : ℕ) where
 
 /-- Initial state of `Efficient-Adam`:
 `x₁`, `e₁ = 0`, `e₁^(i) = 0`, `m₀^(i) = 0`, and `v₀^(i) = ε · 1`. -/
-def EfficientAdamState.init {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (eps : ℝ) :
+@[expose] def EfficientAdamState.init {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (eps : ℝ) :
     EfficientAdamState d N where
   x := x₁
   eServer := 0
@@ -907,7 +897,7 @@ theorem EfficientAdamState.init_v {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)
 /-- Single synchronous round of `Efficient-Adam` given step size `α_t`, momentum `β`,
 second-moment decay `θ_t`, server quantizer `Q_s`, worker quantizer `Q_w`, and worker stochastic
 gradients `g : Fin N → EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def efficientAdamStep {d N : ℕ} (α_t β θ_t : ℝ)
+@[expose] noncomputable def efficientAdamStep {d N : ℕ} (α_t β θ_t : ℝ)
     (Q_s Q_w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (st : EfficientAdamState d N) (g : Fin N → EuclideanSpace ℝ (Fin d)) :
     EfficientAdamState d N :=
@@ -933,7 +923,7 @@ noncomputable def efficientAdamStep {d N : ℕ} (α_t β θ_t : ℝ)
 
 /-- Full deterministic trajectory of `Efficient-Adam` for a given sample path of worker
 stochastic gradients `g : ℕ → Fin N → EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def efficientAdamRun {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d))
+@[expose] noncomputable def efficientAdamRun {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d))
     (α β θ eps : ℝ) (T : ℕ)
     (Q_s Q_w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) : ℕ → EfficientAdamState d N
@@ -959,40 +949,40 @@ theorem efficientAdamRun_succ (t : ℕ) :
         (efficientAdamRun x₁ α β θ eps T Q_s Q_w g t) (g t) := rfl
 
 /-- Negative unquantized worker update `Δ_t^(i) = - α_t * m_t^(i) / √v_t^(i)` at step `t`. -/
-noncomputable def adamDelta (t : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def adamDelta (t : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   let st' := efficientAdamRun x₁ α β θ eps T Q_s Q_w g (t + 1)
   vecOfFn fun j ↦ - adamAlphaStep α T * st'.m i j / Real.sqrt (st'.v i j)
 
 /-- Average worker update `Δ_t = (1 / N) ∑ i, Δ_t^(i)`. -/
-noncomputable def adamDeltaBar (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def adamDeltaBar (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
   ((N : ℝ)⁻¹) • ∑ i : Fin N, adamDelta x₁ α β θ eps T Q_s Q_w g t i
 
 /-- Worker quantized update `δ_t^(i) = Q_w(-Δ_t^(i) + e_t^(i))`. -/
-noncomputable def adamWorkerDelta (t : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def adamWorkerDelta (t : ℕ) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
   let st := efficientAdamRun x₁ α β θ eps T Q_s Q_w g t
   Q_w (- adamDelta x₁ α β θ eps T Q_s Q_w g t i + st.eWorker i)
 
 /-- Server averaged worker update `δ̂_t = (1 / N) ∑ i, δ_t^(i)`. -/
-noncomputable def adamServerAvg (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def adamServerAvg (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
   ((N : ℝ)⁻¹) • ∑ i : Fin N, adamWorkerDelta x₁ α β θ eps T Q_s Q_w g t i
 
 /-- Server broadcast update `δ̃_t = Q_s(δ̂_t + e_t)`. -/
-noncomputable def adamServerBroadcast (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def adamServerBroadcast (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
   let st := efficientAdamRun x₁ α β θ eps T Q_s Q_w g t
   Q_s (adamServerAvg x₁ α β θ eps T Q_s Q_w g t + st.eServer)
 
 /-- Average worker error feedback `E_t = (1 / N) ∑ i, e_t^(i)`. -/
-noncomputable def adamAvgWorkerError (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def adamAvgWorkerError (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
   let st := efficientAdamRun x₁ α β θ eps T Q_s Q_w g t
   ((N : ℝ)⁻¹) • ∑ i : Fin N, st.eWorker i
 
 /-- Server virtual iterate `x̃_t = x_t - e_t`. -/
-noncomputable def adamVirtualTilde (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def adamVirtualTilde (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
   let st := efficientAdamRun x₁ α β θ eps T Q_s Q_w g t
   st.x - st.eServer
 
 /-- Combined virtual iterate `x̂_t = x̃_t - E_t = x_t - e_t - E_t`. -/
-noncomputable def adamVirtualHat (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
+@[expose] noncomputable def adamVirtualHat (t : ℕ) : EuclideanSpace ℝ (Fin d) :=
   adamVirtualTilde x₁ α β θ eps T Q_s Q_w g t -
     adamAvgWorkerError x₁ α β θ eps T Q_s Q_w g t
 
@@ -1078,11 +1068,11 @@ theorem efficientAdamRun_m_succ (t : ℕ) (i : Fin N) (j : Fin d) :
 
 private lemma stepVec_eq_neg_adamDelta (t : ℕ) (i : Fin N) :
     (vecOfFn fun j ↦
-      (α / Real.sqrt T) *
+      adamAlphaStep α T *
         (β * (efficientAdamRun x₁ α β θ eps T Q_s Q_w g t).m i j + (1 - β) * g t i j) /
         Real.sqrt
-          ((1 - θ / (T : ℝ)) * (efficientAdamRun x₁ α β θ eps T Q_s Q_w g t).v i j +
-            (1 - (1 - θ / (T : ℝ))) * (g t i j) ^ 2)) =
+          (adamThetaStep θ T * (efficientAdamRun x₁ α β θ eps T Q_s Q_w g t).v i j +
+            (1 - adamThetaStep θ T) * (g t i j) ^ 2)) =
       - adamDelta x₁ α β θ eps T Q_s Q_w g t i := by
   rw [adamDelta_neg_eq]
   rfl
@@ -1358,11 +1348,11 @@ end Measurability
 /-! ### Complexity Constants (`Theorem 1` and `Corollary 1`) -/
 
 /-- Constant `C₁ = ((β / (1 - β)) / √((1 - γ) * θ₁) + 1)^2`. -/
-noncomputable def adamC1 (β θ : ℝ) (T : ℕ) : ℝ :=
+@[expose] noncomputable def adamC1 (β θ : ℝ) (T : ℕ) : ℝ :=
   ((β / (1 - β)) / Real.sqrt ((1 - adamGamma β θ T) * adamThetaStep θ T) + 1) ^ 2
 
 /-- Constant `C₂` governing the non-quantization overhead in the iteration complexity bound. -/
-noncomputable def adamC2 (d : ℕ) (α β θ eps L G δ_s δ_w : ℝ) (T : ℕ) : ℝ :=
+@[expose] noncomputable def adamC2 (d : ℕ) (α β θ eps L G δ_s δ_w : ℝ) (T : ℕ) : ℝ :=
   let γ := adamGamma β θ T
   let c1 := adamC1 β θ T
   ((d : ℝ) / (1 - Real.sqrt γ)) *
@@ -1371,14 +1361,14 @@ noncomputable def adamC2 (d : ℕ) (α β θ eps L G δ_s δ_w : ℝ) (T : ℕ) 
     (Real.log (1 + G ^ 2 / (eps * (d : ℝ))) + θ / (1 - θ))
 
 /-- Constant `C₃ = √((d / (θ * (1 - √γ)^4)) * (log(1 + G^2 / (ε d)) + θ / (1 - θ)))`. -/
-noncomputable def adamC3 (d : ℕ) (β θ eps G : ℝ) (T : ℕ) : ℝ :=
+@[expose] noncomputable def adamC3 (d : ℕ) (β θ eps G : ℝ) (T : ℕ) : ℝ :=
   let γ := adamGamma β θ T
   Real.sqrt (((d : ℝ) / (θ * (1 - Real.sqrt γ) ^ 4)) *
     (Real.log (1 + G ^ 2 / (eps * (d : ℝ))) + θ / (1 - θ)))
 
 /-- Constant `C₄` specializing `C₂` to `δ_s = δ_w = 1/2`
 (where `(2 - δ_w)(2 - δ_s)/(δ_w δ_s) = 9`). -/
-noncomputable def adamC4 (d : ℕ) (α β θ eps L G : ℝ) (T : ℕ) : ℝ :=
+@[expose] noncomputable def adamC4 (d : ℕ) (α β θ eps L G : ℝ) (T : ℕ) : ℝ :=
   let γ := adamGamma β θ T
   let c1 := adamC1 β θ T
   ((d : ℝ) / (1 - Real.sqrt γ)) *

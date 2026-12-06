@@ -1,0 +1,76 @@
+✔ [3071/3355] Built TauCeti.Combinatorics.Network.Basic (1.5s)
+✔ [3261/3551] Built TauCeti.Combinatorics.Quiver.Prefunctor (1.7s)
+✔ [4083/4239] Built TauCeti.Combinatorics.SimpleGraph.Paths (2.0s)
+✔ [4318/4400] Built TauCeti.Combinatorics.Network.Walk (3.3s)
+✔ [4320/4400] Built PaperLib.Combinatorics.StructuralDecomposition.Modular (5.1s)
+✔ [4322/4400] Built TauCeti.Data.Fin.Basic (4.9s)
+✔ [4324/4400] Built TauCeti.Data.List.OneDegenerateOrder (2.5s)
+✔ [4326/4400] Built TauCeti.Combinatorics.SimpleGraph.Sum (3.0s)
+✔ [4328/4400] Built PaperLib.Meta.Megatheorem (3.1s)
+✔ [4330/4400] Built PaperLib.Combinatorics.BooleanFunction.Literal (3.6s)
+✔ [4332/4400] Built TauCeti.Combinatorics.SimpleGraph.Connectivity.ArrowWalk (2.1s)
+✔ [4334/4400] Built PaperLib.GroupTheory.GeometricGroupTheory.GraphMinor (3.9s)
+✔ [4336/4400] Built PaperLib.Combinatorics.SimpleGraph.RootedTree (3.0s)
+✔ [4338/4400] Built PaperLib.Combinatorics.GirthRamseyTheory.RamseyArrows (4.2s)
+✔ [4340/4400] Built TauCeti.Combinatorics.SimpleGraph.CycleGraph (2.2s)
+✔ [4342/4400] Built TauCeti.Combinatorics.SimpleGraph.Acyclic (2.3s)
+✔ [4344/4400] Built PaperLib.Combinatorics.SimpleGraph.Chordal.Defs (2.5s)
+✔ [4346/4400] Built PaperLib.Combinatorics.SimpleGraph.Degeneracy (2.5s)
+✔ [4348/4400] Built PaperLib.Combinatorics.SimpleGraph.Chordal.Elimination (2.6s)
+✔ [4350/4400] Built PaperLib.Combinatorics.SimpleGraph.Brooks (3.2s)
+✔ [4352/4400] Built PaperLib.Combinatorics.Ramsey.DiagonalBounds (10s)
+✔ [4354/4400] Built PaperLib.Combinatorics.SimpleGraph.Chordal.Perfection (5.0s)
+✔ [4356/4400] Built PaperLib.Combinatorics.StructuralDecomposition.Cograph (3.1s)
+✔ [4358/4400] Built PaperLib.Combinatorics.GraphMinor.Treewidth (3.5s)
+✔ [4360/4400] Built PaperLib.Combinatorics.SimpleGraph.Chordal.JunctionTree (3.3s)
+✔ [4362/4400] Built PaperLib.Combinatorics.ErdosHajnal.Basic (6.8s)
+✔ [4364/4400] Built PaperLib.Combinatorics.SimpleGraph.Chordal.LineGraphTree (5.6s)
+✔ [4366/4400] Built PaperLib.Combinatorics.StructuralDecomposition.Split (4.0s)
+✔ [4368/4400] Built PaperLib.Combinatorics.SimpleGraph.VertexCritical (4.3s)
+✔ [4370/4400] Built PaperLib.Combinatorics.SimpleGraph.VertexStability.Defs (4.5s)
+✔ [4372/4400] Built PaperLib.Combinatorics.SimpleGraph.BrooksStability.Defs (9.7s)
+✔ [4374/4400] Built PaperLib.Combinatorics.SimpleGraph.BorodinKostochka (10s)
+✔ [4376/4400] Built PaperLib.Combinatorics.SimpleGraph.VertexStability.King (7.6s)
+✔ [4378/4400] Built Papers.arxiv_2203_13833.LowerBoundConstruction (8.6s)
+✔ [4380/4400] Built Papers.arxiv_2203_13833.SatIndepGraph (8.9s)
+✔ [4382/4400] Built PaperLib.Combinatorics.SimpleGraph.BrooksStability.MolloyReed (4.1s)
+✔ [4384/4400] Built Papers.arxiv_2203_13833.CliqueStability (11s)
+✔ [4386/4400] Built Papers.arxiv_2203_13833.CycleFiveBlowup (4.3s)
+✔ [4388/4400] Built PaperLib.Combinatorics.SimpleGraph.VertexStability.CriticalBlock (12s)
+✖ [4390/4400] Building Papers.arxiv_2203_13833.SatConstruction (5.9s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2203_13833/SatConstruction.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2203_13833/SatConstruction.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2203_13833/SatConstruction.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2203_13833/SatConstruction.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2203_13833/SatConstruction.setup.json --json
+error: Papers/arxiv_2203_13833/SatConstruction.lean:656:19: Function expected at
+  Nat.pow_pred_clog_lt_self 2 ?m.56
+but this term has type
+  2 ^ (Nat.clog 2 m).pred < m
+
+Note: Expected a function because this term is being applied to the argument
+  (by omega)
+error: Papers/arxiv_2203_13833/SatConstruction.lean:656:58: Expected type must not contain free variables
+  1 < m
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+✖ [4392/4400] Building Papers.arxiv_2203_13833.CriticalSubgraphs (6.8s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2203_13833/CriticalSubgraphs.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2203_13833/CriticalSubgraphs.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2203_13833/CriticalSubgraphs.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2203_13833/CriticalSubgraphs.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2203_13833/CriticalSubgraphs.setup.json --json
+error: Papers/arxiv_2203_13833/CriticalSubgraphs.lean:105:2: Unknown identifier `exists_colorable_iff_forall_induce_card_le_of_brooksThresholdK_fin.choose`
+error: Papers/arxiv_2203_13833/CriticalSubgraphs.lean:109:6: Unknown identifier `exists_colorable_iff_forall_induce_card_le_of_brooksThresholdK_fin.choose`
+error: Papers/arxiv_2203_13833/CriticalSubgraphs.lean:157:6: Unknown identifier `exists_colorable_iff_forall_induce_card_le_of_brooksThresholdK_fin.choose_spec`
+error: Papers/arxiv_2203_13833/CriticalSubgraphs.lean:280:17: This simp argument is unused:
+  mem_neighborSet
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [and_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2203_13833/CriticalSubgraphs.lean:280:34: This simp argument is unused:
+  and_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [mem_neighborSet]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [4396/4400] Built PaperLib.Combinatorics.SimpleGraph.VertexStability.Brooks (9.2s)
+Some required targets logged failures:
+- Papers.arxiv_2203_13833.SatConstruction
+- Papers.arxiv_2203_13833.CriticalSubgraphs
+error: build failed

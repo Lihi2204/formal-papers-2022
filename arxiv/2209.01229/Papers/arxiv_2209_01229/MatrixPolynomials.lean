@@ -68,24 +68,22 @@ both $\mathbb{R}^{n \times n}$ and the symmetric matrix subspace $\mathcal{S}^{n
 
 Anchored to `arxiv_main.tex` (`arXiv:2209.01229v1`):
 
-- Appendix B (`\label{sec:Appendix_C}`, `\eqref{eqn:mat_poly}`, lines 939–950): `matPoly`,
+- Appendix B (Equation (32), lines 939–950): `matPoly`,
   `symmMatPoly`, `matPoly_diagonal`, `matPoly_orthogonal_conj`, `matPoly_orthogonal_diagonal`.
-- Appendix B Lemma 9 (`\label{lem:1}`, `\eqref{eqn:lem3_eq1}`, `\eqref{eqn:lem3_eq2}`, base cases
-  lines 968–970): `powDerivIdx1`, `powDerivIdx2Sq`, `powDerivIdx2Mix`, `matDirDeriv_pow`,
-  `vecDirDeriv2_pow`, `matDirDeriv_pow_one`, `vecDirDeriv2_pow_one`, `matDirDeriv_pow_two`,
-  `vecDirDeriv2_pow_two`, `matDirDeriv_pow_three`, `vecDirDeriv2_pow_three`, `symmMatPow`,
-  `matDirDeriv_symmMatPow`, `vecDirDeriv2_symmMatPow`.
-- Appendix B Corollary 10 (`\label{thm:cor1}`, lines 1004–1012): `matDirDeriv_matPoly`,
+- Appendix B Lemma 9 (Equations (33)–(34), base cases lines 968–970): `powDerivIdx1`,
+  `powDerivIdx2Sq`, `powDerivIdx2Mix`, `matDirDeriv_pow`, `vecDirDeriv2_pow`, `matDirDeriv_pow_one`,
+  `vecDirDeriv2_pow_one`, `matDirDeriv_pow_two`, `vecDirDeriv2_pow_two`, `matDirDeriv_pow_three`,
+  `vecDirDeriv2_pow_three`, `symmMatPow`, `matDirDeriv_symmMatPow`, `vecDirDeriv2_symmMatPow`.
+- Appendix B Corollary 10 (lines 1004–1012): `matDirDeriv_matPoly`,
   `vecDirDeriv2_matPoly`, `coe_matDirDeriv_symmMatPoly`, `matDirDeriv_symmMatPoly`,
   `coe_vecDirDeriv2_symmMatPoly`, `vecDirDeriv2_symmMatPoly`.
-- Appendix B Lemma 11 (`\label{lem:grad}`, lines 1015–1029): `ambientMatGrad_comp_matPoly`,
+- Appendix B Lemma 11 (lines 1015–1029): `ambientMatGrad_comp_matPoly`,
   `matGrad_comp_symmMatPoly`, `ambientMatGrad_comp_matPoly_two`, `matGrad_comp_symmMatPoly_two`.
-- Appendix B Lemma 12 (`\label{lem:hess}`, `\eqref{eqn:hess_fcircg_1}`, lines 1031–1061):
+- Appendix B Lemma 12 (lines 1031–1061):
   `powHessIdx3`, `ambientMatHessian_comp_matPoly`, `matHessian_comp_symmMatPoly`,
   `ambientMatHessian_comp_matPoly_two`, `matHessian_comp_symmMatPoly_two`.
-- Appendix B algebraic proof of Theorem 8 (`\label{thm:CR_a}`, `\eqref{eqn:main_eq}`,
-  `\eqref{eqn:rhs_term1}`, `\eqref{eqn:2ndRHSinterm}`, `\eqref{eqn:term2_RHS_final}`,
-  lines 1065–1105): `inner_ambientMatHessian_comp_matPoly_eq`, `vecDirDeriv2_comp_matPoly`,
+- Appendix B algebraic proof of Theorem 8 (Equation (37), lines 1065–1105):
+  `inner_ambientMatHessian_comp_matPoly_eq`, `vecDirDeriv2_comp_matPoly`,
   `inner_matHessian_comp_symmMatPoly_eq`, `matDirDeriv2_comp_symmMatPoly`.
 
 ## Formalization Notes
@@ -93,7 +91,7 @@ Anchored to `arxiv_main.tex` (`arXiv:2209.01229v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -104,6 +102,7 @@ namespace Papers.arxiv_2209_01229
 /-! ### Multi-Index Finsets Without Truncated Subtraction -/
 
 /-- Multi-index pairs $(\ell_1, \ell_2) \in \mathbb{N}^2$ satisfying $\ell_1 + \ell_2 + 1 = m$. -/
+@[expose, nolint defsWithUnderscore]
 def powDerivIdx1 (m : ℕ) : Finset (ℕ × ℕ) :=
   (Finset.range m ×ˢ Finset.range m).filter (fun p ↦ p.1 + p.2 + 1 = m)
 
@@ -137,6 +136,7 @@ theorem powDerivIdx1_three : powDerivIdx1 3 = {(0, 2), (1, 1), (2, 0)} := by
   omega
 
 /-- Multi-index pairs $(\ell_1, \ell_2) \in \mathbb{N}^2$ satisfying $\ell_1 + \ell_2 + 2 = m$. -/
+@[expose, nolint defsWithUnderscore]
 def powDerivIdx2Sq (m : ℕ) : Finset (ℕ × ℕ) :=
   (Finset.range m ×ˢ Finset.range m).filter (fun p ↦ p.1 + p.2 + 2 = m)
 
@@ -169,6 +169,7 @@ theorem powDerivIdx2Sq_three : powDerivIdx2Sq 3 = {(0, 1), (1, 0)} := by
 
 /-- Multi-index triples $(\ell_1, \ell_2, \ell_3)$ satisfying
 $\ell_1 + \ell_2 + \ell_3 + 3 = m$. -/
+@[expose, nolint defsWithUnderscore]
 def powDerivIdx2Mix (m : ℕ) : Finset (ℕ × ℕ × ℕ) :=
   (Finset.range m ×ˢ (Finset.range m ×ˢ Finset.range m)).filter
     (fun t ↦ t.1 + t.2.1 + t.2.2 + 3 = m)
@@ -202,6 +203,7 @@ theorem powDerivIdx2Mix_three : powDerivIdx2Mix 3 = {(0, 0, 0)} := by
 
 /-- Multi-index triples $(\ell_1, \ell_2, \ell_3)$ satisfying
 $\ell_1 + \ell_2 + \ell_3 + 2 = m$. -/
+@[expose, nolint defsWithUnderscore]
 def powHessIdx3 (m : ℕ) : Finset (ℕ × ℕ × ℕ) :=
   (Finset.range m ×ˢ (Finset.range m ×ˢ Finset.range m)).filter
     (fun t ↦ t.1 + t.2.1 + t.2.2 + 2 = m)
@@ -580,6 +582,7 @@ theorem vecDirDeriv2_pow_three {n : ℕ} (X H : Matrix (Fin n) (Fin n) ℝ) :
   abel
 
 /-- Symmetric matrix power map $X \mapsto X^m$ on `symmSubmodule n`. -/
+@[expose, nolint defsWithUnderscore]
 def symmMatPow {n : ℕ} (m : ℕ) (X : symmSubmodule n) : symmSubmodule n :=
   ⟨(X : Matrix (Fin n) (Fin n) ℝ) ^ m, by
     rw [mem_symmSubmodule_iff, Matrix.IsSymm, Matrix.transpose_pow,
@@ -648,6 +651,7 @@ theorem vecDirDeriv2_symmMatPow {n : ℕ} (m : ℕ) (X H : symmSubmodule n) :
 /-! ### Finite Matrix Polynomials and Their Directional Derivatives -/
 
 /-- Finite matrix polynomial $G(X) = \sum_{i=0}^{d} a_i X^i$ on $\mathbb{R}^{n \times n}$. -/
+@[expose, nolint defsWithUnderscore]
 def matPoly {n : ℕ} (a : ℕ → ℝ) (d : ℕ) (X : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   ∑ i ∈ Finset.range (d + 1), a i • X ^ i
@@ -817,6 +821,7 @@ theorem vecDirDeriv2_matPoly_two {n : ℕ} (a : ℕ → ℝ) (X H : Matrix (Fin 
   simp
 
 /-- Symmetric matrix polynomial $G(X) = \sum_{i=0}^{d} a_i X^i$ on `symmSubmodule n`. -/
+@[expose, nolint defsWithUnderscore]
 def symmMatPoly {n : ℕ} (a : ℕ → ℝ) (d : ℕ) (X : symmSubmodule n) : symmSubmodule n :=
   ⟨matPoly a d X, by
     rw [mem_symmSubmodule_iff, Matrix.IsSymm, transpose_matPoly,

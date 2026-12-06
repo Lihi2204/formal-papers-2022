@@ -44,15 +44,14 @@ size `Formula.astSize`, and the running multi-perspective colour specification `
 
 ## Source correspondence
 
-- `introduction.tex` (,
-  –): `ColourProp`, `ColourStandpoint`,
+- `introduction.tex` (Example 1, `(F1)`–`(F5)`, lines 14--59): `ColourProp`, `ColourStandpoint`,
   `colourF1`–`colourF5`.
-- `stpoint-logic.tex`:
+- `stpoint-logic.tex` (Definition 1, lines 77--85):
   `Sharpening`, `Formula`, `StandpointImplication`, derived connectives.
-- `stpoint-logic.tex`:
+- `stpoint-logic.tex` (Definition 2, lines 100--113):
   `Formula.subformulas`, `Formula.IsSubformula`, `Formula.sufoCard`.
-- `proof-search.tex` (input size $|\Phi| := |\mathcal{S}| +
-  |\varphi|$): `StandpointImplication.size` and `StandpointImplication.astComplexity`.
+- `proof-search.tex` (input size $|\Phi| := |\mathcal{S}| + |\varphi|$, line 318):
+  `StandpointImplication.size` and `StandpointImplication.astComplexity`.
 
 ## Formalization Notes
 
@@ -62,7 +61,7 @@ size `Formula.astSize`, and the running multi-perspective colour specification `
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_02749
 
@@ -82,25 +81,25 @@ structure Sharpening (S : Type v) where
 namespace Sharpening
 
 /-- Maps a function `f : S → S'` over both endpoints of a sharpening statement. -/
-def map {S : Type v} {S' : Type*} (f : S → S') (γ : Sharpening S) : Sharpening S' :=
+@[expose] def map {S : Type v} {S' : Type*} (f : S → S') (γ : Sharpening S) : Sharpening S' :=
   ⟨f γ.lhs, f γ.rhs⟩
 
 lemma map_def {S : Type v} {S' : Type*} (f : S → S') (γ : Sharpening S) :
-    γ.map f = ⟨f γ.lhs, f γ.rhs⟩ := rfl
+    γ.map f = ⟨f γ.lhs, f γ.rhs⟩ := by rfl
 
 @[simp, grind =]
 lemma map_lhs {S : Type v} {S' : Type*} (f : S → S') (γ : Sharpening S) :
-    (γ.map f).lhs = f γ.lhs := rfl
+    (γ.map f).lhs = f γ.lhs := by rfl
 
 @[simp, grind =]
 lemma map_rhs {S : Type v} {S' : Type*} (f : S → S') (γ : Sharpening S) :
-    (γ.map f).rhs = f γ.rhs := rfl
+    (γ.map f).rhs = f γ.rhs := by rfl
 
 @[simp]
-lemma map_id {S : Type v} (γ : Sharpening S) : γ.map id = γ := rfl
+lemma map_id {S : Type v} (γ : Sharpening S) : γ.map id = γ := by rfl
 
 lemma map_comp {S₁ S₂ S₃ : Type*} (g : S₂ → S₃) (f : S₁ → S₂) (γ : Sharpening S₁) :
-    (γ.map f).map g = γ.map (g ∘ f) := rfl
+    (γ.map f).map g = γ.map (g ∘ f) := by rfl
 
 end Sharpening
 
@@ -147,12 +146,12 @@ lemma neg_def (φ : Formula P S) :
       | dia s a => box s (neg a) := by
   cases φ <;> rfl
 
-@[simp, grind =] lemma neg_atom (p : P) : (atom p : Formula P S).neg = negAtom p := rfl
-@[simp, grind =] lemma neg_negAtom (p : P) : (negAtom p : Formula P S).neg = atom p := rfl
-@[simp, grind =] lemma neg_or (φ ψ : Formula P S) : (or φ ψ).neg = and φ.neg ψ.neg := rfl
-@[simp, grind =] lemma neg_and (φ ψ : Formula P S) : (and φ ψ).neg = or φ.neg ψ.neg := rfl
-@[simp, grind =] lemma neg_box (s : S) (φ : Formula P S) : (box s φ).neg = dia s φ.neg := rfl
-@[simp, grind =] lemma neg_dia (s : S) (φ : Formula P S) : (dia s φ).neg = box s φ.neg := rfl
+@[simp, grind =] lemma neg_atom (p : P) : (atom p : Formula P S).neg = negAtom p := by rfl
+@[simp, grind =] lemma neg_negAtom (p : P) : (negAtom p : Formula P S).neg = atom p := by rfl
+@[simp, grind =] lemma neg_or (φ ψ : Formula P S) : (or φ ψ).neg = and φ.neg ψ.neg := by rfl
+@[simp, grind =] lemma neg_and (φ ψ : Formula P S) : (and φ ψ).neg = or φ.neg ψ.neg := by rfl
+@[simp, grind =] lemma neg_box (s : S) (φ : Formula P S) : (box s φ).neg = dia s φ.neg := by rfl
+@[simp, grind =] lemma neg_dia (s : S) (φ : Formula P S) : (dia s φ).neg = box s φ.neg := by rfl
 
 @[simp, grind =]
 lemma neg_neg (φ : Formula P S) : φ.neg.neg = φ := by
@@ -166,41 +165,41 @@ lemma neg_neg (φ : Formula P S) : φ.neg.neg = φ := by
 /-- Material implication shorthand $\varphi \to \psi := \neg \varphi \lor \psi$. -/
 def imp (φ ψ : Formula P S) : Formula P S := or φ.neg ψ
 
-lemma imp_def (φ ψ : Formula P S) : φ.imp ψ = or φ.neg ψ := rfl
+lemma imp_def (φ ψ : Formula P S) : φ.imp ψ = or φ.neg ψ := by rfl
 
 /-- Explicit truth shorthand $\top_{p} := p \lor \neg p$ built on atom `p`. -/
 def topOf (p : P) : Formula P S := or (atom p) (negAtom p)
 
-lemma topOf_def (p : P) : (topOf p : Formula P S) = or (atom p) (negAtom p) := rfl
+lemma topOf_def (p : P) : (topOf p : Formula P S) = or (atom p) (negAtom p) := by rfl
 
 /-- Explicit falsum shorthand $\bot_{p} := p \land \neg p$ built on atom `p`. -/
 def botOf (p : P) : Formula P S := and (atom p) (negAtom p)
 
-lemma botOf_def (p : P) : (botOf p : Formula P S) = and (atom p) (negAtom p) := rfl
+lemma botOf_def (p : P) : (botOf p : Formula P S) = and (atom p) (negAtom p) := by rfl
 
 /-- Truth shorthand $\top$ when the propositional vocabulary `P` is nonempty. -/
 noncomputable def top [Nonempty P] : Formula P S := topOf (Classical.arbitrary P)
 
-lemma top_def [Nonempty P] : (top : Formula P S) = topOf (Classical.arbitrary P) := rfl
+lemma top_def [Nonempty P] : (top : Formula P S) = topOf (Classical.arbitrary P) := by rfl
 
 /-- Falsum shorthand $\bot$ when the propositional vocabulary `P` is nonempty. -/
 noncomputable def bot [Nonempty P] : Formula P S := botOf (Classical.arbitrary P)
 
-lemma bot_def [Nonempty P] : (bot : Formula P S) = botOf (Classical.arbitrary P) := rfl
+lemma bot_def [Nonempty P] : (bot : Formula P S) = botOf (Classical.arbitrary P) := by rfl
 
 /-- Standpoint indeterminacy operator $\mathcal{I}_s \varphi := \Diamond_s \varphi \land
 \Diamond_s \neg \varphi$. -/
 def indet (s : S) (φ : Formula P S) : Formula P S := and (dia s φ) (dia s φ.neg)
 
 lemma indet_def (s : S) (φ : Formula P S) :
-    indet s φ = and (dia s φ) (dia s φ.neg) := rfl
+    indet s φ = and (dia s φ) (dia s φ.neg) := by rfl
 
 /-- Standpoint determinacy operator $\mathcal{D}_s \varphi := \Box_s \varphi \lor
 \Box_s \neg \varphi$. -/
 def det (s : S) (φ : Formula P S) : Formula P S := or (box s φ) (box s φ.neg)
 
 lemma det_def (s : S) (φ : Formula P S) :
-    det s φ = or (box s φ) (box s φ.neg) := rfl
+    det s φ = or (box s φ) (box s φ.neg) := by rfl
 
 /-- Finite disjunction $\bigvee L$ with fallback $\bot_{p_0}$ when `L` is empty. -/
 def disjListOf (p₀ : P) : List (Formula P S) → Formula P S
@@ -216,19 +215,19 @@ lemma disjListOf_def (p₀ : P) (L : List (Formula P S)) :
   rcases L with _ | ⟨φ, _ | ⟨ψ, rest⟩⟩ <;> rfl
 
 @[simp, grind =] lemma disjListOf_nil (p₀ : P) :
-    (disjListOf p₀ [] : Formula P S) = botOf p₀ := rfl
+    (disjListOf p₀ [] : Formula P S) = botOf p₀ := by rfl
 @[simp, grind =] lemma disjListOf_singleton (p₀ : P) (φ : Formula P S) :
-    disjListOf p₀ [φ] = φ := rfl
+    disjListOf p₀ [φ] = φ := by rfl
 @[simp, grind =] lemma disjListOf_cons_cons (p₀ : P) (φ ψ : Formula P S)
     (rest : List (Formula P S)) :
-    disjListOf p₀ (φ :: ψ :: rest) = or φ (disjListOf p₀ (ψ :: rest)) := rfl
+    disjListOf p₀ (φ :: ψ :: rest) = or φ (disjListOf p₀ (ψ :: rest)) := by rfl
 
 /-- Finite disjunction $\bigvee L$ using `bot` when `L = []`. -/
 noncomputable def disjList [Nonempty P] (L : List (Formula P S)) : Formula P S :=
   disjListOf (Classical.arbitrary P) L
 
 lemma disjList_def [Nonempty P] (L : List (Formula P S)) :
-    disjList L = disjListOf (Classical.arbitrary P) L := rfl
+    disjList L = disjListOf (Classical.arbitrary P) L := by rfl
 
 /-- Finite conjunction $\bigwedge L$ with fallback $\top_{p_0}$ when `L` is empty. -/
 def conjListOf (p₀ : P) : List (Formula P S) → Formula P S
@@ -244,15 +243,15 @@ lemma conjListOf_def (p₀ : P) (L : List (Formula P S)) :
   rcases L with _ | ⟨φ, _ | ⟨ψ, rest⟩⟩ <;> rfl
 
 @[simp, grind =] lemma conjListOf_nil (p₀ : P) :
-    (conjListOf p₀ [] : Formula P S) = topOf p₀ := rfl
+    (conjListOf p₀ [] : Formula P S) = topOf p₀ := by rfl
 @[simp, grind =] lemma conjListOf_singleton (p₀ : P) (φ : Formula P S) :
-    conjListOf p₀ [φ] = φ := rfl
+    conjListOf p₀ [φ] = φ := by rfl
 @[simp, grind =] lemma conjListOf_cons_cons (p₀ : P) (φ ψ : Formula P S)
     (rest : List (Formula P S)) :
-    conjListOf p₀ (φ :: ψ :: rest) = and φ (conjListOf p₀ (ψ :: rest)) := rfl
+    conjListOf p₀ (φ :: ψ :: rest) = and φ (conjListOf p₀ (ψ :: rest)) := by rfl
 
 /-- Maps standpoint symbols along `f : S → S'` inside a formula. -/
-def mapStandpoints {S' : Type*} (f : S → S') : Formula P S → Formula P S'
+@[expose] def mapStandpoints {S' : Type*} (f : S → S') : Formula P S → Formula P S'
   | atom p => atom p
   | negAtom p => negAtom p
   | or φ ψ => or (mapStandpoints f φ) (mapStandpoints f ψ)
@@ -271,17 +270,17 @@ lemma mapStandpoints_def {S' : Type*} (f : S → S') (φ : Formula P S) :
   cases φ <;> rfl
 
 @[simp, grind =] lemma mapStandpoints_atom {S' : Type*} (f : S → S') (p : P) :
-    (atom p : Formula P S).mapStandpoints f = atom p := rfl
+    (atom p : Formula P S).mapStandpoints f = atom p := by rfl
 @[simp, grind =] lemma mapStandpoints_negAtom {S' : Type*} (f : S → S') (p : P) :
-    (negAtom p : Formula P S).mapStandpoints f = negAtom p := rfl
+    (negAtom p : Formula P S).mapStandpoints f = negAtom p := by rfl
 @[simp, grind =] lemma mapStandpoints_or {S' : Type*} (f : S → S') (φ ψ : Formula P S) :
-    (or φ ψ).mapStandpoints f = or (φ.mapStandpoints f) (ψ.mapStandpoints f) := rfl
+    (or φ ψ).mapStandpoints f = or (φ.mapStandpoints f) (ψ.mapStandpoints f) := by rfl
 @[simp, grind =] lemma mapStandpoints_and {S' : Type*} (f : S → S') (φ ψ : Formula P S) :
-    (and φ ψ).mapStandpoints f = and (φ.mapStandpoints f) (ψ.mapStandpoints f) := rfl
+    (and φ ψ).mapStandpoints f = and (φ.mapStandpoints f) (ψ.mapStandpoints f) := by rfl
 @[simp, grind =] lemma mapStandpoints_box {S' : Type*} (f : S → S') (s : S) (φ : Formula P S) :
-    (box s φ).mapStandpoints f = box (f s) (φ.mapStandpoints f) := rfl
+    (box s φ).mapStandpoints f = box (f s) (φ.mapStandpoints f) := by rfl
 @[simp, grind =] lemma mapStandpoints_dia {S' : Type*} (f : S → S') (s : S) (φ : Formula P S) :
-    (dia s φ).mapStandpoints f = dia (f s) (φ.mapStandpoints f) := rfl
+    (dia s φ).mapStandpoints f = dia (f s) (φ.mapStandpoints f) := by rfl
 
 @[simp]
 lemma mapStandpoints_id (φ : Formula P S) : φ.mapStandpoints id = φ := by
@@ -315,17 +314,17 @@ lemma standpoints_def [DecidableEq S] (φ : Formula P S) :
   cases φ <;> rfl
 
 @[simp, grind =] lemma standpoints_atom [DecidableEq S] (p : P) :
-    (atom p : Formula P S).standpoints = ∅ := rfl
+    (atom p : Formula P S).standpoints = ∅ := by rfl
 @[simp, grind =] lemma standpoints_negAtom [DecidableEq S] (p : P) :
-    (negAtom p : Formula P S).standpoints = ∅ := rfl
+    (negAtom p : Formula P S).standpoints = ∅ := by rfl
 @[simp, grind =] lemma standpoints_or [DecidableEq S] (φ ψ : Formula P S) :
-    (or φ ψ).standpoints = φ.standpoints ∪ ψ.standpoints := rfl
+    (or φ ψ).standpoints = φ.standpoints ∪ ψ.standpoints := by rfl
 @[simp, grind =] lemma standpoints_and [DecidableEq S] (φ ψ : Formula P S) :
-    (and φ ψ).standpoints = φ.standpoints ∪ ψ.standpoints := rfl
+    (and φ ψ).standpoints = φ.standpoints ∪ ψ.standpoints := by rfl
 @[simp, grind =] lemma standpoints_box [DecidableEq S] (s : S) (φ : Formula P S) :
-    (box s φ).standpoints = insert s φ.standpoints := rfl
+    (box s φ).standpoints = insert s φ.standpoints := by rfl
 @[simp, grind =] lemma standpoints_dia [DecidableEq S] (s : S) (φ : Formula P S) :
-    (dia s φ).standpoints = insert s φ.standpoints := rfl
+    (dia s φ).standpoints = insert s φ.standpoints := by rfl
 
 end Connectives
 
@@ -376,19 +375,19 @@ lemma subformulas_def [DecidableEq P] [DecidableEq S] (φ : Formula P S) :
   cases φ <;> rfl
 
 @[simp, grind =] lemma subformulas_atom [DecidableEq P] [DecidableEq S] (p : P) :
-    (atom p : Formula P S).subformulas = {atom p} := rfl
+    (atom p : Formula P S).subformulas = {atom p} := by rfl
 @[simp, grind =] lemma subformulas_negAtom [DecidableEq P] [DecidableEq S] (p : P) :
-    (negAtom p : Formula P S).subformulas = {negAtom p} := rfl
+    (negAtom p : Formula P S).subformulas = {negAtom p} := by rfl
 @[simp, grind =] lemma subformulas_or [DecidableEq P] [DecidableEq S] (φ ψ : Formula P S) :
-    (or φ ψ).subformulas = insert (or φ ψ) (φ.subformulas ∪ ψ.subformulas) := rfl
+    (or φ ψ).subformulas = insert (or φ ψ) (φ.subformulas ∪ ψ.subformulas) := by rfl
 @[simp, grind =] lemma subformulas_and [DecidableEq P] [DecidableEq S] (φ ψ : Formula P S) :
-    (and φ ψ).subformulas = insert (and φ ψ) (φ.subformulas ∪ ψ.subformulas) := rfl
+    (and φ ψ).subformulas = insert (and φ ψ) (φ.subformulas ∪ ψ.subformulas) := by rfl
 @[simp, grind =] lemma subformulas_box [DecidableEq P] [DecidableEq S]
     (s : S) (φ : Formula P S) :
-    (box s φ).subformulas = insert (box s φ) φ.subformulas := rfl
+    (box s φ).subformulas = insert (box s φ) φ.subformulas := by rfl
 @[simp, grind =] lemma subformulas_dia [DecidableEq P] [DecidableEq S]
     (s : S) (φ : Formula P S) :
-    (dia s φ).subformulas = insert (dia s φ) φ.subformulas := rfl
+    (dia s φ).subformulas = insert (dia s φ) φ.subformulas := by rfl
 
 @[simp]
 lemma self_mem_subformulas [DecidableEq P] [DecidableEq S] (φ : Formula P S) :
@@ -465,13 +464,13 @@ lemma mem_standpoints_of_mem_subformulas [DecidableEq P] [DecidableEq S] {ψ φ 
 def sufoCard [DecidableEq P] [DecidableEq S] (φ : Formula P S) : ℕ := φ.subformulas.card
 
 lemma sufoCard_def [DecidableEq P] [DecidableEq S] (φ : Formula P S) :
-    φ.sufoCard = φ.subformulas.card := rfl
+    φ.sufoCard = φ.subformulas.card := by rfl
 
 lemma one_le_sufoCard [DecidableEq P] [DecidableEq S] (φ : Formula P S) : 1 ≤ φ.sufoCard :=
   Nat.succ_le_of_lt (Finset.card_pos.mpr ⟨φ, self_mem_subformulas φ⟩)
 
 /-- Structural AST node count (`size` counting repeated subformula occurrences). -/
-def astSize : Formula P S → ℕ
+@[expose] def astSize : Formula P S → ℕ
   | atom _ | negAtom _ => 1
   | or φ ψ | and φ ψ => 1 + φ.astSize + ψ.astSize
   | box _ φ | dia _ φ => 1 + φ.astSize
@@ -483,16 +482,16 @@ lemma astSize_def (φ : Formula P S) :
       | box _ a | dia _ a => 1 + a.astSize := by
   cases φ <;> rfl
 
-@[simp, grind =] lemma astSize_atom (p : P) : (atom p : Formula P S).astSize = 1 := rfl
-@[simp, grind =] lemma astSize_negAtom (p : P) : (negAtom p : Formula P S).astSize = 1 := rfl
+@[simp, grind =] lemma astSize_atom (p : P) : (atom p : Formula P S).astSize = 1 := by rfl
+@[simp, grind =] lemma astSize_negAtom (p : P) : (negAtom p : Formula P S).astSize = 1 := by rfl
 @[simp, grind =] lemma astSize_or (φ ψ : Formula P S) :
-    (or φ ψ).astSize = 1 + φ.astSize + ψ.astSize := rfl
+    (or φ ψ).astSize = 1 + φ.astSize + ψ.astSize := by rfl
 @[simp, grind =] lemma astSize_and (φ ψ : Formula P S) :
-    (and φ ψ).astSize = 1 + φ.astSize + ψ.astSize := rfl
+    (and φ ψ).astSize = 1 + φ.astSize + ψ.astSize := by rfl
 @[simp, grind =] lemma astSize_box (s : S) (φ : Formula P S) :
-    (box s φ).astSize = 1 + φ.astSize := rfl
+    (box s φ).astSize = 1 + φ.astSize := by rfl
 @[simp, grind =] lemma astSize_dia (s : S) (φ : Formula P S) :
-    (dia s φ).astSize = 1 + φ.astSize := rfl
+    (dia s φ).astSize = 1 + φ.astSize := by rfl
 
 lemma one_le_astSize (φ : Formula P S) : 1 ≤ φ.astSize := by
   cases φ <;> simp <;> omega
@@ -575,24 +574,24 @@ structure StandpointImplication (P : Type u) (S : Type v) where
 namespace StandpointImplication
 
 /-- Renames standpoint symbols throughout both antecedent and succedent. -/
-def mapStandpoints {P : Type u} {S : Type v} {S' : Type*} [DecidableEq S']
+@[expose] def mapStandpoints {P : Type u} {S : Type v} {S' : Type*} [DecidableEq S']
     (f : S → S') (I : StandpointImplication P S) : StandpointImplication P S' :=
   ⟨I.antecedent.image (Sharpening.map f), I.succedent.mapStandpoints f⟩
 
 lemma mapStandpoints_def {P : Type u} {S : Type v} {S' : Type*} [DecidableEq S']
     (f : S → S') (I : StandpointImplication P S) :
     I.mapStandpoints f =
-      ⟨I.antecedent.image (Sharpening.map f), I.succedent.mapStandpoints f⟩ := rfl
+      ⟨I.antecedent.image (Sharpening.map f), I.succedent.mapStandpoints f⟩ := by rfl
 
 @[simp, grind =]
 lemma mapStandpoints_antecedent {P : Type u} {S : Type v} {S' : Type*} [DecidableEq S']
     (f : S → S') (I : StandpointImplication P S) :
-    (I.mapStandpoints f).antecedent = I.antecedent.image (Sharpening.map f) := rfl
+    (I.mapStandpoints f).antecedent = I.antecedent.image (Sharpening.map f) := by rfl
 
 @[simp, grind =]
 lemma mapStandpoints_succedent {P : Type u} {S : Type v} {S' : Type*} [DecidableEq S']
     (f : S → S') (I : StandpointImplication P S) :
-    (I.mapStandpoints f).succedent = I.succedent.mapStandpoints f := rfl
+    (I.mapStandpoints f).succedent = I.succedent.mapStandpoints f := by rfl
 
 /-- Finite set of standpoints occurring in `I`. -/
 def standpoints {P : Type u} {S : Type v} [DecidableEq S]
@@ -602,7 +601,7 @@ def standpoints {P : Type u} {S : Type v} [DecidableEq S]
 lemma standpoints_def {P : Type u} {S : Type v} [DecidableEq S]
     (I : StandpointImplication P S) :
     I.standpoints =
-      I.antecedent.biUnion (fun γ ↦ {γ.lhs, γ.rhs}) ∪ I.succedent.standpoints := rfl
+      I.antecedent.biUnion (fun γ ↦ {γ.lhs, γ.rhs}) ∪ I.succedent.standpoints := by rfl
 
 /-- Paper's sequent size $|\Gamma \vdash \varphi| := |\mathcal{S}| + |\mathrm{sufo}(\varphi)|$. -/
 def size {P : Type u} {S : Type v} [Fintype S] [DecidableEq P] [DecidableEq S]
@@ -611,7 +610,7 @@ def size {P : Type u} {S : Type v} [Fintype S] [DecidableEq P] [DecidableEq S]
 
 lemma size_def {P : Type u} {S : Type v} [Fintype S] [DecidableEq P] [DecidableEq S]
     (I : StandpointImplication P S) :
-    I.size = Fintype.card S + I.succedent.sufoCard := rfl
+    I.size = Fintype.card S + I.succedent.sufoCard := by rfl
 
 /-- Repaired AST complexity $|\mathcal{S}| + |\varphi|_{\mathrm{AST}}$. -/
 def astComplexity {P : Type u} {S : Type v} [Fintype S]
@@ -620,7 +619,7 @@ def astComplexity {P : Type u} {S : Type v} [Fintype S]
 
 lemma astComplexity_def {P : Type u} {S : Type v} [Fintype S]
     (I : StandpointImplication P S) :
-    I.astComplexity = Fintype.card S + I.succedent.astSize := rfl
+    I.astComplexity = Fintype.card S + I.succedent.astSize := by rfl
 
 end StandpointImplication
 
@@ -653,25 +652,25 @@ lemma colourF1_def :
     colourF1 =
       .and
         (.box .C (.neg (.and (.atom .blue) (.atom .green))))
-        (.box .R (.imp (.atom .teal) (.and (.atom .blue) (.atom .green)))) := rfl
+        (.box .R (.imp (.atom .teal) (.and (.atom .blue) (.atom .green)))) := by rfl
 
 /-- Sharpening `(F2)`: $H \preceq C$. -/
 def colourF2 : Sharpening ColourStandpoint := ⟨.H, .C⟩
 
-lemma colourF2_def : colourF2 = ⟨.H, .C⟩ := rfl
+lemma colourF2_def : colourF2 = ⟨.H, .C⟩ := by rfl
 
 /-- Formula `(F3)`: $\Box_H (\mathrm{Teal} \to \mathrm{Green})$. -/
 def colourF3 : Formula ColourProp ColourStandpoint :=
   .box .H (.imp (.atom .teal) (.atom .green))
 
 lemma colourF3_def :
-    colourF3 = .box .H (.imp (.atom .teal) (.atom .green)) := rfl
+    colourF3 = .box .H (.imp (.atom .teal) (.atom .green)) := by rfl
 
 /-- Formula `(F4)`: $\Diamond_* \mathrm{Blue}$. -/
 def colourF4 : Formula ColourProp ColourStandpoint :=
   .dia .star (.atom .blue)
 
-lemma colourF4_def : colourF4 = .dia .star (.atom .blue) := rfl
+lemma colourF4_def : colourF4 = .dia .star (.atom .blue) := by rfl
 
 /-- Formula `(F5)`: $\Box_R \mathrm{Teal} \to (\Box_C \mathrm{Green} \land \Box_R \mathrm{Green})$.
 -/
@@ -680,6 +679,7 @@ def colourF5 : Formula ColourProp ColourStandpoint :=
 
 lemma colourF5_def :
     colourF5 =
-      .imp (.box .R (.atom .teal)) (.and (.box .C (.atom .green)) (.box .R (.atom .green))) := rfl
+      .imp (.box .R (.atom .teal)) (.and (.box .C (.atom .green)) (.box .R (.atom .green))) := by
+  rfl
 
 end Papers.arxiv_2205_02749

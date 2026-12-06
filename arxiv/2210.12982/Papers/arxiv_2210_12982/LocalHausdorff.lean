@@ -39,13 +39,12 @@ Lean axioms.
   `jsLocalDimH_le_localHausdorffDim`, `middleThirdScheme`, `middleThirdScheme_volume_eq_zero`,
   `middleThirdScheme_gap_sum`, `middleThirdScheme_localHausdorffDim`, `middleThirdScheme_dimH_le`.
 
-## Source correspondence & errata
+## Source correspondence
 
 - `markov_notes.tex` (`arXiv:2210.12982v1`), Appendix C
-  (`\label{cantorappendix}`, lines 2643–2698): `\label{localdimlemma}`, and Jürgensen–Staiger
-  comparison
-  (lines 2686–2697).
-- Formalization note (`\label{hausdorfflocalglobal}`, line 2662): the denominator product for `W`
+  (lines 2643–2698): Lemma C.1, Theorem C.2, Corollaries C.3–C.4, and Jürgensen–Staiger
+  comparison (lines 2686–2697).
+- Formalization note (Theorem C.2, line 2662): the denominator product for `W`
   of length `n` is written `k = 0..n` instead of `0..n-1` (cf. line 2668); `baekWeight` uses
   `Finset.range w.length` so cylinder finite additivity holds directly.
 - Formalization note: the inclusion
@@ -53,7 +52,7 @@ Lean axioms.
   `lowerPointwiseDim_le_liminf_interval` without extra gap or subsequence hypotheses.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Metric PiNat Set TopologicalSpace
 open scoped ENNReal NNReal Topology
@@ -80,7 +79,7 @@ lemma intervalDimRatio_def (μ : Measure ℝ) (S : BinaryCantorScheme) (p : ℕ 
       else if μ (S.interval (prefixWord p n)) = ⊤ then 0
       else ENNReal.ofReal
         (Real.log (μ.real (S.interval (prefixWord p n))) / Real.log (S.len (prefixWord p n))) :=
-  rfl
+  by rfl
 
 /-- Evaluation of `intervalDimRatio` when `0 < μ (S.interval (prefixWord p n)) < ⊤`. -/
 lemma intervalDimRatio_of_ne_zero_of_ne_top {μ : Measure ℝ} {S : BinaryCantorScheme}
@@ -160,7 +159,7 @@ noncomputable def BinaryCantorScheme.baekWeight (S : BinaryCantorScheme) (s : �
 /-- Real-valued coercion formula for `BinaryCantorScheme.baekWeight`. -/
 lemma BinaryCantorScheme.baekWeight_def (S : BinaryCantorScheme) (s : ℝ) (w : List Bool) :
     (S.baekWeight s w : ℝ) = S.len w ^ s / ∏ k ∈ Finset.range w.length,
-      (S.ratio (w.take k) false ^ s + S.ratio (w.take k) true ^ s) := rfl
+      (S.ratio (w.take k) false ^ s + S.ratio (w.take k) true ^ s) := by rfl
 
 /-- `S.baekWeight s` is a finitely additive cylinder premeasure on `List Bool`. -/
 theorem isCylinderPremeasure_baekWeight (S : BinaryCantorScheme) (s : ℝ) :
@@ -196,8 +195,10 @@ noncomputable def BinaryCantorScheme.baekMeasure (S : BinaryCantorScheme) (s : �
   (cylinderPremeasure (S.baekWeight s) (isCylinderPremeasure_baekWeight S s)).map S.point
 
 /-- Definitional pushforward formula for `BinaryCantorScheme.baekMeasure`. -/
-lemma BinaryCantorScheme.baekMeasure_def (S : BinaryCantorScheme) (s : ℝ) : S.baekMeasure s =
-    (cylinderPremeasure (S.baekWeight s) (isCylinderPremeasure_baekWeight S s)).map S.point := rfl
+lemma BinaryCantorScheme.baekMeasure_def (S : BinaryCantorScheme) (s : ℝ) :
+    S.baekMeasure s =
+      (cylinderPremeasure (S.baekWeight s) (isCylinderPremeasure_baekWeight S s)).map
+        S.point := by rfl
 
 /-- Every Baek measure `S.baekMeasure s` is a finite Borel measure on `ℝ`. -/
 instance instIsFiniteMeasureBaekMeasure (S : BinaryCantorScheme) (s : ℝ) :
@@ -222,7 +223,7 @@ theorem baekMeasure_cantorSet_compl (S : BinaryCantorScheme) (s : ℝ) :
 /-- Finite real measure `(S.baekMeasure s).real (S.interval w)` equals `S.baekWeight s w`. -/
 @[simp] lemma baekMeasure_real_interval (S : BinaryCantorScheme) (s : ℝ) (w : List Bool) :
     (S.baekMeasure s).real (S.interval w) = (S.baekWeight s w : ℝ) := by
-  rw [Measure.real, baekMeasure_interval, ENNReal.coe_toReal]
+  rw [Measure.real, baekMeasure_interval S, ENNReal.coe_toReal]
 
 private lemma baekWeight_prefixWord_real (S : BinaryCantorScheme) (s : ℝ) (p : ℕ → Bool)
     (n : ℕ) : (S.baekWeight s (prefixWord p n) : ℝ) = S.len (prefixWord p n) ^ s /
@@ -302,7 +303,7 @@ noncomputable def jsLocalDimH (E : Set ℝ) (x : ℝ) : ℝ≥0∞ :=
 
 /-- Definitional `iInf` formula for `jsLocalDimH`. -/
 lemma jsLocalDimH_def (E : Set ℝ) (x : ℝ) :
-    jsLocalDimH E x = ⨅ (ε : ℝ) (_ : 0 < ε), dimH (Metric.ball x ε ∩ E) := rfl
+    jsLocalDimH E x = ⨅ (ε : ℝ) (_ : 0 < ε), dimH (Metric.ball x ε ∩ E) := by rfl
 
 /-- Comparison between the Jürgensen–Staiger local Hausdorff dimension and `S.localHausdorffDim`:
 if `S.localHausdorffDim p` equals `⨅ (ε > 0), ⨆ q ∈ {q | S.point q ∈ B(S.point p, ε)},
@@ -358,7 +359,8 @@ noncomputable def middleThirdScheme : BinaryCantorScheme where
 
 /-- Length of `middleThirdScheme` at word `w` equals `(1 / 3) ^ w.length`. -/
 @[simp] lemma middleThirdScheme_len (w : List Bool) :
-    middleThirdScheme.len w = (1 / 3 : ℝ) ^ w.length := middleThirdBounds_diff w
+    middleThirdScheme.len w = (1 / 3 : ℝ) ^ w.length := by
+  rw [BinaryCantorScheme.len_def]; exact middleThirdBounds_diff w
 
 /-- Step length ratio of `middleThirdScheme` equals `1 / 3`. -/
 @[simp] lemma middleThirdScheme_ratio (w : List Bool) (b : Bool) :
@@ -402,8 +404,10 @@ theorem middleThirdScheme_localHausdorffDim (p : ℕ → Bool) :
     have hm0 : middleThirdScheme.localHausdorffMeasure (d + ε : ℝ≥0) p = 0 :=
       middleThirdScheme.localHausdorffMeasure_eq_zero_of_eventually_le (N := 0)
         ((hstep _).mpr (by exact_mod_cast lt_add_of_pos_right d hε)) fun i _ ↦ by simp [two_mul]
+    rw [BinaryCantorScheme.localHausdorffDim_def]
     exact (iInf₂_le (d + ε) hm0).trans (by simp [ENNReal.coe_add])
   have hge : (d : ℝ≥0∞) ≤ middleThirdScheme.localHausdorffDim p := by
+    rw [BinaryCantorScheme.localHausdorffDim_def]
     refine le_iInf₂ fun s hs ↦ ?_; by_contra! hsd
     have hge1 : 1 ≤ 2 * (1 / 3 : ℝ) ^ (s : ℝ) :=
       not_lt.mp ((hstep s).not.mpr (not_lt_of_ge (ENNReal.coe_lt_coe.mp hsd).le))
@@ -414,8 +418,9 @@ theorem middleThirdScheme_localHausdorffDim (p : ℕ → Bool) :
       calc (1 : ℝ) = ∏ _ ∈ Finset.range (k + 1), 1 := by simp
         _ ≤ ∏ i ∈ Finset.range (k + 1), _ := Finset.prod_le_prod₀ (fun _ _ ↦ zero_le_one)
             fun i _ ↦ by simpa [two_mul] using hge1
-    have hmeas_ge : 1 ≤ middleThirdScheme.localHausdorffMeasure s p :=
-      le_liminf_of_le (by isBoundedDefault) (Eventually.of_forall hprod_ge)
+    have hmeas_ge : 1 ≤ middleThirdScheme.localHausdorffMeasure s p := by
+      rw [BinaryCantorScheme.localHausdorffMeasure_def]
+      exact le_liminf_of_le (by isBoundedDefault) (Eventually.of_forall hprod_ge)
     rw [hs] at hmeas_ge; exact one_ne_zero (nonpos_iff_eq_zero.mp hmeas_ge)
   rw [← hd_coe, ENNReal.ofReal_coe_nnreal]; exact le_antisymm hle hge
 

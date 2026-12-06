@@ -35,7 +35,7 @@ This module formalizes Section 3 of Ziegel, Ginsbourger, and Dümbgen
   respect to $\mathcal{M}(H)$ for every $\varphi \in \Phi_\infty^+$.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter ProbabilityTheory
 open scoped ComplexOrder ENNReal NNReal InnerProductSpace RealInnerProductSpace Topology
@@ -123,6 +123,7 @@ section HilbertKernels
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
 /-- Scaled Gaussian kernel $k_c(x, y) = \exp(-c \|x - y\|^2)$ on an inner product space. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gaussianKernelScaled (c : ℝ) (x y : H) : ℝ :=
   Real.exp (-c * ‖x - y‖ ^ 2)
 
@@ -131,6 +132,7 @@ omit [InnerProductSpace ℝ H] [CompleteSpace H] in
     gaussianKernelScaled c x y = Real.exp (-c * ‖x - y‖ ^ 2) := rfl
 
 /-- Standard Gaussian kernel $k(x, y) = \exp(-\|x - y\|^2 / 2)$ on an inner product space. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gaussianKernel (x y : H) : ℝ :=
   Real.exp (-‖x - y‖ ^ 2 / 2)
 
@@ -207,7 +209,7 @@ private lemma integrable_kolmogorovFeature_of_cont_bound {k : H → H → ℝ}
     exact hdiag x
   nlinarith [norm_nonneg (hk.kolmogorovFeature x)]
 
-/-- **Theorem 3.1** (`\label{thm:Hilbertkernel}`, general scale $c > 0$): On a separable Hilbert
+/-- **Theorem 3.1** (general scale $c > 0$): On a separable Hilbert
 space $H$, the scaled Gaussian kernel $k_c(x, y) = \exp(-c \|x - y\|^2)$ ($c > 0$) is integrally
 strictly positive definite with respect to $\mathcal{M}(H)$. -/
 theorem gaussianKernelScaled_isIntegrallyStrictlyPosDef {c : ℝ} (hc : 0 < c) :

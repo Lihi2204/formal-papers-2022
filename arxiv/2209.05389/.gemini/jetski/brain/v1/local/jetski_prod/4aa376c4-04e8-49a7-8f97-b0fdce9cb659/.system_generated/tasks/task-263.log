@@ -1,0 +1,8 @@
+Build completed successfully (8160 jobs).
+duplicate-declarations: checked 5 local modules and 6490 dependency modules; no duplicate declarations.
+axioms: audited 553 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 4 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.RealFracSobolev.cazenaveOh_harmonicNLS_localWellPosed_one","PaperLib.RealFracSobolev.harmonicFracSchrodinger_pohozaev","PaperLib.RealFracSobolev.hiroseOhta_harmonicSchrodinger_unique_positive","PaperLib.RealFracSobolev.stanislavovaStefanov_harmonicFracSchrodinger_nondegenerate"]
+[«arxiv-2209-05389»/Papers_arxiv_2209_05389:default] Axiom audit: 4034 declarations checked; axioms used: [_private.PaperLib.Analysis.FractionalSobolev.HarmonicTrappingPillars.0.PaperLib.RealFracSobolev.stanislavovaStefanov_harmonicFracSchrodinger_nondegenerate.megatheoremAx, Quot.sound, Classical.choice, _private.PaperLib.Analysis.FractionalSobolev.HarmonicTrappingPillars.0.PaperLib.RealFracSobolev.cazenaveOh_harmonicNLS_localWellPosed_one.megatheoremAx, _private.PaperLib.Analysis.FractionalSobolev.HarmonicTrappingPillars.0.PaperLib.RealFracSobolev.harmonicFracSchrodinger_pohozaev.megatheoremAx, propext, _private.PaperLib.Analysis.FractionalSobolev.HarmonicTrappingPillars.0.PaperLib.RealFracSobolev.hiroseOhta_harmonicSchrodinger_unique_positive.megatheoremAx]
+-- Linting passed for «arxiv-2209-05389»/Papers_arxiv_2209_05389:default.
+OK   /work/paper/formalization.yaml
+eligible for public

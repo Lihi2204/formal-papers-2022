@@ -11,9 +11,10 @@ proven under standard Lean axioms together with sharp amended theorems (details 
 2. Section 4 (`markov_notes.tex:1238`): literal `\bigcap_g I_g = \emptyset`
    (`iInter_markoffInterval_eq_empty`, repaired by `markoffCantorSet_eq_iInter_level` and
    `markoffCantorSet_eq_iInter_sdiff_gap`).
-3. Corollary 7.7(iii)–(iv) (`markov_notes.tex:1969–1973`): triples on the `f = 5` ray `L R^k` such
+3. Corollary 7.7(iii)–(iv) (`markov_notes.tex:1961–1975`): triples on the `f = 5` ray `L R^k` such
    as `(13, 194, 5)` (`cor_7_7_paper_counterexample`, repaired under `T.f ≠ 5` by
-   `tSingCF_fibonacci_subtree_iff` and `tSingCF_pell_subtree_iff`).
+   `tSingCF_fibonacci_subtree_iff`, `tSingCF_pell_subtree_iff`, and
+   `tSingCF_pell_subtree_or_root_iff`).
 4. Theorem 7.8 (`markov_notes.tex:2097–2100`): even-`s` sign `a_{s+1} + 2`
    should be `a_{s+1} - 2` (`leProposition_even_paper_counterexample`, repaired by
    `tSingLE_of_tSingCF_even`, plus `tSingLE_of_tSingCF_odd_one` for `s = 1`).
@@ -67,7 +68,7 @@ together with the sharp amended statement used for all downstream results.
   `Papers.arxiv_2210_12982.markoffCantorSet_eq_sdiff_iUnion_gap` formalize
   $\mathfrak{M} = \bigcap_T ([(3-\sqrt{5})/2, \sqrt{2}-1] \setminus J_T) = [(3-\sqrt{5})/2, \sqrt{2}-1] \setminus \bigcup_T J_T$.
 
-### 3. Corollary 7.7(iii)–(iv) (`markov_notes.tex:1969–1973`, `arXiv:2210.12982v1`)
+### 3. Corollary 7.7(iii)–(iv) (`markov_notes.tex:1961–1975`, `arXiv:2210.12982v1`)
 
 - **Source statement**: Corollary 7.7 asserts:
   - *(iii)* A triple $(e, g, f)$ with $g > 13$ is a descendant of the Fibonacci branch iff $a_i = 5$
@@ -84,10 +85,11 @@ together with the sharp amended statement used for all downstream results.
   subtree (counterexample to *(iv)*).
 - **Amended theorems** (`Papers/arxiv_2210_12982/TSingularityBranches.lean`):
   `Papers.arxiv_2210_12982.tSingCF_f_eq_five_entries` characterizes the $f = 5$ edge ($L R^k$,
-  entries in $\{1, 3, 6, 8\}$), while
-  `Papers.arxiv_2210_12982.tSingCF_fibonacci_subtree_iff` and
-  `Papers.arxiv_2210_12982.tSingCF_pell_subtree_iff` restore both equivalences under the sharp
-  extra hypothesis `(markoffAt p).f ≠ 5`.
+  entries in $\{1, 3, 6, 8\}$); `Papers.arxiv_2210_12982.tSingCF_fibonacci_subtree_iff` restores
+  *(iii)* under `(markoffAt p).f ≠ 5`; `Papers.arxiv_2210_12982.tSingCF_pell_subtree_iff` restores
+  *(iv)* on non-root triples (`p ≠ []`, `(markoffAt p).f ≠ 5`), and
+  `Papers.arxiv_2210_12982.tSingCF_pell_subtree_or_root_iff` includes the root $(1, 5, 2)$
+  (`tSingCF = [6, 4]`, `p = [] ∨ ∃ q, p = .R :: q`) under `(markoffAt p).f ≠ 5` alone.
 
 ### 4. Theorem 7.8 (`markov_notes.tex:2093–2100`, `arXiv:2210.12982v1`)
 
@@ -175,8 +177,8 @@ together with the sharp amended statement used for all downstream results.
 
 This directory formalizes Markus Perling's paper *Unfocused notes on the Markoff equation and
 T-Singularities* (`arXiv:2210.12982v1`, `markov_notes.tex`). Every
-declaration is placed inside `namespace Papers.arxiv_2210_12982`, exported via
-`Papers/arxiv_2210_12982.lean`, and proven with zero `sorry`s under **standard Lean axioms**
+declaration is placed inside `namespace Papers.arxiv_2210_12982`, organized across the leaf
+modules in `Papers/arxiv_2210_12982/*.lean`, and proven with zero `sorry`s under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`) using shared canonical carriers from `Mathlib`,
 `TauCeti`, and `PaperLib` (including `TauCeti.NumberTheory.Markoff.Tree`,
 `TauCeti.Topology.Instances.CantorSpace`, `TauCeti.LowDimTopology.Plumbing`,
@@ -197,7 +199,7 @@ explicit `Prop` equivalence in `MarkoffTree.lean` and `FrobeniusWords.lean`.
 | `CantorScheme.lean` | Appendix C Part I (Binary Cantor interval schemes) | `prefixWord`, `BinaryCantorScheme`, `BinaryCantorScheme.cantorSet`, `BinaryCantorScheme.homeomorph`, `BinaryCantorScheme.nonempty_homeomorph_cantorSet`, `BinaryCantorScheme.volume_cantorSet_eq_zero_of_ratio_sum_le`, `BinaryCantorScheme.localHausdorffDim` |
 | `LocalHausdorff.lean` | Appendix C Part II (Lemma C.1, Thm. C.2, Cors. C.3–C.4) | `lowerPointwiseDim_le_liminf_interval`, `BinaryCantorScheme.baekWeight`, `BinaryCantorScheme.baekMeasure`, `dimH_cantorSet_le_iSup_localHausdorffDim`, `dimH_cantorSet_eq_zero_of_forall`, `jsLocalDimH`, `middleThirdScheme` |
 | `MarkoffTree.lean` | Sec. 2, Sec. 3.2 SB bijection, Sec. 4 paths | `TreeDir`, `InMarkoffTree`, `RegularMarkoffTriple`, `markoffAt`, `pathOfTriple`, `markoffEquiv`, `pell`, `SBTriple`, `sbAt`, `sbEquiv`, `markoffUniquenessConjecture_iff_injective_g`, `TreePath`, `InfPath` |
-| `FrobeniusWeights.lean` | Sec. 3.1 (Eq. (1), Lemma 3.1, Cor. 3.2, Lemmas 3.4–3.5) | `modInvMul`, `RegularMarkoffTriple.rE/.rG/.rF`, `RegularMarkoffTriple.sE/.sG/.sF`, `slope_strictMono_lex`, `left_mutation_tfae`, `pellQ`, `pellR`, `pellS`, `delta1`, `delta2`, `somewhat_sharp_bound`, `growth_lemma` |
+| `FrobeniusWeights.lean` | Sec. 3.1 (Eq. (3.1), Lemma 3.1, Cor. 3.2, Lemmas 3.4–3.5) | `modInvMul`, `RegularMarkoffTriple.rE/.rG/.rF`, `RegularMarkoffTriple.sE/.sG/.sF`, `slope_strictMono_lex`, `left_mutation_tfae`, `pellQ`, `pellR`, `pellS`, `delta1`, `delta2`, `somewhat_sharp_bound`, `growth_lemma` |
 | `FrobeniusWords.lean` | Sec. 3.2 & 3.9 (complement symmetry) | `sbPairToExtRat`, `frobeniusMarkoff`, `injective_frobeniusMarkoff_iff`, `sbAt_lattice_basis_unique`, `frobeniusKappa`, `frobeniusS`, `frobeniusCF`, `frobeniusS_swap`, `frobeniusS_zipWith_add`, `frobeniusS_reverse`, `frobeniusS_concat` |
 | `FrobeniusCF.lean` | Sec. 3.2 (Thm. 3.6, Example 3.7, Fib segments, Cor. 3.8, snake diagrams) | `frobeniusCF_continuants`, `frobeniusCF_eq_canonicalCFNat`, `frobenius_theorem`, `frobenius_example_8_5`, `fibonacciSegment`, `frobeniusSegments`, `frobenius_corollary`, `reconstruct_from_frobeniusCF`, `snakeBoxes`, `snakeDiagram_eq_frobeniusCF` |
 | `MarkoffSpectrum.lean` | Sec. 4 Part I (Props. 4.3–4.5) | `quotient_strictAnti_lex`, `markoff_quotient_bounds`, `markoff_slope_bounds`, `pathLimit`, `limitsexist`, `irrational_pathLimit`, `firstoffprop_i`, `firstoffprop_ii`, `quadraticspectrum1`, `quadPeriod_zipWith_add` |
@@ -206,7 +208,7 @@ explicit `Prop` equivalence in `MarkoffTree.lean` and `FrobeniusWords.lean`.
 | `TSingularities.lean` | Sec. 6 (Lemma 6.1, Cor. 6.2, Lemma 6.3, Prop. 6.4) | `IsTSingHJ`, `tSingResolutionPlumbing`, `isNegativeDefinite_tSingResolutionPlumbing`, `leToHJ`, `IsLengthEncoding`, `isLengthEncoding_symm_sub`, `leToCF`, `contfracevenodd`, `paliEven`, `paliOdd`, `palisplit` |
 | `TContinuants.lean` | Appendix B (Lemmas B.1, B.3–B.4) | `jSets`, `iSets`, `IsEvenOdd`, `tSemiContinuant`, `tContinuant`, `tContinuant_eq_continuant_leToCF`, `isLengthEncoding_reverse_of_isLengthEncoding`, `tContinuant_add`, `tContinuant_update`, `tSemiContinuant_add_signed_eq`, `tContinuant_sub_tContinuant` |
 | `TSingularityCF.lean` | Sec. 7 Part IA (Props. 7.1–7.2) | `canonicalCFNat_eq_of_isCanonicalCF`, `tSingCF`, `tSingCFE`, `tSingCFF`, `append8`, `tSingCF_append8`, `continuant_tSingCF_period_left`, `continuant_tSingCF_period_right`, `juxtaposeCF`, `tSingCF_eq_juxtaposeCF` |
-| `TSingularityBranches.lean` | Sec. 7 Part IB (Prop. 7.5, Cors. 7.6–7.7) | `cyclicRepeat`, `insertAt1`, `tSingCF_fibonacci_branch`, `tSingCF_pell_branch`, `tSingCF_fibonacci_rightMut`, `tSingCF_pell_leftMut`, `tSingCF_zipWith_add_reverse_flip`, `tSingCF_fibonacci_subtree_iff`, `tSingCF_pell_subtree_iff` |
+| `TSingularityBranches.lean` | Sec. 7 Part IB (Prop. 7.5, Cors. 7.6–7.7) | `cyclicRepeat`, `insertAt1`, `tSingCF_fibonacci_branch`, `tSingCF_pell_branch`, `tSingCF_fibonacci_rightMut`, `tSingCF_pell_leftMut`, `tSingCF_zipWith_add_reverse_flip`, `tSingCF_fibonacci_subtree_iff`, `tSingCF_pell_subtree_iff`, `tSingCF_pell_subtree_or_root_iff` |
 | `MarkoffLengthEncoding.lean` | Sec. 7 Part II (Thm. 7.8, Lemma 7.9, Cor. 7.10) | `tSingLE`, `isLengthEncoding_tSingLE`, `isNegativeDefinite_tSingResolutionPlumbing_tSingLE`, `tSingLE_of_tSingCF_even`, `tSingLE_of_tSingCF_odd`, `tSingLE_of_tSingCF_odd_one`, `tSingLE_fibonacci_branch`, `tSingLE_pell_branch`, `tSingLE_zipWith_add_flip` |
 | `TCantor.lean` | Sec. 7 Part III (Thm. 7.11, periodic T-spectrum) | `tQuotient`, `tSlope`, `tPathLimit`, `irrational_tPathLimit`, `tPeriodLeft`, `tPeriodRight`, `tPathLimit_left_const_R`, `tPathLimit_right_const_L`, `tPeriod_zipWith_add`, `tCantorScheme`, `tCantorSet`, `tCantorSet_eq_image`, `volume_tCantorSet`, `dimH_tCantorSet`, `tcantor` |
 
@@ -229,6 +231,10 @@ explicit `Prop` equivalence in `MarkoffTree.lean` and `FrobeniusWords.lean`.
   - Appendix C (Lemma C.1): the inclusion
     `I_{p|_n} ⊆ closedBall (S.point p) (S.len (p|_n))` gives the unconditional pointwise bound
     `lowerPointwiseDim_le_liminf_interval`.
+  - Section 4 (`markov_notes.tex:1306`): writes $h(x) = \inf_{s \ge 0} \{h^s(x) > 0\}$ (a
+    typo for $= 0$, matching Appendix C line 2626); `localHausdorffDim` uses `h^s(x) = 0`.
+  - Section 4 (Proposition 4.5, `markov_notes.tex:1050`): states $e > 1, f > 2$, while
+    `quadraticspectrum1` holds unconditionally for every `T : RegularMarkoffTriple`.
   - Section 7 Part III (`markov_notes.tex:2145`): reuses the symbol
     `\mathfrak{l}_p` for the limits of `g / w_g` instead of `g / r_g`; formalized separately as
     `tPathLimit` alongside `pathLimit`.

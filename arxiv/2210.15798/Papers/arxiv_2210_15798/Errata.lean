@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruigang Wang, Armaghan Zafar, Ian R.
    Manchester, "Model Predictive Control of Spreading Processes via Sparse Resource Allocation",
-   arXiv:2210.15798, https://arxiv.org/abs/2210.15798. Original paper copyright (c) 2022 the
+   arXiv:2210.15798v1, https://arxiv.org/abs/2210.15798. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,14 +29,14 @@ mathematical discrepancies in the compiled source of Wang, Zafar, and Manchester
    satisfying `h * δ j ≤ 1` and the column-sum bound `h * ∑ i, β i j < 1` for all `j` can leave
    `[0, 1]^3` in one Euler-forward step (`x(1)_0 = 8 / 5 ∉ [0, 1]`).
 2. **Policy-shift inequality for the unregularized risk bound (`theory.tex:89`, `proof.tex:201`)**:
-   In `proof.tex:201`, optimality of the relaxed OCP (`eq:dp`, minimizing `regRiskBound ε p x`) is
+   In `proof.tex:201`, optimality of the relaxed OCP (Eq. (12), minimizing `regRiskBound ε p x`) is
    invoked via policy shifting to claim `p^*(0|k+1) x(k+1) ≤ p^*(1|k) x(k+1)`. A 2-node
    empty-graph `L = 2` instance with globally optimal (`IsRelaxedOcpOptimal`) policies at both
    `k = 0` and `k = 1`, `(β_0 0, δ_0 0) ∈ stabilizingSet`, and positive states `x_0, x_1 > 0`
    satisfies `∑ i, p_0 1 i * x_1 i = 11 / 237 < 2 / 43 = riskBound p_1 x_1`.
-3. **Resource threshold, membership in the stabilizing set, and Theorem 1 (`theory.tex:89`,
+3. **Resource threshold, membership in the stabilizing set, and Theorem 9 (`theory.tex:89`,
    `proof.tex:194`)**: In `proof.tex:194`, `k ≥ K = ⌈Γ_M / Γ̄⌉` is argued to imply
-   `A^*(0|k) ∈ 𝒜`, and Theorem 1 (`theory.tex:89`) concludes `\bar{R}(x(k+1)) < \bar{R}(x(k))` for
+   `A^*(0|k) ∈ 𝒜`, and Theorem 9 (`theory.tex:89`) concludes `\bar{R}(x(k+1)) < \bar{R}(x(k))` for
    `k ≥ K` and `x(k) \gneqq 0`. Along a full optimal closed-loop trajectory (`IsClosedLoopMpcRun`)
    on a 3-node single-edge network (`L = 1`) with uniform weights `W = 1` satisfying
    `IsValidRateBounds`, `SatisfiesAssumption1`, and `SatisfiesAssumption2`, one has
@@ -56,9 +56,9 @@ mathematical discrepancies in the compiled source of Wang, Zafar, and Manchester
   and `riskBound (run.p 1) (run.x 1) < riskBound (run.p 2) (run.x 2)`.
 
 ## Source correspondence
-- `problem.tex` (Section II-A, Euler-forward invariance claim following , line 25).
-- `theory.tex` (Section III-B,  and , line 89).
-- `proof.tex` (Appendix, , lines 194 and 201).
+- `problem.tex` (Section II-A, Euler-forward invariance claim following Eq. (3), line 25).
+- `theory.tex` (Section III-B, Theorem 9, line 89).
+- `proof.tex` (Section IV, Proof of Theorem 9, lines 194 and 201).
 
 ## Formalization Notes
 - All three counterexamples hold under standard Lean axioms (`propext`, `Classical.choice`,
@@ -1205,7 +1205,7 @@ private lemma e3_step_optimal (k : ℕ) {x : Fin 3 → ℝ} (hx : ∀ i, x i ∈
 `SatisfiesAssumption2`, and `IsClosedLoopMpcRun` (`run.p k` optimal at every `k ∈ ℕ`), where
 `stabilizationStep = 1` (`K = ⌈Γ_M / Γ̄⌉ = 1`) yet at `k = 1` we have `VecLt 0 (run.x 1)`,
 `(run.β 1 0, run.δ 1 0) ∉ stabilizingSet`, and `riskBound (run.p 1) (run.x 1) <
-riskBound (run.p 2) (run.x 2)`, refuting both `proof.tex:194` and Theorem 1's risk-bound
+riskBound (run.p 2) (run.x 2)`, refuting both `proof.tex:194` and Theorem 9's risk-bound
 decrease (`theory.tex:89`). -/
 theorem erratum3_thm1_riskBound_increases_at_K :
     ∃ (E : Finset (Fin 3 × Fin 3)) (W β_low β_high : Fin 3 → Fin 3 → ℝ)
@@ -1232,7 +1232,7 @@ theorem erratum3_thm1_riskBound_increases_at_K :
       (Real.log 16) 1 e3βHigh e3δLow e3x0 e3Run :=
     (isClosedLoopMpcRun_iff e3E 1 e3W e3ΔBar e3βLow e3δHigh e3c (9 / 10) (1 / 100)
       (Real.log 16) 1 e3βHigh e3δLow e3x0 e3Run).mpr
-      ⟨rfl, fun _ ↦ rfl, fun k ↦ e3_step_optimal k
+      ⟨nlTraj_zero _ _ _ _ _, fun k ↦ nlTraj_succ _ _ _ _ _ k, fun k ↦ e3_step_optimal k
         (fun i ↦ nlTraj_mem_unitCube e3_E_loopless e3_valid e3_step_adm hx0_mem k i)⟩
   have hx1_0 : e3Run.x 1 0 = 1 / 1000000 := by
     change nlTraj e3E 1 e3βStep e3δStep e3x0 1 0 = 1 / 1000000

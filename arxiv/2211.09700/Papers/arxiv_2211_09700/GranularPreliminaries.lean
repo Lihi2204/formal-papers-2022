@@ -53,36 +53,36 @@ application* by Abha Tripathi, S. P. Tiwari, and J. Kavikumar), stated on canoni
   `uniformPartition_basis_subinterval_integrals`.
 - **Statement-discrepancy counterexamples**:
   `erratum_rem2_1_iv_sub_sign`, `erratum_rem2_1_iii_hmf_product_not_closed`,
-  `decoupledGrDist`, `erratum_def2_3_decoupled_metric`, `prop2_1Counterexample`,
+  `decoupledGrDist`, `erratum_def2_3_decoupled_metric`, `prop21Counterexample`,
   `erratum_prop2_1_converse`, `erratum_prop2_2_converse`.
 
 ## Source correspondence
 
 From Section 2 of `abb.tex` (`arXiv:2211.09700v1`, lines 63–157):
-- `\label{grhor}` (`abb.tex:64-68`) and `\label{grr1}` (`abb.tex:69-84`):
+- Definition 2.1 (`abb.tex:64-68`) and Remark 2.1 (`abb.tex:69-84`):
   `hmf_levelCut_recovery`, `hmf_image_Icc_eq_levelCut`, `fuzzyNumber_eq_iff_hmf`,
   `fuzzyNumber_le_iff_hmf`, `hmf_sub_anticomm`, `hmf_sub_self_zero`, `hmf_div_self_one`,
   `hmf_add_mul_distrib`, `erratum_rem2_1_iv_sub_sign`,
   `erratum_rem2_1_iii_hmf_product_not_closed`.
-- `\label{grmetric}` (`abb.tex:88-91`) and `\label{grcont}` (`abb.tex:92-94`):
+- Definition 2.3 (`abb.tex:88-91`) and Definition 2.4 (`abb.tex:92-94`):
   `grDist_coupled_self_zero`, `grContinuousOn_iff_eps_delta`, `decoupledGrDist`,
   `erratum_def2_3_decoupled_metric`.
-- `\label{grgrdif}` (`abb.tex:95-99`) and `\label{grgrdif1}` (`abb.tex:100-103`):
+- Definition 2.5 (`abb.tex:95-99`) and Proposition 2.1 (`abb.tex:100-103`):
   `hasDerivAt_hmf_and_deriv_eq_of_hasGrDerivAt`,
   `hasDerivWithinAt_hmf_and_derivWithin_eq_of_hasGrDerivWithinAt`,
-  `exists_hasGrDerivAt_iff_uniform_hmf`, `prop2_1Counterexample`, `erratum_prop2_1_converse`.
-- `\label{grgrpdif}` (`abb.tex:104-109`):
+  `exists_hasGrDerivAt_iff_uniform_hmf`, `prop21Counterexample`, `erratum_prop2_1_converse`.
+- Proposition 2.2 (`abb.tex:104-109`):
   `HasGrPartialDerivAt`, `hmfPartialSlice`, `hmfPartialSlice_self`,
   `hasDerivAt_hmfPartialSlice_and_deriv_eq_of_hasGrPartialDerivAt`,
   `exists_hasGrPartialDerivAt_iff_uniform_hmf`, `hasGrPartialDerivAt_affine_nonneg`,
   `erratum_prop2_2_converse`, `hasDerivAt_singleCoord_hmfComp`,
   `hasDerivAt_hmfComp_of_hasFDerivAt`.
-- `\label{grgrint}` (`abb.tex:110-115`): `grIntegral_hmf_of_grContinuousOn`.
-- `\label{grgrpol}` (`abb.tex:116-118`), `\label{grroot}` (`abb.tex:120-122`), and `\label{grr2}`
+- Definition 2.6 (`abb.tex:110-115`): `grIntegral_hmf_of_grContinuousOn`.
+- Definition 2.7 (`abb.tex:116-118`), Definition 2.8 (`abb.tex:120-122`), and Remark 2.2
   (`abb.tex:123-125`): `isFuzzyRoot_iff_polynomial_isRoot`, `IsDecoupledFuzzyRoot.isFuzzyRoot`,
   `isDecoupledFuzzyRoot_ofReal_iff`, `isFuzzyRoot_ofReal_iff`, `isFuzzyRoot_quadratic_noncrisp`.
-- `\label{grFP}` (`abb.tex:127-135`), `\label{grlem}` (`abb.tex:143-148`), `\label{grft}`
-  (`abb.tex:149-153`), and `\label{grift}` (`abb.tex:154-157`):
+- Definition 2.9 (`abb.tex:127-135`), Lemma 2.1 (`abb.tex:143-148`), Definition 2.10
+  (`abb.tex:149-153`), and Definition 2.11 (`abb.tex:154-157`):
   `uniformPartition_basis_subinterval_integrals`.
 
 ## Formalization Notes
@@ -322,32 +322,32 @@ theorem exists_hasGrDerivAt_iff_uniform_hmf (g : ℝ → FuzzyNumber) (u : ℝ) 
 /-- Clamped triangular fuzzy function `u ↦ (0, 2 * clamp(u)², clamp(u))` on `[0, 1/2]`, whose
 two-sided pointwise HMF derivative at the interior point `u = 3/8 ∈ (0, 1/2)` violates
 upper-endpoint antitonicity (`3/2 > 1`). -/
-noncomputable def prop2_1Counterexample (u : ℝ) : FuzzyNumber :=
+noncomputable def prop21Counterexample (u : ℝ) : FuzzyNumber :=
   FuzzyNumber.triangular 0 (2 * (max 0 (min u (1 / 2))) ^ 2) (max 0 (min u (1 / 2)))
     (by positivity)
     (by nlinarith [le_max_left (0 : ℝ) (min u (1 / 2)),
       max_le (by norm_num : (0 : ℝ) ≤ 1 / 2) (min_le_right u (1 / 2))])
 
 /-- Counterexample to the literal converse of Proposition 2.1 (`abb.tex:100-103`) at the interior
-point `u = 3/8 ∈ (0, 1/2)`: every HMF slice `t ↦ (prop2_1Counterexample t).hmf α μ` is two-sidedly
+point `u = 3/8 ∈ (0, 1/2)`: every HMF slice `t ↦ (prop21Counterexample t).hmf α μ` is two-sidedly
 differentiable at `3/8` with derivative `(3/2) * α + (1 - α) * μ`, yet no `g' : FuzzyNumber` is a
 granular derivative within `[0, 1/2]` or two-sidedly at `3/8`. -/
 theorem erratum_prop2_1_converse :
     (3 / 8 : ℝ) ∈ Set.Ioo (0 : ℝ) (1 / 2) ∧
       (∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μ ∈ Set.Icc (0 : ℝ) 1,
-        HasDerivAt (fun t ↦ (prop2_1Counterexample t).hmf α μ)
+        HasDerivAt (fun t ↦ (prop21Counterexample t).hmf α μ)
           ((3 / 2) * α + (1 - α) * μ) (3 / 8) ∧
-        HasDerivWithinAt (fun t ↦ (prop2_1Counterexample t).hmf α μ)
+        HasDerivWithinAt (fun t ↦ (prop21Counterexample t).hmf α μ)
           ((3 / 2) * α + (1 - α) * μ) (Set.Icc 0 (1 / 2)) (3 / 8)) ∧
       (¬ ∃ g' : FuzzyNumber,
-        HasGrDerivWithinAt prop2_1Counterexample g' (Set.Icc 0 (1 / 2)) (3 / 8)) ∧
-      (¬ ∃ g' : FuzzyNumber, HasGrDerivAt prop2_1Counterexample g' (3 / 8)) := by
+        HasGrDerivWithinAt prop21Counterexample g' (Set.Icc 0 (1 / 2)) (3 / 8)) ∧
+      (¬ ∃ g' : FuzzyNumber, HasGrDerivAt prop21Counterexample g' (3 / 8)) := by
   have hmem_ioo : (3 / 8 : ℝ) ∈ Set.Ioo (0 : ℝ) (1 / 2) := by constructor <;> norm_num
   have hhd : ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μ ∈ Set.Icc (0 : ℝ) 1,
-      HasDerivAt (fun t ↦ (prop2_1Counterexample t).hmf α μ)
+      HasDerivAt (fun t ↦ (prop21Counterexample t).hmf α μ)
         ((3 / 2) * α + (1 - α) * μ) (3 / 8) := by
     intro α hα μ _
-    have hev : (fun t : ℝ ↦ (prop2_1Counterexample t).hmf α μ) =ᶠ[nhds (3 / 8)]
+    have hev : (fun t : ℝ ↦ (prop21Counterexample t).hmf α μ) =ᶠ[nhds (3 / 8)]
         fun t : ℝ ↦ 2 * t ^ 2 * α + t * (1 - α) * μ := by
       refine Filter.eventually_of_mem
         (Metric.ball_mem_nhds (3 / 8 : ℝ) (by norm_num : (0 : ℝ) < 1 / 16)) fun t ht ↦ ?_
@@ -355,7 +355,7 @@ theorem erratum_prop2_1_converse :
       have ht0 : 0 ≤ t := by linarith [(abs_lt.mp habs).1]
       have ht1 : t ≤ 1 / 2 := by linarith [(abs_lt.mp habs).2]
       have hclamp : max 0 (min t (1 / 2)) = t := by rw [min_eq_left ht1, max_eq_right ht0]
-      dsimp only [prop2_1Counterexample]
+      dsimp only [prop21Counterexample]
       rw [FuzzyNumber.hmf_triangular_of_mem_Icc _ _ hα, hclamp]
       ring
     have hpoly : HasDerivAt (fun t : ℝ ↦ 2 * t ^ 2 * α + t * (1 - α) * μ)
@@ -367,7 +367,7 @@ theorem erratum_prop2_1_converse :
       exact hp1.add hp2
     exact hpoly.congr_of_eventuallyEq hev
   have hnot_within : ¬ ∃ g' : FuzzyNumber,
-      HasGrDerivWithinAt prop2_1Counterexample g' (Set.Icc 0 (1 / 2)) (3 / 8) := by
+      HasGrDerivWithinAt prop21Counterexample g' (Set.Icc 0 (1 / 2)) (3 / 8) := by
     rintro ⟨g', hg'⟩
     have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
     have h1 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
@@ -384,7 +384,7 @@ theorem erratum_prop2_1_converse :
 
 /-- Granular partial differentiability of a multivariable fuzzy mapping
 `g : (Fin m → FuzzyNumber) → FuzzyNumber` at `q : Fin m → FuzzyNumber` along coordinate `i`
-(`\label{grgrpdif}`, `abb.tex:104-109`): the coordinate perturbation
+(Proposition 2.2, `abb.tex:104-109`): the coordinate perturbation
 `h ↦ g (Function.update q i (q i + FuzzyNumber.ofReal h))` has granular derivative `dG` at `0`. -/
 def HasGrPartialDerivAt {m : ℕ} (g : (Fin m → FuzzyNumber) → FuzzyNumber)
     (q : Fin m → FuzzyNumber) (i : Fin m) (dG : FuzzyNumber) : Prop :=
@@ -420,7 +420,7 @@ theorem hmfPartialSlice_self {m : ℕ} (G : (Fin m → ℝ) → ℝ) (p : Fin m 
     hmfPartialSlice G p u α μ i ((p i u).hmf α (μ i)) = hmfComp G p u α μ := by
   rw [hmfPartialSlice_apply, hmfComp_apply, Function.update_eq_self]
 
-/-- Forward direction of Proposition 2.2 (`\label{grgrpdif}`, `abb.tex:104-109`): if `g` admits
+/-- Forward direction of Proposition 2.2 (`abb.tex:104-109`): if `g` admits
 HMF representation `G` at `(α, ν) ∈ [0, 1]²` and has `i`-th granular partial derivative `dG` at
 `fun j ↦ p j u`, then `hmfPartialSlice G p u α (fun _ ↦ ν) i` is classically differentiable at
 `(p i u).hmf α ν` with derivative `dG.hmf α ν`. -/
@@ -455,7 +455,7 @@ theorem hasDerivAt_hmfPartialSlice_and_deriv_eq_of_hasGrPartialDerivAt {m : ℕ}
         dsimp only [Function.comp_def]; rw [add_sub_cancel])).congr_deriv (mul_one _)
   exact ⟨hd, hd.deriv⟩
 
-/-- Repaired characterization of Proposition 2.2 (`\label{grgrpdif}`, `abb.tex:104-109`): `g` has
+/-- Repaired characterization of Proposition 2.2 (`abb.tex:104-109`): `g` has
 an `i`-th granular partial derivative at `q` if and only if there exists `dG : FuzzyNumber` whose
 HMF approximates the `i`-th partial HMF difference quotients uniformly over `(α, μ) ∈ [0, 1]²`. -/
 theorem exists_hasGrPartialDerivAt_iff_uniform_hmf {m : ℕ}
@@ -501,8 +501,8 @@ theorem hasGrPartialDerivAt_affine_nonneg {m : ℕ} (c₀ : FuzzyNumber) {w : Fi
   rw [hdiff, mul_div_cancel_right₀ (w i) hh, sub_self, abs_zero]
   exact hε.le
 
-/-- Counterexample to the literal converse of Proposition 2.2 (`\label{grgrpdif}`,
-`abb.tex:104-109`): for `m = 1`, `G(z) = -(z 0)²`, and positive non-crisp `p 0 u = (1, 2, 3)`,
+/-- Counterexample to the literal converse of Proposition 2.2
+(`abb.tex:104-109`): for `m = 1`, `G(z) = -(z 0)²`, and positive non-crisp `p 0 u = (1, 2, 3)`,
 every HMF partial slice is smooth, yet no `dG : FuzzyNumber` has HMF matching its partial
 derivative (`-2 > -6` violates `dG.lower 0 ≤ dG.upper 0`). -/
 theorem erratum_prop2_2_converse :

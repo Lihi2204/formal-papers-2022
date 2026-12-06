@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Geyang Wang, Qi Wang, "On the size
-   distribution of Levenshtein balls with radius one", arXiv:2204.02201 (v1),
-   https://arxiv.org/abs/2204.02201. Original paper copyright (c) 2022 the author(s), licensed
+   distribution of Levenshtein balls with radius one", arXiv:2204.02201 (2024-02-23 revision),
+   https://arxiv.org/abs/2204.02201. Original paper copyright (c) 2022–2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 This module establishes the combinatorial sum identities and prefix/suffix cut decompositions for
 maximal alternating segments of $m$-ary words $\boldsymbol{x} \in \mathbb{Z}_m^n$ from Section 2
 and Section 3 of Geyang Wang and Qi Wang, *"On the size distribution of the fixed-length
-Levenshtein balls with radius one"* (`arXiv:2204.02201v1`):
+Levenshtein balls with radius one"* (`arXiv:2204.02201`, 2024-02-23 revision):
 
 1. **Unique enclosing maximal alternating segment (`enclosingAltSeg`, `enclosingAltSeg_spec`)**:
    every alternating subsegment $[p, q]$ of length $q - p + 1 \ge 2$ is contained in a unique
@@ -71,7 +71,7 @@ Levenshtein balls with radius one"* (`arXiv:2204.02201v1`):
   (Lemmas 3.1 and 3.4, lines 279–320 and 410–463).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_02201
 
@@ -81,6 +81,7 @@ open Finset
 
 /-- The unique maximal alternating segment enclosing a length-$\ge 2$ alternating segment
 $[p, q]$ ($p + 1 \le q < n$). -/
+@[nolint defsWithUnderscore]
 def enclosingAltSeg {m n : ℕ} (x : Word m n) (p : ℕ) : ℕ × ℕ :=
   (altLeftEnd x (p + 1), altRightEnd x p)
 
@@ -226,6 +227,7 @@ theorem sumAltSegLen_eq_add_card_tripleDistinct {m n : ℕ} (hn : 0 < n) (x : Wo
 
 /-- The finite set of all alternating subsegments $[p, q]$ of length $q - p + 1 \ge 3$
 ($p + 2 \le q < n$) in `x : Word m n`. -/
+@[nolint defsWithUnderscore]
 def altSubsegments3 {m n : ℕ} (x : Word m n) : Finset (ℕ × ℕ) :=
   (Finset.range n ×ˢ Finset.range n).filter fun pq ↦ pq.1 + 2 ≤ pq.2 ∧ IsAltSegment x pq.1 pq.2
 

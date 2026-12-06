@@ -1,0 +1,8 @@
+Build completed successfully (6660 jobs).
+duplicate-declarations: checked 11 local modules and 5734 dependency modules; no duplicate declarations.
+axioms: audited 1154 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.Dynamics.banach_spectral_band_linearization"]
+[«arxiv-2210-04804»/Papers_arxiv_2210_04804:default] Axiom audit: 2137 declarations checked; axioms used: [Quot.sound, _private.PaperLib.Dynamics.Nonautonomous.SpectralBandLinearization.0.PaperLib.Dynamics.banach_spectral_band_linearization.megatheoremAx, Classical.choice, propext]
+-- Linting passed for «arxiv-2210-04804»/Papers_arxiv_2210_04804:default.
+OK   /work/paper/formalization.yaml
+eligible for public

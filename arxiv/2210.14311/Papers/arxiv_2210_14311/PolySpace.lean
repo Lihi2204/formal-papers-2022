@@ -788,6 +788,76 @@ lemma eval₂_embedFrac_map (k : ℕ) (f : Polynomial (PolyBase k)) :
       RingHom.comp_apply, embedFrac_algebraMap]
     rfl
 
+lemma eval₂_embedFrac_injective (n : ℕ) :
+    Function.Injective (Polynomial.eval₂ (embedFrac n)
+      (algebraMap (PolyBase (n + 1)) (PolyFrac (n + 1)) (MvPolynomial.X 0))) := by
+  classical
+  intro p q hpq
+  rw [← sub_eq_zero] at hpq ⊢
+  rw [← Polynomial.eval₂_sub] at hpq
+  set r := p - q
+  have hrep : ∀ j : ℕ, ∃ a b : PolyBase n, b ∈ nonZeroDivisors (PolyBase n) ∧
+      r.coeff j = algebraMap (PolyBase n) (PolyFrac n) a /
+        algebraMap (PolyBase n) (PolyFrac n) b := fun j ↦ by
+    obtain ⟨a, b, hb, heq⟩ := IsFractionRing.div_surjective (PolyBase n) (r.coeff j)
+    exact ⟨a, b, hb, heq.symm⟩
+  choose a b hb_nz hab using hrep
+  let D : PolyBase n := ∏ j ∈ r.support, b j
+  have hD_nz : D ∈ nonZeroDivisors (PolyBase n) := prod_mem fun j _ ↦ hb_nz j
+  let f : Polynomial (PolyBase n) :=
+    ∑ j ∈ r.support, Polynomial.monomial j (a j * ∏ i ∈ r.support.erase j, b i)
+  have hDr : Polynomial.C (algebraMap (PolyBase n) (PolyFrac n) D) * r =
+      f.map (algebraMap (PolyBase n) (PolyFrac n)) := by
+    ext m
+    rw [Polynomial.coeff_C_mul, Polynomial.coeff_map]
+    change algebraMap (PolyBase n) (PolyFrac n) D * r.coeff m =
+      algebraMap (PolyBase n) (PolyFrac n) ((Polynomial.lcoeff _ m) f)
+    simp only [f, map_sum, Polynomial.lcoeff_apply]
+    by_cases hm : m ∈ r.support
+    · rw [Finset.sum_eq_single m]
+      · simp only [Polynomial.coeff_monomial, Finsupp.single_eq_same, map_mul]
+        have hD : D = b m * ∏ i ∈ r.support.erase m, b i :=
+          (Finset.mul_prod_erase r.support b hm).symm
+        have hbm_ne : algebraMap (PolyBase n) (PolyFrac n) (b m) ≠ 0 :=
+          IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors (hb_nz m)
+        rw [hD, map_mul, hab m, map_prod]
+        set B := algebraMap (PolyBase n) (PolyFrac n) (b m)
+        set P := ∏ x ∈ r.support.erase m, algebraMap (PolyBase n) (PolyFrac n) (b x)
+        set A := algebraMap (PolyBase n) (PolyFrac n) (a m)
+        calc (B * P) * (A / B) = P * (B * (A / B)) := by ring
+          _ = P * A := by rw [mul_div_cancel₀ _ hbm_ne]
+          _ = A * P := mul_comm P A
+      · intro j _ hjm
+        rw [Polynomial.coeff_monomial, Finsupp.single_apply]
+        split_ifs with heq
+        · exact absurd heq hjm
+        · exact map_zero _
+      · intro hnot; exact absurd hm hnot
+    · have hm0 : r.coeff m = 0 := Polynomial.notMem_support_iff.mp hm
+      rw [hm0, mul_zero]
+      symm
+      rw [← map_sum (algebraMap (PolyBase n) (PolyFrac n)),
+        ← map_zero (algebraMap (PolyBase n) (PolyFrac n))]
+      congr 1
+      refine Finset.sum_eq_zero fun j hj ↦ ?_
+      have hjm : j ≠ m := fun h ↦ hm (h ▸ hj)
+      rw [Polynomial.coeff_monomial, Finsupp.single_apply]
+      split_ifs with heq
+      · exact absurd heq hjm
+      · rfl
+  have heval := congrArg (Polynomial.eval₂ (embedFrac n)
+    (algebraMap (PolyBase (n + 1)) (PolyFrac (n + 1)) (MvPolynomial.X 0))) hDr
+  rw [Polynomial.eval₂_mul, Polynomial.eval₂_C, hpq, mul_zero, eval₂_embedFrac_map] at heval
+  have hf0 : (MvPolynomial.finSuccEquiv ℚ n).symm f = 0 :=
+    IsFractionRing.injective (PolyBase (n + 1)) (PolyFrac (n + 1))
+      (heval.symm.trans (map_zero _).symm)
+  have hf : f = 0 := by simpa using congrArg (MvPolynomial.finSuccEquiv ℚ n) hf0
+  rw [hf, Polynomial.map_zero, mul_eq_zero] at hDr
+  rcases hDr with hD0 | hr0
+  · exact absurd (Polynomial.C_eq_zero.mp hD0)
+      (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hD_nz)
+  · exact hr0
+
 theorem ambientToFrac_injective (n : ℕ) : Function.Injective (ambientToFrac n) := by
   intro p q hpq
   cases n with

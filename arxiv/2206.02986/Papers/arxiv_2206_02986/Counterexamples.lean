@@ -65,32 +65,32 @@ Jianfeng Feng, and Wenlian Lu, *"On a framework of data assimilation for neurona
 
 ## Main declarations
 
-- `Papers.«arxiv-2206.02986».cauchyComponentDensity`,
-  `Papers.«arxiv-2206.02986».periodicMixtureWeight`,
-  `Papers.«arxiv-2206.02986».periodicMixturePdf`,
-  `Papers.«arxiv-2206.02986».periodicNegLogLik`: $1$-periodic three-component Cauchy mixture
+- `Papers.arxiv_2206_02986.cauchyComponentDensity`,
+  `Papers.arxiv_2206_02986.periodicMixtureWeight`,
+  `Papers.arxiv_2206_02986.periodicMixturePdf`,
+  `Papers.arxiv_2206_02986.periodicNegLogLik`: $1$-periodic three-component Cauchy mixture
   density family and normalized negative log-likelihood.
-- `Papers.«arxiv-2206.02986».periodicMixturePdf_pos`,
-  `Papers.«arxiv-2206.02986».integral_periodicMixturePdf`,
-  `Papers.«arxiv-2206.02986».periodicMixturePdf_add_one`,
-  `Papers.«arxiv-2206.02986».contDiff_periodicMixturePdf`: positivity, normalization, periodicity,
+- `Papers.arxiv_2206_02986.periodicMixturePdf_pos`,
+  `Papers.arxiv_2206_02986.integral_periodicMixturePdf`,
+  `Papers.arxiv_2206_02986.periodicMixturePdf_add_one`,
+  `Papers.arxiv_2206_02986.contDiff_periodicMixturePdf`: positivity, normalization, periodicity,
   and $C^3$ regularity.
-- `Papers.«arxiv-2206.02986».abs_deriv_periodicMixturePdf_le`,
-  `Papers.«arxiv-2206.02986».abs_iteratedDeriv_two_periodicMixturePdf_le`,
-  `Papers.«arxiv-2206.02986».abs_iteratedDeriv_three_log_periodicMixturePdf_le`: integrable
+- `Papers.arxiv_2206_02986.abs_deriv_periodicMixturePdf_le`,
+  `Papers.arxiv_2206_02986.abs_iteratedDeriv_two_periodicMixturePdf_le`,
+  `Papers.arxiv_2206_02986.abs_iteratedDeriv_three_log_periodicMixturePdf_le`: integrable
   first- and second-derivative envelopes and uniform third-order log-likelihood derivative bound.
-- `Papers.«arxiv-2206.02986».sum_sq_deriv_periodicMixtureWeight`,
-  `Papers.«arxiv-2206.02986».fisherInfo_periodicMixturePdf_ge`,
-  `Papers.«arxiv-2206.02986».fisherInfo_fourth_periodicMixturePdf_le`,
-  `Papers.«arxiv-2206.02986».hellinger_periodicMixturePdf_zero`: uniform Fisher information and
+- `Papers.arxiv_2206_02986.sum_sq_deriv_periodicMixtureWeight`,
+  `Papers.arxiv_2206_02986.fisherInfo_periodicMixturePdf_ge`,
+  `Papers.arxiv_2206_02986.fisherInfo_fourth_periodicMixturePdf_le`,
+  `Papers.arxiv_2206_02986.hellinger_periodicMixturePdf_zero`: uniform Fisher information and
   fourth-moment bounds together with vanishing Hellinger discrepancy.
-- `Papers.«arxiv-2206.02986».theorem_1_unlocalized_counterexample`: deterministic failure of
+- `Papers.arxiv_2206_02986.theorem_1_unlocalized_counterexample`: deterministic failure of
   unlocalized global MLE minimizers and score roots to converge to $\tilde{h} = 0$.
-- `Papers.«arxiv-2206.02986».μBar`,
-  `Papers.«arxiv-2206.02986».μBar_def`,
-  `Papers.«arxiv-2206.02986».remark_ehellingerAffinity_le`,
-  `Papers.«arxiv-2206.02986».remark_conditional_density_gap_at_mean`,
-  `Papers.«arxiv-2206.02986».remark_iid_gaussian_hellinger_counterexample`: uniform upper bound
+- `Papers.arxiv_2206_02986.μBar`,
+  `Papers.arxiv_2206_02986.μBar_def`,
+  `Papers.arxiv_2206_02986.remark_ehellingerAffinity_le`,
+  `Papers.arxiv_2206_02986.remark_conditional_density_gap_at_mean`,
+  `Papers.arxiv_2206_02986.remark_iid_gaussian_hellinger_counterexample`: uniform upper bound
   strictly below $1$ on Hellinger affinity and $O(\sqrt{m})$ divergence of the expected
   conditional density discrepancy in the hierarchical Gaussian observation model.
 
@@ -98,30 +98,30 @@ Jianfeng Feng, and Wenlian Lu, *"On a framework of data assimilation for neurona
 
 From `On_a_framework_of_data_assimilation_for_neuronal_networks.tex`:
 
-- `\label{Thm:1}` and `\label{S3_Appendix}`: `theorem_1_unlocalized_counterexample` and the
+- `Theorem 1` and `S3 Appendix`: `theorem_1_unlocalized_counterexample` and the
   supporting regularity/Fisher/Hellinger lemmas for `periodicMixturePdf`.
-- `\label{Eq:assumption1}` and `\label{Remark}`: `remark_ehellingerAffinity_le`,
+- `Eq. (4)` and `Remark`: `remark_ehellingerAffinity_le`,
   `remark_conditional_density_gap_at_mean`, and `remark_iid_gaussian_hellinger_counterexample`.
 
 ## Formalization notes
 
-1. In `\label{Thm:1}` and `\label{S3_Appendix}`, conditions `(R1)`–`(R4)` do not include global
+1. In `Theorem 1` and `S3 Appendix`, conditions `(R1)`–`(R4)` do not include global
    identifiability of the hyperparameter $h$ or localization of the root $\hat{h}_{n,m}$ to a
    neighborhood of $\tilde{h}$; `theorem_1_unlocalized_counterexample` exhibits a smooth
    $1$-periodic Cauchy mixture satisfying `(R1)`–`(R4)` globally where global minimizers and exact
    score roots in $(1/2, 3/2) \subset (-2, 2)$ stay at distance $> 1/2$ from $\tilde{h} = 0$
    with probability $1$.
-2. In `\label{Remark}`, for the hierarchical Gaussian model $y(t) = \frac{1}{m}\sum_{i=1}^m
+2. In `Remark`, for the hierarchical Gaussian model $y(t) = \frac{1}{m}\sum_{i=1}^m
    (\mu_i + \varepsilon_{i,t})$ with $\mu_i \sim \mathcal{N}(\mu_0, 1)$ and
    $\varepsilon_{i,t} \sim \mathcal{N}(0, 1)$, the conditional law $\mathcal{N}(\bar{\mu}, 1/m)$
    and marginal law $\mathcal{N}(\mu_0, 2/m)$ have Hellinger affinity bounded above by
    $\sqrt{2\sqrt{2}/3} < 1$ for all $m \ge 1$ and $\mu$, and the expected $L^1$ density gap at
    $y = \mu_0$ against $\mu' = (\mu_0, \dots, \mu_0)$ equals
    $\sqrt{m/(2\pi)}\,(1 - (\sqrt{2})^{-1}) \to +\infty$ as $m \to \infty$, contradicting
-   `\label{Eq:assumption1}` and `(R4)`.
+   `Eq. (4)` and `(R4)`.
 -/
 
-@[expose] public section
+public section
 
 open Filter InformationTheory MeasureTheory ProbabilityTheory Real Set
 open scoped ENNReal NNReal Topology
@@ -133,18 +133,19 @@ namespace Papers.arxiv_2206_02986
 section CauchyMixtureCounterexample
 
 /-- Standard Cauchy density centered at `10 * j` for component `j : Fin 3`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cauchyComponentDensity (j : Fin 3) (y : ℝ) : ℝ :=
   (Real.pi * (1 + (y - 10 * (j : ℝ)) ^ 2))⁻¹
 
 /-- Definitional unfolding of `cauchyComponentDensity`. -/
 lemma cauchyComponentDensity_def (j : Fin 3) :
     cauchyComponentDensity j =
-      fun y ↦ (Real.pi * (1 + (y - 10 * (j : ℝ)) ^ 2))⁻¹ := rfl
+      fun y ↦ (Real.pi * (1 + (y - 10 * (j : ℝ)) ^ 2))⁻¹  := by rfl
 
 /-- Pointwise evaluation of `cauchyComponentDensity`. -/
 @[simp, grind =]
 lemma cauchyComponentDensity_apply (j : Fin 3) (y : ℝ) :
-    cauchyComponentDensity j y = (Real.pi * (1 + (y - 10 * (j : ℝ)) ^ 2))⁻¹ := rfl
+    cauchyComponentDensity j y = (Real.pi * (1 + (y - 10 * (j : ℝ)) ^ 2))⁻¹  := by rfl
 
 /-- Each Cauchy component density is strictly positive everywhere. -/
 lemma cauchyComponentDensity_pos (j : Fin 3) (y : ℝ) :
@@ -224,19 +225,20 @@ private lemma cauchyComponentDensity_le_of_ne_of_mem_Icc {i j : Fin 3} (hij : i 
   exact inv_anti₀ (by positivity) hden
 
 /-- Smooth `1`-periodic mixture weight for component `j : Fin 3` and hyperparameter `h : ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def periodicMixtureWeight (j : Fin 3) (h : ℝ) : ℝ :=
   1 / 3 + (1 / 6) * Real.cos (2 * Real.pi * h - 2 * Real.pi * (j : ℝ) / 3)
 
 /-- Definitional unfolding of `periodicMixtureWeight`. -/
 lemma periodicMixtureWeight_def (j : Fin 3) :
     periodicMixtureWeight j =
-      fun h ↦ 1 / 3 + (1 / 6) * Real.cos (2 * Real.pi * h - 2 * Real.pi * (j : ℝ) / 3) := rfl
+      fun h ↦ 1 / 3 + (1 / 6) * Real.cos (2 * Real.pi * h - 2 * Real.pi * (j : ℝ) / 3)  := by rfl
 
 /-- Pointwise evaluation of `periodicMixtureWeight`. -/
 @[simp, grind =]
 lemma periodicMixtureWeight_apply (j : Fin 3) (h : ℝ) :
     periodicMixtureWeight j h =
-      1 / 3 + (1 / 6) * Real.cos (2 * Real.pi * h - 2 * Real.pi * (j : ℝ) / 3) := rfl
+      1 / 3 + (1 / 6) * Real.cos (2 * Real.pi * h - 2 * Real.pi * (j : ℝ) / 3)  := by rfl
 
 /-- Uniform positive lower bound `1 / 6 ≤ periodicMixtureWeight j h`. -/
 lemma one_div_six_le_periodicMixtureWeight (j : Fin 3) (h : ℝ) :
@@ -354,19 +356,20 @@ theorem sum_sq_deriv_periodicMixtureWeight (h : ℝ) :
     _ = Real.pi ^ 2 / 6 := by rw [htrig, mul_one]
 
 /-- Three-component `1`-periodic Cauchy mixture density `p(y | h, Θ)` on `ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def periodicMixturePdf {m : ℕ} (h : ℝ) (_ : Fin m → ℝ) (y : ℝ) : ℝ :=
   ∑ j : Fin 3, periodicMixtureWeight j h * cauchyComponentDensity j y
 
 /-- Definitional unfolding of `periodicMixturePdf`. -/
 lemma periodicMixturePdf_def {m : ℕ} (h : ℝ) (Θ : Fin m → ℝ) :
     periodicMixturePdf h Θ =
-      fun y ↦ ∑ j : Fin 3, periodicMixtureWeight j h * cauchyComponentDensity j y := rfl
+      fun y ↦ ∑ j : Fin 3, periodicMixtureWeight j h * cauchyComponentDensity j y  := by rfl
 
 /-- Pointwise evaluation of `periodicMixturePdf`. -/
 @[simp, grind =]
 lemma periodicMixturePdf_apply {m : ℕ} (h : ℝ) (Θ : Fin m → ℝ) (y : ℝ) :
     periodicMixturePdf h Θ y =
-      ∑ j : Fin 3, periodicMixtureWeight j h * cauchyComponentDensity j y := rfl
+      ∑ j : Fin 3, periodicMixtureWeight j h * cauchyComponentDensity j y  := by rfl
 
 private lemma one_div_six_sum_cauchy_le_periodicMixturePdf {m : ℕ}
     (h : ℝ) (Θ : Fin m → ℝ) (y : ℝ) :
@@ -849,7 +852,7 @@ theorem fisherInfo_fourth_periodicMixturePdf_le {m : ℕ} (h : ℝ) (Θ Φ : Fin
 /-- Condition R4 parameter-insensitivity: `periodicMixturePdf h Θ` is independent of `Θ` and
 therefore agrees identically with `periodicMixturePdf h (fun _ : Fin m ↦ 0)`. -/
 theorem hellinger_periodicMixturePdf_zero {m : ℕ} (h : ℝ) (Θ : Fin m → ℝ) :
-    periodicMixturePdf h Θ = periodicMixturePdf h (fun _ : Fin m ↦ 0) := rfl
+    periodicMixturePdf h Θ = periodicMixturePdf h (fun _ : Fin m ↦ 0)  := by rfl
 
 /-- Exact vanishing of the Hellinger distance between `periodicMixturePdf h Θ` and
 `periodicMixturePdf h Φ` for arbitrary parameter realizations `Θ, Φ : Fin m → ℝ`. -/
@@ -862,6 +865,7 @@ theorem hellingerDist_periodicMixturePdf_eq_zero {m : ℕ} (h : ℝ) (Θ Φ : Fi
 
 /-- Normalized negative log-likelihood for `n` observations `Y : Fin n → ℝ` and parameter vectors
 `Θ : Fin n → Fin m → ℝ` under `periodicMixturePdf`. -/
+@[nolint defsWithUnderscore]
 noncomputable def periodicNegLogLik (n m : ℕ) (Y : Fin n → ℝ)
     (Θ : Fin n → Fin m → ℝ) (h : ℝ) : ℝ :=
   -(n : ℝ)⁻¹ * ∑ i : Fin n, Real.log (periodicMixturePdf h (Θ i) (Y i))
@@ -869,13 +873,13 @@ noncomputable def periodicNegLogLik (n m : ℕ) (Y : Fin n → ℝ)
 /-- Definitional unfolding of `periodicNegLogLik`. -/
 lemma periodicNegLogLik_def (n m : ℕ) (Y : Fin n → ℝ) (Θ : Fin n → Fin m → ℝ) :
     periodicNegLogLik n m Y Θ =
-      fun h ↦ -(n : ℝ)⁻¹ * ∑ i : Fin n, Real.log (periodicMixturePdf h (Θ i) (Y i)) := rfl
+      fun h ↦ -(n : ℝ)⁻¹ * ∑ i : Fin n, Real.log (periodicMixturePdf h (Θ i) (Y i))  := by rfl
 
 /-- Pointwise evaluation of `periodicNegLogLik`. -/
 @[simp, grind =]
 lemma periodicNegLogLik_apply (n m : ℕ) (Y : Fin n → ℝ) (Θ : Fin n → Fin m → ℝ) (h : ℝ) :
     periodicNegLogLik n m Y Θ h =
-      -(n : ℝ)⁻¹ * ∑ i : Fin n, Real.log (periodicMixturePdf h (Θ i) (Y i)) := rfl
+      -(n : ℝ)⁻¹ * ∑ i : Fin n, Real.log (periodicMixturePdf h (Θ i) (Y i))  := by rfl
 
 /-- Unit periodicity of `periodicNegLogLik n m Y Θ` in `h`. -/
 theorem periodicNegLogLik_add_one (n m : ℕ) (Y : Fin n → ℝ)
@@ -1045,17 +1049,18 @@ end CauchyMixtureCounterexample
 section HierarchicalGaussianCounterexample
 
 /-- Empirical mean `(1 / m) ∑ i, μ i` of parameter vector `μ : Fin m → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def μBar {m : ℕ} (μ : Fin m → ℝ) : ℝ :=
   (∑ i : Fin m, μ i) / (m : ℝ)
 
 /-- Definitional unfolding of `μBar`. -/
 lemma μBar_def {m : ℕ} :
-    (μBar : (Fin m → ℝ) → ℝ) = fun μ ↦ (∑ i : Fin m, μ i) / (m : ℝ) := rfl
+    (μBar : (Fin m → ℝ) → ℝ) = fun μ ↦ (∑ i : Fin m, μ i) / (m : ℝ)  := by rfl
 
 /-- Pointwise evaluation of `μBar`. -/
 @[simp, grind =]
 lemma μBar_apply {m : ℕ} (μ : Fin m → ℝ) :
-    μBar μ = (∑ i : Fin m, μ i) / (m : ℝ) := rfl
+    μBar μ = (∑ i : Fin m, μ i) / (m : ℝ)  := by rfl
 
 /-- Empirical mean of a constant vector `fun _ : Fin m ↦ c` equals `c` when `1 ≤ m`. -/
 lemma μBar_const {m : ℕ} (hm : 1 ≤ m) (c : ℝ) :

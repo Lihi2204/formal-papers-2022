@@ -448,8 +448,7 @@ noncomputable def tapePMF (V : Type*) [Fintype V] [DecidableEq V] (cfg : LocalCo
   Cslib.Probability.PMF.uniformOfFintype (RandTape V cfg)
 
 theorem tapePMF_eq (V : Type*) [Fintype V] [DecidableEq V] (cfg : LocalConfig) :
-    tapePMF V cfg = Cslib.Probability.PMF.uniformOfFintype (RandTape V cfg) := by
-  rfl
+    tapePMF V cfg = Cslib.Probability.PMF.uniformOfFintype (RandTape V cfg) := by rfl
 
 /-- Distribution over `RandTape V cfg` drawing `ρ` uniformly on vertices `u ∈ S` and holding
 `ρ₀` fixed on vertices `u ∉ S`. -/
@@ -504,8 +503,9 @@ theorem randVal_spliceRoundOn_eq {V : Type*} [DecidableEq V] {cfg : LocalConfig}
 theorem roundSlicePMF_eq_pi (V : Type*) [Fintype V] [DecidableEq V] (cfg : LocalConfig) :
     roundSlicePMF V cfg =
       Cslib.Probability.PMF.pi
-        (fun _ : V => Cslib.Probability.PMF.uniformOfFintype (Fin (2 ^ cfg.precBits))) :=
-  Cslib.Probability.PMF.pi_uniformOfFintype.symm
+        (fun _ : V => Cslib.Probability.PMF.uniformOfFintype (Fin (2 ^ cfg.precBits))) := by
+  change Cslib.Probability.PMF.uniformOfFintype (V → Fin (2 ^ cfg.precBits)) = _
+  exact Cslib.Probability.PMF.pi_uniformOfFintype.symm
 
 /-- Exact uniform probability on `Fin (2 ^ B)` of landing below `2 ^ k` (for `k ≤ B`). -/
 theorem prob_fin_lt_pow {B k : ℕ} (hk : k ≤ B) :
@@ -978,5 +978,9 @@ theorem expect_survival_step_le_one {α : Type*} [Fintype α] (μ : PMF α) (sur
   calc (1 - q)⁻¹ * prob μ {a | survive a = true}
       ≤ (1 - q)⁻¹ * (1 - q) := mul_le_mul_of_nonneg_left hsurv (inv_nonneg.mpr hpos.le)
     _ = 1 := inv_mul_cancel₀ hpos.ne'
+
+attribute [nolint defsWithUnderscore]
+  prob expect condProb RoundSlice roundSlicePMF tapePMF tapeOnSubsetPMF spliceRoundOn
+  spliceRound
 
 end Papers.arxiv_2210_01104

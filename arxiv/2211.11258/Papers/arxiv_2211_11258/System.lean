@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Muhammad Umar B. Niazi, Philip E. Paré,
 and Karl H. Johansson, "Feedback Design for Devising Optimal Epidemic Control Policies",
-arXiv:2211.11258 (source file arXiv_-_01Apr23.tex, 2023-04-01; initial arXiv 2022-11-21),
+arXiv:2211.11258v2 (source file arXiv_-_01Apr23.tex, 2023-04-01; initial arXiv 2022-11-21),
 https://arxiv.org/abs/2211.11258.
 Original paper copyright (c) 2022-2023 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -34,7 +34,7 @@ This module formalizes the notations (Section 1), generic nonlinear epidemic sys
 characterization, uncertain input-output data, and constrained optimal control formulation
 (Section 2), optimization problem definitions (Section 3), and local identifiability and
 observability definitions (Section 4) from Niazi, Paré, and Johansson,
-*Feedback Design for Devising Optimal Epidemic Control Policies* (`arXiv:2211.11258`,
+*Feedback Design for Devising Optimal Epidemic Control Policies* (`arXiv:2211.11258v2`,
 source file `arXiv_-_01Apr23.tex`).
 
 ## Main declarations
@@ -65,32 +65,34 @@ source file `arXiv_-_01Apr23.tex`).
 
 ## Source correspondence
 
-- Source file: `arXiv_-_01Apr23.tex` (`arXiv:2211.11258`).
-- Section 1 Notations: `Papers.arxiv_2211_11258.euclideanNorm_eq_sqrt_dotProduct`,
+- Source file: `arXiv_-_01Apr23.tex` (`arXiv:2211.11258v2`).
+- Section 1 Notations (`arXiv_-_01Apr23.tex:154-157`):
+  `Papers.arxiv_2211_11258.euclideanNorm_eq_sqrt_dotProduct`,
   `Papers.arxiv_2211_11258.signalLInfNorm`, `Papers.arxiv_2211_11258.sigmaMax`,
   `Papers.arxiv_2211_11258.symPart`.
 - Section 2:
-  -  (`eq:system-state`, `eq:system-output`):
+  - Eqs. `(1a)`–`(1b)` (`arXiv_-_01Apr23.tex:162-170`):
     `Papers.arxiv_2211_11258.IsZeroOneMatrix`, `Papers.arxiv_2211_11258.IsSystemTrajectoryOn`,
     `Papers.arxiv_2211_11258.IsSystemCaratheodoryOn`.
-  - , :
+  - Eqs. `(2)`–`(3)` (`arXiv_-_01Apr23.tex:184-190`):
     `Papers.arxiv_2211_11258.IsOutputLipschitzOn`,
     `Papers.arxiv_2211_11258.jacobianLipschitzConst`,
     `Papers.arxiv_2211_11258.isOutputLipschitzOn_of_sigmaMax_fderiv_le`,
     `Papers.arxiv_2211_11258.isOutputLipschitzOn_jacobianLipschitzConst`.
-  -  (`eq:input-output-data-input`,
-    `eq:input-output-data-output`):
+  - Eqs. `(4a)`–`(4b)` (`arXiv_-_01Apr23.tex:199-205`):
     `Papers.arxiv_2211_11258.IsInputOutputDataOn`.
-  - , :
+  - Eqs. `(5)`–`(6)` (`arXiv_-_01Apr23.tex:210-219`):
     `Papers.arxiv_2211_11258.predictedCost`,
     `Papers.arxiv_2211_11258.TrajectoryConstraintsHold`.
 - Section 3:
-  - : `Papers.arxiv_2211_11258.IsParamEstMinimizer`.
-  - : `Papers.arxiv_2211_11258.IsStateEstMinimizer`.
-  - : `Papers.arxiv_2211_11258.IsOptimalControl`.
+  - Eq. `(7)` (`arXiv_-_01Apr23.tex:246-248`): `Papers.arxiv_2211_11258.IsParamEstMinimizer`.
+  - Eq. `(8)` (`arXiv_-_01Apr23.tex:252-255`): `Papers.arxiv_2211_11258.IsStateEstMinimizer`.
+  - Eq. `(9a)` (`arXiv_-_01Apr23.tex:259-269`): `Papers.arxiv_2211_11258.IsOptimalControl`.
 - Section 4:
-  - Definition 1 (`Locally identifiable`): `Papers.arxiv_2211_11258.IsLocallyIdentifiable`.
-  - Definition 2 (`Locally observable`): `Papers.arxiv_2211_11258.IsLocallyObservable`,
+  - Definition 4.1 (`Locally identifiable`, `arXiv_-_01Apr23.tex:323-328`):
+    `Papers.arxiv_2211_11258.IsLocallyIdentifiable`.
+  - Definition 4.2 (`Locally observable`, `arXiv_-_01Apr23.tex:332-337`):
+    `Papers.arxiv_2211_11258.IsLocallyObservable`,
     `Papers.arxiv_2211_11258.isLocallyObservable_linear_of_isObservable`.
 
 ## Formalization Notes
@@ -99,7 +101,7 @@ None in these definitions; see `README.md#formalization-notes` for global vs. lo
 Lipschitz behavior in Section 5 and integral normalization in Section 6.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal InnerProductSpace Matrix
@@ -123,12 +125,12 @@ theorem euclideanNorm_eq_sqrt_dotProduct {n : ℕ} (x : EuclideanSpace ℝ (Fin 
 def symPart {n : Type*} (M : Matrix n n ℝ) : Matrix n n ℝ := M + Mᵀ
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.symPart`. -/
-theorem symPart_def {n : Type*} (M : Matrix n n ℝ) : symPart M = M + Mᵀ := rfl
+theorem symPart_def {n : Type*} (M : Matrix n n ℝ) : symPart M = M + Mᵀ := by rfl
 
 /-- Entrywise evaluation of `Papers.arxiv_2211_11258.symPart`. -/
 @[simp, grind =]
 theorem symPart_apply {n : Type*} (M : Matrix n n ℝ) (i j : n) :
-    symPart M i j = M i j + M j i := rfl
+    symPart M i j = M i j + M j i := by rfl
 
 /-- `Papers.arxiv_2211_11258.symPart M` is symmetric (`IsSymm`). -/
 theorem isSymm_symPart {n : Type*} (M : Matrix n n ℝ) : (symPart M).IsSymm := by
@@ -153,7 +155,7 @@ noncomputable def sigmaMax {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) : ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sigmaMax`. -/
 theorem sigmaMax_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) :
-    sigmaMax M = M.toEuclideanLin.singularValues 0 := rfl
+    sigmaMax M = M.toEuclideanLin.singularValues 0 := by rfl
 
 /-- `Papers.arxiv_2211_11258.sigmaMax M` is nonnegative. -/
 theorem sigmaMax_nonneg {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) : 0 ≤ sigmaMax M :=
@@ -206,7 +208,7 @@ noncomputable def signalLInfNorm {E : Type*} [NormedAddCommGroup E]
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.signalLInfNorm`. -/
 theorem signalLInfNorm_def {E : Type*} [NormedAddCommGroup E]
     (w : ℝ → E) (t₀ t₁ : ℝ) :
-    signalLInfNorm w t₀ t₁ = MeasureTheory.lpNorm w ∞ (volume.restrict (Icc t₀ t₁)) := rfl
+    signalLInfNorm w t₀ t₁ = MeasureTheory.lpNorm w ∞ (volume.restrict (Icc t₀ t₁)) := by rfl
 
 /-- `Papers.arxiv_2211_11258.signalLInfNorm` is always nonnegative. -/
 theorem signalLInfNorm_nonneg {E : Type*} [NormedAddCommGroup E]
@@ -364,7 +366,7 @@ def IsSystemCaratheodoryOn {nx nf nH ny nu : ℕ}
     (∀ t ∈ Icc t₀ t₁, y t = C.toEuclideanLin (x t))
 
 /-- Definitional characterization of `Papers.arxiv_2211_11258.IsSystemCaratheodoryOn`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSystemCaratheodoryOn_iff {nx nf nH ny nu : ℕ}
     {A : Matrix (Fin nx) (Fin nx) ℝ} {G : Matrix (Fin nx) (Fin nf) ℝ}
     {C : Matrix (Fin ny) (Fin nx) ℝ} {H : Matrix (Fin nH) (Fin nx) ℝ}
@@ -404,7 +406,7 @@ def IsGlobalFirstArgLipschitz {nf nH nu : ℕ}
     ‖f z u - f zHat u‖ ≤ ℓ * ‖z - zHat‖
 
 /-- Definitional characterization of `Papers.arxiv_2211_11258.IsOutputLipschitzOn`. -/
-@[simp, grind =]
+@[grind =]
 theorem isOutputLipschitzOn_iff {nx nf nH nu : ℕ}
     {H : Matrix (Fin nH) (Fin nx) ℝ}
     {f : EuclideanSpace ℝ (Fin nH) → EuclideanSpace ℝ (Fin nu) → EuclideanSpace ℝ (Fin nf)}
@@ -416,7 +418,7 @@ theorem isOutputLipschitzOn_iff {nx nf nH nu : ℕ}
           ℓ * ‖H.toEuclideanLin x - H.toEuclideanLin xHat‖ := Iff.rfl
 
 /-- Definitional characterization of `Papers.arxiv_2211_11258.IsGlobalFirstArgLipschitz`. -/
-@[simp, grind =]
+@[grind =]
 theorem isGlobalFirstArgLipschitz_iff {nf nH nu : ℕ}
     {f : EuclideanSpace ℝ (Fin nH) → EuclideanSpace ℝ (Fin nu) → EuclideanSpace ℝ (Fin nf)}
     {U_dom : Set (EuclideanSpace ℝ (Fin nu))} {ℓ : ℝ} :
@@ -439,7 +441,7 @@ theorem jacobianLipschitzConst_def {nx nf nH nu : ℕ}
     (Jf : EuclideanSpace ℝ (Fin nH) → EuclideanSpace ℝ (Fin nu) → Matrix (Fin nf) (Fin nH) ℝ)
     (X_dom : Set (EuclideanSpace ℝ (Fin nx))) (U_dom : Set (EuclideanSpace ℝ (Fin nu))) :
     jacobianLipschitzConst H Jf X_dom U_dom =
-      sSup {c : ℝ | ∃ x ∈ X_dom, ∃ u ∈ U_dom, c = sigmaMax (Jf (H.toEuclideanLin x) u)} := rfl
+      sSup {c : ℝ | ∃ x ∈ X_dom, ∃ u ∈ U_dom, c = sigmaMax (Jf (H.toEuclideanLin x) u)} := by rfl
 
 /-- Nonnegativity of `Papers.arxiv_2211_11258.jacobianLipschitzConst` when `X_dom`, `U_dom` are
 nonempty and the set of Jacobian singular values is bounded above. -/
@@ -507,7 +509,7 @@ def IsInputOutputDataOn {nu ny : ℕ}
     (∀ t ∈ Icc t₀ t₁, yBar t = y t + δy t)
 
 /-- Definitional characterization of `Papers.arxiv_2211_11258.IsInputOutputDataOn`. -/
-@[simp, grind =]
+@[grind =]
 theorem isInputOutputDataOn_iff {nu ny : ℕ}
     {u δu uBar : ℝ → EuclideanSpace ℝ (Fin nu)}
     {y δy yBar : ℝ → EuclideanSpace ℝ (Fin ny)}
@@ -529,7 +531,7 @@ noncomputable def predictedCost {nx nu : ℕ}
 theorem predictedCost_def {nx nu : ℕ}
     (q : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nu) → ℝ → ℝ)
     (t₁ t₂ : ℝ) (x : ℝ → EuclideanSpace ℝ (Fin nx)) (u : ℝ → EuclideanSpace ℝ (Fin nu)) :
-    predictedCost q t₁ t₂ x u = ∫ t in t₁..t₂, q (x t) (u t) t := rfl
+    predictedCost q t₁ t₂ x u = ∫ t in t₁..t₂, q (x t) (u t) t := by rfl
 
 /-- Nonnegativity of `Papers.arxiv_2211_11258.predictedCost` when `t₁ ≤ t₂` and `q ≥ 0`. -/
 theorem predictedCost_nonneg {nx nu : ℕ}
@@ -549,7 +551,7 @@ def TrajectoryConstraintsHold {nx nu k l : ℕ}
   (∀ i, r i x u = 0) ∧ (∀ j, s j x u ≤ 0)
 
 /-- Definitional characterization of `Papers.arxiv_2211_11258.TrajectoryConstraintsHold`. -/
-@[simp, grind =]
+@[grind =]
 theorem trajectoryConstraintsHold_iff {nx nu k l : ℕ}
     {r : Fin k → (ℝ → EuclideanSpace ℝ (Fin nx)) → (ℝ → EuclideanSpace ℝ (Fin nu)) → ℝ}
     {s : Fin l → (ℝ → EuclideanSpace ℝ (Fin nx)) → (ℝ → EuclideanSpace ℝ (Fin nu)) → ℝ}
@@ -559,7 +561,7 @@ theorem trajectoryConstraintsHold_iff {nx nu k l : ℕ}
 
 /-! ### 3. Section 3 Problem Formulations (`prob:par_id`, `prob:state_est`, `prob:opt_con`) -/
 
-/-- Parameter estimation problem `(4)`: `θHat ∈ Θ` has integrable fit
+/-- Parameter estimation problem `(7)`: `θHat ∈ Θ` has integrable fit
 residual on `[t₀, t₁]` and minimizes `∫ t in t₀..t₁, ‖yBar(t) - y_map θ t‖` over all integrable
 candidates `θ ∈ Θ`. -/
 def IsParamEstMinimizer {p ny : ℕ}
@@ -574,7 +576,7 @@ def IsParamEstMinimizer {p ny : ℕ}
       (∫ t in t₀..t₁, ‖yBar t - yMap θHat t‖) ≤ ∫ t in t₀..t₁, ‖yBar t - yMap θ t‖
 
 /-- Definitional characterization of `Papers.arxiv_2211_11258.IsParamEstMinimizer`. -/
-@[simp, grind =]
+@[grind =]
 theorem isParamEstMinimizer_iff {p ny : ℕ}
     {Θ : Set (EuclideanSpace ℝ (Fin p))}
     {yBar : ℝ → EuclideanSpace ℝ (Fin ny)}
@@ -587,7 +589,7 @@ theorem isParamEstMinimizer_iff {p ny : ℕ}
           (∫ t in t₀..t₁, ‖yBar t - yMap θHat t‖) ≤ ∫ t in t₀..t₁, ‖yBar t - yMap θ t‖ :=
   Iff.rfl
 
-/-- State estimation problem `(5)`: `xHat_t1 ∈ X_dom` has integrable fit
+/-- State estimation problem `(8)`: `xHat_t1 ∈ X_dom` has integrable fit
 residual on `[t₀, t₁]` and minimizes `∫ t in t₀..t₁, ‖yBar(t) - y_map x_{t₁} t‖` over all
 integrable candidates `x_{t₁} ∈ X_dom`. -/
 def IsStateEstMinimizer {nx ny : ℕ}
@@ -602,7 +604,7 @@ def IsStateEstMinimizer {nx ny : ℕ}
       (∫ t in t₀..t₁, ‖yBar t - yMap xHat_t1 t‖) ≤ ∫ t in t₀..t₁, ‖yBar t - yMap x_t1 t‖
 
 /-- Equivalence characterization of `Papers.arxiv_2211_11258.IsStateEstMinimizer`. -/
-@[simp, grind =]
+@[grind =]
 theorem isStateEstMinimizer_iff {nx ny : ℕ}
     {X_dom : Set (EuclideanSpace ℝ (Fin nx))}
     {yBar : ℝ → EuclideanSpace ℝ (Fin ny)}
@@ -615,7 +617,7 @@ theorem isStateEstMinimizer_iff {nx ny : ℕ}
           (∫ t in t₀..t₁, ‖yBar t - yMap xHat_t1 t‖) ≤ ∫ t in t₀..t₁, ‖yBar t - yMap x_t1 t‖ :=
   Iff.rfl
 
-/-- Constrained optimal control problem `(6)`: `uStar` (with predicted
+/-- Constrained optimal control problem `(9a)`: `uStar` (with predicted
 state trajectory `xStar` from `xStar(t₁) = xHat_t1`) is admissible (`uStar(t) ∈ U_dom`, satisfies
 the predicted dynamics, path constraints, and cost integrability) and minimizes
 `predictedCost q t₁ t₂` among all admissible integrable pairs `(x, u)`. -/
@@ -688,9 +690,9 @@ theorem isOptimalControl_def {nx nf nH nu k l : ℕ}
           predictedCost q t₁ t₂ xStar uStar ≤ predictedCost q t₁ t₂ x u :=
   Iff.rfl
 
-/-! ### 4. Local Identifiability & Observability (Section 4 Definitions 1 & 2) -/
+/-! ### 4. Local Identifiability & Observability (Section 4 Definitions 4.1 & 4.2) -/
 
-/-- **Definition 1 (Locally identifiable)**: for Lebesgue-almost every parameter vector `θ ∈ Θ`,
+/-- **Definition 4.1 (Locally identifiable)**: for Lebesgue-almost every parameter vector `θ ∈ Θ`,
 there exists a relative neighborhood `N ⊆ Θ` such that for every `θHat ∈ N`, output agreement on
 `[0, ∞)` implies `θ = θHat`. -/
 def IsLocallyIdentifiable {p ny : ℕ}
@@ -711,7 +713,7 @@ theorem isLocallyIdentifiable_iff {p ny : ℕ}
           ∀ θHat ∈ N, ((∀ t : ℝ, 0 ≤ t → yMap θ t = yMap θHat t) ↔ θ = θHat) :=
   Iff.rfl
 
-/-- **Definition 2 (Locally observable)**: for every `τ ≥ 0`, input `u`, and Lebesgue-almost every
+/-- **Definition 4.2 (Locally observable)**: for every `τ ≥ 0`, input `u`, and Lebesgue-almost every
 state `xτ ∈ X_dom`, there exists a relative neighborhood `N ⊆ X_dom` such that for every
 `xτHat ∈ N`, output agreement on `[τ, ∞)` implies `xτ = xτHat`. Here `yMap u τ xτ t` is the
 output at time `t` along the trajectory passing through `xτ` at time `τ`. -/
@@ -818,6 +820,12 @@ theorem isLocallyObservable_linear_of_isObservable {nx nu ny : ℕ}
     rfl
 
 end GenericSystem
+
+attribute [nolint defsWithUnderscore]
+  symPart sigmaMax signalLInfNorm IsZeroOneMatrix IsSystemTrajectoryOn IsSystemCaratheodoryOn
+  IsOutputLipschitzOn IsGlobalFirstArgLipschitz jacobianLipschitzConst IsInputOutputDataOn
+  predictedCost TrajectoryConstraintsHold IsParamEstMinimizer IsStateEstMinimizer
+  IsOptimalControl IsLocallyIdentifiable IsLocallyObservable
 
 end Papers.arxiv_2211_11258
 

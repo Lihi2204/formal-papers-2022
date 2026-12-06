@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Khazali, H. Daghigh, A. Alidadi,
-   "Generators for the elliptic curve $E_{(p,q)} : y^2 = x^3 - p^2x + q^2$", arXiv:2206.05740,
+   "Generators for the elliptic curve $E_{(p,q)} : y^2 = x^3 - p^2x + q^2$", arXiv:2206.05740v1,
    https://arxiv.org/abs/2206.05740. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,7 +48,7 @@ proves triviality of the rational torsion subgroup $E_{(p,q)}(\mathbb{Q})_\mathr
   invariants (`main.tex:157, 168`), $3, 5 \nmid \Delta'$, Proposition 2.1,
   Silverman canonical height normalization, and trivial torsion.
 
-## Formalization notes
+## Formalization Notes
 
 * `main.tex:148` defines $\hat{h}(P) = \lim_{n \to \infty} h(2^n P) / 4^n$ without the factor
   $\frac{1}{2}$, whereas `main.tex:154-207` uses Silverman's normalization with the $\frac{1}{2}$
@@ -64,14 +64,17 @@ open WeierstrassCurve Affine IsDedekindDomain IsLocalRing
 /-! ### Curve definitions and Weierstrass invariants -/
 
 /-- Integral Weierstrass model `E_{(p,q)} : y² = x³ - p² x + q²` over `ℤ`. -/
+@[nolint defsWithUnderscore]
 abbrev curvePQ (p q : ℕ) : WeierstrassCurve ℤ :=
   ⟨0, 0, 0, -((p : ℤ) ^ 2), (q : ℤ) ^ 2⟩
 
 /-- Rational Weierstrass model `E_{(p,q)} : y² = x³ - p² x + q²` over `ℚ`. -/
+@[nolint defsWithUnderscore]
 abbrev curvePQRat (p q : ℕ) : WeierstrassCurve ℚ :=
   (curvePQ p q).baseChange ℚ
 
 /-- Reduced discriminant `Δ' = 4 p⁶ - 27 q⁴` satisfying `Δ = 16 Δ'`. -/
+@[nolint defsWithUnderscore]
 def deltaPrime (p q : ℕ) : ℤ :=
   4 * (p : ℤ) ^ 6 - 27 * (q : ℤ) ^ 4
 
@@ -300,6 +303,7 @@ variable {F : Type*} [Field F] [Height.AdmissibleAbsValues F] [DecidableEq F]
 
 /-- Silverman's normalized canonical height `ĥ(P) = (1 / 2) * P.canonicalHeight`, i.e.,
 `lim_{n → ∞} (1 / 2) * h(x(2^n P)) / 4^n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def silvCanonicalHeight (P : W.Point) : ℝ :=
   (1 / 2 : ℝ) * P.canonicalHeight
 
@@ -308,6 +312,7 @@ theorem silvCanonicalHeight_def (P : W.Point) :
   rfl
 
 /-- Silverman's normalized Néron–Tate pairing `⟨P, Q⟩ = (1 / 2) * neronTatePairing W P Q`. -/
+@[nolint defsWithUnderscore]
 noncomputable def silvNeronTatePairing (W : WeierstrassCurve.Affine F) [W.IsElliptic] :
     LinearMap.BilinMap ℤ W.Point ℝ :=
   (1 / 2 : ℝ) • neronTatePairing W
@@ -341,7 +346,7 @@ theorem silvCanonicalHeight_nsmul [W.IsElliptic] (n : ℕ) (P : W.Point) :
   simp only [silvCanonicalHeight, Point.canonicalHeight_nsmul]
   ring
 
-theorem silvCanonicalHeight_eq_zero_of_isOfFinAddOrder [W.IsElliptic] {P : W.Point}
+theorem silvCanonicalHeight_eq_zero_of_isOfFinAddOrder {P : W.Point}
     (h : IsOfFinAddOrder P) : silvCanonicalHeight P = 0 := by
   simp [silvCanonicalHeight, Point.canonicalHeight_eq_zero_of_isOfFinAddOrder h]
 
@@ -354,8 +359,8 @@ theorem silvCanonicalHeight_eq_zero_iff_isOfFinAddOrder [W.IsElliptic]
 theorem silvNeronTatePairing_apply [W.IsElliptic] (P Q : W.Point) :
     silvNeronTatePairing W P Q =
       (silvCanonicalHeight (P + Q) - silvCanonicalHeight P - silvCanonicalHeight Q) / 2 := by
-  simp only [silvNeronTatePairing, LinearMap.smul_apply, smul_eq_mul, neronTatePairing_apply,
-    silvCanonicalHeight]
+  simp only [silvCanonicalHeight, silvNeronTatePairing, LinearMap.smul_apply, smul_eq_mul,
+    neronTatePairing_apply]
   ring
 
 @[simp]
@@ -374,6 +379,7 @@ theorem silvCanonicalHeight_add_add_sub [W.IsElliptic] (P Q : W.Point) :
   linarith [Point.canonicalHeight_parallelogram_law P Q]
 
 /-- Silverman's normalized pairing descended to `PointModTorsion W`. -/
+@[nolint defsWithUnderscore]
 noncomputable def silvNeronTatePairingModTorsion (W : WeierstrassCurve.Affine F) [W.IsElliptic] :
     LinearMap.BilinMap ℤ (PointModTorsion W) ℝ :=
   (1 / 2 : ℝ) • neronTatePairingModTorsion W

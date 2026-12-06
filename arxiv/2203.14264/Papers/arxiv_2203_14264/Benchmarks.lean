@@ -239,7 +239,8 @@ theorem exists_multiUser_multiMode_capMimo_witness :
   have he₀_norm : ‖e₀‖ = 1 := by simp [e₀, PiLp.norm_single]
   have hθ_eq (k : Fin 2) (s : EuclideanSpace ℝ (Fin 3)) :
       θ k s = fourierBasis3D 1 L (modes k) s • e₀ := by
-    change truncatedPattern 1 L N (unpackFourierVec N (W k)) s = _
+    dsimp only [θ]
+    rw [reconstructOptPattern_def]
     exact reconstructOptPattern_single_zero (hmodes_mem k) s
   have hgain (k j : Fin 2) : channelGainVec μ S_T (G k) (θ j) = if k = j then e₀ else 0 := by
     rw [channelGainVec_def]
@@ -252,7 +253,8 @@ theorem exists_multiUser_multiMode_capMimo_witness :
       change (matVecMul (star (fourierBasis3D 1 L (modes k) s) • (1 : Matrix (Fin 3) (Fin 3) ℂ))
         (fourierBasis3D 1 L (modes j) s • e₀)) i = _
       rw [matVecMul_smul_left, matVecMul_smul, matVecMul_one, smul_smul]
-    rw [hfun, integral_smul_const, hOrtho (modes k) (hmodes_mem k) (modes j) (hmodes_mem j)]
+    rw [hfun, integral_smul_const, (isOrthonormalModeSet_def _ _ _ _ _).mp hOrtho
+      (modes k) (hmodes_mem k) (modes j) (hmodes_mem j)]
     by_cases hkj : k = j
     · subst hkj
       simp
@@ -280,6 +282,7 @@ theorem exists_multiUser_multiMode_capMimo_witness :
 /-! ### Section IV-A Simulation Parameters and Physical Channel Exactness -/
 
 /-- Square planar aperture side length $L_x = L_y = 0.5\;\mathrm{m}$. -/
+@[nolint defsWithUnderscore]
 def simApertureLen : ℝ := 0.5
 
 theorem simApertureLen_def : simApertureLen = 0.5 := by rfl
@@ -289,6 +292,7 @@ theorem simApertureLen_pos : 0 < simApertureLen := by
   norm_num
 
 /-- Physical transmit aperture surface area $A_{\mathrm{T}} = L_x L_y = 0.25\;\mathrm{m}^2$. -/
+@[nolint defsWithUnderscore]
 def simApertureArea : ℝ := 0.25
 
 theorem simApertureArea_def : simApertureArea = 0.25 := by rfl
@@ -298,11 +302,13 @@ theorem simApertureArea_pos : 0 < simApertureArea := by
   norm_num
 
 /-- Reserved 3D Fourier expansion truncation orders $(N_x, N_y, N_z) = (5, 5, 0)$. -/
+@[nolint defsWithUnderscore]
 def simModeOrders : Fin 3 → ℕ := ![5, 5, 0]
 
 theorem simModeOrders_def : simModeOrders = ![5, 5, 0] := by rfl
 
 /-- Free-space intrinsic wave impedance $Z_0 = 376.73\;\Omega$. -/
+@[nolint defsWithUnderscore]
 def simImpedance : ℝ := 376.73
 
 theorem simImpedance_def : simImpedance = 376.73 := by rfl
@@ -312,6 +318,7 @@ theorem simImpedance_pos : 0 < simImpedance := by
   norm_num
 
 /-- Carrier frequency $f = 2.4\;\mathrm{GHz}$. -/
+@[nolint defsWithUnderscore]
 def simFreq : ℝ := 2.4e9
 
 theorem simFreq_def : simFreq = 2.4e9 := by rfl
@@ -321,6 +328,7 @@ theorem simFreq_pos : 0 < simFreq := by
   norm_num
 
 /-- Maximum total transmit power budget $P_{\mathrm{T}} = 10^{-4}\;\mathrm{A}^2$. -/
+@[nolint defsWithUnderscore]
 def simMaxPower : ℝ := 1e-4
 
 theorem simMaxPower_def : simMaxPower = 1e-4 := by rfl
@@ -330,6 +338,7 @@ theorem simMaxPower_pos : 0 < simMaxPower := by
   norm_num
 
 /-- Receiver noise variance $\sigma^2 = 5.6 \times 10^{-3}\;\mathrm{V}^2/\mathrm{m}^2$. -/
+@[nolint defsWithUnderscore]
 def simNoiseVar : ℝ := 5.6e-3
 
 theorem simNoiseVar_def : simNoiseVar = 5.6e-3 := by rfl
@@ -339,12 +348,14 @@ theorem simNoiseVar_pos : 0 < simNoiseVar := by
   norm_num
 
 /-- Numerical quadrature sampling count $I_s = 1024$ for aperture integrals. -/
+@[nolint defsWithUnderscore]
 def simNumSamples : ℕ := 1024
 
 theorem simNumSamples_def : simNumSamples = 1024 := by rfl
 
 /-- Eight off-plane receiver positions at $(\pm 1, \pm 1, 30)\;\mathrm{m}$ and
 $(\pm 5, \pm 5, 30)\;\mathrm{m}$. -/
+@[nolint defsWithUnderscore]
 def simReceiverPositions (k : Fin 8) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 (![
     ![1, 1, 30], ![1, -1, 30], ![-1, 1, 30], ![-1, -1, 30],

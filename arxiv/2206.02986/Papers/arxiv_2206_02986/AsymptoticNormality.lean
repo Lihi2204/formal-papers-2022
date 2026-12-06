@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 
 Formalization of the centered score-variance limit under Hellinger misspecification and the
 repaired central limit theorem / Slutsky asymptotic normality for the hierarchical maximum
-likelihood hyperparameter estimator (`\label{S3_Appendix}`) from Zhang, Chen, Feng, and Lu
+likelihood hyperparameter estimator (`S3 Appendix`) from Zhang, Chen, Feng, and Lu
 ("On a framework of data assimilation for neuronal networks", `arXiv:2206.02986v1`), proved under
 standard Lean axioms.
 
@@ -44,11 +44,11 @@ standard Lean axioms.
 ## Source correspondence
 
 - `On_a_framework_of_data_assimilation_for_neuronal_networks.tex`:
-  `\label{Thm:1}` and `\label{S3_Appendix}` (Lyapunov/Lindeberg–Feller CLT and Slutsky ratio step).
+  `Theorem 1` and `S3 Appendix` (Lyapunov/Lindeberg–Feller CLT and Slutsky ratio step).
 
 ## Formalization notes
 
-1. **Signed rescaled error and $\sqrt{n}\,\varepsilon(m_n) \to 0$ rate (`\label{S3_Appendix}`)**:
+1. **Signed rescaled error and $\sqrt{n}\,\varepsilon(m_n) \to 0$ rate (`S3 Appendix`)**:
    the source display writes $\sqrt{N}|\hat{h} - \tilde{h}|$ with an absolute value (which cannot
    converge to a centered Gaussian law since it is nonnegative) and omits the Hellinger bias rate
    $\sqrt{n}\,\varepsilon(m_n) \to 0$
@@ -260,12 +260,13 @@ theorem score_variance_tendsto
 
 end ScoreVarianceAndHelpers
 
-/-! ### Section 2: Repaired Asymptotic Normality (`\label{S3_Appendix}`) -/
+/-! ### Section 2: Repaired Asymptotic Normality (`S3 Appendix`) -/
 
 section LocalMleNormality
 
 /-- Sequential empirical negative log-likelihood along $m : \mathbb{N} \to \mathbb{N}$:
 $L_{n, m_n}(\omega, h) = -\frac{1}{n} \sum_{i=0}^{n-1} \log p_{m_n}(h, Y_{n,i}(\omega))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalSeqNegLogLik {Y : Type*} (p : ℕ → ℝ → Y → ℝ) (m : ℕ → ℕ)
     {Ω : ℕ → Type*} (Yobs : (n : ℕ) → Fin n → Ω n → Y) (n : ℕ) (ω : Ω n) (h : ℝ) : ℝ :=
   -(n : ℝ)⁻¹ * ∑ i : Fin n, Real.log (p (m n) h (Yobs n i ω))
@@ -283,7 +284,7 @@ theorem empiricalSeqNegLogLik_apply {Y : Type*} (p : ℕ → ℝ → Y → ℝ) 
     empiricalSeqNegLogLik p m Yobs n ω h =
       -(n : ℝ)⁻¹ * ∑ i : Fin n, Real.log (p (m n) h (Yobs n i ω)) := by rfl
 
-/-- **Repaired Theorem 1 (Standardized asymptotic normality of local MLE, `\label{S3_Appendix}`)**:
+/-- **Repaired Theorem 1 (Standardized asymptotic normality of local MLE, `S3 Appendix`)**:
 along a parameter dimension sequence $m_n \to \infty$ satisfying $\sqrt{n}\,\varepsilon(m_n) \to 0$,
 under regularity conditions `(R1)`–`(R4)` (including `(R3)`'s fourth-moment score bound and the
 repaired $L^2$ second-log-derivative bound) and local root identifiability, the standardized
@@ -853,7 +854,7 @@ theorem mleHyperparam_asymptotic_normal
 
 /-- **Repaired Theorem 1 (Unstandardized asymptotic normality with variance $K_\infty^{-1}$)**:
 under the hypotheses of `mleHyperparam_asymptotic_normal`, $\sqrt{n}(\hat{h}_n - \tilde{h})$
-converges in distribution to $\mathcal{N}(0, K_\infty^{-1})$ (`\label{S3_Appendix}`). -/
+converges in distribution to $\mathcal{N}(0, K_\infty^{-1})$ (`S3 Appendix`). -/
 theorem mleHyperparam_asymptotic_normal_invFisher
     {Y : Type*} [MeasurableSpace Y] {ν : Measure Y}
     {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]

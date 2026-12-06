@@ -11,7 +11,6 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_06986.DisplacementMonotonicity
 public import Papers.arxiv_2209_06986.ReducedSystem
 
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -19,6 +18,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Topology.Order.IntermediateValue
+import Papers.arxiv_2209_06986.DisplacementMonotonicity
 
 /-!
 # Global Escape Outside the Period Annulus for the Reduced System (13)

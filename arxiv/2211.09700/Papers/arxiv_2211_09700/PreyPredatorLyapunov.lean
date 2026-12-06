@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Goh–Volterra Analysis and Parameterized Local Lyapunov Repair for $E_7$
 
-Theorem 4.2 (`\label{grlya}`, `abb.tex:754-790`) of `arXiv:2211.09700v1`
+Theorem 4.2 (`abb.tex:754-790`) of `arXiv:2211.09700v1`
 (*Granular $F$-transform and its application* by Abha Tripathi, S. P. Tiwari, and J. Kavikumar),
 formalized under standard Lean axioms.
 
@@ -38,11 +38,14 @@ formalized under standard Lean axioms.
 - **Global stability and orbital-derivative counterexamples (`abb.tex:754-790`)**:
   `erratum_thm4_2_coexistence_equilibrium_blocks_global`,
   `erratum_thm4_2_gohVolterra_deriv_vanishes_and_pos`,
-  `erratum_thm4_2_not_global_parameterizedLyapunovStable`.
+  `erratum_thm4_2_not_global_parameterizedLyapunovStable`,
+  `erratum_thm4_2_not_global_decoupledParameterizedLyapunovStable`.
 - **Repaired local quadratic Lyapunov and exponential decay theorems (crisp and fuzzy)**:
   `preyPredatorQuadraticLyapunov`, `exists_ball_lyapunov_and_expDecay_eqE7`,
   `exists_ball_isParameterizedLyapunovStableOn_eqE7`,
-  `stableEqE7Coeff_parameterizedLyapunovStable_and_not_global`.
+  `exists_ball_isDecoupledParameterizedLyapunovStableOn_eqE7`,
+  `stableEqE7Coeff_parameterizedLyapunovStable_and_not_global`,
+  `decoupledStableEqE7Coeff_decoupledParameterizedLyapunovStable_and_not_global`.
 
 ## Source correspondence
 
@@ -54,11 +57,14 @@ From Section 4.2 of `abb.tex` (`arXiv:2211.09700v1`, lines
 - Counterexamples to global asymptotic stability and negative orbital definiteness:
   `erratum_thm4_2_coexistence_equilibrium_blocks_global`,
   `erratum_thm4_2_gohVolterra_deriv_vanishes_and_pos`,
-  `erratum_thm4_2_not_global_parameterizedLyapunovStable`.
+  `erratum_thm4_2_not_global_parameterizedLyapunovStable`,
+  `erratum_thm4_2_not_global_decoupledParameterizedLyapunovStable`.
 - Repaired local quadratic Lyapunov stability and exponential decay (crisp and fuzzy-parameterized
   on positive-orthant balls): `preyPredatorQuadraticLyapunov`,
   `exists_ball_lyapunov_and_expDecay_eqE7`, `exists_ball_isParameterizedLyapunovStableOn_eqE7`,
-  `stableEqE7Coeff_parameterizedLyapunovStable_and_not_global`.
+  `exists_ball_isDecoupledParameterizedLyapunovStableOn_eqE7`,
+  `stableEqE7Coeff_parameterizedLyapunovStable_and_not_global`,
+  `decoupledStableEqE7Coeff_decoupledParameterizedLyapunovStable_and_not_global`.
 
 ## Formalization Notes
 
@@ -163,7 +169,7 @@ theorem gohVolterra_orbitalDeriv_eq {a₁ a₂ a₃ a₄ a₅ : ℝ} {xe x : Fin
   linear_combination (x 0 - xe 0) * hf0 + (x 1 - xe 1) * hf1 + (x 2 - xe 2) * hf2
 
 /-- Chain-rule time derivative of `gohVolterraLyapunov xe` along any differentiable positive
-solution of `preyPredatorField` (`\label{grlya}`, `abb.tex:760`). -/
+solution of `preyPredatorField` (`abb.tex:760`, Theorem 4.2). -/
 theorem hasDerivAt_gohVolterraLyapunov_comp {a₁ a₂ a₃ a₄ a₅ : ℝ} {xe : Fin 3 → ℝ}
     (hxe : ∀ c, 0 < xe c) {γ : ℝ → Fin 3 → ℝ} {t : ℝ}
     (hpos : ∀ c, 0 < γ t c)
@@ -577,5 +583,172 @@ theorem stableEqE7Coeff_parameterizedLyapunovStable_and_not_global :
     linarith
   exact ⟨hk, erratum_thm4_2_not_global_parameterizedLyapunovStable (fun k ↦ (hk k).1) h1 h1 hne,
     exists_ball_isParameterizedLyapunovStableOn_eqE7 (fun k ↦ (hk k).1) hpos hstab⟩
+
+/-! ### Decoupled-RDM Theorem 4.2 global counterexample and local quadratic Lyapunov repair -/
+
+/-- Decoupled-RDM global-stability counterexample to Theorem 4.2: if
+`a₃ * √(a₁ * a₂) ≠ a₄ + a₅` at some `α₀ ∈ [0, 1]` and `μa₀ : Fin 5 → [0, 1]`, then `eqE7` is
+not globally `IsDecoupledParameterizedLyapunovStableOn` on `(0, ∞)³`. -/
+theorem erratum_thm4_2_not_global_decoupledParameterizedLyapunovStable
+    {a : Fin 5 → FuzzyNumber} (ha : ∀ k, (a k).IsPositive) {α₀ : ℝ}
+    (hα₀ : α₀ ∈ Set.Icc (0 : ℝ) 1) {μa₀ : Fin 5 → ℝ}
+    (hμa₀ : ∀ k, μa₀ k ∈ Set.Icc (0 : ℝ) 1)
+    (hne : (a 2).hmf α₀ (μa₀ 2) * Real.sqrt ((a 0).hmf α₀ (μa₀ 0) * (a 1).hmf α₀ (μa₀ 1)) ≠
+      (a 3).hmf α₀ (μa₀ 3) + (a 4).hmf α₀ (μa₀ 4)) :
+    ¬ IsDecoupledParameterizedLyapunovStableOn a (fun _ _ ↦ {x | ∀ c, 0 < x c})
+      (fun α μa ↦ eqE7 ((a 0).hmf α (μa 0)) ((a 1).hmf α (μa 1)) ((a 2).hmf α (μa 2))
+        ((a 3).hmf α (μa 3)) ((a 4).hmf α (μa 4))) := by
+  rw [isDecoupledParameterizedLyapunovStableOn_def]
+  rintro ⟨V, hV⟩
+  have hlyap := hV α₀ hα₀ μa₀ hμa₀
+  rw [isLyapunovFunctionOn_def] at hlyap
+  have hp : ∀ k, 0 < (a k).hmf α₀ (μa₀ k) := fun k ↦ (ha k).hmf_pos α₀ (hμa₀ k)
+  let x₆ : Fin 3 → ℝ :=
+    eqE6 ((a 2).hmf α₀ (μa₀ 2)) ((a 3).hmf α₀ (μa₀ 3)) ((a 4).hmf α₀ (μa₀ 4))
+  let x₇ : Fin 3 → ℝ :=
+    eqE7 ((a 0).hmf α₀ (μa₀ 0)) ((a 1).hmf α₀ (μa₀ 1)) ((a 2).hmf α₀ (μa₀ 2))
+      ((a 3).hmf α₀ (μa₀ 3)) ((a 4).hmf α₀ (μa₀ 4))
+  have hx₆_pos : x₆ ∈ {x : Fin 3 → ℝ | ∀ c, 0 < x c} := eqE6_pos (hp 2) (hp 3) (hp 4)
+  have hx₆_ne : x₆ ≠ x₇ := by
+    intro h
+    have hc := congr_fun h 2
+    dsimp only [x₆, x₇] at hc
+    rw [eqE6_two, eqE7_two, div_eq_iff (hp 2).ne'] at hc
+    exact hne (by linarith)
+  have hdec := hlyap.2.2.2.2.2.2 x₆ hx₆_pos hx₆_ne
+  have hfield : hmfPreyPredatorField a α₀ μa₀ x₆ = 0 := by
+    rw [hmfPreyPredatorField_def, ← isPreyPredatorEquilibrium_def]
+    exact isPreyPredatorEquilibrium_eqE6 _ _ _ _ (hp 2)
+  rw [hfield, map_zero] at hdec
+  linarith
+
+/-- Decoupled-RDM repaired local Theorem 4.2 (`abb.tex:379-386, 754-790`): for any positive fuzzy
+parameter tuple `a : Fin 5 → FuzzyNumber` such that `xe α μa = eqE7 (a_k.hmf α (μa k))` is
+pointwise strictly positive and `IsDecoupledLocallyAsymptoticallyFuzzyStable`, there exist
+positive-orthant ball neighborhoods `D α μa = Metric.ball (xe α μa) (δ₁ α μa)` on which
+`IsDecoupledParameterizedLyapunovStableOn a D xe` holds, together with cut-wise positive-orthant
+invariance, dynamical local asymptotic stability, and local exponential decay at every `α ∈ [0, 1]`
+and independent `μa : Fin 5 → [0, 1]`. -/
+theorem exists_ball_isDecoupledParameterizedLyapunovStableOn_eqE7 {a : Fin 5 → FuzzyNumber}
+    (ha : ∀ k, (a k).IsPositive)
+    (hpos : ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) → ∀ c,
+      0 < eqE7 ((a 0).hmf α (μa 0)) ((a 1).hmf α (μa 1)) ((a 2).hmf α (μa 2))
+        ((a 3).hmf α (μa 3)) ((a 4).hmf α (μa 4)) c)
+    (hstab : IsDecoupledLocallyAsymptoticallyFuzzyStable a
+      (fun α μa ↦ eqE7 ((a 0).hmf α (μa 0)) ((a 1).hmf α (μa 1)) ((a 2).hmf α (μa 2))
+        ((a 3).hmf α (μa 3)) ((a 4).hmf α (μa 4)))) :
+    let xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ := fun α μa ↦
+      eqE7 ((a 0).hmf α (μa 0)) ((a 1).hmf α (μa 1)) ((a 2).hmf α (μa 2))
+        ((a 3).hmf α (μa 3)) ((a 4).hmf α (μa 4))
+    ∃ δ₁ : ℝ → (Fin 5 → ℝ) → ℝ,
+      (∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+        0 < δ₁ α μa ∧ Metric.ball (xe α μa) (δ₁ α μa) ⊆ {x | ∀ c, 0 < x c}) ∧
+      IsDecoupledParameterizedLyapunovStableOn a
+        (fun α μa ↦ Metric.ball (xe α μa) (δ₁ α μa)) xe ∧
+      (∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+        IsDynamicallyLocallyAsymptoticallyStable (hmfPreyPredatorField a α μa) (xe α μa) ∧
+        ∃ δ₂ > (0 : ℝ), ∃ K ≥ (1 : ℝ), ∃ γ > (0 : ℝ),
+          ∀ x : ℝ → Fin 3 → ℝ, ContinuousOn x (Set.Ici 0) →
+            (∀ t ∈ Set.Ici (0 : ℝ),
+              HasDerivWithinAt x (hmfPreyPredatorField a α μa (x t)) (Set.Ici 0) t) →
+            ‖x 0 - xe α μa‖ < δ₂ →
+            ∀ t ≥ (0 : ℝ), (∀ c, 0 < x t c) ∧
+              ‖x t - xe α μa‖ ≤ K * Real.exp (-γ * t) * ‖x 0 - xe α μa‖) := by
+  classical
+  intro xe
+  have hcrisp : ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+      (∃ δ₁ > (0 : ℝ), Metric.ball (xe α μa) δ₁ ⊆ {x | ∀ c, 0 < x c} ∧
+        IsLyapunovFunctionOn (hmfPreyPredatorField a α μa)
+          (Metric.ball (xe α μa) δ₁) (xe α μa)
+          (preyPredatorQuadraticLyapunov
+            ((a 0).hmf α (μa 0)) ((a 1).hmf α (μa 1)) ((a 2).hmf α (μa 2))
+            ((a 3).hmf α (μa 3)) ((a 4).hmf α (μa 4)) (xe α μa))) ∧
+      (∃ δ₂ > (0 : ℝ), ∃ K ≥ (1 : ℝ), ∃ γ > (0 : ℝ),
+        ∀ x : ℝ → Fin 3 → ℝ, ContinuousOn x (Set.Ici 0) →
+          (∀ t ∈ Set.Ici (0 : ℝ),
+            HasDerivWithinAt x (hmfPreyPredatorField a α μa (x t)) (Set.Ici 0) t) →
+          ‖x 0 - xe α μa‖ < δ₂ →
+          ∀ t ≥ (0 : ℝ), (∀ c, 0 < x t c) ∧
+            ‖x t - xe α μa‖ ≤ K * Real.exp (-γ * t) * ‖x 0 - xe α μa‖) := fun α hα μa hμa ↦ by
+    have hp : ∀ k, 0 < (a k).hmf α (μa k) := fun k ↦ (ha k).hmf_pos α (hμa k)
+    have hJ : (preyPredatorJacobian
+        ((a 0).hmf α (μa 0)) ((a 1).hmf α (μa 1)) ((a 2).hmf α (μa 2))
+        ((a 3).hmf α (μa 3)) ((a 4).hmf α (μa 4)) (xe α μa)).IsHurwitzStable := by
+      have hpt := (isDecoupledLocallyAsymptoticallyFuzzyStable_def a xe).mp hstab α hα μa hμa
+      simpa only [hmfPreyPredatorJacobian_def] using hpt.2
+    have hex := exists_ball_lyapunov_and_expDecay_eqE7
+      (hp 0) (hp 1) (hp 2) (hp 3) (hp 4) (hpos α hα μa hμa) hJ
+    refine ⟨?_, ?_⟩
+    · simpa only [hmfPreyPredatorField_def] using hex.2.1
+    · simpa only [hmfPreyPredatorField_def] using hex.2.2
+  let δ₁ : ℝ → (Fin 5 → ℝ) → ℝ := fun α μa ↦
+    if h : α ∈ Set.Icc (0 : ℝ) 1 ∧ ∀ k, μa k ∈ Set.Icc (0 : ℝ) 1 then
+      (hcrisp α h.1 μa h.2).1.choose
+    else 1
+  let V : ℝ → (Fin 5 → ℝ) → (Fin 3 → ℝ) → ℝ := fun α μa ↦
+    preyPredatorQuadraticLyapunov
+      ((a 0).hmf α (μa 0)) ((a 1).hmf α (μa 1)) ((a 2).hmf α (μa 2))
+      ((a 3).hmf α (μa 3)) ((a 4).hmf α (μa 4)) (xe α μa)
+  have hδ_eq : ∀ {α : ℝ} {μa : Fin 5 → ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1)
+      (hμa : ∀ k, μa k ∈ Set.Icc (0 : ℝ) 1),
+      δ₁ α μa = (hcrisp α hα μa hμa).1.choose := fun hα hμa ↦ by
+    dsimp only [δ₁]
+    exact dite_eq_left_of_eq_true (eq_true ⟨hα, hμa⟩)
+  have hdlas := hstab.isDynamicallyLocallyAsymptoticallyStable
+  refine ⟨δ₁, fun α hα μa hμa ↦ ?_, ?_, fun α hα μa hμa ↦ ?_⟩
+  · rw [hδ_eq hα hμa]
+    exact ⟨(hcrisp α hα μa hμa).1.choose_spec.1, (hcrisp α hα μa hμa).1.choose_spec.2.1⟩
+  · rw [isDecoupledParameterizedLyapunovStableOn_def]
+    refine ⟨V, fun α hα μa hμa ↦ ?_⟩
+    rw [hδ_eq hα hμa]
+    exact (hcrisp α hα μa hμa).1.choose_spec.2.2
+  · exact ⟨hdlas α hα μa hμa, (hcrisp α hα μa hμa).2⟩
+
+/-- Joint intended-domain decoupled non-crisp positive fuzzy witness for repaired Theorem 4.2: on
+`decoupledStableEqE7Coeff`, `eqE7` fails global `IsDecoupledParameterizedLyapunovStableOn` on
+`(0, ∞)³`, while satisfying local `IsDecoupledParameterizedLyapunovStableOn`, positive-orthant
+invariance, dynamical local asymptotic stability, and exponential decay on positive-orthant balls
+across all `α ∈ [0, 1]` and independent `μa : Fin 5 → [0, 1]`. -/
+theorem decoupledStableEqE7Coeff_decoupledParameterizedLyapunovStable_and_not_global :
+    let xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ := fun α μa ↦
+      eqE7 ((decoupledStableEqE7Coeff 0).hmf α (μa 0))
+        ((decoupledStableEqE7Coeff 1).hmf α (μa 1))
+        ((decoupledStableEqE7Coeff 2).hmf α (μa 2))
+        ((decoupledStableEqE7Coeff 3).hmf α (μa 3))
+        ((decoupledStableEqE7Coeff 4).hmf α (μa 4))
+    (∀ k, (decoupledStableEqE7Coeff k).IsPositive ∧
+      (decoupledStableEqE7Coeff k).lower 0 < (decoupledStableEqE7Coeff k).upper 0) ∧
+    (¬ IsDecoupledParameterizedLyapunovStableOn decoupledStableEqE7Coeff
+      (fun _ _ ↦ {x | ∀ c, 0 < x c}) xe) ∧
+    ∃ δ₁ : ℝ → (Fin 5 → ℝ) → ℝ,
+      (∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+        0 < δ₁ α μa ∧ Metric.ball (xe α μa) (δ₁ α μa) ⊆ {x | ∀ c, 0 < x c}) ∧
+      IsDecoupledParameterizedLyapunovStableOn decoupledStableEqE7Coeff
+        (fun α μa ↦ Metric.ball (xe α μa) (δ₁ α μa)) xe ∧
+      (∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+        IsDynamicallyLocallyAsymptoticallyStable
+          (hmfPreyPredatorField decoupledStableEqE7Coeff α μa) (xe α μa) ∧
+        ∃ δ₂ > (0 : ℝ), ∃ K ≥ (1 : ℝ), ∃ γ > (0 : ℝ),
+          ∀ x : ℝ → Fin 3 → ℝ, ContinuousOn x (Set.Ici 0) →
+            (∀ t ∈ Set.Ici (0 : ℝ),
+              HasDerivWithinAt x
+                (hmfPreyPredatorField decoupledStableEqE7Coeff α μa (x t)) (Set.Ici 0) t) →
+            ‖x 0 - xe α μa‖ < δ₂ →
+            ∀ t ≥ (0 : ℝ), (∀ c, 0 < x t c) ∧
+              ‖x t - xe α μa‖ ≤ K * Real.exp (-γ * t) * ‖x 0 - xe α μa‖) := by
+  intro xe
+  obtain ⟨hk, hpos, hstab⟩ := decoupledStableEqE7Coeff_isPositive_and_decoupledFuzzyStable
+  have h1 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+  have hne : (decoupledStableEqE7Coeff 2).hmf 1 1 *
+      Real.sqrt ((decoupledStableEqE7Coeff 0).hmf 1 1 *
+        (decoupledStableEqE7Coeff 1).hmf 1 1) ≠
+      (decoupledStableEqE7Coeff 3).hmf 1 1 + (decoupledStableEqE7Coeff 4).hmf 1 1 := by
+    obtain ⟨hv0, hv1, hv2, hv3, hv4⟩ := decoupledStableEqE7Coeff_hmf_one 1
+    rw [hv0, hv1, hv2, hv3, hv4, show (2 : ℝ) * 5 = 10 by norm_num]
+    have h10 : Real.sqrt 10 < 4 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+    linarith
+  exact ⟨hk, erratum_thm4_2_not_global_decoupledParameterizedLyapunovStable
+      (fun k ↦ (hk k).1) h1 (fun _ ↦ h1) hne,
+    exists_ball_isDecoupledParameterizedLyapunovStableOn_eqE7 (fun k ↦ (hk k).1) hpos hstab⟩
 
 end Papers.arxiv_2211_09700

@@ -33,10 +33,10 @@ import Mathlib.Tactic.Ring
 Formalizes the bounded-randomness transformation (`main.tex:205,574`) and **Theorem 1.1**
 (`main.tex:205-206`):
 
-* **Explicit polynomial complexity bounds** (`stdLocalConfig`, `polyDegExp`): proves that for the
-  canonical configuration `stdLocalConfig Δ`, `nearMISQueryBound`, `completeMISQueryFactor`, and
-  `((Δ + 1)⁴ + 1) * completeMISQueryFactor` are all bounded by `(Δ + 2) ^ (polyDegExp + 7)` for an
-  explicit universal constant exponent `polyDegExp` independent of `G`, `Δ`, `n`, `c`, `ε`.
+* **Explicit polynomial complexity bounds** (`stdLocalConfig`, `polyDegExp`): proves that for
+  `stdLocalConfig Δ`, `nearMISQueryBound`, `nearMISStepBound`, `completeMISQueryFactor`, and
+  `completeMISStepFactor` are bounded polynomially in `Δ + 2` for an explicit universal constant
+  exponent `mainPolyExp` independent of `G`, `Δ`, `n`, `c`, `ε`.
 * **LCA query-tree invariance under `D`-wise independence**
   (`prob_eval_eq_of_isKWiseIndependentHash`): any adaptive `LCAQueryTree` making at most `D`
   random-tape queries has the exact same output distribution under any
@@ -47,10 +47,10 @@ Formalizes the bounded-randomness transformation (`main.tex:205,574`) and **Theo
   `Cslib.Probability.isKWiseIndependentHash_polynomialHash` over `GaloisField 2 m`, indexed by a
   uniform bitstring `Fin (D * m) → Bool` of length `poly(Δ, log n)`.
 * **Theorem 1.1 (`theorem_1_1_main`, `main.tex:205-206`)**: combines `theorem_2_16_complete_lca`
-  (full randomness: deterministic MIS, exact operational faithfulness, `poly(Δ)` expected queries,
-  `poly(Δ) log(1/ε)` per-vertex `ε`-bound, `poly(Δ) log n` all-vertices w.h.p. bound) with the
-  bounded-randomness MIS LCA achieving `poly(Δ) log n` query complexity w.h.p. using only
-  `poly(Δ, log n)` uniform random bits.
+  (full randomness: deterministic MIS, exact operational faithfulness, `poly(Δ)` expected queries &
+  steps, `poly(Δ) log(1/ε)` queries / `poly(Δ) log²(1/ε)` steps per-vertex `ε`-bound,
+  `poly(Δ) log n` queries / `poly(Δ) log² n` steps w.h.p.) with the bounded-randomness MIS LCA
+  using `poly(Δ, log n)` uniform random bits.
 * **Unconditional non-degenerate witness** (`theorem_1_1_nonvacuous_cycle4`) on the 4-cycle `C₄`.
 -/
 
@@ -192,6 +192,115 @@ theorem query_with_shattering_stdLocalConfig_le (Δ m : ℕ) :
         congr 2
         omega
 
+theorem nearMISStepBound_stdLocalConfig_le (Δ : ℕ) :
+    nearMISStepBound (stdLocalConfig Δ) ≤ (Δ + 2) ^ polyDegExp := by
+  have hbase : lcaBranchBase (stdLocalConfig Δ) ≤ 2 ^ 53 := by
+    rw [lcaBranchBase_eq, stdLocalConfig_threshK, threshKConst_eq]
+    norm_num
+  have hbranch :
+      lcaBranchBase (stdLocalConfig Δ) ^ (stdLocalConfig Δ).rounds ≤
+        (Δ + 2) ^ (159 * localRoundsConst) := by
+    rw [stdLocalConfig_rounds]
+    calc lcaBranchBase (stdLocalConfig Δ) ^ (localRoundsConst * (Nat.clog 2 (Δ + 2) + 1))
+        ≤ (2 ^ 53) ^ (localRoundsConst * (Nat.clog 2 (Δ + 2) + 1)) :=
+          Nat.pow_le_pow_left hbase _
+      _ = (2 ^ (Nat.clog 2 (Δ + 2) + 1)) ^ (53 * localRoundsConst) := by
+          rw [← pow_mul, ← pow_mul]
+          congr 1
+          ring
+      _ ≤ ((Δ + 2) ^ 3) ^ (53 * localRoundsConst) :=
+          Nat.pow_le_pow_left (two_pow_clog_add_one_le Δ) _
+      _ = (Δ + 2) ^ (159 * localRoundsConst) := by
+          rw [← pow_mul]
+          congr 1
+          ring
+  have hc0 : Nat.clog 2 Δ ≤ Δ + 2 :=
+    (Nat.clog_mono_right 2 (by omega : Δ ≤ Δ + 2)).trans (clog_add_two_le Δ)
+  have hLpos : 1 ≤ localRoundsConst := by rw [localRoundsConst_eq]; norm_num
+  have hrounds : (stdLocalConfig Δ).rounds + 1 ≤ 3 * localRoundsConst * (Δ + 2) := by
+    rw [stdLocalConfig_rounds]
+    have hc := clog_add_two_le Δ
+    nlinarith
+  have h3L : 3 * localRoundsConst ≤ (Δ + 2) ^ 61 := by
+    have hconst : 3 * localRoundsConst ≤ 2 ^ 61 := by
+      rw [localRoundsConst_eq]
+      norm_num
+    exact hconst.trans (Nat.pow_le_pow_left (by omega) 61)
+  have hpre : (Δ + 2) * (Δ + 1) * ((stdLocalConfig Δ).rounds + 1) ≤ (Δ + 2) ^ 64 := by
+    calc (Δ + 2) * (Δ + 1) * ((stdLocalConfig Δ).rounds + 1)
+        ≤ (Δ + 2) * (Δ + 2) * (3 * localRoundsConst * (Δ + 2)) :=
+          Nat.mul_le_mul (Nat.mul_le_mul_left _ (by omega)) hrounds
+      _ ≤ (Δ + 2) * (Δ + 2) * ((Δ + 2) ^ 61 * (Δ + 2)) :=
+          Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ h3L)
+      _ = (Δ + 2) ^ 64 := by ring
+  have hpb : (stdLocalConfig Δ).precBits + (stdLocalConfig Δ).rounds + 12 ≤ (Δ + 2) ^ 63 := by
+    rw [(stdLocalConfig Δ).precBits_eq, (stdLocalConfig Δ).initShift_eq, stdLocalConfig_maxDeg]
+    have h7L : 7 * localRoundsConst + 13 ≤ (Δ + 2) ^ 62 := by
+      have hconst : 7 * localRoundsConst + 13 ≤ 2 ^ 62 := by
+        rw [localRoundsConst_eq]
+        norm_num
+      exact hconst.trans (Nat.pow_le_pow_left (by omega) 62)
+    have hlin : Nat.clog 2 Δ + 1 + 2 * (stdLocalConfig Δ).rounds + 12 ≤
+        (7 * localRoundsConst + 13) * (Δ + 2) := by
+      nlinarith
+    exact calc Nat.clog 2 Δ + 1 + (stdLocalConfig Δ).rounds + (stdLocalConfig Δ).rounds + 12
+        ≤ (7 * localRoundsConst + 13) * (Δ + 2) := by linarith [hlin]
+      _ ≤ (Δ + 2) ^ 62 * (Δ + 2) := Nat.mul_le_mul_right _ h7L
+      _ = (Δ + 2) ^ 63 := by ring
+  have hL27 : 27 ≤ localRoundsConst := by rw [localRoundsConst_eq]; norm_num
+  rw [nearMISStepBound_eq, stdLocalConfig_maxDeg]
+  calc (Δ + 2) * (Δ + 1) * ((stdLocalConfig Δ).rounds + 1) *
+        ((stdLocalConfig Δ).precBits + (stdLocalConfig Δ).rounds + 12) *
+        lcaBranchBase (stdLocalConfig Δ) ^ (stdLocalConfig Δ).rounds
+      ≤ ((Δ + 2) ^ 64 * (Δ + 2) ^ 63) * (Δ + 2) ^ (159 * localRoundsConst) :=
+        Nat.mul_le_mul (Nat.mul_le_mul hpre hpb) hbranch
+    _ = (Δ + 2) ^ (159 * localRoundsConst + 127) := by rw [← pow_add, ← pow_add]; congr 1; ring
+    _ ≤ (Δ + 2) ^ polyDegExp := by
+        refine Nat.pow_le_pow_right (by omega) ?_
+        unfold polyDegExp
+        omega
+
+theorem completeMISStepFactor_stdLocalConfig_le (Δ : ℕ) :
+    completeMISStepFactor (stdLocalConfig Δ) ≤ (Δ + 2) ^ (polyDegExp + 4) := by
+  rw [completeMISStepFactor_eq, stdLocalConfig_maxDeg]
+  have hs := nearMISStepBound_stdLocalConfig_le Δ
+  have hpow : 1 ≤ (Δ + 2) ^ polyDegExp := Nat.one_le_pow _ _ (by omega)
+  have h6 : 6 ≤ (Δ + 2) ^ 3 :=
+    (show 6 ≤ 2 ^ 3 by norm_num).trans (Nat.pow_le_pow_left (by omega) 3)
+  have h1 : nearMISStepBound (stdLocalConfig Δ) + 5 ≤ (Δ + 2) ^ (polyDegExp + 3) := by
+    calc nearMISStepBound (stdLocalConfig Δ) + 5
+        ≤ (Δ + 2) ^ polyDegExp + 5 * (Δ + 2) ^ polyDegExp :=
+          Nat.add_le_add hs (Nat.le_mul_of_pos_right 5 hpow)
+      _ = 6 * (Δ + 2) ^ polyDegExp := by ring
+      _ ≤ (Δ + 2) ^ 3 * (Δ + 2) ^ polyDegExp := Nat.mul_le_mul_right _ h6
+      _ = (Δ + 2) ^ (polyDegExp + 3) := by ring
+  calc (Δ + 2) * (nearMISStepBound (stdLocalConfig Δ) + 5)
+      ≤ (Δ + 2) * (Δ + 2) ^ (polyDegExp + 3) := Nat.mul_le_mul_left _ h1
+    _ = (Δ + 2) ^ (polyDegExp + 4) := by ring
+
+theorem steps_with_shattering_stdLocalConfig_le (Δ m : ℕ) :
+    (m * (Δ + 1) ^ 4 + 1) ^ 2 * completeMISStepFactor (stdLocalConfig Δ) ≤
+      (m + 1) ^ 2 * (Δ + 2) ^ (polyDegExp + 14) := by
+  have hF := completeMISStepFactor_stdLocalConfig_le Δ
+  have h1 : m * (Δ + 1) ^ 4 + 1 ≤ (m + 1) * (Δ + 2) ^ 5 := by
+    have hpow : (Δ + 1) ^ 4 ≤ (Δ + 2) ^ 4 := Nat.pow_le_pow_left (by omega) 4
+    have hge1 : 1 ≤ (Δ + 2) ^ 4 := Nat.one_le_pow _ _ (by omega)
+    have h45 : (Δ + 2) ^ 4 ≤ (Δ + 2) ^ 5 := Nat.pow_le_pow_right (by omega) (by omega)
+    calc m * (Δ + 1) ^ 4 + 1
+        ≤ m * (Δ + 2) ^ 4 + (Δ + 2) ^ 4 := Nat.add_le_add (Nat.mul_le_mul_left m hpow) hge1
+      _ = (m + 1) * (Δ + 2) ^ 4 := by ring
+      _ ≤ (m + 1) * (Δ + 2) ^ 5 := Nat.mul_le_mul_left (m + 1) h45
+  have h1sq : (m * (Δ + 1) ^ 4 + 1) ^ 2 ≤ (m + 1) ^ 2 * (Δ + 2) ^ 10 := by
+    calc (m * (Δ + 1) ^ 4 + 1) ^ 2
+        ≤ ((m + 1) * (Δ + 2) ^ 5) ^ 2 := Nat.pow_le_pow_left h1 2
+      _ = (m + 1) ^ 2 * (Δ + 2) ^ 10 := by ring
+  calc (m * (Δ + 1) ^ 4 + 1) ^ 2 * completeMISStepFactor (stdLocalConfig Δ)
+      ≤ ((m + 1) ^ 2 * (Δ + 2) ^ 10) * (Δ + 2) ^ (polyDegExp + 4) := Nat.mul_le_mul h1sq hF
+    _ = (m + 1) ^ 2 * (Δ + 2) ^ (polyDegExp + 14) := by
+        rw [mul_assoc, ← pow_add]
+        congr 2
+        omega
+
 end PolyBounds
 
 /-! ### 2. LCA Query-Tree Invariance Under `D`-Wise Independent Hash Families -/
@@ -323,6 +432,11 @@ private theorem dens_eval_eq_of_isKWiseIndependentHash
       simp only [LCAQueryTree.eval_ret, and_true]
       rw [hh₁.dens_filter_restrict_eq hS y, hh₂.dens_filter_restrict_eq hS y]
     · simp only [LCAQueryTree.eval_ret, hao, and_false, Finset.filter_false, Finset.dens_empty]
+  | step c k ih =>
+    intro S y hD
+    simp only [LCAQueryTree.eval_step]
+    exact ih S y fun ρ hagree => by
+      simpa only [LCAQueryTree.randQueries_step] using hD ρ hagree
   | queryAdj u j k ih =>
     intro S y hD
     simp only [LCAQueryTree.eval_queryAdj]
@@ -435,7 +549,7 @@ theorem hashFieldExp_pos (n : ℕ) (cfg : LocalConfig) : 0 < hashFieldExp n cfg 
 
 theorem precBits_le_hashFieldExp (n : ℕ) (cfg : LocalConfig) :
     cfg.precBits ≤ hashFieldExp n cfg :=
-  le_max_left _ _
+  le_max_left cfg.precBits _
 
 theorem domain_lt_two_pow_hashFieldExp (n : ℕ) (cfg : LocalConfig) :
     n * cfg.rounds < 2 ^ hashFieldExp n cfg := by
@@ -579,7 +693,7 @@ private theorem randQueries_checkAllUncoveredLCA_le {V : Type*} [Fintype V] [Dec
   calc (U.toList.map (fun u => (nearMISLCA cfg u).randQueries O.lookup ρ)).sum
       ≤ (U.toList.map fun _ => nearMISQueryBound cfg).sum := by
         refine List.sum_le_sum fun u _ => ?_
-        have htot := (lemma_2_3_lca_simulation cfg hΔ O ρ u).2.2.2
+        have htot := (lemma_2_3_lca_simulation cfg hΔ O ρ u).2.2.2.1
         rw [LCAQueryTree.totalQueries_eq] at htot
         omega
     _ = U.toList.length * nearMISQueryBound cfg := by simp
@@ -764,51 +878,99 @@ end PolynomialHash
 
 section MainTheorem
 
-/-- **Theorem 1.1 (`main.tex:205-206`, Local Computation of Maximal Independent Set)**:
-For the explicit universal constant exponent `E = mainPolyExp` (independent of `V`, `G`, `Δ`, `n`,
-`c`, `ε`) and canonical configuration `cfg = stdLocalConfig Δ`:
-
-1. **Full-randomness MIS LCA**: `completeMISLCA cfg n v` computes the globally consistent maximal
-   independent set `completeMIS G cfg ρ` (`Maximal G.IsIndepSet`) with exact operational agreement
-   for every adjacency-list oracle `O` and random tape `ρ`, using:
-   - **Expected `poly(Δ)` queries** per vertex: `𝔼[totalQueries] ≤ (Δ + 2) ^ E`.
-   - **Per-vertex `poly(Δ) log(1/ε)` queries**: for every `v` and `ε > 0`, with probability at
-     least `1 - ε`, `totalQueries ≤ (Nat.clog 2 ⌈ε⁻¹⌉ + 1) * (Δ + 2) ^ E`.
-   - **All-vertices w.h.p. `poly(Δ) log n` queries**: for every `c : ℕ` and `2 ≤ n`, with
-     probability at least `1 - n⁻ᶜ`, EVERY vertex `v` uses at most
-     `((c + 1) * Nat.clog 2 n + 1) * (Δ + 2) ^ E` queries.
-2. **Bounded-randomness MIS LCA (`poly(Δ, log n)` random bits & queries)**:
-   for every `c : ℕ` and `2 ≤ n`, setting `D = ((c + 1) * Nat.clog 2 n + 1) * nearMISQueryBound cfg`
-   and `seedBits = hashSeedBits n cfg D`, the explicit polynomial hash
-   `polyHashTape V cfg D : (Fin seedBits → Bool) → RandTape V cfg` satisfies:
-   - **`poly(Δ, log n)` random bits**:
-     `seedBits ≤ ((c + 1) * Nat.clog 2 n + 1) * (Nat.clog 2 n + 1) * (Δ + 2) ^ E`.
-   - **Deterministic MIS & exact LCA agreement** for every `seedBits`-bit seed `s`.
-   - **All-vertices w.h.p. `poly(Δ) log n` queries** under a uniform `seedBits`-bit string:
-     with probability at least `1 - n⁻ᶜ`, EVERY vertex `v` uses at most
-     `((c + 1) * Nat.clog 2 n + 1) * (Δ + 2) ^ E` queries. -/
-theorem theorem_1_1_main {V : Type*} [Fintype V] [LinearOrder V] (G : SimpleGraph V)
+private theorem theorem_1_1_expect {V : Type*} [Fintype V] [LinearOrder V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {Δ : ℕ} (hΔ : ∀ u, G.degree u ≤ Δ) (O : AdjListOracle G Δ) :
-    let cfg := stdLocalConfig Δ
-    let n := Fintype.card V
-    -- Part 1: Full-randomness MIS LCA
-    (∀ ρ : RandTape V cfg, Maximal G.IsIndepSet (completeMIS G cfg ρ : Set V)) ∧
-    (∀ (ρ : RandTape V cfg) (v : V),
-      (completeMISLCA cfg n v).eval O.lookup ρ = decide (v ∈ completeMIS G cfg ρ)) ∧
-    (∀ v : V,
-      expect (tapePMF V cfg)
-        (fun ρ => ((completeMISLCA cfg n v).totalQueries O.lookup ρ : ℝ)) ≤
-        ((Δ + 2 : ℕ) : ℝ) ^ mainPolyExp) ∧
-    (∀ (v : V) {ε : ℝ}, 0 < ε →
-      1 - ε ≤ prob (tapePMF V cfg)
-        {ρ | (completeMISLCA cfg n v).totalQueries O.lookup ρ ≤
-          (Nat.clog 2 (Nat.ceil ε⁻¹) + 1) * (Δ + 2) ^ mainPolyExp}) ∧
-    (∀ (c : ℕ), 2 ≤ n →
-      1 - ((n : ℝ) ^ c)⁻¹ ≤ prob (tapePMF V cfg)
-        {ρ | ∀ v : V, (completeMISLCA cfg n v).totalQueries O.lookup ρ ≤
-          ((c + 1) * Nat.clog 2 n + 1) * (Δ + 2) ^ mainPolyExp}) ∧
-    -- Part 2: Bounded-randomness MIS LCA using `poly(Δ, log n)` random bits
-    (∀ (c : ℕ), 2 ≤ n →
+    ∀ v : V,
+      expect (tapePMF V (stdLocalConfig Δ))
+        (fun ρ => ((completeMISLCA (stdLocalConfig Δ) (Fintype.card V) v).totalQueries
+          O.lookup ρ : ℝ)) ≤ ((Δ + 2 : ℕ) : ℝ) ^ mainPolyExp ∧
+      expect (tapePMF V (stdLocalConfig Δ))
+        (fun ρ => ((completeMISLCA (stdLocalConfig Δ) (Fintype.card V) v).totalSteps
+          O.lookup ρ : ℝ)) ≤ ((Δ + 2 : ℕ) : ℝ) ^ mainPolyExp := by
+  have h216 := theorem_2_16_complete_lca G (stdLocalConfig Δ) hΔ le_rfl le_rfl O
+  intro v
+  constructor
+  · have hq := query_with_shattering_stdLocalConfig_le Δ 1
+    simp only [one_mul] at hq
+    have hbound : (((Δ + 1) ^ 4 + 1) * completeMISQueryFactor (stdLocalConfig Δ) : ℕ) ≤
+        (Δ + 2) ^ mainPolyExp := by
+      calc ((Δ + 1) ^ 4 + 1) * completeMISQueryFactor (stdLocalConfig Δ)
+          ≤ 2 * (Δ + 2) ^ (polyDegExp + 7) := hq
+        _ ≤ (Δ + 2) * (Δ + 2) ^ (polyDegExp + 7) := Nat.mul_le_mul_right _ (by omega)
+        _ = (Δ + 2) ^ (polyDegExp + 8) := by ring
+        _ ≤ (Δ + 2) ^ mainPolyExp :=
+            Nat.pow_le_pow_right (by omega) (by unfold mainPolyExp; omega)
+    have hboundR :
+        (((Δ + 1 : ℕ) : ℝ) ^ 4 + 1) * (completeMISQueryFactor (stdLocalConfig Δ) : ℝ) ≤
+          ((Δ + 2 : ℕ) : ℝ) ^ mainPolyExp := by
+      exact_mod_cast hbound
+    exact (h216.2.2.2.2 v).1.trans hboundR
+  · have hF := completeMISStepFactor_stdLocalConfig_le Δ
+    have hbound : 6 * (Δ + 1) ^ 8 * completeMISStepFactor (stdLocalConfig Δ) ≤
+        (Δ + 2) ^ mainPolyExp := by
+      have h6 : 6 ≤ (Δ + 2) ^ 3 :=
+        (show 6 ≤ 2 ^ 3 by norm_num).trans (Nat.pow_le_pow_left (by omega) 3)
+      have h8 : (Δ + 1) ^ 8 ≤ (Δ + 2) ^ 8 := Nat.pow_le_pow_left (by omega) 8
+      calc 6 * (Δ + 1) ^ 8 * completeMISStepFactor (stdLocalConfig Δ)
+          ≤ (Δ + 2) ^ 3 * (Δ + 2) ^ 8 * (Δ + 2) ^ (polyDegExp + 4) :=
+            Nat.mul_le_mul (Nat.mul_le_mul h6 h8) hF
+        _ = (Δ + 2) ^ (polyDegExp + 15) := by ring
+        _ ≤ (Δ + 2) ^ mainPolyExp :=
+            Nat.pow_le_pow_right (by omega) (by unfold mainPolyExp; omega)
+    have hboundR :
+        6 * ((Δ + 1 : ℕ) : ℝ) ^ 8 * (completeMISStepFactor (stdLocalConfig Δ) : ℝ) ≤
+          ((Δ + 2 : ℕ) : ℝ) ^ mainPolyExp := by
+      exact_mod_cast hbound
+    exact (h216.2.2.2.2 v).2.trans hboundR
+
+private theorem pow_mainPolyExp_ge (Δ : ℕ) :
+    (Δ + 2) ^ (polyDegExp + 7) ≤ (Δ + 2) ^ mainPolyExp ∧
+    (Δ + 2) ^ (polyDegExp + 14) ≤ (Δ + 2) ^ mainPolyExp :=
+  ⟨Nat.pow_le_pow_right (by omega) (by unfold mainPolyExp; omega),
+   Nat.pow_le_pow_right (by omega) (by unfold mainPolyExp; omega)⟩
+
+private theorem theorem_1_1_eps {V : Type*} [Fintype V] [LinearOrder V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] {Δ : ℕ} (hΔ : ∀ u, G.degree u ≤ Δ) (O : AdjListOracle G Δ) :
+    ∀ (v : V) {ε : ℝ}, 0 < ε →
+      1 - ε ≤ prob (tapePMF V (stdLocalConfig Δ))
+        {ρ | (completeMISLCA (stdLocalConfig Δ) (Fintype.card V) v).totalQueries O.lookup ρ ≤
+            (Nat.clog 2 (Nat.ceil ε⁻¹) + 1) * (Δ + 2) ^ mainPolyExp ∧
+          (completeMISLCA (stdLocalConfig Δ) (Fintype.card V) v).totalSteps O.lookup ρ ≤
+            (Nat.clog 2 (Nat.ceil ε⁻¹) + 1) ^ 2 * (Δ + 2) ^ mainPolyExp} := by
+  have ⟨hpowE, hpowES⟩ := pow_mainPolyExp_ge Δ
+  intro v ε hε
+  refine ((theorem_2_16_complete_lca G (stdLocalConfig Δ) hΔ le_rfl le_rfl O).2.2.2.1
+      v hε).trans (prob_mono (tapePMF V (stdLocalConfig Δ)) fun ρ hρ => ?_)
+  exact ⟨hρ.1.trans ((query_with_shattering_stdLocalConfig_le Δ (Nat.clog 2 (Nat.ceil ε⁻¹))).trans
+      (Nat.mul_le_mul_left _ hpowE)),
+    hρ.2.trans ((steps_with_shattering_stdLocalConfig_le Δ (Nat.clog 2 (Nat.ceil ε⁻¹))).trans
+      (Nat.mul_le_mul_left _ hpowES))⟩
+
+private theorem theorem_1_1_whp {V : Type*} [Fintype V] [LinearOrder V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] {Δ : ℕ} (hΔ : ∀ u, G.degree u ≤ Δ) (O : AdjListOracle G Δ) :
+    ∀ (c : ℕ), 2 ≤ Fintype.card V →
+      1 - ((Fintype.card V : ℝ) ^ c)⁻¹ ≤ prob (tapePMF V (stdLocalConfig Δ))
+        {ρ | ∀ v : V,
+          (completeMISLCA (stdLocalConfig Δ) (Fintype.card V) v).totalQueries O.lookup ρ ≤
+            ((c + 1) * Nat.clog 2 (Fintype.card V) + 1) * (Δ + 2) ^ mainPolyExp ∧
+          (completeMISLCA (stdLocalConfig Δ) (Fintype.card V) v).totalSteps O.lookup ρ ≤
+            ((c + 1) * Nat.clog 2 (Fintype.card V) + 1) ^ 2 * (Δ + 2) ^ mainPolyExp} := by
+  have ⟨hpowE, hpowES⟩ := pow_mainPolyExp_ge Δ
+  intro c hn2
+  refine ((theorem_2_16_complete_lca G (stdLocalConfig Δ) hΔ le_rfl le_rfl O).2.2.1
+      c hn2).trans (prob_mono (tapePMF V (stdLocalConfig Δ)) fun ρ hρ v => ?_)
+  exact ⟨(hρ v).1.trans
+      ((query_with_shattering_stdLocalConfig_le Δ ((c + 1) * Nat.clog 2 (Fintype.card V))).trans
+        (Nat.mul_le_mul_left _ hpowE)),
+    (hρ v).2.trans
+      ((steps_with_shattering_stdLocalConfig_le Δ ((c + 1) * Nat.clog 2 (Fintype.card V))).trans
+        (Nat.mul_le_mul_left _ hpowES))⟩
+
+private theorem theorem_1_1_bounded {V : Type*} [Fintype V] [LinearOrder V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] {Δ : ℕ} (hΔ : ∀ u, G.degree u ≤ Δ) (O : AdjListOracle G Δ) :
+    ∀ (c : ℕ), 2 ≤ Fintype.card V →
+      let cfg := stdLocalConfig Δ
+      let n := Fintype.card V
       let D := ((c + 1) * Nat.clog 2 n + 1) * nearMISQueryBound cfg
       let seedBits := hashSeedBits n cfg D
       seedBits ≤ ((c + 1) * Nat.clog 2 n + 1) * (Nat.clog 2 n + 1) * (Δ + 2) ^ mainPolyExp ∧
@@ -819,84 +981,164 @@ theorem theorem_1_1_main {V : Type*} [Fintype V] [LinearOrder V] (G : SimpleGrap
           decide (v ∈ completeMIS G cfg (polyHashTape V cfg D s))) ∧
       1 - ((n : ℝ) ^ c)⁻¹ ≤
         prob (Cslib.Probability.PMF.uniformOfFintype (Fin seedBits → Bool))
-          {s | ∀ v : V, (completeMISLCA cfg n v).totalQueries O.lookup (polyHashTape V cfg D s) ≤
-            ((c + 1) * Nat.clog 2 n + 1) * (Δ + 2) ^ mainPolyExp}) := by
+          {s | ∀ v : V,
+            (completeMISLCA cfg n v).totalQueries O.lookup (polyHashTape V cfg D s) ≤
+              ((c + 1) * Nat.clog 2 n + 1) * (Δ + 2) ^ mainPolyExp ∧
+            (completeMISLCA cfg n v).totalSteps O.lookup (polyHashTape V cfg D s) ≤
+              ((c + 1) * Nat.clog 2 n + 1) ^ 2 * (Δ + 2) ^ mainPolyExp} := by
+  intro c hn2
   dsimp only
-  set cfg := stdLocalConfig Δ
-  set n := Fintype.card V
-  have h216 := theorem_2_16_complete_lca G cfg hΔ le_rfl le_rfl O
-  have hE : polyDegExp + 7 ≤ mainPolyExp := by unfold mainPolyExp; omega
-  have hpowE : (Δ + 2) ^ (polyDegExp + 7) ≤ (Δ + 2) ^ mainPolyExp :=
-    Nat.pow_le_pow_right (by omega) hE
-  refine ⟨h216.1, h216.2.1, ?_, ?_, ?_, ?_⟩
-  · -- Expected query complexity `≤ (Δ + 2) ^ mainPolyExp`
-    intro v
-    have hq := query_with_shattering_stdLocalConfig_le Δ 1
-    simp only [one_mul] at hq
-    have hbound : (((Δ + 1) ^ 4 + 1) * completeMISQueryFactor cfg : ℕ) ≤
-        (Δ + 2) ^ mainPolyExp := by
-      calc ((Δ + 1) ^ 4 + 1) * completeMISQueryFactor cfg
-          ≤ 2 * (Δ + 2) ^ (polyDegExp + 7) := hq
-        _ ≤ (Δ + 2) * (Δ + 2) ^ (polyDegExp + 7) := Nat.mul_le_mul_right _ (by omega)
-        _ = (Δ + 2) ^ (polyDegExp + 8) := by ring
-        _ ≤ (Δ + 2) ^ mainPolyExp :=
-            Nat.pow_le_pow_right (by omega) (by unfold mainPolyExp; omega)
-    have hboundR :
-        (((Δ + 1 : ℕ) : ℝ) ^ 4 + 1) * (completeMISQueryFactor cfg : ℝ) ≤
-          ((Δ + 2 : ℕ) : ℝ) ^ mainPolyExp := by
-      exact_mod_cast hbound
-    exact (h216.2.2.2.2 v).trans hboundR
-  · -- Per-vertex `ε`-bound
-    intro v ε hε
-    refine (h216.2.2.2.1 v hε).trans (prob_mono (tapePMF V cfg) fun ρ hρ => ?_)
-    exact hρ.trans ((query_with_shattering_stdLocalConfig_le Δ _).trans
-      (Nat.mul_le_mul_left _ hpowE))
-  · -- All-vertices w.h.p. bound (full randomness)
-    intro c hn2
-    refine (h216.2.2.1 c hn2).trans (prob_mono (tapePMF V cfg) fun ρ hρ v => ?_)
-    exact (hρ v).trans ((query_with_shattering_stdLocalConfig_le Δ _).trans
-      (Nat.mul_le_mul_left _ hpowE))
-  · -- Part 2: Bounded randomness using `poly(Δ, log n)` random bits
-    intro c hn2
-    set D := ((c + 1) * Nat.clog 2 n + 1) * nearMISQueryBound cfg
-    set seedBits := hashSeedBits n cfg D
-    have hbits : seedBits ≤
-        ((c + 1) * Nat.clog 2 n + 1) * (Nat.clog 2 n + 1) * (Δ + 2) ^ mainPolyExp := by
-      unfold seedBits hashSeedBits
-      have hq := nearMISQueryBound_stdLocalConfig_le Δ
-      have hm := hashFieldExp_stdLocalConfig_le n Δ
-      calc D * hashFieldExp n cfg
-          ≤ (((c + 1) * Nat.clog 2 n + 1) * (Δ + 2) ^ polyDegExp) *
-              ((Nat.clog 2 n + 1) * (Δ + 2) ^ 65) :=
-            Nat.mul_le_mul (Nat.mul_le_mul_left _ hq) hm
-        _ = ((c + 1) * Nat.clog 2 n + 1) * (Nat.clog 2 n + 1) * (Δ + 2) ^ mainPolyExp := by
-            unfold mainPolyExp
-            rw [pow_add]
-            ring
-    refine ⟨hbits, fun s => h216.1 (polyHashTape V cfg D s),
-      fun s v => h216.2.1 (polyHashTape V cfg D s) v, ?_⟩
-    have hh := isKWiseIndependentHash_polyHashRaw V cfg D
-    have hshat := shattering_of_isKWiseIndependentHash G cfg hΔ le_rfl le_rfl c hn2 le_rfl hh
-    have hmono :
-        prob (hashTapePMF hh.nonempty (polyHashRaw V cfg D))
-          {ρ | ∀ v : V, (inducedComp G (uncoveredSet G cfg ρ) v).card ≤
-            ((c + 1) * Nat.clog 2 n) * (Δ + 1) ^ 4} ≤
+  have h216 := theorem_2_16_complete_lca G (stdLocalConfig Δ) hΔ le_rfl le_rfl O
+  have ⟨hpowE, hpowES⟩ := pow_mainPolyExp_ge Δ
+  have hbits :
+      hashSeedBits (Fintype.card V) (stdLocalConfig Δ)
+          (((c + 1) * Nat.clog 2 (Fintype.card V) + 1) *
+            nearMISQueryBound (stdLocalConfig Δ)) ≤
+        ((c + 1) * Nat.clog 2 (Fintype.card V) + 1) * (Nat.clog 2 (Fintype.card V) + 1) *
+          (Δ + 2) ^ mainPolyExp := by
+    rw [hashSeedBits]
+    have hq := nearMISQueryBound_stdLocalConfig_le Δ
+    have hm := hashFieldExp_stdLocalConfig_le (Fintype.card V) Δ
+    calc (((c + 1) * Nat.clog 2 (Fintype.card V) + 1) * nearMISQueryBound (stdLocalConfig Δ)) *
+          hashFieldExp (Fintype.card V) (stdLocalConfig Δ)
+        ≤ (((c + 1) * Nat.clog 2 (Fintype.card V) + 1) * (Δ + 2) ^ polyDegExp) *
+            ((Nat.clog 2 (Fintype.card V) + 1) * (Δ + 2) ^ 65) :=
+          Nat.mul_le_mul (Nat.mul_le_mul_left _ hq) hm
+      _ = ((c + 1) * Nat.clog 2 (Fintype.card V) + 1) * (Nat.clog 2 (Fintype.card V) + 1) *
+            (Δ + 2) ^ mainPolyExp := by
+          unfold mainPolyExp
+          rw [pow_add]
+          ring
+  refine ⟨hbits, fun s => h216.1 _, fun s v => h216.2.1 _ v, ?_⟩
+  have hh := isKWiseIndependentHash_polyHashRaw V (stdLocalConfig Δ)
+    (((c + 1) * Nat.clog 2 (Fintype.card V) + 1) * nearMISQueryBound (stdLocalConfig Δ))
+  have hshat := shattering_of_isKWiseIndependentHash G (stdLocalConfig Δ) hΔ le_rfl le_rfl c
+    hn2 le_rfl hh
+  have hmono :
+      prob (hashTapePMF hh.nonempty (polyHashRaw V (stdLocalConfig Δ)
+          (((c + 1) * Nat.clog 2 (Fintype.card V) + 1) * nearMISQueryBound (stdLocalConfig Δ))))
+        {ρ | ∀ v : V, (inducedComp G (uncoveredSet G (stdLocalConfig Δ) ρ) v).card ≤
+          ((c + 1) * Nat.clog 2 (Fintype.card V)) * (Δ + 1) ^ 4} ≤
+      prob (Cslib.Probability.PMF.uniformOfFintype (Fin (hashSeedBits (Fintype.card V)
+          (stdLocalConfig Δ) (((c + 1) * Nat.clog 2 (Fintype.card V) + 1) *
+            nearMISQueryBound (stdLocalConfig Δ))) → Bool))
+        {s | ∀ v : V,
+          (completeMISLCA (stdLocalConfig Δ) (Fintype.card V) v).totalQueries O.lookup
+              (polyHashTape V (stdLocalConfig Δ) (((c + 1) * Nat.clog 2 (Fintype.card V) + 1) *
+                nearMISQueryBound (stdLocalConfig Δ)) s) ≤
+            ((c + 1) * Nat.clog 2 (Fintype.card V) + 1) * (Δ + 2) ^ mainPolyExp ∧
+          (completeMISLCA (stdLocalConfig Δ) (Fintype.card V) v).totalSteps O.lookup
+              (polyHashTape V (stdLocalConfig Δ) (((c + 1) * Nat.clog 2 (Fintype.card V) + 1) *
+                nearMISQueryBound (stdLocalConfig Δ)) s) ≤
+            ((c + 1) * Nat.clog 2 (Fintype.card V) + 1) ^ 2 * (Δ + 2) ^ mainPolyExp} := by
+    unfold hashTapePMF
+    rw [prob_map]
+    refine prob_mono _ fun s hs v => ?_
+    have hq := totalQueries_completeMISLCA_le (stdLocalConfig Δ) hΔ O
+      (polyHashTape V (stdLocalConfig Δ) (((c + 1) * Nat.clog 2 (Fintype.card V) + 1) *
+        nearMISQueryBound (stdLocalConfig Δ)) s) v (Finset.card_le_univ _)
+    have hs' := totalSteps_completeMISLCA_le (stdLocalConfig Δ) hΔ O
+      (polyHashTape V (stdLocalConfig Δ) (((c + 1) * Nat.clog 2 (Fintype.card V) + 1) *
+        nearMISQueryBound (stdLocalConfig Δ)) s) v (Finset.card_le_univ _)
+    have hstepQ :
+        ((inducedComp G (uncoveredSet G (stdLocalConfig Δ) (polyHashTape V (stdLocalConfig Δ)
+            (((c + 1) * Nat.clog 2 (Fintype.card V) + 1) *
+              nearMISQueryBound (stdLocalConfig Δ)) s)) v).card + 1) *
+          completeMISQueryFactor (stdLocalConfig Δ) ≤
+        (((c + 1) * Nat.clog 2 (Fintype.card V)) * (Δ + 1) ^ 4 + 1) *
+          completeMISQueryFactor (stdLocalConfig Δ) :=
+      Nat.mul_le_mul_right _ (Nat.add_le_add_right (hs v) 1)
+    have hstepS :
+        ((inducedComp G (uncoveredSet G (stdLocalConfig Δ) (polyHashTape V (stdLocalConfig Δ)
+            (((c + 1) * Nat.clog 2 (Fintype.card V) + 1) *
+              nearMISQueryBound (stdLocalConfig Δ)) s)) v).card + 1) ^ 2 *
+          completeMISStepFactor (stdLocalConfig Δ) ≤
+        (((c + 1) * Nat.clog 2 (Fintype.card V)) * (Δ + 1) ^ 4 + 1) ^ 2 *
+          completeMISStepFactor (stdLocalConfig Δ) :=
+      Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (Nat.add_le_add_right (hs v) 1) 2)
+    exact ⟨(hq.trans hstepQ).trans
+        ((query_with_shattering_stdLocalConfig_le Δ ((c + 1) * Nat.clog 2 (Fintype.card V))).trans
+          (Nat.mul_le_mul_left _ hpowE)),
+      (hs'.trans hstepS).trans
+        ((steps_with_shattering_stdLocalConfig_le Δ ((c + 1) * Nat.clog 2 (Fintype.card V))).trans
+          (Nat.mul_le_mul_left _ hpowES))⟩
+  exact hshat.trans hmono
+
+/-- **Theorem 1.1 (`main.tex:205-206`, Local Computation of Maximal Independent Set)**:
+For the explicit universal constant exponent `E = mainPolyExp` (independent of `V`, `G`, `Δ`, `n`,
+`c`, `ε`) and canonical configuration `cfg = stdLocalConfig Δ`:
+
+1. **Full-randomness MIS LCA**: `completeMISLCA cfg n v` computes the globally consistent maximal
+   independent set `completeMIS G cfg ρ` (`Maximal G.IsIndepSet`) with exact operational agreement
+   for every adjacency-list oracle `O` and random tape `ρ`, using:
+   - **Expected `poly(Δ)` queries & steps**: `𝔼[totalQueries] ≤ (Δ + 2) ^ E` and
+     `𝔼[totalSteps] ≤ (Δ + 2) ^ E`.
+   - **Per-vertex `ε`-bound**: for every `v` and `ε > 0`, with probability at least `1 - ε`,
+     `totalQueries ≤ (Nat.clog 2 ⌈ε⁻¹⌉ + 1) * (Δ + 2) ^ E` and
+     `totalSteps ≤ (Nat.clog 2 ⌈ε⁻¹⌉ + 1) ^ 2 * (Δ + 2) ^ E`.
+   - **All-vertices w.h.p. bound**: for every `c : ℕ` and `2 ≤ n`, with probability at least
+     `1 - n⁻ᶜ`, EVERY vertex `v` uses at most `((c + 1) * Nat.clog 2 n + 1) * (Δ + 2) ^ E`
+     queries and `((c + 1) * Nat.clog 2 n + 1) ^ 2 * (Δ + 2) ^ E` computation steps.
+2. **Bounded-randomness MIS LCA (`poly(Δ, log n)` random bits, queries & steps)**:
+   for every `c : ℕ` and `2 ≤ n`, setting `D = ((c + 1) * Nat.clog 2 n + 1) * nearMISQueryBound cfg`
+   and `seedBits = hashSeedBits n cfg D`, the explicit polynomial hash
+   `polyHashTape V cfg D : (Fin seedBits → Bool) → RandTape V cfg` satisfies:
+   - **`poly(Δ, log n)` random bits**:
+     `seedBits ≤ ((c + 1) * Nat.clog 2 n + 1) * (Nat.clog 2 n + 1) * (Δ + 2) ^ E`.
+   - **Deterministic MIS & exact LCA agreement** for every `seedBits`-bit seed `s`.
+   - **All-vertices w.h.p. `poly(Δ) log n` queries & `poly(Δ) log² n` steps** under a uniform
+     `seedBits`-bit string with probability at least `1 - n⁻ᶜ`. -/
+theorem theorem_1_1_main {V : Type*} [Fintype V] [LinearOrder V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] {Δ : ℕ} (hΔ : ∀ u, G.degree u ≤ Δ) (O : AdjListOracle G Δ) :
+    -- Part 1: Full-randomness MIS LCA
+    (∀ ρ : RandTape V (stdLocalConfig Δ),
+      Maximal G.IsIndepSet (completeMIS G (stdLocalConfig Δ) ρ : Set V)) ∧
+    (∀ (ρ : RandTape V (stdLocalConfig Δ)) (v : V),
+      (completeMISLCA (stdLocalConfig Δ) (Fintype.card V) v).eval O.lookup ρ =
+        decide (v ∈ completeMIS G (stdLocalConfig Δ) ρ)) ∧
+    (∀ v : V,
+      expect (tapePMF V (stdLocalConfig Δ))
+        (fun ρ => ((completeMISLCA (stdLocalConfig Δ) (Fintype.card V) v).totalQueries
+          O.lookup ρ : ℝ)) ≤ ((Δ + 2 : ℕ) : ℝ) ^ mainPolyExp ∧
+      expect (tapePMF V (stdLocalConfig Δ))
+        (fun ρ => ((completeMISLCA (stdLocalConfig Δ) (Fintype.card V) v).totalSteps
+          O.lookup ρ : ℝ)) ≤ ((Δ + 2 : ℕ) : ℝ) ^ mainPolyExp) ∧
+    (∀ (v : V) {ε : ℝ}, 0 < ε →
+      1 - ε ≤ prob (tapePMF V (stdLocalConfig Δ))
+        {ρ | (completeMISLCA (stdLocalConfig Δ) (Fintype.card V) v).totalQueries O.lookup ρ ≤
+            (Nat.clog 2 (Nat.ceil ε⁻¹) + 1) * (Δ + 2) ^ mainPolyExp ∧
+          (completeMISLCA (stdLocalConfig Δ) (Fintype.card V) v).totalSteps O.lookup ρ ≤
+            (Nat.clog 2 (Nat.ceil ε⁻¹) + 1) ^ 2 * (Δ + 2) ^ mainPolyExp}) ∧
+    (∀ (c : ℕ), 2 ≤ Fintype.card V →
+      1 - ((Fintype.card V : ℝ) ^ c)⁻¹ ≤ prob (tapePMF V (stdLocalConfig Δ))
+        {ρ | ∀ v : V,
+          (completeMISLCA (stdLocalConfig Δ) (Fintype.card V) v).totalQueries O.lookup ρ ≤
+            ((c + 1) * Nat.clog 2 (Fintype.card V) + 1) * (Δ + 2) ^ mainPolyExp ∧
+          (completeMISLCA (stdLocalConfig Δ) (Fintype.card V) v).totalSteps O.lookup ρ ≤
+            ((c + 1) * Nat.clog 2 (Fintype.card V) + 1) ^ 2 * (Δ + 2) ^ mainPolyExp}) ∧
+    -- Part 2: Bounded-randomness MIS LCA using `poly(Δ, log n)` random bits
+    (∀ (c : ℕ), 2 ≤ Fintype.card V →
+      let cfg := stdLocalConfig Δ
+      let n := Fintype.card V
+      let D := ((c + 1) * Nat.clog 2 n + 1) * nearMISQueryBound cfg
+      let seedBits := hashSeedBits n cfg D
+      seedBits ≤ ((c + 1) * Nat.clog 2 n + 1) * (Nat.clog 2 n + 1) * (Δ + 2) ^ mainPolyExp ∧
+      (∀ s : Fin seedBits → Bool,
+        Maximal G.IsIndepSet (completeMIS G cfg (polyHashTape V cfg D s) : Set V)) ∧
+      (∀ (s : Fin seedBits → Bool) (v : V),
+        (completeMISLCA cfg n v).eval O.lookup (polyHashTape V cfg D s) =
+          decide (v ∈ completeMIS G cfg (polyHashTape V cfg D s))) ∧
+      1 - ((n : ℝ) ^ c)⁻¹ ≤
         prob (Cslib.Probability.PMF.uniformOfFintype (Fin seedBits → Bool))
-          {s | ∀ v : V, (completeMISLCA cfg n v).totalQueries O.lookup (polyHashTape V cfg D s) ≤
-            ((c + 1) * Nat.clog 2 n + 1) * (Δ + 2) ^ mainPolyExp} := by
-      unfold hashTapePMF
-      rw [prob_map]
-      refine prob_mono _ fun s hs v => ?_
-      have hq := totalQueries_completeMISLCA_le cfg hΔ O (polyHashTape V cfg D s) v
-        (Finset.card_le_univ _)
-      have hstep1 :
-          ((inducedComp G (uncoveredSet G cfg (polyHashTape V cfg D s)) v).card + 1) *
-            completeMISQueryFactor cfg ≤
-          (((c + 1) * Nat.clog 2 n) * (Δ + 1) ^ 4 + 1) * completeMISQueryFactor cfg :=
-        Nat.mul_le_mul_right _ (Nat.add_le_add_right (hs v) 1)
-      exact (hq.trans hstep1).trans
-        ((query_with_shattering_stdLocalConfig_le Δ _).trans (Nat.mul_le_mul_left _ hpowE))
-    exact hshat.trans hmono
+          {s | ∀ v : V,
+            (completeMISLCA cfg n v).totalQueries O.lookup (polyHashTape V cfg D s) ≤
+              ((c + 1) * Nat.clog 2 n + 1) * (Δ + 2) ^ mainPolyExp ∧
+            (completeMISLCA cfg n v).totalSteps O.lookup (polyHashTape V cfg D s) ≤
+              ((c + 1) * Nat.clog 2 n + 1) ^ 2 * (Δ + 2) ^ mainPolyExp}) :=
+  ⟨(theorem_2_16_complete_lca G (stdLocalConfig Δ) hΔ le_rfl le_rfl O).1,
+    (theorem_2_16_complete_lca G (stdLocalConfig Δ) hΔ le_rfl le_rfl O).2.1,
+    theorem_1_1_expect G hΔ O, theorem_1_1_eps G hΔ O,
+    theorem_1_1_whp G hΔ O, theorem_1_1_bounded G hΔ O⟩
 
 /-- Concrete non-degenerate 4-cycle graph `C₄` on `Fin 4` used to witness joint non-vacuity of
 `theorem_1_1_main` (`4` vertices, `4` edges, maximum degree `Δ = 2`, `2 ≤ n`). -/
@@ -911,7 +1153,8 @@ instance instDecidableRelCycle4Adj : DecidableRel cycle4Graph.Adj := fun i j =>
 /-- **Unconditional non-degenerate joint non-vacuity witness** for `theorem_1_1_main` on `C₄`:
 simultaneously realizes a nontrivial connected 2-regular graph (`Δ = 2`, `n = 4 ≥ 2`), an explicit
 `AdjListOracle cycle4Graph 2`, and all conclusions of `theorem_1_1_main` (including the bounded-
-randomness polynomial-hash MIS LCA at `c = 2`) with zero extra hypotheses. -/
+randomness polynomial-hash MIS LCA at `c = 2` for both queries and steps) with zero extra
+hypotheses. -/
 theorem theorem_1_1_nonvacuous_cycle4 :
     let cfg := stdLocalConfig 2
     let n := Fintype.card (Fin 4)
@@ -928,18 +1171,27 @@ theorem theorem_1_1_nonvacuous_cycle4 :
     (∀ v : Fin 4,
       expect (tapePMF (Fin 4) cfg)
         (fun ρ => ((completeMISLCA cfg n v).totalQueries O.lookup ρ : ℝ)) ≤
+        ((2 + 2 : ℕ) : ℝ) ^ mainPolyExp ∧
+      expect (tapePMF (Fin 4) cfg)
+        (fun ρ => ((completeMISLCA cfg n v).totalSteps O.lookup ρ : ℝ)) ≤
         ((2 + 2 : ℕ) : ℝ) ^ mainPolyExp) ∧
     (1 - ((n : ℝ) ^ 2)⁻¹ ≤
       prob (Cslib.Probability.PMF.uniformOfFintype (Fin seedBits → Bool))
         {s | ∀ v : Fin 4,
           (completeMISLCA cfg n v).totalQueries O.lookup (polyHashTape (Fin 4) cfg D s) ≤
-            ((2 + 1) * Nat.clog 2 n + 1) * (2 + 2) ^ mainPolyExp}) := by
+            ((2 + 1) * Nat.clog 2 n + 1) * (2 + 2) ^ mainPolyExp ∧
+          (completeMISLCA cfg n v).totalSteps O.lookup (polyHashTape (Fin 4) cfg D s) ≤
+            ((2 + 1) * Nat.clog 2 n + 1) ^ 2 * (2 + 2) ^ mainPolyExp}) := by
   have hdeg : ∀ u : Fin 4, cycle4Graph.degree u = 2 := fun u => by fin_cases u <;> decide
   have hΔ : ∀ u : Fin 4, cycle4Graph.degree u ≤ 2 := fun u => (hdeg u).le
   let O := AdjListOracle.ofSimpleGraph cycle4Graph hΔ
   have hmain := theorem_1_1_main cycle4Graph hΔ O
   exact ⟨Fintype.card_fin 4, hdeg, hmain.1, hmain.2.1, hmain.2.2.1,
     (hmain.2.2.2.2.2 2 (by decide)).2.2.2⟩
+
+attribute [nolint defsWithUnderscore]
+  stdLocalConfig polyDegExp hashTapeOf hashTapePMF hashFieldExp hashSeedBits polyHashRaw
+  polyHashTape checkAllUncoveredLCA mainPolyExp cycle4Graph instDecidableRelCycle4Adj
 
 end MainTheorem
 

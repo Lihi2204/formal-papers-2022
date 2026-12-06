@@ -33,9 +33,7 @@ Sectorial pullback equivalence for the Boutroux transformation, formal asymptoti
 cancellation and shifted irregular-singular ODE formulation, negative-real-axis Boutroux formal
 series bounds, and Appendix A electro-diffusion reduction for Holroyd and Joshi
 (`arXiv:2209.01523v1`), *On the Perturbed Second Painlevé Equation*, under standard Lean axioms
-(, , ,
-, , , --;
-errata: None).
+(Definition 3.1, Proposition 3.2, Eqs. (3.1)–(3.3), Appendix A, `main.tex:173-239, 471-515`).
 -/
 
 public section
@@ -50,6 +48,7 @@ namespace Papers.arxiv_2209_01523
 section BoutrouxPullback
 
 /-- Inverse Boutroux coordinate $x(z) = \left(\frac{\mu + 2}{2} z\right)^{2 / (\mu + 2)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boutrouxXFromZ (θ₀ : ℝ) (μ : ℕ) (z : ℂ) : ℂ :=
   sectorBranchPow (((μ : ℝ) + 2) / 2 * θ₀) (2 / ((μ : ℝ) + 2)) ((((μ : ℂ) + 2) / 2) * z)
 
@@ -381,7 +380,7 @@ theorem isComplexPainleveIIMuOn_boutrouxYFromU {θ₀ : ℝ} {μ : ℕ} {u : ℂ
     (hmap : ∀ x ∈ U, boutrouxZ θ₀ μ x ∈ V) :
     IsComplexPainleveIIMuOn μ (boutrouxYFromU θ₀ μ u) U := by
   rw [isBoutrouxSolOn_iff] at hu
-  rcases hu with ⟨hV, hu_diff, hu_ode⟩
+  rcases hu with ⟨hV, _, hu_diff, hu_ode⟩
   rw [isComplexPainleveIIMuOn_iff]
   have hden : ((μ : ℂ) + 2) ≠ 0 := by exact_mod_cast (by positivity : (0 : ℝ) < (μ : ℝ) + 2).ne'
   let P : ℂ → ℂ := sectorBranchPow θ₀ ((μ : ℝ) / 2)
@@ -501,7 +500,9 @@ theorem isBoutrouxSolOn_boutrouxUFromY {θ₀ δ : ℝ} (μ : ℕ)
       dsimp only [Function.comp_apply]
       field_simp [hden, hz0, hp0]
       ring
-  refine ⟨hV, fun z hz ↦ (hu_deriv z hz).differentiableAt.differentiableWithinAt, fun z hz ↦ ?_⟩
+  refine ⟨hV, fun h0 ↦ Complex.ne_zero_of_mem_rotatedOpenSector
+    (Complex.rotatedOpenSector_mono hδ (hV_sub h0)) rfl,
+    fun z hz ↦ (hu_deriv z hz).differentiableAt.differentiableWithinAt, fun z hz ↦ ?_⟩
   have hz_sec := hV_sub hz
   have hx_sec := boutrouxXFromZ_mem_rotatedOpenSector μ hz_sec
   have hx0 := Complex.ne_zero_of_mem_rotatedOpenSector hx_sec
@@ -558,6 +559,7 @@ end BoutrouxPullback
 section FormalBoutrouxSeries
 
 /-- Truncated formal Boutroux partial sum $u_N(z) = \sum_{n=0}^{N-1} a_n z^{-2n}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boutrouxPartialSum (μ N : ℕ) (z : ℂ) : ℂ :=
   ∑ n ∈ Finset.range N, boutrouxCoeff μ n * (z ^ (2 * n))⁻¹
 
@@ -623,6 +625,7 @@ theorem boutrouxPartialSum_deriv2 {μ N : ℕ} {z : ℂ} (hz : z ≠ 0) :
 
 /-- Boutroux ODE residual $u'' - (2u^3 + u - \frac{3\mu}{\mu+2} \frac{u'}{z} -
 \frac{\mu(\mu-2)}{(\mu+2)^2} \frac{u}{z^2})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boutrouxResidual (μ : ℕ) (u : ℂ → ℂ) (z : ℂ) : ℂ :=
   deriv (deriv u) z - (2 * u z ^ 3 + u z -
     (3 * (μ : ℂ) / ((μ : ℂ) + 2)) * (deriv u z / z) -
@@ -946,6 +949,7 @@ theorem prop_formal_boutroux_series (μ : ℕ) {N : ℕ} (hN : 1 ≤ N) :
 
 /-- Shifted cubic perturbation $F_\mu(u, w_0, w_1)$ for Eq. (3.4) $w'' - (i\sqrt{2})^2 w =
 F_\mu(z^{-1}, w, w')$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boutrouxShiftedRHS (μ : ℕ) : ℂ × ℂ × ℂ → ℂ := fun p ↦
   2 * p.2.1 ^ 3 + (3 * Complex.I * Real.sqrt 2) * p.2.1 ^ 2 -
     (3 * (μ : ℂ) / ((μ : ℂ) + 2)) * p.1 * p.2.2 -
@@ -969,6 +973,7 @@ theorem boutrouxShiftedRHS_apply (μ : ℕ) (p : ℂ × ℂ × ℂ) : boutrouxSh
 
 /-- Formal coefficient sequence of $w_f(z) = \sum_{n=1}^\infty a_n z^{-2n}$ indexed by $m \in
 \mathbb{N}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boutrouxShiftedSeq (μ : ℕ) : ℕ → ℂ := fun m ↦
   if m = 0 then 0 else if Even m then boutrouxCoeff μ (m / 2) else 0
 
@@ -1109,6 +1114,7 @@ theorem isFormalIrregularSol_boutrouxShiftedSeq (μ : ℕ) :
 
 /-- Real negative-real-axis Boutroux coefficients $a_n^-(\mu) = \mathrm{Re}(-\mathrm{i}\, a_n)
 (-1)^n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def negAxisBoutrouxCoeff (μ n : ℕ) : ℝ :=
   (boutrouxCoeff μ n * (-Complex.I)).re * (-1 : ℝ) ^ n
 
@@ -1134,6 +1140,7 @@ theorem realNegAxisTerm_eq_mul_negAxisBoutrouxCoeff (μ n : ℕ) :
 
 /-- Negative-real-axis Boutroux partial sum $\sum_{n=0}^{N-1} a_n^-(\mu) z^{-2n}$ for $z \in
 \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def negAxisBoutrouxPartialSum (μ N : ℕ) (z : ℝ) : ℝ :=
   ∑ n ∈ Finset.range N, negAxisBoutrouxCoeff μ n * (z ^ (2 * n))⁻¹
 

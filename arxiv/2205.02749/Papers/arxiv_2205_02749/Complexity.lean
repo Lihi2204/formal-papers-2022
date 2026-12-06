@@ -44,11 +44,10 @@ All declarations are proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `proof-search.tex` (, items
-  3--4 and proof lines 365--367): `proveVerifier`, `computableInPolyTime_proveVerifier`,
-  `proveVerifier_eq_proofSearch`, `proofThread_bitSize_le_quartic`, `standpointLogic_inCoNP`,
-  `isCoNPComplete_standpointLogic`, `inP_standpointLogic_iff_eq`,
-  `inP_standpointLogic_iff_p_eq_np`, `inNP_standpointLogic_iff_eq`.
+- `proof-search.tex` (Corollary 1, items 3--4, lines 354--367):
+  `proveVerifier`, `computableInPolyTime_proveVerifier`, `proveVerifier_eq_proofSearch`,
+  `proofThread_bitSize_le_quartic`, `standpointLogic_inCoNP`, `isCoNPComplete_standpointLogic`,
+  `inP_standpointLogic_iff_eq`, `inP_standpointLogic_iff_p_eq_np`, `inNP_standpointLogic_iff_eq`.
 
 ## Formalization Notes
 
@@ -75,8 +74,7 @@ lemma proveVerifier_def (S : Type) [Fintype S] (star : S)
     (p : StandpointImplication ℕ S × List Bool) :
     proveVerifier S star p =
       proveVerifierBits (Fintype.card S) (standpointEquivFin S star).1
-        (encodeStandpointImplication S p.1, p.2) := by
-  rfl
+        (encodeStandpointImplication S p.1, p.2) := by rfl
 
 /-- `proveVerifier S star` is computable in polynomial time under
 `encodeProdList (encodeStandpointImplication S) id`. -/

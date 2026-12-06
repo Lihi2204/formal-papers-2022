@@ -1,0 +1,17 @@
+✔ [8978/8986] Built Papers.arxiv_2203_00996.ScatteringPotentials (6.8s)
+✔ [8980/8986] Built Papers.arxiv_2203_00996.SpatialDiscretization (7.6s)
+✔ [8982/8986] Built Papers.arxiv_2203_00996.ModifiedSystem (4.8s)
+✔ [8984/8986] Built Papers.arxiv_2203_00996.ParallelFFT (6.9s)
+Build completed successfully (8986 jobs).
+duplicate-declarations: checked 9 local modules and 6899 dependency modules; no duplicate declarations.
+axioms: audited 1080 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","TauCeti.bambergerHaDuongSayas_retardedSingleLayer"]
+[«arxiv-2203-00996»/Papers_arxiv_2203_00996:default] Axiom audit: 4287 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Analysis.RetardedLayerPotential.KirchhoffRepresentation.0.TauCeti.bambergerHaDuongSayas_retardedSingleLayer.megatheoremAx, propext]
+-- Found 1 error in 2739 declarations (plus 1548 automatically generated ones) in «arxiv-2203-00996»/Papers_arxiv_2203_00996:default with 15 linters
+
+/- The `unusedArguments` linter reports:
+UNUSED ARGUMENTS.
+This linter can be disabled with `@[nolint unusedArguments]`. -/
+-- PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
+/paperlib/PaperLib/NumericalAnalysis/LinearAlgebra/LeastSquares.lean:363:1: error: @Matrix.posDef_conjTranspose_mul_self_add_smul_one 1 unused argument:
+  argument 6: [Finite n]

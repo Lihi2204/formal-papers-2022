@@ -24,7 +24,7 @@ Lean 4 counterexamples and amended theorems in `namespace Papers.arxiv_2211_0970
 
 4. **Section 2, Proposition 2.1 (`abb.tex:100-103`) — Converse of HMF differentiability**:
    - *Compiled statement*: States that $\widehat{g} : [a_1, a_2] \to E^1$ is granular differentiable at $u$ if and only if $g^{\mathrm{gr}}(u, \alpha, \mu_g)$ is differentiable with respect to $u$.
-   - *Counterexample & repair*: `erratum_prop2_1_converse` (`GranularPreliminaries.lean`) shows that `prop2_1Counterexample` ($\widehat{g}(u) = (0, 2u^2, u)$ on $[0, 1/2]$) has two-sided differentiable HMF slices at the interior point $u = 3/8$ with derivative $\frac{3}{2}\alpha + (1 - \alpha)\mu$ (decreasing from $3/2$ at $\alpha = 1$ to $1$ at $\alpha = 0, \mu = 1$), so no fuzzy number in $E^1$ can represent its granular derivative. The forward implication is proved in `hasDerivAt_hmf_and_deriv_eq_of_hasGrDerivAt`, and the exact uniform HMF characterization toward a valid `FuzzyNumber` derivative is proved in `exists_hasGrDerivAt_iff_uniform_hmf`.
+   - *Counterexample & repair*: `erratum_prop2_1_converse` (`GranularPreliminaries.lean`) shows that `prop21Counterexample` ($\widehat{g}(u) = (0, 2u^2, u)$ on $[0, 1/2]$) has two-sided differentiable HMF slices at the interior point $u = 3/8$ with derivative $\frac{3}{2}\alpha + (1 - \alpha)\mu$ (decreasing from $3/2$ at $\alpha = 1$ to $1$ at $\alpha = 0, \mu = 1$), so no fuzzy number in $E^1$ can represent its granular derivative. The forward implication is proved in `hasDerivAt_hmf_and_deriv_eq_of_hasGrDerivAt`, and the exact uniform HMF characterization toward a valid `FuzzyNumber` derivative is proved in `exists_hasGrDerivAt_iff_uniform_hmf`.
 
 5. **Section 2, Proposition 2.2 (`abb.tex:104-109`) — Converse of HMF partial differentiability**:
    - *Compiled statement*: States that $\widehat{g}(\widehat{p}_1(u), \dots, \widehat{p}_m(u))$ is granular partial differentiable with respect to $\widehat{p}_i(u)$ if and only if its horizontal membership function is differentiable with respect to $\mathbb{K}(\widehat{p}_i)$.
@@ -62,6 +62,10 @@ Lean 4 counterexamples and amended theorems in `namespace Papers.arxiv_2211_0970
     - *Compiled statement*: Claims global asymptotic fuzzy stability of $\widehat{E}_7$ on $(0, \infty)^3$ under parameter inequalities (`abb.tex:789`) by expanding the orbital derivative of the Goh–Volterra function $V$ (`abb.tex:783-787`) without the mutual-assistance cross terms $2 r (p - p_e)(q - q_e) + q_e (p - p_e)(r - r_e) + p_e (q - q_e)(r - r_e)$.
     - *Counterexamples & repairs*: First, whenever $a_3 \sqrt{a_1 a_2} \ne a_4 + a_5$, the coexistence equilibrium $E_6 = (1, 1, (a_4 + a_5)/a_3)$ is a distinct strictly positive constant solution in $(0, \infty)^3$ that never converges to $E_7$ (`erratum_thm4_2_coexistence_equilibrium_blocks_global`, `PreyPredatorLyapunov.lean`) and refutes global parameterized Lyapunov stability `IsParameterizedLyapunovStableOn` on `(0, ∞)³` (`erratum_thm4_2_not_global_parameterizedLyapunovStable`). Second, the exact orbital derivative identity `gohVolterra_orbitalDeriv_eq` is used in `erratum_thm4_2_gohVolterra_deriv_vanishes_and_pos` to prove both that $\dot{V}$ vanishes along $(p_e + \varepsilon\sqrt{a_2}, q_e + \varepsilon\sqrt{a_1}, r_e) \ne E_7$ for every $\varepsilon > 0$ and that $\dot{V} = 180 > 0$ at $(10, 10, 2)$ under all hypotheses of `abb.tex:789`. Local quadratic Lyapunov stability, positive-orthant ball invariance, and exponential decay around any Hurwitz-stable positive $E_7$ are proved in crisp form in `exists_ball_lyapunov_and_expDecay_eqE7` and lifted to fuzzy parameter families `a : Fin 5 → FuzzyNumber` in `exists_ball_isParameterizedLyapunovStableOn_eqE7` (instantiated jointly with global-stability refutation on the non-crisp positive tuple `stableEqE7Coeff` in `stableEqE7Coeff_parameterizedLyapunovStable_and_not_global`).
 
+14. **Section 4.2 & Example 5.1 (`abb.tex:379-386, 460-790, 974-1001`) — Coupled vs. decoupled RDM coordinates**:
+    - *Compiled convention*: Equation (3) (`abb.tex:379-386`) introduces independent parameter RDM coordinates $\mu_{a_1}, \dots, \mu_{a_5} \in [0, 1]$ and initial state RDM coordinates $\mu_{p_0}, \mu_{q_0}, \mu_{r_0}$, whereas Remark 2.1(ii) and Examples 4.1–4.4 couple all RDM coordinates to a single $\mu \in [0, 1]$. Coupled and decoupled fuzzy stability differ genuinely for general fuzzy matrices (`coupledVsDecoupledStableMatrix_separates`, `PreyPredatorEquilibria.lean`).
+    - *Formalization*: Both conventions are formalized side by side. The coupled-RDM predicates (`IsFuzzyMatrixStable`, `IsLocallyAsymptoticallyFuzzyStable`, `IsFuzzyUnstable`, `IsParameterizedLyapunovStableOn`) and coupled theorems/examples are accompanied by full decoupled-RDM counterparts (`IsDecoupledFuzzyMatrixStable`, `IsDecoupledLocallyAsymptoticallyFuzzyStable`, `IsDecoupledFuzzyUnstable`, `IsDecoupledParameterizedLyapunovStableOn`, decoupled $E_4$–$E_7$ criteria, decoupled Examples 4.1–4.3, `decoupledStableEqE7Coeff`, decoupled Theorem 4.2, and `ex5_initial_slope_signs_decoupled`).
+
 ## Source & Attribution
 
 - **Title**: *Granular F-transform and its application*
@@ -95,18 +99,19 @@ hypotheses.
 - **Graphical plots and floating-point trajectory tables**: The figure `.eps` files referenced in
   Figures 1–7 (`abb.tex:333-351, 552-570, 609-628, 666-684, 734-752, 986-1001`) are absent from the
   arXiv source archive and depict HMF/level-set plots and numerical trajectory curves; Tables 5–8
-  (`abb.tex:1002-1155`) report floating-point trajectory tabulations at step $h = 0.01$. All
-  underlying mathematical definitions, exact rational equilibrium tables (Examples 4.1–4.4),
-  Example 3.1 HMF/level-set evaluations, the FT-Euler midpoint discretization, $(D')^{-1}$ matrix
-  inversion, $O(h^2)$ central-difference consistency, RMS error properties, and Example 5.1 initial
-  dynamics are formalized symbolically.
+  (`abb.tex:1002-1155`) report 4-decimal floating-point trajectory tabulations at step $h = 0.01$
+  for a nonlinear ODE without a closed-form solution (with Table 8 repeating identical entries
+  across $\mu$ at $\alpha = 0.5$). All underlying mathematical definitions, exact rational
+  equilibrium tables (Examples 4.1–4.4), Example 3.1 HMF/level-set evaluations, the FT-Euler
+  midpoint discretization, $(D')^{-1}$ matrix inversion, $O(h^2)$ central-difference consistency,
+  RMS error properties, and Example 5.1 initial dynamics (coupled and decoupled in RDM) are
+  formalized symbolically.
 - **Statement discrepancies**: Where compiled statements in `arXiv:2211.09700v1` require localized
   hypotheses or corrected algebraic signs/ratios, both a concrete counterexample to the literal
   printed statement and the repaired mathematical theorem are proved; see `## Formalization Notes`.
 
 ## Module Map
 
-- `Papers/arxiv_2211_09700.lean`: Top-level umbrella module exporting the formalization.
 - `Papers/arxiv_2211_09700/Defs.lean`: Multivariable HMF evaluation (`hmfComp`), granular fuzzy
   polynomials and root predicates (`grFuzzyPolyAt`, `grFuzzyPolyEval`, `IsFuzzyRoot`), direct and
   inverse granular $F$-transforms (`grFTransformComp`, `grFTransform`, `invGrFTransform`) with HMF
@@ -129,16 +134,19 @@ hypotheses.
 - `Papers/arxiv_2211_09700/PreyPredatorEquilibria.lean`: Section 4.1 and Section 4.2(a)
   (`abb.tex:353-481`) — Granular vs. HMF initial-value problem equivalence, fuzzy equilibrium
   characterizations, equilibria $E_0$–$E_7$ with exact positivity criteria and $E_7$ swapped-ratio
-  counterexample, and fuzzy matrix / Lyapunov stability equivalences (Theorem 4.1).
+  counterexample, coupled and decoupled fuzzy matrix / Lyapunov stability definitions and
+  separation (`coupledVsDecoupledStableMatrix_separates`), and Theorem 4.1 equivalences.
 - `Papers/arxiv_2211_09700/PreyPredatorStability.lean`: Section 4.2(b) (`abb.tex:482-753`) — Exact
-  Fréchet derivative, dynamical Theorem 4.1 equivalences, local instability of $E_0$–$E_3$, exact
-  Routh–Hurwitz criteria for $E_4$–$E_7$, Examples 4.1–4.4, and $E_7$ counterexamples.
+  Fréchet derivative, coupled and decoupled dynamical Theorem 4.1 equivalences, local instability
+  of $E_0$–$E_3$, exact coupled and decoupled Routh–Hurwitz criteria for $E_4$–$E_7$, Examples
+  4.1–4.4, decoupled non-crisp $\widehat{E}_7$ witness, and $E_7$ counterexamples.
 - `Papers/arxiv_2211_09700/PreyPredatorLyapunov.lean`: Section 4.2(b), Theorem 4.2
-  (`abb.tex:754-790`) — Goh–Volterra orbital derivative identity, global-stability and global
-  parameterized-Lyapunov counterexamples, and repaired crisp and fuzzy-parameterized local
-  quadratic Lyapunov and exponential stability of $E_7$.
+  (`abb.tex:754-790`) — Goh–Volterra orbital derivative identity, coupled and decoupled
+  global-stability and global parameterized-Lyapunov counterexamples, and repaired crisp and
+  coupled/decoupled fuzzy-parameterized local quadratic Lyapunov and exponential stability of
+  $E_7$.
 - `Papers/arxiv_2211_09700/NumericalMethod.lean`: Section 5 (`abb.tex:792-1156`) — Granular and
   classical $F$-transform ODE equations, central-difference matrices $D, D'$ and explicit
   parity-checkerboard inverse $(D')^{-1}$ for even and odd $m$, FT-Euler midpoint recurrence and
   granular equivalence, $O(h^2)$ central-difference truncation bound, RMS error functional, and
-  Example 5.1 analytical properties.
+  Example 5.1 analytical properties (coupled and decoupled in RDM).

@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Gabriel Farcas, Benjamin
    Peherstorfer, Tobias Neckel, Frank Jenko, Hans-Joachim Bungartz, "Context-aware learning of
    hierarchies of low-fidelity models for multi-fidelity uncertainty quantification",
-   arXiv:2211.10835, https://arxiv.org/abs/2211.10835. Original paper copyright (c) 2022 the
+   arXiv:2211.10835v1, https://arxiv.org/abs/2211.10835. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -68,31 +68,31 @@ multi-model MSE formulas under standard Lean axioms:
 ## Source correspondence
 
 - `sections/02_background.tex`, Section 2.1:
-  - `\label{eq:MFMC_ordering}`: `MFMCHierarchyOrdered`, `paddedCorr`,
+  - Eq. (2.1) (MFMC ordering): `MFMCHierarchyOrdered`, `paddedCorr`,
     `mfmcOptSampleReal_strictMono`, `mfmcOptSampleReal_monotoneOn`.
-  - `\label{eq:Prelim:ModelOutputs}` and static MFMC estimator: `mfmcEstimator`,
+  - Eq. (2.2) and static MFMC estimator: `mfmcEstimator`,
     `randomMFMCEstimator`, `integral_randomMFMCEstimator_eq`,
     `variance_randomMFMCEstimator_eq`, `meanSquaredError_randomMFMCEstimator_eq`.
-  - `\label{eq:mse_mfmc}`: `mfmcCost`, `mfmcOptCoeff`, `mfmcVarianceReal`, `mfmcOptSampleReal`,
+  - Eq. (2.3) (MFMC MSE): `mfmcCost`, `mfmcOptCoeff`, `mfmcVarianceReal`, `mfmcOptSampleReal`,
     `mfmcOptimalMSE`, `mfmcVarianceReal_mfmcOptSampleReal_eq`,
     `mfmcOptimalMSE_le_mfmcVarianceFull`,
     `mfmcOptimalMSE_le_meanSquaredError_randomMFMCEstimator`.
-  - `\label{eq:mean_std_mc}`, `\label{eq:mse_mc}`: `randomMFMCEstimator_zero`,
+  - Eqs. (2.4)–(2.5) (standard MC): `randomMFMCEstimator_zero`,
     `mfmcCost_standardMC_eq`, `meanSquaredError_standardMC_eq`, `mfmcOptimalMSE_zero`.
-- `sections/02_background.tex`, Section 2.2, `\label{eq:AMFMCBound}`: `caBiFidelityMSE`,
+- `sections/02_background.tex`, Section 2.2, Eq. (2.6): `caBiFidelityMSE`,
   `caMFMCMSE_one_eq_caBiFidelityMSE`, `caBiFidelityMSE_le_two_mul_one_sub_sq_add_cost`,
   `caBiFidelityMSE_le_algebraic`.
-- `sections/03_ca_mfmc.tex`, Section 3.1, `\label{eq:mse_camfmc}`: `caMFMCMSE`,
+- `sections/03_ca_mfmc.tex`, Section 3.1, Eq. (3.1): `caMFMCMSE`,
   `caMFMCMSE_eq_mfmcOptimalMSE`.
 
 ## Formalization Notes
 
 None in Section 2 or Section 3.1; the display for $\hat{E}_{m_0}^{(0)}$ on line 48 of
-`sections/02_background.tex` omits the $\sum_{i=1}^{m_0}$ symbol present in `\label{eq:mean_std_mc}`
+`sections/02_background.tex` omits the $\sum_{i=1}^{m_0}$ symbol present in Eq. (2.4)
 on line 67, formalized via `ProbabilityTheory.mcSampleMean`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -108,6 +108,7 @@ section Estimators
 /-- Deterministic multi-fidelity Monte Carlo (MFMC) estimator combining a high-fidelity sample mean
 at sample count $m_0$ with $k$ control-variate differences of low-fidelity sample means at sample
 counts $m_j$ and $m_{j-1}$ weighted by $\alpha_1, \dots, \alpha_k \in \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def mfmcEstimator (k : ℕ) (m : ℕ → ℕ) (α : ℕ → ℝ) (Y : ℕ → ℕ → ℝ) : ℝ :=
   mcSampleMean (m 0) (Y 0) +
     ∑ j ∈ Icc 1 k, α j * (mcSampleMean (m j) (Y j) - mcSampleMean (m (j - 1)) (Y j))
@@ -115,13 +116,15 @@ def mfmcEstimator (k : ℕ) (m : ℕ → ℕ) (α : ℕ → ℝ) (Y : ℕ → �
 /-- Definitional expansion of `mfmcEstimator`. -/
 lemma mfmcEstimator_def (k : ℕ) (m : ℕ → ℕ) (α : ℕ → ℝ) (Y : ℕ → ℕ → ℝ) :
     mfmcEstimator k m α Y = mcSampleMean (m 0) (Y 0) +
-      ∑ j ∈ Icc 1 k, α j * (mcSampleMean (m j) (Y j) - mcSampleMean (m (j - 1)) (Y j)) := rfl
+      ∑ j ∈ Icc 1 k, α j * (mcSampleMean (m j) (Y j) - mcSampleMean (m (j - 1)) (Y j)) := by
+  rfl
 
 /-- Simp evaluation rule for `mfmcEstimator`. -/
 @[simp, grind =]
 lemma mfmcEstimator_apply (k : ℕ) (m : ℕ → ℕ) (α : ℕ → ℝ) (Y : ℕ → ℕ → ℝ) :
     mfmcEstimator k m α Y = mcSampleMean (m 0) (Y 0) +
-      ∑ j ∈ Icc 1 k, α j * (mcSampleMean (m j) (Y j) - mcSampleMean (m (j - 1)) (Y j)) := rfl
+      ∑ j ∈ Icc 1 k, α j * (mcSampleMean (m j) (Y j) - mcSampleMean (m (j - 1)) (Y j)) := by
+  rfl
 
 /-- With $k = 0$ low-fidelity models, `mfmcEstimator` reduces to `mcSampleMean (m 0) (Y 0)`. -/
 lemma mfmcEstimator_zero (m : ℕ → ℕ) (α : ℕ → ℝ) (Y : ℕ → ℕ → ℝ) :
@@ -135,6 +138,7 @@ lemma mfmcEstimator_one (m : ℕ → ℕ) (α : ℕ → ℝ) (Y : ℕ → ℕ �
 
 /-- Random multi-fidelity Monte Carlo estimator on a sample space $\Omega$, evaluating model
 $f^{(j)} : X \to \mathbb{R}$ on random input realizations $\Theta_i : \Omega \to X$. -/
+@[nolint defsWithUnderscore]
 def randomMFMCEstimator {Ω X : Type*} (k : ℕ) (m : ℕ → ℕ) (α : ℕ → ℝ) (f : ℕ → X → ℝ)
     (Θ : ℕ → Ω → X) (ω : Ω) : ℝ :=
   mfmcEstimator k m α (fun j i ↦ f j (Θ i ω))
@@ -142,7 +146,7 @@ def randomMFMCEstimator {Ω X : Type*} (k : ℕ) (m : ℕ → ℕ) (α : ℕ →
 /-- Definitional expansion of `randomMFMCEstimator` in terms of `mfmcEstimator`. -/
 lemma randomMFMCEstimator_def {Ω X : Type*} (k : ℕ) (m : ℕ → ℕ) (α : ℕ → ℝ) (f : ℕ → X → ℝ)
     (Θ : ℕ → Ω → X) (ω : Ω) :
-    randomMFMCEstimator k m α f Θ ω = mfmcEstimator k m α (fun j i ↦ f j (Θ i ω)) := rfl
+    randomMFMCEstimator k m α f Θ ω = mfmcEstimator k m α (fun j i ↦ f j (Θ i ω)) := by rfl
 
 /-- Pointwise evaluation formula for `randomMFMCEstimator` via `mcSampleMean`. -/
 @[simp, grind =]
@@ -150,7 +154,7 @@ lemma randomMFMCEstimator_apply {Ω X : Type*} (k : ℕ) (m : ℕ → ℕ) (α :
     (Θ : ℕ → Ω → X) (ω : Ω) :
     randomMFMCEstimator k m α f Θ ω = mcSampleMean (m 0) (fun i ↦ f 0 (Θ i ω)) +
       ∑ j ∈ Icc 1 k, α j * (mcSampleMean (m j) (fun i ↦ f j (Θ i ω)) -
-        mcSampleMean (m (j - 1)) (fun i ↦ f j (Θ i ω))) := rfl
+        mcSampleMean (m (j - 1)) (fun i ↦ f j (Θ i ω))) := by rfl
 
 /-- At $k = 0$ low-fidelity models, `randomMFMCEstimator` is the standard Monte Carlo estimator. -/
 lemma randomMFMCEstimator_zero {Ω X : Type*} (m : ℕ → ℕ) (α : ℕ → ℝ) (f : ℕ → X → ℝ)
@@ -658,16 +662,16 @@ end SampleReuseVariance
 section OptimalAllocation
 
 /-- Optimal MFMC control-variate coefficient $\alpha_j^* = \rho_j \sigma_0 / \sigma_j$. -/
-def mfmcOptCoeff (σ₀ : ℝ) (σ ρ : ℕ → ℝ) (j : ℕ) : ℝ := ρ j * σ₀ / σ j
+@[nolint defsWithUnderscore] def mfmcOptCoeff (σ₀ : ℝ) (σ ρ : ℕ → ℝ) (j : ℕ) : ℝ := ρ j * σ₀ / σ j
 
 /-- Definitional expansion of `mfmcOptCoeff`. -/
 lemma mfmcOptCoeff_def (σ₀ : ℝ) (σ ρ : ℕ → ℝ) (j : ℕ) :
-    mfmcOptCoeff σ₀ σ ρ j = ρ j * σ₀ / σ j := rfl
+    mfmcOptCoeff σ₀ σ ρ j = ρ j * σ₀ / σ j := by rfl
 
 /-- Simp evaluation rule for `mfmcOptCoeff`. -/
 @[simp, grind =]
 lemma mfmcOptCoeff_apply (σ₀ : ℝ) (σ ρ : ℕ → ℝ) (j : ℕ) :
-    mfmcOptCoeff σ₀ σ ρ j = ρ j * σ₀ / σ j := rfl
+    mfmcOptCoeff σ₀ σ ρ j = ρ j * σ₀ / σ j := by rfl
 
 /-- Completing the square for a single MFMC control-variate level when $\sigma_j \ne 0$. -/
 lemma mfmc_coeff_complete_sq {σ₀ σj ρj αj : ℝ} (hσj : σj ≠ 0) :
@@ -684,16 +688,16 @@ lemma neg_corr_sq_mul_le_quad (σ₀ σj ρj αj : ℝ) :
     αj ^ 2 * σj ^ 2 - 2 * αj * ρj * σ₀ * σj + ρj ^ 2 * σ₀ ^ 2 by ring]
 
 /-- Zero-padded correlation sequence with $|\rho_0| = 1$ and $\rho_\ell = 0$ ($\ell > k$). -/
-def paddedCorr (k : ℕ) (ρ : ℕ → ℝ) (j : ℕ) : ℝ :=
+@[nolint defsWithUnderscore] def paddedCorr (k : ℕ) (ρ : ℕ → ℝ) (j : ℕ) : ℝ :=
   if j = 0 then 1 else if j ≤ k then ρ j else 0
 
 /-- Definitional expansion of `paddedCorr`. -/
 lemma paddedCorr_def (k : ℕ) (ρ : ℕ → ℝ) (j : ℕ) :
-    paddedCorr k ρ j = if j = 0 then 1 else if j ≤ k then ρ j else 0 := rfl
+    paddedCorr k ρ j = if j = 0 then 1 else if j ≤ k then ρ j else 0 := by rfl
 
 /-- Simp evaluation of `paddedCorr` at $j = 0$. -/
 @[simp, grind =]
-lemma paddedCorr_zero (k : ℕ) (ρ : ℕ → ℝ) : paddedCorr k ρ 0 = 1 := rfl
+lemma paddedCorr_zero (k : ℕ) (ρ : ℕ → ℝ) : paddedCorr k ρ 0 = 1 := by rfl
 
 /-- Evaluation of `paddedCorr` at $1 \le j \le k$. -/
 lemma paddedCorr_of_mem_Icc {k j : ℕ} (hj : j ∈ Icc 1 k) (ρ : ℕ → ℝ) :
@@ -710,14 +714,17 @@ lemma paddedCorr_of_gt {k ℓ : ℕ} (hℓ : k < ℓ) (ρ : ℕ → ℝ) : padde
   simp [paddedCorr_def, hℓ0, hnot]
 
 /-- Total computational cost $\sum_{j=0}^k m_j w_j$ of static MFMC sampling. -/
+@[nolint defsWithUnderscore]
 def mfmcCost (k : ℕ) (m w : ℕ → ℝ) : ℝ := ∑ j ∈ range (k + 1), m j * w j
 
 /-- Definitional expansion of `mfmcCost`. -/
-lemma mfmcCost_def (k : ℕ) (m w : ℕ → ℝ) : mfmcCost k m w = ∑ j ∈ range (k + 1), m j * w j := rfl
+lemma mfmcCost_def (k : ℕ) (m w : ℕ → ℝ) :
+    mfmcCost k m w = ∑ j ∈ range (k + 1), m j * w j := by rfl
 
 /-- Simp evaluation rule for `mfmcCost`. -/
 @[simp, grind =]
-lemma mfmcCost_apply (k : ℕ) (m w : ℕ → ℝ) : mfmcCost k m w = ∑ j ∈ range (k + 1), m j * w j := rfl
+lemma mfmcCost_apply (k : ℕ) (m w : ℕ → ℝ) :
+    mfmcCost k m w = ∑ j ∈ range (k + 1), m j * w j := by rfl
 
 /-- Standard Monte Carlo cost $p = m w_0 = m$ when $w_0 = 1$. -/
 lemma mfmcCost_standardMC_eq (m : ℝ) {w : ℕ → ℝ} (hw₀ : w 0 = 1) :
@@ -725,37 +732,39 @@ lemma mfmcCost_standardMC_eq (m : ℝ) {w : ℕ → ℝ} (hw₀ : w 0 = 1) :
 
 /-- Continuous MFMC variance functional at optimal control-variate coefficients:
 $\sigma_0^2 \sum_{j=0}^k (\rho_j^2 - \rho_{j+1}^2) / m_j$. -/
-def mfmcVarianceReal (k : ℕ) (σ₀ : ℝ) (ρ m : ℕ → ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def mfmcVarianceReal (k : ℕ) (σ₀ : ℝ) (ρ m : ℕ → ℝ) : ℝ :=
   σ₀ ^ 2 * ∑ j ∈ range (k + 1), (ρ j ^ 2 - ρ (j + 1) ^ 2) / m j
 
 /-- Definitional expansion of `mfmcVarianceReal`. -/
 lemma mfmcVarianceReal_def (k : ℕ) (σ₀ : ℝ) (ρ m : ℕ → ℝ) :
-    mfmcVarianceReal k σ₀ ρ m = σ₀ ^ 2 * ∑ j ∈ range (k + 1), (ρ j ^ 2 - ρ (j + 1) ^ 2) / m j :=
+    mfmcVarianceReal k σ₀ ρ m =
+      σ₀ ^ 2 * ∑ j ∈ range (k + 1), (ρ j ^ 2 - ρ (j + 1) ^ 2) / m j := by
   rfl
 
 /-- Simp evaluation rule for `mfmcVarianceReal`. -/
 @[simp, grind =]
 lemma mfmcVarianceReal_apply (k : ℕ) (σ₀ : ℝ) (ρ m : ℕ → ℝ) :
-    mfmcVarianceReal k σ₀ ρ m = σ₀ ^ 2 * ∑ j ∈ range (k + 1), (ρ j ^ 2 - ρ (j + 1) ^ 2) / m j :=
+    mfmcVarianceReal k σ₀ ρ m =
+      σ₀ ^ 2 * ∑ j ∈ range (k + 1), (ρ j ^ 2 - ρ (j + 1) ^ 2) / m j := by
   rfl
 
 /-- Full continuous MFMC variance functional for arbitrary sample sizes $m$ and coefficients
 $\alpha$: $\frac{\sigma_0^2}{m_0} + \sum_{j=1}^k (m_{j-1}^{-1} - m_j^{-1})
 (\alpha_j^2 \sigma_j^2 - 2 \alpha_j \rho_j \sigma_0 \sigma_j)$. -/
-def mfmcVarianceFull (k : ℕ) (σ₀ : ℝ) (σ ρ m α : ℕ → ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def mfmcVarianceFull (k : ℕ) (σ₀ : ℝ) (σ ρ m α : ℕ → ℝ) : ℝ :=
   σ₀ ^ 2 / m 0 + ∑ j ∈ Icc 1 k, ((m (j - 1))⁻¹ - (m j)⁻¹) *
     (α j ^ 2 * σ j ^ 2 - 2 * α j * ρ j * σ₀ * σ j)
 
 /-- Definitional expansion of `mfmcVarianceFull`. -/
 lemma mfmcVarianceFull_def (k : ℕ) (σ₀ : ℝ) (σ ρ m α : ℕ → ℝ) :
     mfmcVarianceFull k σ₀ σ ρ m α = σ₀ ^ 2 / m 0 + ∑ j ∈ Icc 1 k, ((m (j - 1))⁻¹ - (m j)⁻¹) *
-      (α j ^ 2 * σ j ^ 2 - 2 * α j * ρ j * σ₀ * σ j) := rfl
+      (α j ^ 2 * σ j ^ 2 - 2 * α j * ρ j * σ₀ * σ j) := by rfl
 
 /-- Simp evaluation rule for `mfmcVarianceFull`. -/
 @[simp, grind =]
 lemma mfmcVarianceFull_apply (k : ℕ) (σ₀ : ℝ) (σ ρ m α : ℕ → ℝ) :
     mfmcVarianceFull k σ₀ σ ρ m α = σ₀ ^ 2 / m 0 + ∑ j ∈ Icc 1 k, ((m (j - 1))⁻¹ - (m j)⁻¹) *
-      (α j ^ 2 * σ j ^ 2 - 2 * α j * ρ j * σ₀ * σ j) := rfl
+      (α j ^ 2 * σ j ^ 2 - 2 * α j * ρ j * σ₀ * σ j) := by rfl
 
 private lemma telescoping_corr_sum (k : ℕ) (ρ m : ℕ → ℝ) :
     ρ 0 ^ 2 / m 0 - ∑ j ∈ Icc 1 k, ((m (j - 1))⁻¹ - (m j)⁻¹) * ρ j ^ 2 =
@@ -896,7 +905,7 @@ theorem mfmcVarianceReal_le_mfmcVarianceFull {k : ℕ} (σ₀ : ℝ) (σ : ℕ �
 positive low-fidelity costs $w_j > 0$ ($1 \le j \le k$), strictly decreasing nonzero correlations
 $1 = |\rho_0| > |\rho_1| > \dots > |\rho_k| > 0$ with $\rho_\ell = 0$ for $\ell \ge k + 1$, and
 $(\rho_{j-1}^2 - \rho_j^2) / (\rho_j^2 - \rho_{j+1}^2) < w_{j-1} / w_j$ ($1 \le j \le k$). -/
-def MFMCHierarchyOrdered (k : ℕ) (w ρ : ℕ → ℝ) : Prop :=
+@[nolint defsWithUnderscore] def MFMCHierarchyOrdered (k : ℕ) (w ρ : ℕ → ℝ) : Prop :=
   w 0 = 1 ∧ (∀ j ∈ Icc 1 k, 0 < w j) ∧ |ρ 0| = 1 ∧
   (∀ j ∈ Icc 1 k, 0 < |ρ j| ∧ |ρ j| < |ρ (j - 1)|) ∧ (∀ ℓ, k + 1 ≤ ℓ → ρ ℓ = 0) ∧
   (∀ j ∈ Icc 1 k, (ρ (j - 1) ^ 2 - ρ j ^ 2) / (ρ j ^ 2 - ρ (j + 1) ^ 2) < w (j - 1) / w j)
@@ -936,7 +945,7 @@ lemma MFMCHierarchyOrdered.corr_sq_diff_pos {k : ℕ} {w ρ : ℕ → ℝ}
       linarith
 
 /-- Closed-form continuous optimal sample allocation $m_j^*$ for budget $p$. -/
-def mfmcOptSampleReal (k : ℕ) (p : ℝ) (w ρ : ℕ → ℝ) (j : ℕ) : ℝ :=
+@[nolint defsWithUnderscore] def mfmcOptSampleReal (k : ℕ) (p : ℝ) (w ρ : ℕ → ℝ) (j : ℕ) : ℝ :=
   (p / ∑ i ∈ range (k + 1), Real.sqrt (w i * (ρ i ^ 2 - ρ (i + 1) ^ 2))) *
     Real.sqrt ((ρ j ^ 2 - ρ (j + 1) ^ 2) / w j)
 
@@ -944,30 +953,32 @@ def mfmcOptSampleReal (k : ℕ) (p : ℝ) (w ρ : ℕ → ℝ) (j : ℕ) : ℝ :
 lemma mfmcOptSampleReal_def (k : ℕ) (p : ℝ) (w ρ : ℕ → ℝ) (j : ℕ) :
     mfmcOptSampleReal k p w ρ j =
       (p / ∑ i ∈ range (k + 1), Real.sqrt (w i * (ρ i ^ 2 - ρ (i + 1) ^ 2))) *
-        Real.sqrt ((ρ j ^ 2 - ρ (j + 1) ^ 2) / w j) := rfl
+        Real.sqrt ((ρ j ^ 2 - ρ (j + 1) ^ 2) / w j) := by rfl
 
 /-- Simp evaluation rule for `mfmcOptSampleReal`. -/
 @[simp, grind =]
 lemma mfmcOptSampleReal_apply (k : ℕ) (p : ℝ) (w ρ : ℕ → ℝ) (j : ℕ) :
     mfmcOptSampleReal k p w ρ j =
       (p / ∑ i ∈ range (k + 1), Real.sqrt (w i * (ρ i ^ 2 - ρ (i + 1) ^ 2))) *
-        Real.sqrt ((ρ j ^ 2 - ρ (j + 1) ^ 2) / w j) := rfl
+        Real.sqrt ((ρ j ^ 2 - ρ (j + 1) ^ 2) / w j) := by rfl
 
 /-- Closed-form minimum MFMC Mean Squared Error under budget $p$:
 $\frac{\sigma_0^2}{p} \left(\sum_{j=0}^k \sqrt{w_j (\rho_j^2 - \rho_{j+1}^2)}\right)^2$. -/
-def mfmcOptimalMSE (k : ℕ) (σ₀ p : ℝ) (w ρ : ℕ → ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def mfmcOptimalMSE (k : ℕ) (σ₀ p : ℝ) (w ρ : ℕ → ℝ) : ℝ :=
   (σ₀ ^ 2 / p) * (∑ j ∈ range (k + 1), Real.sqrt (w j * (ρ j ^ 2 - ρ (j + 1) ^ 2))) ^ 2
 
 /-- Definitional expansion of `mfmcOptimalMSE`. -/
 lemma mfmcOptimalMSE_def (k : ℕ) (σ₀ p : ℝ) (w ρ : ℕ → ℝ) :
     mfmcOptimalMSE k σ₀ p w ρ =
-      (σ₀ ^ 2 / p) * (∑ j ∈ range (k + 1), Real.sqrt (w j * (ρ j ^ 2 - ρ (j + 1) ^ 2))) ^ 2 := rfl
+      (σ₀ ^ 2 / p) * (∑ j ∈ range (k + 1), Real.sqrt (w j * (ρ j ^ 2 - ρ (j + 1) ^ 2))) ^ 2 := by
+  rfl
 
 /-- Simp evaluation rule for `mfmcOptimalMSE`. -/
 @[simp, grind =]
 lemma mfmcOptimalMSE_apply (k : ℕ) (σ₀ p : ℝ) (w ρ : ℕ → ℝ) :
     mfmcOptimalMSE k σ₀ p w ρ =
-      (σ₀ ^ 2 / p) * (∑ j ∈ range (k + 1), Real.sqrt (w j * (ρ j ^ 2 - ρ (j + 1) ^ 2))) ^ 2 := rfl
+      (σ₀ ^ 2 / p) * (∑ j ∈ range (k + 1), Real.sqrt (w j * (ρ j ^ 2 - ρ (j + 1) ^ 2))) ^ 2 := by
+  rfl
 
 /-- At $k = 0$ with $w_0 = 1$, $|\rho_0| = 1$, and $\rho_1 = 0$, `mfmcOptimalMSE` equals
 $\sigma_0^2 / p$. -/
@@ -1185,7 +1196,7 @@ section ContextAwareMSE
 
 /-- Context-aware multi-fidelity Monte Carlo (CA-MFMC) MSE functional with $k$ trained low-fidelity
 models using $n_1, \dots, n_k$ high-fidelity training evaluations out of total budget $p$. -/
-def caMFMCMSE (k : ℕ) (σ₀ p : ℝ) (n : ℕ → ℝ) (w ρ : ℕ → ℝ → ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def caMFMCMSE (k : ℕ) (σ₀ p : ℝ) (n : ℕ → ℝ) (w ρ : ℕ → ℝ → ℝ) : ℝ :=
   (σ₀ ^ 2 / (p - ∑ i ∈ Icc 1 k, n i)) *
     (∑ j ∈ range (k + 1),
       Real.sqrt (w j (n j) * (ρ j (n j) ^ 2 - ρ (j + 1) (n (j + 1)) ^ 2))) ^ 2
@@ -1194,36 +1205,39 @@ def caMFMCMSE (k : ℕ) (σ₀ p : ℝ) (n : ℕ → ℝ) (w ρ : ℕ → ℝ �
 lemma caMFMCMSE_def (k : ℕ) (σ₀ p : ℝ) (n : ℕ → ℝ) (w ρ : ℕ → ℝ → ℝ) :
     caMFMCMSE k σ₀ p n w ρ = (σ₀ ^ 2 / (p - ∑ i ∈ Icc 1 k, n i)) *
       (∑ j ∈ range (k + 1),
-        Real.sqrt (w j (n j) * (ρ j (n j) ^ 2 - ρ (j + 1) (n (j + 1)) ^ 2))) ^ 2 := rfl
+        Real.sqrt (w j (n j) * (ρ j (n j) ^ 2 - ρ (j + 1) (n (j + 1)) ^ 2))) ^ 2 := by rfl
 
 /-- Simp evaluation rule for `caMFMCMSE`. -/
 @[simp, grind =]
 lemma caMFMCMSE_apply (k : ℕ) (σ₀ p : ℝ) (n : ℕ → ℝ) (w ρ : ℕ → ℝ → ℝ) :
     caMFMCMSE k σ₀ p n w ρ = (σ₀ ^ 2 / (p - ∑ i ∈ Icc 1 k, n i)) *
       (∑ j ∈ range (k + 1),
-        Real.sqrt (w j (n j) * (ρ j (n j) ^ 2 - ρ (j + 1) (n (j + 1)) ^ 2))) ^ 2 := rfl
+        Real.sqrt (w j (n j) * (ρ j (n j) ^ 2 - ρ (j + 1) (n (j + 1)) ^ 2))) ^ 2 := by rfl
 
 /-- Bridge expressing `caMFMCMSE` as `mfmcOptimalMSE` under remaining sampling budget
 $p - \sum_{i=1}^k n_i$. -/
 theorem caMFMCMSE_eq_mfmcOptimalMSE (k : ℕ) (σ₀ p : ℝ) (n : ℕ → ℝ) (w ρ : ℕ → ℝ → ℝ) :
     caMFMCMSE k σ₀ p n w ρ =
-      mfmcOptimalMSE k σ₀ (p - ∑ i ∈ Icc 1 k, n i) (fun j ↦ w j (n j)) (fun j ↦ ρ j (n j)) := rfl
+      mfmcOptimalMSE k σ₀ (p - ∑ i ∈ Icc 1 k, n i)
+        (fun j ↦ w j (n j)) (fun j ↦ ρ j (n j)) := by rfl
 
 /-- Bi-fidelity context-aware MFMC MSE functional for a single trained low-fidelity model ($k = 1$)
 with $n$ training evaluations. -/
-def caBiFidelityMSE (σ₀ p n : ℝ) (w₁ ρ₁ : ℝ → ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def caBiFidelityMSE (σ₀ p n : ℝ) (w₁ ρ₁ : ℝ → ℝ) : ℝ :=
   (σ₀ ^ 2 / (p - n)) * (Real.sqrt (1 - ρ₁ n ^ 2) + Real.sqrt (w₁ n * ρ₁ n ^ 2)) ^ 2
 
 /-- Definitional expansion of `caBiFidelityMSE`. -/
 lemma caBiFidelityMSE_def (σ₀ p n : ℝ) (w₁ ρ₁ : ℝ → ℝ) :
     caBiFidelityMSE σ₀ p n w₁ ρ₁ =
-      (σ₀ ^ 2 / (p - n)) * (Real.sqrt (1 - ρ₁ n ^ 2) + Real.sqrt (w₁ n * ρ₁ n ^ 2)) ^ 2 := rfl
+      (σ₀ ^ 2 / (p - n)) * (Real.sqrt (1 - ρ₁ n ^ 2) + Real.sqrt (w₁ n * ρ₁ n ^ 2)) ^ 2 := by
+  rfl
 
 /-- Simp evaluation rule for `caBiFidelityMSE`. -/
 @[simp, grind =]
 lemma caBiFidelityMSE_apply (σ₀ p n : ℝ) (w₁ ρ₁ : ℝ → ℝ) :
     caBiFidelityMSE σ₀ p n w₁ ρ₁ =
-      (σ₀ ^ 2 / (p - n)) * (Real.sqrt (1 - ρ₁ n ^ 2) + Real.sqrt (w₁ n * ρ₁ n ^ 2)) ^ 2 := rfl
+      (σ₀ ^ 2 / (p - n)) * (Real.sqrt (1 - ρ₁ n ^ 2) + Real.sqrt (w₁ n * ρ₁ n ^ 2)) ^ 2 := by
+  rfl
 
 /-- At $k = 1$ with normalized high-fidelity cost $w_0(n_0) = 1$, $|\rho_0(n_0)| = 1$, and
 $\rho_2(n_2) = 0$, `caMFMCMSE` coincides with `caBiFidelityMSE`. -/
@@ -1279,10 +1293,11 @@ end ContextAwareMSE
 section Witness
 
 /-- Concrete evaluation-cost hierarchy $(1, 1/36, 1/144)$ for $k = 2$ low-fidelity models. -/
+@[nolint defsWithUnderscore]
 def witnessWeights : ℕ → ℝ | 0 => 1 | 1 => 1 / 36 | 2 => 1 / 144 | _ => 1 / 200
 
 /-- Concrete correlation hierarchy $(1, 3/5, 9/25, 0, \dots)$ for $k = 2$ low-fidelity models. -/
-def witnessCorrs : ℕ → ℝ | 0 => 1 | 1 => 3 / 5 | 2 => 9 / 25 | _ => 0
+@[nolint defsWithUnderscore] def witnessCorrs : ℕ → ℝ | 0 => 1 | 1 => 3 / 5 | 2 => 9 / 25 | _ => 0
 
 /-- **Non-vacuity of `MFMCHierarchyOrdered` for $k = 2$**: `(witnessWeights, witnessCorrs)`
 satisfies all strict correlation and cost--efficiency inequalities of the 3-model MFMC hierarchy. -/
@@ -1296,37 +1311,37 @@ theorem mfmcHierarchyOrdered_witness : MFMCHierarchyOrdered 2 witnessWeights wit
     interval_cases j <;> norm_num [witnessWeights, witnessCorrs]
 
 /-- Three-coordinate Boolean input domain $((B \times B) \times B)$ for the $k = 2$ witness. -/
-abbrev WitnessInput : Type := (Bool × Bool) × Bool
+@[nolint defsWithUnderscore] abbrev WitnessInput : Type := (Bool × Bool) × Bool
 
 /-- Uniform 8-atom product probability measure on `WitnessInput`. -/
-def witnessInputMeasure : Measure WitnessInput :=
+@[nolint defsWithUnderscore] def witnessInputMeasure : Measure WitnessInput :=
   (fairBoolMeasure.prod fairBoolMeasure).prod fairBoolMeasure
 
 instance instIsProbabilityMeasureWitnessInputMeasure :
     IsProbabilityMeasure witnessInputMeasure := by dsimp [witnessInputMeasure]; infer_instance
 
 /-- Infinite product sample space $\mathbb{N} \to \mathrm{WitnessInput}$ supporting i.i.d. draws. -/
-abbrev WitnessSpace : Type := ℕ → WitnessInput
+@[nolint defsWithUnderscore] abbrev WitnessSpace : Type := ℕ → WitnessInput
 
 /-- Infinite product probability measure on `WitnessSpace`. -/
-def witnessMeasure : Measure WitnessSpace :=
+@[nolint defsWithUnderscore] def witnessMeasure : Measure WitnessSpace :=
   Measure.infinitePi (fun _ : ℕ ↦ witnessInputMeasure)
 
 instance instIsProbabilityMeasureWitnessMeasure :
     IsProbabilityMeasure witnessMeasure := by dsimp [witnessMeasure]; infer_instance
 
 /-- Coordinate sample projections $\Theta_i(\omega) = \omega_i$ on `WitnessSpace`. -/
-def witnessSample (i : ℕ) (ω : WitnessSpace) : WitnessInput := ω i
+@[nolint defsWithUnderscore] def witnessSample (i : ℕ) (ω : WitnessSpace) : WitnessInput := ω i
 
 /-- Three-level Pythagorean Rademacher model hierarchy $f^{(0)}, f^{(1)}, f^{(2)}$ with exact
 standard deviations $(25, 15, 9)$ and Pearson correlations $(1, 3/5, 9/25)$. -/
-def witnessModel : ℕ → WitnessInput → ℝ
+@[nolint defsWithUnderscore] def witnessModel : ℕ → WitnessInput → ℝ
   | 0 => fun x ↦ 9 * rademacherBool x.1.1 + 12 * rademacherBool x.1.2 + 20 * rademacherBool x.2
   | 1 => fun x ↦ 9 * rademacherBool x.1.1 + 12 * rademacherBool x.1.2
   | _ => fun x ↦ 9 * rademacherBool x.1.1
 
 /-- Optimal integer sample counts $(80, 288, 432)$ attaining `mfmcOptimalMSE` at budget $p = 91$. -/
-def witnessSampleCounts : ℕ → ℕ | 0 => 80 | 1 => 288 | _ => 432
+@[nolint defsWithUnderscore] def witnessSampleCounts : ℕ → ℕ | 0 => 80 | 1 => 288 | _ => 432
 
 private lemma integral_witnessInputMeasure (g : WitnessInput → ℝ) :
     ∫ x, g x ∂witnessInputMeasure =

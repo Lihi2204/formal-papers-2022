@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Geyang Wang, Qi Wang, "On the size
-   distribution of Levenshtein balls with radius one", arXiv:2204.02201 (v1),
-   https://arxiv.org/abs/2204.02201. Original paper copyright (c) 2022 the author(s), licensed
+   distribution of Levenshtein balls with radius one", arXiv:2204.02201 (2024-02-23 revision),
+   https://arxiv.org/abs/2204.02201. Original paper copyright (c) 2022–2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 2 (Preliminaries, first part) of Geyang Wang and Qi Wang,
 *"On the size distribution of the fixed-length Levenshtein balls with radius one"*
-(`arXiv:2204.02201v1`):
+(`arXiv:2204.02201`, 2024-02-23 revision):
 
 1. **$m$-ary words and subwords (`Word`, `subword`, `prefixWord`, `suffixWord`, `appendWord`,
    `snocWord`, `initWord`, `lastSymbol`, `revWord`)**:
@@ -76,7 +76,7 @@ This module formalizes Section 2 (Preliminaries, first part) of Geyang Wang and 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_02201
 
@@ -86,10 +86,12 @@ open Finset
 
 /-- An $m$-ary word (sequence) of length $n$ over the alphabet $\mathbb{Z}_m = \{0, \dots, m-1\}$,
 modeled as `Fin n → Fin m`. -/
+@[nolint defsWithUnderscore]
 abbrev Word (m n : ℕ) : Type := Fin n → Fin m
 
 /-- The contiguous subsegment $\boldsymbol{x}_{[i, j]}$ (0-indexed from `i` of length `len`,
 under `i + len ≤ n`) of a word `x : Word m n`. -/
+@[expose, nolint defsWithUnderscore]
 def subword {m n : ℕ} (x : Word m n) (i len : ℕ) (h : i + len ≤ n) : Word m len :=
   fun k ↦ x ⟨i + k.1, by omega⟩
 
@@ -100,6 +102,7 @@ theorem subword_apply {m n : ℕ} (x : Word m n) (i len : ℕ) (h : i + len ≤ 
   rfl
 
 /-- The length-`i` prefix $\boldsymbol{x}_{[1, i]}$ of `x : Word m n` for `i ≤ n`. -/
+@[expose, nolint defsWithUnderscore]
 def prefixWord {m n : ℕ} (x : Word m n) (i : ℕ) (hi : i ≤ n) : Word m i :=
   fun k ↦ x ⟨k.1, by omega⟩
 
@@ -115,6 +118,7 @@ theorem prefixWord_apply {m n : ℕ} (x : Word m n) (i : ℕ) (hi : i ≤ n) (k 
   rfl
 
 /-- The length-`(n - i)` suffix $\boldsymbol{x}_{[i+1, n]}$ of `x : Word m n` for `i ≤ n`. -/
+@[expose, nolint defsWithUnderscore]
 def suffixWord {m n : ℕ} (x : Word m n) (i : ℕ) (hi : i ≤ n) : Word m (n - i) :=
   fun k ↦ x ⟨i + k.1, by omega⟩
 
@@ -130,6 +134,7 @@ theorem suffixWord_apply {m n : ℕ} (x : Word m n) (i : ℕ) (hi : i ≤ n) (k 
   rfl
 
 /-- Concatenation of a word `u : Word m n₁` and a word `v : Word m n₂` into `Word m (n₁ + n₂)`. -/
+@[nolint defsWithUnderscore]
 def appendWord {m n₁ n₂ : ℕ} (u : Word m n₁) (v : Word m n₂) : Word m (n₁ + n₂) :=
   fun k ↦ if h : k.1 < n₁ then u ⟨k.1, h⟩ else v ⟨k.1 - n₁, by omega⟩
 
@@ -149,6 +154,7 @@ theorem appendWord_apply_right {m n₁ n₂ : ℕ} (u : Word m n₁) (v : Word m
   simp [appendWord, hnot]
 
 /-- Appending a single symbol `a : Fin m` at the end of `x : Word m n` to form `Word m (n + 1)`. -/
+@[nolint defsWithUnderscore]
 def snocWord {m n : ℕ} (x : Word m n) (a : Fin m) : Word m (n + 1) :=
   Fin.snoc x a
 
@@ -165,6 +171,7 @@ theorem snocWord_last {m n : ℕ} (x : Word m n) (a : Fin m) :
   Fin.snoc_last (α := fun _ ↦ Fin m) a x
 
 /-- The initial prefix of length `n` of a word `x : Word m (n + 1)`. -/
+@[expose, nolint defsWithUnderscore]
 def initWord {m n : ℕ} (x : Word m (n + 1)) : Word m n :=
   Fin.init x
 
@@ -175,6 +182,7 @@ theorem initWord_apply {m n : ℕ} (x : Word m (n + 1)) (k : Fin n) :
   rfl
 
 /-- The last symbol of a word `x : Word m (n + 1)`. -/
+@[expose, nolint defsWithUnderscore]
 def lastSymbol {m n : ℕ} (x : Word m (n + 1)) : Fin m :=
   x (Fin.last n)
 
@@ -199,6 +207,7 @@ theorem snocWord_initWord_lastSymbol {m n : ℕ} (x : Word m (n + 1)) :
 
 /-- Equivalence decomposing `Word m (n + 1)` into `Word m n × Fin m` via `(initWord, lastSymbol)`
 and `snocWord`. -/
+@[expose, nolint defsWithUnderscore]
 def snocEquiv (m n : ℕ) : Word m n × Fin m ≃ Word m (n + 1) where
   toFun p := snocWord p.1 p.2
   invFun x := (initWord x, lastSymbol x)
@@ -206,6 +215,7 @@ def snocEquiv (m n : ℕ) : Word m n × Fin m ≃ Word m (n + 1) where
   right_inv x := snocWord_initWord_lastSymbol x
 
 /-- Reversal of a word `x : Word m n`, mapping index `k` to `x (Fin.rev k)`. -/
+@[expose, nolint defsWithUnderscore]
 def revWord {m n : ℕ} (x : Word m n) : Word m n :=
   fun k ↦ x k.rev
 
@@ -223,6 +233,7 @@ theorem revWord_revWord {m n : ℕ} (x : Word m n) :
   simp [Fin.rev_rev]
 
 /-- Self-inverse equivalence on `Word m n` given by `revWord`. -/
+@[expose, nolint defsWithUnderscore]
 def revWordEquiv (m n : ℕ) : Word m n ≃ Word m n where
   toFun := revWord
   invFun := revWord
@@ -240,10 +251,12 @@ theorem prefixWord_snocWord_self {m n : ℕ} (x : Word m n) (a : Fin m) :
 
 /-- A contiguous segment $[i, j]$ ($0 \le i \le j < n$) of `x : Word m n` is constant if all
 adjacent symbols in $[i, j]$ are equal. -/
+@[expose, nolint defsWithUnderscore]
 def IsConstSegment {m n : ℕ} (x : Word m n) (i j : ℕ) : Prop :=
   i ≤ j ∧ j < n ∧
     ∀ (k₁ k₂ : Fin n), i ≤ k₁.1 → k₂.1 ≤ j → k₂.1 = k₁.1 + 1 → x k₁ = x k₂
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsConstSegment {m n : ℕ} (x : Word m n) (i j : ℕ) :
     Decidable (IsConstSegment x i j) := by
   unfold IsConstSegment
@@ -252,17 +265,20 @@ instance instDecidableIsConstSegment {m n : ℕ} (x : Word m n) (i j : ℕ) :
 /-- A contiguous segment $[i, j]$ of `x : Word m n` is a **run** if it is a maximal constant
 segment, i.e., `IsConstSegment x i j` holds and neither $[i-1, j]$ (when $i > 0$) nor
 $[i, j+1]$ (when $j + 1 < n$) is constant. -/
+@[expose, nolint defsWithUnderscore]
 def IsRun {m n : ℕ} (x : Word m n) (i j : ℕ) : Prop :=
   IsConstSegment x i j ∧
     (0 < i → ¬ IsConstSegment x (i - 1) j) ∧
     (j + 1 < n → ¬ IsConstSegment x i (j + 1))
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsRun {m n : ℕ} (x : Word m n) (i j : ℕ) :
     Decidable (IsRun x i j) := by
   unfold IsRun
   infer_instance
 
 /-- The finite set of all runs $(i, j)$ of `x : Word m n`. -/
+@[expose, nolint defsWithUnderscore]
 def runs {m n : ℕ} (x : Word m n) : Finset (ℕ × ℕ) :=
   (Finset.range n ×ˢ Finset.range n).filter fun p ↦ IsRun x p.1 p.2
 
@@ -273,6 +289,7 @@ theorem mem_runs_iff {m n : ℕ} (x : Word m n) (p : ℕ × ℕ) :
   refine ⟨fun h ↦ h.2, fun h ↦ ⟨⟨by linarith [h.1.1, h.1.2.1], h.1.2.1⟩, h⟩⟩
 
 /-- The number of runs $\rho(\boldsymbol{x})$ in a word `x : Word m n`. -/
+@[expose, nolint defsWithUnderscore]
 def numRuns {m n : ℕ} (x : Word m n) : ℕ :=
   (runs x).card
 
@@ -373,9 +390,11 @@ private lemma isConstSegment_constRightEnd {m n : ℕ} (x : Word m n) {i : ℕ} 
   omega
 
 /-- Predicate characterizing indices `i < n` that begin a new maximal constant run of `x`. -/
+@[expose, nolint defsWithUnderscore]
 def IsRunStart {m n : ℕ} (x : Word m n) (i : ℕ) : Prop :=
   ∃ hi : i < n, ∀ h0 : 0 < i, x ⟨i - 1, by omega⟩ ≠ x ⟨i, hi⟩
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsRunStart {m n : ℕ} (x : Word m n) (i : ℕ) :
     Decidable (IsRunStart x i) := by
   unfold IsRunStart
@@ -422,6 +441,7 @@ theorem numRuns_zero {m : ℕ} (x : Word m 0) : numRuns x = 0 := by
   rfl
 
 /-- The set of adjacent transition indices `k : Fin (n - 1)` where `x k ≠ x (k + 1)`. -/
+@[expose, nolint defsWithUnderscore]
 def adjNeFinset {m n : ℕ} (x : Word m n) : Finset (Fin (n - 1)) :=
   Finset.univ.filter fun k ↦ x ⟨k.1, by omega⟩ ≠ x ⟨k.1 + 1, by omega⟩
 
@@ -431,6 +451,7 @@ theorem adjNeFinset_def {m n : ℕ} (x : Word m n) :
   rfl
 
 /-- The set of adjacent equal-pair indices `k : Fin (n - 1)` where `x k = x (k + 1)`. -/
+@[nolint defsWithUnderscore]
 def adjEqFinset {m n : ℕ} (x : Word m n) : Finset (Fin (n - 1)) :=
   Finset.univ.filter fun k ↦ x ⟨k.1, by omega⟩ = x ⟨k.1 + 1, by omega⟩
 
@@ -606,6 +627,7 @@ theorem numRuns_prefix_add_suffix {m n' : ℕ} (y : Word m n') {i : ℕ}
 /-- A contiguous segment $[i, j]$ ($0 \le i \le j < n$) of `x : Word m n` is **alternating**
 (of the form $abab\dots ab$ or $abab\dots ba$ with $a \ne b$) if adjacent symbols in $[i, j]$ are
 distinct and symbols at distance $2$ in $[i, j]$ are equal. -/
+@[expose, nolint defsWithUnderscore]
 def IsAltSegment {m n : ℕ} (x : Word m n) (i j : ℕ) : Prop :=
   i ≤ j ∧ j < n ∧
     (∀ (k₁ k₂ : Fin n), i ≤ k₁.1 → k₂.1 ≤ j → k₂.1 = k₁.1 + 1 → x k₁ ≠ x k₂) ∧
@@ -619,6 +641,7 @@ theorem isAltSegment_def {m n : ℕ} (x : Word m n) (i j : ℕ) :
         (∀ (k₁ k₂ : Fin n), i ≤ k₁.1 → k₂.1 ≤ j → k₂.1 = k₁.1 + 2 → x k₁ = x k₂) :=
   Iff.rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsAltSegment {m n : ℕ} (x : Word m n) (i j : ℕ) :
     Decidable (IsAltSegment x i j) := by
   unfold IsAltSegment
@@ -627,17 +650,20 @@ instance instDecidableIsAltSegment {m n : ℕ} (x : Word m n) (i j : ℕ) :
 /-- A contiguous segment $[i, j]$ of `x : Word m n` is a **maximal alternating segment** if
 `IsAltSegment x i j` holds and neither $[i-1, j]$ (when $i > 0$) nor $[i, j+1]$ (when
 $j + 1 < n$) is alternating. -/
+@[expose, nolint defsWithUnderscore]
 def IsMaxAltSegment {m n : ℕ} (x : Word m n) (i j : ℕ) : Prop :=
   IsAltSegment x i j ∧
     (0 < i → ¬ IsAltSegment x (i - 1) j) ∧
     (j + 1 < n → ¬ IsAltSegment x i (j + 1))
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsMaxAltSegment {m n : ℕ} (x : Word m n) (i j : ℕ) :
     Decidable (IsMaxAltSegment x i j) := by
   unfold IsMaxAltSegment
   infer_instance
 
 /-- The finite set of all maximal alternating segments $(i, j)$ of `x : Word m n`. -/
+@[expose, nolint defsWithUnderscore]
 def altSegments {m n : ℕ} (x : Word m n) : Finset (ℕ × ℕ) :=
   (Finset.range n ×ˢ Finset.range n).filter fun p ↦ IsMaxAltSegment x p.1 p.2
 
@@ -654,6 +680,7 @@ theorem mem_altSegments_iff {m n : ℕ} (x : Word m n) (p : ℕ × ℕ) :
   refine ⟨fun h ↦ h.2, fun h ↦ ⟨⟨by linarith [h.1.1, h.1.2.1], h.1.2.1⟩, h⟩⟩
 
 /-- The number of alternating segments $a(\boldsymbol{x})$ in a word `x : Word m n`. -/
+@[expose, nolint defsWithUnderscore]
 def numAltSegments {m n : ℕ} (x : Word m n) : ℕ :=
   (altSegments x).card
 
@@ -663,6 +690,7 @@ theorem numAltSegments_def {m n : ℕ} (x : Word m n) :
   rfl
 
 /-- The length $s = j - i + 1$ of a segment $p = (i, j)$. -/
+@[expose, nolint defsWithUnderscore]
 def altSegLen (p : ℕ × ℕ) : ℕ :=
   p.2 + 1 - p.1
 
@@ -678,6 +706,7 @@ theorem altSegLen_mk (i j : ℕ) : altSegLen (i, j) = j + 1 - i :=
 
 /-- The sum $\sum_{i=1}^{a(\boldsymbol{x})} s_i$ of the lengths of all maximal alternating
 segments of `x : Word m n`. -/
+@[expose, nolint defsWithUnderscore]
 def sumAltSegLen {m n : ℕ} (x : Word m n) : ℕ :=
   ∑ p ∈ altSegments x, altSegLen p
 
@@ -688,6 +717,7 @@ theorem sumAltSegLen_def {m n : ℕ} (x : Word m n) :
 
 /-- The sum $\sum_{i=1}^{a(\boldsymbol{x})} s_i^2$ of the squared lengths of all maximal
 alternating segments of `x : Word m n`. -/
+@[expose, nolint defsWithUnderscore]
 def sumAltSegLenSq {m n : ℕ} (x : Word m n) : ℕ :=
   ∑ p ∈ altSegments x, (altSegLen p) ^ 2
 
@@ -697,6 +727,7 @@ theorem sumAltSegLenSq_def {m n : ℕ} (x : Word m n) :
   rfl
 
 /-- The length $h(\boldsymbol{x})$ of the first alternating segment of `x : Word m n`. -/
+@[expose, nolint defsWithUnderscore]
 def firstAltLen {m n : ℕ} (x : Word m n) : ℕ :=
   ((Finset.range n).filter fun j ↦ IsAltSegment x 0 j).card
 
@@ -706,6 +737,7 @@ theorem firstAltLen_def {m n : ℕ} (x : Word m n) :
   rfl
 
 /-- The length $t(\boldsymbol{x})$ of the last alternating segment of `x : Word m n`. -/
+@[expose, nolint defsWithUnderscore]
 def lastAltLen {m n : ℕ} (x : Word m n) : ℕ :=
   ((Finset.range n).filter fun i ↦ IsAltSegment x i (n - 1)).card
 
@@ -928,10 +960,12 @@ theorem isAltSegment_iff_two_symbols {m n : ℕ} (hm : 1 < m) (x : Word m n) {i 
       rw [hmod]
 
 /-- Right endpoint of the maximal alternating segment of `x : Word m n` starting at `i < n`. -/
+@[nolint defsWithUnderscore]
 def altRightEnd {m n : ℕ} (x : Word m n) (i : ℕ) : ℕ :=
   i + ((Finset.Ico i n).filter fun j ↦ IsAltSegment x i j).card - 1
 
 /-- Left endpoint of the maximal alternating segment of `x : Word m n` ending at `j < n`. -/
+@[nolint defsWithUnderscore]
 def altLeftEnd {m n : ℕ} (x : Word m n) (j : ℕ) : ℕ :=
   j + 1 - ((Finset.range (j + 1)).filter fun i ↦ IsAltSegment x i j).card
 
@@ -1040,6 +1074,7 @@ theorem isMaxAltSegment_left_unique {m n : ℕ} {x : Word m n} {i₁ i₂ j : �
 /-- Predicate characterizing indices `i < n` that begin a maximal alternating segment of `x`:
 either `i = 0`, or `x (i - 1) = x i`, or `0 < i < n - 1` and `x (i - 1), x i, x (i + 1)` are
 pairwise distinct. -/
+@[expose, nolint defsWithUnderscore]
 def IsAltStart {m n : ℕ} (x : Word m n) (i : ℕ) : Prop :=
   ∃ hi : i < n,
     i = 0 ∨
@@ -1049,6 +1084,7 @@ def IsAltStart {m n : ℕ} (x : Word m n) (i : ℕ) : Prop :=
         x ⟨i, hi⟩ ≠ x ⟨i + 1, h1⟩ ∧
         x ⟨i - 1, by omega⟩ ≠ x ⟨i + 1, h1⟩)
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsAltStart {m n : ℕ} (x : Word m n) (i : ℕ) :
     Decidable (IsAltStart x i) := by
   unfold IsAltStart
@@ -1224,6 +1260,7 @@ theorem lastAltLen_one {m : ℕ} (x : Word m 1) : lastAltLen x = 1 := by
 
 /-- The set of triple indices `k : Fin (n - 2)` where `x k, x (k + 1), x (k + 2)` are pairwise
 distinct. -/
+@[expose, nolint defsWithUnderscore]
 def tripleDistinctFinset {m n : ℕ} (x : Word m n) : Finset (Fin (n - 2)) :=
   Finset.univ.filter fun k ↦
     x ⟨k.1, by omega⟩ ≠ x ⟨k.1 + 1, by omega⟩ ∧
@@ -1329,6 +1366,7 @@ theorem numRuns_add_numAltSegments_binary {n : ℕ} (hn : 0 < n) (x : Word 2 n) 
 /-! ### 4. Example 2.1 ($\boldsymbol{x} = 001100101 \in \mathbb{Z}_2^9$) -/
 
 /-- The word $\boldsymbol{x} = 001100101 \in \mathbb{Z}_2^9$ from Example 2.1 of the paper. -/
+@[expose, nolint defsWithUnderscore]
 def exampleWord : Word 2 9 :=
   ![0, 0, 1, 1, 0, 0, 1, 0, 1]
 

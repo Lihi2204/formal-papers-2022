@@ -19,7 +19,6 @@ public import Papers.arxiv_2208_06934.PrintedSliceBounds
 public import Papers.arxiv_2208_06934.SchwarzianIntegrability
 public import Papers.arxiv_2208_06934.SchwarzianNorm
 
-import all Papers.arxiv_2208_06934.Preliminaries
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -57,7 +56,7 @@ the Euclidean-ball formulations of Lemma 3.5 and Theorem 3.6 (`main.tex` lines 5
 ## Source correspondence
 
 * Section 2 (line 111): `schwarzianCoeff_moebiusTransform_comp`.
-* Section 3, Lemma 3.3 (, , line 547):
+* Section 3, Lemma 3.3 (line 547):
   `lemma33_pde_solution_bounds_printed`, `lemma33_normalizedPDESol_bounds_printed`
   (building on `lemma33GammaPrinted` and `lemma33_pde_solution_bounds_printed_two` from
   `PrintedSliceBounds.lean`).

@@ -20,7 +20,6 @@ public import Papers.arxiv_2208_06934.Normalization
 public import Papers.arxiv_2208_06934.Preliminaries
 public import Papers.arxiv_2208_06934.SchwarzianNorm
 
-import all Papers.arxiv_2208_06934.Preliminaries
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -86,7 +85,7 @@ gradient estimate for arbitrary mappings in `𝓕_α`.
 * Section 3, Corollary 3.11 (`main.tex` lines 807–812):
   `corollary311_normalizedMap_jacobian_bounds`,
   `corollary311_normalizedPolydiskFamily_jacobian_bounds`.
-* Section 3, Theorem 3.12 (, , `main.tex` lines 814–868):
+* Section 3, Theorem 3.12 (`main.tex` lines 814–868):
   `minUnitJacNorm`, `theorem312_covering_and_log_jacobian_grad`.
 
 ## Formalization Notes
@@ -424,6 +423,7 @@ theorem corollary311_normalizedPolydiskFamily_jacobian_bounds {n : ℕ} (hn : 2 
 
 /-- Minimum Euclidean distortion `η(z) = min_{|v| = 1} |Df(z) v|` of the complex Jacobian matrix
 `jacMatrix f z` over the Euclidean unit sphere `{v : Fin n → ℂ | euclidNorm v = 1}`. -/
+@[nolint defsWithUnderscore]
 def minUnitJacNorm {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ)) (z : Fin n → ℂ) : ℝ :=
   sInf ((fun v : Fin n → ℂ ↦ euclidNorm (jacMatrix f z *ᵥ v)) ''
     {v : Fin n → ℂ | euclidNorm v = 1})

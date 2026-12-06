@@ -41,16 +41,15 @@ counter-model construction on rejection).
 
 ## Source correspondence
 
-- `alg1.tex` and
-  `alg2.tex`: `proofSearch`,
-  `proofThread`, `prove`.
-- `proof-search.tex`:
+- `alg1.tex` (lines 1--11) and
+  `alg2.tex` (lines 1--42): `proofSearch`, `proofThread`, `prove`.
+- `proof-search.tex` (Lemma 2, lines 67--126):
   `buildProof`, `derivable_of_proofSearch_all_true`.
-- `proof-search.tex`:
+- `proof-search.tex` (Theorem 3, lines 233--282):
   `prove_true_derivable_and_valid`, `prove_false_counterModel_and_not_valid`,
   `prove_eq_true_iff_valid`, `prove_normalizeStar_eq_true_iff_valid`.
-- `proof-search.tex` ( and
-   proof lines 365--366):
+- `proof-search.tex` (Theorem 4, lines 318--351, and
+  Corollary 1 proof, lines 365--366):
   `proofSearch_steps_le_sufoCard`, `proofSearch_steps_le_size_quadratic`,
   `proofThread_sequent_bounds`, `proofThread_totalFormulas_le_quartic`.
 
@@ -1129,7 +1128,7 @@ theorem prove_eq_false_iff [Fintype S] (star : S) (I : StandpointImplication P S
     prove star I = false ↔
       ∃ c : ComponentColoring P S,
         (proofSearch star I.antecedent I.succedent c).1 = false := by
-  rw [← Bool.not_eq_true, prove_eq_true_iff]; push Not; simp
+  rw [← Bool.not_eq_true, prove_eq_true_iff star I]; push Not; simp
 
 /-- Theorem 4 (Termination in subformula cardinality): the number of recursive calls in
 `proofSearch star Γ φ c` is at most

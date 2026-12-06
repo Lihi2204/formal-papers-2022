@@ -7,10 +7,10 @@ scalar differential-difference equation with complex coefficients*, `arXiv:2204.
 `Kapica_Zawiski_roots_2022.10.24_arxiv.tex`.
 
 Every discrepancy below is formally verified under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`) in `Papers/arxiv-2204.08729/Errata.lean`, and the adjusted formulation
-is proved alongside all downstream claims in `Papers/arxiv-2204.08729/MainTheorem.lean`.
+`Classical.choice`, `Quot.sound`) in `Papers/arxiv_2204_08729/Errata.lean`, and the adjusted formulation
+is proved alongside all downstream claims in `Papers/arxiv_2204_08729/MainTheorem.lean`.
 
-### 1. Critical Boundary Case $a = 1/\tau$ in Theorem 8 (Case 1 — Repaired)
+### 1. Critical Boundary Case $a = 1/\tau$ in Theorem 8
 
 - **Source location**: `Kapica_Zawiski_roots_2022.10.24_arxiv.tex:261-271` (equation (11),
   definition of $\Lambda_{\tau, a}$ for $0 < a \le 1/\tau$),
@@ -27,7 +27,9 @@ is proved alongside all downstream claims in `Papers/arxiv-2204.08729/MainTheore
   $s = 0$, so no $|\eta_\pi| > a$ exists; hence $\Lambda_{\tau, 1/\tau} = \emptyset$ and
   $\overline{\Lambda_{\tau, 1/\tau}} = \emptyset$
   (`Papers.arxiv_2204_08729.stabilityRegion_critical_eq_empty`,
-  `Papers.arxiv_2204_08729.closure_stabilityRegion_critical_eq_empty`).
+  `Papers.arxiv_2204_08729.closure_stabilityRegion_critical_eq_empty`,
+  `Papers.arxiv_2204_08729.lambdaPos_critical_eq_empty`,
+  `Papers.arxiv_2204_08729.lambdaPos_unbounded_critical_eq_empty`).
   However, at $(a, \eta) = (\frac{1}{\tau}, -\frac{1}{\tau})$, every root of
   $s - \frac{1}{\tau} + \frac{1}{\tau} e^{-s\tau} = 0$ lies in $\mathbb{C} \setminus \mathbb{C}_+$
   with $s = 0$ on the imaginary axis
@@ -37,6 +39,7 @@ is proved alongside all downstream claims in `Papers/arxiv-2204.08729/MainTheore
   `Papers.arxiv_2204_08729.repaired_critical_point_nonempty`), which gives a counterexample to the literal
   universal equivalence
   (`Papers.arxiv_2204_08729.not_literal_thm1_at_critical`,
+  `Papers.arxiv_2204_08729.not_literal_thm1_at_critical_lambdaPos`,
   `Papers.arxiv_2204_08729.not_literal_thm1`).
 - **Formalization**: For $\tau > 0$, $a \in \mathbb{R}$, and $\eta \in \mathbb{C}$, every root of
   $s - a - \eta e^{-s\tau} = 0$ lies in $\mathbb{C} \setminus \mathbb{C}_+$ if and only if either
@@ -80,6 +83,21 @@ is proved alongside all downstream claims in `Papers/arxiv-2204.08729/MainTheore
   $a \in (0, \frac{1}{\tau_0})$ and $a > \frac{1}{\tau_0}$ without listing $a = \frac{1}{\tau_0}$
   separately; addressed by Section 1 above.
 
+### 4. Implicit Nonzero Dimension and $C^1$ Regularity in Fact 2
+
+- **Nonzero dimension (`[NeZero n]`) in Fact 2(ii)** (`Kapica_Zawiski_roots_2022.10.24_arxiv.tex:130, 150`):
+  In `Papers.arxiv_2204_08729.exists_backward_unstable_solution` and
+  `Papers.arxiv_2204_08729.fact2_unstable`, the state space dimension $n$ carries `[NeZero n]`
+  ($n \ge 1$). In $\mathbb{R}^n$ for differential-difference equations this is implicit; for
+  $n = 0$, `EuclideanSpace ℝ (Fin 0)` is trivial (so `IsLyapunovStable` holds unconditionally),
+  while the $0 \times 0$ characteristic determinant equals $1 \ne 0$, making the positive-real-part
+  spectral hypothesis vacuous (`Papers.arxiv_2204_08729.fact2_unstable_zero_degenerate`,
+  `Papers.arxiv_2204_08729.fact2_unstable_zero_counterexample`).
+- **$C^1$ regularity (`ContDiffAt ℝ 1`)**: Both `fact2_exponentiallyStable` and `fact2_unstable`
+  formalize "smooth (nonlinear) function about $x_0$" (`Kapica_Zawiski_roots_2022.10.24_arxiv.tex:130`)
+  as `ContDiffAt ℝ 1` at `(x₀, x₀)`, which is strictly more general and captures the exact regularity
+  needed in the proofs.
+
 ## Source & Attribution
 
 - **Title**: *Conditions for asymptotic stability of first order scalar differential-difference equation with complex coefficients*
@@ -94,26 +112,25 @@ is proved alongside all downstream claims in `Papers/arxiv-2204.08729/MainTheore
 
 This directory formalizes in Lean 4 (`namespace Papers.arxiv_2204_08729`) every compiled definition, construction, lemma, proposition, theorem, corollary, fact, and example from `Kapica_Zawiski_roots_2022.10.24_arxiv.tex` (`arXiv:2204.08729v2`, 2022-10-24).
 
-- **Axioms**: Every theorem in `Papers/arxiv-2204.08729.lean` and its submodules is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero new `megatheorem`s, and zero open-conjecture axioms.
+- **Axioms**: Every theorem in `Papers/arxiv_2204_08729/*.lean` is proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero new `megatheorem`s, and zero open-conjecture axioms.
 - **Fact 2 (Principle of Linearized Stability & Instability)**: Both parts of Fact 2 (equation (5), L149–150)—exponential stability when all characteristic roots lie in $\mathbb{C}_-$ (`fact2_exponentiallyStable`) and Lyapunov instability when all characteristic roots lie in $\mathbb{C}_+$ (`fact2_unstable`)—are proved unconditionally from first principles using the Laplace/Bromwich inversion infrastructure in `PaperLib.Analysis.LaplaceTransform.BromwichHalfPlane`, resolvent bounds, Duhamel's variation-of-constants formula (`duhamel_variation_of_constants`), and a Banach-contraction unstable manifold construction on $(-\infty, 0]$ (`exists_backward_unstable_solution`).
-- **Formalization note repaired**: The literal statement of Theorem 8 (L309–315) omits the isolated critical-boundary point $(a, \eta) = (1/\tau, -1/\tau)$ where $\overline{\Lambda_{\tau, 1/\tau}} = \emptyset$ yet all roots lie in $\mathbb{C} \setminus \mathbb{C}_+$ (with $s = 0$), and Proof Point 15 (L600) asserts all roots lie in $\mathbb{C} \setminus \mathbb{C}_+$ at $\eta = -a$ for $a > 1/\tau$ (equation (18)). Both counterexamples are formalized in `Papers/arxiv-2204.08729/Errata.lean` (`not_literal_thm1`, `not_literal_thm1_at_critical`, `exists_pos_real_root_of_gt_inv_at_neg`), and the sharp amended theorem (`theorem1_repaired`) plus all downstream results (`theorem1_lt`, `corollary6_part1`, `corollary6_part2`, Examples 1–4, Proposition 10) are proved unconditionally; see `## Formalization Notes`.
+- **Formalization note repaired**: The literal statement of Theorem 8 (L309–315) omits the isolated critical-boundary point $(a, \eta) = (1/\tau, -1/\tau)$ where $\overline{\Lambda_{\tau, 1/\tau}} = \emptyset$ yet all roots lie in $\mathbb{C} \setminus \mathbb{C}_+$ (with $s = 0$), and Proof Point 15 (L600) asserts all roots lie in $\mathbb{C} \setminus \mathbb{C}_+$ at $\eta = -a$ for $a > 1/\tau$ (equation (18)). Both counterexamples are formalized in `Papers/arxiv_2204_08729/Errata.lean` (`not_literal_thm1`, `not_literal_thm1_at_critical`, `exists_pos_real_root_of_gt_inv_at_neg`), and the sharp amended theorem (`theorem1_repaired`) plus all downstream results (`theorem1_lt`, `corollary6_part1`, `corollary6_part2`, Examples 1–4, Proposition 10) are proved unconditionally; see `## Formalization Notes`.
 - **Example 3 & Nonlinear Witnesses**: In Section 5.3 (L668–677), the compiled LaTeX defines the linear delayed system $x'(t) = B x(t - 1)$ with the semilinear term $+\mathcal{N}(x(t), x(t-1))$ commented out; `Examples.lean` formalizes both the compiled linear system (`example3_noonburg_unit_delay_stable`) and a semilinear Noonburg-type perturbation (`example3_noonburg_semilinear_stable`), together with concrete nonlinear non-vacuity witnesses for both parts of Fact 2 (`fact2_exponentiallyStable_nonvacuous` and `fact2_unstable_nonvacuous`).
-- **Figures**: The illustrative figures in Section 3 (plots of the boundary curves $\gamma_\pm$, stability regions $\Lambda_{\tau, a}$, and auxiliary rays $D_{\eta_0}, D_{\eta_m}$) depict geometric objects whose mathematical definitions and properties are captured analytically in the compiled text (and whose image files are absent from the source bundle).
+- **Figures**: The illustrative figures in Section 3 (plots of the boundary curves $\gamma_\pm$, stability regions $\Lambda_{\tau, a}$, and auxiliary rays $D_{\eta_0}, D_{\eta_m}$) depict geometric objects whose mathematical definitions and properties are captured analytically in the compiled text.
 
 ## Module Map
 
 | Module | Lines | Scope |
 | --- | ---: | --- |
-| [`Papers/arxiv-2204.08729.lean`](Papers/arxiv_2204_08729/) | 39 | Root aggregator exporting all 10 submodules |
-| [`Defs.lean`](Papers/arxiv_2204_08729/Defs.lean) | 947 | Half-planes, `charFun`, `characteristicDet`, Definition 1 stability predicates, auxiliary functions, `stabilityRegion` $\Lambda_{\tau,a}$, non-vacuity witnesses |
-| [`Errata.lean`](Papers/arxiv_2204_08729/Errata.lean) | 301 | Refutation of literal Theorem 8 at $a = 1/\tau, \eta = -1/\tau$, supercritical counterexample for $a > 1/\tau, \eta = -a$, minor proof-typo checks |
+| [`Defs.lean`](Papers/arxiv_2204_08729/Defs.lean) | 972 | Half-planes, `charFun`, `characteristicDet`, Definition 1 stability predicates, auxiliary functions, `stabilityRegion` $\Lambda_{\tau,a}$, non-vacuity witnesses |
+| [`Errata.lean`](Papers/arxiv_2204_08729/Errata.lean) | 370 | Refutation of literal Theorem 8 at $a = 1/\tau, \eta = -1/\tau$, direct Eq. (11) emptiness, supercritical counterexample for $a > 1/\tau, \eta = -a$, minor proof-typo checks |
 | [`Preliminaries.lean`](Papers/arxiv_2204_08729/Preliminaries.lean) | 1190 | Lemma 3, Lemma 5, Corollary 6, argument continuity/symmetry, exact closure characterizations and $\tau$-antitonicity of `stabilityRegion` |
-| [`PhaseMismatch.lean`](Papers/arxiv_2204_08729/PhaseMismatch.lean) | 827 | Boundary spirals $\gamma_\pm$, monotone phase-mismatch $\theta_+$, endpoint existence, and one-sided limits for Section 3 |
+| [`PhaseMismatch.lean`](Papers/arxiv_2204_08729/PhaseMismatch.lean) | 825 | Boundary spirals $\gamma_\pm$, monotone phase-mismatch $\theta_+$, endpoint existence, and one-sided limits for Section 3 |
 | [`MainTheorem.lean`](Papers/arxiv_2204_08729/MainTheorem.lean) | 1274 | Sharp amended Theorem 8 (`theorem1_repaired`), strict version `theorem1_lt`, and Corollary 9 (`corollary6_part1`, `corollary6_part2`) |
-| [`Fact2Spectrum.lean`](Papers/arxiv_2204_08729/Fact2Spectrum.lean) | 1390 | Partial Jacobians, $C^1$ remainder bounds, resolvent estimates, spectral-gap bounds, root existence (`exists_characteristicDet_eq_zero`), real linear eigenmodes |
+| [`Fact2Spectrum.lean`](Papers/arxiv_2204_08729/Fact2Spectrum.lean) | 1406 | Partial Jacobians, $C^1$ remainder bounds, resolvent estimates, spectral-gap bounds, root existence (`exists_characteristicDet_eq_zero`), real linear eigenmodes |
 | [`Fact2Kernels.lean`](Papers/arxiv_2204_08729/Fact2Kernels.lean) | 1404 | Bromwich inversion, Cauchy strip shifting, second-order resolvent subtraction, `fundMat`, dichotomy `greenKernel`, bounds and jump identities |
 | [`Fact2Stable.lean`](Papers/arxiv_2204_08729/Fact2Stable.lean) | 980 | Duhamel formula (`duhamel_variation_of_constants`), bootstrap decay, Fact 2(i) (`fact2_exponentiallyStable`), nonlinear witness |
-| [`Fact2Unstable.lean`](Papers/arxiv_2204_08729/Fact2Unstable.lean) | 1078 | Unstable-manifold Banach contraction on $(-\infty, 0]$ (`exists_backward_unstable_solution`), Fubini/FTC verification, Fact 2(ii) (`fact2_unstable`) |
+| [`Fact2Unstable.lean`](Papers/arxiv_2204_08729/Fact2Unstable.lean) | 1122 | Unstable-manifold Banach contraction on $(-\infty, 0]$ (`exists_backward_unstable_solution`), Fubini/FTC verification, Fact 2(ii) (`fact2_unstable`, `fact2_unstable_zero_degenerate`, `fact2_unstable_zero_counterexample`) |
 | [`Examples.lean`](Papers/arxiv_2204_08729/Examples.lean) | 710 | Barwell / Cahlon–Schmidt sufficiency, Examples 1–4, Proposition 10, realified $2 \times 2$ mode stability, nonlinear witnesses |
 
 ## Source Correspondence
@@ -121,14 +138,14 @@ This directory formalizes in Lean 4 (`namespace Papers.arxiv_2204_08729`) every 
 | Paper Item (`Kapica_Zawiski_roots_2022.10.24_arxiv.tex`) | Lean 4 Declarations (`Papers.arxiv_2204_08729`) |
 | --- | --- |
 | Eq. (2), characteristic equation (L124) | `charFun`, `isCharRoot`, `charFun_conj`, `isCharRoot_conj_iff` |
-| Definition 1, exponential stability (L135–137) | `IsEquilibrium`, `IsDDESolution`, `IsDDESolutionOn`, `IsExponentiallyStable`, `IsLyapunovStable`, `IsUnstable`, `isExponentiallyStable_neg_fst_witness`, `isUnstable_fst_witness` |
+| Definition 1, exponential stability (L135–137) | `IsEquilibrium`, `IsDDESolution`, `IsDDESolutionOn`, `IsExponentiallyStable`, `IsLyapunovStable`, `IsUnstable`, `isDDESolution_neg_fst_witness`, `isExponentiallyStable_neg_fst_witness`, `isUnstable_fst_witness` |
 | Fact 2(i), Eq. (5) (L145–149) | `characteristicMatrix`, `characteristicDet`, `jacobianFst`, `jacobianSnd`, `duhamel_variation_of_constants`, `fact2_exponentiallyStable`, `fact2_exponentiallyStable_nonvacuous` |
-| Fact 2(ii) (L150) | `exists_characteristicDet_eq_zero`, `exists_real_linear_mode`, `greenKernel`, `exists_backward_unstable_solution`, `fact2_unstable`, `fact2_unstable_nonvacuous` |
+| Fact 2(ii) (L150) | `exists_characteristicDet_eq_zero`, `exists_real_linear_mode`, `exists_nontrivial_linear_DDESolution`, `greenKernel`, `exists_backward_unstable_solution`, `fact2_unstable`, `fact2_unstable_zero_degenerate`, `fact2_unstable_zero_counterexample`, `fact2_unstable_nonvacuous` |
 | Lemma 3, imaginary shift reduction (L172–185) | `charFun_shift_im`, `isCharRoot_shift_im_iff`, `lemma3_cMinus`, `lemma3_compl_cPlus`, `lemma3_cPlus` |
 | Eq. (8), Lemma 5 (L192–226) | `lFun`, `rFun`, `sublevelSet`, `auxPhi`, `lemma4_part1`, `lemma4_part2_iff`, `lemma4_part2_bij`, `sublevelSet_lFun_sub_arctan`, `lemma4_part3`, `sublevelSet_eq_empty_of_le_neg_pi_div_two` |
 | Corollary 6, uniqueness of solution (L227–229) | `corollary5_unique_solution` |
 | Half-planes & Stability Regions, Eqs. (9)–(11) (L231–271) | `cPlus`, `cMinus`, `piPlus`, `piMinus`, `sPiNeg`, `etaPiNormNeg`, `sPiPos`, `etaPiNormPos`, `lambdaNeg`, `lambdaZero`, `lambdaPos`, `stabilityRegion`, `mem_closure_lambdaNeg_iff`, `mem_closure_lambdaZero_iff`, `mem_closure_lambdaPos_iff`, `stabilityRegion_anti_tau` |
-| Theorem 8 (L309–315) & Formalization notes | `gammaPlus`, `gammaMinus`, `thetaPlus`, `theorem1_repaired`, `theorem1_lt`; refutations `not_literal_thm1_at_critical`, `not_literal_thm1`, `exists_pos_real_root_of_gt_inv_at_neg` |
+| Theorem 8 (L309–315) & Formalization notes | `gammaPlus`, `gammaMinus`, `thetaPlus`, `theorem1_repaired`, `theorem1_lt`; refutations `argFunNeg_pos_of_pos_of_le_inv`, `lambdaPos_unbounded_critical_eq_empty`, `lambdaPos_critical_eq_empty`, `not_literal_thm1_at_critical`, `not_literal_thm1_at_critical_lambdaPos`, `not_literal_thm1`, `exists_pos_real_root_of_gt_inv_at_neg` |
 | Corollary 9 (L608–625) | `corollary6_part1_unconditional`, `corollary6_part1`, `corollary6_part2_unconditional`, `corollary6_part2` |
 | Barwell / Cahlon–Schmidt sufficiency (L645) | `barwell_cahlon_schmidt_mem_stabilityRegion`, `barwell_cahlon_schmidt_sufficiency` |
 | Example 1 (L647–653) | `example1_stability_iff` |
@@ -144,6 +161,6 @@ This directory formalizes in Lean 4 (`namespace Papers.arxiv_2204_08729`) every 
 
 Verified on the frozen repository `HEAD` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - `lake build`
-- `lake exe runLinter --no-build` on `Papers.arxiv_2204_08729` and all submodules
+- `lake exe runLinter --no-build` across all 10 submodules under `Papers.arxiv_2204_08729`
 - `lake exe module-system 'Papers.arxiv_2204_08729'`
-- `lake exe axioms --module 'Papers.arxiv_2204_08729'`
+- `lake exe axioms --module` across all 10 submodules under `Papers.arxiv_2204_08729`

@@ -835,4 +835,8 @@ theorem theorem8_nonvacuous :
     xor3Target_hasRingRepresentation, ?_, ⟨f⟩⟩
   exact @cohomKConsistent_of_hom xor3Language (Fin 3) (ZMod 2) strA xor3TargetStructure 3 ⟨f⟩
 
+attribute [nolint defsWithUnderscore]
+  AffineEquation HasRingRepresentation RingRepresentation.coeff RingRepresentation.rhs
+  RingRepresentation.ring xor3Language xor3TargetStructure
+
 end Papers.lipics_mfcs_2022_75

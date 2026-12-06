@@ -15,7 +15,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2202_00281.KazdanWarner
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_2202_00281.Symplectization
 
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
@@ -33,14 +35,14 @@ functional in a symplectization"* (`arXiv:2202.00281`):
    `SmoothLoop`, `SmoothCylinder`, tangent velocity fields `dt` and `ds`, loop pullback integrals
    `∫₀¹ u^* λ`, and the Stokes / Cartan variational identity
    `∂_s ∫₀¹ u_s^* λ = ∫₀¹ dλ(∂_s u, ∂_t u) dt` (`hasDerivAt_loopPullbackIntegral`).
-2. **Rabinowitz gradient flow  and constrained area gradient flow **:
+2. **Rabinowitz gradient flow equation `(3)` and constrained area gradient flow equation `(4)`**:
    `IsRabinowitzFlowSol`, `rabinowitzEnergy` `E(u, τ)`, `ModuliSpace1` `ℳ₁`,
    `IsConstrainedAreaFlowSol`, `constrainedAreaEnergy` `E(v)`, and `ModuliSpace2` `ℳ₂`.
 3. **Symplectization radial shift `σ_u(s)` and the map `Ψ : ℳ₁ → ℳ₂` (Section 1)**:
    `shiftAngle u s = -ln (∫₀¹ H(u(s, t)) dt + 1)` (with the corrected `+ 1` sign; see
    `README.md#formalization-notes`), asymptotic vanishing `lim_{s → ±∞} σ_u(s) = 0`, and
    `psiMap : ModuliSpace1 → ModuliSpace2`.
-4. **Lagrange multiplier formula (`Lemma 4.1`, ) and construction of `Φ : ℳ₂ → ℳ₁`
+4. **Lagrange multiplier formula (`Lemma 5`, equation `(16)`) and construction of `Φ : ℳ₂ → ℳ₁`
    (Section 4)**: `lagrangeMultiplier_eq_area`, `areaSlope` `b_v(s) = ∂_s ∫₀¹ v_s^* λ ≥ 0`,
    `integral_areaSlope_eq_energy` `‖b_v‖_{L¹} = E(v)`, and `phiMap : ModuliSpace2 → ModuliSpace1`.
 
@@ -59,10 +61,10 @@ functional in a symplectization"* (`arXiv:2202.00281`):
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2202.00281`, lines 73–149, , ):
+* Section 1 (`arXiv:2202.00281`, lines 73–149, equations `(3)` and `(4)`):
   `IsRabinowitzFlowSol`, `rabinowitzEnergy`, `ModuliSpace1`, `IsConstrainedAreaFlowSol`,
   `constrainedAreaEnergy`, `ModuliSpace2`, `shiftAngle`, `psiMap`.
-* Section 4 (`arXiv:2202.00281`, lines 494–566, `Lemma 4.1` , ):
+* Section 4 (`arXiv:2202.00281`, lines 494–566, `Lemma 5`, equation `(16)`):
   `lagrangeMultiplier_eq_area`, `areaSlope`, `integral_areaSlope_eq_energy`, `phiMap`.
 
 ## Formalization Notes
@@ -114,6 +116,7 @@ structure SmoothCylinder (I : ModelWithCorners ℝ E H) (N : Type*)
 variable {I : ModelWithCorners ℝ E H} {N : Type*}
   [TopologicalSpace N] [ChartedSpace H N] [IsManifold I ∞ N]
 
+@[nolint defsWithUnderscore]
 instance : CoeFun (SmoothLoop I N) (fun _ ↦ ℝ → N) where
   coe u := u.toFun
 
@@ -123,8 +126,7 @@ def SmoothLoop.dt (u : SmoothLoop I N) (t : ℝ) : TangentSpace I (u t) :=
 
 /-- Definitional expansion of `SmoothLoop.dt`. -/
 theorem SmoothLoop.dt_def (u : SmoothLoop I N) (t : ℝ) :
-    u.dt t = mfderiv 𝓘(ℝ) I u t (1 : ℝ) :=
-  (rfl)
+    u.dt t = mfderiv 𝓘(ℝ) I u t (1 : ℝ) := by rfl
 
 /-- Pullback integral `∫_{S¹} u^* θ = ∫₀¹ θ_{u(t)}(∂_t u(t)) dt` of a `1`-form `θ`. -/
 def SmoothLoop.pullbackIntegral (u : SmoothLoop I N) (θ : SmoothForm I N ℝ 1) : ℝ :=
@@ -132,8 +134,7 @@ def SmoothLoop.pullbackIntegral (u : SmoothLoop I N) (θ : SmoothForm I N ℝ 1)
 
 /-- Definitional expansion of `SmoothLoop.pullbackIntegral`. -/
 theorem SmoothLoop.pullbackIntegral_def (u : SmoothLoop I N) (θ : SmoothForm I N ℝ 1) :
-    u.pullbackIntegral θ = ∫ t in (0 : ℝ)..1, θ.1 (u t) ![u.dt t] :=
-  (rfl)
+    u.pullbackIntegral θ = ∫ t in (0 : ℝ)..1, θ.1 (u t) ![u.dt t] := by rfl
 
 /-- Mean value `∫₀¹ f(u(t)) dt` of a function `f : N → ℝ` along a loop `u`. -/
 def SmoothLoop.meanValue (u : SmoothLoop I N) (f : N → ℝ) : ℝ :=
@@ -141,9 +142,9 @@ def SmoothLoop.meanValue (u : SmoothLoop I N) (f : N → ℝ) : ℝ :=
 
 /-- Definitional expansion of `SmoothLoop.meanValue`. -/
 theorem SmoothLoop.meanValue_def (u : SmoothLoop I N) (f : N → ℝ) :
-    u.meanValue f = ∫ t in (0 : ℝ)..1, f (u t) :=
-  (rfl)
+    u.meanValue f = ∫ t in (0 : ℝ)..1, f (u t) := by rfl
 
+@[nolint defsWithUnderscore]
 instance : CoeFun (SmoothCylinder I N) (fun _ ↦ ℝ × ℝ → N) where
   coe u := u.toFun
 
@@ -153,8 +154,7 @@ def SmoothCylinder.ds (u : SmoothCylinder I N) (p : ℝ × ℝ) : TangentSpace I
 
 /-- Definitional expansion of `SmoothCylinder.ds`. -/
 theorem SmoothCylinder.ds_def (u : SmoothCylinder I N) (p : ℝ × ℝ) :
-    u.ds p = mfderiv (𝓘(ℝ).prod 𝓘(ℝ)) I u p (1, 0) :=
-  (rfl)
+    u.ds p = mfderiv (𝓘(ℝ).prod 𝓘(ℝ)) I u p (1, 0) := by rfl
 
 /-- Partial derivative `∂_t u(s, t) ∈ T_{u(s, t)} N` along the circle `S¹`. -/
 def SmoothCylinder.dt (u : SmoothCylinder I N) (p : ℝ × ℝ) : TangentSpace I (u p) :=
@@ -162,8 +162,7 @@ def SmoothCylinder.dt (u : SmoothCylinder I N) (p : ℝ × ℝ) : TangentSpace I
 
 /-- Definitional expansion of `SmoothCylinder.dt`. -/
 theorem SmoothCylinder.dt_def (u : SmoothCylinder I N) (p : ℝ × ℝ) :
-    u.dt p = mfderiv (𝓘(ℝ).prod 𝓘(ℝ)) I u p (0, 1) :=
-  (rfl)
+    u.dt p = mfderiv (𝓘(ℝ).prod 𝓘(ℝ)) I u p (0, 1) := by rfl
 
 /-- Time-slice loop `u_s = u(s, ·) ∈ ℒ` at `s ∈ ℝ`. -/
 def SmoothCylinder.slice (u : SmoothCylinder I N) (s : ℝ) : SmoothLoop I N where
@@ -173,8 +172,7 @@ def SmoothCylinder.slice (u : SmoothCylinder I N) (s : ℝ) : SmoothLoop I N whe
 
 @[simp]
 theorem SmoothCylinder.slice_apply (u : SmoothCylinder I N) (s t : ℝ) :
-    u.slice s t = u (s, t) :=
-  (rfl)
+    u.slice s t = u (s, t) := by rfl
 
 theorem SmoothCylinder.slice_dt (u : SmoothCylinder I N) (s t : ℝ) :
     (u.slice s).dt t = u.dt (s, t) := by
@@ -509,11 +507,10 @@ def rabinowitzAction (α : SmoothForm I M ℝ 1)
 theorem rabinowitzAction_def (α : SmoothForm I M ℝ 1)
     (u : SmoothLoop (𝓘(ℝ).prod I) (ℝ × M)) (τ : ℝ) :
     rabinowitzAction I α u τ =
-      -u.pullbackIntegral α.symplectization + τ * u.meanValue symplectizationHam :=
-  (rfl)
+      -u.pullbackIntegral α.symplectization + τ * u.meanValue symplectizationHam := by rfl
 
 variable (I) in
-/-- Solution predicate for the **Rabinowitz gradient flow equation** :
+/-- Solution predicate for the **Rabinowitz gradient flow equation** `(3)`:
 * `∂_s u(s, t) + J_t(u(s, t))(∂_t u(s, t) - τ(s) X_H(u(s, t))) = 0`,
 * `∂_s τ(s) + ∫₀¹ H(u(s, t)) dt = 0`. -/
 structure IsRabinowitzFlowSol (α : SmoothForm I M ℝ 1)
@@ -540,8 +537,8 @@ theorem symplectizationSliceEnergy_def (α : SmoothForm I M ℝ 1)
     (u : SmoothCylinder (𝓘(ℝ).prod I) (ℝ × M)) (s : ℝ) :
     symplectizationSliceEnergy I α J u s =
       ∫ t in (0 : ℝ)..1,
-        (symplectizationOmega I α).eval₂ (u (s, t)) (u.ds (s, t)) (J t (u (s, t)) (u.ds (s, t))) :=
-  (rfl)
+        (symplectizationOmega I α).eval₂ (u (s, t)) (u.ds (s, t))
+          (J t (u (s, t)) (u.ds (s, t))) := by rfl
 
 variable (I) in
 /-- Finite-energy predicate `E(u, τ) < ∞` for a Rabinowitz gradient flow trajectory. -/
@@ -561,7 +558,7 @@ def rabinowitzEnergy (α : SmoothForm I M ℝ 1)
   (∫ s : ℝ, symplectizationSliceEnergy I α J u s) + ∫ s : ℝ, (deriv τ s) ^ 2
 
 variable (I) in
-/-- **Moduli space `ℳ₁`** of finite-energy gradient flow lines `(u, τ)` of . -/
+/-- **Moduli space `ℳ₁`** of finite-energy gradient flow lines `(u, τ)` of equation `(3)`. -/
 @[ext]
 structure ModuliSpace1 (α : SmoothForm I M ℝ 1)
     (J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)) where
@@ -569,13 +566,13 @@ structure ModuliSpace1 (α : SmoothForm I M ℝ 1)
   u : SmoothCylinder (𝓘(ℝ).prod I) (ℝ × M)
   /-- Lagrange multiplier trajectory `τ ∈ C^∞(ℝ, ℝ)`. -/
   τ : ℝ → ℝ
-  /-- Solution of . -/
+  /-- Solution of equation `(3)`. -/
   isSol : IsRabinowitzFlowSol I α J u τ
   /-- Finite energy `E(u, τ) < ∞`. -/
   finiteEnergy : HasFiniteRabinowitzEnergy I α J u τ
 
 variable (I) in
-/-- Solution predicate for the **constrained area gradient flow equation** :
+/-- Solution predicate for the **constrained area gradient flow equation** `(4)`:
 * `∂_s v(s, t) + J_t(v(s, t))(∂_t v(s, t) - τ(s) X_H(v(s, t))) = 0`,
 * `∫₀¹ H(v(s, t)) dt = 0`. -/
 structure IsConstrainedAreaFlowSol (α : SmoothForm I M ℝ 1)
@@ -599,7 +596,7 @@ structure HasFiniteConstrainedAreaEnergy (α : SmoothForm I M ℝ 1)
 
 variable (I) in
 /-- Energy `E(v) = ∫_{-∞}^∞ ∫₀¹ ω(∂_s v(s, t), J_t(v(s, t)) ∂_s v(s, t)) dt ds` of a solution of
-. -/
+equation `(4)`. -/
 def constrainedAreaEnergy (α : SmoothForm I M ℝ 1)
     (J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M))
     (v : SmoothCylinder (𝓘(ℝ).prod I) (ℝ × M)) : ℝ :=
@@ -608,21 +605,20 @@ def constrainedAreaEnergy (α : SmoothForm I M ℝ 1)
 theorem constrainedAreaEnergy_def (α : SmoothForm I M ℝ 1)
     (J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M))
     (v : SmoothCylinder (𝓘(ℝ).prod I) (ℝ × M)) :
-    constrainedAreaEnergy I α J v = ∫ s : ℝ, symplectizationSliceEnergy I α J v s :=
-  (rfl)
+    constrainedAreaEnergy I α J v = ∫ s : ℝ, symplectizationSliceEnergy I α J v s := by rfl
 
 variable (I) in
 /-- **Moduli space `ℳ₂`** of finite-energy solutions `(v, τ)` of the constrained area gradient flow
-equation  (note the source's typographical slip `J_t(u(s, t))` in `\eqref{grad2}`
+equation `(4)` (note the source's typographical slip `J_t(u(s, t))` in equation `(4)`
 is corrected to `J_t(v(s, t))`; see `README.md#formalization-notes`). -/
 @[ext]
 structure ModuliSpace2 (α : SmoothForm I M ℝ 1)
     (J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)) where
   /-- Cylinder component `v ∈ C^∞(ℝ × S¹, ℝ × M)`. -/
   v : SmoothCylinder (𝓘(ℝ).prod I) (ℝ × M)
-  /-- Lagrange multiplier `τ ∈ C^∞(ℝ, ℝ)` (uniquely determined by `v` via `Lemma 4.1`). -/
+  /-- Lagrange multiplier `τ ∈ C^∞(ℝ, ℝ)` (uniquely determined by `v` via `Lemma 5`). -/
   τ : ℝ → ℝ
-  /-- Solution of . -/
+  /-- Solution of equation `(4)`. -/
   isSol : IsConstrainedAreaFlowSol I α J v τ
   /-- Finite energy `E(v) < ∞`. -/
   finiteEnergy : HasFiniteConstrainedAreaEnergy I α J v
@@ -658,8 +654,7 @@ def rShiftCylinder (c : ℝ → ℝ) (hc : ContDiff ℝ ∞ c)
 @[simp]
 theorem rShiftCylinder_apply (c : ℝ → ℝ) (hc : ContDiff ℝ ∞ c)
     (u : SmoothCylinder (𝓘(ℝ).prod I) (ℝ × M)) (p : ℝ × ℝ) :
-    rShiftCylinder I c hc u p = rShift (c p.1) (u p) :=
-  (rfl)
+    rShiftCylinder I c hc u p = rShift (c p.1) (u p) := by rfl
 
 /-- Partial derivative `∂_t (c_* u)(s, t) = d(c(s)_*) (∂_t u(s, t))` along the circle `S¹`. -/
 theorem dt_rShiftCylinder (c : ℝ → ℝ) (hc : ContDiff ℝ ∞ c)
@@ -815,5 +810,24 @@ theorem ds_rShiftCylinder (c : ℝ → ℝ) (hc : ContDiff ℝ ∞ c)
       (by simp only [ContinuousLinearMap.prod_apply, zero_apply, Prod.smul_mk, smul_zero]; rfl)
 
 end CylinderShifts
+
+attribute [nolint defsWithUnderscore]
+  SmoothLoop.toFun
+  SmoothLoop.dt
+  SmoothLoop.pullbackIntegral
+  SmoothLoop.meanValue
+  SmoothCylinder.toFun
+  SmoothCylinder.ds
+  SmoothCylinder.dt
+  SmoothCylinder.slice
+  rabinowitzAction
+  symplectizationSliceEnergy
+  rabinowitzEnergy
+  ModuliSpace1.u
+  ModuliSpace1.τ
+  constrainedAreaEnergy
+  ModuliSpace2.v
+  ModuliSpace2.τ
+  rShiftCylinder
 
 end Papers.arxiv_2202_00281

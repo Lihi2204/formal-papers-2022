@@ -88,16 +88,14 @@ space $\mathcal{S}^{n \times n}$ (`Papers.arxiv_2209_01229.symmSubmodule n`):
 
 Anchored to `arxiv_main.tex` (`arXiv:2209.01229v1`):
 
-- Section 1 (`\eqref{eqn:main_model}`, `\eqref{eqn:unc_main_model}`, lines 160–170) & Section 2.1
-  (Theorem 2 `\label{thm:transform_problem}`, lines 226–260): `spectralConstraintSet`,
-  `range_matrixFun_eq_spectralConstraintSet`, `exists_unconstrained_min_matrixFun`,
-  `isMinOn_spectralConstraintSet_matrixFun`, `isUnit_one_add_sq_symm`,
-  `specTransform₁`–`specTransform₇`, `transform_problem_Ioi`–`transform_problem_Ioo`,
-  `transform_problem`.
-- Section 3 (Theorem 4 `\label{thm:CR}`, `\eqref{eqn:CR_1st}`, `\eqref{eqn:CR_2nd}`,
-  lines 338–347) & Appendix B (`\label{sec:Appendix_C}`, Theorem 8 `\label{thm:CR_a}`,
-  lines 929–950): `hasSum_matrixFun_of_hasSum`, `tendsto_symmMatPoly_matrixFun`,
-  `chain_rule_matrixFun`, `chain_rule_matrixFun_analytic`,
+- Section 1 (Equations (1)–(2), lines 160–170) & Section 2.1 (Theorem 2, lines 226–260):
+  `spectralConstraintSet`, `range_matrixFun_eq_spectralConstraintSet`,
+  `exists_unconstrained_min_matrixFun`, `isMinOn_spectralConstraintSet_matrixFun`,
+  `isUnit_one_add_sq_symm`, `specTransform₁`–`specTransform₇`,
+  `transform_problem_Ioi`–`transform_problem_Ioo`, `transform_problem`.
+- Section 3 (Theorem 4, Equations (11)–(12), lines 338–347) & Appendix B (Theorem 8,
+  Equations (29)–(30), lines 929–950): `hasSum_matrixFun_of_hasSum`,
+  `tendsto_symmMatPoly_matrixFun`, `chain_rule_matrixFun`, `chain_rule_matrixFun_analytic`,
   `chain_rule_matrixFun_contDiff_omega`, `chain_rule_matrixFun_spectral`,
   `chain_rule_matrixFun_spectral_inner`.
 
@@ -106,7 +104,7 @@ Anchored to `arxiv_main.tex` (`arXiv:2209.01229v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -239,6 +237,7 @@ private lemma range_arctan_Ioo {α β : ℝ} (hαβ : α < β) :
 /-- The spectral constraint set $\{X \in \mathcal{S}^{n \times n} \mid \forall j,\,
 \lambda_j(X) \in I\}$ of real symmetric $n \times n$ matrices whose ordered eigenvalues all lie in
 $I \subseteq \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def spectralConstraintSet (n : ℕ) (I : Set ℝ) : Set (symmSubmodule n) :=
   {X : symmSubmodule n | ∀ j : Fin n, symmEigenvalues X j ∈ I}
 
@@ -458,6 +457,7 @@ theorem inv_one_add_sq_symm_eq_matrixFun {n : ℕ} (X : symmSubmodule n) :
 
 /-- Spectral matrix transformation $G_1(X) = e^X + \alpha I_n$ mapping $\mathcal{S}^{n \times n}$
 onto matrices with eigenvalues strictly greater than $\alpha$ (`Set.Ioi α`). -/
+@[expose, nolint defsWithUnderscore]
 def specTransform₁ {n : ℕ} (α : ℝ) (X : symmSubmodule n) : symmSubmodule n :=
   ⟨NormedSpace.exp (X : Matrix (Fin n) (Fin n) ℝ) + α • (1 : Matrix (Fin n) (Fin n) ℝ), by
     have hexp : NormedSpace.exp (X : Matrix (Fin n) (Fin n) ℝ) ∈ symmSubmodule n :=
@@ -504,6 +504,7 @@ theorem specTransform₁_mem_spectralConstraintSet {n : ℕ} (α : ℝ) (X : sym
 
 /-- Spectral matrix transformation $G_2(X) = -e^X + \alpha I_n$ mapping $\mathcal{S}^{n \times n}$
 onto matrices with eigenvalues strictly less than $\alpha$ (`Set.Iio α`). -/
+@[expose, nolint defsWithUnderscore]
 def specTransform₂ {n : ℕ} (α : ℝ) (X : symmSubmodule n) : symmSubmodule n :=
   ⟨-NormedSpace.exp (X : Matrix (Fin n) (Fin n) ℝ) + α • (1 : Matrix (Fin n) (Fin n) ℝ), by
     have hexp : NormedSpace.exp (X : Matrix (Fin n) (Fin n) ℝ) ∈ symmSubmodule n :=
@@ -553,6 +554,7 @@ theorem specTransform₂_mem_spectralConstraintSet {n : ℕ} (α : ℝ) (X : sym
 
 /-- Spectral matrix transformation $G_3(X) = X^2 + \alpha I_n$ mapping $\mathcal{S}^{n \times n}$
 onto matrices with eigenvalues in $[\alpha, +\infty)$ (`Set.Ici α`). -/
+@[expose, nolint defsWithUnderscore]
 def specTransform₃ {n : ℕ} (α : ℝ) (X : symmSubmodule n) : symmSubmodule n :=
   ⟨(X : Matrix (Fin n) (Fin n) ℝ) ^ 2 + α • (1 : Matrix (Fin n) (Fin n) ℝ), by
     have hsq : (X : Matrix (Fin n) (Fin n) ℝ) ^ 2 ∈ symmSubmodule n := by
@@ -628,6 +630,7 @@ theorem vecDirDeriv2_specTransform₃ {n : ℕ} (α : ℝ) (X H : symmSubmodule 
 
 /-- Spectral matrix transformation $G_4(X) = -X^2 + \alpha I_n$ mapping $\mathcal{S}^{n \times n}$
 onto matrices with eigenvalues in $(-\infty, \alpha]$ (`Set.Iic α`). -/
+@[expose, nolint defsWithUnderscore]
 def specTransform₄ {n : ℕ} (α : ℝ) (X : symmSubmodule n) : symmSubmodule n :=
   ⟨-(X : Matrix (Fin n) (Fin n) ℝ) ^ 2 + α • (1 : Matrix (Fin n) (Fin n) ℝ), by
     have hsq : (X : Matrix (Fin n) (Fin n) ℝ) ^ 2 ∈ symmSubmodule n := by
@@ -677,6 +680,7 @@ theorem specTransform₄_mem_spectralConstraintSet {n : ℕ} (α : ℝ) (X : sym
 /-- Spectral matrix transformation $G_5(X) = (\beta - \alpha)(I_n + X^2)^{-1} + \alpha I_n$ mapping
 $\mathcal{S}^{n \times n}$ onto matrices with eigenvalues in $(\alpha, \beta]$ (`Set.Ioc α β`) when
 $\alpha < \beta$. -/
+@[expose, nolint defsWithUnderscore]
 def specTransform₅ {n : ℕ} (α β : ℝ) (X : symmSubmodule n) : symmSubmodule n :=
   ⟨(β - α) • (1 + (X : Matrix (Fin n) (Fin n) ℝ) ^ 2)⁻¹ +
       α • (1 : Matrix (Fin n) (Fin n) ℝ), by
@@ -732,6 +736,7 @@ theorem specTransform₅_mem_spectralConstraintSet {n : ℕ} {α β : ℝ} (hα�
 /-- Spectral matrix transformation $G_6(X) = (\alpha - \beta)(I_n + X^2)^{-1} + \beta I_n$ mapping
 $\mathcal{S}^{n \times n}$ onto matrices with eigenvalues in $[\alpha, \beta)$ (`Set.Ico α β`) when
 $\alpha < \beta$. -/
+@[expose, nolint defsWithUnderscore]
 def specTransform₆ {n : ℕ} (α β : ℝ) (X : symmSubmodule n) : symmSubmodule n :=
   ⟨(α - β) • (1 + (X : Matrix (Fin n) (Fin n) ℝ) ^ 2)⁻¹ +
       β • (1 : Matrix (Fin n) (Fin n) ℝ), by
@@ -788,6 +793,7 @@ theorem specTransform₆_mem_spectralConstraintSet {n : ℕ} {α β : ℝ} (hα�
 $x \mapsto \frac{\beta - \alpha}{\pi} \arctan(x) + \frac{\beta + \alpha}{2}$, mapping
 $\mathcal{S}^{n \times n}$ onto matrices with eigenvalues in $(\alpha, \beta)$ (`Set.Ioo α β`) when
 $\alpha < \beta$. -/
+@[expose, nolint defsWithUnderscore]
 def specTransform₇ {n : ℕ} (α β : ℝ) (X : symmSubmodule n) : symmSubmodule n :=
   matrixFun (fun x ↦ ((β - α) / Real.pi) * Real.arctan x + (β + α) / 2) X
 
@@ -1182,6 +1188,7 @@ theorem chain_rule_matrixFun_contDiff_omega {n : ℕ} {F : symmSubmodule n → �
 
 /-- Spectral divided-difference first directional derivative element
 $Q \, Dg(\Lambda)[Q^\top H Q] \, Q^\top \in \mathcal{S}^{n \times n}$. -/
+@[expose, nolint defsWithUnderscore]
 def symmSpecFirstDeriv {n : ℕ} (g : ℝ → ℝ) (Q : Matrix (Fin n) (Fin n) ℝ)
     (lam : Fin n → ℝ) (H : symmSubmodule n) : symmSubmodule n :=
   ⟨Q * diagFirstDeriv g lam (Qᵀ * (H : Matrix (Fin n) (Fin n) ℝ) * Q) * Qᵀ, by
@@ -1214,6 +1221,7 @@ theorem coe_symmSpecFirstDeriv {n : ℕ} (g : ℝ → ℝ) (Q : Matrix (Fin n) (
 
 /-- Spectral divided-difference second directional derivative element
 $2 Q \, D^2 g(\Lambda)[Q^\top H Q, Q^\top H Q] \, Q^\top \in \mathcal{S}^{n \times n}$. -/
+@[expose, nolint defsWithUnderscore]
 def symmSpecSecondDeriv {n : ℕ} (g : ℝ → ℝ) (Q : Matrix (Fin n) (Fin n) ℝ)
     (lam : Fin n → ℝ) (H : symmSubmodule n) : symmSubmodule n :=
   ⟨(2 : ℝ) • (Q * diagSecondDeriv g lam (Qᵀ * (H : Matrix (Fin n) (Fin n) ℝ) * Q) * Qᵀ), by

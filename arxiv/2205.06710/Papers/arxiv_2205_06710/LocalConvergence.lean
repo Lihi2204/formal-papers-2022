@@ -18,9 +18,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Local Linear Convergence Under Lipschitz-Continuous Hessians
 
-Formalizes Section 4.2 (`\label{sec4}`, local convergence subsection) of Bellavia, Fabrizi, and
-Morini (`arXiv:2205.06710`) under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`):
+Formalizes Section 4.2 (`main.tex:815-895`, local convergence subsection) of Bellavia,
+Fabrizi, and Morini (`arXiv:2205.06710`) under standard Lean axioms (`propext`,
+`Classical.choice`, `Quot.sound`):
 - **Assumption 4.5**: Lipschitz-continuous Hessians (`HasLipschitzHessian`),
   equivalence with `TauCeti.HasLipschitzHessian` (`hasLipschitzHessian_iff_tauCeti`), the
   second-order Taylor gradient remainder bound (`HasLipschitzHessian.grad_taylor_remainder`),
@@ -240,7 +240,7 @@ theorem prob_inter_ge_union_bound {Ω : Type*} [mΩ : MeasurableSpace Ω]
   rw [hinter_eq]
   linarith
 
-/-- **Lemma 4.6** (`\label{convloc2}`, deterministic single-step local linear contraction):
+/-- **Lemma 4.6** (`main.tex:844-895`, deterministic single-step local linear contraction):
 when `t = 1` (`t_max = 1`), the full CG step `x + s` is accepted, and both gradient accuracy
 (`I_k`) and Hessian accuracy (`J_k`) hold, we have
 `‖(x + (1 : ℝ) • s) - xstar‖ ≤ (1 / lam1) * ((L_H / 2) * ‖x - xstar‖ + C * η_k +
@@ -386,7 +386,7 @@ private lemma single_step_contraction_subset
   rw [hstep ω]
   refine ⟨hdet.1.trans (mul_le_mul_of_nonneg_right (hsmall ω).le (norm_nonneg _)), hdet.2⟩
 
-/-- **Lemma 4.6** (`\label{convloc2}`, stochastic single-step local contraction): under
+/-- **Lemma 4.6** (`main.tex:844-895`, stochastic single-step local contraction): under
 **Assumption 4.5** and conditional independence of the gradient and Hessian accuracy events
 given `ℱ k_bar`, accepting a full CG step `X (k_bar + 1) = X k_bar + s_{k_bar}` achieves local
 linear contraction with factor `C_tilde` with probability at least `(1 - δ_g) * (1 - δ_H)`. -/
@@ -523,7 +523,7 @@ private lemma multi_step_good_event_prob_ge
     rw [hsplit, hint_AB, pow_succ', mul_comm ((1 - δ_g) * (1 - δ_H)) _]
     exact (mul_le_mul_of_nonneg_right ih hp_nonneg).trans hint_lb
 
-/-- **Lemma 4.6** (`\label{convloc2}`, `ℓ`-step local linear contraction): when `{η_k}` is
+/-- **Lemma 4.6** (`main.tex:844-895`, `ℓ`-step local linear contraction): when `{η_k}` is
 non-increasing, iterations `k_bar, ..., k_bar + ℓ - 1` accept full CG steps with `t_k = 1`, and
 the initial contraction factor at `k_bar` is strictly less than `C_tilde < 1`, induction on
 `j < ℓ` proves that on the joint `ℓ`-step accuracy event (which occurs with probability at least

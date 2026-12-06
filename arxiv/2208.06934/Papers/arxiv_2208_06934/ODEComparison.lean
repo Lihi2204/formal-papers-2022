@@ -59,7 +59,7 @@ This module formalizes the scalar ordinary differential inequality growth bounds
 None in Lemma 3.2.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

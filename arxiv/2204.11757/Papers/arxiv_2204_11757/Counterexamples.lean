@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Brissette, Andy Huang, George
-   Slota, "Parallel coarsening of graph data with spectral guarantees", arXiv:2204.11757,
+   Slota, "Parallel coarsening of graph data with spectral guarantees", arXiv:2204.11757 (v1),
    https://arxiv.org/abs/2204.11757. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,9 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2204_11757.Defs
-public import Papers.arxiv_2204_11757.SpectralLift
-public import Papers.arxiv_2204_11757.SingleMergeBounds
-public import Papers.arxiv_2204_11757.MultiMergeBounds
+import Papers.arxiv_2204_11757.SpectralLift
+import Papers.arxiv_2204_11757.SingleMergeBounds
+import Papers.arxiv_2204_11757.MultiMergeBounds
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Polynomial.Basic
@@ -24,12 +24,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Counterexamples to Literal Theorems 1 & 2, Sharpness, and Non-Vacuity (`arXiv:2204.11757`)
+# Counterexamples to Literal Theorems 1 & 2, Sharpness, and Non-Vacuity (`arXiv:2204.11757v1`)
 
 This module constructs the unweighted simple connected bipartite family `bipartiteTwinLeafGraph k`
 on `Fin 4 ⊕ Fin k` (`k ≥ 1`, `k + 4` vertices, `2k + 2` edges) refuting the literal `O(ε)` bounds
-of Theorem 1 (`thm:approx1`, `main.tex:113-116`) and Theorem 2 (`thm:approx2`, `main.tex:122-125`)
-under all standing and local hypotheses of `arXiv:2204.11757`, together with exact sharpness for
+of Theorem 1 (`main.tex:113-116`) and Theorem 2 (`main.tex:122-125`) under all standing and local
+hypotheses of `arXiv:2204.11757v1`, together with exact sharpness for
 `theorem1_repaired_sqrt_loopless_nonadj` and standing-hypothesis non-vacuity witnesses.
 -/
 
@@ -39,13 +39,14 @@ open Finset Matrix Polynomial
 
 namespace Papers.arxiv_2204_11757
 
-/-! ### 2. Unweighted Simple Connected Bipartite Family `bipartiteTwinLeafGraph k` -/
+/-! ### 1. Unweighted Simple Connected Bipartite Family `bipartiteTwinLeafGraph k` -/
 
 section BipartiteFamily
 
 /-- The unweighted simple graph `G_k` on `Fin 4 ⊕ Fin k` (`k + 4` vertices):
 hubs `u = Sum.inl 0` and `v = Sum.inl 1` share `k` common neighbors `Sum.inr j` (`j : Fin k`),
 plus a pendant leaf `Sum.inl 2` attached to `u` and a pendant leaf `Sum.inl 3` attached to `v`. -/
+@[nolint defsWithUnderscore]
 def bipartiteTwinLeafSimpleGraph (k : ℕ) : SimpleGraph (Fin 4 ⊕ Fin k) where
   Adj a b :=
     match a, b with
@@ -71,9 +72,40 @@ def bipartiteTwinLeafSimpleGraph (k : ℕ) : SimpleGraph (Fin 4 ⊕ Fin k) where
     · fin_cases i <;> exact h
     · exact h⟩
 
+/-- Adjacency characterization of `bipartiteTwinLeafSimpleGraph k`. -/
+theorem bipartiteTwinLeafSimpleGraph_adj (k : ℕ) (a b : Fin 4 ⊕ Fin k) :
+    (bipartiteTwinLeafSimpleGraph k).Adj a b ↔
+      match a, b with
+      | Sum.inl 0, Sum.inr _ | Sum.inr _, Sum.inl 0
+      | Sum.inl 1, Sum.inr _ | Sum.inr _, Sum.inl 1
+      | Sum.inl 0, Sum.inl 2 | Sum.inl 2, Sum.inl 0
+      | Sum.inl 1, Sum.inl 3 | Sum.inl 3, Sum.inl 1 => True
+      | _, _ => False := by
+  change (match a, b with
+    | Sum.inl 0, Sum.inr _ => True
+    | Sum.inr _, Sum.inl 0 => True
+    | Sum.inl 1, Sum.inr _ => True
+    | Sum.inr _, Sum.inl 1 => True
+    | Sum.inl 0, Sum.inl 2 => True
+    | Sum.inl 2, Sum.inl 0 => True
+    | Sum.inl 1, Sum.inl 3 => True
+    | Sum.inl 3, Sum.inl 1 => True
+    | _, _ => False) ↔ _
+  rcases a with i | i <;> rcases b with j | j
+  · fin_cases i <;> fin_cases j <;> rfl
+  · fin_cases i <;> rfl
+  · fin_cases j <;> rfl
+  · rfl
+
 /-- The unit-weight `SymmetricWeightGraph` embedding of `bipartiteTwinLeafSimpleGraph k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bipartiteTwinLeafGraph (k : ℕ) : SymmetricWeightGraph (Fin 4 ⊕ Fin k) :=
   SymmetricWeightGraph.ofSimpleGraph (bipartiteTwinLeafSimpleGraph k)
+
+/-- Definitional characterization of `bipartiteTwinLeafGraph k`. -/
+theorem bipartiteTwinLeafGraph_eq (k : ℕ) :
+    bipartiteTwinLeafGraph k =
+      SymmetricWeightGraph.ofSimpleGraph (bipartiteTwinLeafSimpleGraph k) := by rfl
 
 /-- For every `k ≥ 1`, `bipartiteTwinLeafSimpleGraph k` is connected. -/
 theorem bipartiteTwinLeafSimpleGraph_connected {k : ℕ} (hk : 1 ≤ k) :
@@ -534,6 +566,7 @@ private lemma bipartiteTwinLeafGraph_liftPair_charpoly (k : ℕ) :
 
 /-- Ascending vertex ordering equivalence `Fin (Fintype.card (Fin 4 ⊕ Fin k)) ≃ Fin 4 ⊕ Fin k`
 placing `0 ↦ inl 0`, `1 ↦ inl 1`, `2 .. k+1 ↦ inr (i - 2)`, `k+2 ↦ inl 2`, `k+3 ↦ inl 3`. -/
+@[nolint defsWithUnderscore]
 def twinLeafSortEquiv (k : ℕ) :
     Fin (Fintype.card (Fin 4 ⊕ Fin k)) ≃ Fin 4 ⊕ Fin k :=
   (finCongr (by simp [add_comm] : Fintype.card (Fin 4 ⊕ Fin k) = k + 4)).trans
@@ -577,6 +610,15 @@ def twinLeafSortEquiv (k : ℕ) :
         · have hne1 : j.val + 2 ≠ 1 := by omega
           have hlt : j.val + 2 < k + 2 := by omega
           simp [hne1, hlt] }
+
+/-- Evaluation formula for `twinLeafSortEquiv`. -/
+theorem twinLeafSortEquiv_apply (k : ℕ) (i : Fin (Fintype.card (Fin 4 ⊕ Fin k))) :
+    twinLeafSortEquiv k i =
+      if h0 : i.val = 0 then Sum.inl 0
+      else if h1 : i.val = 1 then Sum.inl 1
+      else if hk : i.val < k + 2 then Sum.inr ⟨i.val - 2, by omega⟩
+      else if h2 : i.val = k + 2 then Sum.inl 2
+      else Sum.inl 3 := by rfl
 
 /-- Exact sorted normalized Laplacian spectrum of `bipartiteTwinLeafGraph k`. -/
 theorem bipartiteTwinLeafGraph_normLapEigenvalue (k : ℕ) (i : Fin (Fintype.card (Fin 4 ⊕ Fin k))) :
@@ -682,9 +724,9 @@ theorem bipartiteTwinLeafGraph_spectralInfDist (k : ℕ) :
       hi₁] at hle
     simpa [abs_of_nonneg (Real.sqrt_nonneg _)] using hle
 
-/-- **Disproof of literal Theorem 1 (`thm:approx1`, `main.tex:113-116`)** on an 8-vertex unweighted
-simple connected graph (`k = 4`, no degree-0 vertices, equal degrees `d_u = d_v = 5`, loopless
-coarsening and lift): `‖w_u/d_u - w_v/d_v‖_1 = 2/5`, yet `‖Λ(G) - Λ(Ĝ)‖_∞ = 1/√5 > 2/5`. -/
+/-- **Disproof of literal Theorem 1 (`main.tex:113-116`)** on an 8-vertex unweighted simple
+connected graph (`k = 4`, no degree-0 vertices, equal degrees `d_u = d_v = 5`, loopless coarsening
+and lift): `‖w_u/d_u - w_v/d_v‖_1 = 2/5`, yet `‖Λ(G) - Λ(Ĝ)‖_∞ = 1/√5 > 2/5`. -/
 theorem theorem1_counterexample :
     ∃ (G : SimpleGraph (Fin 4 ⊕ Fin 4)) (u v : Fin 4 ⊕ Fin 4) (ε : ℝ),
       G.Connected ∧
@@ -716,8 +758,8 @@ theorem theorem1_counterexample :
     nlinarith
 
 /-- **Unbounded-ratio disproof**: no constant linear bound `‖Λ - Λ̂‖_∞ ≤ C * ε` can hold for
-Theorem 1 (`thm:approx1`), even restricted to unweighted simple connected graphs with equal hub
-degrees and loopless lifts. -/
+Theorem 1 (`main.tex:113-116`), even restricted to unweighted simple connected graphs with equal
+hub degrees and loopless lifts. -/
 theorem theorem1_unbounded_ratio (C : ℝ) :
     ∃ (k : ℕ) (G : SimpleGraph (Fin 4 ⊕ Fin k)) (u v : Fin 4 ⊕ Fin k),
       G.Connected ∧
@@ -762,7 +804,7 @@ theorem theorem1_unbounded_ratio (C : ℝ) :
     Real.mul_self_sqrt hk_pos.le
   nlinarith [mul_lt_mul_of_pos_right hmul hsk_pos, hsq]
 
-/-- **Disproof of literal Theorem 2 (`thm:approx2`, `main.tex:122-125`) for EVERY `s ≥ 1`**:
+/-- **Disproof of literal Theorem 2 (`main.tex:122-125`) for EVERY `s ≥ 1`**:
 for every positive integer `s`, there exists an unweighted simple connected graph `G` (with
 strictly positive degrees) and a list of `s` distinct pairs of distinct vertices `merges` each
 having `‖w_{a_i}/d_{a_i} - w_{b_i}/d_{b_i}‖_1 ≤ ε`, yet
@@ -1055,7 +1097,7 @@ theorem theorem2_counterexample_forall_steps {s : ℕ} (hs : 1 ≤ s) :
 
 end BipartiteFamily
 
-/-! ### 4. Joint Non-Vacuity Witnesses -/
+/-! ### 2. Joint Non-Vacuity Witnesses -/
 
 section NonVacuity
 
@@ -1078,8 +1120,8 @@ theorem standing_hypotheses_nonvacuous :
   · rw [bipartiteTwinLeafGraph_spectralInfDist]; positivity
 
 /-- **Regular-graph non-vacuity witness** for `theorem1_regular_linear`: the 4-cycle `C_4` on
-`Fin 4` is a connected `2`-regular unweighted simple graph where merging adjacent vertices `0`
-and `1` has positive discrepancy `2` and satisfies `‖Λ - Λ̂‖_∞ ≤ 2`. -/
+`Fin 4` is a connected `2`-regular unweighted simple graph where merging adjacent vertices `(0, 1)`
+has positive discrepancy `2` and satisfies `‖Λ - Λ̂‖_∞ ≤ 2`. -/
 theorem regular_linear_nonvacuous :
     ∃ (G : SymmetricWeightGraph (Fin 4)) (u v : Fin 4),
       G.Connected ∧
@@ -1128,6 +1170,91 @@ theorem regular_linear_nonvacuous :
   have hw13 : G.weight 1 3 = 0 := SymmetricWeightGraph.ofSimpleGraph_weight_of_not_adj (by decide)
   rw [hw00, hw10, hw01, hw11, hw02, hw12, hw03, hw13]
   norm_num
+
+/-- **Regular-graph disjoint multi-merge non-vacuity witness** for
+`theorem2_regular_disjoint_linear`: merging the two vertex-disjoint edges `[(0, 1), (2, 3)]` of
+`C_4` gives `‖Λ - Λ̂‖_∞ ≤ 2 * 2`. -/
+theorem regular_disjoint_linear_nonvacuous :
+    ∃ (G : SymmetricWeightGraph (Fin 4)) (merges : List (Fin 4 × Fin 4)),
+      G.Connected ∧
+      (∀ x : Fin 4, G.weightedDegree x = 2) ∧
+      merges.length = 2 ∧
+      merges.Pairwise (fun p q ↦ p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) ∧
+      (∀ p ∈ merges, 0 < G.normAdjL1Dist p.1 p.2) ∧
+      SymmetricWeightGraph.spectralInfDist G (G.liftMerges merges) ≤ 4 := by
+  let C4 : SimpleGraph (Fin 4) :=
+    { Adj := fun a b ↦ (a.val + 1) % 4 = b.val ∨ (b.val + 1) % 4 = a.val
+      symm := ⟨fun _ _ h ↦ h.symm⟩
+      loopless := ⟨fun a h ↦ by fin_cases a <;> simp at h⟩ }
+  let G := SymmetricWeightGraph.ofSimpleGraph C4
+  have hconn : C4.Connected := by
+    have h01 : C4.Adj 0 1 := Or.inl (by decide)
+    have h12 : C4.Adj 1 2 := Or.inl (by decide)
+    have h23 : C4.Adj 2 3 := Or.inl (by decide)
+    have hreach : ∀ v : Fin 4, C4.Reachable 0 v := by
+      intro v; fin_cases v
+      · exact SimpleGraph.Reachable.refl 0
+      · exact h01.reachable
+      · exact h01.reachable.trans h12.reachable
+      · exact (h01.reachable.trans h12.reachable).trans h23.reachable
+    exact ⟨fun u v ↦ (hreach u).symm.trans (hreach v)⟩
+  have hreg : ∀ x : Fin 4, G.weightedDegree x = 2 := by
+    intro x
+    rw [SymmetricWeightGraph.weightedDegree_eq_sum, Fin.sum_univ_four]
+    fin_cases x <;>
+      simp [G, SymmetricWeightGraph.ofSimpleGraph_weight_of_adj,
+        SymmetricWeightGraph.ofSimpleGraph_weight_of_not_adj, C4] <;>
+      norm_num
+  have h01 : G.normAdjL1Dist 0 1 = 2 := by
+    rw [SymmetricWeightGraph.normAdjL1Dist_eq_sum, Fin.sum_univ_four]
+    simp only [SymmetricWeightGraph.normAdjVec_apply, hreg]
+    have hw00 : G.weight 0 0 = 0 := SymmetricWeightGraph.ofSimpleGraph_weight_of_not_adj (by decide)
+    have hw10 : G.weight 1 0 = 1 :=
+      SymmetricWeightGraph.ofSimpleGraph_weight_of_adj (Or.inr (by decide))
+    have hw01 : G.weight 0 1 = 1 :=
+      SymmetricWeightGraph.ofSimpleGraph_weight_of_adj (Or.inl (by decide))
+    have hw11 : G.weight 1 1 = 0 := SymmetricWeightGraph.ofSimpleGraph_weight_of_not_adj (by decide)
+    have hw02 : G.weight 0 2 = 0 := SymmetricWeightGraph.ofSimpleGraph_weight_of_not_adj (by decide)
+    have hw12 : G.weight 1 2 = 1 :=
+      SymmetricWeightGraph.ofSimpleGraph_weight_of_adj (Or.inl (by decide))
+    have hw03 : G.weight 0 3 = 1 :=
+      SymmetricWeightGraph.ofSimpleGraph_weight_of_adj (Or.inr (by decide))
+    have hw13 : G.weight 1 3 = 0 := SymmetricWeightGraph.ofSimpleGraph_weight_of_not_adj (by decide)
+    rw [hw00, hw10, hw01, hw11, hw02, hw12, hw03, hw13]
+    norm_num
+  have h23 : G.normAdjL1Dist 2 3 = 2 := by
+    rw [SymmetricWeightGraph.normAdjL1Dist_eq_sum, Fin.sum_univ_four]
+    simp only [SymmetricWeightGraph.normAdjVec_apply, hreg]
+    have hw20 : G.weight 2 0 = 0 := SymmetricWeightGraph.ofSimpleGraph_weight_of_not_adj (by decide)
+    have hw30 : G.weight 3 0 = 1 :=
+      SymmetricWeightGraph.ofSimpleGraph_weight_of_adj (Or.inl (by decide))
+    have hw21 : G.weight 2 1 = 1 :=
+      SymmetricWeightGraph.ofSimpleGraph_weight_of_adj (Or.inr (by decide))
+    have hw31 : G.weight 3 1 = 0 := SymmetricWeightGraph.ofSimpleGraph_weight_of_not_adj (by decide)
+    have hw22 : G.weight 2 2 = 0 := SymmetricWeightGraph.ofSimpleGraph_weight_of_not_adj (by decide)
+    have hw32 : G.weight 3 2 = 1 :=
+      SymmetricWeightGraph.ofSimpleGraph_weight_of_adj (Or.inr (by decide))
+    have hw23 : G.weight 2 3 = 1 :=
+      SymmetricWeightGraph.ofSimpleGraph_weight_of_adj (Or.inl (by decide))
+    have hw33 : G.weight 3 3 = 0 := SymmetricWeightGraph.ofSimpleGraph_weight_of_not_adj (by decide)
+    rw [hw20, hw30, hw21, hw31, hw22, hw32, hw23, hw33]
+    norm_num
+  have hdisj : ([(0, 1), (2, 3)] : List (Fin 4 × Fin 4)).Pairwise
+      fun p q ↦ p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2 := by
+    decide
+  have hmerges : ∀ p ∈ ([(0, 1), (2, 3)] : List (Fin 4 × Fin 4)), G.normAdjL1Dist p.1 p.2 ≤ 2 := by
+    intro p hp
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl <;> linarith
+  have hspec :=
+    SymmetricWeightGraph.theorem2_regular_disjoint_linear (by norm_num) hreg hdisj hmerges
+  refine ⟨G, [(0, 1), (2, 3)], (SymmetricWeightGraph.ofSimpleGraph_connected_iff C4).mpr hconn,
+    hreg, rfl, hdisj, ?_, ?_⟩
+  · intro p hp
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with rfl | rfl <;> linarith
+  · norm_num at hspec
+    exact hspec
 
 end NonVacuity
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Brissette, Andy Huang, George
-   Slota, "Parallel coarsening of graph data with spectral guarantees", arXiv:2204.11757,
+   Slota, "Parallel coarsening of graph data with spectral guarantees", arXiv:2204.11757 (v1),
    https://arxiv.org/abs/2204.11757. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2204_11757.Defs
-public import Papers.arxiv_2204_11757.SpectralLift
+import Papers.arxiv_2204_11757.SpectralLift
 
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Single-Merge Spectral Coarsening Bounds and Repaired Theorem 1 (`arXiv:2204.11757`)
+# Single-Merge Spectral Coarsening Bounds and Repaired Theorem 1 (`arXiv:2204.11757v1`)
 
 This module proves:
 
@@ -32,23 +32,13 @@ This module proves:
 2. **Exact vector-norm and rank-2 quadratic-form bounds**:
    `‖M *ᵥ eMinus‖_2² ≤ (1/2) ‖w_u/d_u - w_v/d_v‖_1` and
    `|yᵀ (M - Π_+ M Π_+) y| ≤ (2/√3) ‖M *ᵥ eMinus‖_2 (yᵀ y)`.
-3. **Repaired Theorem 1** (`thm:approx1`, `main.tex:113-116`):
+3. **Repaired Theorem 1** (Theorem 1, `main.tex:113-116`):
    - `theorem1_repaired_sqrt`: universal sharp square-root bound `‖Λ - Λ̂‖_∞ ≤ √(2 ε / 3)`.
    - `theorem1_repaired_sqrt_loopless_nonadj`: sharper bound `‖Λ - Λ̂‖_∞ ≤ √(ε / 2)` when
      `w(u, u) = w(v, v) = w(u, v) = 0` (attained with equality in `Counterexamples.lean`).
    - `theorem1_exact_twins`: exact spectral preservation `Λ = Λ̂` when `w_u / d_u = w_v / d_v`.
    - `theorem1_linear_of_degRatio` and `theorem1_regular_linear`: the literal linear bound
      `‖Λ - Λ̂‖_∞ ≤ ε` holds for regular graphs and whenever `d_u d_v ≤ (3/4) (d_u + d_v) d_min`.
-4. **Theorem 2 Proof Parts 1 & 2** (`main.tex:127-134`):
-   - `merge_normalized_adj_diff_eq` and `merge_normalized_adj_diff_le`:
-     `‖w_a/d_a - (w_a + w_b)/(d_a + d_b)‖_1 ≤ ε / (d_a/d_b + 1) ≤ ε`.
-   - `sequential_merge_l1_discrepancy_le`: after `k - 1` merges of discrepancy `≤ ε`, the next
-     pair of distinct supernodes has `ℓ_1` discrepancy at most `k ε` in the coarsened graph.
-5. **Repaired Theorem 2** (`thm:approx2`, `main.tex:122-125`):
-   - `theorem2_repaired_sqrt`: for any list of `s` merges with pairwise discrepancy `≤ ε`,
-     `‖Λ(G) - Λ(Ĝ_s)‖_∞ ≤ ∑_{k=0}^{s-1} √(2 (k + 1) ε / 3)`.
-6. **Algorithm 1 (`alg:approxgreedy`, `main.tex:139-158`)**: formal edge-fitness ordering and
-   spectral guarantee `approxGreedy_spectral_bound`.
 -/
 
 public section
@@ -67,6 +57,7 @@ variable {V Vc : Type*} [Fintype V] [Fintype Vc]
 
 /-- The degree-weighted column-orthonormal isometry `Q_deg : Matrix V Vc ℝ` sending supernode `c`
 to `x ↦ √(d_x / d_c) · 1_{π x = c}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def degIsometry (G : SymmetricWeightGraph V) (π : V → Vc) : Matrix V Vc ℝ :=
   let _ := Classical.decEq Vc
   Matrix.of fun u c ↦
@@ -83,7 +74,9 @@ theorem degIsometry_apply [DecidableEq Vc] (G : SymmetricWeightGraph V) (π : V 
   classical
   unfold degIsometry
   simp only [Matrix.of_apply]
-  congr!
+  convert (rfl : (if π u = c then
+      Real.sqrt (G.weightedDegree u) / Real.sqrt ((G.coarsen π).weightedDegree c)
+    else 0) = _)
 
 /-- For `G.HasPosDegrees` and surjective `π`, `degIsometry G π` has orthonormal columns:
 `Q_degᵀ * Q_deg = 1`. -/
@@ -195,6 +188,7 @@ theorem degIsometry_transpose_mul_normAdjMatrix_mul {G : SymmetricWeightGraph V}
 
 /-- The antisymmetric degree-weighted unit vector `e_-` supported on `{u, v}`:
 `e_-(u) = √d_v / √(d_u + d_v)`, `e_-(v) = -√d_u / √(d_u + d_v)`, `0` elsewhere. -/
+@[nolint defsWithUnderscore]
 noncomputable def eMinus [DecidableEq V] (G : SymmetricWeightGraph V) (u v : V) : V → ℝ :=
   fun x ↦
     if x = u then
@@ -202,6 +196,15 @@ noncomputable def eMinus [DecidableEq V] (G : SymmetricWeightGraph V) (u v : V) 
     else if x = v then
       -Real.sqrt (G.weightedDegree u) / Real.sqrt (G.weightedDegree u + G.weightedDegree v)
     else 0
+
+/-- Evaluation formula for `eMinus`. -/
+theorem eMinus_apply [DecidableEq V] (G : SymmetricWeightGraph V) (u v x : V) :
+    eMinus G u v x =
+      if x = u then
+        Real.sqrt (G.weightedDegree v) / Real.sqrt (G.weightedDegree u + G.weightedDegree v)
+      else if x = v then
+        -Real.sqrt (G.weightedDegree u) / Real.sqrt (G.weightedDegree u + G.weightedDegree v)
+      else 0 := by rfl
 
 /-- For distinct vertices `u ≠ v` with positive degrees, `eMinus G u v` has unit `ℓ_2` norm. -/
 theorem eMinus_dotProduct_self [DecidableEq V] {G : SymmetricWeightGraph V} {u v : V}
@@ -749,7 +752,7 @@ theorem abs_quad_sub_proj_le_of_diag_zero [DecidableEq V] {M : Matrix V V ℝ} (
     abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
   nlinarith [sq_nonneg (|t| - s), sq_abs t, hs_nn, hβ_nn, abs_nonneg t, hcs]
 
-/-! ### 3. Repaired Theorem 1 (`thm:approx1`, `main.tex:113-116`) -/
+/-! ### 3. Repaired Theorem 1 (`main.tex:113-116`) -/
 
 /-- Shared reduction from a quadratic-form bound on `M - Π_+ M Π_+` to `spectralInfDist`. -/
 private lemma spectralInfDist_liftPair_le_of_quad_bound [DecidableEq V]
@@ -801,7 +804,7 @@ private lemma spectralInfDist_liftPair_le_of_quad_bound [DecidableEq V]
   rw [hsub, Matrix.neg_mulVec, dotProduct_neg, abs_neg]
   exact hquad y
 
-/-- **Repaired Theorem 1 (universal square-root bound)** (`thm:approx1`, `main.tex:113-116`):
+/-- **Repaired Theorem 1 (universal square-root bound)** (Theorem 1, `main.tex:113-116`):
 for any finite symmetric weighted graph `G` with positive degrees and any two vertices `u, v ∈ V`
 satisfying `‖w_u / d_u - w_v / d_v‖_1 ≤ ε`, merging `u` and `v` changes the sorted normalized
 Laplacian eigenvalues by at most `√(2 ε / 3)`. -/

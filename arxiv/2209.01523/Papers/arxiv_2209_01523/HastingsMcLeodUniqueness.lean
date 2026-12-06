@@ -24,13 +24,12 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # Perturbed Second Painlevé Equation: Uniqueness and Main Hastings–McLeod Theorem
 
-Hastings--McLeod energy decay, Lemma 4.10, supercritical and subcritical
-comparison bounds (`k > k*` and `0 < k < k*`), the sharp energy-difference asymptotic
+Hastings--McLeod energy decay, Lemma 4.10, supercritical and subcritical comparison bounds
+(`k > k*` and `0 < k < k*`), the sharp energy-difference asymptotic
 (`lemma_411_energy_diff_sharp_asymptotic`), exponential WKB uniqueness (`k_1 = k_2`), and the full
-Theorem 4.2 (: odd `∃!` and even non-existence in real and complex-line forms)
-for Holroyd and Joshi (`arXiv:2209.01523v1`), under standard Lean axioms
-(`arXiv:2209.01523` , ,
-, ; see `README.md#formalization-notes`).
+Theorem 4.2 (`main.tex:308-310`: odd `∃!` and even non-existence in real and complex-line forms)
+for Holroyd and Joshi (`arXiv:2209.01523v1`), under standard Lean axioms (Lemmas 4.10–4.11 and
+Theorem 4.2, `main.tex:308-310, 405-454`; see `README.md#formalization-notes`).
 -/
 
 public section
@@ -483,7 +482,7 @@ theorem decayingSol_lt_of_lt_on_Ioi {μ : ℕ} {k₁ k₂ a : ℝ} (hk : k₂ < 
       self_mem_nhdsWithin).exists
   linarith [hlt_right t (Set.mem_Ioi.mp ht_gt)]
 
-/-- **Lemma 4.10 on `(a, ∞)`** (, general domain form): for `Odd μ`,
+/-- **Lemma 4.10 on `(a, ∞)`** (`main.tex:405-434`, general domain form): for `Odd μ`,
 `k₁ > k₂`, and `decayingSol μ k₂ > 0` on `(a, ∞) ⊆ decayingDomain μ k₁ ∩ decayingDomain μ k₂`,
 both `y_{k₂}(x) < y_{k₁}(x)` and `V_{k₂}(x) < V_{k₁}(x)` hold for all `x > a`. -/
 theorem lemma_hm_order_of_k_on_Ioi {μ : ℕ} (hμ : Odd μ) {k₁ k₂ a : ℝ} (hk : k₂ < k₁)
@@ -1154,7 +1153,7 @@ theorem existsUnique_isHastingsMcLeodType_of_odd {μ : ℕ} (hμ : Odd μ) :
   rw [← heq_fn]
   exact congrArg Complex.ofReal (congrFun h1 x)
 
-/-- **Lemma 4.10** (, direct `IsRealHastingsMcLeodType` form): for `Odd μ`,
+/-- **Lemma 4.10** (`main.tex:405-434`, direct `IsRealHastingsMcLeodType` form): for `Odd μ`,
 two Hastings--McLeod-type solutions with `+∞` parameters `k₂ < k₁` satisfy `y₂ < y₁` and
 `V(y₂) < V(y₁)` everywhere on `ℝ`. -/
 theorem lemma_hm_order_of_k {μ : ℕ} (hμ : Odd μ) {k₁ k₂ : ℝ} {y₁ y₂ : ℝ → ℝ}

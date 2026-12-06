@@ -1,0 +1,7 @@
+✔ [15632/15634] Built Papers.arxiv_2212_07539.Computations (19s)
+Build completed successfully (15634 jobs).
+duplicate-declarations: checked 6 local modules and 10227 dependency modules; no duplicate declarations.
+axioms: audited 888 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+[«arxiv-2212-07539»/Papers_arxiv_2212_07539:default] Axiom audit: 8879 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.NumberTheory.EllipticCurve.FaltingsMordell.MordellLang.0.PaperLib.AlgebraicGeometry.AbelianVariety.mordellLang_charZero.megatheoremAx, propext, _private.PaperLib.AlgebraicGeometry.AbelianVariety.JacobianCartier.0.PaperLib.AlgebraicGeometry.AbelianVariety.exists_albanese_of_smoothProperCurve.megatheoremAx, _private.PaperLib.AlgebraicGeometry.AbelianVariety.JacobianCartier.0.PaperLib.AlgebraicGeometry.AbelianVariety.oort_aNumber_and_pRank_of_isAlbanese.megatheoremAx]
+-- Linting passed for «arxiv-2212-07539»/Papers_arxiv_2212_07539:default.

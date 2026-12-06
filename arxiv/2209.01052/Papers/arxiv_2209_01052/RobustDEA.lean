@@ -66,21 +66,20 @@ standard axioms.
 
 ## Source correspondence
 
-- Section 2, Eq. `\eqref{eq-effScore}` and Eq. `\eqref{eq-etaHat}`:
+- Section 2, Eq. (1) and Eq. (2) (`Classifying_with_Uncertain_Data_Envelopment.tex:195–233`):
   `deaMatrix`, `deaB`, `deaRhs`, `deaCost`, `etaHat`, `deaFeasibleSet`, `deaEfficiency`,
   `isLeast_deaEfficiency`, `deaEfficiency_nonneg`, `deaEfficiency_le_one`.
-- Section 2, concomitant uncertainty and illustrative two-object example (`\eqref{eq-identityR}`,
-  lines 255–338): `uncertaintyMatrix`, `uncertaintyMatrix_mulVec_etaHat`, `exampleInputs`,
-  `exampleOutputs`, `deaMatrix_example`, `uncertaintyMatrix_example_input`,
-  `perturbed_input_row_example`.
+- Section 2, concomitant uncertainty and illustrative two-object example (Eq. (3), lines 255–338):
+  `uncertaintyMatrix`, `uncertaintyMatrix_mulVec_etaHat`, `exampleInputs`, `exampleOutputs`,
+  `deaMatrix_example`, `uncertaintyMatrix_example_input`, `perturbed_input_row_example`.
 - Section 2, ellipsoidal robust DEA and SOCP reformulation (lines 340–356): `rowUncertaintySet`,
   `robustFeasibleSet`, `socpFeasibleSet`, `robustFeasibleSet_eq_socpFeasibleSet`,
   `robustEfficiency`, `robustEfficiency_eq_sInf_socpFeasibleSet`, `isLeast_robustEfficiency`.
-- Section 2, Eq. `\eqref{eq-monotonic}` and Property 1 (lines 372–391, 483–484):
+- Section 2, Eq. (4) and Property 1 (lines 372–391, 483–484):
   `generalRobustFeasibleSet`, `generalRobustEfficiency`, `isLeast_generalRobustEfficiency`,
   `generalRobustEfficiency_mono_and_le_one`, `robustEfficiency_mono`,
   `robustEfficiency_eq_one_of_le`.
-- Section 2, Theorem 1 (`\label{thm-capability}`, lines 367–448): `boxRowUncertaintySet`,
+- Section 2, Theorem 1 (lines 367–448): `boxRowUncertaintySet`,
   `exists_boxRobustEfficiency_eq_one`, `norm_toLp_smul_le_sqrt_card`,
   `boxRowUncertaintySet_subset_rowUncertaintySet`,
   `exists_forall_ge_robustEfficiency_eq_one_of_rank_eq_card`,
@@ -89,7 +88,8 @@ standard axioms.
 
 ## Formalization Notes
 
-- In `arXiv:2209.01052v1`, Section 2, proof of Theorem 1 (`\label{thm-capability}`, line 417), for
+- In `arXiv:2209.01052v1`, Section 2, proof of Theorem 1
+  (`Classifying_with_Uncertain_Data_Envelopment.tex:417`), for
   $v \in \{\hat{\sigma}_i u^T : \|u\|_\infty \le 1\}$ the intermediate estimate is written as
   $\|v\|_2 \le \hat{\sigma}_i^{|C^s|}$ (and carried into lines 420 and 433). When $|C^s| \ge 2$ and
   $0 < \hat{\sigma}_i < 1$, the power $\hat{\sigma}_i^{|C^s|}$ is smaller than $\hat{\sigma}_i$;
@@ -98,7 +98,8 @@ standard axioms.
   `exists_linf_unit_norm_gt_pow_card`. Replacing $\hat{\sigma}_i^{|C^s|}$ by the standard
   $\ell_\infty$-to-$\ell_2$ bound $\sqrt{|C^s|} \, \hat{\sigma}_i$
   (`norm_toLp_smul_le_sqrt_card`) yields Theorem 1 without altering its conclusion under the
-  standing DEA assumption $N \ge 1$ (`0 < N`).
+  standing DEA assumption $N \ge 1$ (`0 < N`), whose sharpness is proved in
+  `robustEfficiency_eq_zero_of_zero_inputs`.
 -/
 
 public section
@@ -112,6 +113,7 @@ open scoped Matrix
 /-- Dual constraint matrix $A^t = \begin{bmatrix} -Y & y^t & 0 \\ X & 0 & -x^t \end{bmatrix}$
 for evaluating object `t : C` in the input-oriented VRS DEA linear program with input matrix
 `X : Matrix (Fin N) C ℝ` and output matrix `Y : Matrix (Fin M) C ℝ`. -/
+@[nolint defsWithUnderscore]
 def deaMatrix {M N : ℕ} {C : Type*} (X : Matrix (Fin N) C ℝ) (Y : Matrix (Fin M) C ℝ)
     (t : C) : Matrix (Fin M ⊕ Fin N) (C ⊕ Fin 2) ℝ :=
   Matrix.of fun
@@ -172,6 +174,7 @@ theorem deaMatrix_inr_dotProduct {M N : ℕ} {C : Type*} [Fintype C]
 
 /-- Convexity and normalization equality-constraint matrix
 $B = \begin{bmatrix} e^T & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}$ for the VRS DEA linear program. -/
+@[nolint defsWithUnderscore]
 def deaB (C : Type*) : Matrix (Fin 2) (C ⊕ Fin 2) ℝ :=
   Matrix.of fun k j ↦
     if k = 0 then match j with | .inl _ => 1 | .inr _ => 0
@@ -195,6 +198,7 @@ theorem deaB_def (C : Type*) :
 @[simp, grind =] theorem deaB_one_inr_one (C : Type*) : deaB C 1 (.inr 1) = 0 := by rfl
 
 /-- Right-hand side vector $e = (1, 1)^T$ of the equality constraints $B \eta = e$. -/
+@[nolint defsWithUnderscore]
 def deaRhs : Fin 2 → ℝ := fun _ ↦ 1
 
 /-- Definitional unfolding of `deaRhs`. -/
@@ -217,6 +221,7 @@ theorem deaB_mulVec_eq_deaRhs_iff {C : Type*} [Fintype C] {η : C ⊕ Fin 2 → 
 
 /-- Objective cost vector $c = (0, \dots, 0, 0, 1)^T$ extracting the efficiency coordinate
 `η (.inr 1)`. -/
+@[nolint defsWithUnderscore]
 def deaCost (C : Type*) : C ⊕ Fin 2 → ℝ
   | .inl _ => 0
   | .inr k => if k = 0 then 0 else 1
@@ -239,6 +244,7 @@ theorem deaCost_def (C : Type*) :
 
 /-- Canonical feasible solution $\hat{\eta}$ placing weight `1` on object `t`, `1` on `.inr 0`,
 and `1` on `.inr 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def etaHat {C : Type*} (t : C) : C ⊕ Fin 2 → ℝ
   | .inl s => by classical exact if s = t then 1 else 0
   | .inr _ => 1
@@ -369,6 +375,7 @@ private lemma isLeast_deaCost_of_isClosed {C : Type*} [Fintype C]
 
 /-- Feasible polyhedron $\{ \eta \mid A^t \eta \le 0,\, B \eta = e,\, \eta \ge 0 \}$ of the nominal
 input-oriented VRS DEA linear program for object `t`. -/
+@[nolint defsWithUnderscore]
 def deaFeasibleSet {M N : ℕ} {C : Type*} [Fintype C]
     (X : Matrix (Fin N) C ℝ) (Y : Matrix (Fin M) C ℝ) (t : C) : Set (C ⊕ Fin 2 → ℝ) :=
   {η | deaMatrix X Y t *ᵥ η ≤ 0 ∧ deaB C *ᵥ η = deaRhs ∧ 0 ≤ η}
@@ -391,6 +398,7 @@ theorem etaHat_mem_deaFeasibleSet {M N : ℕ} {C : Type*} [Fintype C]
   exact ⟨by simp, deaB_mulVec_etaHat t, etaHat_nonneg t⟩
 
 /-- Nominal DEA efficiency score $E^t = \min \{ c^T \eta \mid \eta \in \text{deaFeasibleSet} \}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def deaEfficiency {M N : ℕ} {C : Type*} [Fintype C]
     (X : Matrix (Fin N) C ℝ) (Y : Matrix (Fin M) C ℝ) (t : C) : ℝ :=
   sInf ((fun η ↦ deaCost C ⬝ᵥ η) '' deaFeasibleSet X Y t)
@@ -452,6 +460,7 @@ theorem deaEfficiency_eq_one_iff {M N : ℕ} {C : Type*} [Fintype C]
 /-- Concomitant uncertainty matrix $R_i = [R'_i \mid R''_i]$ for row `i : Fin M ⊕ Fin N` and target
 object `t : C`, duplicating the negated `t`-column of `R' i` into `.inr 0` for output rows
 (`Sum.inl m`) and into `.inr 1` for input rows (`Sum.inr n`). -/
+@[nolint defsWithUnderscore]
 def uncertaintyMatrix {M N : ℕ} {C : Type*} {ρ : Fin M ⊕ Fin N → Type*}
     (R' : ∀ i : Fin M ⊕ Fin N, Matrix (ρ i) C ℝ) (t : C) :
     ∀ i : Fin M ⊕ Fin N, Matrix (ρ i) (C ⊕ Fin 2) ℝ
@@ -537,10 +546,12 @@ theorem vecMul_uncertaintyMatrix_eq {M N : ℕ} {C : Type*} [Fintype C]
 
 /-- Input data matrix $X^s = \begin{bmatrix} 1.2 & 0.8 \end{bmatrix}$ of the illustrative
 two-object category. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleInputs : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![6 / 5, 4 / 5]]
 
 /-- Output data matrix $Y^s = \begin{bmatrix} 0.9 & 0.5 \\ 0.6 & 0.7 \end{bmatrix}$ of the
 illustrative two-object category. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleOutputs : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![9 / 10, 1 / 2], ![3 / 5, 7 / 10]]
 
@@ -591,6 +602,7 @@ theorem perturbed_input_row_example (σ₃ : ℝ) (u : Fin 2 → ℝ) :
 
 /-- Ellipsoidal row uncertainty set
 $\mathcal{U}^t_i(s) = \{ A^t_i + s \, u^T R_i \mid \|u\|_2 \le 1 \}$ for row `i` at scale `s`. -/
+@[nolint defsWithUnderscore]
 def rowUncertaintySet {M N : ℕ} {C : Type*}
     (X : Matrix (Fin N) C ℝ) (Y : Matrix (Fin M) C ℝ)
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
@@ -659,6 +671,7 @@ theorem rowUncertaintySet_mono {M N : ℕ} {C : Type*}
 
 /-- Robust feasible set $\{ \eta \mid \forall i,\, \forall a \in U_i,\, a \cdot \eta \le 0,\,
 B \eta = e,\, \eta \ge 0 \}$ for a general row-uncertainty family `U : ι → Set (C ⊕ Fin 2 → ℝ)`. -/
+@[nolint defsWithUnderscore]
 def generalRobustFeasibleSet {C ι : Type*} [Fintype C]
     (U : ι → Set (C ⊕ Fin 2 → ℝ)) : Set (C ⊕ Fin 2 → ℝ) :=
   {η | (∀ i, ∀ a ∈ U i, a ⬝ᵥ η ≤ 0) ∧ deaB C *ᵥ η = deaRhs ∧ 0 ≤ η}
@@ -685,6 +698,7 @@ theorem generalRobustFeasibleSet_anti {C ι : Type*} [Fintype C]
 
 /-- Robust efficiency score $\min \{ c^T \eta \mid \eta \in \text{generalRobustFeasibleSet } U \}$
 associated with an arbitrary collection of row uncertainty sets `U`. -/
+@[nolint defsWithUnderscore]
 noncomputable def generalRobustEfficiency {C ι : Type*} [Fintype C]
     (U : ι → Set (C ⊕ Fin 2 → ℝ)) : ℝ :=
   sInf ((fun η ↦ deaCost C ⬝ᵥ η) '' generalRobustFeasibleSet U)
@@ -754,6 +768,7 @@ theorem generalRobustEfficiency_eq_one_iff {C ι : Type*} [Fintype C]
 /-- Ellipsoidal robust DEA feasible set
 $\{ \eta \mid \forall i,\, \forall \hat{A}^t_i \in \mathcal{U}^t_i(\sigma_i),\,
 \hat{A}^t_i \eta \le 0,\, B \eta = e,\, \eta \ge 0 \}$. -/
+@[nolint defsWithUnderscore]
 def robustFeasibleSet {M N : ℕ} {C : Type*} [Fintype C]
     (X : Matrix (Fin N) C ℝ) (Y : Matrix (Fin M) C ℝ)
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
@@ -783,6 +798,7 @@ theorem robustFeasibleSet_def {M N : ℕ} {C : Type*} [Fintype C]
 /-- Second-order cone programming (SOCP) feasible set
 $\{ \eta \mid \forall i,\, A^t_i \eta + \sigma_i \|R_i \eta\|_2 \le 0,\, B \eta = e,\,
 \eta \ge 0 \}$. -/
+@[nolint defsWithUnderscore]
 def socpFeasibleSet {M N : ℕ} {C : Type*} [Fintype C]
     (X : Matrix (Fin N) C ℝ) (Y : Matrix (Fin M) C ℝ)
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
@@ -905,6 +921,7 @@ theorem etaHat_mem_socpFeasibleSet {M N : ℕ} {C : Type*} [Fintype C]
 
 /-- Ellipsoidal robust DEA efficiency score $\mathcal{E}^t(\sigma)$ for object `t` at uncertainty
 scale vector `σ : EuclideanSpace ℝ (Fin M ⊕ Fin N)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def robustEfficiency {M N : ℕ} {C : Type*} [Fintype C]
     (X : Matrix (Fin N) C ℝ) (Y : Matrix (Fin M) C ℝ)
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
@@ -1042,6 +1059,7 @@ private noncomputable def matrixEuclideanCLM {m n : Type*} [Fintype n]
 
 /-- Spectral ($\ell_2 \to \ell_2$) operator norm $\|A\|_2$ of a real matrix `A : Matrix m n ℝ`
 acting as `x ↦ A *ᵥ x` from `EuclideanSpace ℝ n` to `EuclideanSpace ℝ m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def matrixOpNorm {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m n ℝ) : ℝ :=
   ‖matrixEuclideanCLM A‖
 
@@ -1064,6 +1082,7 @@ theorem norm_toLp_mulVec_le {m n : Type*} [Fintype m] [Fintype n] (A : Matrix m 
 
 /-- Box-uncertainty row set
 $\{ A^t_i + s \, u^T [I \mid R''_i] \mid \|u\|_\infty \le 1 \}$ for row `i` at scale `s`. -/
+@[nolint defsWithUnderscore]
 def boxRowUncertaintySet {M N : ℕ} {C : Type*} [Fintype C]
     (X : Matrix (Fin N) C ℝ) (Y : Matrix (Fin M) C ℝ) (t : C)
     (i : Fin M ⊕ Fin N) (s : ℝ) : Set (C ⊕ Fin 2 → ℝ) :=

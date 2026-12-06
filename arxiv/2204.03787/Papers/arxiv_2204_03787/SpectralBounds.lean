@@ -62,7 +62,9 @@ concluding remark (L583–597).
    (row-sum regularity of $C^{\mathrm{T}}$); counterexample on `Fin 5`
    (`isBipartiteRowRegularBlock_zhouCounterexampleMatrix_strict_bounds`).
 2. **Theorem 3.18 (L565–579)**: Upper-bound equality omits $\alpha < 1$; counterexample on $P_3$ at
-   $\alpha = 1$ (`genReciprocalDistSpectralRadius_one_pathGraph_three_sqrt_div_errata`).
+   $\alpha = 1$ (`genReciprocalDistSpectralRadius_one_pathGraph_three_sqrt_div_errata`). The
+   root-ratio upper declarations carry `[Nontrivial V]` ($n \ge 2$, matching `main.tex:566`) so
+   that `RTr_G(u) > 0` in `RTr_G(v) / RTr_G(u)`.
 -/
 
 public section
@@ -80,6 +82,7 @@ universe u
 /-- Incomplete bipartite block condition from the source text, requiring a partition
 `e : A ⊕ B ≃ V` with `M.submatrix e e = fromBlocks 0 C Cᵀ 0` and constant row sums of `C`,
 without requiring constant row sums of `Cᵀ`. -/
+@[nolint defsWithUnderscore]
 def IsBipartiteRowRegularBlock {V : Type u} (M : Matrix V V ℝ) : Prop :=
   ∃ (A B : Type u) (_ : Fintype A) (_ : Fintype B) (_ : Nonempty A) (_ : Nonempty B)
     (e : A ⊕ B ≃ V) (C : Matrix A B ℝ),
@@ -105,6 +108,7 @@ theorem isBipartiteRowRegularBlock_def {V : Type u} (M : Matrix V V ℝ) :
 equivalence `e : A ⊕ B ≃ V`, and `C : Matrix A B ℝ` such that
 `M.submatrix e e = Matrix.fromBlocks 0 C Cᵀ 0`, all row sums of `C` are equal, and all row sums of
 `Cᵀ` (column sums of `C`) are equal. -/
+@[nolint defsWithUnderscore]
 def IsBipartiteBiregularBlock {V : Type u} (M : Matrix V V ℝ) : Prop :=
   ∃ (A B : Type u) (_ : Fintype A) (_ : Fintype B) (_ : Nonempty A) (_ : Nonempty B)
     (e : A ⊕ B ≃ V) (C : Matrix A B ℝ),
@@ -131,6 +135,7 @@ theorem isBipartiteBiregularBlock_def {V : Type u} (M : Matrix V V ℝ) :
 
 /-- `2 × 3` off-diagonal block with `2` on `(0, 0)` and `(1, 1)` and `1` elsewhere, having constant
 row sums `4` and unequal column sums `(3, 3, 2)`. -/
+@[nolint defsWithUnderscore]
 def zhouCounterexampleBlock : Matrix (Fin 2) (Fin 3) ℝ :=
   Matrix.of fun (i : Fin 2) (j : Fin 3) ↦ if (i : ℕ) = (j : ℕ) then 2 else 1
 
@@ -143,6 +148,7 @@ theorem zhouCounterexampleBlock_def :
 
 /-- Symmetric nonnegative irreducible `5 × 5` bipartite block matrix with constant row sums on `C`
 yet strict inequalities in both Zhou–Trinajstić bounds. -/
+@[nolint defsWithUnderscore]
 def zhouCounterexampleMatrix : Matrix (Fin 5) (Fin 5) ℝ :=
   (Matrix.fromBlocks 0 zhouCounterexampleBlock zhouCounterexampleBlockᵀ 0).submatrix
     (finSumFinEquiv (m := 2) (n := 3)).symm (finSumFinEquiv (m := 2) (n := 3)).symm
@@ -842,9 +848,9 @@ theorem Connected.sqrt_sum_reciprocalTransmission_sq_div_card_le
         (Connected.isIrreducible_genReciprocalDistMatrix hG hα0 hlt)
       simpa only [sum_genReciprocalDistMatrix_row] using h
 
-/-- Root-ratio upper bound on `genReciprocalDistSpectralRadius α G` for a connected graph `G` and
-`0 ≤ α ≤ 1`. -/
-theorem Connected.genReciprocalDistSpectralRadius_le_sup_add_sum_sqrt_div [Nonempty V]
+/-- Root-ratio upper bound on `genReciprocalDistSpectralRadius α G` for a connected graph `G` on
+at least two vertices and `0 ≤ α ≤ 1`. -/
+theorem Connected.genReciprocalDistSpectralRadius_le_sup_add_sum_sqrt_div [Nontrivial V]
     {G : SimpleGraph V} (hG : G.Connected) {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) :
     genReciprocalDistSpectralRadius α G ≤
       Finset.univ.sup' Finset.univ_nonempty fun u : V ↦
@@ -852,27 +858,14 @@ theorem Connected.genReciprocalDistSpectralRadius_le_sup_add_sum_sqrt_div [Nonem
           (1 - α) * ∑ v ∈ Finset.univ.erase u,
             (1 / (G.dist u v : ℝ)) *
               Real.sqrt (reciprocalTransmission G v / reciprocalTransmission G u) := by
-  rcases subsingleton_or_nontrivial V with hsub | hnt
-  · rw [genReciprocalDistSpectralRadius_subsingleton]
-    have h0 : (Finset.univ.sup' Finset.univ_nonempty fun u : V ↦
-        α * reciprocalTransmission G u +
-          (1 - α) * ∑ v ∈ Finset.univ.erase u,
-            (1 / (G.dist u v : ℝ)) *
-              Real.sqrt (reciprocalTransmission G v / reciprocalTransmission G u)) = 0 :=
-      (Finset.sup'_congr Finset.univ_nonempty rfl (g := fun _ : V ↦ (0 : ℝ)) fun u _ ↦ by
-        have herase : Finset.univ.erase u = ∅ :=
-          Finset.eq_empty_iff_forall_notMem.mpr fun v hv ↦
-            (Finset.mem_erase.mp hv).1 (Subsingleton.elim v u)
-        rw [reciprocalTransmission_eq_zero_of_subsingleton G u, herase]; simp).trans (by simp)
-    exact h0.symm.le
-  · rcases eq_or_lt_of_le hα1 with rfl | hlt
-    · rw [genReciprocalDistSpectralRadius_one, maxReciprocalTransmission_def]
-      exact (Finset.sup'_congr Finset.univ_nonempty rfl fun u _ ↦ by simp).le
-    · rw [genReciprocalDistSpectralRadius_def]
-      exact (realSpectralRadius_le_sup_sum_mul_sqrt_rowSum_div
-        (Connected.isIrreducible_genReciprocalDistMatrix hG hα0 hlt)).trans_eq
-        (Finset.sup'_congr Finset.univ_nonempty rfl fun u _ ↦
-          zhouUpperTerm_genReciprocalDistMatrix hG α u)
+  rcases eq_or_lt_of_le hα1 with rfl | hlt
+  · rw [genReciprocalDistSpectralRadius_one, maxReciprocalTransmission_def]
+    exact (Finset.sup'_congr Finset.univ_nonempty rfl fun u _ ↦ by simp).le
+  · rw [genReciprocalDistSpectralRadius_def]
+    exact (realSpectralRadius_le_sup_sum_mul_sqrt_rowSum_div
+      (Connected.isIrreducible_genReciprocalDistMatrix hG hα0 hlt)).trans_eq
+      (Finset.sup'_congr Finset.univ_nonempty rfl fun u _ ↦
+        zhouUpperTerm_genReciprocalDistMatrix hG α u)
 
 /-- Lower equality in the quadratic-mean bound holds if and only if `G` is reciprocal transmission
 regular (for all `0 ≤ α ≤ 1`). -/
@@ -924,9 +917,10 @@ theorem Connected.genReciprocalDistSpectralRadius_eq_sqrt_sum_sq_div_card_iff
       exact ⟨fun h ↦ h.elim id (fun hb ↦ (isReciprocalTransmissionRegularGraph_iff G).mp
         (regular_of_bipartite_genReciprocalDistMatrix hG hlt hb)), Or.inl⟩
 
-/-- Repaired upper-bound equality characterization for `0 ≤ α < 1`: upper equality in the
-root-ratio bound holds if and only if `G` is reciprocal transmission regular. -/
-theorem Connected.genReciprocalDistSpectralRadius_eq_sup_add_sum_sqrt_div_iff [Nonempty V]
+/-- Repaired upper-bound equality characterization for `0 ≤ α < 1` on connected graphs with at
+least two vertices: upper equality in the root-ratio bound holds if and only if `G` is reciprocal
+transmission regular. -/
+theorem Connected.genReciprocalDistSpectralRadius_eq_sup_add_sum_sqrt_div_iff [Nontrivial V]
     {G : SimpleGraph V} (hG : G.Connected) {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) :
     genReciprocalDistSpectralRadius α G =
         (Finset.univ.sup' Finset.univ_nonempty fun u : V ↦
@@ -935,25 +929,16 @@ theorem Connected.genReciprocalDistSpectralRadius_eq_sup_add_sum_sqrt_div_iff [N
               (1 / (G.dist u v : ℝ)) *
                 Real.sqrt (reciprocalTransmission G v / reciprocalTransmission G u)) ↔
       IsReciprocalTransmissionRegularGraph G := by
-  rcases subsingleton_or_nontrivial V with hsub | hnt
-  · refine iff_of_true ?_ ((isReciprocalTransmissionRegularGraph_iff G).mpr
-      ⟨0, fun v ↦ reciprocalTransmission_eq_zero_of_subsingleton G v⟩)
-    rw [genReciprocalDistSpectralRadius_subsingleton]
-    exact ((Finset.sup'_congr Finset.univ_nonempty rfl (g := fun _ : V ↦ (0 : ℝ)) fun u _ ↦ by
-      have herase : Finset.univ.erase u = ∅ :=
-        Finset.eq_empty_iff_forall_notMem.mpr fun v hv ↦
-          (Finset.mem_erase.mp hv).1 (Subsingleton.elim v u)
-      rw [reciprocalTransmission_eq_zero_of_subsingleton G u, herase]; simp).trans (by simp)).symm
-  · rw [genReciprocalDistSpectralRadius_def,
-      Finset.sup'_congr Finset.univ_nonempty rfl fun u _ ↦
-        (zhouUpperTerm_genReciprocalDistMatrix hG α u).symm,
-      realSpectralRadius_eq_sup_sum_mul_sqrt_rowSum_div_iff
-        (isSymm_genReciprocalDistMatrix α G)
-        (Connected.isIrreducible_genReciprocalDistMatrix hG hα0 hα1)]
-    simp_rw [sum_genReciprocalDistMatrix_row]
-    rw [isReciprocalTransmissionRegularGraph_iff]
-    exact ⟨fun h ↦ h.elim id (fun hb ↦ (isReciprocalTransmissionRegularGraph_iff G).mp
-      (regular_of_bipartite_genReciprocalDistMatrix hG hα1 hb)), Or.inl⟩
+  rw [genReciprocalDistSpectralRadius_def,
+    Finset.sup'_congr Finset.univ_nonempty rfl fun u _ ↦
+      (zhouUpperTerm_genReciprocalDistMatrix hG α u).symm,
+    realSpectralRadius_eq_sup_sum_mul_sqrt_rowSum_div_iff
+      (isSymm_genReciprocalDistMatrix α G)
+      (Connected.isIrreducible_genReciprocalDistMatrix hG hα0 hα1)]
+  simp_rw [sum_genReciprocalDistMatrix_row]
+  rw [isReciprocalTransmissionRegularGraph_iff]
+  exact ⟨fun h ↦ h.elim id (fun hb ↦ (isReciprocalTransmissionRegularGraph_iff G).mp
+    (regular_of_bipartite_genReciprocalDistMatrix hG hα1 hb)), Or.inl⟩
 
 private lemma connected_pathGraph_three_spec : (SimpleGraph.pathGraph 3).Connected := by
   refine ⟨fun u v ↦ ?_⟩

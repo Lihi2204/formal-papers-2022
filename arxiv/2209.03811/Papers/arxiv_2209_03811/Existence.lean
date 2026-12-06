@@ -22,51 +22,53 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Convolution
 /-!
 # Existence and Uniqueness of Multi-Agent Performative Stable Solutions (`arXiv:2209.03811v1`)
 
-Expected-gradient Lipschitz continuity (`Lemma 1`), the repeated risk minimization map
-`\mathcal{M}`, and the necessary and sufficient sensitivity threshold `\epsilon_{\mathrm{avg}} <
+Expected-gradient Lipschitz continuity (`Lemma 2`, `main.tex:514`), the repeated risk minimization
+map `\mathcal{M}`, and the necessary and sufficient sensitivity threshold `\epsilon_{\mathrm{avg}} <
 \mu / L` for existence and uniqueness of the multi-agent performative stable (`Multi-PS`) fixed
-point (`Proposition 1`) of Qiang Li, Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent Performative
-Prediction with Greedy Deployment and Consensus Seeking Agents* (`arXiv:2209.03811v1`, 2022-09-08).
+point (`Proposition 1`, `main.tex:393`) of Qiang Li, Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent
+Performative Prediction with Greedy Deployment and Consensus Seeking Agents* (`arXiv:2209.03811v1`,
+2022-09-08).
 
 ## Main declarations
 
-* Expected-gradient continuity (`Lemma 1`):
-  `Papers.«arxiv-2209.03811».norm_expectedGrad_sub_le`,
-  `Papers.«arxiv-2209.03811».norm_avgExpectedGrad_sub_le`,
-  `Papers.«arxiv-2209.03811».hasLipschitzGrad_avgExpectedLoss`.
+* Expected-gradient continuity (`Lemma 2`, `main.tex:514`):
+  `Papers.arxiv_2209_03811.norm_expectedGrad_sub_le`,
+  `Papers.arxiv_2209_03811.norm_avgExpectedGrad_sub_le`,
+  `Papers.arxiv_2209_03811.hasLipschitzGrad_avgExpectedLoss`.
 * Repeated risk minimization map & Multi-PS characterization:
-  `Papers.«arxiv-2209.03811».existsUnique_isMinOn_avgExpectedLoss`,
-  `Papers.«arxiv-2209.03811».multiAgentMap`, `Papers.«arxiv-2209.03811».multiAgentMap_isMinOn`,
-  `Papers.«arxiv-2209.03811».multiAgentMap_eq_iff`,
-  `Papers.«arxiv-2209.03811».avgExpectedGrad_multiAgentMap_eq_zero`,
-  `Papers.«arxiv-2209.03811».sum_expectedGrad_multiAgentMap_eq_zero`,
-  `Papers.«arxiv-2209.03811».isFixedPt_multiAgentMap_iff_avgExpectedGrad_eq_zero`,
-  `Papers.«arxiv-2209.03811».norm_multiAgentMap_sub_le`.
+  `Papers.arxiv_2209_03811.existsUnique_isMinOn_avgExpectedLoss`,
+  `Papers.arxiv_2209_03811.multiAgentMap`, `Papers.arxiv_2209_03811.multiAgentMap_isMinOn`,
+  `Papers.arxiv_2209_03811.multiAgentMap_eq_iff`,
+  `Papers.arxiv_2209_03811.avgExpectedGrad_multiAgentMap_eq_zero`,
+  `Papers.arxiv_2209_03811.sum_expectedGrad_multiAgentMap_eq_zero`,
+  `Papers.arxiv_2209_03811.isFixedPt_multiAgentMap_iff_avgExpectedGrad_eq_zero`,
+  `Papers.arxiv_2209_03811.norm_multiAgentMap_sub_le`.
 * `Proposition 1` (contraction & unique fixed point vs. Gaussian divergence above threshold):
-  `Papers.«arxiv-2209.03811».contractingWith_multiAgentMap`,
-  `Papers.«arxiv-2209.03811».existsUnique_isFixedPt_multiAgentMap`,
-  `Papers.«arxiv-2209.03811».exists_gaussian_instance_multiAgentMap_diverge`.
+  `Papers.arxiv_2209_03811.contractingWith_multiAgentMap`,
+  `Papers.arxiv_2209_03811.existsUnique_isFixedPt_multiAgentMap`,
+  `Papers.arxiv_2209_03811.exists_gaussian_instance_multiAgentMap_diverge`.
 
 ## Source correspondence
 
-* Section 3 & Appendix A: `\label{lem:exist}`, `\label{eq:map_M}`, `\label{eq:thps}`,
-  `\label{lem: grd_dev}`, `\label{lem: grd_ub_ineq}`, `\label{eq:contraction}`.
+* Section 3 & Appendix A: `Proposition 1` (`main.tex:393`, Eq. (11) at `main.tex:395`), Eq. (4)
+  (`main.tex:284`), `Lemma 2` (`main.tex:514`, Eq. (20) at `main.tex:517`), and Eq. (29)
+  (`main.tex:842`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function MeasureTheory Metric ProbabilityTheory Set
 open scoped ENNReal InnerProductSpace NNReal Topology
 
 namespace Papers.arxiv_2209_03811
 
-/-! ### 1. Continuity of Expected Gradients (`Lemma 1`, `\label{lem: grd_dev}`) -/
+/-! ### 1. Continuity of Expected Gradients (`Lemma 2`, `main.tex:514`) -/
 
 section ExpectedGradContinuity
 
 variable {d n : ℕ} {Z : Type*} [MeasurableSpace Z] [PseudoMetricSpace Z]
 
-/-- **Continuity of `\nabla f_i`** (`\label{lem: grd_dev}`, `\eqref{lem: grd_ub_ineq}`): under
+/-- **Continuity of `\nabla f_i`** (`Lemma 2`, `main.tex:514`, Eq. (20) at `main.tex:517`): under
 `HasExpectedGradient`, joint `L`-smoothness (`A2`), and `ε`-sensitivity (`A3`) on a space with
 measurable extended distance,
 `‖expectedGrad D g i θ₀ θ - expectedGrad D g i θ₁ θ'‖ ≤ L * ‖θ₀ - θ₁‖ + L * ε i * ‖θ - θ'‖`. -/
@@ -171,7 +173,7 @@ theorem hasLipschitzGrad_avgExpectedLoss [NeZero n]
 
 end ExpectedGradContinuity
 
-/-! ### 2. Repeated Risk Minimization Map & Proposition 1 (`\label{lem:exist}`) -/
+/-! ### 2. Repeated Risk Minimization Map & Proposition 1 (`main.tex:393`) -/
 
 section ExistenceAndUniqueness
 
@@ -187,9 +189,10 @@ theorem existsUnique_isMinOn_avgExpectedLoss
       IsMinOn (fun θ' ↦ avgExpectedLoss D ℓ θ' θ) Set.univ θStar :=
   PaperLib.Optimization.FirstOrder.existsUnique_isMinOn_of_strongConvexOn hsc.1 (hsc.2 θ)
 
-/-- The multi-agent repeated risk minimization map `\mathcal{M}(\theta)` (`\eqref{eq:map_M}`),
-mapping a deployed decision vector `θ` to the unique global minimizer of
+/-- The multi-agent repeated risk minimization map `\mathcal{M}(\theta)` (Eq. (11) at
+`main.tex:395`), mapping a deployed decision vector `θ` to the unique global minimizer of
 `θ' ↦ avgExpectedLoss D ℓ θ' θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def multiAgentMap
     {D : Fin n → EuclideanSpace ℝ (Fin d) → Measure Z}
     {ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ} {μ : ℝ}
@@ -230,7 +233,7 @@ theorem avgExpectedGrad_multiAgentMap_eq_zero
   have hf0 := hloc.hasFDerivAt_eq_zero (hgrad.hasFDerivAt_avg (multiAgentMap hsc θ) θ)
   exact innerSL_inj.mp (hf0.trans (map_zero (innerSL ℝ)).symm)
 
-/-- Sum-of-gradients optimality condition (`L810-811`): when `[NeZero n]`,
+/-- Sum-of-gradients optimality condition (`main.tex:810-811`): when `[NeZero n]`,
 `∑ i, expectedGrad D g i (multiAgentMap hsc θ) θ = 0`. -/
 theorem sum_expectedGrad_multiAgentMap_eq_zero [NeZero n]
     {D : Fin n → EuclideanSpace ℝ (Fin d) → Measure Z}
@@ -243,8 +246,8 @@ theorem sum_expectedGrad_multiAgentMap_eq_zero [NeZero n]
   rw [avgExpectedGrad_def, smul_eq_zero] at h0
   exact h0.resolve_left (inv_ne_zero (Nat.cast_ne_zero.mpr (NeZero.ne n)))
 
-/-- Characterization of Multi-PS fixed points (`\eqref{eq:thps}` and `L392`): `θps` is a fixed
-point of `multiAgentMap hsc` if and only if `avgExpectedGrad D g θps θps = 0`. -/
+/-- Characterization of Multi-PS fixed points (Eq. (4) at `main.tex:284` and `main.tex:392`):
+`θps` is a fixed point of `multiAgentMap hsc` if and only if `avgExpectedGrad D g θps θps = 0`. -/
 theorem isFixedPt_multiAgentMap_iff_avgExpectedGrad_eq_zero
     {D : Fin n → EuclideanSpace ℝ (Fin d) → Measure Z}
     {ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ}
@@ -259,7 +262,7 @@ theorem isFixedPt_multiAgentMap_iff_avgExpectedGrad_eq_zero
     (fun x ↦ PaperLib.Optimization.FirstOrder.hasGradientAt_iff_hasFDerivAt_innerSL.mpr
       (hgrad.hasFDerivAt_avg x θps)) θps
 
-/-- Lipschitz modulus of `\mathcal{M}` (`\eqref{eq:contraction}`): under `A1`--`A3`,
+/-- Lipschitz modulus of `\mathcal{M}` (Eq. (29) at `main.tex:842`): under `A1`--`A3`,
 `‖multiAgentMap hsc θ - multiAgentMap hsc θ'‖ ≤ (avgSensitivity ε * L / μ) * ‖θ - θ'‖`. -/
 theorem norm_multiAgentMap_sub_le [NeZero n] [PseudoMetricSpace Z]
     {D : Fin n → EuclideanSpace ℝ (Fin d) → Measure Z}
@@ -294,7 +297,7 @@ theorem norm_multiAgentMap_sub_le [NeZero n] [PseudoMetricSpace Z]
   calc ‖x₁ - x₂‖ ≤ (L * avgSensitivity ε * ‖θ - θ'‖) / μ := hbound
     _ = (avgSensitivity ε * L / μ) * ‖θ - θ'‖ := by ring
 
-/-- **Proposition 1, Part 1 (Contraction of `\mathcal{M}`, `\label{lem:exist}`)**: under `A1`--`A3`
+/-- **Proposition 1, Part 1 (Contraction of `\mathcal{M}`, `main.tex:393`)**: under `A1`--`A3`
 and `avgSensitivity ε < μ / L`, `\mathcal{M}` is a strict contraction on `ℝ^d` with contraction
 factor `Real.toNNReal (avgSensitivity ε * L / μ) < 1`. -/
 theorem contractingWith_multiAgentMap [NeZero n] [PseudoMetricSpace Z]
@@ -319,7 +322,7 @@ theorem contractingWith_multiAgentMap [NeZero n] [PseudoMetricSpace Z]
   rw [Real.coe_toNNReal _ hK_nn, dist_eq_norm, dist_eq_norm]
   exact norm_multiAgentMap_sub_le hgrad hsc hsmooth hsens hd θ θ'
 
-/-- **Proposition 1, Part 1 (Unique Multi-PS Fixed Point, `\label{lem:exist}`)**: under `A1`--`A3`
+/-- **Proposition 1, Part 1 (Unique Multi-PS Fixed Point, `main.tex:393`)**: under `A1`--`A3`
 and `avgSensitivity ε < μ / L`, `\mathcal{M}` admits a unique fixed point `θps = \mathcal{M}(θps)`,
 and iterates `\mathcal{M}^T(θ₀)` from every starting point `θ₀` converge to `θps`. -/
 theorem existsUnique_isFixedPt_multiAgentMap [NeZero n] [PseudoMetricSpace Z]
@@ -575,6 +578,7 @@ private lemma gaussianShift_properties {d n : ℕ} [NeZero d] [NeZero n]
           (gaussianShiftLoss d μ L) i x θbar) := fun i ↦ by
       have hP : IsProbabilityMeasure (gaussianShiftDist d n μ₀ ε i θbar) :=
         isProbabilityMeasure_gaussianShiftDist μ₀ ε i θbar
+      simp only [agentExpectedLoss_def]
       exact Performative.strongConvexOn_integral convex_univ hagent
         (fun x _ ↦ hloss_int i x θbar)
     rw [strongConvexOn_iff_convex]
@@ -629,7 +633,7 @@ private lemma gaussianShift_properties {d n : ℕ} [NeZero d] [NeZero n]
   exact ⟨hgrad_ax, hsc_ax, hsmooth_ax, hsens_ax⟩
 
 /-- **Proposition 1, Part 2 (Divergence When `\epsilon_{\mathrm{avg}} \ge \mu / L`,
-`\label{lem:exist}`)**: for any `[NeZero d]`, `[NeZero n]`, `0 < μ ≤ L`, and agent sensitivities
+`main.tex:393`)**: for any `[NeZero d]`, `[NeZero n]`, `0 < μ ≤ L`, and agent sensitivities
 `ε : Fin n → ℝ` with `0 < ε i` and `μ / L ≤ avgSensitivity ε`, there exist a `1`-dimensional
 Gaussian location-shift family `(Z = ℝ, D, ℓ, g)` satisfying `HasExpectedGradient`, `A1`, `A2`,
 and `A3` (with the exact given `μ`, `L`, `ε`) and an initial vector `θ₀` such that

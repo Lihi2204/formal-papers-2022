@@ -1,0 +1,45 @@
+✖ [2/51] Running PaperLib.Combinatorics.FiniteFieldDistance.PinnedPillars
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/Combinatorics/FiniteFieldDistance/PinnedPillars.lean
+✖ [4/51] Running PaperLib.Combinatorics.FiniteFieldDistance.CharTwoSharpness
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/Combinatorics/FiniteFieldDistance/CharTwoSharpness.lean
+✔ [5338/5689] Built TauCeti.Data.Nat.Factorization.MulDvd (3.0s)
+✔ [5578/5919] Built TauCeti.FieldTheory.Finite.Card (3.3s)
+✔ [5672/5959] Built TauCeti.Algebra.Group.Subgroup.ZPowers (3.4s)
+✔ [5929/6147] Built TauCeti.FieldTheory.Finite.Frobenius (3.7s)
+✔ [6112/6337] Built TauCeti.FieldTheory.Finite.FrobeniusFixed (4.1s)
+✖ [6698/7006] Running Papers.arxiv_2208_07781.PinnedCounting
+error: Papers/arxiv_2208_07781/PinnedCounting.lean: bad import 'PaperLib.Combinatorics.FiniteFieldDistance.PinnedPillars'
+error: Papers/arxiv_2208_07781/PinnedCounting.lean: bad import 'PaperLib.Combinatorics.FiniteFieldDistance.CharTwoSharpness'
+✖ [6700/7006] Running Papers.arxiv_2208_07781.IntroductorySurvey
+error: Papers/arxiv_2208_07781/IntroductorySurvey.lean: bad import 'Papers.arxiv_2208_07781.PinnedCounting'
+✖ [6702/7006] Running Papers.arxiv_2208_07781.PlanarFourThirds
+error: Papers/arxiv_2208_07781/PlanarFourThirds.lean: bad import 'Papers.arxiv_2208_07781.PinnedCounting'
+✔ [6857/7006] Built TauCeti.GroupTheory.OrderOfElement.Basic (3.9s)
+✔ [6969/7006] Built TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension (3.9s)
+✔ [6971/7006] Built TauCeti.LinearAlgebra.Matrix.Charpoly.FinTwo (3.8s)
+✔ [6973/7006] Built TauCeti.FieldTheory.Galois.Basic (3.9s)
+✔ [6975/7006] Built TauCeti.RingTheory.TensorProduct.Finite (3.8s)
+✔ [6977/7006] Built TauCeti.RingTheory.Norm.Units (4.1s)
+✔ [6979/7006] Built TauCeti.LinearAlgebra.Matrix.Module (3.7s)
+✔ [6981/7006] Built TauCeti.GroupTheory.SpecificGroups.Cyclic.PowMonoidHom (2.0s)
+✔ [6983/7006] Built TauCeti.LinearAlgebra.Matrix.Commute (4.4s)
+✔ [6985/7006] Built TauCeti.FieldTheory.Galois.FixedField (6.9s)
+✔ [6987/7006] Built TauCeti.NumberTheory.LegendreSymbol.AddCharacter (3.3s)
+✔ [6989/7006] Built TauCeti.FieldTheory.Finite.EulerCriterion (2.2s)
+✔ [6991/7006] Built TauCeti.LinearAlgebra.Matrix.Adjugate.Basic (2.5s)
+✔ [6993/7006] Built TauCeti.RingTheory.NormTrace.BaseChange (4.6s)
+✔ [6995/7006] Built TauCeti.LinearAlgebra.Matrix.Adjugate.FinTwo (2.0s)
+✔ [6997/7006] Built PaperLib.FieldTheory.Finite.SubfieldLattice (4.4s)
+✔ [6999/7006] Built TauCeti.LinearAlgebra.Matrix.Trace.FinTwo (2.9s)
+✔ [7001/7006] Built TauCeti.LinearAlgebra.Matrix.RationalCanonicalFormFinTwo (2.5s)
+✔ [7003/7006] Built TauCeti.RingTheory.Norm.Quadratic (3.7s)
+✔ [7005/7006] Built PaperLib.FieldTheory.Finite.QuadraticInvolution (5.4s)
+Some required targets logged failures:
+- PaperLib.Combinatorics.FiniteFieldDistance.PinnedPillars
+- PaperLib.Combinatorics.FiniteFieldDistance.CharTwoSharpness
+- Papers.arxiv_2208_07781.PinnedCounting
+- Papers.arxiv_2208_07781.IntroductorySurvey
+- Papers.arxiv_2208_07781.PlanarFourThirds
+error: build failed

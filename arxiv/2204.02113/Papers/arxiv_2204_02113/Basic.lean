@@ -31,7 +31,8 @@ Foundational matrix block calculus, norm bridges, and Restricted SVD theory for
 1. Block-partitioning matrix algebra (`finSplitEquiv`, `leftCols`, `rightCols`, `topRows`,
    `botRows`, `subBlock11`, `subBlock12`, `subBlock21`, `subBlock22`, `mul_split`) and bridges
    between `Matrix.qOpNorm 1`, `Matrix.spectralNorm`, and submatrix spectral norms.
-2. Restricted SVD (`RestrictedSVD`, `IsQuasiDiagonal`, `RestrictedSVD.IsRestrictedSVD`),
+2. Restricted SVD (`RestrictedSVD`, `IsQuasiDiagonal`, `IsMainDiagonal`,
+   `RestrictedSVD.IsRestrictedSVD`),
    algebraic verification of the square and rectangular double-GSVD constructions
    (`doubleGSVD_square_eq`, `doubleGSVD_rect_eq`), scaling identities (`rsvd_scaling_relations`),
    and unconditional existence (`exists_restrictedSVD`) via QR and Paige–Saunders GSVD.
@@ -48,6 +49,7 @@ namespace Papers.arxiv_2204_02113
 section BlockCalculus
 
 /-- Canonical equivalence `Fin k ⊕ Fin (n - k) ≃ Fin n` for `k ≤ n`. -/
+@[nolint defsWithUnderscore]
 def finSplitEquiv {n k : ℕ} (hk : k ≤ n) : Fin k ⊕ Fin (n - k) ≃ Fin n :=
   finSumFinEquiv.trans (finCongr (Nat.add_sub_of_le hk))
 
@@ -60,6 +62,7 @@ def finSplitEquiv {n k : ℕ} (hk : k ≤ n) : Fin k ⊕ Fin (n - k) ≃ Fin n :
   simp [finSplitEquiv]
 
 /-- Leading `k` columns of `A : Matrix (Fin m) (Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 def leftCols {m n k : ℕ} (hk : k ≤ n) (A : Matrix (Fin m) (Fin n) ℝ) :
     Matrix (Fin m) (Fin k) ℝ :=
   A.submatrix id (finSplitEquiv hk ∘ Sum.inl)
@@ -74,6 +77,7 @@ theorem leftCols_def {m n k : ℕ} (hk : k ≤ n) (A : Matrix (Fin m) (Fin n) �
   simp [leftCols_def]
 
 /-- Trailing `n - k` columns of `A : Matrix (Fin m) (Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 def rightCols {m n k : ℕ} (hk : k ≤ n) (A : Matrix (Fin m) (Fin n) ℝ) :
     Matrix (Fin m) (Fin (n - k)) ℝ :=
   A.submatrix id (finSplitEquiv hk ∘ Sum.inr)
@@ -87,6 +91,7 @@ theorem rightCols_def {m n k : ℕ} (hk : k ≤ n) (A : Matrix (Fin m) (Fin n) �
     rightCols hk A i j = A i (finSplitEquiv hk (Sum.inr j)) := by rfl
 
 /-- Leading `k` rows of `A : Matrix (Fin m) (Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 def topRows {m n k : ℕ} (hk : k ≤ m) (A : Matrix (Fin m) (Fin n) ℝ) :
     Matrix (Fin k) (Fin n) ℝ :=
   A.submatrix (finSplitEquiv hk ∘ Sum.inl) id
@@ -101,6 +106,7 @@ theorem topRows_def {m n k : ℕ} (hk : k ≤ m) (A : Matrix (Fin m) (Fin n) ℝ
   simp [topRows_def]
 
 /-- Trailing `m - k` rows of `A : Matrix (Fin m) (Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 def botRows {m n k : ℕ} (hk : k ≤ m) (A : Matrix (Fin m) (Fin n) ℝ) :
     Matrix (Fin (m - k)) (Fin n) ℝ :=
   A.submatrix (finSplitEquiv hk ∘ Sum.inr) id
@@ -114,6 +120,7 @@ theorem botRows_def {m n k : ℕ} (hk : k ≤ m) (A : Matrix (Fin m) (Fin n) ℝ
     botRows hk A i j = A (finSplitEquiv hk (Sum.inr i)) j := by rfl
 
 /-- Top-left `k × k` block of `A : Matrix (Fin m) (Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 def subBlock11 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n) (A : Matrix (Fin m) (Fin n) ℝ) :
     Matrix (Fin k) (Fin k) ℝ :=
   A.submatrix (finSplitEquiv hm ∘ Sum.inl) (finSplitEquiv hn ∘ Sum.inl)
@@ -124,6 +131,7 @@ def subBlock11 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n) (A : Matrix (Fin m) (
   simp [subBlock11]
 
 /-- Top-right `k × (n - k)` block of `A : Matrix (Fin m) (Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 def subBlock12 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n) (A : Matrix (Fin m) (Fin n) ℝ) :
     Matrix (Fin k) (Fin (n - k)) ℝ :=
   A.submatrix (finSplitEquiv hm ∘ Sum.inl) (finSplitEquiv hn ∘ Sum.inr)
@@ -134,6 +142,7 @@ def subBlock12 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n) (A : Matrix (Fin m) (
   simp [subBlock12]
 
 /-- Bottom-left `(m - k) × k` block of `A : Matrix (Fin m) (Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 def subBlock21 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n) (A : Matrix (Fin m) (Fin n) ℝ) :
     Matrix (Fin (m - k)) (Fin k) ℝ :=
   A.submatrix (finSplitEquiv hm ∘ Sum.inr) (finSplitEquiv hn ∘ Sum.inl)
@@ -144,6 +153,7 @@ def subBlock21 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n) (A : Matrix (Fin m) (
   simp [subBlock21]
 
 /-- Bottom-right `(m - k) × (n - k)` block of `A : Matrix (Fin m) (Fin n) ℝ`. -/
+@[nolint defsWithUnderscore]
 def subBlock22 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n) (A : Matrix (Fin m) (Fin n) ℝ) :
     Matrix (Fin (m - k)) (Fin (n - k)) ℝ :=
   A.submatrix (finSplitEquiv hm ∘ Sum.inr) (finSplitEquiv hn ∘ Sum.inr)
@@ -348,22 +358,31 @@ end BlockCalculus
 
 section RestrictedSVD
 
-/-- A rectangular matrix `D : Matrix (Fin m) (Fin n) ℝ` is *quasi-diagonal* if every entry off the
-main diagonal `(i : ℕ) ≠ (j : ℕ)` is zero (cf. `RSVD_CUR.tex` §3 footnote). -/
-def IsQuasiDiagonal {m n : ℕ} (D : Matrix (Fin m) (Fin n) ℝ) : Prop :=
+/-- A rectangular matrix `D : Matrix (Fin m) (Fin n) ℝ` is *main-diagonal* if every entry off the
+main diagonal `(i : ℕ) ≠ (j : ℕ)` is zero (the `eq:diagmat` structure of `RSVD_CUR.tex` L235–244
+for regular matrix triplets). -/
+@[nolint defsWithUnderscore]
+def IsMainDiagonal {m n : ℕ} (D : Matrix (Fin m) (Fin n) ℝ) : Prop :=
   ∀ (i : Fin m) (j : Fin n), (i : ℕ) ≠ (j : ℕ) → D i j = 0
 
-/-- Unfolded definition of `IsQuasiDiagonal`. -/
-theorem isQuasiDiagonal_def {m n : ℕ} (D : Matrix (Fin m) (Fin n) ℝ) :
-    IsQuasiDiagonal D ↔ ∀ (i : Fin m) (j : Fin n), (i : ℕ) ≠ (j : ℕ) → D i j = 0 := Iff.rfl
+/-- Unfolded definition of `IsMainDiagonal`. -/
+theorem isMainDiagonal_def {m n : ℕ} (D : Matrix (Fin m) (Fin n) ℝ) :
+    IsMainDiagonal D ↔ ∀ (i : Fin m) (j : Fin n), (i : ℕ) ≠ (j : ℕ) → D i j = 0 := Iff.rfl
 
-@[simp] theorem isQuasiDiagonal_transpose {m n : ℕ} {D : Matrix (Fin m) (Fin n) ℝ}
-    (hD : IsQuasiDiagonal D) : IsQuasiDiagonal Dᵀ :=
+/-- Transpose of a main-diagonal matrix is main-diagonal. -/
+@[simp] theorem isMainDiagonal_transpose {m n : ℕ} {D : Matrix (Fin m) (Fin n) ℝ}
+    (hD : IsMainDiagonal D) : IsMainDiagonal Dᵀ :=
   fun i j hij ↦ hD j i hij.symm
 
-/-- Off-diagonal block `subBlock12` of a quasi-diagonal matrix vanishes. -/
-theorem isQuasiDiagonal_subBlock12 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
-    {D : Matrix (Fin m) (Fin n) ℝ} (hD : IsQuasiDiagonal D) :
+/-- Every square diagonal matrix `Matrix.diagonal d` is main-diagonal. -/
+theorem isMainDiagonal_diagonal {n : ℕ} (d : Fin n → ℝ) :
+    IsMainDiagonal (Matrix.diagonal d) := by
+  intro i j hij
+  exact Matrix.diagonal_apply_ne d (fun h ↦ hij (congrArg Fin.val h))
+
+/-- Off-diagonal block `subBlock12` of a main-diagonal matrix vanishes. -/
+theorem isMainDiagonal_subBlock12 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
+    {D : Matrix (Fin m) (Fin n) ℝ} (hD : IsMainDiagonal D) :
     subBlock12 hm hn D = 0 := by
   ext i j
   rw [subBlock12_apply]
@@ -371,9 +390,9 @@ theorem isQuasiDiagonal_subBlock12 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
   simp only [finSplitEquiv_inr, Fin.val_castLE]
   omega
 
-/-- Off-diagonal block `subBlock21` of a quasi-diagonal matrix vanishes. -/
-theorem isQuasiDiagonal_subBlock21 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
-    {D : Matrix (Fin m) (Fin n) ℝ} (hD : IsQuasiDiagonal D) :
+/-- Off-diagonal block `subBlock21` of a main-diagonal matrix vanishes. -/
+theorem isMainDiagonal_subBlock21 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
+    {D : Matrix (Fin m) (Fin n) ℝ} (hD : IsMainDiagonal D) :
     subBlock21 hm hn D = 0 := by
   ext i j
   rw [subBlock21_apply]
@@ -381,20 +400,20 @@ theorem isQuasiDiagonal_subBlock21 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
   simp only [finSplitEquiv_inr, Fin.val_castLE]
   omega
 
-/-- Trailing diagonal block `subBlock22` of a quasi-diagonal matrix is quasi-diagonal. -/
-theorem isQuasiDiagonal_subBlock22 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
-    {D : Matrix (Fin m) (Fin n) ℝ} (hD : IsQuasiDiagonal D) :
-    IsQuasiDiagonal (subBlock22 hm hn D) := by
+/-- Trailing diagonal block `subBlock22` of a main-diagonal matrix is main-diagonal. -/
+theorem isMainDiagonal_subBlock22 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
+    {D : Matrix (Fin m) (Fin n) ℝ} (hD : IsMainDiagonal D) :
+    IsMainDiagonal (subBlock22 hm hn D) := by
   intro i j hij
   rw [subBlock22_apply]
   apply hD
   simp only [finSplitEquiv_inr]
   omega
 
-/-- Spectral norm of a quasi-diagonal matrix whose diagonal entries satisfy `|D i j| ≤ c`
+/-- Spectral norm of a main-diagonal matrix whose diagonal entries satisfy `|D i j| ≤ c`
 is at most `c`. -/
-theorem spectralNorm_le_of_isQuasiDiagonal {m n : ℕ} {D : Matrix (Fin m) (Fin n) ℝ}
-    (hD : IsQuasiDiagonal D) {c : ℝ} (hc : 0 ≤ c)
+theorem spectralNorm_le_of_isMainDiagonal {m n : ℕ} {D : Matrix (Fin m) (Fin n) ℝ}
+    (hD : IsMainDiagonal D) {c : ℝ} (hc : 0 ≤ c)
     (hdiag : ∀ (i : Fin m) (j : Fin n), (i : ℕ) = (j : ℕ) → |D i j| ≤ c) :
     Matrix.spectralNorm D ≤ c := by
   refine (Matrix.spectralNorm_le_iff hc).mpr fun x ↦ ?_
@@ -441,7 +460,312 @@ theorem spectralNorm_le_of_isQuasiDiagonal {m n : ℕ} {D : Matrix (Fin m) (Fin 
     simp [finSplitEquiv_inl]
   exact (Finset.sum_le_sum fun i _ ↦ hrow i).trans (hg1.le.trans hg2)
 
-/-- Candidate factors of a Restricted SVD (`\eqref{eq: RSVD}`) of a matrix triplet `(A, B, G)`
+/-- A rectangular matrix `D : Matrix (Fin m) (Fin n) ℝ` is *quasi-diagonal* (`RSVD_CUR.tex` §2,
+L185 footnote: "a matrix that is diagonal after removing all zero rows and columns") if the
+row and column indices of all nonzero entries are strictly order-isomorphic:
+`D i₁ j₁ ≠ 0 → D i₂ j₂ ≠ 0 → ((i₁ : ℕ) ≤ (i₂ : ℕ) ↔ (j₁ : ℕ) ≤ (j₂ : ℕ))`. -/
+@[nolint defsWithUnderscore]
+def IsQuasiDiagonal {m n : ℕ} (D : Matrix (Fin m) (Fin n) ℝ) : Prop :=
+  ∀ (i₁ i₂ : Fin m) (j₁ j₂ : Fin n),
+    D i₁ j₁ ≠ 0 → D i₂ j₂ ≠ 0 → ((i₁ : ℕ) ≤ (i₂ : ℕ) ↔ (j₁ : ℕ) ≤ (j₂ : ℕ))
+
+/-- Unfolded definition of `IsQuasiDiagonal`. -/
+theorem isQuasiDiagonal_def {m n : ℕ} (D : Matrix (Fin m) (Fin n) ℝ) :
+    IsQuasiDiagonal D ↔
+      ∀ (i₁ i₂ : Fin m) (j₁ j₂ : Fin n),
+        D i₁ j₁ ≠ 0 → D i₂ j₂ ≠ 0 → ((i₁ : ℕ) ≤ (i₂ : ℕ) ↔ (j₁ : ℕ) ≤ (j₂ : ℕ)) := Iff.rfl
+
+/-- Every main-diagonal matrix is quasi-diagonal. -/
+theorem IsMainDiagonal.isQuasiDiagonal {m n : ℕ} {D : Matrix (Fin m) (Fin n) ℝ}
+    (hD : IsMainDiagonal D) : IsQuasiDiagonal D := by
+  intro i₁ i₂ j₁ j₂ h₁ h₂
+  have e₁ : (i₁ : ℕ) = (j₁ : ℕ) := by_contra fun h ↦ h₁ (hD i₁ j₁ h)
+  have e₂ : (i₂ : ℕ) = (j₂ : ℕ) := by_contra fun h ↦ h₂ (hD i₂ j₂ h)
+  rw [e₁, e₂]
+
+/-- Transpose of a quasi-diagonal matrix is quasi-diagonal. -/
+@[simp] theorem isQuasiDiagonal_transpose {m n : ℕ} {D : Matrix (Fin m) (Fin n) ℝ}
+    (hD : IsQuasiDiagonal D) : IsQuasiDiagonal Dᵀ :=
+  fun i₁ i₂ j₁ j₂ h₁ h₂ ↦ (hD j₁ j₂ i₁ i₂ h₁ h₂).symm
+
+/-- Left multiplication by a diagonal matrix preserves `IsQuasiDiagonal`. -/
+theorem isQuasiDiagonal_diagonal_mul {m n : ℕ} (d : Fin m → ℝ)
+    {D : Matrix (Fin m) (Fin n) ℝ} (hD : IsQuasiDiagonal D) :
+    IsQuasiDiagonal (Matrix.diagonal d * D) := by
+  intro i₁ i₂ j₁ j₂ h₁ h₂
+  rw [Matrix.diagonal_mul] at h₁ h₂
+  exact hD i₁ i₂ j₁ j₂ (right_ne_zero_of_mul h₁) (right_ne_zero_of_mul h₂)
+
+/-- Right multiplication by a diagonal matrix preserves `IsQuasiDiagonal`. -/
+theorem isQuasiDiagonal_mul_diagonal {m n : ℕ} {D : Matrix (Fin m) (Fin n) ℝ}
+    (hD : IsQuasiDiagonal D) (d : Fin n → ℝ) :
+    IsQuasiDiagonal (D * Matrix.diagonal d) := by
+  intro i₁ i₂ j₁ j₂ h₁ h₂
+  rw [Matrix.mul_diagonal] at h₁ h₂
+  exact hD i₁ i₂ j₁ j₂ (left_ne_zero_of_mul h₁) (left_ne_zero_of_mul h₂)
+
+/-- Leading diagonal block `subBlock11` of a quasi-diagonal matrix is quasi-diagonal. -/
+theorem isQuasiDiagonal_subBlock11 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
+    {D : Matrix (Fin m) (Fin n) ℝ} (hD : IsQuasiDiagonal D) :
+    IsQuasiDiagonal (subBlock11 hm hn D) := by
+  intro i₁ i₂ j₁ j₂ h₁ h₂
+  rw [subBlock11_apply] at h₁ h₂
+  simpa [Fin.val_castLE] using hD _ _ _ _ h₁ h₂
+
+/-- Top-right block `subBlock12` of a quasi-diagonal matrix is quasi-diagonal. -/
+theorem isQuasiDiagonal_subBlock12 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
+    {D : Matrix (Fin m) (Fin n) ℝ} (hD : IsQuasiDiagonal D) :
+    IsQuasiDiagonal (subBlock12 hm hn D) := by
+  intro i₁ i₂ j₁ j₂ h₁ h₂
+  rw [subBlock12_apply] at h₁ h₂
+  simpa [Fin.val_castLE, finSplitEquiv_inr] using hD _ _ _ _ h₁ h₂
+
+/-- Bottom-left block `subBlock21` of a quasi-diagonal matrix is quasi-diagonal. -/
+theorem isQuasiDiagonal_subBlock21 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
+    {D : Matrix (Fin m) (Fin n) ℝ} (hD : IsQuasiDiagonal D) :
+    IsQuasiDiagonal (subBlock21 hm hn D) := by
+  intro i₁ i₂ j₁ j₂ h₁ h₂
+  rw [subBlock21_apply] at h₁ h₂
+  simpa [Fin.val_castLE, finSplitEquiv_inr] using hD _ _ _ _ h₁ h₂
+
+/-- Trailing diagonal block `subBlock22` of a quasi-diagonal matrix is quasi-diagonal. -/
+theorem isQuasiDiagonal_subBlock22 {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
+    {D : Matrix (Fin m) (Fin n) ℝ} (hD : IsQuasiDiagonal D) :
+    IsQuasiDiagonal (subBlock22 hm hn D) := by
+  intro i₁ i₂ j₁ j₂ h₁ h₂
+  rw [subBlock22_apply] at h₁ h₂
+  simpa [finSplitEquiv_inr] using hD _ _ _ _ h₁ h₂
+
+/-- If every row of `subBlock11 hm hn D` has a nonzero entry and `D` is quasi-diagonal,
+then the off-diagonal block `subBlock12 hm hn D` vanishes. -/
+theorem subBlock12_eq_zero_of_isQuasiDiagonal {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
+    {D : Matrix (Fin m) (Fin n) ℝ} (hD : IsQuasiDiagonal D)
+    (hrow : ∀ i : Fin k, ∃ j : Fin k, subBlock11 hm hn D i j ≠ 0) :
+    subBlock12 hm hn D = 0 := by
+  ext i j
+  by_contra hnz
+  obtain ⟨j₀, hj₀⟩ := hrow i
+  rw [subBlock11_apply] at hj₀
+  rw [subBlock12_apply] at hnz
+  have hle := (hD _ _ _ _ hnz hj₀).mp le_rfl
+  simp only [Fin.val_castLE, finSplitEquiv_inr] at hle
+  have hj₀_lt := j₀.isLt
+  omega
+
+/-- If every column of `subBlock11 hm hn D` has a nonzero entry and `D` is quasi-diagonal,
+then the off-diagonal block `subBlock21 hm hn D` vanishes. -/
+theorem subBlock21_eq_zero_of_isQuasiDiagonal {m n k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
+    {D : Matrix (Fin m) (Fin n) ℝ} (hD : IsQuasiDiagonal D)
+    (hcol : ∀ j : Fin k, ∃ i : Fin k, subBlock11 hm hn D i j ≠ 0) :
+    subBlock21 hm hn D = 0 := by
+  ext i j
+  by_contra hnz
+  obtain ⟨i₀, hi₀⟩ := hcol j
+  rw [subBlock11_apply] at hi₀
+  rw [subBlock21_apply] at hnz
+  have hle := (hD _ _ _ _ hnz hi₀).mpr le_rfl
+  simp only [Fin.val_castLE, finSplitEquiv_inr] at hle
+  have hi₀_lt := i₀.isLt
+  omega
+
+private lemma strictMono_fin_id {k : ℕ} {f : Fin k → Fin k} (hf : StrictMono f) (a : Fin k) :
+    f a = a := by
+  have hinj : Function.Injective f := hf.injective
+  have hbij : Function.Bijective f := (Fintype.bijective_iff_injective_and_card f).mpr ⟨hinj, rfl⟩
+  let e : Fin k ≃o Fin k := ⟨Equiv.ofBijective f hbij, hf.le_iff_le⟩
+  have hid : e = OrderIso.refl (Fin k) := Subsingleton.elim _ _
+  exact congrArg (fun g : Fin k ≃o Fin k ↦ g a) hid
+
+/-- **Equivalence with removing all zero rows and columns** (`RSVD_CUR.tex` L185 footnote):
+a matrix `D` satisfies `IsQuasiDiagonal D` if and only if removing all zero rows and zero columns
+leaves a square diagonal matrix. -/
+theorem isQuasiDiagonal_iff_removeZeroRowsCols {m n : ℕ} (D : Matrix (Fin m) (Fin n) ℝ) :
+    let nzRows : Finset (Fin m) :=
+      @Finset.filter _ (fun i ↦ ∃ j : Fin n, D i j ≠ 0) (Classical.decPred _) Finset.univ
+    let nzCols : Finset (Fin n) :=
+      @Finset.filter _ (fun j ↦ ∃ i : Fin m, D i j ≠ 0) (Classical.decPred _) Finset.univ
+    IsQuasiDiagonal D ↔
+      ∃ (_hrc : nzRows.card = nzCols.card),
+        ∀ (a : Fin nzRows.card) (b : Fin nzCols.card), (a : ℕ) ≠ (b : ℕ) →
+          D (nzRows.orderEmbOfFin rfl a) (nzCols.orderEmbOfFin rfl b) = 0 := by
+  classical
+  intro nzRows nzCols
+  let rIso := nzRows.orderIsoOfFin (rfl : nzRows.card = nzRows.card)
+  let cIso := nzCols.orderIsoOfFin (rfl : nzCols.card = nzCols.card)
+  have hr_eq : ∀ a : Fin nzRows.card, nzRows.orderEmbOfFin rfl a = (rIso a).1 := fun _ ↦ rfl
+  have hc_eq : ∀ b : Fin nzCols.card, nzCols.orderEmbOfFin rfl b = (cIso b).1 := fun _ ↦ rfl
+  constructor
+  · intro hD
+    have hrow_ex : ∀ a : Fin nzRows.card, ∃ b : Fin nzCols.card, D (rIso a).1 (cIso b).1 ≠ 0 := by
+      intro a
+      have ha : (rIso a).1 ∈ nzRows := (rIso a).2
+      obtain ⟨j, hj⟩ := ((@Finset.mem_filter _ _ (Classical.decPred _) _ _).mp ha).2
+      have hj_mem : j ∈ nzCols :=
+        (@Finset.mem_filter _ _ (Classical.decPred _) _ _).mpr ⟨Finset.mem_univ j, ⟨(rIso a).1, hj⟩⟩
+      refine ⟨cIso.symm ⟨j, hj_mem⟩, ?_⟩
+      simpa using hj
+    have hcol_ex : ∀ b : Fin nzCols.card, ∃ a : Fin nzRows.card, D (rIso a).1 (cIso b).1 ≠ 0 := by
+      intro b
+      have hb : (cIso b).1 ∈ nzCols := (cIso b).2
+      obtain ⟨i, hi⟩ := ((@Finset.mem_filter _ _ (Classical.decPred _) _ _).mp hb).2
+      have hi_mem : i ∈ nzRows :=
+        (@Finset.mem_filter _ _ (Classical.decPred _) _ _).mpr ⟨Finset.mem_univ i, ⟨(cIso b).1, hi⟩⟩
+      refine ⟨rIso.symm ⟨i, hi_mem⟩, ?_⟩
+      simpa using hi
+    choose f hf using hrow_ex
+    choose g hg using hcol_ex
+    have hgf : ∀ a, g (f a) = a := fun a ↦ by
+      have h1 : (rIso (g (f a))).1 ≤ (rIso a).1 :=
+        (hD _ _ _ _ (hg (f a)) (hf a)).mpr le_rfl
+      have h2 : (rIso a).1 ≤ (rIso (g (f a))).1 :=
+        (hD _ _ _ _ (hf a) (hg (f a))).mpr le_rfl
+      exact rIso.injective (Subtype.ext (Fin.ext (le_antisymm h1 h2)))
+    have hfg : ∀ b, f (g b) = b := fun b ↦ by
+      have h1 : (cIso (f (g b))).1 ≤ (cIso b).1 :=
+        (hD _ _ _ _ (hf (g b)) (hg b)).mp le_rfl
+      have h2 : (cIso b).1 ≤ (cIso (f (g b))).1 :=
+        (hD _ _ _ _ (hg b) (hf (g b))).mp le_rfl
+      exact cIso.injective (Subtype.ext (Fin.ext (le_antisymm h1 h2)))
+    have hrc : nzRows.card = nzCols.card := by
+      simpa using Fintype.card_eq.mpr ⟨⟨f, g, hgf, hfg⟩⟩
+    refine ⟨hrc, fun a b hab ↦ ?_⟩
+    rw [hr_eq, hc_eq]
+    by_contra hnz
+    have hfb : f a = b := by
+      have h1 : (cIso (f a)).1 ≤ (cIso b).1 := (hD _ _ _ _ (hf a) hnz).mp le_rfl
+      have h2 : (cIso b).1 ≤ (cIso (f a)).1 := (hD _ _ _ _ hnz (hf a)).mp le_rfl
+      exact cIso.injective (Subtype.ext (Fin.ext (le_antisymm h1 h2)))
+    let f' : Fin nzRows.card → Fin nzRows.card := fun x ↦ Fin.cast hrc.symm (f x)
+    have hf'_strict : StrictMono f' := fun x₁ x₂ hx ↦ by
+      have hx_r : (rIso x₁).1 < (rIso x₂).1 := rIso.strictMono hx
+      by_contra hge
+      have hle : f' x₂ ≤ f' x₁ := Nat.le_of_not_lt hge
+      have hcf : (cIso (f x₂)).1 ≤ (cIso (f x₁)).1 :=
+        (cIso.strictMono.le_iff_le).mpr hle
+      have hle_r : (rIso x₂).1 ≤ (rIso x₁).1 := (hD _ _ _ _ (hf x₂) (hf x₁)).mpr hcf
+      exact absurd hle_r (Nat.not_le_of_gt hx_r)
+    have hfa_val : (f a : ℕ) = (a : ℕ) := by
+      have hid := strictMono_fin_id hf'_strict a
+      exact congrArg Fin.val hid
+    exact hab (by rw [← hfb, hfa_val])
+  · rintro ⟨_, hdiag⟩ i₁ i₂ j₁ j₂ h₁ h₂
+    have hi₁ : i₁ ∈ nzRows :=
+      (@Finset.mem_filter _ _ (Classical.decPred _) _ _).mpr ⟨Finset.mem_univ i₁, ⟨j₁, h₁⟩⟩
+    have hi₂ : i₂ ∈ nzRows :=
+      (@Finset.mem_filter _ _ (Classical.decPred _) _ _).mpr ⟨Finset.mem_univ i₂, ⟨j₂, h₂⟩⟩
+    have hj₁ : j₁ ∈ nzCols :=
+      (@Finset.mem_filter _ _ (Classical.decPred _) _ _).mpr ⟨Finset.mem_univ j₁, ⟨i₁, h₁⟩⟩
+    have hj₂ : j₂ ∈ nzCols :=
+      (@Finset.mem_filter _ _ (Classical.decPred _) _ _).mpr ⟨Finset.mem_univ j₂, ⟨i₂, h₂⟩⟩
+    let a₁ := rIso.symm ⟨i₁, hi₁⟩
+    let a₂ := rIso.symm ⟨i₂, hi₂⟩
+    let b₁ := cIso.symm ⟨j₁, hj₁⟩
+    let b₂ := cIso.symm ⟨j₂, hj₂⟩
+    have h1' : D (nzRows.orderEmbOfFin rfl a₁) (nzCols.orderEmbOfFin rfl b₁) ≠ 0 := by
+      rw [hr_eq, hc_eq]; simpa [a₁, b₁] using h₁
+    have h2' : D (nzRows.orderEmbOfFin rfl a₂) (nzCols.orderEmbOfFin rfl b₂) ≠ 0 := by
+      rw [hr_eq, hc_eq]; simpa [a₂, b₂] using h₂
+    have hab₁ : (a₁ : ℕ) = (b₁ : ℕ) := by_contra fun hne ↦ h1' (hdiag a₁ b₁ hne)
+    have hab₂ : (a₂ : ℕ) = (b₂ : ℕ) := by_contra fun hne ↦ h2' (hdiag a₂ b₂ hne)
+    have hr_iff : (i₁ : ℕ) ≤ (i₂ : ℕ) ↔ a₁ ≤ a₂ := by
+      change (⟨i₁, hi₁⟩ : {x // x ∈ nzRows}) ≤ ⟨i₂, hi₂⟩ ↔ a₁ ≤ a₂
+      exact rIso.symm.map_rel_iff.symm
+    have hc_iff : (j₁ : ℕ) ≤ (j₂ : ℕ) ↔ b₁ ≤ b₂ := by
+      change (⟨j₁, hj₁⟩ : {x // x ∈ nzCols}) ≤ ⟨j₂, hj₂⟩ ↔ b₁ ≤ b₂
+      exact cIso.symm.map_rel_iff.symm
+    rw [hr_iff, hc_iff]
+    exact show (a₁ : ℕ) ≤ (a₂ : ℕ) ↔ (b₁ : ℕ) ≤ (b₂ : ℕ) by rw [hab₁, hab₂]
+
+/-- Every invertible square quasi-diagonal matrix is main-diagonal (`D i j = 0` for `i ≠ j`). -/
+theorem IsQuasiDiagonal.isMainDiagonal_of_isUnit {m : ℕ} {D : Matrix (Fin m) (Fin m) ℝ}
+    (hD : IsQuasiDiagonal D) (hUnit : IsUnit D) : IsMainDiagonal D := by
+  have hdet : D.det ≠ 0 := isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det D).mp hUnit)
+  have hrow_nz : ∀ i : Fin m, ∃ j : Fin m, D i j ≠ 0 := fun i ↦ by
+    by_contra h
+    push Not at h
+    exact hdet (Matrix.det_eq_zero_of_row_eq_zero i h)
+  choose f hf using hrow_nz
+  have hf_strict : StrictMono f := fun i₁ i₂ hlt ↦ by
+    by_contra hge
+    have hle : f i₂ ≤ f i₁ := Nat.le_of_not_lt hge
+    have hi : (i₂ : ℕ) ≤ (i₁ : ℕ) := (hD i₂ i₁ (f i₂) (f i₁) (hf i₂) (hf i₁)).mpr hle
+    exact absurd hi (Nat.not_le_of_gt hlt)
+  have hf_id : ∀ i, f i = i := strictMono_fin_id hf_strict
+  intro i j hij
+  by_contra hnz
+  have hle1 : (f i : ℕ) ≤ (j : ℕ) := (hD i i (f i) j (hf i) hnz).mp le_rfl
+  have hle2 : (j : ℕ) ≤ (f i : ℕ) := (hD i i j (f i) hnz (hf i)).mp le_rfl
+  have heq : f i = j := Fin.ext (le_antisymm hle1 hle2)
+  rw [hf_id] at heq
+  exact hij (congrArg Fin.val heq)
+
+/-- Spectral norm of a quasi-diagonal matrix whose entries satisfy `|D i j| ≤ c` is at most `c`. -/
+theorem spectralNorm_le_of_isQuasiDiagonal {m n : ℕ} {D : Matrix (Fin m) (Fin n) ℝ}
+    (hD : IsQuasiDiagonal D) {c : ℝ} (hc : 0 ≤ c)
+    (hdiag : ∀ (i : Fin m) (j : Fin n), D i j ≠ 0 → |D i j| ≤ c) :
+    Matrix.spectralNorm D ≤ c := by
+  refine (Matrix.spectralNorm_le_iff hc).mpr fun x ↦ ?_
+  refine (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hc (norm_nonneg x))).mp ?_
+  rw [mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
+  have hrow : ∀ i : Fin m,
+      ‖(D.toEuclideanLin x).ofLp i‖ ^ 2 ≤
+        ∑ j : Fin n, if D i j ≠ 0 then c ^ 2 * ‖x.ofLp j‖ ^ 2 else 0 := fun i ↦ by
+    conv_lhs =>
+      simp only [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
+        WithLp.ofLp_toLp, Real.norm_eq_abs, sq_abs]
+    by_cases hex : ∃ j : Fin n, D i j ≠ 0
+    · obtain ⟨j₀, hj₀⟩ := hex
+      have huniq : ∀ j : Fin n, D i j ≠ 0 → j = j₀ := fun j hj ↦ by
+        have h1 : (j : ℕ) ≤ (j₀ : ℕ) := (hD i i j j₀ hj hj₀).mp le_rfl
+        have h2 : (j₀ : ℕ) ≤ (j : ℕ) := (hD i i j₀ j hj₀ hj).mp le_rfl
+        exact Fin.ext (le_antisymm h1 h2)
+      have hsum : (∑ j : Fin n, D i j * x.ofLp j) = D i j₀ * x.ofLp j₀ :=
+        Finset.sum_eq_single j₀
+          (fun j _ hj ↦ by
+            have h0 : D i j = 0 := by_contra fun hnz ↦ hj (huniq j hnz)
+            rw [h0, zero_mul])
+          (fun h ↦ absurd (Finset.mem_univ _) h)
+      have hrhs : (∑ j : Fin n, if D i j ≠ 0 then c ^ 2 * ‖x.ofLp j‖ ^ 2 else 0) =
+          c ^ 2 * ‖x.ofLp j₀‖ ^ 2 := by
+        rw [Finset.sum_eq_single j₀]
+        · simp [hj₀]
+        · intro j _ hj
+          have h0 : D i j = 0 := by_contra fun hnz ↦ hj (huniq j hnz)
+          simp [h0]
+        · intro h; exact absurd (Finset.mem_univ _) h
+      rw [hsum, hrhs, mul_pow, Real.norm_eq_abs, sq_abs, ← sq_abs (D i j₀)]
+      exact mul_le_mul_of_nonneg_right
+        (pow_le_pow_left₀ (abs_nonneg _) (hdiag i j₀ hj₀) 2) (sq_nonneg _)
+    · push Not at hex
+      have hsum : (∑ j : Fin n, D i j * x.ofLp j) = 0 :=
+        Finset.sum_eq_zero fun j _ ↦ by rw [hex j, zero_mul]
+      have hrhs : (∑ j : Fin n, if D i j ≠ 0 then c ^ 2 * ‖x.ofLp j‖ ^ 2 else 0) = 0 :=
+        Finset.sum_eq_zero fun j _ ↦ by simp [hex j]
+      rw [hsum, hrhs]; simp
+  calc ∑ i : Fin m, ‖(D.toEuclideanLin x).ofLp i‖ ^ 2
+      ≤ ∑ i : Fin m, ∑ j : Fin n, if D i j ≠ 0 then c ^ 2 * ‖x.ofLp j‖ ^ 2 else 0 :=
+        Finset.sum_le_sum fun i _ ↦ hrow i
+    _ = ∑ j : Fin n, ∑ i : Fin m, if D i j ≠ 0 then c ^ 2 * ‖x.ofLp j‖ ^ 2 else 0 :=
+        Finset.sum_comm
+    _ ≤ ∑ j : Fin n, c ^ 2 * ‖x.ofLp j‖ ^ 2 := by
+        refine Finset.sum_le_sum fun j _ ↦ ?_
+        by_cases hex : ∃ i : Fin m, D i j ≠ 0
+        · obtain ⟨i₀, hi₀⟩ := hex
+          have huniq : ∀ i : Fin m, D i j ≠ 0 → i = i₀ := fun i hi ↦ by
+            have h1 : (i : ℕ) ≤ (i₀ : ℕ) := (hD i i₀ j j hi hi₀).mpr le_rfl
+            have h2 : (i₀ : ℕ) ≤ (i : ℕ) := (hD i₀ i j j hi₀ hi).mpr le_rfl
+            exact Fin.ext (le_antisymm h1 h2)
+          rw [Finset.sum_eq_single i₀]
+          · simp [hi₀]
+          · intro i _ hi
+            have h0 : D i j = 0 := by_contra fun hnz ↦ hi (huniq i hnz)
+            simp [h0]
+          · intro h; exact absurd (Finset.mem_univ _) h
+        · push Not at hex
+          rw [Finset.sum_eq_zero fun i _ ↦ by simp [hex i]]
+          positivity
+
+/-- Candidate factors of a Restricted SVD (Eq. (2.1)) of a matrix triplet `(A, B, G)`
 with `A : m × n`, `B : m × l`, `G : d × n`. -/
 structure RestrictedSVD (m n l d : ℕ) where
   /-- Orthogonal `l × l` matrix `U` for `B`. -/
@@ -459,7 +783,11 @@ structure RestrictedSVD (m n l d : ℕ) where
   /-- Quasi-diagonal `d × n` factor `DG` for `G`. -/
   DG : Matrix (Fin d) (Fin n) ℝ
 
-/-- Validity predicate for a Restricted SVD of `(A, B, G)` (`\eqref{eq: RSVD}`). -/
+attribute [nolint defsWithUnderscore] RestrictedSVD.U RestrictedSVD.V RestrictedSVD.Z
+  RestrictedSVD.W RestrictedSVD.DA RestrictedSVD.DB RestrictedSVD.DG
+
+/-- Validity predicate for a Restricted SVD of `(A, B, G)` (Eq. (2.1)). -/
+@[nolint defsWithUnderscore]
 def RestrictedSVD.IsRestrictedSVD {m n l d : ℕ} (R : RestrictedSVD m n l d)
     (A : Matrix (Fin m) (Fin n) ℝ) (B : Matrix (Fin m) (Fin l) ℝ)
     (G : Matrix (Fin d) (Fin n) ℝ) : Prop :=
@@ -483,9 +811,9 @@ theorem RestrictedSVD.isRestrictedSVD_def {m n l d : ℕ} (R : RestrictedSVD m n
         R.V ∈ Matrix.orthogonalGroup (Fin d) ℝ ∧
         IsUnit R.Z ∧ IsUnit R.W ∧
         IsQuasiDiagonal R.DA ∧ IsQuasiDiagonal R.DB ∧ IsQuasiDiagonal R.DG ∧
-        A = R.Z * R.DA * R.Wᵀ ∧ B = R.Z * R.DB * R.Uᵀ ∧ G = R.V * R.DG * R.Wᵀ := Iff.rfl
+        A = R.Z * R.DA * R.Wᵀ ∧ B = R.Z * R.DB * R.Uᵀ ∧ G = R.V * R.DG * R.Wᵀ := by rfl
 
-/-- Block-matrix equivalence (`RSVD_CUR.tex` L206) implied by `\eqref{eq: RSVD}`:
+/-- Block-matrix equivalence (`RSVD_CUR.tex` L183) implied by Eq. (2.1):
 `[[A, B], [G, 0]] = [[Z, 0], [0, V]] * [[DA, DB], [DG, 0]] * [[W, 0], [0, U]]ᵀ`. -/
 theorem RestrictedSVD.IsRestrictedSVD.fromBlocks_eq {m n l d : ℕ} {R : RestrictedSVD m n l d}
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
@@ -691,8 +1019,8 @@ private def padTopRows {d n : ℕ} (_hd : n ≤ d) (M : Matrix (Fin n) (Fin n) �
     Matrix (Fin d) (Fin n) ℝ :=
   Matrix.of fun i j ↦ if h : i.1 < n then M ⟨i.1, h⟩ j else 0
 
-private lemma padTopRows_isQuasiDiagonal_one {d n : ℕ} (hd : n ≤ d) :
-    IsQuasiDiagonal (padTopRows hd (1 : Matrix (Fin n) (Fin n) ℝ)) := by
+private lemma padTopRows_isMainDiagonal_one {d n : ℕ} (hd : n ≤ d) :
+    IsMainDiagonal (padTopRows hd (1 : Matrix (Fin n) (Fin n) ℝ)) := by
   intro i j hij
   simp only [padTopRows, Matrix.of_apply]
   split_ifs with hin
@@ -764,14 +1092,16 @@ private lemma rsvdExtSwap_ge_m {l m r s : ℕ} (hm : m ≤ l) (hrs : r + s = m)
     (finSplitEquiv hm).symm_apply_eq.mpr (Fin.ext (by simp; omega))
   simp [rsvdExtSwap, heq]; omega
 
-/-- **Existence of the Restricted SVD (`\eqref{eq: RSVD}`)**: whenever `n ≤ m ≤ l`, `n ≤ d`,
+/-- **Existence of the Restricted SVD (Eq. (2.1))**: whenever `n ≤ m ≤ l`, `n ≤ d`,
 `B` has full row rank `m`, and `G` has full column rank `n`, the matrix triplet `(A, B, G)` admits
-a Restricted SVD with nonnegative quasi-diagonal factors `DA, DB, DG`. -/
+a Restricted SVD with nonnegative main-diagonal (and hence quasi-diagonal) factors
+`DA, DB, DG`. -/
 theorem exists_restrictedSVD {m n l d : ℕ} (hm : m ≤ l) (hd : n ≤ d)
     (A : Matrix (Fin m) (Fin n) ℝ) (B : Matrix (Fin m) (Fin l) ℝ) (G : Matrix (Fin d) (Fin n) ℝ)
     (hB : B.rank = m) (hG : G.rank = n) :
     ∃ R : RestrictedSVD m n l d,
       R.IsRestrictedSVD A B G ∧
+        IsMainDiagonal R.DA ∧ IsMainDiagonal R.DB ∧ IsMainDiagonal R.DG ∧
         (∀ i j, 0 ≤ R.DA i j) ∧ (∀ i j, 0 ≤ R.DB i j) ∧ (∀ i j, 0 ≤ R.DG i j) := by
   obtain ⟨Q_G, hQ_G_u, R_G, hR_G_trap, _, hG_eq⟩ := Matrix.exists_qr_factorization G
   have hQ_G : Q_G ∈ Matrix.orthogonalGroup (Fin d) ℝ :=
@@ -915,7 +1245,7 @@ theorem exists_restrictedSVD {m n l d : ℕ} (hm : m ≤ l) (hd : n ≤ d)
             congrFun (Matrix.permMatrix_mulVec (R := ℝ) (σ := ρ)
               (v := fun r ↦ (Pπᵀ * DB₀) i r)) j
     exact h2.trans h1
-  have hDA_qd : IsQuasiDiagonal DA := fun i j hij ↦ by
+  have hDA_md : IsMainDiagonal DA := fun i j hij ↦ by
     rw [hDA_apply]
     simp only [DA₀, Matrix.transpose_apply, Matrix.padColsZero_apply]
     have hlt : (π i : ℕ) < K.rank := hk_eq.symm ▸ (π i).2
@@ -945,7 +1275,7 @@ theorem exists_restrictedSVD {m n l d : ℕ} (hm : m ≤ l) (hd : n ≤ d)
     · exact (hbg _).2.2.1.le
     · exact zero_le_one
     · exact le_rfl
-  have hDB_qd : IsQuasiDiagonal DB := fun i j hij ↦ by
+  have hDB_md : IsMainDiagonal DB := fun i j hij ↦ by
     rw [hDB_apply]
     simp only [DB₀, Matrix.transpose_apply, Matrix.padColsZero_apply]
     have hlt : (π i : ℕ) < K.rank := hk_eq.symm ▸ (π i).2
@@ -1081,8 +1411,9 @@ theorem exists_restrictedSVD {m n l d : ℕ} (hm : m ≤ l) (hd : n ≤ d)
       _ = Q_G * (Matrix.fromBlocksPad hd V_gτ * DG * Wᵀ) := by rw [hmul]
       _ = V * DG * Wᵀ := by simp only [V, Matrix.mul_assoc]
   exact ⟨⟨U, V, Z, W, DA, DB, DG⟩,
-    ⟨hU_mem, hV_mem, hZ_unit, hW_unit, hDA_qd, hDB_qd, padTopRows_isQuasiDiagonal_one hd,
-      hA_eq, hB_eq, hG_eq'⟩,
+    ⟨hU_mem, hV_mem, hZ_unit, hW_unit, hDA_md.isQuasiDiagonal, hDB_md.isQuasiDiagonal,
+      (padTopRows_isMainDiagonal_one hd).isQuasiDiagonal, hA_eq, hB_eq, hG_eq'⟩,
+    hDA_md, hDB_md, padTopRows_isMainDiagonal_one hd,
     hDA_nonneg, hDB_nonneg, padTopRows_nonneg_one hd⟩
 
 end RestrictedSVD

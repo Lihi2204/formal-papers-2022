@@ -85,12 +85,14 @@ namespace Papers.arxiv_2208_06934
 /-- The restricted family `𝓕_{α,r}` of locally biholomorphic maps `f` on `polydiskR n r`
 normalized by `f(0) = 0`, `Df(0) = I`, and `‖S_f(z)(v)‖_z ≤ α ‖v‖_z^2` on `polydiskR n r`
 (with `0 ≤ α`). -/
+@[nolint defsWithUnderscore]
 def polydiskFamilyR (n : ℕ) (r α : ℝ) : Set ((Fin n → ℂ) → (Fin n → ℂ)) :=
   {f | IsLocallyBiholomorphicOn f (polydiskR n r) ∧ f 0 = 0 ∧ jacMatrix f 0 = 1 ∧ 0 ≤ α ∧
     ∀ z ∈ polydiskR n r, ∀ v : Fin n → ℂ,
       bergmanNorm z (schwarzianQuad f z v) ≤ α * bergmanNorm z v ^ 2}
 
 /-- The restricted order `μ_r(α) = sup_{f ∈ 𝓕_{α,r}} |∇J_f(0)|`. -/
+@[nolint defsWithUnderscore]
 def restrictedFamilyOrder (n : ℕ) (r α : ℝ) : ℝ :=
   sSup {euclidNorm (cGrad (complexJacobian f) 0) | f ∈ polydiskFamilyR n r α}
 

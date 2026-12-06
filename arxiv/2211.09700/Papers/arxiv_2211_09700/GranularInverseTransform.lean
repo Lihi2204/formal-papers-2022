@@ -46,33 +46,33 @@ Lean axioms.
   `exists_nat_uniformFuzzyPartition_grDist_invGrFTransform_le`,
   `tendstoUniformlyOn_invGrFTransform`, `tendstoUniformlyOn_invGrFTransform_nat`,
   `grDist_invGrFTransform_uniform_pair_le`.
-- **Cubic triangular benchmark on $[0, 3]$**: `example3_1Partition`, `example3_1FuzzyFun`,
+- **Cubic triangular benchmark on $[0, 3]$**: `example31Partition`, `example31FuzzyFun`,
   `example3_1FuzzyFun_hmf`, `grContinuousOn_example3_1FuzzyFun`,
   `example3_1_crisp_alpha_one_and_level_zero`.
 
 ## Source correspondence
 
 From `abb.tex` (`arXiv:2211.09700v1`):
-- `\label{grgrift}` (`abb.tex:269-272`) and unlabelled Remark (`abb.tex:273-276`):
+- Definition 3.2 (`abb.tex:269-272`) and Remark 3.2 (`abb.tex:273-276`):
   `invGrFTransform_hmf_chain`, `invGrFTransform_eq_zero_outside`, `invGrFTransform_const`,
   `invGrFTransform_add`, `invGrFTransform_smul_nonneg`, `invGrFTransform_linear_nonneg`,
   `invGrFTransform_hmf_fuzzy_linear`, `invGrFTransform_ofReal_linear`,
   `invGrFTransform_le_of_le`, `invGrFTransform_eq_pair_of_mem_Icc`.
-- `\label{grremark}` (`abb.tex:278-287`): `grUniformContinuousOn_of_grContinuousOn`,
+- Remark 3.3 (`abb.tex:278-287`): `grUniformContinuousOn_of_grContinuousOn`,
   `grDist_grFTransformComp_adj_le_of_step_lt`, `erratum_rem3_2_ii_global_u_false`.
-- `\label{grp6}` (`abb.tex:288-303`): `grDist_invGrFTransform_le_grModulus`,
+- Proposition 3.6 (`abb.tex:288-303`): `grDist_invGrFTransform_le_grModulus`,
   `exists_fuzzyPartition_grDist_invGrFTransform_le`.
-- `\label{grco1}` (`abb.tex:305-309`) and unlabelled Corollary (`abb.tex:310-314`):
+- Corollary 3.1 (`abb.tex:305-309`) and Corollary 3.2 (`abb.tex:310-314`):
   `exists_nat_uniformFuzzyPartition_grDist_invGrFTransform_le`,
   `tendstoUniformlyOn_invGrFTransform`, `tendstoUniformlyOn_invGrFTransform_nat`.
-- `\label{grp7}` (`abb.tex:317-323`): `grDist_invGrFTransform_uniform_pair_le`.
-- `\label{grexa}` (`abb.tex:325-332`): `example3_1Partition`, `example3_1FuzzyFun`,
+- Proposition 3.7 (`abb.tex:317-323`): `grDist_invGrFTransform_uniform_pair_le`.
+- Example 3.1 (`abb.tex:325-332`): `example31Partition`, `example31FuzzyFun`,
   `example3_1FuzzyFun_hmf`, `grContinuousOn_example3_1FuzzyFun`,
   `example3_1_crisp_alpha_one_and_level_zero`.
 
 ## Formalization Notes
 
-In Remark 3.2(ii) (`\label{grremark}`, `abb.tex:279`), the displayed quantifier states
+In Remark 3.3(ii) (`abb.tex:279`), the displayed quantifier states
 $d^{\mathrm{gr}}(\widehat{g}(u), F_i^{\mathrm{gr}}[\widehat{g}]) \le \varepsilon$ and
 $d^{\mathrm{gr}}(\widehat{g}(u), F_{i+1}^{\mathrm{gr}}[\widehat{g}]) \le \varepsilon$ for all
 $u \in [a_1, a_2]$ and $i = 1, \dots, m - 1$, omitting the subinterval localization
@@ -536,7 +536,7 @@ theorem grDist_invGrFTransform_uniform_pair_le {a₁ a₂ : ℝ} {m : ℕ}
 
 /-- Canonical 4-node triangular uniform fuzzy partition of `[0, 3]` with nodes `0, 1, 2, 3` and
 step `1` (`P₁ = (0, 0, 1)`, `P₂ = (0, 1, 2)`, `P₃ = (1, 2, 3)`, `P₄ = (2, 3, 3)`). -/
-noncomputable def example3_1Partition : UniformFuzzyPartition 0 3 4 :=
+noncomputable def example31Partition : UniformFuzzyPartition 0 3 4 :=
   triangularUniformPartition 0 3 (by norm_num) 4 (by norm_num)
 
 private lemma example3_1_hlm (u : ℝ) :
@@ -553,62 +553,62 @@ private lemma example3_1_hmr (u : ℝ) :
 
 /-- Cubic triangular fuzzy function
 `g(u) = (u³ / 3, u³ / 3 + u + 3, 2u³ / 3 + 4)` on `[0, 3]` (clamped at `0` for `u < 0`). -/
-noncomputable def example3_1FuzzyFun (u : ℝ) : FuzzyNumber :=
+noncomputable def example31FuzzyFun (u : ℝ) : FuzzyNumber :=
   FuzzyNumber.triangular ((max 0 u) ^ 3 / 3) ((max 0 u) ^ 3 / 3 + max 0 u + 3)
     (2 * (max 0 u) ^ 3 / 3 + 4) (example3_1_hlm u) (example3_1_hmr u)
 
-/-- Exact horizontal membership formula of `example3_1FuzzyFun` on `[0, 3]`: for `u ∈ [0, 3]` and
-`α ∈ [0, 1]`, `(example3_1FuzzyFun u).hmf α μ = u³ / 3 + α * (u + 3) + μ * (1 - α) * (u³ / 3 + 4)`.
+/-- Exact horizontal membership formula of `example31FuzzyFun` on `[0, 3]`: for `u ∈ [0, 3]` and
+`α ∈ [0, 1]`, `(example31FuzzyFun u).hmf α μ = u³ / 3 + α * (u + 3) + μ * (1 - α) * (u³ / 3 + 4)`.
 -/
 theorem example3_1FuzzyFun_hmf {u : ℝ} (hu : u ∈ Set.Icc (0 : ℝ) 3)
     {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (μ : ℝ) :
-    (example3_1FuzzyFun u).hmf α μ =
+    (example31FuzzyFun u).hmf α μ =
       u ^ 3 / 3 + α * (u + 3) + μ * (1 - α) * (u ^ 3 / 3 + 4) := by
-  rw [example3_1FuzzyFun,
+  rw [example31FuzzyFun,
     FuzzyNumber.hmf_triangular_of_mem_Icc (example3_1_hlm u) (example3_1_hmr u) hα μ,
     max_eq_right hu.1]
   ring
 
-/-- Granular continuity of `example3_1FuzzyFun` on `[0, 3]`. -/
+/-- Granular continuity of `example31FuzzyFun` on `[0, 3]`. -/
 theorem grContinuousOn_example3_1FuzzyFun :
-    GrContinuousOn example3_1FuzzyFun (Set.Icc 0 3) := by
+    GrContinuousOn example31FuzzyFun (Set.Icc 0 3) := by
   have ht : Continuous (fun u : ℝ ↦ max (0 : ℝ) u) := continuous_const.max continuous_id
   exact grContinuousOn_triangular example3_1_hlm example3_1_hmr
     (((ht.pow 3).div_const 3).continuousOn)
     (((((ht.pow 3).div_const 3).add ht).add continuous_const).continuousOn)
     ((((continuous_const.mul (ht.pow 3)).div_const 3).add continuous_const).continuousOn)
 
-/-- Benchmark properties of `example3_1FuzzyFun` on `example3_1Partition`:
-(1) at `α = 1`, `example3_1FuzzyFun`, its direct granular $F$-transform components, and its
+/-- Benchmark properties of `example31FuzzyFun` on `example31Partition`:
+(1) at `α = 1`, `example31FuzzyFun`, its direct granular $F$-transform components, and its
 granular inverse $F$-transform exhibit crisp (`μ`-independent) behavior agreeing with the classical
 direct and inverse $F$-transforms of `v ↦ v³ / 3 + v + 3` on `[0, 3]`; and
-(2) at `α = 0`, the `0`-level set of `example3_1FuzzyFun u` on `[0, 3]` has endpoints `u³ / 3` and
+(2) at `α = 0`, the `0`-level set of `example31FuzzyFun u` on `[0, 3]` has endpoints `u³ / 3` and
 `2u³ / 3 + 4`, while the first granular $F$-transform component has exact `0`-level endpoints
 `1 / 30` and `61 / 15` (and equals the granular inverse $F$-transform at node `0`). -/
 theorem example3_1_crisp_alpha_one_and_level_zero :
-    let P := example3_1Partition.toFuzzyPartition
+    let P := example31Partition.toFuzzyPartition
     (∀ u ∈ Set.Icc (0 : ℝ) 3, ∀ μ : ℝ,
-      (example3_1FuzzyFun u).hmf 1 μ = u ^ 3 / 3 + u + 3) ∧
+      (example31FuzzyFun u).hmf 1 μ = u ^ 3 / 3 + u + 3) ∧
     (∀ (i : Fin 4) (μ : ℝ),
-      (grFTransformComp P example3_1FuzzyFun i).hmf 1 μ =
+      (grFTransformComp P example31FuzzyFun i).hmf 1 μ =
         fTransformComp P (fun v ↦ v ^ 3 / 3 + v + 3) i) ∧
     (∀ u ∈ Set.Icc (0 : ℝ) 3, ∀ μ : ℝ,
-      (invGrFTransform P example3_1FuzzyFun u).hmf 1 μ =
+      (invGrFTransform P example31FuzzyFun u).hmf 1 μ =
         invFTransform P (fun v ↦ v ^ 3 / 3 + v + 3) u) ∧
     (∀ u ∈ Set.Icc (0 : ℝ) 3,
-      (example3_1FuzzyFun u).lower 0 = u ^ 3 / 3 ∧
-        (example3_1FuzzyFun u).upper 0 = 2 * u ^ 3 / 3 + 4) ∧
-    ((grFTransformComp P example3_1FuzzyFun ⟨0, by norm_num⟩).lower 0 = 1 / 30 ∧
-      (grFTransformComp P example3_1FuzzyFun ⟨0, by norm_num⟩).upper 0 = 61 / 15 ∧
-      invGrFTransform P example3_1FuzzyFun 0 =
-        grFTransformComp P example3_1FuzzyFun ⟨0, by norm_num⟩) := by
+      (example31FuzzyFun u).lower 0 = u ^ 3 / 3 ∧
+        (example31FuzzyFun u).upper 0 = 2 * u ^ 3 / 3 + 4) ∧
+    ((grFTransformComp P example31FuzzyFun ⟨0, by norm_num⟩).lower 0 = 1 / 30 ∧
+      (grFTransformComp P example31FuzzyFun ⟨0, by norm_num⟩).upper 0 = 61 / 15 ∧
+      invGrFTransform P example31FuzzyFun 0 =
+        grFTransformComp P example31FuzzyFun ⟨0, by norm_num⟩) := by
   intro P
-  have hInt : GrIntegrableOn example3_1FuzzyFun 0 3 :=
+  have hInt : GrIntegrableOn example31FuzzyFun 0 3 :=
     grContinuousOn_example3_1FuzzyFun.grIntegrableOn (by norm_num)
   have hα1 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
   have hα0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
   have hhmf1 : ∀ v ∈ Set.Icc (0 : ℝ) 3, ∀ μ : ℝ,
-      (example3_1FuzzyFun v).hmf 1 μ = v ^ 3 / 3 + v + 3 := fun v hv μ ↦ by
+      (example31FuzzyFun v).hmf 1 μ = v ^ 3 / 3 + v + 3 := fun v hv μ ↦ by
     rw [example3_1FuzzyFun_hmf hv hα1 μ]; ring
   refine ⟨hhmf1, fun i μ ↦ ?_, fun u hu μ ↦ ?_, fun u hu ↦ ?_, ?_⟩
   · rw [grFTransformComp_hmf P hInt i hα1 μ, fTransformComp_def, fTransformComp_def]
@@ -628,20 +628,20 @@ theorem example3_1_crisp_alpha_one_and_level_zero :
     · rw [← FuzzyNumber.hmf_zero_right, example3_1FuzzyFun_hmf hu hα0 0]; ring
     · rw [← FuzzyNumber.hmf_one_right, example3_1FuzzyFun_hmf hu hα0 1]; ring
   · let i0 : Fin 4 := ⟨0, by norm_num⟩
-    have hn0 : example3_1Partition.nodes i0 = 0 := by
-      rw [example3_1Partition, triangularUniformPartition_nodes]; norm_num
-    have hn1 : example3_1Partition.nodes ⟨1, by norm_num⟩ = 1 := by
-      rw [example3_1Partition, triangularUniformPartition_nodes]; norm_num
-    have hstep : example3_1Partition.step = 1 := by
-      rw [example3_1Partition, triangularUniformPartition_step]; norm_num
-    have hnode_inv : invGrFTransform P example3_1FuzzyFun 0 =
-        grFTransformComp P example3_1FuzzyFun i0 := by
-      simpa [P, hn0] using invGrFTransform_nodes P example3_1FuzzyFun i0
+    have hn0 : example31Partition.nodes i0 = 0 := by
+      rw [example31Partition, triangularUniformPartition_nodes]; norm_num
+    have hn1 : example31Partition.nodes ⟨1, by norm_num⟩ = 1 := by
+      rw [example31Partition, triangularUniformPartition_nodes]; norm_num
+    have hstep : example31Partition.step = 1 := by
+      rw [example31Partition, triangularUniformPartition_step]; norm_num
+    have hnode_inv : invGrFTransform P example31FuzzyFun 0 =
+        grFTransformComp P example31FuzzyFun i0 := by
+      simpa [P, hn0] using invGrFTransform_nodes P example31FuzzyFun i0
     have hbasis_zero : ∀ u ∈ Set.Icc (1 : ℝ) 3, P.basis i0 u = 0 := fun u hu ↦
-      example3_1Partition.eq_zero_of_right_le i0 (by norm_num) u
+      example31Partition.eq_zero_of_right_le i0 (by norm_num) u
         ⟨by linarith [hu.1], hu.2⟩ (by linarith [hu.1, hn1])
     have hbasis_01 : ∀ u ∈ Set.Icc (0 : ℝ) 1, P.basis i0 u = 1 - u := fun u hu ↦ by
-      dsimp only [P, example3_1Partition]
+      dsimp only [P, example31Partition]
       rw [triangularUniformPartition_basis_of_mem (by norm_num) (by norm_num) i0
         ⟨hu.1, by linarith [hu.2]⟩]
       have harg : (u - (0 + ((i0 : ℕ) : ℝ) * ((3 - 0) / ((4 : ℕ) - 1 : ℝ)))) /
@@ -650,7 +650,7 @@ theorem example3_1_crisp_alpha_one_and_level_zero :
         abs_of_nonneg hu.1]
     have hint_poly : ∀ (c₃ c₀ : ℝ),
         fTransformComp P (fun v ↦ c₃ * v ^ 3 + c₀) i0 = c₃ / 10 + c₀ := fun c₃ c₀ ↦ by
-      rw [example3_1Partition.fTransformComp_zero_eq (by norm_num), hstep]
+      rw [example31Partition.fTransformComp_zero_eq (by norm_num), hstep]
       have hf_cont : Continuous (fun v : ℝ ↦ c₃ * v ^ 3 + c₀) :=
         (continuous_const.mul (continuous_pow 3)).add continuous_const
       have hint_all := (hf_cont.intervalIntegrable (μ := MeasureTheory.volume) 0 3).mul_continuousOn
@@ -695,7 +695,7 @@ theorem example3_1_crisp_alpha_one_and_level_zero :
       rw [h01, hz]; ring
     refine ⟨?_, ?_, hnode_inv⟩
     · rw [← FuzzyNumber.hmf_zero_right, grFTransformComp_hmf P hInt i0 hα0 0]
-      have hcongr : fTransformComp P (fun v ↦ (example3_1FuzzyFun v).hmf 0 0) i0 =
+      have hcongr : fTransformComp P (fun v ↦ (example31FuzzyFun v).hmf 0 0) i0 =
           fTransformComp P (fun v ↦ (1 / 3 : ℝ) * v ^ 3 + 0) i0 := by
         rw [fTransformComp_def, fTransformComp_def]; congr 1
         refine intervalIntegral.integral_congr fun v hv ↦ ?_
@@ -703,7 +703,7 @@ theorem example3_1_crisp_alpha_one_and_level_zero :
         rw [example3_1FuzzyFun_hmf hv hα0 0]; ring
       rw [hcongr, hint_poly]; norm_num
     · rw [← FuzzyNumber.hmf_one_right, grFTransformComp_hmf P hInt i0 hα0 1]
-      have hcongr : fTransformComp P (fun v ↦ (example3_1FuzzyFun v).hmf 0 1) i0 =
+      have hcongr : fTransformComp P (fun v ↦ (example31FuzzyFun v).hmf 0 1) i0 =
           fTransformComp P (fun v ↦ (2 / 3 : ℝ) * v ^ 3 + 4) i0 := by
         rw [fTransformComp_def, fTransformComp_def]; congr 1
         refine intervalIntegral.integral_congr fun v hv ↦ ?_

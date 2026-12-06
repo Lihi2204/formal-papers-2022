@@ -1,0 +1,8 @@
+Build completed successfully (7806 jobs).
+duplicate-declarations: checked 7 local modules and 6311 dependency modules; no duplicate declarations.
+axioms: audited 1508 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.YoungDiagram.garsiaHaimanFrobeniusSeries_eq_transformedMacdonaldH"]
+[«arxiv-2203-15146»/Papers_arxiv_2203_15146:default] Axiom audit: 2135 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.RepresentationTheory.GarsiaHaiman.FrobeniusPillar.0.PaperLib.YoungDiagram.garsiaHaimanFrobeniusSeries_eq_transformedMacdonaldH.megatheoremAx, propext]
+-- Linting passed for «arxiv-2203-15146»/Papers_arxiv_2203_15146:default.
+OK   /work/paper/formalization.yaml
+eligible for public

@@ -12,33 +12,40 @@ module
 
 public import Papers.arxiv_2209_03811.Lyapunov
 
+import Papers.arxiv_2209_03811.Auxiliary
+import Papers.arxiv_2209_03811.Consensus
+import Papers.arxiv_2209_03811.Descent
+import Papers.arxiv_2209_03811.Existence
+
 /-!
 # Consensus and Convergence Without Assumption A6 (`arXiv:2209.03811v1`, Appendix C)
 
-Alternative one-step consensus error bound (`\eqref{eq:cons_noA6}`) and finite-time convergence
-theorem (`L1130`) obtained without `HasLinearGrowthHeterogeneity` (`A6`), assuming only the
+Alternative one-step consensus error bound (`main.tex:1124`) and finite-time convergence
+theorem (`main.tex:1130`) obtained without `HasLinearGrowthHeterogeneity` (`A6`), assuming only the
 pointwise heterogeneity bound `∀ i, ‖∇ f_i(θps; θps)‖^2 ≤ ς^2` at the Multi-PS fixed point
 `θps`, from Qiang Li, Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent Performative Prediction with
 Greedy Deployment and Consensus Seeking Agents* (`arXiv:2209.03811v1`, 2022-09-08).
 
 ## Main declarations
 
-* `Papers.«arxiv-2209.03811».norm_expectedGrad_fixedPt_sq_le_of_het`: implication `A6` →
-  pointwise fixed-point gradient bound (`L445`).
-* `Papers.«arxiv-2209.03811».consensus_lemma_noA6`: conditional consensus bound
-  `\eqref{eq:cons_noA6}` without `A6`.
-* `Papers.«arxiv-2209.03811».consensus_lemma_noA6_expectation`: unconditional expectation form of
-  `\eqref{eq:cons_noA6}`.
-* `Papers.«arxiv-2209.03811».dsgdGd_convergence_noA6`: `Theorem 1` counterpart without `A6`
-  (`L1130`).
+* `Papers.arxiv_2209_03811.norm_expectedGrad_fixedPt_sq_le_of_het`: implication `A6` →
+  pointwise fixed-point gradient bound (`main.tex:445`).
+* `Papers.arxiv_2209_03811.consensus_lemma_noA6`,
+  `Papers.arxiv_2209_03811.consensus_lemma_noA6_exact`: conditional consensus bounds
+  (`main.tex:1124`) without `A6`.
+* `Papers.arxiv_2209_03811.consensus_lemma_noA6_expectation`,
+  `Papers.arxiv_2209_03811.consensus_lemma_noA6_expectation_exact`: unconditional expectation
+  forms (`main.tex:1124`).
+* `Papers.arxiv_2209_03811.dsgdGd_convergence_noA6`: `Theorem 1` counterpart without `A6`
+  (`main.tex:1130`).
 
 ## Source correspondence
 
-* Section 3 (`L445`) and Appendix C (`L1089-1130`): `\eqref{eq:cons_noA6}` and the no-`A6`
-  convergence remark (`L1130`).
+* Section 3 (`main.tex:445`) and Appendix C (`main.tex:1089-1130`): no-`A6` consensus bound
+  (`main.tex:1124`) and convergence remark (`main.tex:1130`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Matrix MeasureTheory ProbabilityTheory Set
 open scoped ENNReal InnerProductSpace Matrix.Norms.L2Operator MeasureTheory ProbabilityTheory
@@ -67,12 +74,11 @@ theorem norm_expectedGrad_fixedPt_sq_le_of_het [MeasurableSpace Z]
   rw [hθps, zero_sub, norm_neg, sub_self, norm_zero, zero_pow two_ne_zero, add_zero, mul_one] at h
   exact h
 
-/-- **Alternative consensus bound without `A6`** (`\eqref{eq:cons_noA6}`, conditional expectation
-form): replacing `HasLinearGrowthHeterogeneity` (`A6`) by the point-gradient bound
-`∀ i, ‖expectedGrad D g i θps θps‖ ^ 2 ≤ ς ^ 2` (with `0 ≤ ς` and
-`avgExpectedGrad D g θps θps = 0`), the conditional squared consensus error satisfies
-`\eqref{eq:cons_noA6}`. -/
-theorem consensus_lemma_noA6 [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
+/-- **Exact-contraction alternative consensus bound without `A6`** (`main.tex:1124`,
+conditional expectation form): replacing `HasLinearGrowthHeterogeneity` (`A6`) by the
+point-gradient bound `∀ i, ‖expectedGrad D g i θps θps‖ ^ 2 ≤ ς ^ 2` (with `avgExpectedGrad D g
+θps θps = 0`), retaining `(1 - ρ) + γ (t + 1) ^ 2 * c₃ / ρ`. -/
+theorem consensus_lemma_noA6_exact [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
     [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
     {W : ℕ → Matrix (Fin n) (Fin n) ℝ} {γ : ℕ → ℝ}
@@ -88,11 +94,10 @@ theorem consensus_lemma_noA6 [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace
     (hθps : avgExpectedGrad D g θps θps = 0)
     (hς : ∀ i : Fin n, ‖expectedGrad D g i θps θps‖ ^ 2 ≤ ς ^ 2)
     (htraj : IsDsgdGdTrajectory P ℱ W γ D g θ Zrv)
-    {t : ℕ} (hW : IsMixingMatrix (W t) ρ)
-    (hγ_nn : 0 ≤ γ (t + 1))
-    (hγ_le : γ (t + 1) ≤ ρ / Real.sqrt (2 * lyapC3 L σ (maxSensitivity ε))) :
+    {t : ℕ} (hW : IsMixingMatrix (W t) ρ) :
     P[fun ω ↦ (n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ (t + 1) i ω)‖ ^ 2 | ℱ t] ≤ᵐ[P]
-      fun ω ↦ (1 - ρ / 2) * ((n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2) +
+      fun ω ↦ ((1 - ρ) + γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε) / ρ) *
+          ((n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2) +
         12 * (σ ^ 2 + 2 * L ^ 2 * (1 + maxSensitivity ε) ^ 2) * (γ (t + 1) ^ 2 / ρ) *
           ‖avgIterate (fun i ↦ θ t i ω) - θps‖ ^ 2 +
         6 * (σ ^ 2 + ς ^ 2) * (γ (t + 1) ^ 2 / ρ) := by
@@ -274,10 +279,88 @@ theorem consensus_lemma_noA6 [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace
     rw [hsum_θ] at hδg_ub
     rw [hdet_eq, hnoise_sum, hsum_θ] at hGp_le
     linarith only [hGp_le, hδg_ub, hcomb, ha1, ha2, ha3]
-  exact consensus_condExp_of_proj_bound θps hgrad hsmooth hsens hmom htraj hW hγ_nn hγ_le
+  exact consensus_condExp_of_proj_bound_exact θps hgrad hsmooth hsens hmom htraj hW
     (6 * (σ ^ 2 + ς ^ 2)) (12 * (σ ^ 2 + 2 * L ^ 2 * (1 + maxSensitivity ε) ^ 2)) hGp_ce
 
-/-- Unconditional expectation version of `consensus_lemma_noA6` (`\eqref{eq:cons_noA6}`). -/
+/-- **Alternative consensus bound without `A6`** (`main.tex:1124`, conditional
+expectation form): replacing `HasLinearGrowthHeterogeneity` (`A6`) by the point-gradient bound
+`∀ i, ‖expectedGrad D g i θps θps‖ ^ 2 ≤ ς ^ 2` (with `avgExpectedGrad D g θps θps = 0`), the
+conditional squared consensus error satisfies the no-`A6` consensus bound (`main.tex:1124`). -/
+theorem consensus_lemma_noA6 [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
+    [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {W : ℕ → Matrix (Fin n) (Fin n) ℝ} {γ : ℕ → ℝ}
+    {D : Fin n → EuclideanSpace ℝ (Fin d) → Measure Z}
+    {ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ}
+    {g : EuclideanSpace ℝ (Fin d) → Z → EuclideanSpace ℝ (Fin d)}
+    {θ : ℕ → Fin n → Ω → EuclideanSpace ℝ (Fin d)} {Zrv : ℕ → Fin n → Ω → Z}
+    {L ρ σ ς : ℝ} {ε : Fin n → ℝ} {θps : EuclideanSpace ℝ (Fin d)}
+    (hgrad : HasExpectedGradient D ℓ g)
+    (hsmooth : IsJointlySmoothLoss L ℓ g)
+    (hsens : IsAgentSensitive D ε)
+    (hmom : HasLinearGrowthSecondMoment D g θps σ)
+    (hθps : avgExpectedGrad D g θps θps = 0)
+    (hς : ∀ i : Fin n, ‖expectedGrad D g i θps θps‖ ^ 2 ≤ ς ^ 2)
+    (htraj : IsDsgdGdTrajectory P ℱ W γ D g θ Zrv)
+    {t : ℕ} (hW : IsMixingMatrix (W t) ρ)
+    (hγ_nn : 0 ≤ γ (t + 1))
+    (hγ_le : γ (t + 1) ≤ ρ / Real.sqrt (2 * lyapC3 L σ (maxSensitivity ε))) :
+    P[fun ω ↦ (n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ (t + 1) i ω)‖ ^ 2 | ℱ t] ≤ᵐ[P]
+      fun ω ↦ (1 - ρ / 2) * ((n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2) +
+        12 * (σ ^ 2 + 2 * L ^ 2 * (1 + maxSensitivity ε) ^ 2) * (γ (t + 1) ^ 2 / ρ) *
+          ‖avgIterate (fun i ↦ θ t i ω) - θps‖ ^ 2 +
+        6 * (σ ^ 2 + ς ^ 2) * (γ (t + 1) ^ 2 / ρ) := by
+  have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (NeZero.pos n)
+  have hρ0 : 0 < ρ := hW.2.1
+  have hεMax_nn : 0 ≤ maxSensitivity ε := (maxSensitivity_pos fun i ↦ (hsens i).1).le
+  have hc3_pos : 0 < lyapC3 L σ (maxSensitivity ε) := lyapC3_pos hsmooth.1 hεMax_nn
+  have hγ_c3 : γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε) / ρ ≤ ρ / 2 := by
+    have hsq := pow_le_pow_left₀ hγ_nn hγ_le 2
+    rw [div_pow, Real.sq_sqrt (by positivity)] at hsq
+    have hmul := mul_le_mul_of_nonneg_right hsq hc3_pos.le
+    have hle1 : γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε) ≤ ρ ^ 2 / 2 := by
+      calc γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε)
+          ≤ ρ ^ 2 / (2 * lyapC3 L σ (maxSensitivity ε)) * lyapC3 L σ (maxSensitivity ε) := hmul
+        _ = ρ ^ 2 / 2 := by field_simp [hc3_pos.ne']
+    rw [div_le_div_iff₀ hρ0 zero_lt_two]
+    nlinarith only [hle1, hρ0]
+  have hex := consensus_lemma_noA6_exact hgrad hsmooth hsens hmom hθps hς htraj hW
+  filter_upwards [hex] with ω hω
+  have hterm_nn : 0 ≤ (n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2 :=
+    mul_nonneg (inv_nonneg.mpr hn_pos.le) (sq_nonneg _)
+  have h4 := mul_le_mul_of_nonneg_right (by linarith only [hγ_c3] :
+    (1 - ρ) + γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε) / ρ ≤ 1 - ρ / 2) hterm_nn
+  linarith only [hω, h4]
+
+/-- Exact-contraction unconditional expectation version of `consensus_lemma_noA6_exact`
+(`main.tex:1124`). -/
+theorem consensus_lemma_noA6_expectation_exact [NeZero n] [StandardBorelSpace Ω]
+    [MeasurableSpace Z] [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {W : ℕ → Matrix (Fin n) (Fin n) ℝ} {γ : ℕ → ℝ}
+    {D : Fin n → EuclideanSpace ℝ (Fin d) → Measure Z}
+    {ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ}
+    {g : EuclideanSpace ℝ (Fin d) → Z → EuclideanSpace ℝ (Fin d)}
+    {θ : ℕ → Fin n → Ω → EuclideanSpace ℝ (Fin d)} {Zrv : ℕ → Fin n → Ω → Z}
+    {L ρ σ ς : ℝ} {ε : Fin n → ℝ} {θps : EuclideanSpace ℝ (Fin d)}
+    (hgrad : HasExpectedGradient D ℓ g)
+    (hsmooth : IsJointlySmoothLoss L ℓ g)
+    (hsens : IsAgentSensitive D ε)
+    (hmom : HasLinearGrowthSecondMoment D g θps σ)
+    (hθps : avgExpectedGrad D g θps θps = 0)
+    (hς : ∀ i : Fin n, ‖expectedGrad D g i θps θps‖ ^ 2 ≤ ς ^ 2)
+    (htraj : IsDsgdGdTrajectory P ℱ W γ D g θ Zrv)
+    {t : ℕ} (hW : IsMixingMatrix (W t) ρ) :
+    (n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ (t + 1) i ω)‖ ^ 2 ∂P ≤
+      ((1 - ρ) + γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε) / ρ) *
+          ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2 ∂P) +
+        12 * (σ ^ 2 + 2 * L ^ 2 * (1 + maxSensitivity ε) ^ 2) * (γ (t + 1) ^ 2 / ρ) *
+          ∫ ω, ‖avgIterate (fun i ↦ θ t i ω) - θps‖ ^ 2 ∂P +
+        6 * (σ ^ 2 + ς ^ 2) * (γ (t + 1) ^ 2 / ρ) :=
+  consensus_expectation_of_condExp_le htraj θps t _ _ _
+    (consensus_lemma_noA6_exact hgrad hsmooth hsens hmom hθps hς htraj hW)
+
+/-- Unconditional expectation version of `consensus_lemma_noA6` (`main.tex:1124`). -/
 theorem consensus_lemma_noA6_expectation [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
     [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
@@ -305,9 +388,9 @@ theorem consensus_lemma_noA6_expectation [NeZero n] [StandardBorelSpace Ω] [Mea
   consensus_expectation_of_condExp_le htraj θps t _ _ _
     (consensus_lemma_noA6 hgrad hsmooth hsens hmom hθps hς htraj hW hγ_nn hγ_le)
 
-/-- **Alternative convergence theorem without `A6` (`L1130`)**: replacing
+/-- **Alternative convergence theorem without `A6` (`main.tex:1130`)**: replacing
 `HasLinearGrowthHeterogeneity` (`A6`) by `∀ i, ‖expectedGrad D g i θps θps‖ ^ 2 ≤ ς ^ 2` via
-`consensus_lemma_noA6_expectation`. -/
+`consensus_lemma_noA6_expectation` / `consensus_lemma_noA6_expectation_exact`. -/
 theorem dsgdGd_convergence_noA6 [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
     [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
@@ -343,7 +426,7 @@ theorem dsgdGd_convergence_noA6 [NeZero n] [StandardBorelSpace Ω] [MeasurableSp
           ρ * lyapC2 L σ n (maxSensitivity ε)))
     (hratio_lya : ∀ j ≥ 1,
       γ j ^ 2 ≤ (1 + effStrongConvexity μ L δ (avgSensitivity ε) / 4 * γ (j + 1)) * γ (j + 1) ^ 2)
-    (hratio_cs : ∀ j ≥ 1, γ j ^ 2 ≤ (1 + ρ / (4 - 2 * ρ)) * γ (j + 1) ^ 2)
+    (hratio_cs : ∀ j ≥ 1, γ j ≤ (1 + ρ / (4 - 2 * ρ)) * γ (j + 1))
     (t : ℕ) :
     let μtilde := effStrongConvexity μ L δ (avgSensitivity ε)
     let c₁ := repairedC1 L δ (avgSensitivity ε) (maxSensitivity ε)
@@ -590,40 +673,47 @@ theorem dsgdGd_convergence_noA6 [NeZero n] [StandardBorelSpace Ω] [MeasurableSp
         exact hmul.trans_eq hid
       dsimp [Δbar]
       linarith only [hk, hprod_mul, hb1, hb2]
+  let c₃ := lyapC3 L σ (maxSensitivity ε)
+  have hc₃_pos : 0 < c₃ := lyapC3_pos hsmooth.1 (maxSensitivity_pos fun i ↦ (hsens i).1).le
+  have hγ1_c3_sq : c₃ * γ 1 ^ 2 / ρ ≤ ρ / 2 := by
+    have hsq := pow_le_pow_left₀ (hγ_nn 1 le_rfl) hγ1_c3 2
+    rw [div_pow, Real.sq_sqrt (by positivity)] at hsq
+    have hmul := mul_le_mul_of_nonneg_right hsq hc₃_pos.le
+    have hle1 : γ 1 ^ 2 * c₃ ≤ ρ ^ 2 / 2 := by
+      calc γ 1 ^ 2 * c₃
+          ≤ ρ ^ 2 / (2 * c₃) * c₃ := hmul
+        _ = ρ ^ 2 / 2 := by field_simp [hc₃_pos.ne']
+    rw [div_le_div_iff₀ hρ0 zero_lt_two]
+    nlinarith only [hle1, hρ0]
+  have hΔbar_nn : 0 ≤ Δbar := (integral_nonneg fun _ ↦ sq_nonneg _).trans (hΔ_all 0)
   have hcons_step : ∀ k : ℕ,
       (n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ (k + 1) i ω)‖ ^ 2 ∂P ≤
-        (1 - ρ / 2) * ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P) +
+        (1 - ρ + γ (k + 1) ^ 2 * c₃ / ρ) *
+            ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P) +
           (6 * (σ ^ 2 + ς ^ 2) + cA * Δbar) / ρ * γ (k + 1) ^ 2 := by
     intro k
-    have hk_le1 : γ (k + 1) ≤ γ 1 := hγ_le_first (k + 1) (by omega)
-    have hct := consensus_lemma_noA6_expectation hgrad hsmooth hsens hmom hθps hς htraj
-      (hW k) (hγ_nn (k + 1) (by omega)) (hk_le1.trans hγ1_c3)
+    have hct := consensus_lemma_noA6_expectation_exact hgrad hsmooth hsens hmom hθps hς htraj
+      (hW k)
     have hΔk := mul_le_mul_of_nonneg_left (hΔ_all k)
       (by positivity : 0 ≤ cA * (γ (k + 1) ^ 2 / ρ))
-    have halg : (1 - ρ / 2) * ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P) +
+    have halg : (1 - ρ + γ (k + 1) ^ 2 * c₃ / ρ) *
+            ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P) +
           cA * (γ (k + 1) ^ 2 / ρ) * Δbar + 6 * (σ ^ 2 + ς ^ 2) * (γ (k + 1) ^ 2 / ρ) =
-        (1 - ρ / 2) * ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P) +
+        (1 - ρ + γ (k + 1) ^ 2 * c₃ / ρ) *
+            ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P) +
           (6 * (σ ^ 2 + ς ^ 2) + cA * Δbar) / ρ * γ (k + 1) ^ 2 := by
       ring
     linarith only [hct, hΔk, halg]
-  have hunr := scalar_geom_unroll
-    (u := fun k ↦ (n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P)
-    (b := fun k ↦ (6 * (σ ^ 2 + ς ^ 2) + cA * Δbar) / ρ * γ k ^ 2)
-    (by linarith only [hρ1]) hcons_step t
-  have hgeom := stepSizeGeomSum_le hρ0 hρ1 2 hγ_nn hratio_cs t
-  have hsum_rew : ∑ s ∈ Finset.Icc 1 (t + 1),
-        (1 - ρ / 2) ^ (t + 1 - s) * ((6 * (σ ^ 2 + ς ^ 2) + cA * Δbar) / ρ * γ s ^ 2) =
-      ((6 * (σ ^ 2 + ς ^ 2) + cA * Δbar) / ρ) *
-        ∑ s ∈ Finset.Icc 1 (t + 1), (1 - ρ / 2) ^ (t + 1 - s) * γ s ^ 2 := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun s _ ↦ by ring
-  have hΔbar_nn : 0 ≤ Δbar := (integral_nonneg fun _ ↦ sq_nonneg _).trans (hΔ_all 0)
-  have hmult := mul_le_mul_of_nonneg_left hgeom
-    (by positivity : 0 ≤ (6 * (σ ^ 2 + ς ^ 2) + cA * Δbar) / ρ)
-  have halg : ((6 * (σ ^ 2 + ς ^ 2) + cA * Δbar) / ρ) * (4 / ρ * γ (t + 1) ^ 2) =
+  have hu0_nn : 0 ≤ (n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ 0 i ω)‖ ^ 2 ∂P :=
+    mul_nonneg (inv_nonneg.mpr hn_pos.le) (integral_nonneg fun _ ↦ sq_nonneg _)
+  have hgeom := stepSizeGeomSum_exact_le
+    (u := fun k ↦ (n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P) hρ0 hρ1
+    hc₃_pos.le (by positivity : 0 ≤ (6 * (σ ^ 2 + ς ^ 2) + cA * Δbar) / ρ) hγ_nn hγ_anti
+    hγ1_c3_sq hratio_cs hu0_nn hcons_step t
+  have halg : (4 / ρ) * ((6 * (σ ^ 2 + ς ^ 2) + cA * Δbar) / ρ) * γ (t + 1) ^ 2 =
       4 * (6 * (σ ^ 2 + ς ^ 2) + cA * Δbar) / ρ ^ 2 * γ (t + 1) ^ 2 := by
     field_simp [hρ0.ne']
-  linarith only [hunr, hsum_rew, hmult, halg]
+  linarith only [hgeom, halg]
 
 end NoA6Analysis
 

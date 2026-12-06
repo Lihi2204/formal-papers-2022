@@ -100,6 +100,7 @@ variable {V : Type*}
 
 /-- The *reciprocal distance matrix* (or *Harary matrix*) $RD(G)$ of a simple graph `G`, whose
 `(u, v)`-entry is `(G.dist u v : ℝ)⁻¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reciprocalDistMatrix (G : SimpleGraph V) : Matrix V V ℝ :=
   Matrix.of fun u v ↦ ((G.dist u v : ℝ))⁻¹
 
@@ -150,6 +151,7 @@ section TransmissionAndHarary
 variable {V : Type*} [Fintype V]
 
 /-- The *reciprocal transmission* $RTr_G(u) = \sum_v RD(G)_{u,v}$ of a vertex `u` in `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reciprocalTransmission (G : SimpleGraph V) (u : V) : ℝ :=
   ∑ v : V, reciprocalDistMatrix G u v
 
@@ -205,6 +207,7 @@ theorem Iso.reciprocalTransmission_eq {W : Type*} [Fintype W] {G : SimpleGraph V
 
 /-- A finite simple graph `G` is *$r$-reciprocal transmission regular* if every vertex has
 reciprocal transmission equal to `r`. -/
+@[nolint defsWithUnderscore]
 def IsReciprocalTransmissionRegular (G : SimpleGraph V) (r : ℝ) : Prop :=
   ∀ v : V, reciprocalTransmission G v = r
 
@@ -215,6 +218,7 @@ theorem isReciprocalTransmissionRegular_def (G : SimpleGraph V) (r : ℝ) :
 
 /-- A finite simple graph `G` is *reciprocal transmission regular* if there exists `r : ℝ` such
 that every vertex has reciprocal transmission `r`. -/
+@[nolint defsWithUnderscore]
 def IsReciprocalTransmissionRegularGraph (G : SimpleGraph V) : Prop :=
   ∃ r : ℝ, IsReciprocalTransmissionRegular G r
 
@@ -244,6 +248,7 @@ theorem Iso.isReciprocalTransmissionRegularGraph_iff {W : Type*} [Fintype W] {G 
   exists_congr fun r ↦ Iso.isReciprocalTransmissionRegular_iff e r
 
 /-- The *Harary index* $H(G) = (\sum_u RTr_G(u)) / 2$ of a finite simple graph `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hararyIndex (G : SimpleGraph V) : ℝ :=
   (∑ u : V, reciprocalTransmission G u) / 2
 
@@ -275,9 +280,11 @@ theorem Iso.hararyIndex_eq {W : Type*} [Fintype W] {G : SimpleGraph V} {H : Simp
     fun u ↦ (Iso.reciprocalTransmission_eq e u).symm
 
 /-- Maximum vertex reciprocal transmission $RTr_1(G)$ on a nonempty finite graph `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxReciprocalTransmission [Nonempty V] (G : SimpleGraph V) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (reciprocalTransmission G)
 /-- Minimum vertex reciprocal transmission $RTr_n(G)$ on a nonempty finite graph `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def minReciprocalTransmission [Nonempty V] (G : SimpleGraph V) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty (reciprocalTransmission G)
 
@@ -345,6 +352,7 @@ section MatricesAndQuadratics
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The diagonal matrix $RT(G)$ of vertex reciprocal transmissions of `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reciprocalTransMatrix (G : SimpleGraph V) : Matrix V V ℝ :=
   Matrix.diagonal (reciprocalTransmission G)
 
@@ -362,6 +370,7 @@ theorem isHermitian_reciprocalTransMatrix (G : SimpleGraph V) :
 
 /-- The reciprocal transmissions of `G` arranged in nonincreasing order
 $RTr_1(G) \ge RTr_2(G) \ge \dots \ge RTr_n(G)$, defined as the sorted eigenvalues of `RT(G)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sortedReciprocalTransmission (G : SimpleGraph V) :
     Fin (Fintype.card V) → ℝ := (isHermitian_reciprocalTransMatrix G).eigenvalues₀
 
@@ -425,6 +434,7 @@ theorem sortedReciprocalTransmission_last_eq_min [Nonempty V] (G : SimpleGraph V
     exact hv ▸ minReciprocalTransmission_le G v
 
 /-- The *reciprocal distance Laplacian matrix* $RL(G) = RT(G) - RD(G)$ of `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reciprocalLapMatrix (G : SimpleGraph V) : Matrix V V ℝ :=
   reciprocalTransMatrix G - reciprocalDistMatrix G
 
@@ -441,6 +451,7 @@ theorem isHermitian_reciprocalLapMatrix (G : SimpleGraph V) :
   Matrix.isHermitian_iff_isSymm.mpr (isSymm_reciprocalLapMatrix G)
 
 /-- The *reciprocal distance signless Laplacian matrix* $RQ(G) = RT(G) + RD(G)$ of `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reciprocalSignlessLapMatrix (G : SimpleGraph V) : Matrix V V ℝ :=
   reciprocalTransMatrix G + reciprocalDistMatrix G
 
@@ -468,6 +479,7 @@ theorem reciprocalSignlessLapMatrix_nonneg (G : SimpleGraph V) (u v : V) :
 
 /-- The *generalized reciprocal distance matrix* $RD_\alpha(G) = \alpha RT(G) + (1 - \alpha) RD(G)$
 of a finite simple graph `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genReciprocalDistMatrix (α : ℝ) (G : SimpleGraph V) : Matrix V V ℝ :=
   α • reciprocalTransMatrix G + (1 - α) • reciprocalDistMatrix G
 

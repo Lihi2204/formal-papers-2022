@@ -25,7 +25,7 @@ Auxiliary bounded-continuity and compact-exhaustion Fubini lemmas for finite inn
 measures on a Banach space and its topological dual.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 open scoped ENNReal Topology

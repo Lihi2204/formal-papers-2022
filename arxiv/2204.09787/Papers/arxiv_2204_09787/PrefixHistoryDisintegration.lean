@@ -40,7 +40,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* `body.tex` §4.2 (`\eqref{edef}`) and `appendix.tex` §G.1.
+* `body.tex` §4.2 (`(4.5)`) and `appendix.tex` §F.6.
 -/
 
 public section

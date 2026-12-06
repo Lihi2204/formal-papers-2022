@@ -48,31 +48,31 @@ traces (`f:reduction`) of Sections 4.1--4.3 of Runge, Bordis, Potanin, Thüm, an
   the exact minimum element.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_15261
 
 section IncrementalCbCAndMakeAbstractExamples
 
 /-- Initial abstract CbC trait `t₀` for `selectMax`. -/
-def tCbC0 : TraitName := ⟨"CbCSpecTrait"⟩
+@[expose] def tCbC0 : TraitName := ⟨"CbCSpecTrait"⟩
 /-- First refinement trait `t₁` for `selectMax`. -/
-def tCbC1 : TraitName := ⟨"CbCStep1Trait"⟩
+@[expose] def tCbC1 : TraitName := ⟨"CbCStep1Trait"⟩
 /-- Second refinement trait `t₂` implementing `selectHelper`. -/
-def tCbC2 : TraitName := ⟨"CbCStep2Trait"⟩
+@[expose] def tCbC2 : TraitName := ⟨"CbCStep2Trait"⟩
 /-- Target class `C = t₀ + t₁ + t₂` of the incremental CbC process. -/
-def cCbCClass : ClassName := ⟨"CbCMaxPairClass"⟩
+@[expose] def cCbCClass : ClassName := ⟨"CbCMaxPairClass"⟩
 
 /-- Specification header for `selectMax(Num x, Num y)`. -/
-def mhSelectMax : MethodHeader FOLFormula :=
+@[expose] def mhSelectMax : MethodHeader FOLFormula :=
   mkHeader .top (orderSpec true "x" "y") cNum "selectMax" [⟨cNum, "x"⟩, ⟨cNum, "y"⟩]
 
 /-- Specification header for `selectHelper(Num x, Num y)`. -/
-def mhSelectHelper : MethodHeader FOLFormula :=
+@[expose] def mhSelectHelper : MethodHeader FOLFormula :=
   mkHeader .top (orderSpec true "x" "y") cNum "selectHelper" [⟨cNum, "x"⟩, ⟨cNum, "y"⟩]
 
 /-- First CbC construction step trait body `t₁`. -/
-def bCbCStep1 : TraitBody FOLFormula :=
+@[expose] def bCbCStep1 : TraitBody FOLFormula :=
   { isInterface := false
     interfaces := []
     methods :=
@@ -80,7 +80,7 @@ def bCbCStep1 : TraitBody FOLFormula :=
         ⟨mhSelectHelper, none⟩ ] }
 
 /-- Second CbC construction step trait body `t₂`. -/
-def bCbCStep2 : TraitBody FOLFormula :=
+@[expose] def bCbCStep2 : TraitBody FOLFormula :=
   { isInterface := false
     interfaces := []
     methods :=
@@ -187,7 +187,7 @@ theorem cbcDirectProcess_sound :
               simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
               rcases hv with rfl | rfl <;> repeat (first | refine ⟨?_, ?_⟩ | decide)) (by decide)
               (by decide)
-        refine MethodOK.concrete mhId _ _ _ ⟨_, htyp⟩ (FOLProof.semValid _ _ ?_)
+        refine MethodOK.concrete mhId _ _ _ _ htyp (by decide) (FOLProof.semValid _ _ ?_)
         rintro ty _ benv env ⟨_, _, _, _, ⟨⟨_, hx0⟩, _⟩, himp⟩
         have hres := himp trivial
         exact ⟨⟨trivial, ⟨trivial, trivial⟩, trivial⟩, hres.trans hx0⟩
@@ -195,8 +195,8 @@ theorem cbcDirectProcess_sound :
     refine List.Forall₂.cons ⟨rfl, flattensExpr_body_no_missing (b := s2) [] .nil
       (fun _ _ _ h ↦ by cases h) rfl (fun m hm ↦ ?_), fun _ h _ ↦ by cases h⟩ ?_
     · rcases List.mem_singleton.1 hm with rfl
-      refine MethodOK.concrete mhHelper (.var "x") _ _
-        ⟨[], ExprHasTypeWith.var _ "x" (Sum.inr cNum) rfl⟩ (FOLProof.semValid _ _ ?_)
+      refine MethodOK.concrete mhHelper (.var "x") _ _ []
+        (ExprHasTypeWith.var _ "x" (Sum.inr cNum) rfl) (by decide) (FOLProof.semValid _ _ ?_)
       exact fun _ _ _ _ ⟨_, _, _, hres⟩ ↦ ⟨trivial, hres⟩
     refine List.Forall₂.cons ⟨rfl, ?_, fun _ h _ ↦ by
       cases h
@@ -250,7 +250,7 @@ theorem conflictResolved_bodyOK :
           rw [List.mem_singleton] at hv; subst hv
           repeat (first | refine ⟨?_, ?_⟩ | decide))
         (by decide) (by decide)
-    refine MethodOK.concrete mhAccessHead _ _ _ ⟨_, htyp⟩ (FOLProof.semValid _ _ ?_)
+    refine MethodOK.concrete mhAccessHead _ _ _ _ htyp (by decide) (FOLProof.semValid _ _ ?_)
     rintro ty _ benv env ⟨_, hpos, _, ⟨_, hl0⟩, _, himp⟩
     change env "_l0" = env "list" at hl0
     rcases hpos with ⟨h, t, hlist⟩
@@ -419,12 +419,74 @@ theorem composedMax_bodyOK :
     BodyOK maxEFlatTable (Sum.inr cMaxE) maxEClassBody :=
   ⟨composedMax_composeBody.1, composedMax_composeBody.2, maxEClass_bodyOK⟩
 
+/-- Method composition (`def:mplus`) under α-renaming of formal parameter names:
+two declarations of `pickMax(Num, Num)` with distinct formal parameter names (`(a, b)` vs `(x, y)`)
+compose via `ComposeBody` and preserve `BodyOK` (`lemma:flattening`). -/
+theorem alphaRenamed_composeBody_ok :
+    let mhXY : MethodHeader FOLFormula :=
+      mkHeader .top (orderSpec true "x" "y") cNum "pickMax" [⟨cNum, "x"⟩, ⟨cNum, "y"⟩]
+    let mhAB : MethodHeader FOLFormula :=
+      mkHeader .top (orderSpec true "a" "b") cNum "pickMax" [⟨cNum, "a"⟩, ⟨cNum, "b"⟩]
+    let bAbs : TraitBody FOLFormula :=
+      { isInterface := false, interfaces := [], methods := [⟨mhAB, none⟩] }
+    let bConc : TraitBody FOLFormula :=
+      { isInterface := false, interfaces := [],
+        methods := [⟨mhXY, some (.methodCall (.var "x") "maxWith" [.var "y"])⟩] }
+    ComposeBody maxEFlatTable bAbs bConc bConc ∧
+    BodyOK maxEFlatTable (Sum.inr cMaxE) bConc := by
+  intro mhXY mhAB bAbs bConc
+  have href : RefinesMethod maxEFlatTable ⟨mhAB, none⟩
+      ⟨mhXY, some (.methodCall (.var "x") "maxWith" [.var "y"])⟩ := by
+    refine ⟨rfl, rfl, rfl, fun ws hlen _ _ ↦ ?_⟩
+    rcases ws with _ | ⟨w₁, _ | ⟨w₂, _ | ws⟩⟩
+    · simp [mhAB] at hlen
+    · simp [mhAB] at hlen
+    · refine ⟨FOLProof.refl _, ?_⟩
+      change FOLProof maxEFlatTable
+        ((orderSpec true "x" "y").rename (paramRenameMap mhXY.params [w₁, w₂]))
+        ((orderSpec true "a" "b").rename (paramRenameMap mhAB.params [w₁, w₂]))
+      exact FOLProof.refl _
+    · simp [mhAB] at hlen
+  have hcomp : ComposeBody maxEFlatTable bAbs bConc bConc :=
+    ⟨⟨rfl, rfl⟩, rfl, ComposeMethods.consShared _ _ _ [] _ _ rfl
+      (ComposeMethod.concreteRight _ _ _ href) (ComposeMethods.nil _)⟩
+  refine ⟨hcomp, fun m hm ↦ ?_⟩
+  rcases List.mem_singleton.1 hm with rfl
+  have htyp : ExprHasTypeWith maxEFlatTable (methodTypeEnv (Sum.inr cMaxE) mhXY)
+      (.methodCall (.var "x") "maxWith" [.var "y"]) (Sum.inr cNum) _ _ _ :=
+    ExprHasTypeWith.method _ (.var "x") (Sum.inr cNum) "maxWith" [.var "y"]
+      ⟨mhMaxWith, none⟩ _ _ [_] [_] "_x0" ["_y0"] [] [] (by decide)
+      (ExprHasTypeWith.var _ "x" (Sum.inr cNum) rfl)
+      (ExprHasTypeListWith.cons (ExprHasTypeWith.var _ "y" (Sum.inr cNum) rfl)
+        (ExprHasTypeListWith.nil _) (by decide) (by decide))
+      rfl (by decide) (fun v hv ↦ by
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+        rcases hv with rfl | rfl <;> repeat (first | refine ⟨?_, ?_⟩ | decide))
+      (by decide) (by decide)
+  refine MethodOK.concrete mhXY _ _ _ _ htyp (by decide) (FOLProof.semValid _ _ ?_)
+  rintro ty _ benv env ⟨_, _, _, ⟨_, hx0⟩, ⟨⟨_, hy0⟩, _⟩, himp⟩
+  obtain ⟨hor, hge1, hge2⟩ := himp trivial
+  change env "_x0" = env "x" at hx0
+  change env "_y0" = env "y" at hy0
+  refine ⟨⟨trivial, ⟨trivial, trivial⟩, trivial⟩, ?_, ?_, ?_⟩
+  · rcases hor with heq | heq
+    · left; exact heq.trans hx0
+    · right; exact heq.trans hy0
+  · obtain ⟨a, b, ha, hb, hab⟩ := hge1
+    change env "_x0" = ObjVal.num b at hb
+    rw [hx0] at hb
+    exact ⟨a, b, ha, hb, hab⟩
+  · obtain ⟨a, b, ha, hb, hab⟩ := hge2
+    change env "_y0" = ObjVal.num b at hb
+    rw [hy0] at hb
+    exact ⟨a, b, ha, hb, hab⟩
+
 end IncrementalCbCAndMakeAbstractExamples
 
 section OperationalReductionTraces
 
 /-- Peano value expression `new Zero()` / `new Succ(...)` in `TraitExprSyntax`. -/
-def numVal : Nat → TraitExprSyntax
+@[expose] def numVal : Nat → TraitExprSyntax
   | 0 => .newObj cZero []
   | n + 1 => .newObj cSucc [numVal n]
 
@@ -436,7 +498,7 @@ theorem isValue_numVal : ∀ n : Nat, IsValue (numVal n)
       exact isValue_numVal n)
 
 /-- Non-empty list value expression `new SingleList(...)` / `new ConsList(...)`. -/
-def listVal (h : Nat) : List Nat → TraitExprSyntax
+@[expose] def listVal (h : Nat) : List Nat → TraitExprSyntax
   | [] => .newObj cSingleList [numVal h]
   | h' :: t' => .newObj cConsList [numVal h, listVal h' t']
 

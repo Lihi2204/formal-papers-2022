@@ -37,35 +37,42 @@ quasi-Einstein manifolds with generalised Ricci solitons"* (`arXiv:2209.11921`):
      Proposition 3): proves the corrected divergence formula
      $\mathrm{div}\,V = (n - 1) c_1 + b c_2 = (n - 1) c_1 + (r - n a) c_2$ rather than the
      paper's misstated $n (2 r - a) c_2$.
-   - `ExtendedQuasiEinsteinForm.quasiEinstein_or_steady_of_generalisedRicciSoliton_of_isPhiRicci`
-     (Theorem): if $(g, V)$ is a generalised Ricci soliton and $V$ is a $V(\mathrm{Ric})$-field,
-     then either $c \equiv 0$ or $c_1 = \lambda = 0$ and $\mu = c_2$ (yielding a steady Ricci
-     soliton when $c_2 \ne 0$); moreover `ExtendedQuasiEinstein.not_isPhiRicciField_V` shows that
-     unit $V$ forces $\mu = 0$ when $c \ne 0$, rendering the $c \ne 0$ case vacuous.
+   - `quasiEinstein_or_steady_of_generalisedRicciSoliton_of_isPhiRicci`
+     (repaired Theorem): dropping the incompatible unit-norm requirement on $V$, if $(g, V)$ is
+     a generalised Ricci soliton and $V$ is a $V(\mathrm{Ric})$-field in dimension $n \ge 2$, then
+     either $\mu \ne c_2$ and $(M, g)$ is quasi-Einstein or $c_1 = \lambda = 0$ and $\mu = c_2$
+     (yielding a steady Ricci soliton when $c_2 \ne 0$); moreover
+     `ExtendedQuasiEinstein.not_isPhiRicciField_V` shows that unit $V$ forces $\mu = 0$ when
+     $c \ne 0$, rendering the unit-$V$ $c \ne 0$ case vacuous.
 2. **Section 3.2 (Riemann solitons)**:
    - `trace_isRiemannSoliton_eq`: contracted Riemann soliton equation (3.20).
    - `ExtendedQuasiEinsteinForm.hasGeodesicIntegralCurves_V_iff_of_isRiemannSoliton`
      (Proposition 1): integral curves of $V$ are geodesics if and only if $c \equiv 0$.
    - `ExtendedQuasiEinsteinForm.hasGeodesicIntegralCurves_U_of_isRiemannSoliton`
      (Proposition 2): integral curves of $U$ are geodesics.
-   - `ExtendedQuasiEinsteinForm.mu_eq_neg_inv_finrank_sub_two_of_isRiemannSoliton_of_isPhiRicci`
-     (repaired Proposition 3): proves the corrected constant $\mu = -1 / (n - 2)$ (rather than
-     $-1 / (1 - 2n)$) whenever $c(x) \ne 0$, together with
+   - `mu_eq_neg_inv_finrank_sub_two_or_isEinsteinAt_of_isRiemannSoliton_of_isPhiRicci`,
+     `ExtendedQuasiEinsteinForm.mu_eq_neg_inv_finrank_sub_two_of_isRiemannSoliton_of_isPhiRicci`,
+     and `ExtendedQuasiEinsteinForm.mu_eq_neg_inv_finrank_sub_two_of_contractedRiemannSoliton`
+     (repaired Proposition 3): non-vacuous unit-norm-free characterizations yielding the corrected
+     constant $\mu = -1 / (n - 2)$ (rather than $-1 / (1 - 2n)$), together with
      `ExtendedQuasiEinstein.not_isRiemannSoliton_and_isPhiRicciField_V` showing that no nonempty
-     extended quasi-Einstein manifold can simultaneously satisfy both hypotheses.
+     extended quasi-Einstein manifold can simultaneously satisfy both hypotheses for the unit
+     generator $h.V$.
 
 ## Main declarations
 
 - `ExtendedQuasiEinsteinForm.hasGeodesicIntegralCurves_U_of_isGeneralisedRicciSoliton`,
   `ExtendedQuasiEinsteinForm.hasGeodesicIntegralCurves_V_iff_of_isGeneralisedRicciSoliton`,
   `ExtendedQuasiEinsteinForm.divergence_V_eq_of_isGeneralisedRicciSoliton`,
-  `ExtendedQuasiEinsteinForm.quasiEinstein_or_steady_of_generalisedRicciSoliton_of_isPhiRicci`:
-  Section 3.1 theorems and errata repairs.
+  `quasiEinstein_or_steady_of_generalisedRicciSoliton_of_isPhiRicci`:
+  Section 3.1 theorems and discrepancy repairs.
 - `trace_isRiemannSoliton_eq`,
   `ExtendedQuasiEinsteinForm.hasGeodesicIntegralCurves_V_iff_of_isRiemannSoliton`,
   `ExtendedQuasiEinsteinForm.hasGeodesicIntegralCurves_U_of_isRiemannSoliton`,
-  `ExtendedQuasiEinsteinForm.mu_eq_neg_inv_finrank_sub_two_of_isRiemannSoliton_of_isPhiRicci`:
-  Section 3.2 theorems and errata repairs.
+  `mu_eq_neg_inv_finrank_sub_two_or_isEinsteinAt_of_isRiemannSoliton_of_isPhiRicci`,
+  `ExtendedQuasiEinsteinForm.mu_eq_neg_inv_finrank_sub_two_of_isRiemannSoliton_of_isPhiRicci`,
+  `ExtendedQuasiEinsteinForm.mu_eq_neg_inv_finrank_sub_two_of_contractedRiemannSoliton`:
+  Section 3.2 theorems and discrepancy repairs.
 - `ExtendedQuasiEinstein.not_isPhiRicciField_V`,
   `ExtendedQuasiEinstein.not_isRiemannSoliton_and_isPhiRicciField_V`:
   vacuity proofs for unit $V(\mathrm{Ric})$-fields when $c \ne 0$.
@@ -80,7 +87,7 @@ quasi-Einstein manifolds with generalised Ricci solitons"* (`arXiv:2209.11921`):
   - Section 3.1, Proposition 3 (equation (3.13) repaired):
     `divergence_V_eq_of_isGeneralisedRicciSoliton`,
     `divergence_V_eq_scalarCurvature_of_isGeneralisedRicciSoliton`.
-  - Section 3.1, Theorem (equations (3.14)–(3.18)):
+  - Section 3.1, Theorem (equations (3.14)–(3.18) repaired):
     `quasiEinstein_or_steady_of_generalisedRicciSoliton_of_isPhiRicci`,
     `isRicciSoliton_neg_inv_of_generalisedRicciSoliton_of_isPhiRicci`,
     `ExtendedQuasiEinstein.not_isPhiRicciField_V`.
@@ -89,13 +96,15 @@ quasi-Einstein manifolds with generalised Ricci solitons"* (`arXiv:2209.11921`):
   - Section 3.2, Proposition 2 (equations (3.24)–(3.26)):
     `hasGeodesicIntegralCurves_U_of_isRiemannSoliton`.
   - Section 3.2, Proposition 3 (equations (3.27)–(3.28) repaired):
+    `mu_eq_neg_inv_finrank_sub_two_or_isEinsteinAt_of_isRiemannSoliton_of_isPhiRicci`,
     `mu_eq_neg_inv_finrank_sub_two_of_isRiemannSoliton_of_isPhiRicci`,
+    `mu_eq_neg_inv_finrank_sub_two_of_contractedRiemannSoliton`,
     `ExtendedQuasiEinstein.not_isRiemannSoliton_and_isPhiRicciField_V`.
 - `README.md#formalization-notes`: documents the discrepancies repaired in Section 3.1
-  Proposition 3 and Section 3.2 Proposition 3.
+  Proposition 3, Section 3.1 Theorem, and Section 3.2 Proposition 3.
 -/
 
-@[expose] public section
+public section
 
 open Bundle CovariantDerivative FiberBundle LinearMap.BilinForm Manifold Module TauCeti.Manifold
 open LinearMap (BilinForm)
@@ -306,62 +315,83 @@ theorem divergence_V_eq_scalarCurvature_of_isGeneralisedRicciSoliton
   rw [h.divergence_V_eq_of_isGeneralisedRicciSoliton hsol x, hr]
   ring
 
-/-- **Section 3.1, Theorem**: if $(M, g)$ admits an extended quasi-Einstein decomposition, a
-generalised Ricci soliton $(g, V)$, and $V$ is a $V(\mathrm{Ric})$-vector field with constant
-$\mu$, then either $c \equiv 0$ (quasi-Einstein) or $c_1 = \lambda = 0$ and $\mu = c_2$. -/
+end ExtendedQuasiEinsteinForm
+
+/-- **Repaired Section 3.1, Theorem**: dropping the incompatible unit-norm requirement on $V$, if
+$(M, g)$ has dimension $n \ge 2$, $(g, V)$ is a generalised Ricci soliton with constants
+$(c_1, c_2, \lambda)$, and $V$ is a $V(\mathrm{Ric})$-vector field with constant $\mu$, then either
+$\mu \ne c_2$ and $(M, g)$ is quasi-Einstein with
+$\mathrm{Ric} = \frac{\lambda}{\mu - c_2} g - \frac{c_1}{\mu - c_2} V^\flat \otimes V^\flat$,
+or $c_1 = \lambda = 0$ and $\mu = c_2$ (yielding a steady Ricci soliton when $c_2 \ne 0$). Compare
+`ExtendedQuasiEinstein.not_isPhiRicciField_V` for the vacuity when $V$ is a unit generator with
+$c \ne 0$. -/
 theorem quasiEinstein_or_steady_of_generalisedRicciSoliton_of_isPhiRicci
-    (h : ExtendedQuasiEinsteinForm I M) {c₁ c₂ lam μ : ℝ}
-    (hsol : IsGeneralisedRicciSoliton I M h.V c₁ c₂ lam)
-    (hphi : IsPhiRicciFieldWith I M h.V μ) :
-    (∀ x : M, h.c x = 0) ∨ (c₁ = 0 ∧ lam = 0 ∧ μ = c₂) := by
+    (hdim : 2 ≤ Module.finrank ℝ E) {V : Π x : M, TangentSpace I x} {c₁ c₂ lam μ : ℝ}
+    (hsol : IsGeneralisedRicciSoliton I M V c₁ c₂ lam)
+    (hphi : IsPhiRicciFieldWith I M V μ) :
+    (μ ≠ c₂ ∧ ∀ (x : M) (u v : TangentSpace I x),
+      (leviCivitaConnection I M).ricciTensor x u v =
+        (lam / (μ - c₂)) * inner ℝ u v +
+          (-c₁ / (μ - c₂)) * (inner ℝ u (V x) * inner ℝ v (V x))) ∨
+    (c₁ = 0 ∧ lam = 0 ∧ μ = c₂) := by
+  have hrel : ∀ (x : M) (u v : TangentSpace I x),
+      (μ - c₂) * (leviCivitaConnection I M).ricciTensor x u v =
+        lam * inner ℝ u v - c₁ * (inner ℝ (V x) u * inner ℝ (V x) v) := by
+    intro x u v
+    have heq := hsol.2.2 x u v
+    have hinn := (isPhiRicciFieldWith_iff_inner V μ).mp hphi
+    have hcomm : (leviCivitaConnection I M).ricciTensor x v u =
+        (leviCivitaConnection I M).ricciTensor x u v :=
+      IsMetricCompatible.ricciTensor_comm (leviCivitaConnection I M)
+        (isMetricCompatible_leviCivitaConnection (I := I) (M := M))
+        (torsion_leviCivitaConnection_eq_zero (I := I) (M := M)) x v u
+    have hL : lieDerivMetric I V x u v =
+        2 * μ * (leviCivitaConnection I M).ricciTensor x u v := by
+      rw [lieDerivMetric_apply, hinn.2 x u v,
+        real_inner_comm ((leviCivitaConnection I M) V x v) u,
+        hinn.2 x v u, hcomm]
+      ring
+    rw [hL] at heq
+    linarith
   by_cases hmu : μ = c₂
   · right
-    by_cases hM : Nonempty M
-    · obtain ⟨x⟩ := hM
-      have hUU := hsol.2.2 x (h.U x) (h.U x)
-      have hVV := hsol.2.2 x (h.V x) (h.V x)
-      have hLU : lieDerivMetric I h.V x (h.U x) (h.U x) =
-          2 * μ * (leviCivitaConnection I M).ricciTensor x (h.U x) (h.U x) := by
-        have hinn := (isPhiRicciFieldWith_iff_inner h.V μ).mp hphi
-        rw [lieDerivMetric_apply, hinn.2 x (h.U x) (h.U x),
-          real_inner_comm ((leviCivitaConnection I M) h.V x (h.U x)) (h.U x),
-          hinn.2 x (h.U x) (h.U x)]
-        ring
-      have hLV : lieDerivMetric I h.V x (h.V x) (h.V x) =
-          2 * μ * (leviCivitaConnection I M).ricciTensor x (h.V x) (h.V x) := by
-        have hinn := (isPhiRicciFieldWith_iff_inner h.V μ).mp hphi
-        rw [lieDerivMetric_apply, hinn.2 x (h.V x) (h.V x),
-          real_inner_comm ((leviCivitaConnection I M) h.V x (h.V x)) (h.V x),
-          hinn.2 x (h.V x) (h.V x)]
-        ring
-      rw [hLU, h.inner_U_U, real_inner_comm (h.U x) (h.V x), h.inner_U_V,
-        mul_zero, mul_zero, add_zero, h.ricci_U_U] at hUU
-      rw [hLV, h.inner_V_V, h.ricci_V_V] at hVV
-      subst hmu
-      refine ⟨by linarith, by linarith, rfl⟩
-    · rw [not_nonempty_iff] at hM
-      exfalso
-      obtain ⟨x, _⟩ := hsol.2.1
-      exact IsEmpty.false x
+    obtain ⟨x, hx⟩ := hsol.2.1
+    have htx : 2 ≤ Module.finrank ℝ (TangentSpace I x) := by
+      rw [TauCeti.finrank_tangentSpace]
+      exact hdim
+    have hspan_le : Module.finrank ℝ (Submodule.span ℝ ({V x} : Set (TangentSpace I x))) ≤ 1 :=
+      (finrank_span_le_card ({V x} : Set (TangentSpace I x))).trans (by simp)
+    have hadd := Submodule.finrank_add_finrank_orthogonal
+      (Submodule.span ℝ ({V x} : Set (TangentSpace I x)))
+    have horth_pos : 0 < Module.finrank ℝ
+        (Submodule.span ℝ ({V x} : Set (TangentSpace I x)))ᗮ := by omega
+    obtain ⟨⟨w, hw_mem⟩, hw_ne⟩ := Module.finrank_pos_iff_exists_ne_zero.mp horth_pos
+    have hw0 : w ≠ 0 := by
+      intro h0
+      exact hw_ne (Subtype.ext h0)
+    have horth : inner ℝ (V x) w = 0 :=
+      Submodule.mem_orthogonal_singleton_iff_inner_right.mp hw_mem
+    have hww := hrel x w w
+    rw [hmu, sub_self, zero_mul, horth, mul_zero, mul_zero, sub_zero] at hww
+    have hlam : lam = 0 :=
+      (mul_eq_zero.mp hww.symm).resolve_right (inner_self_ne_zero.mpr hw0)
+    have hVV := hrel x (V x) (V x)
+    rw [hmu, sub_self, zero_mul, hlam, zero_mul, zero_sub] at hVV
+    have hV2 : inner ℝ (V x) (V x) * inner ℝ (V x) (V x) ≠ 0 :=
+      mul_ne_zero (inner_self_ne_zero.mpr hx) (inner_self_ne_zero.mpr hx)
+    have hc₁ : c₁ = 0 := (mul_eq_zero.mp (neg_eq_zero.mp hVV.symm)).resolve_right hV2
+    exact ⟨hc₁, hlam, hmu⟩
   · left
-    intro x
-    have hVT := hsol.2.2 x (h.V x) (h.T x)
-    have hLVT : lieDerivMetric I h.V x (h.V x) (h.T x) =
-        2 * μ * (leviCivitaConnection I M).ricciTensor x (h.V x) (h.T x) := by
-      have hinn := (isPhiRicciFieldWith_iff_inner h.V μ).mp hphi
-      have hcomm : (leviCivitaConnection I M).ricciTensor x (h.T x) (h.V x) =
-          (leviCivitaConnection I M).ricciTensor x (h.V x) (h.T x) :=
-        IsMetricCompatible.ricciTensor_comm (leviCivitaConnection I M)
-          (isMetricCompatible_leviCivitaConnection (I := I) (M := M))
-          (torsion_leviCivitaConnection_eq_zero (I := I) (M := M)) x (h.T x) (h.V x)
-      rw [lieDerivMetric_apply, hinn.2 x (h.V x) (h.T x),
-        real_inner_comm ((leviCivitaConnection I M) h.V x (h.T x)) (h.V x),
-        hinn.2 x (h.T x) (h.V x), hcomm]
-      ring
-    rw [hLVT, h.inner_V_V, h.inner_V_T, mul_zero, mul_zero, add_zero, h.ricci_V_T] at hVT
-    have hprod : 2 * (μ - c₂) * h.c x = 0 := by linarith
-    have h2 : 2 * (μ - c₂) ≠ 0 := mul_ne_zero two_ne_zero (sub_ne_zero.mpr hmu)
-    exact (mul_eq_zero.mp hprod).resolve_left h2
+    refine ⟨hmu, fun x u v ↦ ?_⟩
+    have h1 := hrel x u v
+    have hsub : μ - c₂ ≠ 0 := sub_ne_zero.mpr hmu
+    have hc1 : inner ℝ (V x) u = inner ℝ u (V x) := real_inner_comm _ _
+    have hc2 : inner ℝ (V x) v = inner ℝ v (V x) := real_inner_comm _ _
+    rw [hc1, hc2] at h1
+    field_simp [hsub]
+    linarith [h1]
+
+namespace ExtendedQuasiEinsteinForm
 
 /-- When $c_1 = \lambda = 0$ and $\mu = c_2 \ne 0$ in Section 3.1 Theorem, the rescaled field
 $(-c_2^{-1}) V$ satisfies the steady Ricci soliton equation (`IsRicciSoliton` with parameter $0$).
@@ -580,31 +610,84 @@ theorem hasGeodesicIntegralCurves_U_of_isRiemannSoliton
     h.ricci_apply_U, h.A_apply, real_inner_comm (h.U x) z, hdiv] at hz
   linarith
 
-/-- **Repaired Section 3.2, Proposition 3 (constant computation)**: if $(g, V)$ is a Riemann soliton
-and $V$ is a $V(\mathrm{Ric})$-vector field with constant $\mu$, then at any point $x$ with
-$c(x) \ne 0$, one gets $\mu = -1 / (n - 2) \ne 0$ (correcting the paper's $-1 / (1 - 2n)$).
-Together with `ExtendedQuasiEinstein.not_isPhiRicciField_V`, this shows the hypotheses are jointly
-inconsistent on any nonempty $E^n_{\mathrm{EQ}}$. -/
-theorem mu_eq_neg_inv_finrank_sub_two_of_isRiemannSoliton_of_isPhiRicci
-    (h : ExtendedQuasiEinsteinForm I M) {lam μ : ℝ}
-    (hsol : IsRiemannSoliton I M h.V lam) (hphi : IsPhiRicciFieldWith I M h.V μ)
-    {x : M} (hc : h.c x ≠ 0) :
+end ExtendedQuasiEinsteinForm
+
+/-- **Repaired Section 3.2, Proposition 3 (unit-norm-free dichotomy)**: on any Riemannian
+manifold of dimension $n \ne 2$, if $(g, V)$ is a Riemann soliton and $V$ is a
+$V(\mathrm{Ric})$-vector field with constant $\mu$ (dropping the unit-norm assumption on $V$),
+then at every $x \in M$ either $\mu = -1 / (n - 2)$ or $(M, g)$ is Einstein at $x$. -/
+theorem mu_eq_neg_inv_finrank_sub_two_or_isEinsteinAt_of_isRiemannSoliton_of_isPhiRicci
+    (hdim : Module.finrank ℝ E ≠ 2) {V : Π x : M, TangentSpace I x} {lam μ : ℝ}
+    (hsol : IsRiemannSoliton I M V lam) (hphi : IsPhiRicciFieldWith I M V μ)
+    (x : M) :
+    μ = -((Module.finrank ℝ E : ℝ) - 2)⁻¹ ∨ (leviCivitaConnection I M).IsEinsteinAt x := by
+  have hdim2 : (Module.finrank ℝ E : ℝ) - 2 ≠ 0 := by
+    rw [sub_ne_zero]
+    exact_mod_cast hdim
+  by_cases hmu : 2 * μ + 2 / ((Module.finrank ℝ E : ℝ) - 2) = 0
+  · left
+    field_simp [hdim2] at hmu ⊢
+    linarith
+  · right
+    rcases Nat.eq_zero_or_pos (Module.finrank ℝ E) with h0 | hpos
+    · have htx : Module.finrank ℝ (TangentSpace I x) = 0 := by
+        rw [TauCeti.finrank_tangentSpace, h0]
+      have : Subsingleton (TangentSpace I x) := Module.finrank_zero_iff.mp htx
+      rw [(leviCivitaConnection I M).isEinsteinAt_iff]
+      ext u v
+      simp [Subsingleton.elim u 0]
+    · have htx : 1 ≤ Module.finrank ℝ (TangentSpace I x) := by
+        rw [TauCeti.finrank_tangentSpace]
+        exact hpos
+      rw [(leviCivitaConnection I M).isEinsteinAt_iff_exists_ricciTensor_eq_smul x htx]
+      refine ⟨((2 / ((Module.finrank ℝ E : ℝ) - 2)) *
+        (((Module.finrank ℝ E : ℝ) - 1) * lam - divergence I V x)) /
+        (2 * μ + 2 / ((Module.finrank ℝ E : ℝ) - 2)), ?_⟩
+      ext u v
+      have htr := trace_isRiemannSoliton_eq hdim hsol x u v
+      have hinn := (isPhiRicciFieldWith_iff_inner V μ).mp hphi
+      have hcomm : (leviCivitaConnection I M).ricciTensor x v u =
+          (leviCivitaConnection I M).ricciTensor x u v :=
+        IsMetricCompatible.ricciTensor_comm (leviCivitaConnection I M)
+          (isMetricCompatible_leviCivitaConnection (I := I) (M := M))
+          (torsion_leviCivitaConnection_eq_zero (I := I) (M := M)) x v u
+      have hL : lieDerivMetric I V x u v =
+          2 * μ * (leviCivitaConnection I M).ricciTensor x u v := by
+        rw [lieDerivMetric_apply, hinn.2 x u v,
+          real_inner_comm ((leviCivitaConnection I M) V x v) u,
+          hinn.2 x v u, hcomm]
+        ring
+      rw [hL] at htr
+      simp only [LinearMap.smul_apply, smul_eq_mul, innerₗ_apply_apply]
+      have heq : (2 * μ + 2 / ((Module.finrank ℝ E : ℝ) - 2)) *
+          (leviCivitaConnection I M).ricciTensor x u v =
+          (2 / ((Module.finrank ℝ E : ℝ) - 2) *
+            (((Module.finrank ℝ E : ℝ) - 1) * lam - divergence I V x)) *
+            inner ℝ u v := by linarith
+      rw [div_mul_eq_mul_div, eq_div_iff hmu]
+      linarith [heq]
+
+namespace ExtendedQuasiEinsteinForm
+
+/-- **Repaired Section 3.2, Proposition 3 (pointwise contracted soliton calculation)**: on an
+extended quasi-Einstein decomposition at a point $x$ with $c(x) \ne 0$, if a smooth vector field
+$V$ (without unit-norm or $\nabla V = \mu Q$ assumptions) satisfies the contracted Riemann soliton
+relation (3.20) on $(V_x, T_x)$ and
+$(\mathcal{L}_V g)_x(V_x, T_x) = 2 \mu\,\mathrm{Ric}_x(V_x, T_x)$, then $\mu = -1 / (n - 2)$
+(correcting the paper's $-1 / (1 - 2n)$). -/
+theorem mu_eq_neg_inv_finrank_sub_two_of_contractedRiemannSoliton
+    (h : ExtendedQuasiEinsteinForm I M) {V : Π x : M, TangentSpace I x}
+    {α μ : ℝ} {x : M} (hc : h.c x ≠ 0)
+    (htr : lieDerivMetric I V x (h.V x) (h.T x) +
+      (2 / ((Module.finrank ℝ E : ℝ) - 2)) *
+        (leviCivitaConnection I M).ricciTensor x (h.V x) (h.T x) =
+      α * inner ℝ (h.V x) (h.T x))
+    (hL : lieDerivMetric I V x (h.V x) (h.T x) =
+      2 * μ * (leviCivitaConnection I M).ricciTensor x (h.V x) (h.T x)) :
     μ = -((Module.finrank ℝ E : ℝ) - 2)⁻¹ := by
   have hdim : 3 ≤ Module.finrank ℝ E :=
     (h.three_le_finrank x).trans_eq (TauCeti.finrank_tangentSpace (I := I) x)
-  have htr := trace_isRiemannSoliton_eq (by omega) hsol x (h.V x) (h.T x)
-  have hinn := (isPhiRicciFieldWith_iff_inner h.V μ).mp hphi
-  have hcomm : (leviCivitaConnection I M).ricciTensor x (h.T x) (h.V x) =
-      (leviCivitaConnection I M).ricciTensor x (h.V x) (h.T x) :=
-    IsMetricCompatible.ricciTensor_comm (leviCivitaConnection I M)
-      (isMetricCompatible_leviCivitaConnection (I := I) (M := M))
-      (torsion_leviCivitaConnection_eq_zero (I := I) (M := M)) x (h.T x) (h.V x)
-  have hLVT : lieDerivMetric I h.V x (h.V x) (h.T x) = 2 * μ * h.c x := by
-    rw [lieDerivMetric_apply, hinn.2 x (h.V x) (h.T x),
-      real_inner_comm ((leviCivitaConnection I M) h.V x (h.T x)) (h.V x),
-      hinn.2 x (h.T x) (h.V x), hcomm, h.ricci_V_T]
-    ring
-  rw [hLVT, h.ricci_V_T, h.inner_V_T, mul_zero] at htr
+  rw [hL, h.ricci_V_T, h.inner_V_T, mul_zero] at htr
   have hcoeff : 2 * μ + 2 / ((Module.finrank ℝ E : ℝ) - 2) = 0 := by
     have hmul : (2 * μ + 2 / ((Module.finrank ℝ E : ℝ) - 2)) * h.c x = 0 := by linarith
     exact (mul_eq_zero.mp hmul).resolve_right hc
@@ -613,6 +696,33 @@ theorem mu_eq_neg_inv_finrank_sub_two_of_isRiemannSoliton_of_isPhiRicci
     linarith
   field_simp [hdim2] at hcoeff ⊢
   linarith
+
+/-- **Repaired Section 3.2, Proposition 3 (quasi-Einstein / constant dichotomy)**: dropping the
+incompatible unit-norm requirement on $V$, on an extended quasi-Einstein decomposition `h`
+admitting a Riemann soliton $(g, V)$ where $V$ is a $V(\mathrm{Ric})$-vector field with constant
+$\mu$, at every $x \in M$ either $\mu = -1 / (n - 2)$ or $c(x) = 0$. Compare
+`ExtendedQuasiEinstein.not_isRiemannSoliton_and_isPhiRicciField_V` for the vacuity when $V$ is the
+unit generator `h.V` with $c \ne 0$. -/
+theorem mu_eq_neg_inv_finrank_sub_two_of_isRiemannSoliton_of_isPhiRicci
+    (h : ExtendedQuasiEinsteinForm I M) {V : Π x : M, TangentSpace I x} {lam μ : ℝ}
+    (hsol : IsRiemannSoliton I M V lam) (hphi : IsPhiRicciFieldWith I M V μ)
+    (x : M) :
+    μ = -((Module.finrank ℝ E : ℝ) - 2)⁻¹ ∨ h.c x = 0 := by
+  have hdim : Module.finrank ℝ E ≠ 2 := by
+    have h3 : 3 ≤ Module.finrank ℝ E :=
+      (h.three_le_finrank x).trans_eq (TauCeti.finrank_tangentSpace (I := I) x)
+    omega
+  rcases mu_eq_neg_inv_finrank_sub_two_or_isEinsteinAt_of_isRiemannSoliton_of_isPhiRicci
+      hdim hsol hphi x with hmu | hE
+  · exact Or.inl hmu
+  · right
+    have hT := (CovariantDerivative.isEinsteinAt_iff _ x).mp hE
+    have h1 : (leviCivitaConnection I M).tracelessRicciTensor x (h.T x) (h.V x) = 0 := by
+      rw [hT]
+      rfl
+    rw [CovariantDerivative.tracelessRicciTensor_apply, h.ricci_T_V x,
+      real_inner_comm, h.inner_V_T x] at h1
+    simpa using h1
 
 end ExtendedQuasiEinsteinForm
 
@@ -635,7 +745,7 @@ theorem hasGeodesicIntegralCurves_U_of_isRiemannSoliton
     HasGeodesicIntegralCurves I M h.U :=
   h.toExtendedQuasiEinsteinForm.hasGeodesicIntegralCurves_U_of_isRiemannSoliton hsol
 
-/-- **Section 3.2, Proposition 3 Erratum Corollary (vacuity)**: on a nonempty extended
+/-- **Section 3.2, Proposition 3 Discrepancy Corollary (vacuity)**: on a nonempty extended
 quasi-Einstein manifold ($c \ne 0$), $V$ cannot simultaneously satisfy a Riemann soliton equation
 and be a $V(\mathrm{Ric})$-vector field. -/
 theorem not_isRiemannSoliton_and_isPhiRicciField_V [Nonempty M]

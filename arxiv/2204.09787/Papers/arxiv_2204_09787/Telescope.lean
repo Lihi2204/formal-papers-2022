@@ -18,13 +18,12 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
-# State Marginal Convex Hull Invariance and Telescope of Error (`Lemma \ref{lemma-tel}`)
+# State Marginal Convex Hull Invariance and Telescope of Error (Lemma 4.4)
 
 This module formalizes the uniform prefix mixing policy `prefixMix`, convex-hull invariance for
 expectations of functions taking values in the convex hull of a finite function family, state
-marginal membership in $\mathrm{conh}(\psi)$ under Assumption 1, and the error-telescoping lemma
-(`Lemma \ref{lemma-tel}`) from Cai, Yang, and Wang (`arXiv:2204.09787v1`), under standard Lean
-axioms.
+marginal membership in $\mathrm{conh}(\psi)$ under Assumption 2.1, and the error-telescoping
+lemma (Lemma 4.4) from Cai, Yang, and Wang (`arXiv:2204.09787v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,17 +38,16 @@ axioms.
   `Papers.arxiv_2204_09787.EpisodicPOMDP.measurable_stateMarginalDet_of_A1`,
   `Papers.arxiv_2204_09787.EpisodicPOMDP.integrable_stateMarginalDet`,
   `Papers.arxiv_2204_09787.EpisodicPOMDP.integral_stateMarginalDet`: convex-hull membership
-  and density properties of `stateMarginalDet` for `h ≤ M.H + 1` under Assumption 1.
+  and density properties of `stateMarginalDet` for `h ≤ M.H + 1` under Assumption 2.1.
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.x_le_two_mul_log_one_add`: elementary bound
   $x \le 2 \log(1 + x)$ on $[0, 1]$.
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_tel`,
-  `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_tel_mix`: Telescope of Error
-  (`Lemma \ref{lemma-tel}`).
+  `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_tel_mix`: Telescope of Error (Lemma 4.4).
 
 ## Source correspondence
 
-* `body.tex` §3.3 (`\eqref{mixpolicy}`) and §4 (`Lemma \ref{lemma-tel}`).
-* `appendix.tex` §D.3 (`Section \ref{lemma-telp}`).
+* `body.tex` §3.3 (`(3.21)`) and §4 (Lemma 4.4).
+* `appendix.tex` §E.3 (`Proof of Lemma 4.4`).
 
 ## Formalization Notes
 
@@ -74,7 +72,7 @@ section PrefixMix
 variable {O A : Type*} [MeasurableSpace O] [MeasurableSpace A]
 
 /-- Uniform mixing policy $\overline{\pi}_k = \mathrm{mixing}\{\pi_0, \dots, \pi_{k-1}\}$ for
-$k \ge 1$ (`\eqref{mixpolicy}`; defaults to $\pi_0$ at $k = 0$). -/
+$k \ge 1$ (`(3.21)`; defaults to $\pi_0$ at $k = 0$). -/
 def prefixMix (π : ℕ → DetPolicy O A) (k : ℕ) : MixingPolicy O A :=
   if hk : 0 < k then uniformMixingPolicy hk (fun i : Fin k ↦ π i.1) else (π 0).toMixing
 
@@ -318,7 +316,7 @@ section StateMarginals
 variable {S O A Θ : Type*} [MeasurableSpace S] [MeasurableSpace O] [MeasurableSpace A]
   (M : EpisodicPOMDP S O A Θ)
 
-/-- Under Assumption 1, every deterministic state marginal density
+/-- Under Assumption 2.1, every deterministic state marginal density
 $p_{\theta, \pi}(\mathbf{s}_h = \cdot)$ for $h \le H + 1$ belongs to $\mathrm{conh}(\psi)$. -/
 theorem stateMarginalDet_mem_convexHull [Finite A] [MeasurableSingletonClass A] {ds do_ : ℕ}
     (A1 : M.HasLinearApprox ds do_) (θ : Θ) (π : DetPolicy O A) {h : ℕ}
@@ -364,7 +362,7 @@ theorem stateMarginalDet_mem_convexHull [Finite A] [MeasurableSingletonClass A] 
       rw [hint_eq]
       exact integral_mem_convexHull_of_mem_convexHull A1.ψ hK_mem hK_meas
 
-/-- Nonnegativity of `M.stateMarginalDet θ π h` for `h ≤ M.H + 1` under Assumption 1. -/
+/-- Nonnegativity of `M.stateMarginalDet θ π h` for `h ≤ M.H + 1` under Assumption 2.1. -/
 lemma stateMarginalDet_nonneg [Finite A] [MeasurableSingletonClass A] {ds do_ : ℕ}
     (A1 : M.HasLinearApprox ds do_) (θ : Θ) (π : DetPolicy O A) {h : ℕ}
     (hh : h ≤ M.H + 1) (s : S) : 0 ≤ M.stateMarginalDet θ π h s := by
@@ -373,7 +371,7 @@ lemma stateMarginalDet_nonneg [Finite A] [MeasurableSingletonClass A] {ds do_ : 
   rw [hc_eq s]
   exact Finset.sum_nonneg fun i _ ↦ mul_nonneg (hc_nn i) (A1.ψ_nonneg i s)
 
-/-- Measurability of `M.stateMarginalDet θ π h` for `h ≤ M.H + 1` from Assumption 1. -/
+/-- Measurability of `M.stateMarginalDet θ π h` for `h ≤ M.H + 1` from Assumption 2.1. -/
 lemma measurable_stateMarginalDet_of_A1 [Finite A] [MeasurableSingletonClass A] {ds do_ : ℕ}
     (A1 : M.HasLinearApprox ds do_) (θ : Θ) (π : DetPolicy O A) {h : ℕ}
     (hh : h ≤ M.H + 1) : Measurable (M.stateMarginalDet θ π h) := by
@@ -393,7 +391,7 @@ lemma integrable_stateMarginalDet [Finite A] [MeasurableSingletonClass A] {ds do
     (integrable_of_integral_eq_one (A1.ψ_integral i)).const_mul (c i)
 
 /-- Normalization $\int_{\mathcal{S}} p_{\theta, \pi}(\mathbf{s}_h = s)\,d\mu_{\mathcal{S}}(s)
-= 1$ for $h \le H + 1$ under Assumption 1. -/
+= 1$ for $h \le H + 1$ under Assumption 2.1. -/
 lemma integral_stateMarginalDet [Finite A] [MeasurableSingletonClass A] {ds do_ : ℕ}
     (A1 : M.HasLinearApprox ds do_) (θ : Θ) (π : DetPolicy O A) {h : ℕ}
     (hh : h ≤ M.H + 1) : ∫ s, M.stateMarginalDet θ π h s ∂M.μS = 1 := by
@@ -407,7 +405,7 @@ lemma integral_stateMarginalDet [Finite A] [MeasurableSingletonClass A] {ds do_ 
 
 end StateMarginals
 
-/-! ### Elementary Logarithm Bound and `Lemma \ref{lemma-tel}` -/
+/-! ### Elementary Logarithm Bound and Lemma 4.4 -/
 
 section TelescopeLemma
 
@@ -452,7 +450,7 @@ private lemma sum_Icc_sub_prev (a b : ℕ) (hab : a ≤ b) (f : ℕ → ℝ) :
 variable {S O A Θ : Type*} [MeasurableSpace S] [MeasurableSpace O] [MeasurableSpace A]
   (M : EpisodicPOMDP S O A Θ)
 
-/-- **Telescope of Error** (`Lemma \ref{lemma-tel}`, `body.tex:604-612`,
+/-- **Telescope of Error** (Lemma 4.4, `body.tex:604-612`,
 `appendix.tex:1071-1176`): elliptic-potential telescoping bound comparing the errors along the
 executed policies $\pi_1, \dots, \pi_K$ against the maximum prefix-averaged error over
 $k \in [K]$. -/
@@ -688,7 +686,7 @@ theorem lemma_tel [Finite A] [MeasurableSingletonClass A] {ds do_ : ℕ}
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
 
-/-- **Telescope of Error in terms of the mixing policy** (`Lemma \ref{lemma-tel}`,
+/-- **Telescope of Error in terms of the mixing policy** (Lemma 4.4,
 `body.tex:604-612`): rewrites the empirical sum over `j ∈ Finset.range k` in the maximum on the
 right-hand side of `lemma_tel` as
 `k * 𝔼_{π' ∼ prefixMix π k}[∫ s, p_{θ, π'}(s_{h-1}=s) e^k(s)]`. -/

@@ -35,71 +35,51 @@ import TauCeti.Analysis.Matrix.PosDef
 /-!
 # Fair Tyler's M-Estimator and Unconstrained Matrix-Function Reformulations
 
-This module formalizes under standard Lean axioms the positive definite and positive semidefinite
-symmetric matrix cones, Tyler's M-estimator (TME) fixed-point equation and negative log-likelihood
-optimization problem, the multi-subgroup Fair TME model and fairness value, the nonsingular square
-and global matrix-exponential unconstrained reformulations, and an explicit non-degenerate
-multi-subgroup dataset in $\mathbb{R}^2$ witnessing subgroup global attainment, perfect fairness,
-and subgroup minimizer unfairness.
+This module formalizes under standard Lean axioms the cones $\mathcal{S}^{p \times p}_{++}$ and
+$\mathcal{S}^{p \times p}_{+}$, Tyler's M-estimator (TME) equation and negative log-likelihood,
+the multi-subgroup Fair TME model and fairness value, the nonsingular square and global
+matrix-exponential reformulations, and an explicit non-degenerate witness dataset in $\mathbb{R}^2$.
 
 ## Main declarations
 
-- `Papers.arxiv_2209_01229.symmPosDefSet`, `Papers.arxiv_2209_01229.symmPosSemidefSet`,
-  `Papers.arxiv_2209_01229.mem_symmPosDefSet_iff_symmEigenvalues_pos`,
-  `Papers.arxiv_2209_01229.mem_symmPosSemidefSet_iff_symmEigenvalues_nonneg`,
-  `Papers.arxiv_2209_01229.isOpen_symmPosDefSet`, `Papers.arxiv_2209_01229.symmInv`,
-  `Papers.arxiv_2209_01229.symmInv_mem_symmPosDefSet`: positive definite and positive
-  semidefinite cones in $\mathcal{S}^{p \times p}$, spectral characterizations, openness, and
-  symmetric matrix inversion.
-- `Papers.arxiv_2209_01229.IsTMESolution`, `Papers.arxiv_2209_01229.IsTMESolution.smul`,
-  `Papers.arxiv_2209_01229.IsTMESolution.exists_trace_eq_dim`,
-  `Papers.arxiv_2209_01229.tmeObjective`, `Papers.arxiv_2209_01229.tmeObjective_smul`,
-  `Papers.arxiv_2209_01229.matDirDeriv_tmeObjective`,
-  `Papers.arxiv_2209_01229.matGrad_tmeObjective`,
-  `Papers.arxiv_2209_01229.matGrad_tmeObjective_eq_zero_iff_isTMESolution`,
-  `Papers.arxiv_2209_01229.isTMESolution_of_isMinOn_tmeObjective`: Tyler's M-estimator equation,
-  scale invariance, trace normalization, negative log-likelihood objective, gradient formula, and
-  first-order optimality equivalence.
-- `Papers.arxiv_2209_01229.subgroupTMEObj`, `Papers.arxiv_2209_01229.subgroupTMEMin`,
-  `Papers.arxiv_2209_01229.subgroupTMEError`, `Papers.arxiv_2209_01229.IsPerfectlyFairCovMat`,
-  `Papers.arxiv_2209_01229.fairnessValue`, `Papers.arxiv_2209_01229.fairTMEObj`: Fair TME
-  subgroup errors, perfectly fair covariance matrices, fairness value, and Fair TME objective.
-- `Papers.arxiv_2209_01229.hatSubgroupTMEError`, `Papers.arxiv_2209_01229.fairTMEUnconSqObj`,
-  `Papers.arxiv_2209_01229.fairTME_uncon_sq_min_iff`,
-  `Papers.arxiv_2209_01229.fairTMEUnconExpObj`,
-  `Papers.arxiv_2209_01229.fairTME_uncon_exp_min_iff`,
-  `Papers.arxiv_2209_01229.contDiff_two_fairTMEUnconExpObj`,
-  `Papers.arxiv_2209_01229.fairTMEUnconExpObj_chain_rule`: square and matrix-exponential Fair TME
-  reformulations, minimization equivalences, global $C^2$ smoothness, and chain-rule formulas.
-- `Papers.arxiv_2209_01229.witnessDataset`,
-  `Papers.arxiv_2209_01229.isPerfectlyFairCovMat_witnessCovId`,
-  `Papers.arxiv_2209_01229.isMinOn_witnessCovOpt0`,
-  `Papers.arxiv_2209_01229.isMinOn_witnessCovOpt1`,
-  `Papers.arxiv_2209_01229.not_isPerfectlyFairCovMat_witnessCovOpt0`: centered two-subgroup
-  dataset in $\mathbb{R}^2$ witnessing global subgroup attainment, perfect fairness, and unfairness.
+- Cones & TME: `symmPosDefSet`, `symmPosSemidefSet`, `symmInv`, `IsTMESolution`,
+  `IsTMESolution.exists_trace_eq_dim`, `tmeObjective`, `matGrad_tmeObjective`,
+  `matGrad_tmeObjective_eq_zero_iff_isTMESolution`, `isTMESolution_of_isMinOn_tmeObjective`.
+- Fair TME & reformulations: `subgroupTMEObj`, `subgroupTMEMin`, `subgroupTMEError`,
+  `IsPerfectlyFairCovMat`, `fairnessValue`, `fairTMEObj`, `hatSubgroupTMEError`,
+  `fairTMEUnconSqObj`, `fairTME_uncon_sq_min_iff`, `fairTMEUnconExpObj`,
+  `fairTME_uncon_exp_min_iff`, `contDiff_two_fairTMEUnconExpObj`, `fairTMEUnconExpObj_chain_rule`.
+- Witnesses: `witnessDataset`, `isPerfectlyFairCovMat_witnessCovId`, `isMinOn_witnessCovOpt0`,
+  `isMinOn_witnessCovOpt1`, `not_isPerfectlyFairCovMat_witnessCovOpt0`,
+  `fairTME_uncon_sq_singular_totalization_counterexample`.
 
 ## Source correspondence
 
 Anchored to `arxiv_main.tex` (`arXiv:2209.01229v1`):
-
-- Section 1 & Section 5.1 (lines 188, 437–446, `\eqref{eqn:TME_eq}`, `\eqref{eqn:TMEorig}`):
-  `symmPosDefSet`, `symmPosSemidefSet`, `IsTMESolution`, `tmeObjective`,
-  `matGrad_tmeObjective_eq_zero_iff_isTMESolution`, `isTMESolution_of_isMinOn_tmeObjective`.
-- Section 5.1 & Section 5.2 (lines 448–504, `\eqref{eqn:fj_defn}`, `\eqref{eqn:residual}`,
-  Definition `\label{def:fair_covmat}`, `\eqref{eqn:fair_TME}`, `\eqref{eqn:fairness_value}`):
-  `subgroupTMEObj`, `subgroupTMEMin`, `subgroupTMEError`, `IsPerfectlyFairCovMat`,
-  `fairnessValue`, `fairTMEObj`.
-- Section 5.1 & Appendix D (lines 470–480, 1360–1369, `\eqref{eqn:fair_TME_uncon_sq}`,
-  `\eqref{eqn:Ehat_defn}`, `\eqref{eqn:fair_TME_uncon_exp}`): `hatSubgroupTMEError`,
+- Sec. 1 & 6.1 (L188, 437–446, Eqs. (19)–(20)): `symmPosDefSet`, `symmPosSemidefSet`,
+  `IsTMESolution`, `tmeObjective`, `matGrad_tmeObjective_eq_zero_iff_isTMESolution`,
+  `isTMESolution_of_isMinOn_tmeObjective`.
+- Sec. 6.1 & 6.2 (L448–504, Eqs. (21)–(23), (26), Def. 7): `subgroupTMEObj`, `subgroupTMEMin`,
+  `subgroupTMEError`, `IsPerfectlyFairCovMat`, `fairnessValue`, `fairTMEObj`.
+- Sec. 6.1 & App. D (L470–480, 1360–1369, Eqs. (24)–(25)): `hatSubgroupTMEError`,
   `fairTMEUnconSqObj`, `fairTME_uncon_sq_min_iff`, `fairTMEUnconExpObj`,
   `fairTME_uncon_exp_min_iff`, `contDiff_two_fairTMEUnconExpObj`.
 
 ## Formalization Notes
 
-None.
+- In Section 6.1 (`arxiv_main.tex:470–480`, Equation (24)), the square reformulation minimizes
+  over $U \in \mathcal{S}^{p \times p}$ and recovers $R^* = (U^*)^{-2}$. Since $(U^*)^{-2}$ exists
+  and $\log\det(U^2)$ is finite only when $U$ is nonsingular (`IsUnit`), and Lean's totalized
+  `Real.log 0 = 0` otherwise assigns spurious negative values to singular matrices (see
+  `fairTME_uncon_sq_singular_totalization_counterexample`), `fairTME_uncon_sq_min_iff` and
+  `fairTME_uncon_exp_exists_min_iff_sq` restrict `fairTMEUnconSqObj` to
+  `{U : symmSubmodule p | IsUnit (U : Matrix (Fin p) (Fin p) ℝ)}`.
+- Implicit domain non-degeneracy assumptions appear explicitly as binders: `hx : ∀ i, x i ≠ 0` and
+  `hn : 0 < n` for TME derivatives/scaling, `[NeZero p]` for trace normalization, `[NeZero r]` for
+  `fairnessValue`, and `BddBelow` for $f_j^*$ (`sInf` over $\mathcal{S}^{p \times p}_{++}$).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -111,7 +91,7 @@ namespace Papers.arxiv_2209_01229
 /-! ### Positive Definite and Positive Semidefinite Cones in $\mathcal{S}^{p \times p}$ -/
 
 /-- The positive definite cone $\mathcal{S}^{p \times p}_{++}$ inside $\mathcal{S}^{p \times p}$. -/
-def symmPosDefSet (p : ℕ) : Set (symmSubmodule p) :=
+@[expose, nolint defsWithUnderscore] def symmPosDefSet (p : ℕ) : Set (symmSubmodule p) :=
   {R : symmSubmodule p | (R : Matrix (Fin p) (Fin p) ℝ).PosDef}
 
 /-- Unfolding identity for `symmPosDefSet`. -/
@@ -124,7 +104,7 @@ theorem mem_symmPosDefSet_iff {p : ℕ} {R : symmSubmodule p} :
     R ∈ symmPosDefSet p ↔ (R : Matrix (Fin p) (Fin p) ℝ).PosDef := Iff.rfl
 
 /-- The positive semidefinite cone $\mathcal{S}^{p \times p}_{+}$ in $\mathcal{S}^{p \times p}$. -/
-def symmPosSemidefSet (p : ℕ) : Set (symmSubmodule p) :=
+@[expose, nolint defsWithUnderscore] def symmPosSemidefSet (p : ℕ) : Set (symmSubmodule p) :=
   {R : symmSubmodule p | (R : Matrix (Fin p) (Fin p) ℝ).PosSemidef}
 
 /-- Unfolding identity for `symmPosSemidefSet`. -/
@@ -169,8 +149,7 @@ theorem isOpen_symmPosDefSet (p : ℕ) : IsOpen (symmPosDefSet p) := by
     (continuous_subtype_val : Continuous (fun R : symmSubmodule p ↦ (R : Matrix (Fin p) (Fin p) ℝ)))
   convert hopen using 1; ext R
   simp only [mem_symmPosDefSet_iff, Set.mem_preimage, Set.mem_ofPred_eq, star_trivial,
-    RCLike.re_to_real]
-  exact ⟨fun hR x hx ↦ hR.dotProduct_mulVec_pos hx, fun hR ↦
+    RCLike.re_to_real]; exact ⟨fun hR x hx ↦ hR.dotProduct_mulVec_pos hx, fun hR ↦
     Matrix.PosDef.of_dotProduct_mulVec_pos (Matrix.isHermitian_iff_isSelfAdjoint.mpr R.2) hR⟩
 
 /-- Every $R \in \mathcal{S}^{p \times p}_{++}$ has strictly positive determinant. -/
@@ -182,7 +161,7 @@ theorem isUnit_of_mem_symmPosDefSet {p : ℕ} {R : symmSubmodule p} (hR : R ∈ 
     IsUnit (R : Matrix (Fin p) (Fin p) ℝ) := hR.isUnit
 
 /-- Symmetric matrix inversion $R \mapsto R^{-1}$ on $\mathcal{S}^{p \times p}$. -/
-def symmInv {p : ℕ} (R : symmSubmodule p) : symmSubmodule p :=
+@[expose, nolint defsWithUnderscore] def symmInv {p : ℕ} (R : symmSubmodule p) : symmSubmodule p :=
   ⟨(R : Matrix (Fin p) (Fin p) ℝ)⁻¹, by
     rw [mem_symmSubmodule_iff, Matrix.IsSymm, Matrix.transpose_nonsing_inv,
       (mem_symmSubmodule_iff.mp R.2).eq]⟩
@@ -216,6 +195,7 @@ theorem dotProduct_inv_mulVec_pos {p : ℕ} {R : symmSubmodule p} (hR : R ∈ sy
 /-- Solution predicate for Tyler's M-estimator fixed-point equation
 $R \in \mathcal{S}^{p \times p}_{++}$ and
 $\frac{p}{n} \sum_{i=1}^{n} \frac{x_i x_i^\top}{x_i^\top R^{-1} x_i} - R = 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsTMESolution {p n : ℕ} (x : Fin n → Fin p → ℝ) (R : symmSubmodule p) : Prop :=
   R ∈ symmPosDefSet p ∧ ((p : ℝ) / (n : ℝ)) •
     (∑ i : Fin n, (x i ⬝ᵥ ((R : Matrix (Fin p) (Fin p) ℝ)⁻¹ *ᵥ x i))⁻¹ •
@@ -275,6 +255,7 @@ theorem IsTMESolution.exists_trace_eq_dim {p n : ℕ} [NeZero p] {x : Fin n → 
 
 /-- Objective function of the Tyler's M-estimator optimization problem:
 $f(R) = \frac{p}{n} \sum_{i=1}^{n} \log(x_i^\top R^{-1} x_i) + \log \det R$. -/
+@[expose, nolint defsWithUnderscore]
 def tmeObjective {p n : ℕ} (x : Fin n → Fin p → ℝ) (R : symmSubmodule p) : ℝ :=
   ((p : ℝ) / (n : ℝ)) *
       (∑ i : Fin n, Real.log (x i ⬝ᵥ ((R : Matrix (Fin p) (Fin p) ℝ)⁻¹ *ᵥ x i))) +
@@ -303,8 +284,7 @@ theorem tmeObjective_smul {p n : ℕ} {x : Fin n → Fin p → ℝ} (hn : 0 < n)
     rw [Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul,
       Real.log_mul (inv_pos.mpr hc).ne' (dotProduct_inv_mulVec_pos hR (hx i)).ne', Real.log_inv]
   simp_rw [hlog_quad, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-    nsmul_eq_mul]
-  rw [hlog_det]; field_simp [hn_ne]; ring
+    nsmul_eq_mul]; rw [hlog_det]; field_simp [hn_ne]; ring
 
 /-! ### Private Smoothness and Derivative Helpers on $\mathcal{S}^{p \times p}_{++}$ -/
 
@@ -458,8 +438,7 @@ private lemma hasDerivAt_finset_prod_one_add_mul {p : ℕ} (μ : Fin p → ℝ) 
       simpa using ((hasDerivAt_id' (0 : ℝ)).mul_const (μ a)).const_add (1 : ℝ)
     rw [show (fun t : ℝ ↦ ∏ j ∈ insert a s, (1 + t * μ j)) =
       fun t : ℝ ↦ (1 + t * μ a) * ∏ j ∈ s, (1 + t * μ j) from funext fun _ ↦ Finset.prod_insert ha,
-      Finset.sum_insert ha]
-    exact (hd_a.mul ih).congr_deriv (by simp)
+      Finset.sum_insert ha]; exact (hd_a.mul ih).congr_deriv (by simp)
 
 private lemma invSqrt_symmPosDef_props {p : ℕ} {R : symmSubmodule p} (hR : R ∈ symmPosDefSet p) :
     let S : symmSubmodule p := matrixFun (fun u ↦ (Real.sqrt u)⁻¹) R
@@ -703,6 +682,7 @@ theorem isTMESolution_of_isMinOn_tmeObjective {p n : ℕ} {x : Fin n → Fin p �
 
 /-- Individual $j$-th subgroup Tyler's M-estimator objective
 $f_j(R) := \frac{p}{n_j} \sum_{i=1}^{n_j} \log((x_i^j)^\top R^{-1} x_i^j) + \log \det R$. -/
+@[expose, nolint defsWithUnderscore]
 def subgroupTMEObj {p r : ℕ} {m : Fin r → ℕ} (x : ∀ j : Fin r, Fin (m j) → Fin p → ℝ)
     (j : Fin r) (R : symmSubmodule p) : ℝ := tmeObjective (x j) R
 
@@ -712,6 +692,7 @@ theorem subgroupTMEObj_def {p r : ℕ} {m : Fin r → ℕ} (x : ∀ j : Fin r, F
 
 /-- Optimal $j$-th subgroup TME value
 $f_j^* := \inf \{ f_j(R) \mid R \in \mathcal{S}^{p \times p}_{++} \}$. -/
+@[expose, nolint defsWithUnderscore]
 def subgroupTMEMin {p r : ℕ} {m : Fin r → ℕ} (x : ∀ j : Fin r, Fin (m j) → Fin p → ℝ)
     (j : Fin r) : ℝ := sInf (subgroupTMEObj x j '' symmPosDefSet p)
 
@@ -720,6 +701,7 @@ theorem subgroupTMEMin_def {p r : ℕ} {m : Fin r → ℕ} (x : ∀ j : Fin r, F
     (j : Fin r) : subgroupTMEMin x j = sInf (subgroupTMEObj x j '' symmPosDefSet p) := rfl
 
 /-- Subgroup TME error $\mathcal{E}_j(R) := f_j(R) - f_j^*$ for subgroup $j$. -/
+@[expose, nolint defsWithUnderscore]
 def subgroupTMEError {p r : ℕ} {m : Fin r → ℕ} (x : ∀ j : Fin r, Fin (m j) → Fin p → ℝ)
     (j : Fin r) (R : symmSubmodule p) : ℝ := subgroupTMEObj x j R - subgroupTMEMin x j
 
@@ -746,14 +728,13 @@ theorem subgroupTMEError_eq_zero_iff_isMinOn {p r : ℕ} {m : Fin r → ℕ}
   rw [subgroupTMEError_def, sub_eq_zero, subgroupTMEMin_def]
   refine ⟨fun heq Y hY ↦ ?_, fun hmin ↦ le_antisymm
     (le_csInf ⟨_, R, hR, rfl⟩ fun _ ⟨Y, hY, hy⟩ ↦ hy ▸ hmin hY) (csInf_le hbdd ⟨R, hR, rfl⟩)⟩
-  change subgroupTMEObj x j R ≤ subgroupTMEObj x j Y
-  rw [heq]; exact csInf_le hbdd ⟨Y, hY, rfl⟩
+  change subgroupTMEObj x j R ≤ subgroupTMEObj x j Y; rw [heq]; exact csInf_le hbdd ⟨Y, hY, rfl⟩
 
 /-- A positive definite matrix $R_f \in \mathcal{S}^{p \times p}_{++}$ is a perfectly fair
 covariance matrix for the multi-subgroup dataset $x$ if all subgroup TME errors coincide:
 $\mathcal{E}_i(R_f) = \mathcal{E}_j(R_f)$ for all $i, j$. -/
-def IsPerfectlyFairCovMat {p r : ℕ} {m : Fin r → ℕ} (x : ∀ j : Fin r, Fin (m j) → Fin p → ℝ)
-    (R_f : symmSubmodule p) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsPerfectlyFairCovMat {p r : ℕ} {m : Fin r → ℕ}
+    (x : ∀ j : Fin r, Fin (m j) → Fin p → ℝ) (R_f : symmSubmodule p) : Prop :=
   R_f ∈ symmPosDefSet p ∧ ∀ i j : Fin r, subgroupTMEError x i R_f = subgroupTMEError x j R_f
 
 /-- Unfolding identity for `IsPerfectlyFairCovMat`. -/
@@ -770,7 +751,7 @@ theorem isPerfectlyFairCovMat_iff {p r : ℕ} {m : Fin r → ℕ}
       ∀ i j : Fin r, subgroupTMEError x i R_f = subgroupTMEError x j R_f := Iff.rfl
 
 /-- Fairness value $\max_{i, j} |\mathcal{E}_i(R) - \mathcal{E}_j(R)|$ across $r > 0$ subgroups. -/
-def fairnessValue {p r : ℕ} [NeZero r] {m : Fin r → ℕ}
+@[expose, nolint defsWithUnderscore] def fairnessValue {p r : ℕ} [NeZero r] {m : Fin r → ℕ}
     (x : ∀ j : Fin r, Fin (m j) → Fin p → ℝ) (R : symmSubmodule p) : ℝ :=
   (Finset.univ : Finset (Fin r × Fin r)).sup' Finset.univ_nonempty
     (fun ij ↦ |subgroupTMEError x ij.1 R - subgroupTMEError x ij.2 R|)
@@ -800,14 +781,13 @@ theorem isPerfectlyFairCovMat_iff_fairnessValue_eq_zero {p r : ℕ} [NeZero r] {
   · rintro ⟨_, hfair⟩; refine le_antisymm ?_ (fairnessValue_nonneg x R_f)
     rw [fairnessValue_def, Finset.sup'_le_iff]; rintro ⟨i, j⟩ _; simp [hfair i j]
   · intro hfv; refine ⟨hR, fun i j ↦ sub_eq_zero.mp (abs_nonpos_iff.mp ?_)⟩
-    rw [← hfv, fairnessValue_def]
-    exact Finset.le_sup' (fun ij : Fin r × Fin r ↦
+    rw [← hfv, fairnessValue_def]; exact Finset.le_sup' (fun ij : Fin r × Fin r ↦
       |subgroupTMEError x ij.1 R_f - subgroupTMEError x ij.2 R_f|) (Finset.mem_univ (i, j))
 
 /-- Objective function of the Fair TME optimization problem:
 $\mu_1 \sum_{j=1}^{r} \mathcal{E}_j(R) +
 \frac{\mu_2}{2} \sum_{1 \le i < j \le r} (\mathcal{E}_i(R) - \mathcal{E}_j(R))^2$. -/
-def fairTMEObj {p r : ℕ} (μ₁ μ₂ : ℝ) {m : Fin r → ℕ}
+@[expose, nolint defsWithUnderscore] def fairTMEObj {p r : ℕ} (μ₁ μ₂ : ℝ) {m : Fin r → ℕ}
     (x : ∀ j : Fin r, Fin (m j) → Fin p → ℝ) (R : symmSubmodule p) : ℝ :=
   μ₁ * (∑ j : Fin r, subgroupTMEError x j R) + (μ₂ / 2) *
     ∑ ij ∈ (Finset.univ ×ˢ Finset.univ).filter (fun ij : Fin r × Fin r ↦ ij.1 < ij.2),
@@ -854,20 +834,18 @@ theorem fairTMEObj_eq_zero_iff {p r : ℕ} {μ₁ μ₂ : ℝ} (hμ₁ : 0 < μ�
         hμ₁.ne'
     have herr0 : ∀ j : Fin r, subgroupTMEError x j R_star = 0 := fun j ↦
       (Finset.sum_eq_zero_iff_of_nonneg fun k _ ↦ subgroupTMEError_nonneg hR (hbdd k)).mp
-        hsum_err j (Finset.mem_univ j)
-    exact ⟨⟨hR, fun i j ↦ by rw [herr0 i, herr0 j]⟩,
+        hsum_err j (Finset.mem_univ j); exact ⟨⟨hR, fun i j ↦ by rw [herr0 i, herr0 j]⟩,
       fun j ↦ (subgroupTMEError_eq_zero_iff_isMinOn hR (hbdd j)).mp (herr0 j)⟩
   · rintro ⟨_, hmin⟩
     have herr0 : ∀ j : Fin r, subgroupTMEError x j R_star = 0 := fun j ↦
-      (subgroupTMEError_eq_zero_iff_isMinOn hR (hbdd j)).mpr (hmin j)
-    simp [herr0]
+      (subgroupTMEError_eq_zero_iff_isMinOn hR (hbdd j)).mpr (hmin j); simp [herr0]
 
 /-! ### Unconstrained Square and Matrix-Exponential Fair TME Reformulations -/
 
 /-- Inverse-variable subgroup TME error
 $\hat{\mathcal{E}}_j(Z) := \frac{p}{n_j} \sum_{i=1}^{n_j} \log((x_i^j)^\top Z x_i^j)
 - \log \det Z - f_j^*$. -/
-def hatSubgroupTMEError {p r : ℕ} {m : Fin r → ℕ}
+@[expose, nolint defsWithUnderscore] def hatSubgroupTMEError {p r : ℕ} {m : Fin r → ℕ}
     (x : ∀ j : Fin r, Fin (m j) → Fin p → ℝ) (j : Fin r) (Z : symmSubmodule p) : ℝ :=
   ((p : ℝ) / (m j : ℝ)) *
     (∑ i : Fin (m j), Real.log (x j i ⬝ᵥ ((Z : Matrix (Fin p) (Fin p) ℝ) *ᵥ x j i))) -
@@ -883,7 +861,7 @@ theorem hatSubgroupTMEError_def {p r : ℕ} {m : Fin r → ℕ}
 /-- Unconstrained square reformulation objective
 $\mu_1 \sum_{j=1}^{r} \hat{\mathcal{E}}_j(U^2) + \frac{\mu_2}{2}
 \sum_{1 \le i < j \le r} (\hat{\mathcal{E}}_i(U^2) - \hat{\mathcal{E}}_j(U^2))^2$. -/
-def fairTMEUnconSqObj {p r : ℕ} (μ₁ μ₂ : ℝ) {m : Fin r → ℕ}
+@[expose, nolint defsWithUnderscore] def fairTMEUnconSqObj {p r : ℕ} (μ₁ μ₂ : ℝ) {m : Fin r → ℕ}
     (x : ∀ j : Fin r, Fin (m j) → Fin p → ℝ) (U : symmSubmodule p) : ℝ :=
   μ₁ * (∑ j : Fin r, hatSubgroupTMEError x j (symmMatPow 2 U)) + (μ₂ / 2) *
     ∑ ij ∈ (Finset.univ ×ˢ Finset.univ).filter (fun ij : Fin r × Fin r ↦ ij.1 < ij.2),
@@ -969,8 +947,7 @@ theorem fairTME_uncon_sq_min_iff {p r : ℕ} (μ₁ μ₂ : ℝ) {m : Fin r → 
     change fairTMEObj μ₁ μ₂ x (symmInv (symmMatPow 2 U_star)) ≤
       fairTMEObj μ₁ μ₂ x (symmInv (symmMatPow 2 U))
     rw [← fairTMEUnconSqObj_eq_fairTMEObj_inv_sq μ₁ μ₂ x hU,
-      ← fairTMEUnconSqObj_eq_fairTMEObj_inv_sq μ₁ μ₂ x hU_unit]
-    exact hmin hU_unit
+      ← fairTMEUnconSqObj_eq_fairTMEObj_inv_sq μ₁ μ₂ x hU_unit]; exact hmin hU_unit
   · intro hmin U hU'
     change fairTMEUnconSqObj μ₁ μ₂ x U_star ≤ fairTMEUnconSqObj μ₁ μ₂ x U
     rw [fairTMEUnconSqObj_eq_fairTMEObj_inv_sq μ₁ μ₂ x hU,
@@ -979,7 +956,7 @@ theorem fairTME_uncon_sq_min_iff {p r : ℕ} (μ₁ μ₂ : ℝ) {m : Fin r → 
 
 /-- Unconstrained matrix-exponential Fair TME objective
 $R \mapsto \mathrm{fairTMEObj}\;\mu_1\;\mu_2\;x\;(e^R)$ on $\mathcal{S}^{p \times p}$. -/
-def fairTMEUnconExpObj {p r : ℕ} (μ₁ μ₂ : ℝ) {m : Fin r → ℕ}
+@[expose, nolint defsWithUnderscore] def fairTMEUnconExpObj {p r : ℕ} (μ₁ μ₂ : ℝ) {m : Fin r → ℕ}
     (x : ∀ j : Fin r, Fin (m j) → Fin p → ℝ) (R : symmSubmodule p) : ℝ :=
   fairTMEObj μ₁ μ₂ x (matrixFun Real.exp R)
 
@@ -1098,8 +1075,7 @@ private lemma matDirDeriv2_congr_eventuallyEq {p : ℕ} {F₁ F₂ : symmSubmodu
     matDirDeriv2 F₁ Y K₁ K₂ = matDirDeriv2 F₂ Y K₁ K₂ := by
   have hgrad_eq : matGrad F₁ =ᶠ[𝓝 Y] matGrad F₂ := by
     obtain ⟨U, hU_sub, hU_open, hYU⟩ := mem_nhds_iff.mp heq
-    filter_upwards [hU_open.mem_nhds hYU] with Z hZ
-    simp only [matGrad_def, gradient]
+    filter_upwards [hU_open.mem_nhds hYU] with Z hZ; simp only [matGrad_def, gradient]
     rw [(Filter.eventuallyEq_iff_exists_mem.mpr ⟨U, hU_open.mem_nhds hZ, hU_sub⟩ :
       F₁ =ᶠ[𝓝 Z] F₂).fderiv_eq]
   rw [matDirDeriv2_def, matDirDeriv2_def, matHessian_def, matHessian_def]
@@ -1168,7 +1144,7 @@ theorem fairTMEUnconExpObj_chain_rule {p r : ℕ} (μ₁ μ₂ : ℝ) {m : Fin r
 /-- Explicit centered two-subgroup dataset in $\mathbb{R}^2$ ($p = 2$, $r = 2$, $n_1 = n_2 = 3$):
 subgroup $0$ has samples $(1, 0), (-1/2, 1), (-1/2, -1)$ and subgroup $1$ has samples
 $(0, 1), (1, -1/2), (-1, -1/2)$. -/
-def witnessDataset : ∀ _ : Fin 2, Fin 3 → Fin 2 → ℝ
+@[expose, nolint defsWithUnderscore] def witnessDataset : ∀ _ : Fin 2, Fin 3 → Fin 2 → ℝ
   | 0 => ![![1, 0], ![-1 / 2, 1], ![-1 / 2, -1]]
   | 1 => ![![0, 1], ![1, -1 / 2], ![-1, -1 / 2]]
 
@@ -1185,24 +1161,24 @@ theorem witnessDataset_centered (j : Fin 2) : ∑ i : Fin 3, witnessDataset j i 
   ext k; fin_cases j <;> fin_cases k <;> norm_num [witnessDataset, Fin.sum_univ_three]
 
 /-- Every sample point in `witnessDataset` is nonzero. -/
-theorem witnessDataset_ne_zero (j : Fin 2) (i : Fin 3) : witnessDataset j i ≠ 0 := by
-  intro h; fin_cases j <;> fin_cases i
-  · have := congrFun h 0; norm_num [witnessDataset] at this
-  · have := congrFun h 1; norm_num [witnessDataset] at this
-  · have := congrFun h 1; norm_num [witnessDataset] at this
-  · have := congrFun h 1; norm_num [witnessDataset] at this
-  · have := congrFun h 0; norm_num [witnessDataset] at this
-  · have := congrFun h 0; norm_num [witnessDataset] at this
+theorem witnessDataset_ne_zero : ∀ (j : Fin 2) (i : Fin 3), witnessDataset j i ≠ 0
+  | 0, 0 => fun h ↦ by have := congrFun h 0; norm_num [witnessDataset] at this
+  | 0, 1 => fun h ↦ by have := congrFun h 1; norm_num [witnessDataset] at this
+  | 0, 2 => fun h ↦ by have := congrFun h 1; norm_num [witnessDataset] at this
+  | 1, 0 => fun h ↦ by have := congrFun h 1; norm_num [witnessDataset] at this
+  | 1, 1 => fun h ↦ by have := congrFun h 0; norm_num [witnessDataset] at this
+  | 1, 2 => fun h ↦ by have := congrFun h 0; norm_num [witnessDataset] at this
 
 /-- Identity covariance matrix $I_2 \in \mathcal{S}^{2 \times 2}$. -/
+@[nolint defsWithUnderscore]
 def witnessCovId : symmSubmodule 2 := ⟨1, by simp [mem_symmSubmodule_iff]⟩
 
 /-- Subgroup-$0$ optimal covariance matrix $\mathrm{Diag}(1, 4/3) \in \mathcal{S}^{2 \times 2}$. -/
-def witnessCovOpt0 : symmSubmodule 2 :=
+@[nolint defsWithUnderscore] def witnessCovOpt0 : symmSubmodule 2 :=
   ⟨Matrix.diagonal ![1, 4 / 3], by simp [mem_symmSubmodule_iff]⟩
 
 /-- Subgroup-$1$ optimal covariance matrix $\mathrm{Diag}(4/3, 1) \in \mathcal{S}^{2 \times 2}$. -/
-def witnessCovOpt1 : symmSubmodule 2 :=
+@[nolint defsWithUnderscore] def witnessCovOpt1 : symmSubmodule 2 :=
   ⟨Matrix.diagonal ![4 / 3, 1], by simp [mem_symmSubmodule_iff]⟩
 
 /-- `witnessCovId` belongs to $\mathcal{S}^{2 \times 2}_{++}$. -/
@@ -1266,7 +1242,7 @@ private lemma log_four_thirds_le_subgroupTMEObj_zero {R : symmSubmodule 2}
   have hA : A.PosDef := hR.inv
   have hAsymm : A 1 0 = A 0 1 := by
     have hT : Aᵀ = A := by
-      rw [← Matrix.conjTranspose_eq_transpose_of_trivial]; exact hA.isHermitian.eq
+      simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using hA.isHermitian.eq
     exact congrFun (congrFun hT 0) 1
   let a := A 0 0; let b := A 0 1; let d := A 1 1
   have hp1_pos := dotProduct_inv_mulVec_pos hR (witnessDataset_ne_zero 0 0)
@@ -1482,6 +1458,36 @@ theorem not_isPerfectlyFairCovMat_witnessCovOpt0 :
     exact lt_of_lt_of_le herr1_pos hle
   exact ⟨hfv_pos, fun hfair ↦ hfv_pos.ne'
     ((isPerfectlyFairCovMat_iff_fairnessValue_eq_zero witnessCovOpt0_mem_symmPosDefSet).mp hfair)⟩
+
+/-- Singular totalization counterexample for `fairTMEUnconSqObj`: on `witnessDataset` with
+$(\mu_1, \mu_2) = (1, 0)$, Lean's `Real.log 0 = 0` yields `fairTMEUnconSqObj 1 0 witnessDataset 0 =
+-2 * Real.log (4 / 3) < 0`, whereas every nonsingular `U` gives a nonnegative value, so no
+`IsUnit U` globally minimizes `fairTMEUnconSqObj 1 0 witnessDataset` over `Set.univ`. -/
+theorem fairTME_uncon_sq_singular_totalization_counterexample :
+    fairTMEUnconSqObj 1 0 witnessDataset 0 = -2 * Real.log (4 / 3) ∧
+      fairTMEUnconSqObj 1 0 witnessDataset 0 < 0 ∧
+      (∀ U : symmSubmodule 2, IsUnit (U : Matrix (Fin 2) (Fin 2) ℝ) →
+        0 ≤ fairTMEUnconSqObj 1 0 witnessDataset U) ∧
+      (∀ U : symmSubmodule 2, IsUnit (U : Matrix (Fin 2) (Fin 2) ℝ) →
+        ¬ IsMinOn (fairTMEUnconSqObj 1 0 witnessDataset) Set.univ U) := by
+  have hzero : fairTMEUnconSqObj 1 0 witnessDataset 0 = -2 * Real.log (4 / 3) := by
+    have hhat : ∀ j : Fin 2, hatSubgroupTMEError witnessDataset j
+        (symmMatPow 2 (0 : symmSubmodule 2)) = -Real.log (4 / 3) := fun j ↦ by
+      rw [hatSubgroupTMEError_def, coe_symmMatPow, Submodule.coe_zero, sq, Matrix.zero_mul,
+        Matrix.det_zero, Real.log_zero, subgroupTMEMin_witnessDataset]
+      simp
+    simp only [fairTMEUnconSqObj_def, hhat, Fin.sum_univ_two, zero_div, zero_mul, add_zero,
+      one_mul]; ring
+  have hnonneg : ∀ U : symmSubmodule 2, IsUnit (U : Matrix (Fin 2) (Fin 2) ℝ) →
+      0 ≤ fairTMEUnconSqObj 1 0 witnessDataset U := fun U hU ↦ by
+    rw [fairTMEUnconSqObj_eq_fairTMEObj_inv_sq 1 0 witnessDataset hU]
+    exact fairTMEObj_nonneg zero_le_one le_rfl bddBelow_witnessDataset
+      (symmInv_mem_symmPosDefSet (symmMatPow_two_mem_symmPosDefSet_iff_isUnit.mpr hU))
+  refine ⟨hzero, by rw [hzero]; linarith [Real.log_pos (by norm_num : (1 : ℝ) < 4 / 3)], hnonneg,
+    fun U hU hmin ↦ by
+      have h1 : (0 : ℝ) ≤ -2 * Real.log (4 / 3) :=
+        hzero ▸ (hnonneg U hU).trans (hmin (Set.mem_univ (0 : symmSubmodule 2)))
+      linarith [Real.log_pos (by norm_num : (1 : ℝ) < 4 / 3)]⟩
 
 end Papers.arxiv_2209_01229
 end

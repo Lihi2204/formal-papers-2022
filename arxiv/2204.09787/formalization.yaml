@@ -48,14 +48,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See README.md (Formalization Notes): (1) Lemma F.7 (pinelis) requires initial-zero M_0 = 0 and deterministic step-wise L^inf increment bounds rather than pathwise quadratic variation (disproved via pinelis_pathwise_counterexample, sharply repaired via HilbertPinelis.martingale_measureReal_exists_le_norm_ge_le); (2) HasLinearApprox.backward_mem_hull uses mu_S-a.e. inclusion matching L^1(S) densities so LinearKernelAsmp1.asmp1_ver holds unconditionally on arbitrary state spaces; (3) LinearBridge.hasInvertibleEmission adds uniform boundedness hbdd for infinite theta-varying emissions (fixing Lemma A.3's suppressed theta-index, witnessed by the counterexample exists_linearKernelPOMDP_hasBridgeRKHSKernel_not_hasInvertibleEmission); (4) pointwise Bridge.bridge_property, Bellman.lemma_blemma_cond, and Bellman.lemma_coro1_cond include hpos/hint regularity guards (discharged in unconditional trajectory and linear-kernel versions); (5) forwardStateDensitySet uses 1 <= h <= H, obsTripleDensitySet uses shifted 2 <= h <= H, and RegretTransform.lemma_regret_transform repairs the s_{h-1} marginal index typo."
+  divergences: "See README.md (Formalization Notes): (1) Lemma F.7 (appendix.tex:1878-1887) requires initial-zero M_0 = 0 and deterministic step-wise L^inf increment bounds rather than pathwise quadratic variation (disproved via pinelis_pathwise_counterexample, sharply repaired via HilbertPinelis.martingale_measureReal_exists_norm_ge_le and HilbertPinelis.martingale_measureReal_exists_le_norm_ge_le); (2) HasLinearApprox.backward_mem_hull uses mu_S-a.e. inclusion matching L^1(S) densities so LinearKernelAsmp1.asmp1_ver holds unconditionally on arbitrary state spaces, and HasInvertibleEmission states the bridge operator via an integral kernel Z with pointwise column L^1 bound l1_Z_le <= gamma and pointwise left_inv_on_span (matching appendix.tex:781, 1482, 1690); (3) LinearBridge.hasInvertibleEmission adds uniform boundedness hbdd for infinite theta-varying emissions (fixing Lemma A.5's suppressed theta-index, witnessed by the counterexample exists_linearKernelPOMDP_hasBridgeRKHSKernel_not_hasInvertibleEmission); (4) pointwise Bridge.bridge_property, Bellman.lemma_blemma_cond, and Bellman.lemma_coro1_cond include hpos/hint regularity guards (discharged in bridge_property_zero, Trajectory.bridge_property_ae, lemma_blemma_cond_zero, lemma_blemma_traj, lemma_coro1_traj, and LinearKernelPOMDP.bridge_property); (5) forwardStateDensitySet uses 1 <= h <= H, obsTripleDensitySet uses shifted 2 <= h <= H, and RegretTransform.lemma_regret_transform repairs the s_{h-1} marginal index typo."
 
 review:
   status: "agent-reviewed"

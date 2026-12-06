@@ -1,0 +1,194 @@
+✖ [2/159] Running PaperLib.GroupTheory.ElementOrderMean.Basic
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/GroupTheory/ElementOrderMean/Basic.lean
+✖ [4/159] Running PaperLib.GroupTheory.ElementOrderMean.SemidirectProd
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/GroupTheory/ElementOrderMean/SemidirectProd.lean
+✔ [3694/3881] Built TauCeti.Algebra.Group.Subgroup.ModularLaw (2.5s)
+✔ [3828/3953] Built TauCeti.Logic.Equiv.Pi (1.5s)
+✖ [4140/4259] Running PaperLib.GroupTheory.Gaschutz.FrattiniSplitting
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/GroupTheory/Gaschutz/FrattiniSplitting.lean
+✖ [4142/4259] Running Papers.arxiv_2212_13770.Properties
+error: Papers/arxiv_2212_13770/Properties.lean: bad import 'PaperLib.GroupTheory.ElementOrderMean.Basic'
+error: Papers/arxiv_2212_13770/Properties.lean: bad import 'PaperLib.GroupTheory.ElementOrderMean.SemidirectProd'
+error: Papers/arxiv_2212_13770/Properties.lean: bad import 'PaperLib.GroupTheory.Gaschutz.FrattiniSplitting'
+✖ [4400/4905] Running PaperLib.GroupTheory.ElementOrderMean.IndexCriteria
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/GroupTheory/ElementOrderMean/IndexCriteria.lean
+✔ [4490/4939] Built TauCeti.Algebra.Group.Subgroup.Map (5.5s)
+✔ [4506/4943] Built TauCeti.Algebra.Group.Equiv.Pi (4.2s)
+✔ [4563/4967] Built TauCeti.GroupTheory.TrivialIntersection (6.7s)
+✔ [4564/4967] Built TauCeti.GroupTheory.Commutator (7.1s)
+✖ [4575/4969] Running Papers.arxiv_2212_13770.PNilpotency
+error: Papers/arxiv_2212_13770/PNilpotency.lean: bad import 'PaperLib.GroupTheory.ElementOrderMean.Basic'
+error: Papers/arxiv_2212_13770/PNilpotency.lean: bad import 'PaperLib.GroupTheory.ElementOrderMean.IndexCriteria'
+error: Papers/arxiv_2212_13770/PNilpotency.lean: bad import 'PaperLib.GroupTheory.ElementOrderMean.SemidirectProd'
+error: Papers/arxiv_2212_13770/PNilpotency.lean: bad import 'Papers.arxiv_2212_13770.Properties'
+✔ [4576/4969] Built PaperLib.GroupTheory.Subgroup.NormalSubgroup (9.8s)
+✖ [4578/4969] Running PaperLib.GroupTheory.ElementOrderMean.SumDihedralCriteria
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/GroupTheory/ElementOrderMean/SumDihedralCriteria.lean
+✔ [4580/4969] Built TauCeti.GroupTheory.GroupAction.ConjAct (8.0s)
+✔ [4581/4969] Built TauCeti.Algebra.Group.TypeTags.Hom (6.0s)
+✔ [4599/4975] Built PaperLib.GroupTheory.SubgroupGrowth.Defs (10s)
+✔ [4601/4975] Built TauCeti.GroupTheory.QuotientGroup.MulAut (8.0s)
+✔ [4714/4975] Built TauCeti.Algebra.Group.Subgroup.ZPowers (11s)
+✔ [4747/4979] Built TauCeti.GroupTheory.SpecificGroups.Quaternion.Basic (11s)
+✔ [4759/4983] Built TauCeti.GroupTheory.PGroup (12s)
+✔ [4809/5011] Built TauCeti.Algebra.Exact.Hom (10s)
+✔ [4917/5047] Built TauCeti.Algebra.Module.ZMod.MulAut (11s)
+✔ [4919/5047] Built TauCeti.GroupTheory.GroupAction.Free (10s)
+✔ [4933/5051] Built TauCeti.RingTheory.RootsOfUnity.ZMod (12s)
+✔ [4962/5063] Built TauCeti.Algebra.Module.ZMod.Span.Basic (12s)
+✔ [4970/5063] Built TauCeti.GroupTheory.Index.Basic (13s)
+✔ [4993/5117] Built TauCeti.Data.ZMod.Divisibility (12s)
+✔ [5035/5137] Built TauCeti.GroupTheory.Solvable (9.5s)
+✔ [5040/5147] Built TauCeti.GroupTheory.Perm.FinThree.Basic (9.8s)
+✔ [5106/5223] Built TauCeti.GroupTheory.Perm.FinFour.Matching (20s)
+✔ [5109/5225] Built TauCeti.GroupTheory.Complement.Local (9.7s)
+✔ [5143/5259] Built PaperLib.GroupTheory.Subgroup.ChiefSeries (11s)
+✔ [5803/5945] Built TauCeti.GroupTheory.FiniteGroupClass (11s)
+✔ [5805/5945] Built TauCeti.GroupTheory.PLowerCentralSeries (11s)
+✔ [5966/6077] Built TauCeti.Algebra.Module.ZMod.Extend (11s)
+✔ [6089/6297] Built TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic (12s)
+✔ [6139/6373] Built TauCeti.GroupTheory.Index.Map (8.8s)
+✔ [6359/6597] Built TauCeti.GroupTheory.Perm.FinThree.Alternating (7.7s)
+✔ [6401/6621] Built TauCeti.GroupTheory.ExponentPrime (9.6s)
+✔ [6531/6737] Built TauCeti.Algebra.Module.ZMod.Injective (9.2s)
+✔ [6819/7005] Built TauCeti.GroupTheory.Frattini (11s)
+✔ [7000/7139] Built TauCeti.GroupTheory.Finiteness (10s)
+✔ [7093/7189] Built PaperLib.GroupTheory.Finite.Hall.PiGroup (4.9s)
+✔ [7146/7219] Built PaperLib.GroupTheory.PGroup.AgemoOhm (6.1s)
+✔ [7147/7225] Built TauCeti.GroupTheory.Perm.FinFour.Alternating (4.2s)
+✔ [7161/7235] Built PaperLib.GroupTheory.QuotientGroup.CentralQuotient (12s)
+✔ [7163/7245] Built TauCeti.SetTheory.Cardinal.Finite (4.9s)
+✔ [7164/7251] Built TauCeti.GroupTheory.FrobeniusKernel (7.8s)
+✔ [7167/7251] Built TauCeti.Algebra.Group.ConjFinite (5.0s)
+✔ [7183/7269] Built TauCeti.Algebra.Module.ZMod.Dual (8.7s)
+✔ [7187/7269] Built TauCeti.Algebra.Subalgebra.Center (9.9s)
+✔ [7189/7269] Built TauCeti.RingTheory.LocalRing.Basic (7.0s)
+✔ [7193/7279] Built TauCeti.LinearAlgebra.Trace.Basic (8.5s)
+✔ [7195/7279] Built TauCeti.LinearAlgebra.End.Basic (8.2s)
+✔ [7202/7279] Built TauCeti.Algebra.Module.Equiv.Basic (7.9s)
+✔ [7203/7285] Built TauCeti.LinearAlgebra.End.Centralizer (9.1s)
+✔ [7205/7285] Built TauCeti.RingTheory.SimpleModule.Basic (9.0s)
+✔ [7209/7285] Built PaperLib.GroupTheory.Finite.Hall.Basic (10s)
+✔ [7210/7285] Built TauCeti.Algebra.Group.Conj (8.4s)
+✔ [7211/7289] Built PaperLib.GroupTheory.Finite.Fitting (10s)
+✔ [7215/7289] Built TauCeti.RepresentationTheory.Intertwining (13s)
+✔ [7216/7289] Built PaperLib.GroupTheory.SubgroupGrowth.Basic (14s)
+✔ [7218/7289] Built TauCeti.RepresentationTheory.CharacterTable.ClassSum.Basic (8.2s)
+✔ [7221/7289] Built TauCeti.LinearAlgebra.TensorProduct.Basic (14s)
+✔ [7223/7303] Built TauCeti.Analysis.RCLike.Sum (10s)
+✔ [7225/7303] Built TauCeti.Algebra.Polynomial.Degree.Operations (7.3s)
+✔ [7229/7303] Built TauCeti.Algebra.Polynomial.Taylor (9.6s)
+✔ [7233/7305] Built TauCeti.Algebra.Polynomial.BigOperators (8.7s)
+✔ [7235/7305] Built TauCeti.Algebra.Matrix.Pi (9.9s)
+✔ [7237/7309] Built TauCeti.RingTheory.KrullSchmidt.Indecomposable (9.6s)
+✔ [7239/7315] Built TauCeti.RepresentationTheory.Character.Basic (10s)
+✔ [7241/7315] Built TauCeti.LinearAlgebra.End.Aeval (9.5s)
+✔ [7242/7315] Built TauCeti.RingTheory.Semisimple.Schur (10s)
+✔ [7245/7325] Built TauCeti.LinearAlgebra.Matrix.Block (7.0s)
+✔ [7263/7343] Built PaperLib.GroupTheory.PGroup.Frattini (17s)
+✔ [7273/7355] Built PaperLib.GroupTheory.Finite.Hall.Solvable (11s)
+✔ [7275/7355] Built TauCeti.RingTheory.Semisimple.DoubleCentralizer (12s)
+✔ [7277/7359] Built TauCeti.RepresentationTheory.Subrepresentation (11s)
+✔ [7279/7359] Built TauCeti.Algebra.BigOperators.Group.List (8.2s)
+✔ [7280/7373] Built TauCeti.Algebra.BigOperators.Finset.Range (12s)
+✔ [7290/7379] Built TauCeti.Algebra.Group.Subgroup.Finite (8.5s)
+✔ [7293/7379] Built TauCeti.LinearAlgebra.TensorProduct.Basis (10s)
+✔ [7295/7381] Built TauCeti.LinearAlgebra.Matrix.Diagonal (10s)
+✔ [7297/7383] Built TauCeti.Algebra.Group.Subgroup.Pointwise (9.3s)
+✔ [7299/7383] Built TauCeti.GroupTheory.Coset.Basic (11s)
+✔ [7304/7389] Built TauCeti.Algebra.Polynomial.Reverse (12s)
+✔ [7307/7389] Built TauCeti.RingTheory.Polynomial.Resultant.Basic (13s)
+✔ [7312/7397] Built TauCeti.CategoryTheory.Linear.Endomorphism (10s)
+✔ [7371/7469] Built TauCeti.CategoryTheory.Skeletal (5.4s)
+✔ [7375/7471] Built TauCeti.RepresentationTheory.CharacterTable.ClassFunction (14s)
+✔ [7379/7471] Built PaperLib.GroupTheory.SubgroupGrowth.Polycyclic (17s)
+✔ [7380/7471] Built TauCeti.CategoryTheory.Linear.FullyFaithful (7.0s)
+✔ [7384/7477] Built TauCeti.RepresentationTheory.Coset (9.9s)
+✔ [7387/7477] Built TauCeti.RepresentationTheory.Quotient (6.0s)
+✔ [7388/7477] Built TauCeti.RepresentationTheory.Rep.Subrepresentation (8.1s)
+✔ [7391/7477] Built TauCeti.LinearAlgebra.TensorProduct.Separation (7.0s)
+✔ [7393/7477] Built TauCeti.Data.Finsupp.MapDomain (5.6s)
+✔ [7395/7483] Built PaperLib.GroupTheory.Finite.UpperPSeries (13s)
+✔ [7397/7483] Built TauCeti.GroupTheory.QuotientGroup.Basic (7.5s)
+✔ [7399/7483] Built TauCeti.LinearAlgebra.Matrix.Polynomial (7.7s)
+✔ [7401/7483] Built TauCeti.LinearAlgebra.Trace.Pi (6.6s)
+✔ [7405/7491] Built TauCeti.RepresentationTheory.Rep.ChangeOfGroup (13s)
+✔ [7410/7499] Built TauCeti.LinearAlgebra.Matrix.Charpoly.Reverse (9.0s)
+✔ [7412/7499] Built TauCeti.LinearAlgebra.Span.IntegralDescent (7.2s)
+✖ [7426/7524] Running Papers.arxiv_2212_13770.MainResults
+error: Papers/arxiv_2212_13770/MainResults.lean: bad import 'PaperLib.GroupTheory.ElementOrderMean.Basic'
+error: Papers/arxiv_2212_13770/MainResults.lean: bad import 'PaperLib.GroupTheory.ElementOrderMean.SemidirectProd'
+error: Papers/arxiv_2212_13770/MainResults.lean: bad import 'PaperLib.GroupTheory.ElementOrderMean.SumDihedralCriteria'
+error: Papers/arxiv_2212_13770/MainResults.lean: bad import 'Papers.arxiv_2212_13770.PNilpotency'
+error: Papers/arxiv_2212_13770/MainResults.lean: bad import 'Papers.arxiv_2212_13770.Properties'
+✖ [7428/7524] Running Papers.arxiv_2212_13770.Sharpness
+error: Papers/arxiv_2212_13770/Sharpness.lean: bad import 'PaperLib.GroupTheory.ElementOrderMean.Basic'
+✖ [7430/7524] Running PaperLib.GroupTheory.ElementOrderMean.SimpleCyclicIndex
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/GroupTheory/ElementOrderMean/SimpleCyclicIndex.lean
+✖ [7432/7524] Running Papers.arxiv_2212_13770.SolvabilityRemark
+error: Papers/arxiv_2212_13770/SolvabilityRemark.lean: bad import 'PaperLib.GroupTheory.ElementOrderMean.Basic'
+error: Papers/arxiv_2212_13770/SolvabilityRemark.lean: bad import 'PaperLib.GroupTheory.ElementOrderMean.SimpleCyclicIndex'
+✔ [7435/7524] Built TauCeti.RepresentationTheory.FDRep.Basic (15s)
+✔ [7437/7524] Built TauCeti.CategoryTheory.Action.Restriction (7.0s)
+✔ [7439/7524] Built TauCeti.RingTheory.Semisimple.CentralCharacter (9.4s)
+✔ [7441/7524] Built TauCeti.RepresentationTheory.CharacterTable.ClassSum.Representation (8.2s)
+✔ [7443/7524] Built TauCeti.Algebra.MonoidAlgebra.MapDomain (7.3s)
+✔ [7445/7524] Built TauCeti.RepresentationTheory.CharacterTable.ClassSum.Basis (11s)
+✔ [7447/7524] Built TauCeti.RepresentationTheory.CharacterTable.Pairing (11s)
+✔ [7449/7524] Built TauCeti.LinearAlgebra.Matrix.Charpoly.Resultant (7.0s)
+✔ [7451/7524] Built TauCeti.RingTheory.PowerBasis (6.8s)
+✔ [7453/7524] Built TauCeti.RepresentationTheory.Irreducible (9.9s)
+✔ [7455/7524] Built TauCeti.RingTheory.IntegralClosure.Rat (7.5s)
+✔ [7457/7524] Built TauCeti.RepresentationTheory.Simple.Basic (11s)
+✔ [7459/7524] Built PaperLib.GroupTheory.Nilpotent.Supersolvable (13s)
+✔ [7461/7524] Built TauCeti.RepresentationTheory.Induction.ClassFunction (9.6s)
+✔ [7463/7524] Built PaperLib.GroupTheory.Finite.PCriterion (11s)
+✔ [7465/7524] Built TauCeti.RepresentationTheory.RelativeNorm (11s)
+✔ [7467/7524] Built TauCeti.RingTheory.RootsOfUnity.Adjoin (4.2s)
+✔ [7469/7524] Built TauCeti.RepresentationTheory.CharacterTable.Independence (5.7s)
+✔ [7471/7524] Built TauCeti.LinearAlgebra.Matrix.Charpoly.Roots (4.7s)
+✔ [7473/7524] Built TauCeti.RepresentationTheory.CharacterTable.Wedderburn (5.9s)
+✔ [7475/7524] Built TauCeti.RepresentationTheory.Induction.Restriction (4.2s)
+✔ [7477/7524] Built TauCeti.RepresentationTheory.CharacterTable.ClassSum.Integral (6.8s)
+✔ [7479/7524] Built TauCeti.RepresentationTheory.AsModule (7.9s)
+✔ [7481/7524] Built TauCeti.RepresentationTheory.CharacterTable.BlockRepresentation (4.4s)
+✔ [7483/7524] Built TauCeti.RepresentationTheory.CharacterTable.CentralCharacter (3.0s)
+✔ [7485/7524] Built TauCeti.LinearAlgebra.End.FiniteOrder (5.3s)
+✔ [7487/7524] Built TauCeti.RepresentationTheory.Finsupp (3.6s)
+✔ [7489/7524] Built TauCeti.RepresentationTheory.FiniteIndex (10s)
+✔ [7491/7524] Built TauCeti.RepresentationTheory.CharacterTable.Kernel (4.9s)
+✔ [7493/7524] Built TauCeti.RepresentationTheory.CharacterTable.Completeness (5.9s)
+✔ [7495/7524] Built TauCeti.RepresentationTheory.CharacterTable.Values (5.5s)
+✔ [7497/7524] Built TauCeti.RepresentationTheory.Invariants (8.2s)
+✔ [7499/7524] Built TauCeti.RepresentationTheory.Induction.Basic (4.5s)
+✔ [7501/7524] Built TauCeti.RepresentationTheory.CharacterTable.Degree (3.2s)
+✔ [7503/7524] Built TauCeti.RepresentationTheory.CharacterTable.Table (4.9s)
+✔ [7505/7524] Built TauCeti.RepresentationTheory.Induction.FiniteDimensional.Basic (9.5s)
+✔ [7507/7524] Built TauCeti.RepresentationTheory.CharacterTable.VirtualCharacter (5.1s)
+✔ [7509/7524] Built TauCeti.RepresentationTheory.Induction.Character (2.0s)
+✔ [7511/7524] Built TauCeti.RepresentationTheory.Induction.VirtualCharacter (2.5s)
+✔ [7513/7524] Built TauCeti.RepresentationTheory.Induction.FiniteDimensional.Adjunction (10s)
+✔ [7515/7524] Built TauCeti.RepresentationTheory.Induction.FrobeniusReciprocity (3.4s)
+✔ [7517/7524] Built TauCeti.RepresentationTheory.Induction.TrivialIntersection (2.9s)
+✔ [7519/7524] Built TauCeti.RepresentationTheory.Induction.ExceptionalCharacter (5.6s)
+✔ [7521/7524] Built TauCeti.RepresentationTheory.FrobeniusGroup.Basic (3.9s)
+✔ [7523/7524] Built PaperLib.GroupTheory.Nilpotent.FiniteSupersolvable (4.8s)
+Some required targets logged failures:
+- PaperLib.GroupTheory.ElementOrderMean.Basic
+- PaperLib.GroupTheory.ElementOrderMean.SemidirectProd
+- PaperLib.GroupTheory.Gaschutz.FrattiniSplitting
+- Papers.arxiv_2212_13770.Properties
+- PaperLib.GroupTheory.ElementOrderMean.IndexCriteria
+- Papers.arxiv_2212_13770.PNilpotency
+- PaperLib.GroupTheory.ElementOrderMean.SumDihedralCriteria
+- Papers.arxiv_2212_13770.MainResults
+- Papers.arxiv_2212_13770.Sharpness
+- PaperLib.GroupTheory.ElementOrderMean.SimpleCyclicIndex
+- Papers.arxiv_2212_13770.SolvabilityRemark
+error: build failed

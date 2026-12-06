@@ -38,21 +38,21 @@ colorings `Formula.pcs` and subformula-cardinality size `StandpointImplication.s
 
 - `Papers.arxiv_2205_02749.Err1Standpoint`, `err1Formula`, `err1Implication`,
   `err1Implication_not_valid`, `err1_not_derivable`, `err1_no_saturated_from_pcs`,
-  `err1_coloredProve_eq_true`, `err1_prove_eq_false`: first erratum counterexample and repair
-  comparison.
+  `err1_coloredProve_eq_true`, `err1_prove_eq_false`: first discrepancy counterexample and
+  repair comparison.
 - `Papers.arxiv_2205_02749.err2Formula`, `err2Formula_size_le`, `err2ColoredFormula`,
   `err2ColoredFormula_mem_pcs`, `err2_saturated_nestings_ge`, `err2_coloredProofSearch_steps_ge`,
-  `err2_refutes_poly_bound`, `err2_repaired_quadratic_bound`: second erratum exponential
+  `err2_refutes_poly_bound`, `err2_repaired_quadratic_bound`: second discrepancy exponential
   counterexample and quadratic repaired bound.
 
 ## Source correspondence
 
-- `proof-search.tex` (,
-  ,  item 1): `err1_coloredProve_eq_true` vs.
+- `proof-search.tex` (Lemma 2, lines 67--71, and
+  Theorem 3, item 1, lines 233--241): `err1_coloredProve_eq_true` vs.
   `err1Implication_not_valid`.
-- `proof-search.tex` (,
-   proof lines 365--366) and `stpoint-logic.tex`: `err2Formula_size_le`,
-   `err2_coloredProofSearch_steps_ge`,
+- `proof-search.tex` (Theorem 4, lines 318--351, and
+  Corollary 1 proof, lines 365--366) and `stpoint-logic.tex` (Definition 2, lines 100--113):
+  `err2Formula_size_le`, `err2_coloredProofSearch_steps_ge`,
   `err2_refutes_poly_bound`.
 -/
 
@@ -60,7 +60,7 @@ public section
 
 namespace Papers.arxiv_2205_02749
 
-/-! ### Erratum 1: Soundness Failure of Literal `Formula.pcs` Coloring -/
+/-! ### Discrepancy 1: Soundness Failure of Literal `Formula.pcs` Coloring -/
 
 /-- Three-standpoint alphabet $\{\star, s_1, s_2\}$ for the `pcs` counterexample. -/
 inductive Err1Standpoint : Type where
@@ -207,7 +207,7 @@ theorem err1_prove_eq_false : prove .star err1Implication = false := by
   rw [← Bool.not_eq_true, prove_eq_true_iff_valid (fun _ hγ ↦ by simp [err1Implication_eq] at hγ)]
   exact err1Implication_not_valid
 
-/-! ### Erratum 2: Exponential Lower Bound vs. `StandpointImplication.size` on `pcs` -/
+/-! ### Discrepancy 2: Exponential Lower Bound vs. `StandpointImplication.size` on `pcs` -/
 
 /-- Base spine of `k + 1` shared `atom false ∧ atom true` subformulae with subformula cardinality
 `≤ k + 3`. -/

@@ -105,30 +105,26 @@ compositions of scalar- and matrix-valued functions.
 
 Anchored to `arxiv_main.tex` (`arXiv:2209.01229v1`):
 
-- Section 3 (`\label{sec:matrix_calculus}`, Definitions 2–6,
-  `\eqref{eqn:dir_deriv_dt}`, `\eqref{eqn:dir_deriv_grad}`, `\eqref{eqn:mat_hess}`,
-  `\eqref{eqn:2nd_order_DD}`, `\eqref{eqn:hess_vec}`): `matGrad`, `ambientMatGrad_apply`,
+- Section 3 (Definitions 2–6, Equations (4)–(7) and (10)): `matGrad`, `ambientMatGrad_apply`,
   `matDirDeriv`, `tendsto_frechet_remainder_matDirDeriv`, `matHessian`, `matDirDeriv2`,
   `vecDirDeriv2`, `taylor_remainder_isBigO_cube`, `hessianOpNorm`, `HasLipschitzHessian`,
   `hessianVecMatrix`.
-- Lemma 3 & Appendix A (`\label{sec:Appendix_B}`, Lemma 7
-  `\label{lem:hess_lip_a}`): `norm_matGrad_sub_matHessian_le`, `abs_sub_taylor_quad_le`,
-  `hess_lip_bounds`.
-- Theorem 4 (`\label{thm:CR}`, `\eqref{eqn:CR_1st}`, `\eqref{eqn:CR_2nd}`) & Appendix B
-  (`\label{sec:Appendix_C}`, Theorem 8 `\label{thm:CR_a}`): `matDirDeriv_comp_normed`,
-  `matDirDeriv_comp`, `matDirDeriv2_comp`, `chain_rule_first_and_second_order`.
+- Lemma 3 (Equations (8)–(9)) & Appendix A (Lemma 7, Equations (27)–(28)):
+  `norm_matGrad_sub_matHessian_le`, `abs_sub_taylor_quad_le`, `hess_lip_bounds`.
+- Theorem 4 (Equations (11)–(12)) & Appendix B (Theorem 8, Equations (29)–(30)):
+  `matDirDeriv_comp_normed`, `matDirDeriv_comp`, `matDirDeriv2_comp`,
+  `chain_rule_first_and_second_order`.
 
 ## Formalization Notes
 
-- In Lemma 3 (`\label{lem:hess_lip}`, `\eqref{eqn:lip_ineq_1}`, line 323 of `arxiv_main.tex` in
-  `arXiv:2209.01229v1`), the left-hand side prints
-  $\nabla F(X) - \nabla F(Y) - \nabla^2 F(X)[Y - X]$, whereas Appendix A Lemma 7
-  (`\label{lem:hess_lip_a}`, `\eqref{eqn:lip_ineq_1_a}`, line 896) and Appendix C (line 1250)
-  write $\nabla F(Y) - \nabla F(X) - \nabla^2 F(X)[Y - X]$. See
-  `hess_lip_printed_sign_counterexample` on $\mathcal{S}^{2 \times 2}$.
+- In Lemma 3 (Equation (8), line 323 of `arxiv_main.tex` in `arXiv:2209.01229v1`), the left-hand
+  side prints $\nabla F(X) - \nabla F(Y) - \nabla^2 F(X)[Y - X]$, whereas Appendix A Lemma 7
+  (Equation (27), line 896) and Appendix C (line 1250) write
+  $\nabla F(Y) - \nabla F(X) - \nabla^2 F(X)[Y - X]$. See `hess_lip_printed_sign_counterexample`
+  on $\mathcal{S}^{2 \times 2}$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -140,17 +136,20 @@ namespace Papers.arxiv_2209_01229
 /-! ### Matrix Subspaces and Trace Inner Product -/
 
 /-- Exposed product topology instance on `Matrix m n α` matching `PiLp` Frobenius norms. -/
+@[nolint defsWithUnderscore]
 instance (priority := 2000) instTopologicalSpaceMatrixExposed {m n α : Type*}
     [TopologicalSpace α] : TopologicalSpace (Matrix m n α) :=
   Pi.topologicalSpace
 
 /-- Exposed product uniform structure on `Matrix m n α` matching `PiLp` Frobenius norms. -/
+@[nolint defsWithUnderscore]
 instance (priority := 2000) instUniformSpaceMatrixExposed {m n α : Type*}
     [UniformSpace α] : UniformSpace (Matrix m n α) :=
   Pi.uniformSpace _
 
 /-- Exposed real Frobenius inner product space instance on `Matrix m n ℝ` with
 `toNormedSpace := Matrix.frobeniusNormedSpace` to avoid `NormedSpace` diamonds. -/
+@[nolint defsWithUnderscore]
 instance (priority := 2000) instFrobeniusInnerProductSpaceReal {m n : Type*}
     [Fintype m] [Fintype n] : InnerProductSpace ℝ (Matrix m n ℝ) where
   toNormedSpace := Matrix.frobeniusNormedSpace
@@ -165,6 +164,7 @@ instance (priority := 2000) instFrobeniusInnerProductSpaceReal {m n : Type*}
 
 /-- Exposed real normed space instance on subspaces `V : Submodule ℝ (Matrix m n ℝ)` with
 `toModule := V.module` for direct `Module` alignment. -/
+@[nolint defsWithUnderscore]
 instance (priority := 2000) instNormedSpaceMatrixSubmodule {m n : Type*}
     [Fintype m] [Fintype n] (V : Submodule ℝ (Matrix m n ℝ)) : NormedSpace ℝ V where
   toModule := V.module
@@ -172,6 +172,7 @@ instance (priority := 2000) instNormedSpaceMatrixSubmodule {m n : Type*}
 
 /-- Exposed inner product space instance on subspaces `V : Submodule ℝ (Matrix m n ℝ)` with
 `toNormedSpace := instNormedSpaceMatrixSubmodule V` to avoid `NormedSpace.induced` diamonds. -/
+@[nolint defsWithUnderscore]
 instance (priority := 2000) instInnerProductSpaceMatrixSubmodule {m n : Type*}
     [Fintype m] [Fintype n] (V : Submodule ℝ (Matrix m n ℝ)) : InnerProductSpace ℝ V where
   toNormedSpace := instNormedSpaceMatrixSubmodule V
@@ -183,6 +184,7 @@ instance (priority := 2000) instInnerProductSpaceMatrixSubmodule {m n : Type*}
 
 /-- The real vector subspace $\mathcal{S}^{n \times n} \subseteq \mathbb{R}^{n \times n}$ of
 $n \times n$ real symmetric matrices. -/
+@[expose, nolint defsWithUnderscore]
 def symmSubmodule (n : ℕ) : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ) :=
   selfAdjoint.submodule ℝ (Matrix (Fin n) (Fin n) ℝ)
 
@@ -234,6 +236,7 @@ theorem frobenius_inner_mul_left_right {n : ℕ} (A B C H : Matrix (Fin n) (Fin 
 /-! ### Matrix Gradient and Directional Derivatives -/
 
 /-- Matrix gradient $\nabla F(X) \in V$ of $F : V \to \mathbb{R}$ on a matrix subspace $V$. -/
+@[expose, nolint defsWithUnderscore]
 def matGrad {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)} (F : V → ℝ) (X : V) : V :=
   gradient F X
 
@@ -243,6 +246,7 @@ theorem matGrad_def {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)} (
 
 /-- Ambient matrix gradient $\nabla F(X) \in \mathbb{R}^{n \times n}$ of
 $F : \mathbb{R}^{n \times n} \to \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def ambientMatGrad {n : ℕ} (F : Matrix (Fin n) (Fin n) ℝ → ℝ)
     (X : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ := gradient F X
 
@@ -269,6 +273,7 @@ theorem ambientMatGrad_apply {n : ℕ} {F : Matrix (Fin n) (Fin n) ℝ → ℝ}
     ← inner_gradient_left, ← ambientMatGrad_def, inner_single_one]
 
 /-- Directional derivative $Df(X)[H] := \left.\frac{d}{dt} f(X + t H)\right|_{t=0}$. -/
+@[expose, nolint defsWithUnderscore]
 def matDirDeriv {E F' : Type*} [AddCommGroup E] [Module ℝ E]
     [NormedAddCommGroup F'] [NormedSpace ℝ F'] (f : E → F') (X H : E) : F' :=
   deriv (fun t : ℝ ↦ f (X + t • H)) 0
@@ -320,6 +325,7 @@ theorem tendsto_frechet_remainder_matDirDeriv {n : ℕ} {V : Submodule ℝ (Matr
 
 /-- Matrix Hessian $\nabla^2 F(X)[H] := \left.\frac{d}{dt} \nabla F(X + t H)\right|_{t=0}$ on
 $V$. -/
+@[expose, nolint defsWithUnderscore]
 def matHessian {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)} (F : V → ℝ) (X H : V) : V :=
   deriv (fun t : ℝ ↦ matGrad F (X + t • H)) 0
 
@@ -329,6 +335,7 @@ theorem matHessian_def {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)
 
 /-- Ambient matrix Hessian
 $\nabla^2 F(X)[H] := \left.\frac{d}{dt} \nabla F(X + t H)\right|_{t=0}$. -/
+@[expose, nolint defsWithUnderscore]
 def ambientMatHessian {n : ℕ} (F : Matrix (Fin n) (Fin n) ℝ → ℝ)
     (X H : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   deriv (fun t : ℝ ↦ ambientMatGrad F (X + t • H)) 0
@@ -390,6 +397,7 @@ theorem matHessian_smul {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ
 
 /-- Second-order directional derivative
 $D^2 F(X)[H_1, H_2] := \langle \nabla^2 F(X)[H_1], H_2 \rangle$ on $V$. -/
+@[expose, nolint defsWithUnderscore]
 def matDirDeriv2 {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     (F : V → ℝ) (X H₁ H₂ : V) : ℝ := ⟪matHessian F X H₁, H₂⟫_ℝ
 
@@ -444,6 +452,7 @@ theorem inner_matHessian_left_eq_right {n : ℕ} {V : Submodule ℝ (Matrix (Fin
   rw [← matDirDeriv2_def, matDirDeriv2_symm hF, matDirDeriv2_def, real_inner_comm]
 
 /-- Bilinearity of `matDirDeriv2 F X` for $F \in C^2(V)$, bundled as a bilinear form on $V$. -/
+@[expose, nolint defsWithUnderscore]
 def matDirDeriv2Bilin {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     {F : V → ℝ} (hF : ContDiff ℝ 2 F) (X : V) : LinearMap.BilinForm ℝ V where
   toFun H₁ :=
@@ -463,6 +472,7 @@ theorem matDirDeriv2Bilin_apply {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fi
 
 /-- Diagonal second-order directional derivative
 $D^2 G(X)[H, H] := \left.\frac{d^2}{dt^2} G(X + t H)\right|_{t=0}$ for maps $G : E \to F'$. -/
+@[expose, nolint defsWithUnderscore]
 def vecDirDeriv2 {E F' : Type*} [AddCommGroup E] [Module ℝ E]
     [NormedAddCommGroup F'] [NormedSpace ℝ F'] (G : E → F') (X H : E) : F' :=
   iteratedDeriv 2 (fun t : ℝ ↦ G (X + t • H)) 0
@@ -523,6 +533,7 @@ theorem matDirDeriv2_self_eq_iteratedDeriv {n : ℕ} {V : Submodule ℝ (Matrix 
 
 /-- Unit-sphere bilinear supremum norm
 $\sup \{ |B(H_1, H_2)| : \|H_1\|_F = \|H_2\|_F = 1,\, H_1, H_2 \in V \}$. -/
+@[expose, nolint defsWithUnderscore]
 def bilinSphereNorm {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     (B : V → V → ℝ) : ℝ :=
   sSup {r : ℝ | ∃ H₁ H₂ : V, ‖H₁‖ = 1 ∧ ‖H₂‖ = 1 ∧ r = |B H₁ H₂|}
@@ -533,6 +544,7 @@ theorem bilinSphereNorm_def {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n)
     bilinSphereNorm B = sSup {r : ℝ | ∃ H₁ H₂ : V, ‖H₁‖ = 1 ∧ ‖H₂‖ = 1 ∧ r = |B H₁ H₂|} := rfl
 
 /-- Operator norm $\|D^2 F(X)\|$ of the second-order directional derivative over $V$. -/
+@[expose, nolint defsWithUnderscore]
 def hessianOpNorm {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)} (F : V → ℝ) (X : V) : ℝ :=
   bilinSphereNorm (matDirDeriv2 F X)
 
@@ -639,6 +651,7 @@ theorem bilinSphereNorm_matDirDeriv2_sub {n : ℕ} {V : Submodule ℝ (Matrix (F
   rw [hfun, bilinSphereNorm_inner_clm]
 
 /-- Predicate stating that $F : V \to \mathbb{R}$ has $L$-Lipschitz Hessian ($L > 0$). -/
+@[expose, nolint defsWithUnderscore]
 def HasLipschitzHessian {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     (F : V → ℝ) (L : ℝ) : Prop :=
   0 < L ∧ ∀ X Y : V,
@@ -968,6 +981,7 @@ private theorem matrix_eq_sum_vec_single {n : ℕ} (M : Matrix (Fin n) (Fin n) �
   · simp
 
 /-- Ambient self-adjoint extension of `fderiv ℝ (matGrad F) X` via orthogonal projection. -/
+@[expose, nolint defsWithUnderscore]
 def ambientHessianCLM {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)} (F : V → ℝ) (X : V) :
     Matrix (Fin n) (Fin n) ℝ →L[ℝ] Matrix (Fin n) (Fin n) ℝ :=
   V.subtypeL ∘L fderiv ℝ (matGrad F) X ∘L V.orthogonalProjectionOnto
@@ -1003,6 +1017,7 @@ theorem ambientHessianCLM_coe_apply {n : ℕ} {V : Submodule ℝ (Matrix (Fin n)
 
 /-- Canonical symmetric $(n^2 \times n^2)$ matrix `hessianVecMatrix F X` representing the
 vectorized Hessian via orthogonal projection onto $V$. -/
+@[expose, nolint defsWithUnderscore]
 def hessianVecMatrix {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)} (F : V → ℝ) (X : V) :
     Matrix (Fin n × Fin n) (Fin n × Fin n) ℝ :=
   Matrix.of fun rs pq ↦

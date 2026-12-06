@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Fact 2(i): Linearized Exponential Stability for Nonlinear Delay Systems
 
-Formal proof of the stable branch of Fact 2 (`\label{eq:characteristic_equation_general_linearized}`
+Formal proof of the stable branch of Fact 2 (Eq. (5)
 part (i), L149) of Kapica and Zawiski, *Conditions for asymptotic stability of first order scalar
 differential-difference equation with complex coefficients*, `arXiv:2204.08729` (2022-10-24).
 
@@ -41,7 +41,7 @@ differential-difference equation with complex coefficients*, `arXiv:2204.08729` 
 ## Source correspondence
 
 * `Kapica_Zawiski_roots_2022.10.24_arxiv.tex` (`arXiv:2204.08729`):
-  - `\label{eq:characteristic_equation_general_linearized}` part (i) (L142-150):
+  - Eq. (5) part (i) (L142-150):
     `duhamel_variation_of_constants`, `fact2_exponentiallyStable`.
 -/
 
@@ -759,7 +759,7 @@ private lemma dde_bootstrap_bound {n : ℕ}
   intro t ht
   exact (ht_m_max ht).trans hZ_le
 
-/-- **Fact 2(i)** (`\label{eq:characteristic_equation_general_linearized}`, L149): if $x_0$ is an
+/-- **Fact 2(i)** (Eq. (5), L149): if $x_0$ is an
 equilibrium of a $C^1$ retarded DDE $x'(t) = f(x(t), x(t - \tau))$ (`\tau > 0`) and all roots of
 the linearized characteristic equation $\det[sI - A - B e^{-s\tau}] = 0$ lie in $\mathbb{C}_-$,
 then $x_0$ is exponentially stable. -/

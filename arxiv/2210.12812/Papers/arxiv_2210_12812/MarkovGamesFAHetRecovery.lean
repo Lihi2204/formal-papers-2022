@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2210_12812.MarkovGamesFAHetConv
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Exact Tabular Recovery for Algorithm 4 and Joint Non-Vacuity Witness
+# Exact Tabular Recovery for Algorithm 7 and Joint Non-Vacuity Witness
 
 Formalization of the remark in `Appendix.tex` lines 1578–1580 showing that specializing
 `thm_Markov_game_convergence_func` and `cor_MG_relation_unreg_func` to `Φ_s = I`
@@ -307,7 +307,7 @@ private lemma faHet_tabular_opt_eq {S A B : Type*} [Fintype S] [Fintype A] [Fint
 
 /-- **Exact tabular recovery (`Appendix.tex` Remark lines 1578–1580)**: specializing
 `thm_Markov_game_convergence_func` to `Φ = I` (`R₁ s = R₂ s = Empty`, `M₁ s = M₂ s = 1`) recovers
-last-iterate `Q`-value and parameter convergence of tabular Algorithm 3 (`tabMGONPGIter`). -/
+last-iterate `Q`-value and parameter convergence of tabular Algorithm 6 (`tabMGONPGIter`). -/
 theorem thm_Markov_game_convergence_func_tabular {S A B : Type*} [Fintype S] [Nonempty S]
     [Fintype A] [Nonempty A] [Fintype B] [Nonempty B]
     (G : ZeroSumMarkovGame S A B) {τ ε : ℝ} (hτ0 : 0 < τ) (hτ1 : τ ≤ 1) (hε : 0 < ε) :

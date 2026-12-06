@@ -1,0 +1,8 @@
+Build completed successfully (5453 jobs).
+duplicate-declarations: checked 7 local modules and 5135 dependency modules; no duplicate declarations.
+axioms: audited 643 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.EuclideanGeometry.minkowski_hajos"]
+[«arxiv-2204-11529»/Papers_arxiv_2204_11529:default] Axiom audit: 934 declarations checked; axioms used: [Quot.sound, Classical.choice, propext, _private.PaperLib.Geometry.Convex.HypercubeTiling.MinkowskiHajos.0.PaperLib.EuclideanGeometry.minkowski_hajos.megatheoremAx]
+-- Linting passed for «arxiv-2204-11529»/Papers_arxiv_2204_11529:default.
+OK   /work/paper/formalization.yaml
+eligible for public

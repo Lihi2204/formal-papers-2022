@@ -24,10 +24,10 @@ arbitrary `(P, S)` with the `[Fintype S]` bound `Fintype.card S + I.succedent.su
 (`finite_model_property`, Corollary 1(2)), and Example 3 (`fig:proof-construction-example`).
 
 ## Source correspondence
-- `calculus.tex` (, lines 142--144): `NestedSequent.complete`,
+- `calculus.tex` (Theorem 2, lines 142--144): `NestedSequent.complete`,
   `Implication.complete_normalizeStar`.
-- `proof-search.tex` ( 1--2, lines 354--364; Example 3,
-  lines 130--230, ): `proveNormalized`,
+- `proof-search.tex` (Corollary 1, items 1--2, lines 354--364; Example 3,
+  lines 130--230, Figure 3): `proveNormalized`,
   `instDecidableStandpointImplicationValid`, `instDecidableMemStandpointLogic`,
   `finite_model_property`, `finite_model_property_fintype`, `ex3Formula`, `ex3ZipDeriv`.
 -/
@@ -65,6 +65,7 @@ lemma mapStandpoints_def {P : Type u} {S : Type v} {S' : Type w} (f : S → S') 
 lemma mapStandpoints_comp {P : Type u} {S₁ : Type v} {S₂ : Type w} {S₃ : Type*}
     (g : S₂ → S₃) (f : S₁ → S₂) (N : Nesting P S₁) :
     (N.mapStandpoints f).mapStandpoints g = N.mapStandpoints (g ∘ f) := by
+  cases N
   simp [mapStandpoints_def, Multiset.map_map, Function.comp_def, Formula.mapStandpoints_comp]
 
 end Nesting
@@ -96,7 +97,7 @@ lemma mapStandpoints_def {P : Type u} {S : Type v} {S' : Type w} [DecidableEq S'
 @[simp] lemma mapStandpoints_ofImplication {P : Type u} {S : Type v} {S' : Type w}
     [DecidableEq S'] (f : S → S') (I : StandpointImplication P S) :
     (ofImplication I).mapStandpoints f = ofImplication (I.mapStandpoints f) := by
-  ext <;> simp [ofImplication_def, StandpointImplication.mapStandpoints_def]
+  cases I; ext <;> simp [ofImplication_def, StandpointImplication.mapStandpoints_def]
 
 lemma mapStandpoints_comp {P : Type u} {S₁ : Type v} {S₂ : Type w} {S₃ : Type*}
     [DecidableEq S₂] [DecidableEq S₃] (g : S₂ → S₃) (f : S₁ → S₂) (Φ : NestedSequent P S₁) :
@@ -296,7 +297,7 @@ theorem NestedSequent.derivable_mapStandpoints {P : Type u} {S' : Type v} {S : T
 
 /-! ### Section 2: General Completeness of `NS(V)` Without `[Finite S]` (Theorem 2) -/
 
-/-- Completeness of $\mathsf{NS}(\mathcal{V})$ (`thm:completeness`) for arbitrary `(P, S)` without
+/-- Completeness of $\mathsf{NS}(\mathcal{V})$ (Theorem 2) for arbitrary `(P, S)` without
 `[Finite S]`, under $\star \preceq s \in \Gamma \Rightarrow s = \star$. -/
 theorem NestedSequent.complete {P : Type u} {S : Type v} [Nonempty P] {star : S}
     {Φ : NestedSequent P S} (hΓ : ∀ γ ∈ Φ.antecedent, γ.lhs = star → γ.rhs = star)

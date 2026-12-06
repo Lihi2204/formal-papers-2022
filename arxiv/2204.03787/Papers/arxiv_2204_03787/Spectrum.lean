@@ -69,6 +69,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The sorted real eigenvalues $\lambda_1(RD_\alpha(G)) \ge \dots \ge \lambda_n(RD_\alpha(G))$ of
 `genReciprocalDistMatrix α G`, indexed in nonincreasing order by `Fin (Fintype.card V)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genReciprocalDistEigenvalues (α : ℝ) (G : SimpleGraph V) :
     Fin (Fintype.card V) → ℝ := (isHermitian_genReciprocalDistMatrix α G).eigenvalues₀
 
@@ -92,6 +93,7 @@ theorem genReciprocalDistEigenvalues_one (G : SimpleGraph V) :
 
 /-- The monic characteristic polynomial $\Phi_{RD_\alpha(G)}(\lambda) = \det(\lambda I - RD_\alpha)$
 of `genReciprocalDistMatrix α G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genReciprocalDistCharpoly (α : ℝ) (G : SimpleGraph V) : ℝ[X] :=
   (genReciprocalDistMatrix α G).charpoly
 
@@ -104,6 +106,7 @@ theorem splits_genReciprocalDistCharpoly (α : ℝ) (G : SimpleGraph V) :
   (isHermitian_genReciprocalDistMatrix α G).splits_charpoly
 
 /-- The real $RD_\alpha$-spectrum multiset $\sigma(RD_\alpha(G))$ of `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genReciprocalDistSpectrum (α : ℝ) (G : SimpleGraph V) : Multiset ℝ :=
   (genReciprocalDistCharpoly α G).roots
 
@@ -129,12 +132,15 @@ theorem sum_genReciprocalDistEigenvalues (α : ℝ) (G : SimpleGraph V) :
   rw [hsum, ← htr, trace_genReciprocalDistMatrix]
 
 /-- The *generalized reciprocal distance spectral radius* $\rho(RD_\alpha(G))$ of `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genReciprocalDistSpectralRadius (α : ℝ) (G : SimpleGraph V) : ℝ :=
   (genReciprocalDistMatrix α G).realSpectralRadius
 /-- The *reciprocal distance spectral radius* $\rho(RD(G))$ of `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reciprocalDistSpectralRadius {W : Type*} [Fintype W] (G : SimpleGraph W) : ℝ :=
   (reciprocalDistMatrix G).realSpectralRadius
 /-- The *reciprocal distance signless Laplacian spectral radius* $\rho(RQ(G))$ of `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reciprocalSignlessLapSpectralRadius (G : SimpleGraph V) : ℝ :=
   (reciprocalSignlessLapMatrix G).realSpectralRadius
 
@@ -331,6 +337,7 @@ theorem Connected.exists_pos_unit_eigenvector_genReciprocalDistMatrix {G : Simpl
 
 /-- The canonical strictly positive unit Perron eigenvector of `genReciprocalDistMatrix α G`
 (`0 ≤ α < 1`) on a connected finite simple graph `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def Connected.genReciprocalDistPerronVec {G : SimpleGraph V} (hG : G.Connected)
     {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) : V → ℝ :=
   Classical.choose (Connected.existsUnique_pos_unit_eigenvector_genReciprocalDistMatrix hG hα0 hα1)
@@ -467,6 +474,7 @@ theorem Connected.genReciprocalDistPerronVec_comp_aut {G : SimpleGraph V} (hG : 
   Connected.genReciprocalDistPerronVec_comp_iso hG hG φ hα0 hα1 v
 
 /-- The *generalized reciprocal distance energy* $E_{RD_\alpha}(G)$ of `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def genReciprocalDistEnergy (α : ℝ) (G : SimpleGraph V) : ℝ :=
   ∑ i : Fin (Fintype.card V),
     |genReciprocalDistEigenvalues α G i - 2 * α * hararyIndex G / (Fintype.card V : ℝ)|

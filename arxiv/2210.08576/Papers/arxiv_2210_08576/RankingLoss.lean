@@ -59,28 +59,28 @@ standard axioms.
 
 Source file: `mlc_ranking_credal.tex`:
 
-- Section `\label{sec:theoretical_res}`: `rankLoss`, `rankLossAlt`, `rankLoss_eq_rankLossAlt`,
-  `marginalProb`, `pairProb`, `expected_rankLoss_sub_swap`, `expected_rankLoss_sub_swap_positions`,
-  `expected_rankLoss_sub_swap_adjacent`, `isBayesOptimal_rankLoss_iff_antitone`, `HeuristicPref`,
-  `maximalPref_of_forall_heuristicPref`, `maximalSet_rankLoss_subset_heuristic`,
-  `exists_heuristic_not_maximal`.
-- Lemma `\label{prop:expcond}`: `expected_rankLoss_eq_sum_pairProb`,
+- Section 3 (`mlc_ranking_credal.tex:234-270`, Eq. (7)–(10)): `rankLoss`, `rankLossAlt`,
+  `rankLoss_eq_rankLossAlt`, `marginalProb`, `pairProb`, `expected_rankLoss_sub_swap`,
+  `expected_rankLoss_sub_swap_positions`, `expected_rankLoss_sub_swap_adjacent`,
+  `isBayesOptimal_rankLoss_iff_antitone`, `HeuristicPref`, `maximalPref_of_forall_heuristicPref`,
+  `maximalSet_rankLoss_subset_heuristic`, `exists_heuristic_not_maximal`.
+- Lemma 1 (`mlc_ranking_credal.tex:274-283`, Eq. (11)): `expected_rankLoss_eq_sum_pairProb`,
   `expected_rankLoss_sub_eq_sum_pairProb`.
-- Proposition `\label{prop:reduction}`: `expected_rankLoss_sub_eq_sum_disagreement`,
-  `maximalPref_rankLoss_iff`.
-- Four-label disagreement example: `exaPair1Fst`, `exaPair1Snd`, `exaPair2Fst`, `exaPair2Snd`,
-  `exaPair3Fst`, `exaPair3Snd`, `exaPair4Fst`, `exaPair4Snd`, `exaPair5Fst`, `exaPair5Snd`,
-  `exaPair6Fst`, `exaPair6Snd`, `exaPair1_disagreement`, `exaPair2_disagreement`,
-  `exaPair3_disagreement`, `exaPair4_disagreement`, `exaPair5_disagreement`,
-  `exaPair6_disagreement`, `maximalPref_rankLoss_of_disagreementSet_eq_exa`,
-  `maximalPref_exaPairs_iff`.
+- Proposition 1 (`mlc_ranking_credal.tex:287-303`, Eq. (12)):
+  `expected_rankLoss_sub_eq_sum_disagreement`, `maximalPref_rankLoss_iff`.
+- Example 2 (`mlc_ranking_credal.tex:307-361`, Eq. (13)): `exaPair1Fst`, `exaPair1Snd`,
+  `exaPair2Fst`, `exaPair2Snd`, `exaPair3Fst`, `exaPair3Snd`, `exaPair4Fst`, `exaPair4Snd`,
+  `exaPair5Fst`, `exaPair5Snd`, `exaPair6Fst`, `exaPair6Snd`, `exaPair1_disagreement`,
+  `exaPair2_disagreement`, `exaPair3_disagreement`, `exaPair4_disagreement`,
+  `exaPair5_disagreement`, `exaPair6_disagreement`,
+  `maximalPref_rankLoss_of_disagreementSet_eq_exa`, `maximalPref_exaPairs_iff`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_08576
 
@@ -91,7 +91,7 @@ open scoped BigOperators
 /-- Position-indexed ranking loss $\ell_R(\sigma, \bm{y}) =
 \sum_{i < j} \mathbbm{1}_{y_{\sigma(i)} = 0 \wedge y_{\sigma(j)} = 1}$ counting inverted pairs of
 positions where an irrelevant label precedes a relevant label. -/
-def rankLoss {m : ℕ} (σ : Ranking m) (y : LabelVec m) : ℝ :=
+@[expose] def rankLoss {m : ℕ} (σ : Ranking m) (y : LabelVec m) : ℝ :=
   ∑ i : Fin m, ∑ j : Fin m, if i < j ∧ y (σ i) = false ∧ y (σ j) = true then 1 else 0
 
 /-- Unfolding formula for `rankLoss`. -/
@@ -103,7 +103,7 @@ lemma rankLoss_def {m : ℕ} (σ : Ranking m) (y : LabelVec m) :
 /-- Label-indexed ranking loss
 $\sum_{i, j} \mathbbm{1}_{y_i = 1 \wedge y_j = 0 \wedge \sigma^{-1}(j) < \sigma^{-1}(i)}$
 counting pairs $(i, j)$ where relevant label $i$ is ranked below irrelevant label $j$. -/
-def rankLossAlt {m : ℕ} (σ : Ranking m) (y : LabelVec m) : ℝ :=
+@[expose] def rankLossAlt {m : ℕ} (σ : Ranking m) (y : LabelVec m) : ℝ :=
   ∑ i : Fin m, ∑ j : Fin m, if y i = true ∧ y j = false ∧ σ.symm j < σ.symm i then 1 else 0
 
 /-- Unfolding formula for `rankLossAlt`. -/
@@ -139,7 +139,7 @@ theorem rankLoss_eq_rankLossAlt {m : ℕ} (σ : Ranking m) (y : LabelVec m) :
 
 /-- Marginal relevance probability $P(Y_i = 1) = \sum_{\bm{y} \in \mathscr{Y}}
 \mathbbm{1}_{y_i = 1} P(\bm{y})$ of label $i$ under weight function $P$. -/
-def marginalProb {m : ℕ} (P : LabelVec m → ℝ) (i : Fin m) : ℝ :=
+@[expose] def marginalProb {m : ℕ} (P : LabelVec m → ℝ) (i : Fin m) : ℝ :=
   ∑ y : LabelVec m, if y i = true then P y else 0
 
 /-- Unfolding formula for `marginalProb`. -/
@@ -150,7 +150,7 @@ lemma marginalProb_def {m : ℕ} (P : LabelVec m → ℝ) (i : Fin m) :
 /-- Pairwise joint probability $P(Y_i = a, Y_j = b) = \sum_{\bm{y} \in \mathscr{Y}}
 \mathbbm{1}_{y_i = a \wedge y_j = b} P(\bm{y})$ of labels $i$ and $j$ taking Boolean values $a$
 and $b$ under weight function $P$. -/
-def pairProb {m : ℕ} (P : LabelVec m → ℝ) (i j : Fin m) (a b : Bool) : ℝ :=
+@[expose] def pairProb {m : ℕ} (P : LabelVec m → ℝ) (i j : Fin m) (a b : Bool) : ℝ :=
   ∑ y : LabelVec m, if y i = a ∧ y j = b then P y else 0
 
 /-- Unfolding formula for `pairProb`. -/
@@ -557,7 +557,7 @@ theorem isBayesOptimal_rankLoss_iff_antitone {m : ℕ} (P : LabelVec m → ℝ) 
 /-- Heuristic pairwise preference $\lambda_i \succ_{\hat{\sigma}^*_{\ell_R, \mathscr{P}}}
 \lambda_j$ defined by strict interval dominance $\overline{P}(Y_j = 1) < \underline{P}(Y_i = 1)$.
 -/
-def HeuristicPref {m : ℕ} (Pset : Set (LabelVec m → ℝ)) (i j : Fin m) : Prop :=
+@[expose] def HeuristicPref {m : ℕ} (Pset : Set (LabelVec m → ℝ)) (i j : Fin m) : Prop :=
   upperProb Pset {y | y j = true} < lowerProb Pset {y | y i = true}
 
 /-- Unfolding formula for `HeuristicPref`. -/
@@ -816,43 +816,43 @@ theorem exists_heuristic_not_maximal :
 /-! ### Four-label disagreement example -/
 
 /-- First ranking of pair 1: $0 \succ 2 \succ 3 \succ 1$. -/
-def exaPair1Fst : Ranking 4 := exaSigma1
+@[expose] def exaPair1Fst : Ranking 4 := exaSigma1
 
 /-- Second ranking of pair 1: $1 \succ 0 \succ 2 \succ 3$. -/
-def exaPair1Snd : Ranking 4 := exaSigma2
+@[expose] def exaPair1Snd : Ranking 4 := exaSigma2
 
 /-- First ranking of pair 2: $0 \succ 3 \succ 2 \succ 1$. -/
-def exaPair2Fst : Ranking 4 := Equiv.swap (1 : Fin 4) 3
+@[expose] def exaPair2Fst : Ranking 4 := Equiv.swap (1 : Fin 4) 3
 
 /-- Second ranking of pair 2: $1 \succ 0 \succ 3 \succ 2$. -/
-def exaPair2Snd : Ranking 4 := (Equiv.swap (0 : Fin 4) 1).trans (Equiv.swap (2 : Fin 4) 3)
+@[expose] def exaPair2Snd : Ranking 4 := (Equiv.swap (0 : Fin 4) 1).trans (Equiv.swap (2 : Fin 4) 3)
 
 /-- First ranking of pair 3: $2 \succ 0 \succ 3 \succ 1$. -/
-def exaPair3Fst : Ranking 4 := (Equiv.swap (0 : Fin 4) 1).trans exaSigma1
+@[expose] def exaPair3Fst : Ranking 4 := (Equiv.swap (0 : Fin 4) 1).trans exaSigma1
 
 /-- Second ranking of pair 3: $1 \succ 2 \succ 0 \succ 3$. -/
-def exaPair3Snd : Ranking 4 := (Equiv.swap (1 : Fin 4) 2).trans (Equiv.swap (0 : Fin 4) 1)
+@[expose] def exaPair3Snd : Ranking 4 := (Equiv.swap (1 : Fin 4) 2).trans (Equiv.swap (0 : Fin 4) 1)
 
 /-- First ranking of pair 4: $3 \succ 0 \succ 2 \succ 1$. -/
-def exaPair4Fst : Ranking 4 := (Equiv.swap (0 : Fin 4) 1).trans (Equiv.swap (1 : Fin 4) 3)
+@[expose] def exaPair4Fst : Ranking 4 := (Equiv.swap (0 : Fin 4) 1).trans (Equiv.swap (1 : Fin 4) 3)
 
 /-- Second ranking of pair 4: $1 \succ 3 \succ 0 \succ 2$. -/
-def exaPair4Snd : Ranking 4 :=
+@[expose] def exaPair4Snd : Ranking 4 :=
   ((Equiv.swap (0 : Fin 4) 2).trans (Equiv.swap (2 : Fin 4) 3)).trans (Equiv.swap (1 : Fin 4) 3)
 
 /-- First ranking of pair 5: $2 \succ 3 \succ 0 \succ 1$. -/
-def exaPair5Fst : Ranking 4 := (Equiv.swap (0 : Fin 4) 2).trans (Equiv.swap (1 : Fin 4) 3)
+@[expose] def exaPair5Fst : Ranking 4 := (Equiv.swap (0 : Fin 4) 2).trans (Equiv.swap (1 : Fin 4) 3)
 
 /-- Second ranking of pair 5: $1 \succ 2 \succ 3 \succ 0$. -/
-def exaPair5Snd : Ranking 4 :=
+@[expose] def exaPair5Snd : Ranking 4 :=
   ((Equiv.swap (0 : Fin 4) 3).trans (Equiv.swap (2 : Fin 4) 3)).trans (Equiv.swap (1 : Fin 4) 2)
 
 /-- First ranking of pair 6: $3 \succ 2 \succ 0 \succ 1$. -/
-def exaPair6Fst : Ranking 4 :=
+@[expose] def exaPair6Fst : Ranking 4 :=
   ((Equiv.swap (0 : Fin 4) 2).trans (Equiv.swap (2 : Fin 4) 3)).trans (Equiv.swap (1 : Fin 4) 2)
 
 /-- Second ranking of pair 6: $1 \succ 3 \succ 2 \succ 0$. -/
-def exaPair6Snd : Ranking 4 := (Equiv.swap (0 : Fin 4) 3).trans (Equiv.swap (1 : Fin 4) 3)
+@[expose] def exaPair6Snd : Ranking 4 := (Equiv.swap (0 : Fin 4) 3).trans (Equiv.swap (1 : Fin 4) 3)
 
 /-- Disagreement set for pair 1 equals $\{(0, 1), (2, 1), (3, 1)\}$. -/
 theorem exaPair1_disagreement :
@@ -943,5 +943,9 @@ theorem maximalPref_exaPairs_iff (Pset : Set (LabelVec 4 → ℝ)) :
     maximalPref_rankLoss_of_disagreementSet_eq_exa Pset exaPair4_disagreement,
     maximalPref_rankLoss_of_disagreementSet_eq_exa Pset exaPair5_disagreement,
     maximalPref_rankLoss_of_disagreementSet_eq_exa Pset exaPair6_disagreement, and_self]
+
+attribute [nolint defsWithUnderscore] rankLoss rankLossAlt marginalProb pairProb HeuristicPref
+  exaPair1Fst exaPair1Snd exaPair2Fst exaPair2Snd exaPair3Fst exaPair3Snd exaPair4Fst exaPair4Snd
+  exaPair5Fst exaPair5Snd exaPair6Fst exaPair6Snd
 
 end Papers.arxiv_2210_08576

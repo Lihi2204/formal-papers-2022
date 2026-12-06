@@ -23,17 +23,17 @@ import Mathlib.Tactic.Ring
 /-!
 # Frobenius Continued Fractions, Fibonacci Segments, and Snake Diagrams
 
-Formalization of Section 3.2 (Theorem 3.5 continuant matrices and continued fractions of `m / r`,
-Example 3.6, Fibonacci segments, Corollary 3.7 reconstruction, and snake diagram combinatorics)
+Formalization of Section 3.2 (Theorem 3.6 continuant matrices and continued fractions of `m / r`,
+Example 3.7, Fibonacci segments, Corollary 3.8 reconstruction, and snake diagram combinatorics)
 of Markus Perling, *Unfocused notes on the Markoff equation and T-Singularities*
 (`arXiv:2210.12982v1`).
 
 ## Main declarations & source correspondence
 
-- **Theorem 3.5**: `frobeniusCF_continuants`, `frobeniusS_continuant`,
+- **Theorem 3.6**: `frobeniusCF_continuants`, `frobeniusS_continuant`,
   `cfNat_frobeniusCF`, `isCanonicalCF_frobeniusCF`, `frobeniusCF_eq_canonicalCFNat`,
   `frobenius_theorem`.
-- **Example 3.6, Fibonacci segments, Corollary 3.7, & Snake**:
+- **Example 3.7, Fibonacci segments, Corollary 3.8, & Snake**:
   `frobenius_example_8_5`, `frobenius_complement_witness_3_5`, `fibonacciSegment`,
   `cfNat_fibonacciSegment_even`, `frobeniusSegments`, `flatten_frobeniusSegments`,
   `frobenius_corollary`, `reconstruct_from_frobeniusCF`, `eq_of_div_rG_eq`, `snakeBoxes`,
@@ -45,7 +45,7 @@ of Markus Perling, *Unfocused notes on the Markoff equation and T-Singularities*
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_12982
 
@@ -386,15 +386,21 @@ theorem frobenius_example_8_5 :
   have he : (markoffAt p₀).e = 7561 := by decide
   have hg : (markoffAt p₀).g = 4400489 := by decide
   have hf : (markoffAt p₀).f = 194 := by decide
-  have hrE : (markoffAt p₀).rE = 2923 := (eq_modInvMul_of_modEq (markoffAt p₀).e_pos
-    (markoffAt p₀).isCoprime_ef.symm (by norm_num) (by rw [he]; norm_num)
-    (by rw [hf, hg, he]; decide)).symm
-  have hrG : (markoffAt p₀).rG = 1701181 := (eq_modInvMul_of_modEq (markoffAt p₀).g_pos
-    (markoffAt p₀).isCoprime_eg (by norm_num) (by rw [hg]; norm_num)
-    (by rw [he, hf, hg]; decide)).symm
-  have hrF : (markoffAt p₀).rF = 75 := (eq_modInvMul_of_modEq (markoffAt p₀).f_pos
-    (markoffAt p₀).isCoprime_gf (by norm_num) (by rw [hf]; norm_num)
-    (by rw [hg, he, hf]; decide)).symm
+  have hrE : (markoffAt p₀).rE = 2923 := by
+    rw [RegularMarkoffTriple.rE_def]
+    exact (eq_modInvMul_of_modEq (markoffAt p₀).e_pos
+      (markoffAt p₀).isCoprime_ef.symm (by norm_num) (by rw [he]; norm_num)
+      (by rw [hf, hg, he]; decide)).symm
+  have hrG : (markoffAt p₀).rG = 1701181 := by
+    rw [RegularMarkoffTriple.rG_def]
+    exact (eq_modInvMul_of_modEq (markoffAt p₀).g_pos
+      (markoffAt p₀).isCoprime_eg (by norm_num) (by rw [hg]; norm_num)
+      (by rw [he, hf, hg]; decide)).symm
+  have hrF : (markoffAt p₀).rF = 75 := by
+    rw [RegularMarkoffTriple.rF_def]
+    exact (eq_modInvMul_of_modEq (markoffAt p₀).f_pos
+      (markoffAt p₀).isCoprime_gf (by norm_num) (by rw [hf]; norm_num)
+      (by rw [hg, he, hf]; decide)).symm
   have hsE : (markoffAt p₀).sE = 1130 := by have h := (markoffAt p₀).rE_sq; rw [hrE, he] at h; omega
   have hsG : (markoffAt p₀).sG = 657658 := by
     have h := (markoffAt p₀).rG_sq; rw [hrG, hg] at h; omega
@@ -430,9 +436,11 @@ theorem frobenius_complement_witness_3_5 :
   have he : (markoffAt p₀).e = 433 := by decide
   have hg : (markoffAt p₀).g = 37666 := by decide
   have hf : (markoffAt p₀).f = 29 := by decide
-  have hrG : (markoffAt p₀).rG = 15571 := (eq_modInvMul_of_modEq (markoffAt p₀).g_pos
-    (markoffAt p₀).isCoprime_eg (by norm_num) (by rw [hg]; norm_num)
-    (by rw [he, hf, hg]; decide)).symm
+  have hrG : (markoffAt p₀).rG = 15571 := by
+    rw [RegularMarkoffTriple.rG_def]
+    exact (eq_modInvMul_of_modEq (markoffAt p₀).g_pos
+      (markoffAt p₀).isCoprime_eg (by norm_num) (by rw [hg]; norm_num)
+      (by rw [he, hf, hg]; decide)).symm
   have hc35 := cfNat_frobeniusCF (markoffAt p₀)
   rw [pathOfTriple_markoffAt, show (sbAt p₀).mid = (3, 5) by decide, hg, hrG] at hc35
   exact ⟨rfl, hg, hrG, by decide, by norm_num at hc35; exact hc35,

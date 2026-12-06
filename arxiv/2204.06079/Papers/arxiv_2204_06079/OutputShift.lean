@@ -523,8 +523,10 @@ theorem nonrealizability_cert_sound {I O Q₁ Q₂ : Type*} [Fintype O]
     A_neg.shiftOutputs.swapIO.backwardRealizability_implies_outputWinsGame hbr
   have hin_neg : InputWinsGame (ωAcceptor.language A_neg.toBuchi).toSetᶜ :=
     (A_neg.inputWins_iff_outputWins_swapped_shiftOutputs).mpr hout_swapped
-  rw [hcompl] at hin_neg
-  exact not_both_win hin_neg
+  have hin : InputWinsGame (ωAcceptor.language A.toBuchi).toSetᶜᶜ := by
+    rw [← hcompl]
+    exact hin_neg
+  exact not_both_win hin
 
 /-! ## Unconditional Joint Non-Vacuity Witness -/
 
@@ -630,5 +632,9 @@ theorem joint_nonvacuity_witness :
   refine ⟨A, tr, U, fun _ ↦ Iff.rfl, ⟨0, Or.inl rfl⟩, ⟨2, by simp [U]⟩, hU_bool,
     hP.2, hE.2.1, hE.2.2, hrr.1, hbr1, (A.backwardRealizability_iff_split hU_bool 1).mp hbr1,
     hwin1, A.backwardRealizability_implies_outputWinsGame hbr1, A.shiftOutputs_language_iff⟩
+
+attribute [nolint defsWithUnderscore]
+  SymbolicBuchi.shiftOutputs SymbolicBuchi.swapIO decomposeLabel decomposeLabelFuel swapIOVal
+  unshiftOutput
 
 end Papers.arxiv_2204_06079

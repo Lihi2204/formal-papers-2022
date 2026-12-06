@@ -43,14 +43,14 @@ complex coefficients*, `arXiv:2204.08729` (2022-10-24).
 ## Source correspondence
 
 * `Kapica_Zawiski_roots_2022.10.24_arxiv.tex` (`arXiv:2204.08729`):
-  - `\label{lem:complex_exponential_poly_equivalent_conditions}` (L172-185):
+  - Lemma 3 (L172-185):
     `isCharRoot_shift_im_iff`, `lemma3_cMinus`, `lemma3_compl_cPlus`, `lemma3_cPlus`.
-  - `\label{lem:rational_trig_eqaution}` (L195-226): `auxPhi`, `hasDerivAt_auxPhi`,
+  - Lemma 5 (L195-226): `auxPhi`, `hasDerivAt_auxPhi`,
     `strictMonoOn_auxPhi`, `tendsto_auxPhi_atTop`, `lemma4_part1`, `lemma4_part2_iff`,
     `lemma4_part2_bij`, `sublevelSet_lFun_sub_arctan`, `lemma4_part3`.
-  - `\label{cor:rational_trig_eqaution_number_of_solutions}` (L227-229):
+  - Corollary 6 (L227-229):
     `corollary5_unique_solution`.
-  - `\label{eq:lambda_tau_a_neg}`-`\label{eq:lambda_tau_a_pos}` (L247-271), Theorem proof points
+  - Eqs. (9)–(11) (L247-271), Theorem proof points
     5-16: argument symmetry, closure descriptions, and delay monotonicity.
 -/
 
@@ -88,14 +88,14 @@ theorem charFun_shift_im (a b c d τ : ℝ) (s : ℂ) :
   ring
 
 /-- Root equivalence under the imaginary shift `s ↦ s - b * I`
-(`\label{lem:complex_exponential_poly_equivalent_conditions}`). -/
+(Lemma 3). -/
 theorem isCharRoot_shift_im_iff (a b c d τ : ℝ) (s : ℂ) :
     isCharRoot (a + b * I) (c + d * I) τ s ↔
       isCharRoot a (exp (-(b * τ : ℂ) * I) * (c + d * I)) τ (s - b * I) := by
   simp only [isCharRoot_iff, charFun_shift_im]
 
 /-- All characteristic roots lie in `cMinus` before shifting if and only if they do after shifting
-(`\label{lem:complex_exponential_poly_equivalent_conditions}`). -/
+(Lemma 3). -/
 theorem lemma3_cMinus (a b c d τ : ℝ) :
     (∀ s, isCharRoot (a + b * I) (c + d * I) τ s → s ∈ cMinus) ↔
       (∀ z, isCharRoot a (exp (-(b * τ : ℂ) * I) * (c + d * I)) τ z → z ∈ cMinus) := by
@@ -114,7 +114,7 @@ theorem lemma3_cMinus (a b c d τ : ℝ) :
     simpa using hmem
 
 /-- All characteristic roots lie in `cPlusᶜ` before shifting if and only if they do after
-shifting (`\label{lem:complex_exponential_poly_equivalent_conditions}`). -/
+shifting (Lemma 3). -/
 theorem lemma3_compl_cPlus (a b c d τ : ℝ) :
     (∀ s, isCharRoot (a + b * I) (c + d * I) τ s → s ∈ cPlusᶜ) ↔
       (∀ z, isCharRoot a (exp (-(b * τ : ℂ) * I) * (c + d * I)) τ z → z ∈ cPlusᶜ) := by
@@ -133,7 +133,7 @@ theorem lemma3_compl_cPlus (a b c d τ : ℝ) :
     simpa using hmem
 
 /-- All characteristic roots lie in `cPlus` before shifting if and only if they do after shifting
-(`\label{lem:complex_exponential_poly_equivalent_conditions}`). -/
+(Lemma 3). -/
 theorem lemma3_cPlus (a b c d τ : ℝ) :
     (∀ s, isCharRoot (a + b * I) (c + d * I) τ s → s ∈ cPlus) ↔
       (∀ z, isCharRoot a (exp (-(b * τ : ℂ) * I) * (c + d * I)) τ z → z ∈ cPlus) := by
@@ -158,7 +158,8 @@ end CharacteristicShift
 section AuxTrigAnalysis
 
 /-- Auxiliary difference function $\varphi(r) = R(r) - L(r) = \arctan r + \beta - r / (r^2 + 1)$
-used to analyze `\label{lem:rational_trig_eqaution}`. -/
+used to analyze Lemma 5. -/
+@[nolint defsWithUnderscore]
 noncomputable def auxPhi (β r : ℝ) : ℝ := rFun β r - lFun r
 
 /-- Definitional unfolding of `auxPhi`. -/
@@ -254,7 +255,7 @@ private theorem auxPhi_lt_limit {β r : ℝ} (hr : 0 ≤ r) :
       (mem_Ici.mpr (by linarith)) hx
   exact lt_of_lt_of_le h1 h2
 
-/-- First case of `\label{lem:rational_trig_eqaution}`: `sublevelSet β = Ici 0 ↔ 0 ≤ β`. -/
+/-- First case of Lemma 5: `sublevelSet β = Ici 0 ↔ 0 ≤ β`. -/
 theorem lemma4_part1 (β : ℝ) : sublevelSet β = Ici 0 ↔ 0 ≤ β := by
   constructor
   · intro h
@@ -273,7 +274,7 @@ theorem lemma4_part1 (β : ℝ) : sublevelSet β = Ici 0 ↔ 0 ≤ β := by
         _ = auxPhi β 0 := (auxPhi_zero β).symm
         _ ≤ auxPhi β r := (strictMonoOn_auxPhi β).monotoneOn le_rfl hr hr
 
-/-- Second case of `\label{lem:rational_trig_eqaution}`:
+/-- Second case of Lemma 5:
 `(∃ r₀ > 0, sublevelSet β = Ici r₀) ↔ β ∈ Ioo (-(Real.pi / 2)) 0`. -/
 theorem lemma4_part2_iff (β : ℝ) :
     (∃ r₀ > 0, sublevelSet β = Ici r₀) ↔ β ∈ Ioo (-(Real.pi / 2)) 0 := by
@@ -345,7 +346,7 @@ theorem sublevelSet_lFun_sub_arctan {r₀ : ℝ} (hr₀ : 0 < r₀) :
         (strictMonoOn_auxPhi (lFun r₀ - Real.arctan r₀)).monotoneOn hr₀.le (hr₀.le.trans hr) hr
 
 /-- Bijective correspondence `(0, ∞) ↔ (-π / 2, 0)` given by `r₀ ↦ lFun r₀ - Real.arctan r₀` in
-`\label{lem:rational_trig_eqaution}`. -/
+Lemma 5. -/
 theorem lemma4_part2_bij :
     Set.BijOn (fun r₀ ↦ lFun r₀ - Real.arctan r₀) (Ioi 0) (Ioo (-(Real.pi / 2)) 0) := by
   refine ⟨?_, ?_, ?_⟩
@@ -393,7 +394,7 @@ theorem lemma4_part2_bij :
     rw [auxPhi_apply, rFun_apply] at hzero
     linarith
 
-/-- Third case of `\label{lem:rational_trig_eqaution}`:
+/-- Third case of Lemma 5:
 `sublevelSet β = ∅ ↔ β ≤ -(Real.pi / 2)`. -/
 theorem lemma4_part3 (β : ℝ) : sublevelSet β = ∅ ↔ β ≤ -(Real.pi / 2) := by
   constructor
@@ -413,7 +414,7 @@ theorem lemma4_part3 (β : ℝ) : sublevelSet β = ∅ ↔ β ≤ -(Real.pi / 2)
     intro hr
     linarith [auxPhi_lt_limit (β := β) hr]
 
-/-- Uniqueness criterion (`\label{cor:rational_trig_eqaution_number_of_solutions}`):
+/-- Uniqueness criterion (Corollary 6):
 `L(r) = R(r)` has a unique solution on `[0, ∞)` if and only if `β ∈ (-π / 2, 0]`. -/
 theorem corollary5_unique_solution (β : ℝ) :
     (∃! r : ℝ, 0 ≤ r ∧ lFun r = rFun β r) ↔ β ∈ Ioc (-(Real.pi / 2)) 0 := by

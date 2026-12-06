@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "<string>", line 7, in <module>
+    errs = fy.validate_formalization_yaml(data, check_official_schema=False)
+TypeError: validate_formalization_yaml() got an unexpected keyword argument 'check_official_schema'

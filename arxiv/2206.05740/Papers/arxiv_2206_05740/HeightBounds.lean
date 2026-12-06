@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Khazali, H. Daghigh, A. Alidadi,
-   "Generators for the elliptic curve $E_{(p,q)} : y^2 = x^3 - p^2x + q^2$", arXiv:2206.05740,
+   "Generators for the elliptic curve $E_{(p,q)} : y^2 = x^3 - p^2x + q^2$", arXiv:2206.05740v1,
    https://arxiv.org/abs/2206.05740. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -64,6 +64,7 @@ open scoped Topology
 /-! ### Height bound constants -/
 
 /-- The paper's upper bound `UB1` for `ĥ(P₁)` in Theorem 2.2. -/
+@[nolint defsWithUnderscore]
 noncomputable def theorem22_ub1 (p : ℕ) : ℝ :=
   (1 / 2 : ℝ) * Real.log p + (1 / 24 : ℝ) * Real.log ((2 : ℝ) ^ 11 * (p : ℝ) ^ 4)
 
@@ -73,6 +74,7 @@ theorem theorem22_ub1_def (p : ℕ) :
   rfl
 
 /-- The paper's upper bound `UB2` for `ĥ(P₂)` in Theorem 2.2. -/
+@[nolint defsWithUnderscore]
 noncomputable def theorem22_ub2 (p : ℕ) : ℝ :=
   (1 / 2 : ℝ) * Real.log p + (1 / 6 : ℝ) * Real.log ((2 : ℝ) ^ 11 * (p : ℝ) ^ 4)
 
@@ -82,6 +84,7 @@ theorem theorem22_ub2_def (p : ℕ) :
   rfl
 
 /-- The paper's lower bound `LB` in Theorem 2.3. -/
+@[nolint defsWithUnderscore]
 noncomputable def theorem23_lb (p : ℕ) : ℝ :=
   (1 / 8 : ℝ) * Real.log ((p : ℝ) ^ 4 / 2) - (1 / 3 : ℝ) * Real.log 2
 
@@ -90,6 +93,7 @@ theorem theorem23_lb_def (p : ℕ) :
   rfl
 
 /-- Sharper one-doubling upper bound for `ĥ(P₁)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def oneDoublingUB1 (p : ℕ) : ℝ :=
   (1 / 2 : ℝ) * Real.log p + (1 / 24 : ℝ) * Real.log 5
 
@@ -98,6 +102,7 @@ theorem oneDoublingUB1_def (p : ℕ) :
   rfl
 
 /-- Sharper one-doubling upper bound for `ĥ(P₂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def oneDoublingUB2 (p : ℕ) : ℝ :=
   (1 / 2 : ℝ) * Real.log p + (1 / 8 : ℝ) * Real.log 2 + (1 / 24 : ℝ) * Real.log 5
 
@@ -136,6 +141,7 @@ theorem oneDoublingUB2_le_theorem22_ub2 {p : ℕ} (hp : 17 ≤ p) :
 /-! ### Duplication polynomials and Archimedean estimates -/
 
 /-- Numerator polynomial `(a² + p² d²)² - 8 q² a d³` of the `x`-coordinate of `2 • Q`. -/
+@[nolint defsWithUnderscore]
 def duplF (p q : ℕ) (a d : ℤ) : ℤ :=
   (a ^ 2 + (p : ℤ) ^ 2 * d ^ 2) ^ 2 - 8 * (q : ℤ) ^ 2 * a * d ^ 3
 
@@ -144,6 +150,7 @@ theorem duplF_def (p q : ℕ) (a d : ℤ) :
   rfl
 
 /-- Homogenized Weierstrass RHS `a³ - p² a d² + q² d³` for `x = a / d`. -/
+@[nolint defsWithUnderscore]
 def duplM (p q : ℕ) (a d : ℤ) : ℤ :=
   a ^ 3 - (p : ℤ) ^ 2 * a * d ^ 2 + (q : ℤ) ^ 2 * d ^ 3
 
@@ -152,6 +159,7 @@ theorem duplM_def (p q : ℕ) (a d : ℤ) :
   rfl
 
 /-- Denominator `4 d (a³ - p² a d² + q² d³)` of the `x`-coordinate of `2 • Q`. -/
+@[nolint defsWithUnderscore]
 def duplG (p q : ℕ) (a d : ℤ) : ℤ :=
   4 * d * duplM p q a d
 
@@ -160,6 +168,7 @@ theorem duplG_def (p q : ℕ) (a d : ℤ) :
   rfl
 
 /-- Archimedean scaling factor `((x² + p²)² - 8 q² x) / x⁴`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zFactor (p q : ℕ) (x : ℝ) : ℝ :=
   ((x ^ 2 + (p : ℝ) ^ 2) ^ 2 - 8 * (q : ℝ) ^ 2 * x) / x ^ 4
 
@@ -1206,7 +1215,7 @@ theorem silvCanonicalHeight_zero_q_le_oneDoubling {p q : ℕ} (hp : p.Prime) (hq
   rw [oneDoublingUB1_def]
   linarith
 
-/-- **Theorem 2.2 (`\label{T2}`, first bound)**: `ĥ(P₁) ≤ theorem22_ub1 p`. -/
+/-- **Theorem 2.2 (`main.tex:171-177`, first bound)**: `ĥ(P₁) ≤ theorem22_ub1 p`. -/
 theorem theorem2_2_zero_q {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp5 : 5 < p) (hq5 : 5 < q)
     (hpq : 32 * q ^ 4 < p ^ 4)
     (hns : (curvePQRat p q).toAffine.Nonsingular (0 : ℚ) (q : ℚ)) :
@@ -1279,7 +1288,7 @@ theorem silvCanonicalHeight_neg_p_q_le_oneDoubling {p q : ℕ} (hp : p.Prime) (h
   rw [oneDoublingUB2_def]
   linarith
 
-/-- **Theorem 2.2 (`\label{T2}`, second bound)**: `ĥ(P₂) ≤ theorem22_ub2 p`. -/
+/-- **Theorem 2.2 (`main.tex:171-177`, second bound)**: `ĥ(P₂) ≤ theorem22_ub2 p`. -/
 theorem theorem2_2_neg_p_q {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp5 : 5 < p) (hq5 : 5 < q)
     (hpq : 32 * q ^ 4 < p ^ 4)
     (hns : (curvePQRat p q).toAffine.Nonsingular (-(p : ℚ)) (q : ℚ)) :
@@ -1287,9 +1296,9 @@ theorem theorem2_2_neg_p_q {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp5 : 5 < 
   (silvCanonicalHeight_neg_p_q_le_oneDoubling hp hq hp5 hq5 hpq hns).trans
     (oneDoublingUB2_le_theorem22_ub2 (seventeen_le_of_mul_pow_four_lt hq hq5 hpq))
 
-/-- **Theorem 2.3 (`\label{T3}`, repaired)**: for primes `p, q > 5` with `32 q⁴ < p⁴` and
-`Squarefree (deltaPrime p q)`, every nonzero rational point `P ∈ E_{(p,q)}(ℚ)` satisfies
-`theorem23_lb p < ĥ(P)`. -/
+/-- **Theorem 2.3 (`main.tex:196-201`, repaired)**: for primes `p, q > 5` with `32 q⁴ < p⁴` and
+`Squarefree (deltaPrime p q)` (`main.tex:158`), every nonzero rational point `P ∈ E_{(p,q)}(ℚ)`
+satisfies `theorem23_lb p < ĥ(P)`. -/
 theorem theorem2_3_lb {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp5 : 5 < p) (hq5 : 5 < q)
     (hpq : 32 * q ^ 4 < p ^ 4) (hsq : Squarefree (deltaPrime p q))
     {P : (curvePQRat p q).toAffine.Point} (hP : P ≠ 0) :

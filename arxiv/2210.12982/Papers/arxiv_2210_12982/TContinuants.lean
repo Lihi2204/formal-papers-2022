@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Alternating-Parity Index Sets, T-Continuants, and Product Formulas
 
-Formalizes Appendix B (`\label{tcontinuants}`, lines 2408–2584) of Markus Perling,
+Formalizes Appendix B (lines 2408–2584) of Markus Perling,
 *Unfocused notes on the Markoff equation and T-Singularities* (`arXiv:2210.12982v1`,
 `markov_notes.tex`), under standard Lean axioms.
 
@@ -64,15 +64,15 @@ Formalizes Appendix B (`\label{tcontinuants}`, lines 2408–2584) of Markus Perl
 
 ## Formalization Notes
 
-- In `arXiv:2210.12982v1`, Appendix B, Lemma `\label{productformulas}` (`\ref{productformulasiv}`,
-  lines 2551–2560), the summand sign is printed as `(-1)^j` rather than `(-1)^(j - 1)`. At
+- In `arXiv:2210.12982v1`, Appendix B, Lemma B.4(iv) (lines 2551–2560),
+  the summand sign is printed as `(-1)^j` rather than `(-1)^(j - 1)`. At
   `m = 2, i = 2, c = (1)`, `S_2(1) + (-1)^2 S_1 = 3` whereas `(-1)^1 T_1(1) = -3`, and
   `S_2(1) = 2` whereas `(-1)^1 T_1(1) - (-1)^2 = -4` (`productformulas_iv_paper_counterexample`).
   The repaired identities with `(-1)^(j - 1)` are proved in `tSemiContinuant_add_signed_eq` and
   `tSemiContinuant_eq_sum_tContinuant`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_12982
 
@@ -90,19 +90,19 @@ def jSets : ℕ → Finset (Finset ℕ)
 def iSets (m : ℕ) : Multiset (Finset ℕ) := (jSets m).val + (jSets (m + 1)).val
 
 /-- Defining equation for `iSets`. -/
-theorem iSets_def (m : ℕ) : iSets m = (jSets m).val + (jSets (m + 1)).val := rfl
+theorem iSets_def (m : ℕ) : iSets m = (jSets m).val + (jSets (m + 1)).val := by rfl
 
 /-- `jSets 0` consists solely of `∅`. -/
 @[simp]
-theorem jSets_zero : jSets 0 = {∅} := rfl
+theorem jSets_zero : jSets 0 = {∅} := by rfl
 
 /-- `jSets 1` consists solely of `∅`. -/
 @[simp]
-theorem jSets_one : jSets 1 = {∅} := rfl
+theorem jSets_one : jSets 1 = {∅} := by rfl
 
 /-- Two-step recursive formula `J_{m + 2} = J_m ∪ {X ∪ {m + 1} | X ∈ J_{m + 1}}`. -/
 theorem jSets_add_two (m : ℕ) :
-    jSets (m + 2) = jSets m ∪ (jSets (m + 1)).image (insert (m + 1)) := rfl
+    jSets (m + 2) = jSets m ∪ (jSets (m + 1)).image (insert (m + 1)) := by rfl
 
 /-- Every element `i` of any `X ∈ jSets m` satisfies `1 ≤ i < m`. -/
 theorem bounds_of_mem_jSets : ∀ {m : ℕ} {X : Finset ℕ}, X ∈ jSets m → ∀ i ∈ X, 1 ≤ i ∧ i < m := by
@@ -159,12 +159,12 @@ def IsEvenOdd (s : Finset ℕ) (m : ℕ) : Prop :=
 /-- Defining equation for `IsEvenOdd`. -/
 theorem isEvenOdd_def (s : Finset ℕ) (m : ℕ) :
     IsEvenOdd s m =
-      ((∀ i ∈ s, 1 ≤ i ∧ i ≤ m) ∧ (s.sort (· ≤ ·)).IsChain (fun a b ↦ a % 2 ≠ b % 2)) := rfl
+      ((∀ i ∈ s, 1 ≤ i ∧ i ≤ m) ∧ (s.sort (· ≤ ·)).IsChain (fun a b ↦ a % 2 ≠ b % 2)) := by rfl
 
 /-- Unfolding characterization of `IsEvenOdd`. -/
 theorem isEvenOdd_iff {s : Finset ℕ} {m : ℕ} :
     IsEvenOdd s m ↔
-      (∀ i ∈ s, 1 ≤ i ∧ i ≤ m) ∧ (s.sort (· ≤ ·)).IsChain (fun a b ↦ a % 2 ≠ b % 2) := Iff.rfl
+      (∀ i ∈ s, 1 ≤ i ∧ i ≤ m) ∧ (s.sort (· ≤ ·)).IsChain (fun a b ↦ a % 2 ≠ b % 2) := by rfl
 
 private lemma isChain_mod_two_head_last : ∀ {l : List ℕ} (hl : l ≠ []),
     l.IsChain (fun a b ↦ a % 2 ≠ b % 2) → (l.head hl + l.getLast hl + l.length) % 2 = 1
@@ -329,7 +329,7 @@ def tSemiContinuant {R : Type*} [CommSemiring R] (m : ℕ) (c : ℕ → R) : R :
 
 /-- Defining sum formula for `tSemiContinuant`. -/
 theorem tSemiContinuant_def {R : Type*} [CommSemiring R] (m : ℕ) (c : ℕ → R) :
-    tSemiContinuant m c = ∑ X ∈ jSets m, ∏ i ∈ X, c (i - 1) := rfl
+    tSemiContinuant m c = ∑ X ∈ jSets m, ∏ i ∈ X, c (i - 1) := by rfl
 
 /-- The `m`-th T-continuant `T_m(c) = S_m(c) + S_{m + 1}(c)`. -/
 def tContinuant {R : Type*} [CommSemiring R] (m : ℕ) (c : ℕ → R) : R :=
@@ -337,7 +337,7 @@ def tContinuant {R : Type*} [CommSemiring R] (m : ℕ) (c : ℕ → R) : R :=
 
 /-- Defining sum formula for `tContinuant`. -/
 theorem tContinuant_def {R : Type*} [CommSemiring R] (m : ℕ) (c : ℕ → R) :
-    tContinuant m c = tSemiContinuant m c + tSemiContinuant (m + 1) c := rfl
+    tContinuant m c = tSemiContinuant m c + tSemiContinuant (m + 1) c := by rfl
 
 /-- Multiset sum representation `T_m(c) = ∑ X ∈ iSets m, ∏ i ∈ X, c (i - 1)`. -/
 theorem tContinuant_eq_sum_iSets {R : Type*} [CommSemiring R] (m : ℕ) (c : ℕ → R) :

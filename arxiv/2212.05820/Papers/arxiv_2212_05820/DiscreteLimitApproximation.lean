@@ -29,7 +29,7 @@ and Variances of Distributions"* (`arXiv:2212.05820v2`):
   away excess variance `C², D² ≥ 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -125,12 +125,14 @@ private lemma feasibleTupleSet_of_discretePairSet {n : ℕ} {mP σP mQ σQ : ℝ
     (hq_nn : ∀ i, 0 ≤ q i) (hq_sum : ∑ i, q i = 1)
     (hmem : (finiteAtomicMeasure p x, finiteAtomicMeasure q x) ∈ momentPairSet mP σP mQ σQ) :
     ∃ R0 : ℝ, 0 < R0 ∧ ∀ R ≥ R0, (x, p, q) ∈ feasibleTupleSet n R mP σP mQ σQ := by
+  rw [mem_momentPairSet_iff] at hmem
   rcases hmem with ⟨_, _, _, _, hmP, hmQ, _, _, hvP, hvQ⟩
   rw [integral_finiteAtomicMeasure_real x hp_nn] at hmP
   rw [integral_finiteAtomicMeasure_real x hq_nn] at hmQ
   rw [variance_finiteAtomicMeasure x hp_nn hp_sum, hmP] at hvP
   rw [variance_finiteAtomicMeasure x hq_nn hq_sum, hmQ] at hvQ
   refine ⟨1 + ∑ i : Fin n, |x i|, by positivity, fun R hR ↦ ?_⟩
+  rw [mem_feasibleTupleSet_iff]
   refine ⟨fun i ↦ ?_, hp_nn, hp_sum, hq_nn, hq_sum, hmP, by linarith, hmQ, by linarith⟩
   have hle : |x i| ≤ ∑ j : Fin n, |x j| :=
     Finset.single_le_sum (fun j _ ↦ abs_nonneg (x j)) (Finset.mem_univ i)
@@ -345,8 +347,8 @@ theorem discretePairSet_probTvDist_ge {n : ℕ} {mP σP mQ σQ : ℝ}
     (mP - mQ) ^ 2 / ((σP + σQ) ^ 2 + (mP - mQ) ^ 2) ≤ probTvDist P Q := by
   induction n using Nat.strong_induction_on generalizing mP σP mQ σQ P Q with
   | ind n ih =>
+    rw [Set.mem_inter_iff, mem_discretePairSet_iff, mem_momentPairSet_iff] at hmem
     rcases hmem with ⟨⟨x0, p0, q0, hp0_nn, hp0_sum, hq0_nn, hq0_sum, hP0, hQ0⟩, hmom0⟩
-    dsimp only at hP0 hQ0
     have hn_pos : 0 < n := by
       by_contra hn0
       have hnz : n = 0 := Nat.eq_zero_of_not_pos hn0
@@ -358,7 +360,7 @@ theorem discretePairSet_probTvDist_ge {n : ℕ} {mP σP mQ σQ : ℝ}
     push Not at hlt
     have hmom0_disc :
         (finiteAtomicMeasure p0 x0, finiteAtomicMeasure q0 x0) ∈ momentPairSet mP σP mQ σQ := by
-      rwa [← hP0, ← hQ0]
+      rwa [← hP0, ← hQ0, mem_momentPairSet_iff]
     obtain ⟨R0, hR0_pos, hR0_feas⟩ :=
       feasibleTupleSet_of_discretePairSet hp0_nn hp0_sum hq0_nn hq0_sum hmom0_disc
     let R : ℕ → ℝ := fun k ↦ R0 + (k : ℝ)
@@ -385,8 +387,15 @@ theorem discretePairSet_probTvDist_ge {n : ℕ} {mP σP mQ σQ : ℝ}
       · exact absurd (hlt_bd.trans hgt) (lt_irrefl _)
       · exact ⟨t, ht, hle_PQ, hbnd⟩
     let t : ℕ → (Fin n → ℝ) × (Fin n → ℝ) × (Fin n → ℝ) := fun k ↦ (hchoice k).choose
-    have ht_feas : ∀ k, t k ∈ feasibleTupleSet n (R k) mP σP mQ σQ :=
-      fun k ↦ (hchoice k).choose_spec.1
+    have ht_feas : ∀ k,
+        (∀ i, |(t k).1 i| ≤ R k) ∧
+        (∀ i, 0 ≤ (t k).2.1 i) ∧ ∑ i, (t k).2.1 i = 1 ∧
+        (∀ i, 0 ≤ (t k).2.2 i) ∧ ∑ i, (t k).2.2 i = 1 ∧
+        ∑ i, (t k).2.1 i * (t k).1 i = mP ∧
+        ∑ i, (t k).2.1 i * (t k).1 i ^ 2 = mP ^ 2 + σP ^ 2 ∧
+        ∑ i, (t k).2.2 i * (t k).1 i = mQ ∧
+        ∑ i, (t k).2.2 i * (t k).1 i ^ 2 = mQ ^ 2 + σQ ^ 2 :=
+      fun k ↦ mem_feasibleTupleSet_iff.mp (hchoice k).choose_spec.1
     have ht_le : ∀ k, probTvDist (finiteAtomicMeasure (t k).2.1 (t k).1)
         (finiteAtomicMeasure (t k).2.2 (t k).1) ≤ probTvDist P Q :=
       fun k ↦ (hchoice k).choose_spec.2.1
@@ -665,12 +674,14 @@ theorem discretePairSet_probTvDist_ge {n : ℕ} {mP σP mQ σQ : ℝ}
       rw [← Real.sqrt_sq hσQ]
       exact Real.sqrt_le_sqrt (by linarith [hvQB_eq])
     have hmemB : (PB, QB) ∈ discretePairSet B.card ∩ momentPairSet mP σP' mQ σQ' :=
-      ⟨⟨xB, pB, qB, hpB_nn, hpB_sum, hqB_nn, hqB_sum, rfl, rfl⟩,
-        hPB_prob, hQB_prob, memLp_finiteAtomicMeasure pB xB id 2,
-        memLp_finiteAtomicMeasure qB xB id 2, hmPB_int, hmQB_int,
-        Real.sqrt_nonneg _, Real.sqrt_nonneg _,
-        (Real.sq_sqrt (variance_nonneg id PB)).symm,
-        (Real.sq_sqrt (variance_nonneg id QB)).symm⟩
+      ⟨mem_discretePairSet_iff.mpr
+          ⟨xB, pB, qB, hpB_nn, hpB_sum, hqB_nn, hqB_sum, rfl, rfl⟩,
+        mem_momentPairSet_iff.mpr
+          ⟨hPB_prob, hQB_prob, memLp_finiteAtomicMeasure pB xB id 2,
+            memLp_finiteAtomicMeasure qB xB id 2, hmPB_int, hmQB_int,
+            Real.sqrt_nonneg _, Real.sqrt_nonneg _,
+            (Real.sq_sqrt (variance_nonneg id PB)).symm,
+            (Real.sq_sqrt (variance_nonneg id QB)).symm⟩⟩
     have hge_B := ih B.card hB_lt_n hm_ne hmemB
     have htv_B_le : probTvDist PB QB ≤ probTvDist P Q :=
       probTvDist_liminf_le_of_escape (fun k ↦ (ht_feas (φ k)).2.1)

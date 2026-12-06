@@ -38,13 +38,13 @@ theorems; see [Formalization Notes](#formalization-notes) for details.
 
 ## Module Map
 
-All declarations live in `namespace Papers.arxiv_2204_03787` and are re-exported by the umbrella
-module [`Papers/arxiv_2204_03787.lean`](Papers/arxiv_2204_03787/).
+All declarations live in `namespace Papers.arxiv_2204_03787` across the 15 standalone modules under
+[`Papers/arxiv_2204_03787/`](Papers/arxiv_2204_03787/).
 
 | Module | Source Coverage (`arXiv:2204.03787v1`) | Principal Formalized Content |
 | :--- | :--- | :--- |
 | `Defs.lean` | §1 (L41–65), §4 eq. (19) (L604–615) | `reciprocalDistMatrix`, `reciprocalTransmission`, `hararyIndex`, `IsReciprocalTransmissionRegular`, `IsReciprocalTransmissionRegularGraph`, `reciprocalTransMatrix`, `reciprocalLapMatrix`, `reciprocalSignlessLapMatrix`, `genReciprocalDistMatrix`, quadratic-form expansions, and positive semidefiniteness for $\alpha \ge 1/2$ (`posSemidef_genReciprocalDistMatrix_of_half_le`) |
-| `Spectrum.lean` | §1 (L56–65), §5 (L872–875) | `genReciprocalDistCharpoly`, `genReciprocalDistSpectrum`, `genReciprocalDistEigenvalues`, `genReciprocalDistSpectralRadius`, trace identity, irreducibility and Perron–Frobenius eigenvector for $0 \le \alpha < 1$, and generalized reciprocal distance energy `genReciprocalDistEnergy` |
+| `Spectrum.lean` | §1 (L56–65), §5 (L884–890) | `genReciprocalDistCharpoly`, `genReciprocalDistSpectrum`, `genReciprocalDistEigenvalues`, `genReciprocalDistSpectralRadius`, trace identity, irreducibility and Perron–Frobenius eigenvector for $0 \le \alpha < 1$, and generalized reciprocal distance energy `genReciprocalDistEnergy` |
 | `WeylEquality.lean` | §3 Lemma 3.1 (L298–312) | Courant–Fischer min-max/max-min characterization, Weyl's eigenvalue inequalities for Hermitian and real symmetric matrices, and So's common-eigenvector equality criterion (`isHermitian_eigenvalues₀_add_eq_iff`, `isHermitian_le_eigenvalues₀_add_eq_iff`) |
 | `JoinCharpoly.lean` | §2 opening & Lemma 2.1 (L68–116) | $RD_\alpha(K_n) = A_\alpha(K_n)$, spectra of $K_n$ and connected diameter-$2$ regular graphs, `matrixCoronal`, Matrix Determinant Lemma (`det_add_vecMulVec_eq`), and complete-join characteristic polynomial (`genReciprocalDistCharpoly_join`, `eval_genReciprocalDistCharpoly_join`) |
 | `JoinSpectra.lean` | §2 Thm. 2.2 & Cors. 2.3–2.5 (L117–186) | Explicit $RD_\alpha$-spectra and spectral radii of joins of regular graphs (`genReciprocalDistSpectrum_join_of_regular`), $K_a \vee \overline{K}_b$, $K_{a, b}$, and wheel graphs (`wheelJoinGraph` and `SimpleGraph.wheelGraph`) |
@@ -247,12 +247,17 @@ result. None of these discrepancies obstructs any Section 4 or Section 5 extrema
 
 - **Trivial one-vertex graph in Problem 3.9 and Proposition 3.10 (`PosSemidefThresholds.lean`)**:
   On a single vertex ($n = 1$), $RD_\alpha(K_1) = 0$ is positive semidefinite for every
-  $\alpha \in \mathbb{R}$, so strict negativity $\lambda_{\min}(RD_0(G)) < 0$ and positivity
-  $\alpha_0 > 0$ require $n \ge 2$ (`[Nontrivial V]`). For Proposition 3.10, both the unconstrained
-  real characterization under `[Nontrivial V]`
-  (`Connected.posSemidef_genReciprocalDistMatrix_iff_of_regular`) and the `[Nonempty V]` version
-  for $\alpha \ge 0$ (`Connected.posSemidef_genReciprocalDistMatrix_iff_of_regular_of_nonneg`) are
-  provided.
+  $\alpha \in \mathbb{R}$, so $\lambda_{\min}(RD_0(K_1)) = 0$ (not $< 0$), no positive threshold
+  $\alpha_0 \in (0, 1/2]$ exists, and the regular threshold formula
+  $-\lambda_{\min}(RD(G))/(k - \lambda_{\min}(RD(G)))$ has denominator $0$
+  (`posSemidef_genReciprocalDistMatrix_fin_one_errata`). Accordingly, Problem 3.9 and
+  Proposition 3.10 carry `[Nontrivial V]` ($n \ge 2$), while the $n \le 1$ case is recorded
+  directly in `posSemidef_genReciprocalDistMatrix_of_subsingleton`.
+- **Nonzero reciprocal transmission denominators in Theorems 3.16 and 3.18 (`RowSumBounds.lean`,
+  `SpectralBounds.lean`)**: The second-reciprocal-transmission bounds and equality characterizations
+  in Theorem 3.16 and the root-ratio upper declarations in Theorem 3.18 carry `[Nontrivial V]`
+  ($n \ge 2$, matching Theorem 3.18's stated hypothesis in `main.tex`), guaranteeing
+  $RTr_G(u) > 0$ in denominators and avoiding `0 / 0` on $K_1$.
 - **Factor connectivity in Lemma 2.1 (`JoinCharpoly.lean`)**: In a complete join $G_1 \vee G_2$ of
   nonempty finite graphs, any two nonadjacent vertices in $G_1$ share a common neighbor in $G_2$ and
   therefore have distance $2$ in $G_1 \vee G_2$ regardless of whether $G_1$ or $G_2$ is connected;

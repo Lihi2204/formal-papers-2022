@@ -11,7 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2209_03811.Examples
-public import Papers.arxiv_2209_03811.JointDeployment
 
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Convolution
@@ -20,33 +19,36 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Convolution
 # Counterexamples for Core, Scalar, and Joint-Deployment Discrepancies (`arXiv:2209.03811v1`)
 
 Formal counterexamples on genuine canonical carriers refuting literal source statements of
-compiled discrepancies in `\eqref{eq:c1c2c3}` / `Lemma 2` (`paperC1`), `Lemma 5`
-(`\label{lem:aux}`), Appendix G (`L1561`), and the Section 4 fixed-point claim (`L632`, `L655`) of
-Qiang Li, Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent Performative Prediction with Greedy Deployment
-and Consensus Seeking Agents* (`arXiv:2209.03811v1`, 2022-09-08). See also `ErrataConvergence.lean`
-and `ErrataTimeVarying.lean` for Theorem 1 ratio-condition and Appendix F counterexamples.
+compiled discrepancies in Eq. (14) (`main.tex:454`) / `Lemma 3` (`paperC1`), `Lemma 6`
+(`main.tex:1172`), Appendix G (`main.tex:1561`), and the Section 4 fixed-point claim
+(`main.tex:632`, `main.tex:655`) of Qiang Li, Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent
+Performative Prediction with Greedy Deployment and Consensus Seeking Agents* (`arXiv:2209.03811v1`,
+2022-09-08). See also `ErrataConvergence.lean` and `ErrataTimeVarying.lean` for Theorem 1
+ratio-condition and Appendix F counterexamples.
 
 ## Main declarations
 
-* `Papers.«arxiv-2209.03811».erratum_lemDescent_paperC1`: refutes `Lemma 2` (`\label{lem:descent}`,
-  `\eqref{lem:des_eq}`) under the literal `\eqref{eq:c1c2c3}` constant `paperC1 = repairedC1 / n`
+* `Papers.arxiv_2209_03811.erratum_lemDescent_paperC1`: refutes `Lemma 3` (`main.tex:528`,
+  Eq. (22) at `main.tex:531`) under the literal Eq. (14) constant `paperC1 = repairedC1 / n`
   at `n = 2`, using a globally `1`-strongly convex, `20`-smooth `C¹` objective and Dirac
   performative distributions.
-* `Papers.«arxiv-2209.03811».erratum_lemAux_p2_gt_one`,
-  `Papers.«arxiv-2209.03811».erratum_lemAux_p3_le_one`: refute `Lemma 5` (`\label{lem:aux}`,
-  `L1173--1192`) for `p = 2` (`γ₁ > 1`) and `p = 3` (even with `γ₁ ≤ 1`, when `1 / a < γ₁ < 2 / a`).
-* `Papers.«arxiv-2209.03811».erratum_appendixG_cauchySchwarz`: refutes the unrooted Cauchy--Schwarz
-  inequality in Appendix G (`L1561`).
-* `Papers.«arxiv-2209.03811».erratum_gaussian_fixedPt_gt_one`: refutes the claim in Section 4
-  (`L632`, `L655`) that the Gaussian Multi-PS fixed point fails to exist for `ε_avg > 1`.
+* `Papers.arxiv_2209_03811.erratum_lemAux_p2_gt_one`,
+  `Papers.arxiv_2209_03811.erratum_lemAux_p3_le_one`: refute `Lemma 6` (`main.tex:1172-1192`)
+  for `p = 2` (`γ₁ > 1`) and `p = 3` (even with `γ₁ ≤ 1`, when `1 / a < γ₁ < 2 / a`).
+* `Papers.arxiv_2209_03811.erratum_appendixG_cauchySchwarz`: refutes the unrooted Cauchy--Schwarz
+  inequality in Appendix G (`main.tex:1561`).
+* `Papers.arxiv_2209_03811.erratum_gaussian_fixedPt_gt_one`: refutes the claim in Section 4
+  (`main.tex:632`, `main.tex:655`) that the Gaussian Multi-PS fixed point fails to exist for
+  `ε_avg > 1`.
 
 ## Source correspondence
 
-* `\eqref{eq:c1c2c3}` (`L454`), `Lemma 2` (`L531`, Appendix B `L965--983`), `Lemma 5`
-  (`L1173--1192`), Section 4 (`L632`, `L655`), and Appendix G (`L1561`).
+* Eq. (14) (`main.tex:454`), `Lemma 3` (`main.tex:531`, Appendix B `main.tex:965-983`), `Lemma 6`
+  (`main.tex:1173-1192`), Section 4 (`main.tex:632`, `main.tex:655`), and Appendix G
+  (`main.tex:1561`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function Matrix MeasureTheory Metric ProbabilityTheory Set
 open scoped ENNReal InnerProductSpace Matrix.Norms.L2Operator MeasureTheory NNReal
@@ -54,7 +56,7 @@ open scoped ENNReal InnerProductSpace Matrix.Norms.L2Operator MeasureTheory NNRe
 
 namespace Papers.arxiv_2209_03811
 
-/-! ### 1. Erratum 1: Extra `1 / n` Factor in `paperC1` (`\eqref{eq:c1c2c3}`, `Lemma 2`) -/
+/-! ### 1. Erratum 1: Extra `1 / n` Factor in `paperC1` (Eq. (14), `Lemma 3`) -/
 
 section ErratumDescentC1
 
@@ -153,8 +155,8 @@ private lemma strongConvexOn_half_normSq :
   rw [hzero]
   exact convexOn_const 0 convex_univ
 
-/-- **Erratum 1 (`\eqref{eq:c1c2c3}`, `L454`, `lem:descent` `L531`, Appendix B `L965--983`)**:
-with `paperC1 = repairedC1 / n` as stated in `\eqref{eq:c1c2c3}`, `Lemma 2` fails at `n = 2` on a
+/-- **Erratum 1 (Eq. (14) at `main.tex:454`, `Lemma 3` at `main.tex:531`, Appendix B `965-983`)**:
+with `paperC1 = repairedC1 / n` as stated in Eq. (14), `Lemma 3` fails at `n = 2` on a
 globally `1`-strongly convex, `20`-smooth `C¹` objective with `ε_0 = ε_1 = 1 / 2500`, `δ = 100`,
 `σ = 0`, deterministic `P = Measure.dirac ()`, `θps = 0`, and `γ = 10⁻⁶ ≤ μ̃ / c₂`. -/
 theorem erratum_lemDescent_paperC1 :
@@ -511,13 +513,13 @@ theorem erratum_lemDescent_paperC1 :
 
 end ErratumDescentC1
 
-/-! ### 2. Erratum 2: Lemma 5 Step-Size Recurrence (`\label{lem:aux}`, Appendix E) -/
+/-! ### 2. Erratum 2: Lemma 6 Step-Size Recurrence (`main.tex:1172`, Appendix E) -/
 
 section ErratumLemAux
 
-/-- **Erratum 2a (`\label{lem:aux}`, `L1173--1192`, `p = 2`, `γ_1 > 1`)**:
-the literal statement of `Lemma 5` fails at `p = 2, a = 1 / 32, γ_1 = 32, γ_j = 16 (j ≥ 2)`,
-and `t = 2`: all hypotheses of `L1173` hold (`γ_1 = 32 < 64 = 2 / a`), yet the sum is
+/-- **Erratum 2a (`Lemma 6`, `main.tex:1173-1192`, `p = 2`, `γ_1 > 1`)**:
+the literal statement of `Lemma 6` fails at `p = 2, a = 1 / 32, γ_1 = 32, γ_j = 16 (j ≥ 2)`,
+and `t = 2`: all hypotheses of `main.tex:1173` hold (`γ_1 = 32 < 64 = 2 / a`), yet the sum is
 `20480 > 16384 = (2 / a) γ_2^2`. -/
 theorem erratum_lemAux_p2_gt_one :
     ∃ (a : ℝ) (p : ℕ) (γ : ℕ → ℝ) (t : ℕ),
@@ -544,9 +546,9 @@ theorem erratum_lemAux_p2_gt_one :
     dsimp [γ]
     norm_num
 
-/-- **Erratum 2b (`\label{lem:aux}`, `L1173--1192`, `p = 3`, `γ_1 ≤ 1`)**:
+/-- **Erratum 2b (`Lemma 6`, `main.tex:1173-1192`, `p = 3`, `γ_1 ≤ 1`)**:
 even under `γ_1 ≤ 1`, the literal condition `γ_1 < 2 / a` allows `1 / a < γ_1 < 2 / a`, where
-sign-alternating product factors invalidate `Lemma 5`: at `p = 3, a = 99 / 50, γ_1 = 1,
+sign-alternating product factors invalidate `Lemma 6`: at `p = 3, a = 99 / 50, γ_1 = 1,
 γ_j = 9 / 10` (`j ≥ 2`), and `t = 3`, all literal hypotheses hold yet `S_3 = 0.7545538 > 81 / 110`.
 -/
 theorem erratum_lemAux_p3_le_one :

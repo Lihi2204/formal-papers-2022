@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Khazali, H. Daghigh, A. Alidadi,
-   "Generators for the elliptic curve $E_{(p,q)} : y^2 = x^3 - p^2x + q^2$", arXiv:2206.05740,
+   "Generators for the elliptic curve $E_{(p,q)} : y^2 = x^3 - p^2x + q^2$", arXiv:2206.05740v1,
    https://arxiv.org/abs/2206.05740. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -184,6 +184,7 @@ theorem nonsingular_neg_one_143 :
   norm_num
 
 /-- Infinite-order point `Q = (-1, 143)` on `E_{(137,41)}(ℚ)`. -/
+@[nolint defsWithUnderscore]
 def counterexamplePoint_137_41 : (curvePQRat 137 41).toAffine.Point :=
   .some (-1 : ℚ) (143 : ℚ) nonsingular_neg_one_143
 
@@ -527,6 +528,7 @@ theorem not_paper_rhs_lt_three_forall :
 /-! ### Orthogonal bilinear pairing counterexample to `R < ĥ(P'₁) ĥ(P'₂)` (`main.tex:222`) -/
 
 /-- Standard Euclidean `ℤ`-bilinear pairing `B(u, v) = u₀ v₀ + u₁ v₁` on `ℤ²`. -/
+@[nolint defsWithUnderscore]
 def euclideanBilin : LinearMap.BilinMap ℤ (Fin 2 → ℤ) ℝ :=
   LinearMap.mk₂ ℤ (fun u v : Fin 2 → ℤ ↦ (u 0 : ℝ) * (v 0 : ℝ) + (u 1 : ℝ) * (v 1 : ℝ))
     (fun m₁ m₂ n ↦ by simp only [Pi.add_apply, Int.cast_add]; ring)
@@ -549,6 +551,7 @@ theorem euclideanBilin_apply (u v : Fin 2 → ℤ) :
   rfl
 
 /-- Associated Euclidean quadratic form `Q(u) = B(u, u) = u₀² + u₁²` on `ℤ²`. -/
+@[nolint defsWithUnderscore]
 def euclideanQuad (u : Fin 2 → ℤ) : ℝ :=
   euclideanBilin u u
 

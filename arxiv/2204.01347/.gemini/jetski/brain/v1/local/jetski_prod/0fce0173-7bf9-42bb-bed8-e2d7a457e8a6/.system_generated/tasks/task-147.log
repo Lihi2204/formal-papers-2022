@@ -1,0 +1,24 @@
+On branch master
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   Papers/arxiv_2204_01347/DusartBridge.lean
+	modified:   README.md
+	modified:   formalization.yaml
+	modified:   google-status.yaml
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.gemini/
+	google-audits/2026-12-06-mega-repair.yaml
+
+no changes added to commit (use "git add" and/or "git commit -a")
+ Papers/arxiv_2204_01347/DusartBridge.lean |  6 +++---
+ README.md                                 | 12 ++++++++----
+ formalization.yaml                        |  5 +++++
+ google-status.yaml                        |  8 ++++----
+ 4 files changed, 20 insertions(+), 11 deletions(-)
+Build completed successfully (6196 jobs).
+duplicate-declarations: checked 5 local modules and 5508 dependency modules; no duplicate declarations.
+axioms: audited 752 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.Nat.dusart_exists_prime_Icc"]

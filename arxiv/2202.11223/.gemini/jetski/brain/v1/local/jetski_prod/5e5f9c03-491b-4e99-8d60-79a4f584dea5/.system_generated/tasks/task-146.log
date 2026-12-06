@@ -1,0 +1,28 @@
+ℹ [9380/9390] Replayed PaperLib.Probability.BrownianMotion.ExponentialFunctional.NegativeMoments
+info: PaperLib/Probability/BrownianMotion/ExponentialFunctional/NegativeMoments.lean:590:14: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Probability/BrownianMotion/ExponentialFunctional/NegativeMoments.lean:657:65: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [9384/9390] Built Papers.arxiv_2202_11223.RandomStrainMoments (4.6s)
+✔ [9386/9390] Built Papers.arxiv_2202_11223.WhiteNoiseLimit (11s)
+Build completed successfully (9390 jobs).
+duplicate-declarations: checked 14 local modules and 6393 dependency modules; no duplicate declarations.
+axioms: audited 1456 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+[«arxiv-2202-11223»/Papers_arxiv_2202_11223:default] Axiom audit: 6102 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
+-- Found 1 error in 4174 declarations (plus 1928 automatically generated ones) in «arxiv-2202-11223»/Papers_arxiv_2202_11223:default with 15 linters
+
+/- The `unusedArguments` linter reports:
+UNUSED ARGUMENTS.
+This linter can be disabled with `@[nolint unusedArguments]`. -/
+-- PaperLib.Analysis.Matrix.ContinuumStrain
+/paperlib/PaperLib/Analysis/Matrix/ContinuumStrain.lean:329:1: error: @Matrix.posSemidef_rightCauchyGreen 1 unused argument:
+  argument 4: [Finite n]

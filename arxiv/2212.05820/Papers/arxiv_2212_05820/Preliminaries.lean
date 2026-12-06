@@ -32,7 +32,7 @@ This module formalizes the foundational definitions and discrete measure familie
 1. **Definition 1**: Equivalence of `probTvDist P Q` with both the Radon–Nikodym `L¹` half-distance
    and the supremum over measurable events (`probTvDist_eq_half_integral_abs_sub_rnDeriv_of_ac`,
    `probTvDist_eq_half_integral_and_iSup_of_ac`), plus paper-local finite atomic measure helpers
-   around `ProbabilityTheory.finiteAtomicMeasure`.
+   around `ProbabilityTheory.finiteAtomicMeasure` (including `integral_finiteAtomicMeasure_real`).
 2. **Definition 2**: Univariate and multivariate moment-constrained probability measure pair sets
    `momentPairSet` (`𝒫[m_P, σ_P; m_Q, σ_Q]`) and `mvMomentPairSet`
    (`𝒫[m_P, Σ_P; m_Q, Σ_Q]`), together with entrywise outer-product representation
@@ -70,7 +70,7 @@ None in the definitions of Section 2.1 and Section 3.1; see `Papers/arxiv_2212_0
 (`## Formalization Notes`) for notes on the proof of Proposition 1 and Lemma 3.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -343,6 +343,7 @@ lemma probTvDist_finiteAtomicMeasure_of_injective {n : ℕ} {p q x : Fin n → �
 
 /-- Set `𝒫[mP, σP; mQ, σQ]` of pairs `(P, Q)` of square-integrable probability measures on `ℝ`
 having means `mP, mQ` and standard deviations `σP, σQ ≥ 0` (so variances `σP ^ 2, σQ ^ 2`). -/
+@[nolint defsWithUnderscore]
 def momentPairSet (mP σP mQ σQ : ℝ) : Set (Measure ℝ × Measure ℝ) :=
   {PQ | IsProbabilityMeasure PQ.1 ∧ IsProbabilityMeasure PQ.2 ∧
     MemLp id 2 PQ.1 ∧ MemLp id 2 PQ.2 ∧
@@ -355,7 +356,7 @@ lemma momentPairSet_def (mP σP mQ σQ : ℝ) :
       {PQ | IsProbabilityMeasure PQ.1 ∧ IsProbabilityMeasure PQ.2 ∧
         MemLp id 2 PQ.1 ∧ MemLp id 2 PQ.2 ∧
         (∫ x, x ∂PQ.1) = mP ∧ (∫ y, y ∂PQ.2) = mQ ∧
-        0 ≤ σP ∧ 0 ≤ σQ ∧ Var[id; PQ.1] = σP ^ 2 ∧ Var[id; PQ.2] = σQ ^ 2} :=
+        0 ≤ σP ∧ 0 ≤ σQ ∧ Var[id; PQ.1] = σP ^ 2 ∧ Var[id; PQ.2] = σQ ^ 2} := by
   rfl
 
 /-- Membership characterization for `momentPairSet`. -/
@@ -365,8 +366,8 @@ lemma mem_momentPairSet_iff {mP σP mQ σQ : ℝ} {P Q : Measure ℝ} :
       IsProbabilityMeasure P ∧ IsProbabilityMeasure Q ∧
       MemLp id 2 P ∧ MemLp id 2 Q ∧
       (∫ x, x ∂P) = mP ∧ (∫ y, y ∂Q) = mQ ∧
-      0 ≤ σP ∧ 0 ≤ σQ ∧ Var[id; P] = σP ^ 2 ∧ Var[id; Q] = σQ ^ 2 :=
-  Iff.rfl
+      0 ≤ σP ∧ 0 ≤ σQ ∧ Var[id; P] = σP ^ 2 ∧ Var[id; Q] = σQ ^ 2 := by
+  exact Iff.rfl
 
 /-- Symmetry of `momentPairSet` under swapping the two distributions and parameter pairs. -/
 lemma momentPairSet_swap_iff {mP σP mQ σQ : ℝ} {P Q : Measure ℝ} :
@@ -415,6 +416,7 @@ theorem covMatrix_eq_integral_sub_mul_sub {ι : Type*} [Fintype ι]
 
 /-- Set `𝒫[mP, covP; mQ, covQ]` of pairs `(P, Q)` of square-integrable probability measures on
 `EuclideanSpace ℝ (Fin d)` having mean vectors `mP, mQ` and covariance matrices `covP, covQ`. -/
+@[nolint defsWithUnderscore]
 def mvMomentPairSet {d : ℕ}
     (mP : EuclideanSpace ℝ (Fin d)) (covP : Matrix (Fin d) (Fin d) ℝ)
     (mQ : EuclideanSpace ℝ (Fin d)) (covQ : Matrix (Fin d) (Fin d) ℝ) :
@@ -432,7 +434,7 @@ lemma mvMomentPairSet_def {d : ℕ}
       {PQ | IsProbabilityMeasure PQ.1 ∧ IsProbabilityMeasure PQ.2 ∧
         MemLp id 2 PQ.1 ∧ MemLp id 2 PQ.2 ∧
         (∫ x, x ∂PQ.1) = mP ∧ (∫ y, y ∂PQ.2) = mQ ∧
-        TauCeti.covMatrix PQ.1 = covP ∧ TauCeti.covMatrix PQ.2 = covQ} :=
+        TauCeti.covMatrix PQ.1 = covP ∧ TauCeti.covMatrix PQ.2 = covQ} := by
   rfl
 
 /-- Membership characterization for `mvMomentPairSet`. -/
@@ -445,8 +447,8 @@ lemma mem_mvMomentPairSet_iff {d : ℕ}
       IsProbabilityMeasure P ∧ IsProbabilityMeasure Q ∧
       MemLp id 2 P ∧ MemLp id 2 Q ∧
       (∫ x, x ∂P) = mP ∧ (∫ y, y ∂Q) = mQ ∧
-      TauCeti.covMatrix P = covP ∧ TauCeti.covMatrix Q = covQ :=
-  Iff.rfl
+      TauCeti.covMatrix P = covP ∧ TauCeti.covMatrix Q = covQ := by
+  exact Iff.rfl
 
 /-- Non-vacuity witness for `mvMomentPairSet` on `EuclideanSpace ℝ (Fin 2)` with a non-diagonal
 covariance matrix `covP 0 1 ≠ 0`. -/
@@ -495,6 +497,7 @@ lemma exists_mem_mvMomentPairSet_nontrivial :
 
 /-- Set `𝒫_n` of pairs `(P, Q)` of probability measures on `ℝ` supported on a common `n`-point
 configuration `{x 0, ..., x (n - 1)}` (`x : Fin n → ℝ`). -/
+@[nolint defsWithUnderscore]
 def discretePairSet (n : ℕ) : Set (Measure ℝ × Measure ℝ) :=
   {PQ | ∃ (x p q : Fin n → ℝ),
     (∀ i, 0 ≤ p i) ∧ (∑ i, p i = 1) ∧ (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧
@@ -505,7 +508,7 @@ lemma discretePairSet_def (n : ℕ) :
     discretePairSet n =
       {PQ | ∃ (x p q : Fin n → ℝ),
         (∀ i, 0 ≤ p i) ∧ (∑ i, p i = 1) ∧ (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧
-        PQ.1 = finiteAtomicMeasure p x ∧ PQ.2 = finiteAtomicMeasure q x} :=
+        PQ.1 = finiteAtomicMeasure p x ∧ PQ.2 = finiteAtomicMeasure q x} := by
   rfl
 
 /-- Membership characterization for `discretePairSet`. -/
@@ -514,8 +517,8 @@ lemma mem_discretePairSet_iff {n : ℕ} {P Q : Measure ℝ} :
     (P, Q) ∈ discretePairSet n ↔
       ∃ (x p q : Fin n → ℝ),
         (∀ i, 0 ≤ p i) ∧ (∑ i, p i = 1) ∧ (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧
-        P = finiteAtomicMeasure p x ∧ Q = finiteAtomicMeasure q x :=
-  Iff.rfl
+        P = finiteAtomicMeasure p x ∧ Q = finiteAtomicMeasure q x := by
+  exact Iff.rfl
 
 /-- Monotonicity of `discretePairSet`: every pair in `𝒫_m` lies in `𝒫_n` when `m ≤ n`. -/
 lemma discretePairSet_mono {m n : ℕ} (hmn : m ≤ n) :
@@ -568,6 +571,7 @@ lemma mem_discretePairSet_properties {n : ℕ} {P Q : Measure ℝ}
 
 /-- Set `𝒫_{n,R}` of pairs `(P, Q) ∈ 𝒫_n` supported on points `x : Fin n → ℝ` satisfying
 `|x i| ≤ R` for all `i`. -/
+@[nolint defsWithUnderscore]
 def boundedDiscretePairSet (n : ℕ) (R : ℝ) : Set (Measure ℝ × Measure ℝ) :=
   {PQ | ∃ (x p q : Fin n → ℝ), (∀ i, |x i| ≤ R) ∧
     (∀ i, 0 ≤ p i) ∧ (∑ i, p i = 1) ∧ (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧
@@ -578,7 +582,7 @@ lemma boundedDiscretePairSet_def (n : ℕ) (R : ℝ) :
     boundedDiscretePairSet n R =
       {PQ | ∃ (x p q : Fin n → ℝ), (∀ i, |x i| ≤ R) ∧
         (∀ i, 0 ≤ p i) ∧ (∑ i, p i = 1) ∧ (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧
-        PQ.1 = finiteAtomicMeasure p x ∧ PQ.2 = finiteAtomicMeasure q x} :=
+        PQ.1 = finiteAtomicMeasure p x ∧ PQ.2 = finiteAtomicMeasure q x} := by
   rfl
 
 /-- Membership characterization for `boundedDiscretePairSet`. -/
@@ -587,8 +591,8 @@ lemma mem_boundedDiscretePairSet_iff {n : ℕ} {R : ℝ} {P Q : Measure ℝ} :
     (P, Q) ∈ boundedDiscretePairSet n R ↔
       ∃ (x p q : Fin n → ℝ), (∀ i, |x i| ≤ R) ∧
         (∀ i, 0 ≤ p i) ∧ (∑ i, p i = 1) ∧ (∀ i, 0 ≤ q i) ∧ (∑ i, q i = 1) ∧
-        P = finiteAtomicMeasure p x ∧ Q = finiteAtomicMeasure q x :=
-  Iff.rfl
+        P = finiteAtomicMeasure p x ∧ Q = finiteAtomicMeasure q x := by
+  exact Iff.rfl
 
 /-- Inclusion `𝒫_{n,R} ⊆ 𝒫_n`. -/
 lemma boundedDiscretePairSet_subset_discretePairSet (n : ℕ) (R : ℝ) :
@@ -687,6 +691,7 @@ lemma exists_injective_of_mem_boundedDiscretePairSet {n : ℕ} {R : ℝ} {P Q : 
 
 /-- Set `𝒫_3^* ⊂ 𝒫_3` of pairs `(P, Q)` of the form `P = (1 - p, p, 0)` and
 `Q = (1 - p, 0, p)` on `{x 0, x 1, x 2}` for some `p ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 def threePointStarSet : Set (Measure ℝ × Measure ℝ) :=
   {PQ | ∃ (x : Fin 3 → ℝ) (p : ℝ), p ∈ Set.Icc 0 1 ∧
     PQ.1 = finiteAtomicMeasure ![1 - p, p, 0] x ∧
@@ -697,7 +702,7 @@ lemma threePointStarSet_def :
     threePointStarSet =
       {PQ | ∃ (x : Fin 3 → ℝ) (p : ℝ), p ∈ Set.Icc 0 1 ∧
         PQ.1 = finiteAtomicMeasure ![1 - p, p, 0] x ∧
-        PQ.2 = finiteAtomicMeasure ![1 - p, 0, p] x} :=
+        PQ.2 = finiteAtomicMeasure ![1 - p, 0, p] x} := by
   rfl
 
 /-- Membership characterization for `threePointStarSet`. -/
@@ -706,8 +711,8 @@ lemma mem_threePointStarSet_iff {P Q : Measure ℝ} :
     (P, Q) ∈ threePointStarSet ↔
       ∃ (x : Fin 3 → ℝ) (p : ℝ), p ∈ Set.Icc 0 1 ∧
         P = finiteAtomicMeasure ![1 - p, p, 0] x ∧
-        Q = finiteAtomicMeasure ![1 - p, 0, p] x :=
-  Iff.rfl
+        Q = finiteAtomicMeasure ![1 - p, 0, p] x := by
+  exact Iff.rfl
 
 /-- Inclusion `𝒫_3^* ⊆ 𝒫_3`. -/
 lemma threePointStarSet_subset_discretePairSet :

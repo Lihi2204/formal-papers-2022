@@ -306,10 +306,25 @@ def cfiPreord {V : Type w} [Fintype V] [LinearOrder V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {q : ℕ} (x y : CFIVertex G q) : Prop :=
   blockLE (cfiBlock x) (cfiBlock y)
 
+theorem cfiPreord_iff {V : Type w} [Fintype V] [LinearOrder V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] {q : ℕ} (x y : CFIVertex G q) :
+    cfiPreord x y ↔
+      match x, y with
+      | .vertex v₁ _ _, .vertex v₂ _ _ => v₁ ≤ v₂
+      | .vertex _ _ _, .edge _ _ => True
+      | .edge _ _, .vertex _ _ _ => False
+      | .edge e₁ _, .edge e₂ _ =>
+          e₁.1.1 < e₂.1.1 ∨ (e₁.1.1 = e₂.1.1 ∧ e₁.1.2 ≤ e₂.1.2) := by
+  cases x <;> cases y <;> rfl
+
 /-- The `cyc` binary relation on `CFIVertex G q`: cyclic successor `(e, c) ↦ (e, c + 1)`. -/
 def cfiCyc {V : Type w} [Fintype V] [LinearOrder V] {G : SimpleGraph V}
     [DecidableRel G.Adj] {q : ℕ} (x y : CFIVertex G q) : Prop :=
   ∃ (e : CFIEdge G) (c : ZMod q), x = .edge e c ∧ y = .edge e (c + 1)
+
+theorem cfiCyc_iff {V : Type w} [Fintype V] [LinearOrder V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] {q : ℕ} (x y : CFIVertex G q) :
+    cfiCyc x y ↔ ∃ (e : CFIEdge G) (c : ZMod q), x = .edge e c ∧ y = .edge e (c + 1) := by rfl
 
 /-- The `inc` binary relation on `CFIVertex G q` for edge twist labeling `g : CFIEdge G → ZMod q`:
 * at the lower endpoint `e.1.1` of `e`, `(v, a)` is incident to `(e, c)` iff `a(e) + g(e) = c`;
@@ -1473,5 +1488,11 @@ theorem hasCFIProperty_of_cohomKWLEquiv {V : Type w} [Fintype V] [LinearOrder V]
   rw [hasCFIProperty_iff] at hg ⊢
   exact hsum.symm.trans hg
 
+
+attribute [nolint defsWithUnderscore]
+  CFIEdge CFIStruct.val HasCFIProperty cfiBlock cfiCyc cfiEdgeEquivEdgeSet cfiInc cfiLanguage
+  cfiLanguageStructure cfiPreord cfiShiftIso incidentEdges instDecidableEqCFIRel
+  instFintypeCFIStructOfNeZeroNat instFintypeCFIVertexOfNeZeroNat mkCFIEdge singleLoShift
+  stepShift zeroVertex
 
 end Papers.lipics_mfcs_2022_75

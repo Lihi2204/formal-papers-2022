@@ -10,43 +10,43 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_03811.Convergence
 public import Papers.arxiv_2209_03811.Examples
+public import Papers.arxiv_2209_03811.Trajectory
 
 import Mathlib.Probability.Independence.Integration
 
 /-!
-# Counterexamples for Theorem 1 and Lemma 4 Step-Size Ratio Condition (`arXiv:2209.03811v1`)
+# Counterexamples for Theorem 1 and Lemma 5 Step-Size Ratio Condition (`arXiv:2209.03811v1`)
 
 Shared Gaussian noise moment/independence lemmas on `gaussianMeanMeasure` and formal
-counterexamples refuting the literal `(2, 3)` root step-size ratio condition (`L467`, `L565`) both
-algebraically and on a full `2`-agent Gaussian stochastic trajectory violating `\eqref{eq:mainthm}`
-under both `paperC1` and `repairedC1`, from Qiang Li, Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent
-Performative Prediction with Greedy Deployment and Consensus Seeking Agents* (`arXiv:2209.03811v1`,
-2022-09-08).
+counterexamples refuting the literal `(2, 3)` root step-size ratio condition (`main.tex:467`,
+`main.tex:565`) both algebraically and on a full `2`-agent Gaussian stochastic trajectory violating
+Eq. (16) (`main.tex:474`) under both `paperC1` and `repairedC1`, from Qiang Li, Chung-Yiu Yau, and
+Hoi-To Wai, *Multi-agent Performative Prediction with Greedy Deployment and Consensus Seeking
+Agents* (`arXiv:2209.03811v1`, 2022-09-08).
 
 ## Main declarations
 
 * Gaussian noise moment & independence helpers:
-  `Papers.«arxiv-2209.03811».gaussianMeanMeasure_map_coord`,
-  `Papers.«arxiv-2209.03811».gaussianMeanMeasure_memLp_coord`,
-  `Papers.«arxiv-2209.03811».gaussianMeanMeasure_integral_sq_coord`,
-  `Papers.«arxiv-2209.03811».gaussianMeanMeasure_integral_mul_filtration_zero`,
-  `Papers.«arxiv-2209.03811».gaussianMeanMeasure_integral_pair_zero`,
-  `Papers.«arxiv-2209.03811».gaussianMeanMeasure_scalar_step_integral_sq`.
-* `Papers.«arxiv-2209.03811».erratum_thm1_rootRatio_stepSize`: algebraic step-size counterexample
-  for the literal `(2, 3)` root ratio bounds (`L467`, `L565`).
-* `Papers.«arxiv-2209.03811».erratum_thm1_full_trajectory`: full `2`-agent Gaussian stochastic
-  trajectory satisfying every literal hypothesis of `Theorem 1` (all `L463--465` step-size caps
-  and all three `L467` ratio bounds) while violating `\eqref{eq:mainthm}` at `t = 29` (`t + 1 = 30`)
-  under both `repairedC1` and `paperC1`.
+  `Papers.arxiv_2209_03811.gaussianMeanMeasure_map_coord`,
+  `Papers.arxiv_2209_03811.gaussianMeanMeasure_memLp_coord`,
+  `Papers.arxiv_2209_03811.gaussianMeanMeasure_integral_sq_coord`,
+  `Papers.arxiv_2209_03811.gaussianMeanMeasure_integral_mul_filtration_zero`,
+  `Papers.arxiv_2209_03811.gaussianMeanMeasure_integral_pair_zero`,
+  `Papers.arxiv_2209_03811.gaussianMeanMeasure_scalar_step_integral_sq`.
+* `Papers.arxiv_2209_03811.erratum_thm1_rootRatio_stepSize`: algebraic step-size counterexample
+  for the literal `(2, 3)` root ratio bounds (`main.tex:467`, `main.tex:565`).
+* `Papers.arxiv_2209_03811.erratum_thm1_full_trajectory`: full `2`-agent Gaussian stochastic
+  trajectory satisfying every literal hypothesis of `Theorem 1` (all `main.tex:463-465` step-size
+  caps and all three `main.tex:467` ratio bounds) while violating Eq. (16) (`main.tex:474`) at
+  `t = 29` (`t + 1 = 30`) under both `repairedC1` and `paperC1`.
 
 ## Source correspondence
 
-* Section 3.1 (`Theorem 1` `L460--482`, `Lemma 4` `L565`).
+* Section 3.1 (`Theorem 1` `main.tex:460-482`, `Lemma 5` `main.tex:565`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function Matrix MeasureTheory Metric ProbabilityTheory Set
 open scoped ENNReal InnerProductSpace Matrix.Norms.L2Operator MeasureTheory NNReal
@@ -233,14 +233,15 @@ lemma gaussianMeanMeasure_scalar_step_integral_sq {n : ℕ} (v : ℝ≥0) (t : �
 
 end GaussianNoiseHelpers
 
-/-! ### 2. Erratum 3: Literal `(2, 3)` Root Ratio Condition in Theorem 1 & Lemma 4 -/
+/-! ### 2. Erratum 3: Literal `(2, 3)` Root Ratio Condition in Theorem 1 & Lemma 5 -/
 
 section ErratumThm1Ratio
 
-/-- **Erratum 3a (`L467`, `L565`)**: pure step-size counterexample showing that the literal `(2, 3)`
-root ratio bounds `γ_j / γ_{j+1} ≤ min { √(1 + (μ̃ / 4) γ_{j+1}^2), ∛(1 + (μ̃ / 4) γ_{j+1}^3) }`
+/-- **Erratum 3a (`main.tex:467`, `main.tex:565`)**: pure step-size counterexample showing that the
+literal `(2, 3)` root ratio bounds
+`γ_j / γ_{j+1} ≤ min { √(1 + (μ̃ / 4) γ_{j+1}^2), ∛(1 + (μ̃ / 4) γ_{j+1}^3) }`
 do not imply the `(1, 2)` linear-ratio bound `γ_j^2 ≤ (1 + (μ̃ / 4) γ_{j+1}) γ_{j+1}^2` or
-`Lemma 5` (`p = 2`) when `γ_1 > 1` (`μ̃ = 1 / 4`, `γ_1 = 16`, `γ_j = 8` for `j ≥ 2`). -/
+`Lemma 6` (`p = 2`) when `γ_1 > 1` (`μ̃ = 1 / 4`, `γ_1 = 16`, `γ_j = 8` for `j ≥ 2`). -/
 theorem erratum_thm1_rootRatio_stepSize :
     ∃ (μtilde : ℝ) (γ : ℕ → ℝ),
       0 < μtilde ∧
@@ -295,13 +296,13 @@ private lemma gaussianMean_two_completeConsensus_step {M : ℝ}
     Matrix.cons_val_one, Matrix.cons_val_fin_one, zero_add]
   ring
 
-/-- **Erratum 3b (`Theorem 1` `L460--482`, `Lemma 4` `L565`)**:
+/-- **Erratum 3b (`Theorem 1` `main.tex:460-482`, `Lemma 5` `main.tex:565`)**:
 full `2`-agent Gaussian stochastic trajectory (`μ = L = 10⁻¹⁵`, `δ = 1`, `ε = ![1/4, 1/4]`,
 `v = 1/100`, `σ = 10⁻¹⁶`, `ς = 0`, `W = J`, `ρ = 1`, `θ₀ = 0`, `θps = 0`) with step sizes
 `γ_j = (1 / (20 M)) * (2 / 3)^{min(j, 30) - 1}` satisfying ALL hypotheses of `Theorem 1`
-(including all five `L463--465` step-size caps and all three `L467` ratio bounds with `(2, 3)`
-root exponents), yet violating `\eqref{eq:mainthm}` at `t = 29` (`t + 1 = 30`) under BOTH
-`repairedC1` and `paperC1`. -/
+(including all five `main.tex:463-465` step-size caps and all three `main.tex:467` ratio bounds
+with `(2, 3)` root exponents), yet violating Eq. (16) (`main.tex:474`) at `t = 29` (`t + 1 = 30`)
+under BOTH `repairedC1` and `paperC1`. -/
 theorem erratum_thm1_full_trajectory :
     ∃ (P : Measure (ℕ → Fin 2 → ℝ)) (_hP : IsProbabilityMeasure P)
       (ℱ : Filtration ℕ (inferInstance : MeasurableSpace (ℕ → Fin 2 → ℝ)))
@@ -528,14 +529,14 @@ theorem erratum_thm1_full_trajectory :
     have hsum : StronglyMeasurable[ℱ k] (fun ω ↦ ∑ i : Fin 2, θ k i ω) :=
       Finset.stronglyMeasurable_fun_sum Finset.univ fun i _ ↦ htraj.1 k i
     have havg : StronglyMeasurable[ℱ k] (fun ω ↦ avgIterate (fun i ↦ θ k i ω)) := by
-      change StronglyMeasurable[ℱ k] (fun ω ↦ (2 : ℝ)⁻¹ • ∑ i : Fin 2, θ k i ω)
+      simp_rw [avgIterate_def]
       exact hsum.const_smul (2 : ℝ)⁻¹
     exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).continuous.comp_stronglyMeasurable havg
   have hX_mem : ∀ k, MemLp (X k) 2 P := fun k ↦ by
     have hsum : MemLp (fun ω ↦ ∑ i : Fin 2, θ k i ω) 2 P :=
       memLp_finsetSum Finset.univ fun i _ ↦ htraj.2.1 k i
     have havg : MemLp (fun ω ↦ avgIterate (fun i ↦ θ k i ω)) 2 P := by
-      change MemLp (fun ω ↦ (2 : ℝ)⁻¹ • ∑ i : Fin 2, θ k i ω) 2 P
+      simp_rw [avgIterate_def]
       exact hsum.const_smul (2 : ℝ)⁻¹
     exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).comp_memLp' havg
   have hX_step : ∀ k ω, X (k + 1) ω =

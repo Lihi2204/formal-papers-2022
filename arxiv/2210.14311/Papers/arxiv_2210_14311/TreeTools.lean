@@ -323,13 +323,14 @@ lemma evalFrac_evalIntAmbient {n : ℕ} (p : Polynomial ℤ) (b : PolySpace (n +
   · simp
 
 /-- A level-indexed family `ℬ` is evaluation-closed if every `B ∈ ℬ (m + 1)` admits a finite
-witness set `W` containing `B` such that every evaluation clearing and injective on `W` maps `B`
-into `ℬ m`. -/
+witness set `W` containing `B` such that every evaluation clearing, avoiding `1`, and injective
+on `W` maps `B` into `ℬ m`. -/
 def IsEvalClosedFamily (ℬ : ∀ m : ℕ, Set (Finset (PolySpace m))) : Prop :=
   ∀ m : ℕ, ∀ B ∈ ℬ (m + 1), ∃ W : Finset (PolySpace (m + 1)),
     B ⊆ W ∧
     ∀ [DecidableEq (PolySpace m)] {d : PolySpace m} {f : PolySpace (m + 1) → PolySpace m},
       (∀ w ∈ W, evalFrac w.1 d.1 = ambientToFrac m (f w).1) →
+      (∀ w ∈ W, ambientToFrac m (f w).1 ≠ 1) →
       Set.InjOn f (W : Set (PolySpace (m + 1))) →
       B.image f ∈ ℬ m
 
@@ -340,6 +341,7 @@ lemma isEvalClosedFamily_iff (ℬ : ∀ m : ℕ, Set (Finset (PolySpace m))) :
         B ⊆ W ∧
         ∀ [DecidableEq (PolySpace m)] {d : PolySpace m} {f : PolySpace (m + 1) → PolySpace m},
           (∀ w ∈ W, evalFrac w.1 d.1 = ambientToFrac m (f w).1) →
+          (∀ w ∈ W, ambientToFrac m (f w).1 ≠ 1) →
           Set.InjOn f (W : Set (PolySpace (m + 1))) →
           B.image f ∈ ℬ m :=
   Iff.rfl
@@ -348,17 +350,18 @@ lemma isEvalClosedFamily_iff (ℬ : ∀ m : ℕ, Set (Finset (PolySpace m))) :
 theorem RadoSystem.linearPolySet_isEvalClosedFamily (S : RadoSystem) :
     IsEvalClosedFamily S.linearPolySet := by
   intro m B hB
-  exact ⟨B, Finset.Subset.rfl, fun hf _ ↦ S.linearPolySet_eval hB hf⟩
+  exact ⟨B, Finset.Subset.rfl, fun hf _ _ ↦ S.linearPolySet_eval hB hf⟩
 
 /-- Every geometric Rado family satisfies `IsEvalClosedFamily`. -/
 theorem RadoSystem.geomPolySet_isEvalClosedFamily (S : RadoSystem) :
     IsEvalClosedFamily S.geomPolySet := by
   intro m B hB
-  refine ⟨B, Finset.Subset.rfl, fun {_} {d} {f} hf _ ↦ ?_⟩
+  refine ⟨B, Finset.Subset.rfl, fun {_} {d} {f} hf hf_ne _ ↦ ?_⟩
   rw [S.mem_geomPolySet_iff] at hB ⊢
   obtain ⟨t, ht, htB⟩ := hB
-  refine ⟨fun j ↦ f (t j), S.geomTuplePred_eval ht (d := d) fun j ↦ ?_, ?_⟩
+  refine ⟨fun j ↦ f (t j), S.geomTuplePred_eval ht (d := d) (fun j ↦ ?_) (fun j ↦ ?_), ?_⟩
   · exact hf (t j) (Finset.mem_coe.mp (htB ▸ Set.mem_range_self j))
+  · exact hf_ne (t j) (Finset.mem_coe.mp (htB ▸ Set.mem_range_self j))
   · ext z
     simp only [Finset.coe_image, Set.mem_image, Finset.mem_coe, Set.mem_range]
     constructor
@@ -377,11 +380,12 @@ theorem compositeFamily_eval_mem {k : ℕ+} {P₀ : Finset IntZeroPoly}
   rw [mem_compositeFamily_iff] at hS
   obtain ⟨X, B, hXcard, hB, hpos, hSEq⟩ := hS
   obtain ⟨W_B, hBW, hW_B⟩ := hℬ_eval m B hB
-  refine ⟨S ∪ W_B, Finset.subset_union_left, fun {_} {d} {f} hf hinj ↦ ?_⟩
+  refine ⟨S ∪ W_B, Finset.subset_union_left, fun {_} {d} {f} hf hf_ne hinj ↦ ?_⟩
   have hfS : ∀ s ∈ S, evalFrac s.1 d.1 = ambientToFrac m (f s).1 :=
     fun s hs ↦ hf s (Finset.mem_union_left _ hs)
   have hB_img : B.image f ∈ ℬ m :=
     hW_B (fun w hw ↦ hf w (Finset.mem_union_right _ hw))
+      (fun w hw ↦ hf_ne w (Finset.mem_union_right _ hw))
       (hinj.mono (Finset.coe_subset.mpr Finset.subset_union_right))
   have hX_sub : X ⊆ S := fun x hx ↦
     Finset.mem_coe.mp (hSEq ▸ Set.mem_union_left _ (Set.mem_union_left _ hx))

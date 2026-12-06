@@ -719,4 +719,8 @@ theorem KWLEquiv.realize_countingFormula_iff (h : KWLEquiv L k A B)
 
 end Section332
 
+attribute [nolint defsWithUnderscore]
+  homEquivGlobalSection unaryRelLanguage PositionalPebbleStrategy.carrier
+  FlasqueSubpresheaf.toSubpresheaf positionalStrategyEquivFlasqueSubpresheaf
+
 end Papers.lipics_mfcs_2022_75

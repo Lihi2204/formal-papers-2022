@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Geyang Wang, Qi Wang, "On the size
-   distribution of Levenshtein balls with radius one", arXiv:2204.02201 (v1),
-   https://arxiv.org/abs/2204.02201. Original paper copyright (c) 2022 the author(s), licensed
+   distribution of Levenshtein balls with radius one", arXiv:2204.02201 (2024-02-23 revision),
+   https://arxiv.org/abs/2204.02201. Original paper copyright (c) 2022–2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 2 (Definitions 2.3–2.4 and Lemma 2.5) of Geyang Wang and Qi Wang,
 *"On the size distribution of the fixed-length Levenshtein balls with radius one"*
-(`arXiv:2204.02201v1`):
+(`arXiv:2204.02201`, 2024-02-23 revision):
 
 1. **Subsequences, deletion spheres $D_t(\boldsymbol{x})$, and insertion spheres
    $I_t(\boldsymbol{x})$ (`IsSubsequence`, `deletionSphere`, `insertionSphere`)**:
@@ -33,7 +33,7 @@ This module formalizes Section 2 (Definitions 2.3–2.4 and Lemma 2.5) of Geyang
    D_t(\boldsymbol{y}) \ne \emptyset\}$), Definition 2.4 ($L_t(\boldsymbol{x}) = \{\boldsymbol{y}
    \in \mathbb{Z}_m^n \mid d_l(\boldsymbol{x}, \boldsymbol{y}) \le t\}$), and the full-radius
    identity $|L_n(\boldsymbol{x})| = m^n$.
-3. **Lemma 2.5 (, `card_fllBall_one_add_card_altSubsegments3`,
+3. **Lemma 2.5 (Sala–Dolecek formula, `card_fllBall_one_add_card_altSubsegments3`,
    `card_fllBall_one_eq`, `card_fllBall_one_le`)**:
    the Sala–Dolecek formula (Eq. (3)):
    $$|L_1(\boldsymbol{x})| = \rho(\boldsymbol{x})(mn - n - 1) + 2
@@ -53,7 +53,7 @@ This module formalizes Section 2 (Definitions 2.3–2.4 and Lemma 2.5) of Geyang
 * `Papers.arxiv_2204_02201.card_fllBall_self_length`: $|L_n(\boldsymbol{x})| = m^n$.
 * `Papers.arxiv_2204_02201.card_fllBall_one_add_card_altSubsegments3`: combinatorial form of
   Lemma 2.5.
-* `Papers.arxiv_2204_02201.card_fllBall_one_eq`: Lemma 2.5 (, Eq. (3)).
+* `Papers.arxiv_2204_02201.card_fllBall_one_eq`: Lemma 2.5 (Sala–Dolecek formula, Eq. (3)).
 * `Papers.arxiv_2204_02201.card_fllBall_one_le`: upper bound
   $|L_1(\boldsymbol{x})| \le \rho(\boldsymbol{x})(mn - n - 1) + 2$.
 
@@ -62,7 +62,7 @@ This module formalizes Section 2 (Definitions 2.3–2.4 and Lemma 2.5) of Geyang
 * `fllball_arxiv.tex`, Section 2, lines 166–193.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_02201
 
@@ -72,9 +72,11 @@ open Finset
 
 /-- A word `y : Word m k` is a subsequence of `x : Word m n` (`IsSubsequence y x`) if there exists
 a strictly monotone index map `ι : Fin k → Fin n` such that `y = x ∘ ι`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSubsequence {m k n : ℕ} (y : Word m k) (x : Word m n) : Prop :=
   ∃ ι : Fin k → Fin n, StrictMono ι ∧ y = x ∘ ι
 
+@[nolint defsWithUnderscore]
 instance instDecidableIsSubsequence {m k n : ℕ} (y : Word m k) (x : Word m n) :
     Decidable (IsSubsequence y x) := by
   unfold IsSubsequence StrictMono
@@ -82,6 +84,7 @@ instance instDecidableIsSubsequence {m k n : ℕ} (y : Word m k) (x : Word m n) 
 
 /-- The deletion $t$-sphere $D_t(\boldsymbol{x}) \subseteq \mathbb{Z}_m^{n-t}$ centered at
 `x : Word m n`, consisting of all $(n - t)$-subsequences formed by deleting $t$ symbols from `x`. -/
+@[nolint defsWithUnderscore]
 def deletionSphere {m n : ℕ} (t : ℕ) (x : Word m n) : Finset (Word m (n - t)) :=
   Finset.univ.filter fun y ↦ IsSubsequence y x
 
@@ -92,6 +95,7 @@ theorem mem_deletionSphere_iff {m n : ℕ} (t : ℕ) (x : Word m n) (y : Word m 
 
 /-- The insertion $t$-sphere $I_t(\boldsymbol{x}) \subseteq \mathbb{Z}_m^{n+t}$ centered at
 `x : Word m n`, consisting of all $(n + t)$-supersequences of `x`. -/
+@[nolint defsWithUnderscore]
 def insertionSphere {m n : ℕ} (t : ℕ) (x : Word m n) : Finset (Word m (n + t)) :=
   Finset.univ.filter fun z ↦ IsSubsequence x z
 
@@ -230,6 +234,7 @@ theorem exists_deletionSphere_inter_nonempty {m n : ℕ} (x y : Word m n) :
 
 /-- **Definition 2.3 (Fixed-length Levenshtein distance)**: the smallest $t \in \mathbb{N}$ such
 that $D_t(\boldsymbol{x}) \cap D_t(\boldsymbol{y}) \ne \emptyset$. -/
+@[nolint defsWithUnderscore]
 def fllDist {m n : ℕ} (x y : Word m n) : ℕ :=
   Nat.find (exists_deletionSphere_inter_nonempty x y)
 
@@ -295,6 +300,7 @@ theorem fllDist_le_length {m n : ℕ} (x y : Word m n) : fllDist x y ≤ n := by
 /-- **Definition 2.4 (FLL $t$-ball)**:
 $L_t(\boldsymbol{x}) = \{\boldsymbol{y} \in \mathbb{Z}_m^n \mid
   d_l(\boldsymbol{x}, \boldsymbol{y}) \le t\}$. -/
+@[nolint defsWithUnderscore]
 def fllBall {m n : ℕ} (t : ℕ) (x : Word m n) : Finset (Word m n) :=
   Finset.univ.filter fun y ↦ fllDist x y ≤ t
 
@@ -899,7 +905,7 @@ theorem card_fllBall_one_snocWord {m n : ℕ} (x : Word m (n + 1)) (a : Fin m) :
     rw [hsub2] at hunion ⊢
     linarith
 
-/-! ### 4. Lemma 2.5 (, Sala–Dolecek Formula) -/
+/-! ### 4. Lemma 2.5 (Sala–Dolecek Formula) -/
 
 /-- Combinatorial form of **Lemma 2.5 (Sala–Dolecek formula)**: for all $m, n \ge 1$ and every
 $\boldsymbol{x} \in \mathbb{Z}_m^n$,
@@ -948,7 +954,7 @@ theorem card_fllBall_one_add_card_altSubsegments3 {m n : ℕ} (hm : 0 < m) (hn :
       ring_nf at ih₀ hball halt ⊢
       linarith
 
-/-- **Lemma 2.5 (, Sala–Dolecek formula, Eq. (3))**: for all $\boldsymbol{x}
+/-- **Lemma 2.5 (Sala–Dolecek formula, Eq. (3))**: for all $\boldsymbol{x}
 \in \mathbb{Z}_m^n$ ($m, n \ge 1$),
 $$|L_1(\boldsymbol{x})| = \rho(\boldsymbol{x})(mn - n - 1) + 2
   - \frac{1}{2}\sum_{i=1}^{a(\boldsymbol{x})} s_i^2

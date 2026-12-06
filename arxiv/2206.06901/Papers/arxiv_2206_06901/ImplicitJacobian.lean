@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Geoffrey McGregor, Andy T. S. Wan,
    "Improving sampling efficacy on high dimensional distributions with thin high density regions
-   using Conservative Hamiltonian Monte Carlo", arXiv:2206.06901,
+   using Conservative Hamiltonian Monte Carlo", arXiv:2206.06901v2,
    https://arxiv.org/abs/2206.06901, DOI: https://doi.org/10.1093/pnasnexus/pgag178. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 This module develops the partial Jacobian calculus, block-matrix implicit Jacobian determinant
 identities, inverse-function-theorem smoothness bridge, triangular determinant factorizations, and
 quantitative second-order matrix-determinant and determinant-ratio expansions underlying
-Conservative Hamiltonian Monte Carlo (`arXiv:2206.06901`).
+Conservative Hamiltonian Monte Carlo (`arXiv:2206.06901v2`).
 
 ## Main declarations
 
@@ -55,9 +55,8 @@ Conservative Hamiltonian Monte Carlo (`arXiv:2206.06901`).
 
 ## Source correspondence
 
-* `main.tex`, Section 2.2 (`\label{Jac}`, `\label{JacExp}`,
-  `\label{JacLem}`, `\label{lem:jacobian}`) and Appendix A.5 (`\label{app:jacobian}`,
-  `\label{CHMCVector}`, lines 932–1028): `partialJacobianLeft`, `partialJacobianRight`,
+* `CHMC-main.tex` (Section 1, lines 128–131) and `SI.pdf`, Section I (Lemma 6, pp. 7–8,
+  Eqs. (26)–(33)): `partialJacobianLeft`, `partialJacobianRight`,
   `det_mul_det_fderiv_of_implicitForceStep`, `det_fderiv_of_implicitForceStep`,
   `contDiff_of_implicitForceStep`, `det_mul_det_fderiv_implicitVerletStep`,
   `det_fderiv_implicitVerletStep`, `contDiff_implicitVerletStep`,
@@ -68,7 +67,7 @@ Conservative Hamiltonian Monte Carlo (`arXiv:2206.06901`).
 
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Asymptotics Topology
@@ -85,7 +84,7 @@ variable {d : ℕ}
 of `G : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)` with
 respect to its first vector argument at `(Q, q)`, represented in the canonical orthonormal basis of
 `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def partialJacobianLeft
+@[expose, nolint defsWithUnderscore] noncomputable def partialJacobianLeft
     (G : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (Q q : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   (fderiv ℝ (fun Q' ↦ G Q' q) Q).toLinearMap.toMatrix
@@ -105,7 +104,7 @@ theorem partialJacobianLeft_def
 of `G : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)` with
 respect to its second vector argument at `(Q, q)`, represented in the canonical orthonormal basis of
 `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def partialJacobianRight
+@[expose, nolint defsWithUnderscore] noncomputable def partialJacobianRight
     (G : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (Q q : EuclideanSpace ℝ (Fin d)) : Matrix (Fin d) (Fin d) ℝ :=
   (fderiv ℝ (fun q' ↦ G Q q') q).toLinearMap.toMatrix
@@ -196,9 +195,7 @@ theorem partialJacobianLeft_eq_partialJacobianRight_of_comm
   have hfun : (fun Q' ↦ G Q' q) = fun q' ↦ G q q' := funext fun x ↦ hSymm q x
   simp only [partialJacobianLeft_def, partialJacobianRight_def, hfun]
 
-/-- If coordinate `i` of `G Q q` depends only on coordinates `k ≤ i` of `Q`, then every
-superdiagonal entry `partialJacobianLeft G Q q i j` with `i < j` vanishes. -/
-theorem partialJacobianLeft_apply_eq_zero_of_lt
+private lemma partialJacobianLeft_apply_eq_zero_of_lt_aux
     {G : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
     {Q q : EuclideanSpace ℝ (Fin d)} {i j : Fin d}
     (hIgn : ∀ Q₁ Q₂ : EuclideanSpace ℝ (Fin d), (∀ k ≤ i, Q₁ k = Q₂ k) → G Q₁ q i = G Q₂ q i)
@@ -215,9 +212,17 @@ theorem partialJacobianLeft_apply_eq_zero_of_lt
     rw [hconst, deriv_const]
   · simp [partialJacobianLeft_def, fderiv_zero_of_not_differentiableAt hG]
 
-/-- If coordinate `i` of `G Q q` depends only on coordinates `k ≥ i` of `q`, then every
-subdiagonal entry `partialJacobianRight G Q q i j` with `j < i` vanishes. -/
-theorem partialJacobianRight_apply_eq_zero_of_lt
+/-- If coordinate `i` of `G Q q` depends only on coordinates `k ≤ i` of `Q`, then every
+superdiagonal entry `partialJacobianLeft G Q q i j` with `i < j` vanishes. -/
+theorem partialJacobianLeft_apply_eq_zero_of_lt
+    {G : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {Q q : EuclideanSpace ℝ (Fin d)} {i j : Fin d}
+    (hIgn : ∀ Q₁ Q₂ : EuclideanSpace ℝ (Fin d), (∀ k ≤ i, Q₁ k = Q₂ k) → G Q₁ q i = G Q₂ q i)
+    (hij : i < j) :
+    partialJacobianLeft G Q q i j = 0 :=
+  partialJacobianLeft_apply_eq_zero_of_lt_aux hIgn hij
+
+private lemma partialJacobianRight_apply_eq_zero_of_lt_aux
     {G : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
     {Q q : EuclideanSpace ℝ (Fin d)} {i j : Fin d}
     (hIgn : ∀ q₁ q₂ : EuclideanSpace ℝ (Fin d), (∀ k ≥ i, q₁ k = q₂ k) → G Q q₁ i = G Q q₂ i)
@@ -233,6 +238,16 @@ theorem partialJacobianRight_apply_eq_zero_of_lt
       simp [hkj]
     rw [hconst, deriv_const]
   · simp [partialJacobianRight_def, fderiv_zero_of_not_differentiableAt hG]
+
+/-- If coordinate `i` of `G Q q` depends only on coordinates `k ≥ i` of `q`, then every
+subdiagonal entry `partialJacobianRight G Q q i j` with `j < i` vanishes. -/
+theorem partialJacobianRight_apply_eq_zero_of_lt
+    {G : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {Q q : EuclideanSpace ℝ (Fin d)} {i j : Fin d}
+    (hIgn : ∀ q₁ q₂ : EuclideanSpace ℝ (Fin d), (∀ k ≥ i, q₁ k = q₂ k) → G Q q₁ i = G Q q₂ i)
+    (hji : j < i) :
+    partialJacobianRight G Q q i j = 0 :=
+  partialJacobianRight_apply_eq_zero_of_lt_aux hIgn hji
 
 /-- If for each `i`, coordinate `i` of `G Q q` depends only on coordinates `k ≤ i` of `Q`, then
 `partialJacobianLeft G Q q` is lower-triangular. -/

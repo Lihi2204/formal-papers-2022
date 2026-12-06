@@ -19,7 +19,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.VectorSpace
-import all TauCeti.Geometry.Manifold.Riemannian.Nil.Basic
+import TauCeti.Geometry.Manifold.Riemannian.Nil.Basic
 
 /-!
 # Section 4 Coordinate Metric Analysis and Genuine 4-Dimensional Witness
@@ -58,20 +58,22 @@ genuine $4$-dimensional non-flat extended quasi-Einstein manifold establishing j
 - `section4MetricMatrix`, `section4_christoffelOfJet`, `section4_R0101`,
   `section4_ricci_00`, `section4_ricci_11`, `section4_ricci_22`, `section4_ricci_33`,
   `section4_scalarCurvatureOfJet`: coordinate jet curvature of the Section 4 metric.
-- `section4_A`, `section4_B`, `section4_D`, `section4_ricci_decomp_00`,
+- `section4A`, `section4B`, `section4D`, `section4_ricci_decomp_00`,
   `section4_ricci_decomp_11`, `section4_ricci_decomp_22_ne`,
   `not_extendedQuasiEinstein_spectrum_double_nonzero_double_zero`: verification of equations
   (4.2)–(4.4) and spectral obstruction on the Section 4 metric.
 - `nilProdRealExtendedQuasiEinstein`, `nilProdReal_isExtendedQuasiEinstein`,
-  `nilProdReal_not_isEinsteinManifold`: genuine $4$-dimensional non-flat, non-Einstein extended
-  quasi-Einstein manifold witness on `TauCeti.Nil × ℝ`.
+  `nilProdReal_not_isEinsteinManifold`, `nilProdReal_contractedRiemannSoliton_witness`: genuine
+  $4$-dimensional non-flat, non-Einstein extended quasi-Einstein manifold witness on
+  `TauCeti.Nil × ℝ` and pointwise witness for
+  `ExtendedQuasiEinsteinForm.mu_eq_neg_inv_finrank_sub_two_of_contractedRiemannSoliton`.
 
 ## Source correspondence
 
 - `main.tex`:
   - Section 4, equations (4.1)–(4.4): `section4MetricMatrix`, `section4_christoffelOfJet`,
     `section4_R0101`, `section4_ricci_00`, `section4_ricci_11`, `section4_scalarCurvatureOfJet`,
-    `section4_A`, `section4_B`, `section4_D`, `section4_ricci_decomp_00`,
+    `section4A`, `section4B`, `section4D`, `section4_ricci_decomp_00`,
     `section4_ricci_decomp_11`, `section4_ricci_decomp_22_ne`,
     `not_extendedQuasiEinstein_spectrum_double_nonzero_double_zero`,
     `nilProdRealExtendedQuasiEinstein`.
@@ -92,20 +94,24 @@ section Section4Metric
 
 /-- Diagonal metric matrix $g(x) = \mathrm{diag}(x_1, x_0, 1, 1)$ corresponding to
 $ds^2 = x^2 (dx^1)^2 + x^1 (dx^2)^2 + (dx^3)^2 + (dx^4)^2$ (equation (4.1), 0-indexed). -/
+@[nolint defsWithUnderscore]
 def section4MetricMatrix (x : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.diagonal ![x 1, x 0, 1, 1]
 
 /-- Inverse metric matrix $g^{-1}(x) = \mathrm{diag}(x_1^{-1}, x_0^{-1}, 1, 1)$. -/
+@[nolint defsWithUnderscore]
 def section4InvMetricMatrix (x : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.diagonal ![(x 1)⁻¹, (x 0)⁻¹, 1, 1]
 
 /-- First partial derivatives $\partial_k g_{ij}(x)$ of the Section 4 metric: only
 $\partial_1 g_{00} = 1$ and $\partial_0 g_{11} = 1$ are nonzero. -/
+@[nolint defsWithUnderscore]
 def section4DMetric (k i j : Fin 4) : ℝ :=
   if (k = 1 ∧ i = 0 ∧ j = 0) ∨ (k = 0 ∧ i = 1 ∧ j = 1) then 1 else 0
 
 /-- Second partial derivatives $\partial_m \partial_k g_{ij}(x) = 0$ of the linear Section 4
 metric. -/
+@[nolint defsWithUnderscore]
 def section4DDMetric (_m _k _i _j : Fin 4) : ℝ := 0
 
 theorem section4MetricMatrix_mul_inv {x : Fin 4 → ℝ} (hx0 : x 0 ≠ 0) (hx1 : x 1 ≠ 0) :
@@ -207,32 +213,38 @@ theorem section4_scalarCurvatureOfJet {x : Fin 4 → ℝ} (hx0 : x 0 ≠ 0) (hx1
   ring
 
 /-- Proposed associated scalar $a = \frac{1}{x_0 x_1}$ in Section 4. -/
-def section4_a (x : Fin 4 → ℝ) : ℝ := (x 0 * x 1)⁻¹
+@[nolint defsWithUnderscore]
+def section4a (x : Fin 4 → ℝ) : ℝ := (x 0 * x 1)⁻¹
 
 /-- Proposed associated scalar $b = -\frac{2}{x_0 x_1}$ in Section 4. -/
-def section4_b (x : Fin 4 → ℝ) : ℝ := -2 * (x 0 * x 1)⁻¹
+@[nolint defsWithUnderscore]
+def section4b (x : Fin 4 → ℝ) : ℝ := -2 * (x 0 * x 1)⁻¹
 
 /-- Proposed associated scalar $c = -\frac{\sqrt{10}}{5 x_0 x_1 (x_1^{-1} - x_0^{-1})}$ in
 Section 4. -/
-def section4_c (x : Fin 4 → ℝ) : ℝ :=
+@[nolint defsWithUnderscore]
+def section4c (x : Fin 4 → ℝ) : ℝ :=
   -√10 / (5 * x 0 * x 1 * ((x 1)⁻¹ - (x 0)⁻¹))
 
 /-- Proposed $1$-form $A$ in Section 4. -/
-def section4_A (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[nolint defsWithUnderscore]
+def section4A (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![√(2 * x 1) / 2, √(2 * x 0) / 2, 0, 0]
 
 /-- Proposed $1$-form $B$ in Section 4. -/
-def section4_B (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[nolint defsWithUnderscore]
+def section4B (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![√(2 * x 1) / 4, -√(2 * x 0) / 4, 0, √3 / 2]
 
 /-- Proposed $1$-form $D$ in Section 4. -/
-def section4_D (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[nolint defsWithUnderscore]
+def section4D (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![-√(5 * x 1) / 4, √(5 * x 0) / 4, √6 / 6, √30 / 12]
 
 /-- Verification of $g^{ij} A_i A_j = 1$ (equation (4.4)). -/
 theorem section4_A_normSq {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < x 1) :
-    ∑ i : Fin 4, section4InvMetricMatrix x i i * section4_A x i * section4_A x i = 1 := by
-  simp only [Fin.sum_univ_four, section4InvMetricMatrix, section4_A, Matrix.diagonal_apply_eq,
+    ∑ i : Fin 4, section4InvMetricMatrix x i i * section4A x i * section4A x i = 1 := by
+  simp only [Fin.sum_univ_four, section4InvMetricMatrix, section4A, Matrix.diagonal_apply_eq,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
     Matrix.cons_val_succ, vecHead, vecTail, Function.comp_apply, Fin.succ_zero_eq_one,
     mul_zero, add_zero]
@@ -249,8 +261,8 @@ theorem section4_A_normSq {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < x 1) :
 
 /-- Verification of $g^{ij} B_i B_j = 1$ (equation (4.4)). -/
 theorem section4_B_normSq {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < x 1) :
-    ∑ i : Fin 4, section4InvMetricMatrix x i i * section4_B x i * section4_B x i = 1 := by
-  simp only [Fin.sum_univ_four, section4InvMetricMatrix, section4_B, Matrix.diagonal_apply_eq,
+    ∑ i : Fin 4, section4InvMetricMatrix x i i * section4B x i * section4B x i = 1 := by
+  simp only [Fin.sum_univ_four, section4InvMetricMatrix, section4B, Matrix.diagonal_apply_eq,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
     Matrix.cons_val_succ, vecHead, vecTail, Function.comp_apply, Fin.succ_zero_eq_one,
     mul_zero, add_zero]
@@ -269,8 +281,8 @@ theorem section4_B_normSq {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < x 1) :
 
 /-- Verification of $g^{ij} D_i D_j = 1$ (equation (4.4)). -/
 theorem section4_D_normSq {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < x 1) :
-    ∑ i : Fin 4, section4InvMetricMatrix x i i * section4_D x i * section4_D x i = 1 := by
-  simp only [Fin.sum_univ_four, section4InvMetricMatrix, section4_D, Matrix.diagonal_apply_eq,
+    ∑ i : Fin 4, section4InvMetricMatrix x i i * section4D x i * section4D x i = 1 := by
+  simp only [Fin.sum_univ_four, section4InvMetricMatrix, section4D, Matrix.diagonal_apply_eq,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
     Matrix.cons_val_succ, vecHead, vecTail, Function.comp_apply, Fin.succ_zero_eq_one, one_mul]
   have h0 : √(5 * x 0) ^ 2 = 5 * x 0 := Real.sq_sqrt (by positivity)
@@ -291,8 +303,8 @@ theorem section4_D_normSq {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < x 1) :
 
 /-- Verification of $g^{ij} A_i B_j = 0$ (equation (4.4)). -/
 theorem section4_A_B_inner {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < x 1) :
-    ∑ i : Fin 4, section4InvMetricMatrix x i i * section4_A x i * section4_B x i = 0 := by
-  simp only [Fin.sum_univ_four, section4InvMetricMatrix, section4_A, section4_B,
+    ∑ i : Fin 4, section4InvMetricMatrix x i i * section4A x i * section4B x i = 0 := by
+  simp only [Fin.sum_univ_four, section4InvMetricMatrix, section4A, section4B,
     Matrix.diagonal_apply_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.cons_val_three, Matrix.cons_val_succ, vecHead, vecTail, Function.comp_apply,
     Fin.succ_zero_eq_one, mul_zero, zero_mul, add_zero]
@@ -309,8 +321,8 @@ theorem section4_A_B_inner {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < x 1) :
 
 /-- Verification of $g^{ij} A_i D_j = 0$ (equation (4.4)). -/
 theorem section4_A_D_inner {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < x 1) :
-    ∑ i : Fin 4, section4InvMetricMatrix x i i * section4_A x i * section4_D x i = 0 := by
-  simp only [Fin.sum_univ_four, section4InvMetricMatrix, section4_A, section4_D,
+    ∑ i : Fin 4, section4InvMetricMatrix x i i * section4A x i * section4D x i = 0 := by
+  simp only [Fin.sum_univ_four, section4InvMetricMatrix, section4A, section4D,
     Matrix.diagonal_apply_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.cons_val_three, Matrix.cons_val_succ, vecHead, vecTail, Function.comp_apply,
     Fin.succ_zero_eq_one, mul_zero, zero_mul, add_zero]
@@ -334,8 +346,8 @@ theorem section4_A_D_inner {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < x 1) :
 
 /-- Verification of $g^{ij} B_i D_j = 0$ (equation (4.4)). -/
 theorem section4_B_D_inner {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < x 1) :
-    ∑ i : Fin 4, section4InvMetricMatrix x i i * section4_B x i * section4_D x i = 0 := by
-  simp only [Fin.sum_univ_four, section4InvMetricMatrix, section4_B, section4_D,
+    ∑ i : Fin 4, section4InvMetricMatrix x i i * section4B x i * section4D x i = 0 := by
+  simp only [Fin.sum_univ_four, section4InvMetricMatrix, section4B, section4D,
     Matrix.diagonal_apply_eq, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.cons_val_three, Matrix.cons_val_succ, vecHead, vecTail, Function.comp_apply,
     Fin.succ_zero_eq_one, mul_zero, zero_mul, add_zero]
@@ -365,12 +377,12 @@ theorem section4_B_D_inner {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < x 1) :
 /-- Exact evaluation of the $(1,1)$ component of the authors' decomposition in Section 4:
 $a g_{00} + b A_0^2 + 2 c B_0 D_0 = \frac{x_1}{4 (x_0 - x_1)}$. -/
 theorem section4_ricci_decomp_00 {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < x 1) (hne : x 0 ≠ x 1) :
-    section4_a x * section4MetricMatrix x 0 0 +
-      section4_b x * (section4_A x 0 * section4_A x 0) +
-      section4_c x * (section4_B x 0 * section4_D x 0 + section4_D x 0 * section4_B x 0) =
+    section4a x * section4MetricMatrix x 0 0 +
+      section4b x * (section4A x 0 * section4A x 0) +
+      section4c x * (section4B x 0 * section4D x 0 + section4D x 0 * section4B x 0) =
       x 1 / (4 * (x 0 - x 1)) := by
-  simp only [section4_a, section4_b, section4_c, section4MetricMatrix, section4_A, section4_B,
-    section4_D, Matrix.diagonal_apply_eq, Matrix.cons_val_zero]
+  simp only [section4a, section4b, section4c, section4MetricMatrix, section4A, section4B,
+    section4D, Matrix.diagonal_apply_eq, Matrix.cons_val_zero]
   have h1sq : √(2 * x 1) * √(2 * x 1) = 2 * x 1 := Real.mul_self_sqrt (by positivity)
   have h1prod : √(2 * x 1) * √(5 * x 1) = √10 * x 1 := by
     rw [← Real.sqrt_mul (by positivity)]
@@ -409,12 +421,12 @@ theorem section4_ricci_decomp_00 {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < 
 /-- Exact evaluation of the $(2,2)$ component of the authors' decomposition in Section 4:
 $a g_{11} + b A_1^2 + 2 c B_1 D_1 = \frac{x_0}{4 (x_0 - x_1)}$. -/
 theorem section4_ricci_decomp_11 {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < x 1) (hne : x 0 ≠ x 1) :
-    section4_a x * section4MetricMatrix x 1 1 +
-      section4_b x * (section4_A x 1 * section4_A x 1) +
-      section4_c x * (section4_B x 1 * section4_D x 1 + section4_D x 1 * section4_B x 1) =
+    section4a x * section4MetricMatrix x 1 1 +
+      section4b x * (section4A x 1 * section4A x 1) +
+      section4c x * (section4B x 1 * section4D x 1 + section4D x 1 * section4B x 1) =
       x 0 / (4 * (x 0 - x 1)) := by
-  simp only [section4_a, section4_b, section4_c, section4MetricMatrix, section4_A, section4_B,
-    section4_D, Matrix.diagonal_apply_eq, Matrix.cons_val_one, Matrix.cons_val_zero]
+  simp only [section4a, section4b, section4c, section4MetricMatrix, section4A, section4B,
+    section4D, Matrix.diagonal_apply_eq, Matrix.cons_val_one, Matrix.cons_val_zero]
   have h0sq : √(2 * x 0) * √(2 * x 0) = 2 * x 0 := Real.mul_self_sqrt (by positivity)
   have h0prod : √(2 * x 0) * √(5 * x 0) = √10 * x 0 := by
     rw [← Real.sqrt_mul (by positivity)]
@@ -453,13 +465,13 @@ theorem section4_ricci_decomp_11 {x : Fin 4 → ℝ} (hx0 : 0 < x 0) (hx1 : 0 < 
 /-- Discrepancy in the $(3,3)$ component of Section 4: the authors' decomposition evaluates to
 $a = \frac{1}{x_0 x_1} \ne 0$, whereas $\mathrm{Ric}_{33} = 0$. -/
 theorem section4_ricci_decomp_22_ne {x : Fin 4 → ℝ} (hx0 : x 0 ≠ 0) (hx1 : x 1 ≠ 0) :
-    section4_a x * section4MetricMatrix x 2 2 +
-      section4_b x * (section4_A x 2 * section4_A x 2) +
-      section4_c x * (section4_B x 2 * section4_D x 2 + section4_D x 2 * section4_B x 2) ≠
+    section4a x * section4MetricMatrix x 2 2 +
+      section4b x * (section4A x 2 * section4A x 2) +
+      section4c x * (section4B x 2 * section4D x 2 + section4D x 2 * section4B x 2) ≠
       ∑ i : Fin 4,
         riemannOfJet (section4MetricMatrix x) section4DMetric section4DDMetric i 2 2 i := by
   rw [section4_ricci_22 hx0 hx1]
-  simp [section4_a, section4MetricMatrix, section4_A, section4_B, hx0, hx1]
+  simp [section4a, section4MetricMatrix, section4A, section4B, hx0, hx1]
 
 /-- **Spectral obstruction on $4$-dimensional extended quasi-Einstein decompositions**: no
 symmetric bilinear form on an orthonormal frame $(e_0, e_1, e_2, e_3)$ with eigenvalues
@@ -598,50 +610,83 @@ end Section4Metric
 section NilProdRealWitness
 
 /-- Model space $\mathbb{R}^3$ for `TauCeti.Nil`. -/
-abbrev NilModel := ℝ × ℝ × ℝ
+@[nolint defsWithUnderscore] abbrev NilModel := ℝ × ℝ × ℝ
 
 /-- Model with corners for `TauCeti.Nil`. -/
-abbrev NilChart := 𝓘(ℝ, NilModel)
+@[nolint defsWithUnderscore] abbrev NilChart := 𝓘(ℝ, NilModel)
 
 /-- Model with corners for $\mathbb{R}$. -/
-abbrev RealChart := 𝓘(ℝ, ℝ)
+@[nolint defsWithUnderscore] abbrev RealChart := 𝓘(ℝ, ℝ)
 
 /-- Four-dimensional product manifold `TauCeti.Nil × ℝ`. -/
-abbrev NilProdReal := TauCeti.Nil × ℝ
+@[nolint defsWithUnderscore] abbrev NilProdReal := TauCeti.Nil × ℝ
 
 /-- Product model with corners on `TauCeti.Nil × ℝ`. -/
-abbrev NilProdRealChart := NilChart.prod RealChart
+@[nolint defsWithUnderscore] abbrev NilProdRealChart := NilChart.prod RealChart
 
 /-- First global Milnor frame field $E_1 = \partial_x$ on `TauCeti.Nil`. -/
+@[nolint defsWithUnderscore]
 def nilFrame₁ (p : TauCeti.Nil) : TangentSpace NilChart p :=
   (tangentSpaceCastModel NilChart p).symm (1, 0, 0)
 
 /-- Second global Milnor frame field $E_2 = \partial_y + x \partial_z$ on `TauCeti.Nil`. -/
+@[nolint defsWithUnderscore]
 def nilFrame₂ (p : TauCeti.Nil) : TangentSpace NilChart p :=
   (tangentSpaceCastModel NilChart p).symm (0, 1, p.x)
 
 /-- Third global Milnor frame field $E_3 = \partial_z$ on `TauCeti.Nil`. -/
+@[nolint defsWithUnderscore]
 def nilFrame₃ (p : TauCeti.Nil) : TangentSpace NilChart p :=
   (tangentSpaceCastModel NilChart p).symm (0, 0, 1)
+
+private theorem contMDiff_nil_tangentBundle_mk {v : NilModel → NilModel} (hv : ContDiff ℝ ∞ v) :
+    ContMDiff NilChart NilChart.tangent ∞
+      (fun p : TauCeti.Nil ↦
+        (⟨p, (tangentSpaceCastModel NilChart p).symm (v (TauCeti.Nil.toProd p))⟩ :
+          TangentBundle NilChart TauCeti.Nil)) := by
+  have hs : ContMDiff NilChart NilChart.tangent ∞
+      (fun r : NilModel ↦
+        (⟨r, (v r : TangentSpace NilChart r)⟩ : TangentBundle NilChart NilModel)) :=
+    (contMDiff_vectorSpace_iff_contDiff (𝕜 := ℝ) (n := ∞) (V := v)).2 hv
+  have hcomp : ContMDiff NilChart NilChart.tangent ∞
+      (tangentMap NilChart NilChart TauCeti.Nil.toProd.symm ∘
+        (fun r : NilModel ↦
+          (⟨r, (v r : TangentSpace NilChart r)⟩ : TangentBundle NilChart NilModel)) ∘
+        TauCeti.Nil.toProd) :=
+    ((TauCeti.Nil.contMDiff_toProd_symm (n := ∞)).contMDiff_tangentMap le_rfl).comp
+      (hs.comp TauCeti.Nil.contMDiff_toProd)
+  refine hcomp.congr fun p ↦ ?_
+  have hpt (r : NilModel) :
+      tangentMap NilChart NilChart TauCeti.Nil.toProd.symm
+          (⟨r, (v r : TangentSpace NilChart r)⟩ : TangentBundle NilChart NilModel) =
+        (⟨TauCeti.Nil.toProd.symm r,
+          (tangentSpaceCastModel NilChart (TauCeti.Nil.toProd.symm r)).symm (v r)⟩ :
+          TangentBundle NilChart TauCeti.Nil) := by
+    refine TotalSpace.ext rfl (heq_of_eq ?_)
+    dsimp only [tangentMap]
+    rw [ContinuousLinearEquiv.eq_symm_apply]
+    exact TauCeti.Nil.tangentSpaceCastModel_mfderiv_toProd_symm r (v r)
+  dsimp only [Function.comp_apply]
+  rw [hpt (TauCeti.Nil.toProd p), Equiv.symm_apply_apply]
 
 private theorem contMDiff_nilFrame₁ :
     ContMDiff NilChart NilChart.tangent ∞
       (fun p : TauCeti.Nil ↦ (⟨p, nilFrame₁ p⟩ : TangentBundle NilChart TauCeti.Nil)) :=
-  (contMDiff_vectorSpace_iff_contDiff (𝕜 := ℝ) (n := ∞)
-    (V := fun _ : NilModel ↦ ((1 : ℝ), (0 : ℝ), (0 : ℝ)))).2 contDiff_const
+  contMDiff_nil_tangentBundle_mk (v := fun _ : NilModel ↦ ((1 : ℝ), (0 : ℝ), (0 : ℝ)))
+    contDiff_const
 
 private theorem contMDiff_nilFrame₂ :
     ContMDiff NilChart NilChart.tangent ∞
-      (fun p : TauCeti.Nil ↦ (⟨p, nilFrame₂ p⟩ : TangentBundle NilChart TauCeti.Nil)) :=
-  (contMDiff_vectorSpace_iff_contDiff (𝕜 := ℝ) (n := ∞)
-    (V := fun p : NilModel ↦ ((0 : ℝ), (1 : ℝ), p.1))).2
+      (fun p : TauCeti.Nil ↦ (⟨p, nilFrame₂ p⟩ : TangentBundle NilChart TauCeti.Nil)) := by
+  have h := contMDiff_nil_tangentBundle_mk (v := fun p : NilModel ↦ ((0 : ℝ), (1 : ℝ), p.1))
     (contDiff_const.prodMk (contDiff_const.prodMk (ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)).contDiff))
+  simpa only [nilFrame₂, TauCeti.Nil.fst_toProd] using h
 
 private theorem contMDiff_nilFrame₃ :
     ContMDiff NilChart NilChart.tangent ∞
       (fun p : TauCeti.Nil ↦ (⟨p, nilFrame₃ p⟩ : TangentBundle NilChart TauCeti.Nil)) :=
-  (contMDiff_vectorSpace_iff_contDiff (𝕜 := ℝ) (n := ∞)
-    (V := fun _ : NilModel ↦ ((0 : ℝ), (0 : ℝ), (1 : ℝ)))).2 contDiff_const
+  contMDiff_nil_tangentBundle_mk (v := fun _ : NilModel ↦ ((0 : ℝ), (0 : ℝ), (1 : ℝ)))
+    contDiff_const
 
 private theorem inner_nilFrame₁_nilFrame₁ (p : TauCeti.Nil) :
     inner ℝ (nilFrame₁ p) (nilFrame₁ p) = 1 := by
@@ -674,15 +719,18 @@ private theorem inner_nilFrame₂_nilFrame₃ (p : TauCeti.Nil) :
   simp
 
 /-- First unit generator $U = (E_1, 0)$ on `TauCeti.Nil × ℝ`. -/
+@[nolint defsWithUnderscore]
 def nilProdRealU (q : NilProdReal) : TangentSpace NilProdRealChart q :=
   prodVectorField nilFrame₁ (0 : Π t : ℝ, TangentSpace RealChart t) q
 
 /-- Second unit generator $V = \frac{1}{\sqrt{2}} (E_3 + E_2, 0)$ on `TauCeti.Nil × ℝ`. -/
+@[nolint defsWithUnderscore]
 def nilProdRealV (q : NilProdReal) : TangentSpace NilProdRealChart q :=
   (√2)⁻¹ • prodVectorField (fun p ↦ nilFrame₃ p + nilFrame₂ p)
     (0 : Π t : ℝ, TangentSpace RealChart t) q
 
 /-- Third unit generator $T = \frac{1}{\sqrt{2}} (E_3 - E_2, 0)$ on `TauCeti.Nil × ℝ`. -/
+@[nolint defsWithUnderscore]
 def nilProdRealT (q : NilProdReal) : TangentSpace NilProdRealChart q :=
   (√2)⁻¹ • prodVectorField (fun p ↦ nilFrame₃ p - nilFrame₂ p)
     (0 : Π t : ℝ, TangentSpace RealChart t) q
@@ -772,6 +820,7 @@ private theorem inner_nilProdRealV_T (q : NilProdReal) :
 
 /-- **Genuine $4$-dimensional non-flat extended quasi-Einstein manifold** on `TauCeti.Nil × ℝ`
 with associated scalars $a = 0$, $b = -1/2$, and $c = 1/2 \ne 0$. -/
+@[nolint defsWithUnderscore]
 def nilProdRealExtendedQuasiEinstein :
     ExtendedQuasiEinstein NilProdRealChart NilProdReal where
   a := fun _ ↦ 0
@@ -853,6 +902,134 @@ theorem nilProdReal_not_isEinsteinManifold :
   have h1 := hE q (h.V q) (h.T q)
   rw [h.toExtendedQuasiEinsteinForm.ricci_V_T q, h.inner_V_T q, mul_zero] at h1
   exact h.c_ne_zero q h1
+
+/-- Pointwise witness on `TauCeti.Nil × ℝ` for the hypotheses of
+`ExtendedQuasiEinsteinForm.mu_eq_neg_inv_finrank_sub_two_of_contractedRiemannSoliton`: at
+$q_0 = ((0, 0, 0), 0)$, `nilProdRealExtendedQuasiEinstein` has $c(q_0) = 1/2 \ne 0$, and the
+smooth field $V(p, t) = \frac{p_y}{2} (E_2(p), 0)$ satisfies both the contracted Riemann soliton
+relation on $(V_{q_0}, T_{q_0})$ (with $\alpha = 0$) and
+$(\mathcal{L}_V g)_{q_0}(V_{q_0}, T_{q_0}) = 2 \mu\,\mathrm{Ric}_{q_0}(V_{q_0}, T_{q_0})$ with
+$\mu = -1/2 = -(n - 2)^{-1}$. -/
+theorem nilProdReal_contractedRiemannSoliton_witness :
+    let h := nilProdRealExtendedQuasiEinstein.toExtendedQuasiEinsteinForm
+    let q₀ : NilProdReal := (TauCeti.Nil.mk 0 0 0, 0)
+    let f : NilProdReal → ℝ := fun q ↦ (1 / 2 : ℝ) * q.1.y
+    let W : Π q : NilProdReal, TangentSpace NilProdRealChart q :=
+      fun q ↦ prodVectorField nilFrame₂ (0 : Π t : ℝ, TangentSpace RealChart t) q
+    let V : Π q : NilProdReal, TangentSpace NilProdRealChart q := fun q ↦ f q • W q
+    h.c q₀ ≠ 0 ∧
+    ContMDiff NilProdRealChart NilProdRealChart.tangent ∞
+      (fun q : NilProdReal ↦ (⟨q, V q⟩ : TangentBundle NilProdRealChart NilProdReal)) ∧
+    (lieDerivMetric NilProdRealChart V q₀ (h.V q₀) (h.T q₀) +
+      (2 / ((Module.finrank ℝ (NilModel × ℝ) : ℝ) - 2)) *
+        (leviCivitaConnection NilProdRealChart NilProdReal).ricciTensor q₀
+          (h.V q₀) (h.T q₀) =
+      (0 : ℝ) * inner ℝ (h.V q₀) (h.T q₀)) ∧
+    (lieDerivMetric NilProdRealChart V q₀ (h.V q₀) (h.T q₀) =
+      2 * (-((Module.finrank ℝ (NilModel × ℝ) : ℝ) - 2)⁻¹) *
+        (leviCivitaConnection NilProdRealChart NilProdReal).ricciTensor q₀
+          (h.V q₀) (h.T q₀)) := by
+  intro h q₀ f W V
+  let L₁ : NilModel →L[ℝ] ℝ :=
+    (1 / 2 : ℝ) • (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))
+  have hg₁ : ContMDiff NilChart 𝓘(ℝ) ∞ (fun p : TauCeti.Nil ↦ (1 / 2 : ℝ) * p.y) := by
+    have hcomp : ContMDiff NilChart 𝓘(ℝ) ∞ (fun p : TauCeti.Nil ↦ L₁ (TauCeti.Nil.toProd p)) :=
+      L₁.contDiff.contMDiff.comp TauCeti.Nil.contMDiff_toProd
+    simpa [L₁, TauCeti.Nil.fst_snd_toProd] using hcomp
+  have hf : ContMDiff NilProdRealChart 𝓘(ℝ) ∞ f := hg₁.comp contMDiff_fst
+  have hW : ContMDiff NilProdRealChart NilProdRealChart.tangent ∞
+      (fun q : NilProdReal ↦ (⟨q, W q⟩ : TangentBundle NilProdRealChart NilProdReal)) :=
+    contMDiff_prodVectorField (I := NilChart) (J := RealChart) contMDiff_nilFrame₂
+      (contMDiff_zeroSection ℝ (fun t : ℝ ↦ TangentSpace RealChart t))
+  have hV : ContMDiff NilProdRealChart NilProdRealChart.tangent ∞
+      (fun q : NilProdReal ↦ (⟨q, V q⟩ : TangentBundle NilProdRealChart NilProdReal)) :=
+    hf.smul_section hW
+  have hfq₀ : f q₀ = 0 := by simp [f, q₀]
+  have hdf : ∀ u : TangentSpace NilProdRealChart q₀,
+      mfderiv NilProdRealChart 𝓘(ℝ) f q₀ u =
+        (1 / 2 : ℝ) * (tangentSpaceCastModel NilChart q₀.1 (tangentSpaceProdEquiv q₀ u).1).2.1 := by
+    intro u
+    rw [← mvfderiv_apply_eq_mfderiv_apply,
+      ((hf q₀).mdifferentiableAt (by simp)).mvfderiv_prod_eq_add_apply]
+    have hconst : mvfderiv RealChart (fun t : ℝ ↦ f (q₀.1, t)) q₀.2 u.2 = 0 := by
+      have h0 : (fun t : ℝ ↦ f (q₀.1, t)) = fun _ ↦ (0 : ℝ) := by
+        funext t
+        simp [f, q₀]
+      rw [h0, mvfderiv_const]
+      rfl
+    have hg (w : TangentSpace NilChart q₀.1) :
+        mvfderiv NilChart (fun y : TauCeti.Nil ↦ f (y, q₀.2)) q₀.1 w =
+          (1 / 2 : ℝ) * (tangentSpaceCastModel NilChart q₀.1 w).2.1 := by
+      have htoProd : MDifferentiableAt NilChart 𝓘(ℝ, NilModel)
+          (TauCeti.Nil.toProd : TauCeti.Nil → NilModel) q₀.1 :=
+        (TauCeti.Nil.contMDiff_toProd (n := ∞) q₀.1).mdifferentiableAt (by simp)
+      have heq : (fun y : TauCeti.Nil ↦ f (y, q₀.2)) =
+          fun y : TauCeti.Nil ↦ L₁ (TauCeti.Nil.toProd y) := by
+        funext y
+        simp [f, L₁, TauCeti.Nil.fst_snd_toProd]
+      rw [heq]
+      have hcomp := L₁.mvfderiv_comp_apply htoProd w
+      rw [mvfderiv_apply_eq_mfderiv_apply (f := (TauCeti.Nil.toProd : TauCeti.Nil → NilModel)),
+        TauCeti.Nil.mfderiv_toProd_apply] at hcomp
+      exact hcomp.trans (by simp [L₁])
+    rw [hconst, add_zero, hg u.1]
+    simp only [tangentSpaceProdEquiv_apply]
+    rfl
+  have hcovV : ∀ u : TangentSpace NilProdRealChart q₀,
+      (leviCivitaConnection NilProdRealChart NilProdReal) V q₀ u =
+        ((1 / 2 : ℝ) * (tangentSpaceCastModel NilChart q₀.1
+          (tangentSpaceProdEquiv q₀ u).1).2.1) • W q₀ := by
+    intro u
+    change (leviCivitaConnection NilProdRealChart NilProdReal) (f • W) q₀ u = _
+    rw [CovariantDerivative.covariantDerivative_smul_section_apply _
+      ((hf q₀).mdifferentiableAt (by simp)) ((hW q₀).mdifferentiableAt (by simp)),
+      hfq₀, zero_smul, zero_add]
+    exact congrArg (· • W q₀) (hdf u)
+  have hL : lieDerivMetric NilProdRealChart V q₀ (h.V q₀) (h.T q₀) = -(1 / 2 : ℝ) := by
+    rw [lieDerivMetric_apply, hcovV (h.V q₀), hcovV (h.T q₀), real_inner_smul_left,
+      real_inner_smul_right]
+    have hV2 : (tangentSpaceCastModel NilChart q₀.1
+        (tangentSpaceProdEquiv q₀ (h.V q₀)).1).2.1 = (√2)⁻¹ := by
+      change (tangentSpaceCastModel NilChart q₀.1
+        (tangentSpaceProdEquiv q₀ (nilProdRealV q₀)).1).2.1 = (√2)⁻¹
+      rw [nilProdRealV, map_smul, tangentSpaceProdEquiv_prodVectorField, Prod.smul_fst,
+        map_smul, map_add, nilFrame₃, nilFrame₂, ContinuousLinearEquiv.apply_symm_apply,
+        ContinuousLinearEquiv.apply_symm_apply]
+      simp
+    have hT2 : (tangentSpaceCastModel NilChart q₀.1
+        (tangentSpaceProdEquiv q₀ (h.T q₀)).1).2.1 = -(√2)⁻¹ := by
+      change (tangentSpaceCastModel NilChart q₀.1
+        (tangentSpaceProdEquiv q₀ (nilProdRealT q₀)).1).2.1 = -(√2)⁻¹
+      rw [nilProdRealT, map_smul, tangentSpaceProdEquiv_prodVectorField, Prod.smul_fst,
+        map_smul, map_sub, nilFrame₃, nilFrame₂, ContinuousLinearEquiv.apply_symm_apply,
+        ContinuousLinearEquiv.apply_symm_apply]
+      simp
+    have hWT : inner ℝ (W q₀) (h.T q₀) = -(√2)⁻¹ := by
+      change inner ℝ (W q₀) (nilProdRealT q₀) = -(√2)⁻¹
+      rw [nilProdRealT, real_inner_smul_right, inner_tangentSpace_prod,
+        tangentSpaceProdEquiv_prodVectorField, tangentSpaceProdEquiv_prodVectorField]
+      simp only [Pi.zero_apply, inner_zero_left, add_zero, inner_sub_right,
+        inner_nilFrame₂_nilFrame₃, inner_nilFrame₂_nilFrame₂, zero_sub, mul_neg, mul_one]
+    have hVW : inner ℝ (h.V q₀) (W q₀) = (√2)⁻¹ := by
+      change inner ℝ (nilProdRealV q₀) (W q₀) = (√2)⁻¹
+      rw [nilProdRealV, real_inner_smul_left, inner_tangentSpace_prod,
+        tangentSpaceProdEquiv_prodVectorField, tangentSpaceProdEquiv_prodVectorField]
+      simp only [Pi.zero_apply, inner_zero_left, add_zero, inner_add_left,
+        inner_nilFrame₃_nilFrame₂, inner_nilFrame₂_nilFrame₂, zero_add, mul_one]
+    rw [hV2, hT2, hWT, hVW]
+    have hsq : (√2)⁻¹ ^ 2 = (1 / 2 : ℝ) := by
+      rw [inv_pow, Real.sq_sqrt (by norm_num)]
+      norm_num
+    rw [show 1 / 2 * (√2)⁻¹ * -(√2)⁻¹ + 1 / 2 * -(√2)⁻¹ * (√2)⁻¹ = -((√2)⁻¹ ^ 2) by ring, hsq]
+  have hfin : Module.finrank ℝ (NilModel × ℝ) = 4 := by
+    rw [Module.finrank_prod, Module.finrank_prod, Module.finrank_prod, Module.finrank_self]
+  refine ⟨nilProdRealExtendedQuasiEinstein.c_ne_zero q₀, hV, ?_, ?_⟩
+  · rw [hL, h.ricci_V_T q₀, h.inner_V_T q₀, hfin]
+    change -(1 / 2 : ℝ) + 2 / ((4 : ℝ) - 2) * (1 / 2 : ℝ) = 0 * 0
+    norm_num
+  · rw [hL, h.ricci_V_T q₀, hfin]
+    change -(1 / 2 : ℝ) = 2 * -((4 : ℝ) - 2)⁻¹ * (1 / 2 : ℝ)
+    norm_num
 
 end NilProdRealWitness
 

@@ -43,15 +43,14 @@ equation and T-Singularities* (`arXiv:2210.12982v1`), built on `GenContFract.inf
   `purePeriodicVal_reverse_eq_neg_inv_conj`,
   `purePeriodicVal_reverse_rotate_eq_reverseperiodshift`, `continuants_appendix_witnesses`.
 
-## Source correspondence & errata
+## Source correspondence
 
 - `markov_notes.tex` (`arXiv:2210.12982v1`), Appendix A
-  (lines 2341–2405): `\label{makeperiodic}`,
-  `\label{reverseperiodshift}`.
+  (lines 2341–2405): Eqs. (A.5)–(A.8) (periodic continuants, shifts, and reversal).
 - Source discrepancies: None.
 -/
 
-@[expose] public section
+public section
 open Filter Topology
 
 namespace Papers.arxiv_2210_12982
@@ -63,7 +62,7 @@ section PeriodicAndLimits
 def purePeriodicSeq (p : List ℕ) (n : ℕ) : ℕ := p.getD (n % p.length) 0
 /-- Definitional indexing formula for `purePeriodicSeq`. -/
 theorem purePeriodicSeq_def (p : List ℕ) (n : ℕ) :
-    purePeriodicSeq p n = p.getD (n % p.length) 0 := rfl
+    purePeriodicSeq p n = p.getD (n % p.length) 0 := by rfl
 /-- Initial term `purePeriodicSeq p 0 = p.headD 0`. -/
 @[simp] theorem purePeriodicSeq_zero (p : List ℕ) : purePeriodicSeq p 0 = p.headD 0 := by
   cases p <;> simp [purePeriodicSeq_def]
@@ -82,7 +81,7 @@ noncomputable def purePeriodicVal (p : List ℕ) : ℝ :=
   GenContFract.infEvalInt (p.headD 0 : ℤ) (purePeriodicSeq p)
 /-- Definitional formula for `purePeriodicVal` via `GenContFract.infEvalInt`. -/
 theorem purePeriodicVal_def (p : List ℕ) :
-    purePeriodicVal p = GenContFract.infEvalInt (p.headD 0 : ℤ) (purePeriodicSeq p) := rfl
+    purePeriodicVal p = GenContFract.infEvalInt (p.headD 0 : ℤ) (purePeriodicSeq p) := by rfl
 /-- Strict lower bound `1 < purePeriodicVal p` for nonempty positive `p`. -/
 theorem purePeriodicVal_gt_one {p : List ℕ} (hp_ne : p ≠ []) (hp_pos : ∀ x ∈ p, 0 < x) :
     1 < purePeriodicVal p := by
@@ -529,7 +528,7 @@ theorem purePeriodicConj_def (p : List ℕ) : purePeriodicConj p =
      let B_n : ℝ := ((GenContFract.continuant p.tail : ℕ) : ℝ)
      let B_pred : ℝ :=
        if p.length ≤ 1 then 0 else ((GenContFract.continuant p.tail.dropLast : ℕ) : ℝ)
-     (A_n - B_pred - √((A_n - B_pred) ^ 2 + 4 * A_pred * B_n)) / (2 * B_n)) := rfl
+     (A_n - B_pred - √((A_n - B_pred) ^ 2 + 4 * A_pred * B_n)) / (2 * B_n)) := by rfl
 
 private lemma continuants_reverse_real_eq (p : List ℕ) (hp_ne : p ≠ []) :
     ((GenContFract.continuant p.reverse : ℕ) : ℝ) = ((GenContFract.continuant p : ℕ) : ℝ) ∧

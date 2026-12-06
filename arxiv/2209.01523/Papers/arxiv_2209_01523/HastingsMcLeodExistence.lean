@@ -17,13 +17,11 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Perturbed Second Painlevé Equation: Existence of Odd-Exponent Hastings–McLeod Solutions
 
-Shooting sets $S_1$ and $S_2$, openness and non-emptiness lemmas
-(, , Lemmas 4.8–4.9 including
-$\mu = 1$ via Sturm oscillation and Grönwall transfer), connectedness shooting existence of a
-global positive decaying solution $y_{k^*}$, and strict global monotonicity $y_{k^*}' < 0$, for
-Holroyd and Joshi (`arXiv:2209.01523v1`), under standard Lean axioms
-(`arXiv:2209.01523` , ;
-errata: None).
+Shooting sets $S_1$ and $S_2$, openness and non-emptiness lemmas (Lemmas 4.6–4.9,
+`main.tex:359-399`, including $\mu = 1$ via Sturm oscillation and Grönwall transfer),
+connectedness shooting existence of a global positive decaying solution $y_{k^*}$, and strict
+global monotonicity $y_{k^*}' < 0$, for Holroyd and Joshi (`arXiv:2209.01523v1`), under standard
+Lean axioms.
 -/
 
 public section
@@ -240,6 +238,7 @@ private lemma eventually_neg_right_of_hasDerivAt_neg {f : ℝ → ℝ} {x f' : �
 
 /-- The shooting set $S_1 \subset (0, \infty)$ of parameters $k > 0$ for which `decayingSol μ k`
 remains strictly positive on `decayingDomain μ k` and blows up at a finite singularity point. -/
+@[nolint defsWithUnderscore]
 def hmBlowUpSet (μ : ℕ) : Set ℝ :=
   {k : ℝ | 0 < k ∧ (∃ x_sing : ℝ, decayingSingPoint μ k = (x_sing : EReal)) ∧
     ∀ x ∈ decayingDomain μ k, 0 < decayingSol μ k x}
@@ -256,6 +255,7 @@ theorem mem_hmBlowUpSet_iff (μ : ℕ) (k : ℝ) :
 
 /-- The shooting set $S_2 \subset (0, \infty)$ of parameters $k > 0$ for which `decayingSol μ k`
 becomes strictly negative at some point of `decayingDomain μ k`. -/
+@[nolint defsWithUnderscore]
 def hmNegSet (μ : ℕ) : Set ℝ :=
   {k : ℝ | 0 < k ∧ ∃ x ∈ decayingDomain μ k, decayingSol μ k x < 0}
 

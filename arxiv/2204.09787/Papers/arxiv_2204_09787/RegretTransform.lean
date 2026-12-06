@@ -20,9 +20,9 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Regret Transformation Lemma (`Lemma \ref{regret-transform}`)
+# Regret Transformation Lemma (Lemma F.5)
 
-This module formalizes `Lemma \ref{regret-transform}` (`appendix.tex:1696-1833`) from Cai, Yang,
+This module formalizes Lemma F.5 (`appendix.tex:1696-1833`) from Cai, Yang,
 and Wang (`arXiv:2204.09787v1`), bounding the mixing-policy expectation of the state-dependent
 Bellman error $e_h(\mathbf{s}_{h-1})$ by the $L^1$ estimating-equation discrepancy of
 $\mathbb{V}^\theta_{h, a'}$ summed over action pairs $(a, a') \in \mathcal{A}^2$, under standard
@@ -31,11 +31,11 @@ Lean axioms.
 ## Main declarations
 
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_regret_transform`: regret transformation
-  bound (`Lemma \ref{regret-transform}`).
+  bound (Lemma F.5).
 
 ## Source correspondence
 
-* `appendix.tex` §G.1 (`Lemma \ref{regret-transform}`, lines 1696–1833).
+* `appendix.tex` §F.6 (Lemma F.5, lines 1696–1833).
 
 ## Formalization notes
 
@@ -58,7 +58,7 @@ namespace EpisodicPOMDP
 variable {S O A Θ : Type*} [MeasurableSpace S] [MeasurableSpace O] [MeasurableSpace A]
   (M : EpisodicPOMDP S O A Θ)
 
-/-! ### Regret Transformation (`Lemma \ref{regret-transform}`) -/
+/-! ### Regret Transformation (Lemma F.5) -/
 
 private lemma integrable_bridgeDiff_mul_obsGivenPrevState {ds do_ : ℕ}
     {A1 : M.HasLinearApprox ds do_} (A2 : M.HasInvertibleEmission A1)
@@ -264,7 +264,7 @@ private lemma stateError_le_sum_obs_integral [Fintype A] [MeasurableSingletonCla
             integral_finsetSum Finset.univ fun a' _ ↦ hint_aa' a a'
   exact M.stateError_le_of_condExp_le A2 θ M.thetaStar π m' s hRHS_nn hbound_σ
 
-/-- Regret transformation bound (`Lemma \ref{regret-transform}`, `appendix.tex:1696-1833`):
+/-- Regret transformation bound (Lemma F.5, `appendix.tex:1696-1833`):
 for any model $\theta$, deterministic policy $\pi$, mixing policy $\overline{\pi}$, and step
 $2 \le h \le H$, the $\overline{\pi}$-expected state-dependent Bellman error at step $h$ is
 controlled by the $L^1$ estimating-equation discrepancy of $\mathbb{V}^\theta_{h, a'}$ summed over

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruigang Wang, Armaghan Zafar, Ian R.
    Manchester, "Model Predictive Control of Spreading Processes via Sparse Resource Allocation",
-   arXiv:2210.15798, https://arxiv.org/abs/2210.15798. Original paper copyright (c) 2022 the
+   arXiv:2210.15798v1, https://arxiv.org/abs/2210.15798. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,16 +23,16 @@ import Mathlib.Tactic.Ring
 # Exponential Cone Programming Reformulations
 
 Formalization of Section III-C (`theory.tex:97-144`) of Wang, Zafar, and Manchester
-(`arXiv:2210.15798`), establishing the logarithmic change-of-variables equivalence between the
-dynamic-programming relaxed OCP (`eq:dp`) and the exponential cone program (`eq:ecp_formulation`),
-and the exponential cone program (`eq:Gamma-M-1`--`eq:Gamma-M-2`) for `\Gamma_M`.
+(`arXiv:2210.15798v1`), establishing the logarithmic change-of-variables equivalence between the
+dynamic-programming relaxed OCP (Eq. (12)) and the exponential cone program (Eqs. (19a)--(19c)),
+and the exponential cone program (Eqs. (20a)--(20b)) for `\Gamma_M`.
 
 ## Main declarations
 - `logSumExp_le_zero_iff_exists_expCone`, `bellman_logSumExp_iff_expCone`: exponential cone
   epigraph characterizations of log-sum-exp constraints via `ProperCone.exponentialCone`.
-- `IsEcpFeasible`, `IsEcpOptimal`: exponential cone program `eq:ecp_formulation`.
+- `IsEcpFeasible`, `IsEcpOptimal`: exponential cone program Eqs. (19a)--(19c).
 - `relaxedOcp_to_ecp_feasible`, `ecp_to_relaxedOcp_feasible`, `ecp_optimal_iff_relaxedOcp_optimal`,
-  `ecp_feasible_expCone_form`: equivalence between `eq:ecp_formulation`, `eq:dp`, and explicit
+  `ecp_feasible_expCone_form`: equivalence between Eqs. (19a)--(19c), Eq. (12), and explicit
   `ProperCone.exponentialCone` membership constraints.
 - `IsGammaMEcpFeasible`, `gammaMEcp_box_iff_admissible`, `gammaMEcp_mem_stabilizingSet`,
   `exists_isGammaMEcpFeasible_of_mem_stabilizingSet`, `gammaMEcp_feasible_expCone_form`:
@@ -43,7 +43,11 @@ and the exponential cone program (`eq:Gamma-M-1`--`eq:Gamma-M-2`) for `\Gamma_M`
 - `theory.tex`.
 
 ## Formalization Notes
-- None.
+- The ECP equivalences (`relaxedOcp_to_ecp_feasible`, `ecp_to_relaxedOcp_feasible`,
+  `ecp_optimal_iff_relaxedOcp_optimal`) include the strict step-capacity guard
+  `h * Δ_bar j < 1` so that `\log(\alpha(1 - h \overline{\Delta}_j))` in Eq. (19b)
+  (`theory.tex:115, 122`) is finite rather than hitting `Real.log 0 = 0`, and restrict the
+  off-diagonal sum in `IsEcpFeasible` and `IsGammaMEcpFeasible` explicitly to `(i, j) ∈ E`.
 -/
 
 public section
@@ -125,7 +129,7 @@ theorem logSumExp_le_zero_iff_exists_expCone {ι : Type*} {s : Finset ι} (hs : 
       (Finset.sum_le_sum fun i hi ↦ expTriple_one_mem_iff_exp_le.mp (hz i hi)).trans hsum⟩
 
 /-- Equivalent `ProperCone.exponentialCone` formulation of the Bellman log-sum-exp constraint
-`eq:cons-pA` at node `j` and horizon step `ℓ`. -/
+Eq. (19b) at node `j` and horizon step `ℓ`. -/
 lemma bellman_logSumExp_iff_expCone {ι : Type*} [Fintype ι] (a_col : ι → ℝ)
     (b_diag c_j d_diag : ℝ) :
     Real.log ((∑ i : ι, Real.exp (a_col i)) + Real.exp b_diag + Real.exp c_j + Real.exp d_diag) ≤
@@ -160,9 +164,10 @@ end ExponentialConeCharacterization
 
 section RelaxedOcpEcp
 
-/-- Feasibility predicate for the exponential cone program `eq:ecp_formulation`
+/-- Feasibility predicate for the exponential cone program Eqs. (19a)--(19c)
 (`theory.tex:107-122`) in log-objective `r`, log-priority vectors `y`, and step resource matrices
 `U`. -/
+@[nolint defsWithUnderscore]
 def IsEcpFeasible {ι : Type*} [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (W : ι → ι → ℝ)
     (Δ_bar : ι → ℝ) (β_low : ι → ι → ℝ) (δ_high : ι → ℝ) (c : ι → ℝ) (α ε Γ_bar : ℝ) (L : ℕ)
     (β_prev : ι → ι → ℝ) (δ_prev : ι → ℝ) (x : ι → ℝ)
@@ -182,7 +187,8 @@ def IsEcpFeasible {ι : Type*} [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (W
     resourceAlloc E Δ_bar β_prev δ_prev β_low δ_high i j) ∧
   (∀ ℓ < L, ∑ i : ι, ∑ j : ι, W i j * U ℓ i j ≤ Γ_bar)
 
-/-- Global optimality predicate for `(r_star, y_star, U_star)` in `eq:ecp_formulation`. -/
+/-- Global optimality predicate for `(r_star, y_star, U_star)` in Eqs. (19a)--(19c). -/
+@[nolint defsWithUnderscore]
 def IsEcpOptimal {ι : Type*} [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (W : ι → ι → ℝ)
     (Δ_bar : ι → ℝ) (β_low : ι → ι → ℝ) (δ_high : ι → ℝ) (c : ι → ℝ) (α ε Γ_bar : ℝ) (L : ℕ)
     (β_prev : ι → ι → ℝ) (δ_prev : ι → ℝ) (x : ι → ℝ)
@@ -193,6 +199,7 @@ def IsEcpOptimal {ι : Type*} [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (W 
 
 /-- Reconstructs the rate plan `(β_plan, δ_plan)` from step resource matrices `U` via cumulative
 exponential updates `applyResource`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ratesOfStepResources {ι : Type*} (E : Finset (ι × ι)) (Δ_bar : ι → ℝ)
     (β_prev : ι → ι → ℝ) (δ_prev : ι → ℝ) (U : ℕ → Matrix ι ι ℝ) (ℓ : ℕ) :
     (ι → ι → ℝ) × (ι → ℝ) :=
@@ -358,9 +365,9 @@ private lemma relaxedOcpFeasible_pos {E : Finset (ι × ι)} {h : ℝ}
   · exact hlt ℓ h1 i
   · rw [heq, hpL]; exact hlt (L - 1) (Nat.sub_lt hL zero_lt_one) i
 
-/-- Forward translation: every feasible solution `(p, β_plan, δ_plan)` of the relaxed OCP `eq:dp`
+/-- Forward translation: every feasible solution `(p, β_plan, δ_plan)` of the relaxed OCP Eq. (12)
 with objective bound `regRiskBound ε p x ≤ Real.exp r` induces a feasible solution `(r, y, U)` of
-the exponential cone program `eq:ecp_formulation` (`y ℓ i = log (p ℓ i)`,
+the exponential cone program Eqs. (19a)--(19c) (`y ℓ i = log (p ℓ i)`,
 `U ℓ = resourceAlloc (A_{ℓ-1}, A_ℓ)`). -/
 theorem relaxedOcp_to_ecp_feasible {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠ e.2)
     {h : ℝ} {β_low β_high : ι → ι → ℝ} {δ_low δ_high Δ_bar : ι → ℝ}
@@ -548,8 +555,8 @@ private lemma ecp_step_resource_recovery {E : Finset (ι × ι)} (hE : ∀ e ∈
   exact ⟨hadm, hβ_chain, hδ_chain, resourceAlloc_ratesOfStepResources hb hprev hadm hU_off⟩
 
 /-- Converse translation (`theory.tex:107-125`): every feasible solution `(r, y, U)` of the
-exponential cone program `eq:ecp_formulation` induces a strictly positive feasible solution
-`(p, β_plan, δ_plan)` of the relaxed OCP `eq:dp` via `p ℓ i = exp (y ℓ i)` and
+exponential cone program Eqs. (19a)--(19c) induces a strictly positive feasible solution
+`(p, β_plan, δ_plan)` of the relaxed OCP Eq. (12) via `p ℓ i = exp (y ℓ i)` and
 `(β_plan ℓ, δ_plan ℓ) = ratesOfStepResources ... U ℓ`, satisfying
 `regRiskBound ε p x ≤ Real.exp r`. -/
 theorem ecp_to_relaxedOcp_feasible {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠ e.2)
@@ -653,8 +660,8 @@ private lemma ecp_of_relaxedOcp_exp {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e
 
 /-- Global optimality equivalence (`theory.tex:107-125`): for off-graph sparse step resource
 matrices `U_star`, `(r_star, y_star, U_star)` is an optimal solution of the exponential cone
-program `eq:ecp_formulation` if and only if `(p_star, β_star, δ_star)` is globally optimal for
-the relaxed OCP `eq:dp` with matching objective `regRiskBound ε p_star x = Real.exp r_star`. -/
+program Eqs. (19a)--(19c) if and only if `(p_star, β_star, δ_star)` is globally optimal for
+the relaxed OCP Eq. (12) with matching objective `regRiskBound ε p_star x = Real.exp r_star`. -/
 theorem ecp_optimal_iff_relaxedOcp_optimal [Nonempty ι]
     {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠ e.2)
     {h : ℝ} {β_low β_high : ι → ι → ℝ} {δ_low δ_high Δ_bar : ι → ℝ}
@@ -695,7 +702,7 @@ theorem ecp_optimal_iff_relaxedOcp_optimal [Nonempty ι]
     rw [hobj_eq] at hreg_le; exact Real.exp_le_exp.mp (hreg_le.trans hle_exp)
 
 /-- Explicit `ProperCone.exponentialCone` representation of `IsEcpFeasible`: on a nonempty node
-set `ι`, `(r, y, U)` is feasible for `eq:ecp_formulation` if and only if there exist conic slack
+set `ι`, `(r, y, U)` is feasible for Eqs. (19a)--(19c) if and only if there exist conic slack
 variables `(z₀, z_col, z_b, z_c, z_d)` satisfying the linear budget/simplex bounds together with
 membership of the corresponding `ProperCone.expTriple` vectors in `ProperCone.exponentialCone`. -/
 theorem ecp_feasible_expCone_form [Nonempty ι] (E : Finset (ι × ι)) (h : ℝ) (W : ι → ι → ℝ)
@@ -768,7 +775,8 @@ section GammaMEcp
 variable {ι : Type*} [Fintype ι]
 
 /-- Stabilizing rate set `\mathcal{A} = \{A \mid \underline{A} \le A \le \overline{A},
-\sum_i c_i \beta_{ij} < c_j \delta_j\}` from `eq:CA` (`theory.tex:76`). -/
+\sum_i c_i \beta_{ij} < c_j \delta_j\}` from Eq. (16) (`theory.tex:76`). -/
+@[nolint defsWithUnderscore]
 def stabilizingSet (E : Finset (ι × ι)) (β_low β_high : ι → ι → ℝ)
     (δ_low δ_high : ι → ℝ) (c : ι → ℝ) : Set ((ι → ι → ℝ) × (ι → ℝ)) :=
   {p | IsAdmissibleRate E β_low β_high δ_low δ_high p.1 p.2 ∧
@@ -782,8 +790,9 @@ lemma mem_stabilizingSet_iff {E : Finset (ι × ι)} {β_low β_high : ι → ι
       IsAdmissibleRate E β_low β_high δ_low δ_high p.1 p.2 ∧
         ∀ j : ι, ∑ i : ι, c i * p.1 i j < c j * p.2 j := Iff.rfl
 
-/-- Feasibility predicate for the exponential cone program `eq:Gamma-M-1`--`eq:Gamma-M-2`
+/-- Feasibility predicate for the exponential cone program Eqs. (20a)--(20b)
 (`theory.tex:128-136`) computing `\Gamma_M` with slack `ε₂`. -/
+@[nolint defsWithUnderscore]
 def IsGammaMEcpFeasible (E : Finset (ι × ι)) (Δ_bar : ι → ℝ) (β_low β_high : ι → ι → ℝ)
     (δ_low δ_high : ι → ℝ) (c : ι → ℝ) (ε₂ : ℝ) (U : Matrix ι ι ℝ) : Prop :=
   (∀ i j : ι, 0 ≤ U i j ∧ U i j ≤ resourceAlloc E Δ_bar β_high δ_low β_low δ_high i j) ∧
@@ -793,7 +802,7 @@ def IsGammaMEcpFeasible (E : Finset (ι × ι)) (Δ_bar : ι → ℝ) (β_low β
         (Real.exp (Real.log (c i * β_high i j / (c j * Δ_bar j)) - U i j)) 0) +
       Real.exp (Real.log ((Δ_bar j - δ_low j) / Δ_bar j) - U j j) + ε₂) ≤ 0)
 
-/-- Box constraint `eq:Gamma-M-1` (`0 ≤ U ≤ U(\overline{A}, \underline{A})`) is equivalent to
+/-- Box constraint Eq. (20a) (`0 ≤ U ≤ U(\overline{A}, \underline{A})`) is equivalent to
 admissibility of `applyResource E Δ_bar β_high δ_low U` within `[β_low, β_high] × [δ_low, δ_high]`.
 -/
 theorem gammaMEcp_box_iff_admissible {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠ e.2)
@@ -856,7 +865,7 @@ private lemma gammaM_edge_sum_pos (E : Finset (ι × ι)) (Δ_bar : ι → ℝ)
     (fun i ↦ Real.log (c i * β_high i j / (c j * Δ_bar j)) - U i j)
   linarith [Real.exp_pos (Real.log ((Δ_bar j - δ_low j) / Δ_bar j) - U j j)]
 
-/-- Soundness of the `\Gamma_M` exponential cone constraints (`eq:Gamma-M-1`--`eq:Gamma-M-2`,
+/-- Soundness of the `\Gamma_M` exponential cone constraints (Eqs. (20a)--(20b),
 `theory.tex:137-144`): for `0 < ε₂`, any feasible `U` maps into the stabilizing rate set
 `\mathcal{A}`. -/
 theorem gammaMEcp_mem_stabilizingSet {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠ e.2)
@@ -975,7 +984,7 @@ theorem exists_isGammaMEcpFeasible_of_mem_stabilizingSet {E : Finset (ι × ι)}
     exact ⟨1, zero_lt_one, hbox, hU_off, fun j ↦ hempty.elim j⟩
 
 /-- Explicit `ProperCone.exponentialCone` representation of `IsGammaMEcpFeasible`: for `0 ≤ ε₂`,
-a resource matrix `U` satisfies `eq:Gamma-M-1`--`eq:Gamma-M-2` if and only if there exist conic
+a resource matrix `U` satisfies Eqs. (20a)--(20b) if and only if there exist conic
 slack variables `(w_col, w_diag)` satisfying the box, sparsity, and linear simplex inequalities
 together with membership of the corresponding `ProperCone.expTriple` vectors in
 `ProperCone.exponentialCone`. -/

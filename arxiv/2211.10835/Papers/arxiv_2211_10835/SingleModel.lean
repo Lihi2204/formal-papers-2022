@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Gabriel Farcas, Benjamin
    Peherstorfer, Tobias Neckel, Frank Jenko, Hans-Joachim Bungartz, "Context-aware learning of
    hierarchies of low-fidelity models for multi-fidelity uncertainty quantification",
-   arXiv:2211.10835, https://arxiv.org/abs/2211.10835. Original paper copyright (c) 2022 the
+   arXiv:2211.10835v1, https://arxiv.org/abs/2211.10835. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -57,18 +57,16 @@ Block reduced-basis (RB) single-model numerical instantiation under standard Lea
 
 ## Source correspondence
 
-* `\label{eq:CAMFMC_1D_MSE_upper_bound_mean_inequality}`,
-  `\label{eq:CAMFMC_1D_MSE_upper_bound_rates}`: `caBiFidelityMSE_le_mean_ineq`,
+* Eqs. (3.2)–(3.4): `caBiFidelityMSE_le_mean_ineq`,
   `caBiFidelityMSE_le_rho`, `caBiFidelityMSE_le_general_rates`, `caMFMCMSE_one_le_general_rates`.
-* `\label{eq:CAMFMC_obj_1D}`, `\label{eq:proof:u1Prime}`: `caMFMCObj1D`, `deriv_caMFMCObj1D`,
+* Eq. (3.5), Eq. (3.8): `caMFMCObj1D`, `deriv_caMFMCObj1D`,
   `iteratedDeriv_two_caMFMCObj1D`.
-* `\label{prop:obj_1D_convexity}`, `\label{eq:ConvexityAuxiliaryAsm}`: `prop_obj_1D_convexity`,
+* Proposition 1, Eq. (3.6): `prop_obj_1D_convexity`,
   `caMFMCObj1D_isMinOn_left_of_deriv_pos`, `caMFMCObj1D_isMinOn_right_of_deriv_neg`,
   `iteratedDeriv_two_caMFMCObj1D_pos_of_stationary`.
-* Remark following `\label{prop:obj_1D_convexity}`: `prop_obj_1D_convexity_of_strictConvexOn`,
+* Remark 1 following Proposition 1: `prop_obj_1D_convexity_of_strictConvexOn`,
   `prop_obj_1D_convexity_of_canonical_rates`.
-* `\label{prop:obj_1D_n_star_boundness}`,
-  `\label{eq:UpperBoundN1Star}`: `prop_obj_1D_n_star_boundness`,
+* Proposition 2, Eq. (3.10): `prop_obj_1D_n_star_boundness`,
   `prop_obj_1D_n_star_boundness_algebraic`, `prop_obj_1D_n_star_boundness_exp_algebraic`.
 * Thermal Block RB parameters and single-model bound ($n_1^* \le 18$): `tbRBCa1`, `tbRBAlpha1`,
   `tbRBCc1`, `tbRBBeta1`, `tbRBObjective`, `tb_rb_existsUnique_stationary_lt_18`,
@@ -147,6 +145,7 @@ theorem caMFMCMSE_one_le_general_rates (σ₀ p : ℝ) (n : ℕ → ℝ) (w ρ :
 /-- Univariate optimization objective
 $u_1(n_1) = \frac{1}{p - n_1}(c_{a,1} r_{a,1}(n_1) + c_{c,1} r_{c,1}(n_1))$ for single-model
 CA-MFMC training allocation. -/
+@[nolint defsWithUnderscore]
 noncomputable def caMFMCObj1D (p c_a₁ : ℝ) (r_a₁ : ℝ → ℝ) (c_c₁ : ℝ) (r_c₁ : ℝ → ℝ)
     (n₁ : ℝ) : ℝ :=
   ratioObjective p (fun n ↦ c_a₁ * r_a₁ n + c_c₁ * r_c₁ n) n₁
@@ -489,30 +488,38 @@ theorem prop_obj_1D_n_star_boundness_algebraic {p c_a₁ α c_c₁ β : ℝ}
     (stationary_eq_zero_algebraicPairStationaryPoint hca hα hcc hβ0)
 
 /-- Proposition 2 bound for exponential accuracy decay $e^{-\alpha n}$ ($\alpha > 0$) and
-superlinear algebraic cost growth $n^{\beta}$ ($\beta > 1$). -/
-theorem prop_obj_1D_n_star_boundness_exp_algebraic {p c_a₁ α c_c₁ β : ℝ}
-    (hca : 0 < c_a₁) (hα : 0 < α) (hcc : 0 < c_c₁) (hβ : 1 < β) (hp : 2 ≤ p) :
+superlinear algebraic cost growth $n^{\beta}$ ($\beta > 1$), yielding a budget-independent
+positive stationary point $\bar{n}_1$ such that $n_1^* \le \max\{1, \bar{n}_1\}$ uniformly for
+all $p \ge 2$. -/
+theorem prop_obj_1D_n_star_boundness_exp_algebraic {c_a₁ α c_c₁ β : ℝ}
+    (hca : 0 < c_a₁) (hα : 0 < α) (hcc : 0 < c_c₁) (hβ : 1 < β) :
     ∃ nBar₁ ∈ Set.Ioi (0 : ℝ),
       (∃! x, x ∈ Set.Ioi (0 : ℝ) ∧
         c_a₁ * deriv (expDecayRate α) x + c_c₁ * deriv (algebraicGrowthRate β) x = 0) ∧
+      c_a₁ * deriv (expDecayRate α) nBar₁ + c_c₁ * deriv (algebraicGrowthRate β) nBar₁ = 0 ∧
+      ∀ p : ℝ, 2 ≤ p →
         ∃! n₁Star, n₁Star ∈ Set.Icc 1 (p - 1) ∧
           IsMinOn (caMFMCObj1D p c_a₁ (expDecayRate α) c_c₁ (algebraicGrowthRate β))
             (Set.Icc 1 (p - 1)) n₁Star ∧
           n₁Star ≤ max 1 nBar₁ := by
   obtain ⟨nBar₁, hnBar₁, hstat⟩ := exists_stationary_expDecay_algebraicGrowth hca hα hcc hβ
-  refine ⟨nBar₁, hnBar₁, ?_⟩
-  exact prop_obj_1D_n_star_boundness
-    (isAccuracyRateFunction_expDecayRate hα)
-    (isCostRateFunction_algebraicGrowthRate (zero_lt_one.trans hβ)) hca hcc hp
-    (pos_comb_iteratedDeriv_two_of_convexOn (fun _ hx ↦ hx) hca hcc.le
+  have h2 : ∀ n₁ ∈ Set.Ioi (0 : ℝ),
+      0 < c_a₁ * iteratedDeriv 2 (expDecayRate α) n₁ +
+        c_c₁ * iteratedDeriv 2 (algebraicGrowthRate β) n₁ :=
+    pos_comb_iteratedDeriv_two_of_convexOn (fun _ hx ↦ hx) hca hcc.le
       (contDiffOn_algebraicGrowthRate β) (fun x _ ↦ iteratedDeriv_two_expDecayRate_pos hα x)
-      (convexOn_algebraicGrowthRate hβ.le))
-    hnBar₁ hstat
+      (convexOn_algebraicGrowthRate hβ.le)
+  have hbase := fun {p : ℝ} (hp : 2 ≤ p) ↦ prop_obj_1D_n_star_boundness
+    (isAccuracyRateFunction_expDecayRate hα)
+    (isCostRateFunction_algebraicGrowthRate (zero_lt_one.trans hβ))
+    hca hcc hp h2 hnBar₁ hstat
+  exact ⟨nBar₁, hnBar₁, (hbase le_rfl).1, hstat, fun p hp ↦ (hbase hp).2⟩
 
 /-! ### 6. Thermal Block Single-Model RB Instantiation ($n_1^* \le 18$) -/
 
 /-- Estimated accuracy rate prefactor $c_{a,1} = 0.6312$ for the Thermal Block RB low-fidelity
 model (Table 1). -/
+@[nolint defsWithUnderscore]
 def tbRBCa1 : ℝ := 0.6312
 
 theorem tbRBCa1_def : tbRBCa1 = 0.6312 := by rfl
@@ -522,6 +529,7 @@ theorem tbRBCa1_eq : tbRBCa1 = 0.6312 := by rfl
 
 /-- Estimated exponential accuracy decay exponent $\alpha_1 = 0.5754$ for the Thermal Block RB
 low-fidelity model (Table 1). -/
+@[nolint defsWithUnderscore]
 def tbRBAlpha1 : ℝ := 0.5754
 
 theorem tbRBAlpha1_def : tbRBAlpha1 = 0.5754 := by rfl
@@ -531,6 +539,7 @@ theorem tbRBAlpha1_eq : tbRBAlpha1 = 0.5754 := by rfl
 
 /-- Estimated evaluation cost rate prefactor $c_{c,1} = 9.6233 \times 10^{-5}$ for the Thermal
 Block RB low-fidelity model (Table 1). -/
+@[nolint defsWithUnderscore]
 def tbRBCc1 : ℝ := 9.6233e-5
 
 theorem tbRBCc1_def : tbRBCc1 = 9.6233e-5 := by rfl
@@ -540,6 +549,7 @@ theorem tbRBCc1_eq : tbRBCc1 = 9.6233e-5 := by rfl
 
 /-- Estimated algebraic evaluation cost growth exponent $\beta_1 = 1.0704$ for the Thermal Block RB
 low-fidelity model (Table 1). -/
+@[nolint defsWithUnderscore]
 def tbRBBeta1 : ℝ := 1.0704
 
 theorem tbRBBeta1_def : tbRBBeta1 = 1.0704 := by rfl
@@ -549,6 +559,7 @@ theorem tbRBBeta1_eq : tbRBBeta1 = 1.0704 := by rfl
 
 /-- Single-model CA-MFMC objective $u_1$ instantiated with the Thermal Block RB rate constants
 from Table 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def tbRBObjective (p : ℝ) : ℝ → ℝ :=
   caMFMCObj1D p tbRBCa1 (expDecayRate tbRBAlpha1) tbRBCc1 (algebraicGrowthRate tbRBBeta1)
 

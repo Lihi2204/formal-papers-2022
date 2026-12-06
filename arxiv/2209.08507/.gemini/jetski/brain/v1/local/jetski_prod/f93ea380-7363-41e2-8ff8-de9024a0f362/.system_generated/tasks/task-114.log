@@ -1,0 +1,6 @@
+✔ [2/5] Built Axioms (1.8s)
+✔ [4/5] Built Axioms:c.o (1.4s)
+✔ [5/5] Built axioms:exe (1.0s)
+duplicate-declarations: checked 7 local modules and 7666 dependency modules; no duplicate declarations.
+axioms: audited 1494 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.FourColor.IsWagnerPlanar.colorable_four"]

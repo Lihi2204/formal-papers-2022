@@ -1,0 +1,81 @@
+✔ [6479/6569] Built TauCeti.Algebra.Star.PartialIsometry (3.2s)
+✔ [6497/6569] Built TauCeti.Topology.Algebra.Module.ContinuousLinearMap.RealAlgebra (3.3s)
+✔ [6500/6569] Built TauCeti.Data.Nat.Factorial.Basic (1.8s)
+✔ [6507/6571] Built TauCeti.Analysis.Normed.Module.RieszLemma (4.2s)
+✔ [6510/6571] Built TauCeti.Topology.Algebra.Module.Complement (4.2s)
+✔ [6513/6575] Built TauCeti.Analysis.Normed.Operator.Extend (5.5s)
+✔ [6517/6591] Built TauCeti.Analysis.ODE.Gronwall.TwoSided (5.3s)
+✔ [6541/6611] Built TauCeti.Analysis.Normed.Operator.Banach (6.3s)
+✔ [6543/6613] Built PaperLib.Dynamics.NonautonomousDichotomy.ModuleNormCocycle (9.3s)
+✔ [6545/6617] Built TauCeti.LinearAlgebra.Complex.Conjugation (8.4s)
+✔ [6549/6617] Built TauCeti.Analysis.InnerProductSpace.Compression (8.9s)
+✔ [6551/6633] Built TauCeti.Analysis.InnerProductSpace.Projection.Basic (9.5s)
+✔ [6555/6639] Built TauCeti.Analysis.ODE.Caratheodory (8.7s)
+✔ [6560/6658] Built TauCeti.Analysis.SpecialFunctions.Exp.Overlap (7.5s)
+✖ [6566/6658] Running PaperLib.Dynamics.NonautonomousDichotomy.SpectralBandLinearization
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/Dynamics/NonautonomousDichotomy/SpectralBandLinearization.lean
+✖ [6568/6658] Running Papers.arxiv_2210_04804.ExponentialLinearization
+error: Papers/arxiv_2210_04804/ExponentialLinearization.lean: bad import 'PaperLib.Dynamics.NonautonomousDichotomy.SpectralBandLinearization'
+✖ [6570/6658] Running Papers.arxiv_2210_04804.DiscreteLinearization
+error: Papers/arxiv_2210_04804/DiscreteLinearization.lean: bad import 'Papers.arxiv_2210_04804.ExponentialLinearization'
+✖ [6572/6658] Running Papers.arxiv_2210_04804.ContinuousLinearization
+error: Papers/arxiv_2210_04804/ContinuousLinearization.lean: bad import 'Papers.arxiv_2210_04804.DiscreteLinearization'
+✖ [6574/6658] Running Papers.arxiv_2210_04804.ExamplesAndCounterexamples
+error: Papers/arxiv_2210_04804/ExamplesAndCounterexamples.lean: bad import 'Papers.arxiv_2210_04804.ContinuousLinearization'
+error: Papers/arxiv_2210_04804/ExamplesAndCounterexamples.lean: bad import 'Papers.arxiv_2210_04804.DiscreteLinearization'
+✔ [6576/6658] Built TauCeti.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Subalgebra (10s)
+✔ [6578/6658] Built TauCeti.Analysis.Normed.Operator.Basic (10s)
+✔ [6580/6658] Built TauCeti.Analysis.SpecialFunctions.Exp.Shift (7.6s)
+✔ [6582/6658] Built TauCeti.Topology.Algebra.Support (5.0s)
+✔ [6584/6658] Built TauCeti.Analysis.Normed.Module.Basic (5.8s)
+✔ [6586/6658] Built TauCeti.Analysis.ODE.Gronwall.Interior (6.7s)
+✔ [6588/6658] Built TauCeti.Topology.Algebra.Module.Equiv.SMul (3.1s)
+✔ [6590/6658] Built PaperLib.Dynamics.NonautonomousDichotomy.Continuous (11s)
+✔ [6592/6658] Built TauCeti.Analysis.SpecialFunctions.Hyperbolic (9.2s)
+✔ [6594/6658] Built TauCeti.Analysis.Normed.Operator.ClosedRange (9.2s)
+✔ [6596/6658] Built TauCeti.Topology.Algebra.Module.Determinant (5.7s)
+✔ [6598/6658] Built TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible (4.4s)
+✔ [6600/6658] Built TauCeti.Analysis.ODE.Gronwall (5.0s)
+✔ [6602/6658] Built TauCeti.MeasureTheory.Function.LocallyIntegrable (6.9s)
+✔ [6604/6658] Built TauCeti.Analysis.Calculus.FDeriv.Equiv (4.4s)
+✔ [6606/6658] Built TauCeti.Analysis.SpecialFunctions.Sqrt (15s)
+✔ [6608/6658] Built TauCeti.Analysis.Normed.Module.Complexification (11s)
+✔ [6610/6658] Built TauCeti.Analysis.ODE.DysonSeries (11s)
+✔ [6612/6658] Built Papers.arxiv_2210_04804.Defs (15s)
+✔ [6614/6658] Built TauCeti.MeasureTheory.Integral.Bochner.Basic (4.7s)
+✔ [6616/6658] Built TauCeti.Analysis.Calculus.ContinuousLinearMapInverse (7.4s)
+✔ [6618/6658] Built TauCeti.MeasureTheory.Integral.Exp.Decay (4.9s)
+✔ [6620/6658] Built TauCeti.Analysis.Calculus.InverseFunctionTheorem (3.8s)
+✔ [6622/6658] Built TauCeti.Analysis.InnerProductSpace.Complexification (8.7s)
+✔ [6624/6658] Built PaperLib.Dynamics.NonautonomousDichotomy.WeightedShiftSpace (9.7s)
+✔ [6626/6658] Built TauCeti.Analysis.InnerProductSpace.Adjoint (16s)
+✔ [6628/6658] Built TauCeti.MeasureTheory.Integral.Cosh (2.0s)
+✔ [6630/6658] Built Papers.arxiv_2210_04804.DichotomySpectrum (8.3s)
+✔ [6632/6658] Built Papers.arxiv_2210_04804.NormEquivalence (8.7s)
+✔ [6634/6658] Built PaperLib.Analysis.Calculus.GlobalInverse.Basic (5.2s)
+✔ [6636/6658] Built PaperLib.Dynamics.NonautonomousDichotomy.ShiftRotationalSpectrum (6.0s)
+✔ [6638/6658] Built TauCeti.Analysis.InnerProductSpace.PartialIsometry (6.7s)
+✖ [6640/6658] Building Papers.arxiv_2210_04804.NonlinearCocycle (9.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2210_04804/NonlinearCocycle.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2210_04804/NonlinearCocycle.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2210_04804/NonlinearCocycle.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2210_04804/NonlinearCocycle.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2210_04804/NonlinearCocycle.setup.json --json
+error: Papers/arxiv_2210_04804/NonlinearCocycle.lean:27:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2210_04804/NonlinearCocycle.lean:35:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✔ [6642/6658] Built TauCeti.Analysis.InnerProductSpace.Gram.Factor (6.2s)
+✔ [6644/6658] Built TauCeti.Analysis.InnerProductSpace.ContinuousFunctionalCalculus (15s)
+✔ [6646/6658] Built PaperLib.Dynamics.NonautonomousDichotomy.ShiftDichotomySpectrum (16s)
+✔ [6648/6658] Built TauCeti.Analysis.InnerProductSpace.Modulus (14s)
+✔ [6650/6658] Built PaperLib.Dynamics.NonautonomousDichotomy.LinearPropagator (26s)
+✔ [6652/6658] Built Papers.arxiv_2210_04804.ContinuousDichotomy (12s)
+✔ [6654/6658] Built Papers.arxiv_2210_04804.SemilinearFlow (7.5s)
+Some required targets logged failures:
+- PaperLib.Dynamics.NonautonomousDichotomy.SpectralBandLinearization
+- Papers.arxiv_2210_04804.ExponentialLinearization
+- Papers.arxiv_2210_04804.DiscreteLinearization
+- Papers.arxiv_2210_04804.ContinuousLinearization
+- Papers.arxiv_2210_04804.ExamplesAndCounterexamples
+- Papers.arxiv_2210_04804.NonlinearCocycle
+error: build failed

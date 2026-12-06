@@ -75,18 +75,16 @@ convergence near non-degenerate critical points for all $L_0 \in (0, L]$.
 
 Anchored to `arxiv_main.tex` (`arXiv:2209.01229v1`):
 
-- Section 4 (`\label{sec:CRN_for_matrix_opt}`, Algorithm 1 `\label{alg:CRN}`, Theorem 5
-  `\label{thm:global_convergence_CRN}`, Theorem 6 `\label{thm:superlinear_CRN}`, lines 350–398):
+- Section 4 (Algorithm 1, Theorem 5, Theorem 6, lines 350–398):
   `IsCRNTrajectory`, `exists_crnTrajectory`, `global_convergence_CRN`,
   `global_convergence_CRN_cubicModel`, `IsNonDegenerateCritPt`, `superlinear_CRN`.
-- Appendix C Part 2 (lines 1293–1355, proof of `\ref{thm:global_convergence_CRN}` and Theorem 18
-  `\label{thm:superlinear_CRN_a}`): `crn_step_decrease`, `crn_sum_step_cube_le`,
-  `crn_tsum_step_cube_le`, `crnPotential_step_chain`, `exists_min_crnPotential_le`,
-  `crnLocalDelta`, `crnLocalDelta_step_quad`.
+- Appendix C Part 2 (lines 1293–1355, proof of Theorem 5 and Theorem 18): `crn_step_decrease`,
+  `crn_sum_step_cube_le`, `crn_tsum_step_cube_le`, `crnPotential_step_chain`,
+  `exists_min_crnPotential_le`, `crnLocalDelta`, `crnLocalDelta_step_quad`.
 
 ## Formalization Notes
 
-- In Algorithm 1 (`\label{alg:CRN}`, lines 380–393 of `arxiv_main.tex` in `arXiv:2209.01229v1`),
+- In Algorithm 1 (lines 380–393 of `arxiv_main.tex` in `arXiv:2209.01229v1`),
   Step (1) allows any input $L_0 \in (0, L]$ and accepts $M_k \in [L_0, 2L]$ under the monotone
   condition $F(T_{M_k}(X_k)) \leq F(X_k)$, whereas the proof of Theorem 5 in Appendix C (line 1306)
   imposes $M_k \geq L$. When $L_0 < \frac{2}{3} L$, `alg_crn_monotone_step_counterexample` exhibits
@@ -99,7 +97,7 @@ Anchored to `arxiv_main.tex` (`arXiv:2209.01229v1`):
   unconditionally for all $L_0 \in (0, L]$ as stated in the paper.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -114,6 +112,7 @@ namespace Papers.arxiv_2209_01229
 trajectory of the cubic-regularized Newton method on $V$ with parameters $L_0 \in (0, L]$:
 for every $k \in \mathbb{N}$, $M_k \in [L_0, 2L]$, $X_{k+1}$ globally minimizes the cubic model
 `crnModel F (M k) (X k)` over $V$, and $F(X_{k+1}) \leq F(X_k)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsCRNTrajectory {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     (F : V → ℝ) (L L₀ : ℝ) (X : ℕ → V) (M : ℕ → ℝ) : Prop :=
   0 < L₀ ∧ L₀ ≤ L ∧ ∀ k : ℕ,
@@ -942,6 +941,7 @@ theorem global_convergence_CRN_cubicModel {n : ℕ} {V : Submodule ℝ (Matrix (
 /-- Non-degenerate second-order critical point (strict local minimizer condition) $X^* \in V$:
 $\nabla F(X^*) = 0$ and there exists $\delta > 0$ such that
 $\langle \nabla^2 F(X^*)[H], H \rangle \geq \delta \|H\|_F^2$ for all $H \in V$. -/
+@[expose, nolint defsWithUnderscore]
 def IsNonDegenerateCritPt {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     (F : V → ℝ) (X_star : V) : Prop :=
   matGrad F X_star = 0 ∧ ∃ δ > 0, ∀ H : V, δ * ‖H‖ ^ 2 ≤ ⟪matHessian F X_star H, H⟫_ℝ
@@ -1038,6 +1038,7 @@ theorem IsNonDegenerateCritPt.isLocalMin {n : ℕ} {V : Submodule ℝ (Matrix (F
 
 /-- Vectorized Nesterov–Polyak local convergence measure (`[NeZero d]`):
 $\delta(X) := \frac{L \|b_X\|_2}{\lambda_{\min}(A_X)^2}$. -/
+@[expose, nolint defsWithUnderscore]
 def crnLocalDelta {n d : ℕ} [NeZero d] {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     (B : Matrix (Fin n × Fin n) (Fin d) ℝ) {F : V → ℝ} (hF : ContDiff ℝ 2 F)
     (L : ℝ) (X : V) : ℝ :=

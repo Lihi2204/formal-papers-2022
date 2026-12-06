@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruigang Wang, Armaghan Zafar, Ian R.
    Manchester, "Model Predictive Control of Spreading Processes via Sparse Resource Allocation",
-   arXiv:2210.15798 (v1), https://arxiv.org/abs/2210.15798. Original paper copyright (c) 2022
+   arXiv:2210.15798v1, https://arxiv.org/abs/2210.15798. Original paper copyright (c) 2022
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ two-node directed network under standard Lean axioms. The witness verifies simul
 satisfaction of the rate-bound, spectral-radius (`SatisfiesAssumption1`), stabilizing-set
 (`SatisfiesAssumption2`), `\Gamma_M` exponential-cone feasibility, multi-step closed-loop MPC
 optimality (`IsClosedLoopMpcRun`), and initial exponential-cone optimality (`IsEcpOptimal`)
-conditions of Wang, Zafar, and Manchester (`arXiv:2210.15798`).
+conditions of Wang, Zafar, and Manchester (`arXiv:2210.15798v1`).
 
 ## Main declarations
 - `nonvacuous_mpc_instance`: joint witness for a two-node directed edge `(0, 1)` where the
@@ -396,8 +396,8 @@ private lemma wit_ecp_optimal :
     exact (Real.exp_log hreg_pos).symm
 
 /-- An explicit, unconditional, non-degenerate joint-hypothesis witness on the two-node directed
-network `E = {(0, 1)}`, demonstrating joint satisfiability of rate bounds, Assumption 1,
-Assumption 2, `\Gamma_M` exponential-cone feasibility, a two-stage closed-loop MPC rollout, and
+network `E = {(0, 1)}`, demonstrating joint satisfiability of rate bounds, Assumption 5,
+Assumption 7, `\Gamma_M` exponential-cone feasibility, a two-stage closed-loop MPC rollout, and
 initial exponential-cone optimality under standard Lean axioms. -/
 theorem nonvacuous_mpc_instance :
     let E : Finset (Fin 2 × Fin 2) := {(0, 1)}

@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2210.15536"
+  description: "This formalization covers Sections 2–7 of `arXiv:2210.15536v1` (`Weyl3.tex`), including all mathematical definitions, direct and inverse algebraic systems, NSBF representations (Theorem 4.1), characteristic-zero approximation and multiplicity conservation (Theorem 6.1), the unified six-step inverse-problem pipeline, and the nine-edge star graph and sample-grid instantiations of Section 7 (Example 1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Recovery of a potential on a quantum star graph from Weyl's matrix"
+    authors:
+      - "Sergei A. Avdonin"
+      - "Kira V. Khmelnytskaya"
+      - "Vladislav V. Kravchenko"
+    id: "https://arxiv.org/abs/2210.15536"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2210.15536"
+    source_category: "arxiv"
+    arxiv: "2210.15536"
+    arxiv_version: "v1"
+    language: "en"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness gates."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, linter, and standard axiom checks."

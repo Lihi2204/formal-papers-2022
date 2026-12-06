@@ -81,9 +81,11 @@ namespace Papers.arxiv_2208_06934
 /-! ### Domains and Euclidean norm -/
 
 /-- The open unit polydisk `ℙ^n = {z : Fin n → ℂ | ‖z‖ < 1}` in `ℂ^n`. -/
+@[expose, nolint defsWithUnderscore]
 def polydisk (n : ℕ) : Set (Fin n → ℂ) := Metric.ball (0 : Fin n → ℂ) 1
 
 /-- The open `r`-polydisk `{z : Fin n → ℂ | ‖z‖ < r}` in `ℂ^n`. -/
+@[expose, nolint defsWithUnderscore]
 def polydiskR (n : ℕ) (r : ℝ) : Set (Fin n → ℂ) := Metric.ball (0 : Fin n → ℂ) r
 
 lemma polydisk_def (n : ℕ) : polydisk n = Metric.ball (0 : Fin n → ℂ) 1 := by rfl
@@ -119,6 +121,7 @@ lemma polydiskR_subset_polydisk {n : ℕ} {r : ℝ} (hr : r ≤ 1) : polydiskR n
   ball_subset_ball hr
 
 /-- The Euclidean norm `|v| = √(∑ i, ‖v i‖^2)` on `Fin n → ℂ`. -/
+@[expose, nolint defsWithUnderscore]
 def euclidNorm {n : ℕ} (v : Fin n → ℂ) : ℝ := Real.sqrt (∑ i, ‖v i‖ ^ 2)
 
 lemma euclidNorm_def {n : ℕ} (v : Fin n → ℂ) :
@@ -211,30 +214,36 @@ lemma euclidNorm_mulVec_le_frobenius {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) 
 /-! ### Partial derivatives, Jacobian, and local biholomorphicity -/
 
 /-- First complex partial derivative `∂_i f(z) = Df(z)(e_i)`. -/
+@[expose, nolint defsWithUnderscore]
 def cPartial {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (i : Fin n) (f : (Fin n → ℂ) → E) (z : Fin n → ℂ) : E :=
   fderiv ℂ f z (Pi.single i 1)
 
 /-- Second complex partial derivative `∂_i ∂_j f(z) = ∂_i (∂_j f)(z)`. -/
+@[expose, nolint defsWithUnderscore]
 def cPartial2 {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (i j : Fin n) (f : (Fin n → ℂ) → E) (z : Fin n → ℂ) : E :=
   cPartial i (cPartial j f) z
 
 /-- The `n × n` complex Jacobian matrix `(Df(z))_{l j} = ∂_j f_l(z)`. -/
+@[expose, nolint defsWithUnderscore]
 def jacMatrix {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ)) (z : Fin n → ℂ) :
     Matrix (Fin n) (Fin n) ℂ :=
   Matrix.of fun l j ↦ cPartial j (fun w ↦ f w l) z
 
 /-- The complex Jacobian determinant `J_f(z) = det(Df(z))`. -/
+@[expose, nolint defsWithUnderscore]
 def complexJacobian {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ)) (z : Fin n → ℂ) : ℂ :=
   (jacMatrix f z).det
 
 /-- The complex gradient `∇u(z) = (∂_1 u(z), ..., ∂_n u(z))`. -/
+@[expose, nolint defsWithUnderscore]
 def cGrad {n : ℕ} (u : (Fin n → ℂ) → ℂ) (z : Fin n → ℂ) : Fin n → ℂ :=
   fun i ↦ cPartial i u z
 
 /-- A map `f : (Fin n → ℂ) → (Fin n → ℂ)` is locally biholomorphic on `Ω` if it is complex
 differentiable on `Ω` and has invertible complex Jacobian at every point of `Ω`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLocallyBiholomorphicOn {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ))
     (Ω : Set (Fin n → ℂ)) : Prop :=
   DifferentiableOn ℂ f Ω ∧ ∀ z ∈ Ω, IsUnit (jacMatrix f z).det
@@ -554,6 +563,7 @@ end CalculusHelpers
 /-! ### Oda's Multivariate Schwarzian Derivatives -/
 
 /-- Oda's multivariate Schwarzian coefficients `S^k_{ij} f(z)`. -/
+@[nolint defsWithUnderscore]
 def schwarzianCoeff {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ))
     (k i j : Fin n) (z : Fin n → ℂ) : ℂ :=
   ∑ l, cPartial2 i j (fun w ↦ f w l) z * (jacMatrix f z)⁻¹ k l -
@@ -563,6 +573,7 @@ def schwarzianCoeff {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ))
 
 /-- The auxiliary Schwarzian coefficient `S^0_{ij} f(z)`, written branch-independently in terms
 of `J_f` and `S^k_{ij} f`. -/
+@[nolint defsWithUnderscore]
 def schwarzianZeroCoeff {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ))
     (i j : Fin n) (z : Fin n → ℂ) : ℂ :=
   -(1 / ((n : ℂ) + 1)) * (cPartial2 i j (complexJacobian f) z / complexJacobian f z) +
@@ -885,13 +896,17 @@ structure SchwarzianPDE (n : ℕ) where
 
 namespace SchwarzianPDE
 
+attribute [nolint defsWithUnderscore] SchwarzianPDE.P SchwarzianPDE.P0
+
 /-- All coefficient functions of `S` are complex differentiable on `Ω`. -/
+@[expose, nolint defsWithUnderscore]
 def HolomorphicOn {n : ℕ} (S : SchwarzianPDE n) (Ω : Set (Fin n → ℂ)) : Prop :=
   (∀ k i j, DifferentiableOn ℂ (S.P k i j) Ω) ∧
     (∀ i j, DifferentiableOn ℂ (S.P0 i j) Ω)
 
 /-- A system is in canonical form if `∑_j P^j_{ij} = 0` on `Ω` and `P^k_{ij} = P^k_{ji}`,
 `P^0_{ij} = P^0_{ji}`. -/
+@[expose, nolint defsWithUnderscore]
 def IsCanonical {n : ℕ} (S : SchwarzianPDE n) (Ω : Set (Fin n → ℂ)) : Prop :=
   (∀ z ∈ Ω, ∀ i, (∑ j, S.P j i j z) = 0) ∧
     (∀ z ∈ Ω, ∀ k i j, S.P k i j z = S.P k j i z) ∧
@@ -899,6 +914,7 @@ def IsCanonical {n : ℕ} (S : SchwarzianPDE n) (Ω : Set (Fin n → ℂ)) : Pro
 
 /-- A function `u : (Fin n → ℂ) → ℂ` solves `S` on `Ω` if it is holomorphic on `Ω` and satisfies
 `∂_i ∂_j u = ∑_k P^k_{ij} ∂_k u + P^0_{ij} u` on `Ω`. -/
+@[expose, nolint defsWithUnderscore]
 def IsSolution {n : ℕ} (S : SchwarzianPDE n) (Ω : Set (Fin n → ℂ))
     (u : (Fin n → ℂ) → ℂ) : Prop :=
   DifferentiableOn ℂ u Ω ∧
@@ -906,6 +922,7 @@ def IsSolution {n : ℕ} (S : SchwarzianPDE n) (Ω : Set (Fin n → ℂ))
 
 /-- A PDE system `S` is completely integrable on `Ω` if its coefficients are holomorphic on `Ω`
 and it admits `n + 1` `ℂ`-linearly independent solutions on `Ω`. -/
+@[expose, nolint defsWithUnderscore]
 def IsCompletelyIntegrable {n : ℕ} (S : SchwarzianPDE n) (Ω : Set (Fin n → ℂ)) : Prop :=
   S.HolomorphicOn Ω ∧
     ∃ u : Fin (n + 1) → (Fin n → ℂ) → ℂ,
@@ -913,7 +930,9 @@ def IsCompletelyIntegrable {n : ℕ} (S : SchwarzianPDE n) (Ω : Set (Fin n → 
         LinearIndependent ℂ (fun α ↦ Set.domRestrict Ω (u α))
 
 /-- A PDE system is completely integrable in canonical form on `Ω`. -/
-def IsCompletelyIntegrableCanonical {n : ℕ} (S : SchwarzianPDE n) (Ω : Set (Fin n → ℂ)) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsCompletelyIntegrableCanonical {n : ℕ} (S : SchwarzianPDE n)
+    (Ω : Set (Fin n → ℂ)) : Prop :=
   S.IsCanonical Ω ∧ S.IsCompletelyIntegrable Ω
 
 lemma isSolution_add {n : ℕ} {S : SchwarzianPDE n} {Ω : Set (Fin n → ℂ)} (hΩ : IsOpen Ω)
@@ -965,6 +984,7 @@ lemma isSolution_sum {n m : ℕ} {S : SchwarzianPDE n} {Ω : Set (Fin n → ℂ)
 end SchwarzianPDE
 
 /-- The canonical PDE system (2.2) associated to a locally biholomorphic map `f`. -/
+@[expose, nolint defsWithUnderscore]
 def schwarzianSystem {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ)) : SchwarzianPDE n where
   P := schwarzianCoeff f
   P0 := schwarzianZeroCoeff f

@@ -20,6 +20,7 @@ public import PaperLib.Analysis.Sobolev.RealLineH2
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Topology.Order.IntermediateValue
@@ -39,18 +40,20 @@ nonnegativity, and smoothness of solutions `ρ ∈ W^{2,2}(ℝ)` to the nonlinea
 
 for smooth nonnegative `b ∈ L¹(ℝ) ∩ L²(ℝ)`:
 
-1. **Pointwise a priori bounds (`Lemma 3.1`, )**: `kazdanWarner_nonneg` and
+1. **Pointwise a priori bounds (`Lemma 1`)**: `kazdanWarner_nonneg` and
    `kazdanWarner_le_max` showing `0 ≤ ρ(s) ≤ max(2 ln 2, 4 ‖b‖_{L¹}²)`.
-2. **Energy identity**: `kazdanWarner_energy_identity` proving
+2. **Energy identity (`Lemma 2`, equation `(10)`)**: `kazdanWarner_energy_identity` proving
    `∫ e^{-ρ}(b + (∂_s ρ)²) ds + ∫ (1 - e^{-ρ})² ds = ‖b‖_{L¹}`.
-3. **Uniform `W^{2,2}(ℝ)` bound (`Lemma 3.2`, )**:
+3. **Uniform `W^{2,2}(ℝ)` bound (`Lemma 3`)**:
    `kazdanWarnerBoundConst` and `exists_continuous_kazdanWarner_w22_bound`.
-4. **Fredholm regularity of the linearization (`Proposition 3.3`, )**:
+4. **Fredholm regularity of the linearization (`Proposition 1`)**:
    `kazdanWarnerMap`, `hasStrictFDerivAt_kazdanWarnerMap`, `kazdanWarnerDerivCLE`, and
    `fderiv_kazdanWarnerMap_isCLE` proving `D_ρ = dℱ_b(ρ) : W^{2,2}(ℝ) ≃L[ℝ] L²(ℝ)` is a
    continuous linear isomorphism.
-5. **Existence and uniqueness (`Theorem 3.4`, )**: `existsUnique_kazdanWarner` via
-   maximum-principle uniqueness and the continuity method on `[0, 1]`.
+5. **Existence and uniqueness (`Theorem 1`, equation `(6)`)**: `existsUnique_kazdanWarner` via
+   maximum-principle uniqueness and the continuity method on `[0, 1]`, together with the
+   counterexample `exists_smooth_integrable_not_memLp_two_not_isKazdanWarnerSol` showing that
+   smooth nonnegative `b ∈ L¹(ℝ)` need not lie in `L²(ℝ)` or admit a `W^{2,2}(ℝ)` solution.
 
 ## Main declarations
 
@@ -64,23 +67,27 @@ for smooth nonnegative `b ∈ L¹(ℝ) ∩ L²(ℝ)`:
   `Papers.arxiv_2202_00281.kazdanWarnerDerivCLE`,
   `Papers.arxiv_2202_00281.fderiv_kazdanWarnerMap_isCLE`
 * `Papers.arxiv_2202_00281.existsUnique_kazdanWarner`
+* `Papers.arxiv_2202_00281.exists_smooth_integrable_not_memLp_two_not_isKazdanWarnerSol`
 
 ## Source correspondence
 
 * Section 3 (`arXiv:2202.00281`, lines 210–493):
-  - : `IsKazdanWarnerSol`, `existsUnique_kazdanWarner`.
-  - : `kazdanWarner_nonneg`, `kazdanWarner_le_max`.
-  - : `kazdanWarner_energy_identity`.
-  - : `kazdanWarnerBoundConst`, `exists_continuous_kazdanWarner_w22_bound`.
-  - : `kazdanWarnerMap`, `kazdanWarnerDerivCLE`, `fderiv_kazdanWarnerMap_isCLE`.
+  - `Theorem 1` (equation `(6)`): `IsKazdanWarnerSol`, `existsUnique_kazdanWarner`.
+  - `Lemma 1`: `kazdanWarner_nonneg`, `kazdanWarner_le_max`.
+  - `Lemma 2` (equation `(10)`): `kazdanWarner_energy_identity`.
+  - `Lemma 3`: `kazdanWarnerBoundConst`, `exists_continuous_kazdanWarner_w22_bound`.
+  - `Lemma 4` and `Proposition 1`: `kazdanWarnerMap`, `kazdanWarnerDerivCLE`,
+    `fderiv_kazdanWarnerMap_isCLE`.
 
 ## Formalization Notes
 
 * Section 3 (lines 306–307 and 354–355) asserts that smoothness and `b ∈ L¹(ℝ)` imply
   `b ∈ L²(ℝ)`. On unbounded `ℝ`, narrow high spikes can belong to `L¹(ℝ) ∩ C^∞(ℝ)` without
-  lying in `L²(ℝ)` (and no `W^{2,2}(ℝ)` solution can exist when `b ∉ L²(ℝ)`). Adding
-  `MemLp b 2 volume` repairs `Lemma 3.2` and `Theorem 3.4`
-  (see `README.md#formalization-notes`).
+  lying in `L²(ℝ)` (`exists_smooth_integrable_not_memLp_two_not_isKazdanWarnerSol`), and no
+  `W^{2,2}(ℝ)` solution can exist when `b ∉ L²(ℝ)`. Adding `MemLp b 2 volume` repairs `Lemma 3`,
+  `Lemma 4`, and `Theorem 1` (`existsUnique_kazdanWarner`); see `KazdanWarnerSmooth` for the
+  unconditional `H¹(ℝ) ∩ C_0(ℝ)` existence theorem without `b ∈ L²(ℝ)` (see
+  `README.md#formalization-notes`).
 -/
 
 public section
@@ -101,7 +108,6 @@ def IsKazdanWarnerSol (b : ℝ → ℝ) (ρ : Wkp (volume : Measure ℝ) ⊤ 2 2
   ContDiff ℝ 2 (h2ContCLM ρ) ∧
     ∀ s : ℝ, iteratedDeriv 2 (h2ContCLM ρ) s = 1 - Real.exp (-h2ContCLM ρ s) - b s
 
-@[simp]
 theorem isKazdanWarnerSol_iff {b : ℝ → ℝ} {ρ : Wkp (volume : Measure ℝ) ⊤ 2 2} :
     IsKazdanWarnerSol b ρ ↔
       ContDiff ℝ 2 (h2ContCLM ρ) ∧
@@ -117,7 +123,7 @@ theorem IsKazdanWarnerSol.iteratedDeriv_two {b : ℝ → ℝ} {ρ : Wkp (volume 
     iteratedDeriv 2 (h2ContCLM ρ) s = 1 - Real.exp (-h2ContCLM ρ s) - b s :=
   hρ.2 s
 
-/-- Smoothness bootstrap: if `b` is `C^∞`, every `W^{2,2}(ℝ)` solution `ρ` of  has
+/-- Smoothness bootstrap: if `b` is `C^∞`, every `W^{2,2}(ℝ)` solution `ρ` of equation `(6)` has
 smooth continuous representative `h2ContCLM ρ ∈ C^∞(ℝ)`. -/
 theorem contDiff_h2ContCLM_of_isKazdanWarnerSol {b : ℝ → ℝ} (hb : ContDiff ℝ ∞ b)
     {ρ : Wkp (volume : Measure ℝ) ⊤ 2 2} (hρ : IsKazdanWarnerSol b ρ) :
@@ -213,9 +219,9 @@ private lemma exists_global_max_of_tendsto_zero {f : ℝ → ℝ} (hf : Continuo
     (by dsimp; linarith)
   exact ⟨s₀, by dsimp at hneg; linarith, fun x ↦ by have hx := hmin x; dsimp at hx; linarith⟩
 
-/-! ### Lemma 3.1: Pointwise lower and upper bounds -/
+/-! ### Lemma 1: Pointwise lower and upper bounds -/
 
-/-- **Lemma 3.1 (, lower bound)**: every `W^{2,2}(ℝ)` solution of
+/-- **Lemma 1 (lower bound)**: every `W^{2,2}(ℝ)` solution of
 `∂_s^2 ρ = 1 - e^{-ρ} - b` with `b ≥ 0` satisfies `ρ(s) ≥ 0` for all `s ∈ ℝ`. -/
 theorem kazdanWarner_nonneg {b : ℝ → ℝ} (hb_nonneg : ∀ s, 0 ≤ b s)
     {ρ : Wkp (volume : Measure ℝ) ⊤ 2 2} (hρ : IsKazdanWarnerSol b ρ) (s : ℝ) :
@@ -254,7 +260,7 @@ private lemma deriv_nonpos_of_forall_le_Icc {f : ℝ → ℝ} (hf : ContDiff ℝ
   have hle' := hle (s₁ - r) hmem
   nlinarith
 
-/-- **Lemma 3.1 (, upper bound)**: every `W^{2,2}(ℝ)` solution of
+/-- **Lemma 1 (upper bound)**: every `W^{2,2}(ℝ)` solution of
 `∂_s^2 ρ = 1 - e^{-ρ} - b` with `0 ≤ b ∈ L¹(ℝ)` satisfies
 `ρ(s) ≤ max (2 ln 2) (4 ‖b‖_{L¹}²)` for all `s ∈ ℝ`. -/
 theorem kazdanWarner_le_max {b : ℝ → ℝ} (hb_cont : Continuous b)
@@ -560,7 +566,7 @@ private lemma linear_le_secant_one_sub_exp {κ x : ℝ} (hκ : 0 < κ) (hx0 : 0 
   linarith [hddg_pos c₃]
 
 /-- Explicit continuous function `(B, L) ↦ C(B, L)` bounding `‖ρ‖_{W^{2,2}}` in terms of
-`B = ‖b‖_{L¹}` and `L = ‖b‖_{L²}` (`Lemma 3.2`, ). -/
+`B = ‖b‖_{L¹}` and `L = ‖b‖_{L²}` (`Lemma 3`). -/
 def kazdanWarnerBoundConst (B L : ℝ) : ℝ :=
   let κ : ℝ := max (2 * Real.log 2) (4 * B ^ 2)
   let c₁ : ℝ := κ / (1 - Real.exp (-κ))
@@ -633,8 +639,8 @@ theorem h2SecondDerivL_ae_eq_of_contDiff_two {ρ : Wkp (volume : Measure ℝ) �
   have hae_top := hw1.ae_eq hw2
   rwa [Opens.coe_top, Measure.restrict_univ] at hae_top
 
-/-- **Lemma 3.2**: for every `0 ≤ b ∈ C(ℝ) ∩ L¹(ℝ) ∩ L²(ℝ)`, every
-`W^{2,2}(ℝ)` solution `ρ` of  satisfies
+/-- **Lemma 3**: for every `0 ≤ b ∈ C(ℝ) ∩ L¹(ℝ) ∩ L²(ℝ)`, every
+`W^{2,2}(ℝ)` solution `ρ` of equation `(6)` satisfies
 `‖ρ‖_{W^{2,2}} ≤ kazdanWarnerBoundConst (∫ s, b s) ‖bL2‖`. -/
 theorem exists_continuous_kazdanWarner_w22_bound {b : ℝ → ℝ} (hb_cont : Continuous b)
     (hb_nonneg : ∀ s, 0 ≤ b s) (hb_int : Integrable b volume) (bL2 : Lp ℝ 2 (volume : Measure ℝ))
@@ -729,7 +735,7 @@ theorem exists_continuous_kazdanWarner_w22_bound {b : ℝ → ℝ} (hb_cont : Co
     nlinarith [norm_nonneg (h2ValueL ρ), norm_nonneg (h2SecondDerivL ρ)]
   exact Real.le_sqrt_of_sq_le h_norm_sq
 
-/-! ### Proposition 3.3: Fredholm isomorphism of the linearization -/
+/-! ### Proposition 1: Fredholm isomorphism of the linearization -/
 
 private def kwNonlinF (x : ℝ) : ℝ := 1 - Real.exp (-x)
 
@@ -782,7 +788,7 @@ theorem hasStrictFDerivAt_kazdanWarnerMap (bL2 : Lp ℝ 2 (volume : Measure ℝ)
       (hasStrictFDerivAt_nemytskiiH2 kwNonlinF contDiff_kwNonlinF kwNonlinF_zero ρ)
   exact h1.add_const bL2
 
-/-- **Proposition 3.3 (, isomorphism)**: for every `ρ ∈ W^{2,2}(ℝ)`,
+/-- **Proposition 1 (isomorphism)**: for every `ρ ∈ W^{2,2}(ℝ)`,
 the linearization `D_ρ : W^{2,2}(ℝ) ≃L[ℝ] L²(ℝ)` is a continuous linear equivalence. -/
 def kazdanWarnerDerivCLE (ρ : Wkp (volume : Measure ℝ) ⊤ 2 2) :
     Wkp (volume : Measure ℝ) ⊤ 2 2 ≃L[ℝ] Lp ℝ 2 (volume : Measure ℝ) :=
@@ -804,7 +810,7 @@ def kazdanWarnerDerivCLE (ρ : Wkp (volume : Measure ℝ) ⊤ 2 2) :
   schrodingerOpCLE V zero_lt_one hV_top hV_bot hV_pos
 
 /-- The continuous linear map underlying `kazdanWarnerDerivCLE ρ` equals
-`kazdanWarnerDerivCLM ρ` (`Proposition 3.3`, ). -/
+`kazdanWarnerDerivCLM ρ` (`Proposition 1`). -/
 theorem kazdanWarnerDerivCLE_toContinuousLinearMap (ρ : Wkp (volume : Measure ℝ) ⊤ 2 2) :
     (kazdanWarnerDerivCLE ρ : Wkp (volume : Measure ℝ) ⊤ 2 2 →L[ℝ] Lp ℝ 2 (volume : Measure ℝ)) =
       kazdanWarnerDerivCLM ρ := by
@@ -815,7 +821,7 @@ theorem kazdanWarnerDerivCLE_toContinuousLinearMap (ρ : Wkp (volume : Measure �
   rw [fderiv_nemytskiiH2_eq] at heq
   exact heq.symm
 
-/-- **Proposition 3.3**: `fderiv ℝ (kazdanWarnerMap bL2) ρ` is a continuous
+/-- **Proposition 1**: `fderiv ℝ (kazdanWarnerMap bL2) ρ` is a continuous
 linear isomorphism for every `ρ ∈ W^{2,2}(ℝ)`. -/
 theorem fderiv_kazdanWarnerMap_isCLE (bL2 : Lp ℝ 2 (volume : Measure ℝ))
     (ρ : Wkp (volume : Measure ℝ) ⊤ 2 2) :
@@ -826,9 +832,9 @@ theorem fderiv_kazdanWarnerMap_isCLE (bL2 : Lp ℝ 2 (volume : Measure ℝ))
   rw [kazdanWarnerDerivCLE_toContinuousLinearMap,
     (hasStrictFDerivAt_kazdanWarnerMap bL2 ρ).hasFDerivAt.fderiv]
 
-/-! ### Theorem 3.4: Existence and uniqueness via continuity method -/
+/-! ### Theorem 1: Existence and uniqueness via continuity method -/
 
-/-- Uniqueness of `W^{2,2}(ℝ)` solutions to  (`Theorem 3.4`, ). -/
+/-- Uniqueness of `W^{2,2}(ℝ)` solutions to equation `(6)` (`Theorem 1`). -/
 theorem kazdanWarner_unique {b : ℝ → ℝ}
     {ρ₁ ρ₂ : Wkp (volume : Measure ℝ) ⊤ 2 2}
     (hρ₁ : IsKazdanWarnerSol b ρ₁) (hρ₂ : IsKazdanWarnerSol b ρ₂) :
@@ -913,7 +919,7 @@ private lemma isKazdanWarnerSol_iff_kazdanWarnerMap_eq_zero {b : ℝ → ℝ} (h
     exact ⟨contDiff_two_h2ContCLM_of_ae_eq ρ hf_cont hae,
       fun s ↦ congrFun (iteratedDeriv_two_h2ContCLM_of_ae_eq ρ hf_cont hae) s⟩
 
-/-- **Theorem 3.4**: for every smooth nonnegative `b ∈ L¹(ℝ) ∩ L²(ℝ)`, there
+/-- **Theorem 1**: for every smooth nonnegative `b ∈ L¹(ℝ) ∩ L²(ℝ)`, there
 exists a unique `ρ ∈ W^{2,2}(ℝ)` solving `∂_s^2 ρ = 1 - e^{-ρ} - b`, and `0 ≤ ρ(s)` for all
 `s ∈ ℝ`. -/
 theorem existsUnique_kazdanWarner {b : ℝ → ℝ} (hb_smooth : ContDiff ℝ ∞ b)
@@ -1140,4 +1146,326 @@ theorem existsUnique_kazdanWarner {b : ℝ → ℝ} (hb_smooth : ContDiff ℝ �
   exact ⟨ρ, ⟨hρ_sol, kazdanWarner_nonneg hb_nonneg hρ_sol⟩,
     fun ρ' hρ' ↦ kazdanWarner_unique hρ'.1 hρ_sol⟩
 
+/-! ### Counterexample for `C^∞(ℝ) ∩ L¹(ℝ) ⊄ L²(ℝ)` (`Section 3`) -/
+
+section Counterexample
+
+private def kwBump (t : ℝ) : ℝ :=
+  Real.smoothTransition (2 + 4 * t) * Real.smoothTransition (2 - 4 * t)
+
+private lemma contDiff_kwBump : ContDiff ℝ ∞ kwBump :=
+  (Real.smoothTransition.contDiff.comp (contDiff_const.add (contDiff_const.mul contDiff_id))).mul
+    (Real.smoothTransition.contDiff.comp (contDiff_const.sub (contDiff_const.mul contDiff_id)))
+
+private lemma kwBump_nonneg (t : ℝ) : 0 ≤ kwBump t :=
+  mul_nonneg (Real.smoothTransition.nonneg _) (Real.smoothTransition.nonneg _)
+
+private lemma kwBump_le_one (t : ℝ) : kwBump t ≤ 1 := by
+  have h1 := Real.smoothTransition.le_one (2 + 4 * t)
+  have h2 := Real.smoothTransition.le_one (2 - 4 * t)
+  have h02 := Real.smoothTransition.nonneg (2 - 4 * t)
+  unfold kwBump
+  exact (mul_le_mul h1 h2 h02 zero_le_one).trans_eq (one_mul 1)
+
+private lemma kwBump_eq_one_of_abs_le {t : ℝ} (ht : |t| ≤ 1 / 4) : kwBump t = 1 := by
+  have h1 : -(1 / 4 : ℝ) ≤ t := (abs_le.mp ht).1
+  have h2 : t ≤ 1 / 4 := (abs_le.mp ht).2
+  simp [kwBump, Real.smoothTransition.one_of_one_le (by linarith : (1 : ℝ) ≤ 2 + 4 * t),
+    Real.smoothTransition.one_of_one_le (by linarith : (1 : ℝ) ≤ 2 - 4 * t)]
+
+private lemma kwBump_eq_zero_of_abs_ge {t : ℝ} (ht : 1 / 2 ≤ |t|) : kwBump t = 0 := by
+  rcases le_abs.mp ht with hpos | hneg
+  · simp [kwBump, Real.smoothTransition.zero_of_nonpos (by linarith : 2 - 4 * t ≤ 0)]
+  · simp [kwBump, Real.smoothTransition.zero_of_nonpos (by linarith : 2 + 4 * t ≤ 0)]
+
+private def kwSpike (n : ℕ) (s : ℝ) : ℝ :=
+  ((n : ℝ) + 1) * kwBump (((n : ℝ) + 1) ^ 3 * (s - (n : ℝ)))
+
+private lemma contDiff_kwSpike (n : ℕ) : ContDiff ℝ ∞ (kwSpike n) :=
+  contDiff_const.mul (contDiff_kwBump.comp
+    (contDiff_const.mul (contDiff_id.sub contDiff_const)))
+
+private lemma kwSpike_nonneg (n : ℕ) (s : ℝ) : 0 ≤ kwSpike n s :=
+  mul_nonneg (by positivity) (kwBump_nonneg _)
+
+private lemma kwSpike_le (n : ℕ) (s : ℝ) : kwSpike n s ≤ (n : ℝ) + 1 := by
+  simpa [kwSpike] using mul_le_of_le_one_right (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1)
+    (kwBump_le_one _)
+
+private lemma kwSpike_eq_zero_of_abs_ge (n : ℕ) {s : ℝ}
+    (hs : (1 / 2 : ℝ) * (((n : ℝ) + 1) ^ 3)⁻¹ ≤ |s - (n : ℝ)|) :
+    kwSpike n s = 0 := by
+  have hpos : (0 : ℝ) < ((n : ℝ) + 1) ^ 3 := by positivity
+  have habs : (1 / 2 : ℝ) ≤ |((n : ℝ) + 1) ^ 3 * (s - (n : ℝ))| := by
+    rw [abs_mul, abs_of_pos hpos]
+    calc (1 / 2 : ℝ) = ((n : ℝ) + 1) ^ 3 * ((1 / 2 : ℝ) * (((n : ℝ) + 1) ^ 3)⁻¹) := by
+          field_simp
+      _ ≤ ((n : ℝ) + 1) ^ 3 * |s - (n : ℝ)| := mul_le_mul_of_nonneg_left hs hpos.le
+  simp [kwSpike, kwBump_eq_zero_of_abs_ge habs]
+
+private lemma kwSpike_eq_zero_of_lt (n : ℕ) {s : ℝ} (hs : s < (n : ℝ) - 1 / 2) :
+    kwSpike n s = 0 := by
+  refine kwSpike_eq_zero_of_abs_ge n ?_
+  have h1 : (1 : ℝ) ≤ ((n : ℝ) + 1) ^ 3 :=
+    one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) n])
+  have hinv : (((n : ℝ) + 1) ^ 3)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ h1
+  have habs : (1 / 2 : ℝ) ≤ |s - (n : ℝ)| := by
+    rw [abs_of_neg (by linarith)]
+    linarith
+  nlinarith
+
+private lemma kwSpike_eq_of_abs_le (n : ℕ) {s : ℝ}
+    (hs : |s - (n : ℝ)| ≤ (1 / 4 : ℝ) * (((n : ℝ) + 1) ^ 3)⁻¹) :
+    kwSpike n s = (n : ℝ) + 1 := by
+  have hpos : (0 : ℝ) < ((n : ℝ) + 1) ^ 3 := by positivity
+  have habs : |((n : ℝ) + 1) ^ 3 * (s - (n : ℝ))| ≤ 1 / 4 := by
+    rw [abs_mul, abs_of_pos hpos]
+    calc ((n : ℝ) + 1) ^ 3 * |s - (n : ℝ)|
+        ≤ ((n : ℝ) + 1) ^ 3 * ((1 / 4 : ℝ) * (((n : ℝ) + 1) ^ 3)⁻¹) :=
+          mul_le_mul_of_nonneg_left hs hpos.le
+      _ = 1 / 4 := by field_simp
+  simp [kwSpike, kwBump_eq_one_of_abs_le habs]
+
+private def kwCounterexampleB (s : ℝ) : ℝ :=
+  ∑' n : ℕ, kwSpike n s
+
+private lemma kwCounterexampleB_eq_finset_sum {R : ℝ} (N : ℕ) (hRN : R + 1 ≤ (N : ℝ))
+    {s : ℝ} (hs : s < R) :
+    kwCounterexampleB s = ∑ n ∈ Finset.range N, kwSpike n s := by
+  refine tsum_eq_sum fun n hn ↦ ?_
+  rw [Finset.mem_range, not_lt] at hn
+  refine kwSpike_eq_zero_of_lt n ?_
+  have hn_cast : (N : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  linarith
+
+private lemma contDiff_kwCounterexampleB : ContDiff ℝ ∞ kwCounterexampleB := by
+  refine contDiff_iff_contDiffAt.mpr fun x ↦ ?_
+  let N : ℕ := Nat.ceil (|x| + 3)
+  have hxN : (x + 1) + 1 ≤ (N : ℝ) := by
+    have h1 : |x| + 3 ≤ (N : ℝ) := Nat.le_ceil _
+    linarith [le_abs_self x]
+  have hsum_cd : ContDiffAt ℝ ∞ (fun s ↦ ∑ n ∈ Finset.range N, kwSpike n s) x :=
+    (ContDiff.sum fun n _ ↦ contDiff_kwSpike n).contDiffAt
+  refine hsum_cd.congr_of_eventuallyEq ?_
+  filter_upwards [Iio_mem_nhds (by linarith : x < x + 1)] with s hs
+  exact kwCounterexampleB_eq_finset_sum N hxN hs
+
+private lemma kwCounterexampleB_nonneg (s : ℝ) : 0 ≤ kwCounterexampleB s :=
+  tsum_nonneg fun n ↦ kwSpike_nonneg n s
+
+private lemma kwSpike_le_kwCounterexampleB (n : ℕ) (s : ℝ) :
+    kwSpike n s ≤ kwCounterexampleB s := by
+  have hs_fin : Summable (fun k : ℕ ↦ kwSpike k s) := by
+    refine summable_of_ne_finset_zero (s := Finset.range (Nat.ceil (|s| + 3))) fun k hk ↦ ?_
+    rw [Finset.mem_range, not_lt] at hk
+    refine kwSpike_eq_zero_of_lt k ?_
+    have hk_cast : (Nat.ceil (|s| + 3) : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+    have h1 : |s| + 3 ≤ (Nat.ceil (|s| + 3) : ℝ) := Nat.le_ceil _
+    linarith [le_abs_self s]
+  exact Summable.le_tsum hs_fin n (fun k _ ↦ kwSpike_nonneg k s)
+
+private lemma integrable_kwCounterexampleB : Integrable kwCounterexampleB volume := by
+  refine ⟨contDiff_kwCounterexampleB.continuous.aestronglyMeasurable, ?_⟩
+  rw [HasFiniteIntegral]
+  have hpt : ∀ s : ℝ, ‖kwCounterexampleB s‖ₑ = ∑' n : ℕ, ENNReal.ofReal (kwSpike n s) :=
+    fun s ↦ by
+      rw [Real.eNorm_eq_ofReal_abs, abs_of_nonneg (kwCounterexampleB_nonneg s)]
+      let N : ℕ := Nat.ceil (|s| + 3)
+      have hsN : (s + 1) + 1 ≤ (N : ℝ) := by
+        have h1 : |s| + 3 ≤ (N : ℝ) := Nat.le_ceil _
+        linarith [le_abs_self s]
+      have hzero : ∀ k ∉ Finset.range N, kwSpike k s = 0 := fun k hk ↦ by
+        rw [Finset.mem_range, not_lt] at hk
+        exact kwSpike_eq_zero_of_lt k (by
+          have hk' : (N : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+          linarith)
+      rw [kwCounterexampleB_eq_finset_sum N hsN (by linarith)]
+      have hts : ∑' k : ℕ, ENNReal.ofReal (kwSpike k s) =
+          ∑ k ∈ Finset.range N, ENNReal.ofReal (kwSpike k s) :=
+        tsum_eq_sum fun k hk ↦ by rw [hzero k hk, ENNReal.ofReal_zero]
+      rw [hts, ENNReal.ofReal_sum_of_nonneg fun k _ ↦ kwSpike_nonneg k s]
+  simp_rw [hpt]
+  rw [lintegral_tsum fun n ↦ (contDiff_kwSpike n).continuous.measurable.ennreal_ofReal.aemeasurable]
+  have hle_n : ∀ n : ℕ,
+      ∫⁻ s : ℝ, ENNReal.ofReal (kwSpike n s) ≤
+        ENNReal.ofReal (2 / ((n : ℝ) + 1) ^ 2) := fun n ↦ by
+    let r : ℝ := (1 / 2 : ℝ) * (((n : ℝ) + 1) ^ 3)⁻¹
+    let a : ℝ := (n : ℝ) - r
+    let b : ℝ := (n : ℝ) + r
+    have hr_pos : 0 < r := by positivity
+    have hab : a ≤ b := by dsimp [a, b]; linarith
+    have hle_ind : ∀ s : ℝ,
+        ENNReal.ofReal (kwSpike n s) ≤
+          (Icc a b).indicator (fun _ ↦ ENNReal.ofReal ((n : ℝ) + 1)) s := fun s ↦ by
+      by_cases hs : s ∈ Icc a b
+      · rw [Set.indicator_of_mem hs]
+        exact ENNReal.ofReal_le_ofReal (kwSpike_le n s)
+      · rw [Set.indicator_of_notMem hs]
+        have habs : r ≤ |s - (n : ℝ)| := by
+          rw [mem_Icc, not_and_or, not_le, not_le] at hs
+          rcases hs with hlt | hgt
+          · rw [abs_of_neg (by dsimp [a] at hlt; linarith)]
+            dsimp [a] at hlt; linarith
+          · rw [abs_of_nonneg (by dsimp [b] at hgt; linarith)]
+            dsimp [b] at hgt; linarith
+        rw [kwSpike_eq_zero_of_abs_ge n habs, ENNReal.ofReal_zero]
+    calc ∫⁻ s : ℝ, ENNReal.ofReal (kwSpike n s)
+        ≤ ∫⁻ s : ℝ, (Icc a b).indicator (fun _ ↦ ENNReal.ofReal ((n : ℝ) + 1)) s :=
+          lintegral_mono hle_ind
+      _ = ENNReal.ofReal ((n : ℝ) + 1) * volume (Icc a b) :=
+          lintegral_indicator_const measurableSet_Icc _
+      _ = ENNReal.ofReal ((n : ℝ) + 1) * ENNReal.ofReal (b - a) := by
+          rw [Real.volume_Icc]
+      _ = ENNReal.ofReal (((n : ℝ) + 1) * (b - a)) := by
+          rw [← ENNReal.ofReal_mul (by positivity)]
+      _ ≤ ENNReal.ofReal (2 / ((n : ℝ) + 1) ^ 2) := by
+          refine ENNReal.ofReal_le_ofReal ?_
+          have hba : b - a = (((n : ℝ) + 1) ^ 3)⁻¹ := by dsimp [a, b, r]; ring
+          rw [hba]
+          have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+          have heq : ((n : ℝ) + 1) * (((n : ℝ) + 1) ^ 3)⁻¹ = 1 / ((n : ℝ) + 1) ^ 2 := by
+            field_simp
+          rw [heq]
+          exact div_le_div_of_nonneg_right (by norm_num) (by positivity)
+  have hsum_real : Summable (fun n : ℕ ↦ 2 / ((n : ℝ) + 1) ^ 2) := by
+    have h1 : Summable (fun n : ℕ ↦ 1 / ((n : ℝ) + 1) ^ 2) := by
+      convert (Real.summable_one_div_nat_pow.mpr one_lt_two).comp_injective Nat.succ_injective
+        using 1
+      ext n
+      simp [Nat.cast_add, Nat.cast_one]
+    convert h1.mul_left 2 using 1
+    ext n
+    ring
+  have htop : ∑' n : ℕ, ENNReal.ofReal (2 / ((n : ℝ) + 1) ^ 2) < ⊤ := by
+    rw [← ENNReal.ofReal_tsum_of_nonneg (fun n ↦ by positivity) hsum_real]
+    exact ENNReal.ofReal_lt_top
+  exact (tsum_le_tsum hle_n).trans_lt htop
+
+private lemma not_memLp_two_kwCounterexampleB :
+    ¬ MemLp kwCounterexampleB 2 volume := by
+  intro hb2
+  have hsq_int : Integrable (fun s : ℝ ↦ (kwCounterexampleB s) ^ 2) volume := by
+    simpa only [Real.norm_eq_abs, sq_abs] using hb2.integrable_sq
+  let J : ℕ → Set ℝ := fun n ↦
+    Ioo ((n : ℝ) - (1 / 4 : ℝ) * (((n : ℝ) + 1) ^ 3)⁻¹)
+        ((n : ℝ) + (1 / 4 : ℝ) * (((n : ℝ) + 1) ^ 3)⁻¹)
+  have hJ_meas : ∀ n : ℕ, MeasurableSet (J n) := fun _ ↦ measurableSet_Ioo
+  have hJ_disj : Pairwise (Function.onFun Disjoint J) := by
+    intro m n hmn
+    rw [Function.onFun, Set.disjoint_left]
+    intro x hxm hxn
+    have hm_le : (1 / 4 : ℝ) * (((m : ℝ) + 1) ^ 3)⁻¹ ≤ 1 / 4 := by
+      have h1 : (1 : ℝ) ≤ ((m : ℝ) + 1) ^ 3 :=
+        one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) m])
+      nlinarith [inv_le_one_of_one_le₀ h1]
+    have hn_le : (1 / 4 : ℝ) * (((n : ℝ) + 1) ^ 3)⁻¹ ≤ 1 / 4 := by
+      have h1 : (1 : ℝ) ≤ ((n : ℝ) + 1) ^ 3 :=
+        one_le_pow₀ (by linarith [Nat.cast_nonneg (α := ℝ) n])
+      nlinarith [inv_le_one_of_one_le₀ h1]
+    rcases lt_or_gt_of_ne hmn with hlt | hgt
+    · have hmn1 : (m : ℝ) + 1 ≤ (n : ℝ) := by exact_mod_cast hlt
+      linarith [hxm.2, hxn.1]
+    · have hnm1 : (n : ℝ) + 1 ≤ (m : ℝ) := by exact_mod_cast hgt
+      linarith [hxm.1, hxn.2]
+  have hN_bound : ∀ N : ℕ,
+      (1 / 2 : ℝ) * ∑ n ∈ Finset.range N, 1 / ((n : ℝ) + 1) ≤
+        ∫ s : ℝ, (kwCounterexampleB s) ^ 2 := fun N ↦ by
+    have h_union :
+        ∫ s in ⋃ n ∈ Finset.range N, J n, (kwCounterexampleB s) ^ 2 =
+          ∑ n ∈ Finset.range N, ∫ s in J n, (kwCounterexampleB s) ^ 2 :=
+      integral_biUnion_finset (Finset.range N) (fun n _ ↦ hJ_meas n)
+        (fun m _ n _ hmn ↦ hJ_disj hmn) (fun n _ ↦ hsq_int.integrableOn)
+    have h_le_total :
+        ∫ s in ⋃ n ∈ Finset.range N, J n, (kwCounterexampleB s) ^ 2 ≤
+          ∫ s : ℝ, (kwCounterexampleB s) ^ 2 := by
+      conv_rhs => rw [← setIntegral_univ]
+      exact setIntegral_mono_set hsq_int.integrableOn
+        (ae_of_all _ fun s ↦ sq_nonneg _) (Eventually.of_forall fun _ _ ↦ mem_univ _)
+    have h_each : ∀ n : ℕ,
+        (1 / 2 : ℝ) * (1 / ((n : ℝ) + 1)) ≤ ∫ s in J n, (kwCounterexampleB s) ^ 2 :=
+      fun n ↦ by
+        let r : ℝ := (1 / 4 : ℝ) * (((n : ℝ) + 1) ^ 3)⁻¹
+        have hr_pos : 0 < r := by positivity
+        have hconst_int : IntegrableOn (fun _ : ℝ ↦ ((n : ℝ) + 1) ^ 2) (J n) volume :=
+          integrableOn_const (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_ne_top)
+        have h_mono :
+            ∫ _ in J n, ((n : ℝ) + 1) ^ 2 ≤ ∫ s in J n, (kwCounterexampleB s) ^ 2 := by
+          refine setIntegral_mono_on hconst_int hsq_int.integrableOn (hJ_meas n) fun s hs ↦ ?_
+          have habs : |s - (n : ℝ)| ≤ r := abs_le.mpr ⟨by
+            dsimp only [J, r] at hs ⊢; linarith [hs.1], by
+            dsimp only [J, r] at hs ⊢; linarith [hs.2]⟩
+          have hsp : kwSpike n s = (n : ℝ) + 1 := kwSpike_eq_of_abs_le n habs
+          have hle := kwSpike_le_kwCounterexampleB n s
+          rw [hsp] at hle
+          exact pow_le_pow_left₀ (by positivity) hle 2
+        have hval : ∫ _ in J n, ((n : ℝ) + 1) ^ 2 = (1 / 2 : ℝ) * (1 / ((n : ℝ) + 1)) := by
+          rw [setIntegral_const, Measure.real]
+          simp only [J, Real.volume_Ioo, smul_eq_mul]
+          rw [ENNReal.toReal_ofReal
+            (by linarith [show (0 : ℝ) ≤ (1 / 4 : ℝ) * (((n : ℝ) + 1) ^ 3)⁻¹ by positivity])]
+          have hlen : ((n : ℝ) + r) - ((n : ℝ) - r) = (1 / 2 : ℝ) * (((n : ℝ) + 1) ^ 3)⁻¹ := by
+            dsimp [r]; ring
+          have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+          calc (((n : ℝ) + (1 / 4 : ℝ) * (((n : ℝ) + 1) ^ 3)⁻¹) -
+                  ((n : ℝ) - (1 / 4 : ℝ) * (((n : ℝ) + 1) ^ 3)⁻¹)) * ((n : ℝ) + 1) ^ 2
+              = ((1 / 2 : ℝ) * (((n : ℝ) + 1) ^ 3)⁻¹) * ((n : ℝ) + 1) ^ 2 := by
+                rw [← hlen]
+            _ = (1 / 2 : ℝ) * (1 / ((n : ℝ) + 1)) := by field_simp
+        linarith
+    have h_sum_le :
+        (1 / 2 : ℝ) * ∑ n ∈ Finset.range N, 1 / ((n : ℝ) + 1) ≤
+          ∑ n ∈ Finset.range N, ∫ s in J n, (kwCounterexampleB s) ^ 2 := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_le_sum fun n _ ↦ h_each n
+    linarith
+  have hdiv := Real.tendsto_sum_range_one_div_nat_succ_atTop.const_mul_atTop
+    (by norm_num : (0 : ℝ) < 1 / 2)
+  obtain ⟨N, hN⟩ :=
+    eventually_atTop.mp (hdiv.eventually_gt_atTop (∫ s : ℝ, (kwCounterexampleB s) ^ 2))
+  linarith [hN N le_rfl, hN_bound N]
+
+/-- **Counterexample to Section 3 (`lines 306–307, 354–355`, `Theorem 1`)**: there exists a
+smooth nonnegative integrable function `b ∈ C^∞(ℝ) ∩ L¹(ℝ)` that does not belong to `L²(ℝ)`
+and for which no `W^{2,2}(ℝ)` solution of `∂_s^2 ρ = 1 - e^{-ρ} - b` exists. -/
+theorem exists_smooth_integrable_not_memLp_two_not_isKazdanWarnerSol :
+    ∃ b : ℝ → ℝ,
+      ContDiff ℝ ∞ b ∧
+        (∀ s : ℝ, 0 ≤ b s) ∧
+        Integrable b volume ∧
+        ¬ MemLp b 2 volume ∧
+        ¬ ∃ ρ : Wkp (volume : Measure ℝ) ⊤ 2 2, IsKazdanWarnerSol b ρ := by
+  refine ⟨kwCounterexampleB, contDiff_kwCounterexampleB, kwCounterexampleB_nonneg,
+    integrable_kwCounterexampleB, not_memLp_two_kwCounterexampleB, ?_⟩
+  rintro ⟨ρ, hρ⟩
+  apply not_memLp_two_kwCounterexampleB
+  have h1 : MemLp (fun s : ℝ ↦ iteratedDeriv 2 (h2ContCLM ρ) s) 2 volume := by
+    refine (Lp.memLp (h2SecondDerivL ρ)).ae_eq ?_
+    filter_upwards [h2SecondDerivL_ae_eq_of_contDiff_two hρ.contDiff] with s hs
+    exact hs
+  have h2 : MemLp (fun s : ℝ ↦ 1 - Real.exp (-h2ContCLM ρ s)) 2 volume := by
+    refine (Lp.memLp (h2ValueL ρ)).mono'
+      (continuous_const.sub (Real.continuous_exp.comp
+        (h2ContCLM ρ).continuous.neg)).aestronglyMeasurable ?_
+    filter_upwards [(h2ContCLM_ae_eq ρ).symm] with t ht
+    have hnn_t : 0 ≤ h2ContCLM ρ t := kazdanWarner_nonneg kwCounterexampleB_nonneg hρ t
+    rw [Real.norm_eq_abs, abs_of_nonneg (by
+      linarith [Real.exp_le_one_iff.mpr (by linarith : -h2ContCLM ρ t ≤ 0)]), ht]
+    linarith [Real.add_one_le_exp (-h2ContCLM ρ t)]
+  have heq : kwCounterexampleB = fun s : ℝ ↦
+      (1 - Real.exp (-h2ContCLM ρ s)) - iteratedDeriv 2 (h2ContCLM ρ) s := by
+    ext s
+    linarith [hρ.iteratedDeriv_two s]
+  rw [heq]
+  exact h2.sub h1
+
+end Counterexample
+
+attribute [nolint defsWithUnderscore]
+  IsKazdanWarnerSol
+  kazdanWarnerBoundConst
+  kazdanWarnerMap
+  kazdanWarnerDerivCLM
+  kazdanWarnerDerivCLE
+
 end Papers.arxiv_2202_00281
+

@@ -1,0 +1,9 @@
+Build completed successfully (7920 jobs).
+duplicate-declarations: checked 8 local modules and 6367 dependency modules; no duplicate declarations.
+axioms: audited 449 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","CircleMethod.isGKExponentPair_bourgain"]
+[«arxiv-2207-00923»/Papers_arxiv_2207_00923:default] Axiom audit: 3042 declarations checked; axioms used: [Quot.sound, Classical.choice, propext, _private.PaperLib.NumberTheory.ExponentialSum.BourgainExponentPair.0.CircleMethod.isGKExponentPair_bourgain.megatheoremAx]
+-- Linting passed for «arxiv-2207-00923»/Papers_arxiv_2207_00923:default.
+OK   /work/paper/formalization.yaml
+eligible for public
+{"paper_id": "formal-papers-2022/arxiv/2207.00923", "status": "fixed_ready", "resolved_issues": [], "summary": "Updated Defs.lean to use PaperLib.Nat.prodTupleFiber* for PaperLib@9207e598ef4a, wrapped a >100-char docstring line in HyperbolaReduction.lean, and removed a stale reference to nonexistent Papers/arxiv_2207_00923.lean in README.md. Verified clean lake build --no-ansi, kernel axiom audit (propext, Classical.choice, Quot.sound, CircleMethod.isGKExponentPair_bourgain), and runLinter, then stamped canonical status.axioms in formalization.yaml and cleared use: [public] in google-status.yaml."}

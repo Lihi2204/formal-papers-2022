@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Geometric 7-Approximation and Tightness Analysis of `FastCover`
 
 Formalizes the geometric approximation proof, grid-point case analysis, and $7$-approximation
-tightness lower bound of Theorem 1 (`\label{thm:GHS}`, `main.tex:386-438`), together with the
+tightness lower bound of Theorem 1 (`main.tex:386-438`), together with the
 pairwise-distance $> 2$ observation for `BLMS-2017` (`main.tex:309-326`), from Friederich,
 Graham, Ghosh, Hicks, and Shevchenko (`arXiv:2205.01716`).
 
@@ -286,6 +286,12 @@ theorem card_diskGridPoints_mem (o : Point2) :
 /-- The $3 \times 3$ block of grid cells centered at `c = (i, j)`. -/
 def cellNeighborhood (c : ℤ × ℤ) : Finset (ℤ × ℤ) :=
   ({c.1 - 1, c.1, c.1 + 1} : Finset ℤ) ×ˢ ({c.2 - 1, c.2, c.2 + 1} : Finset ℤ)
+
+/-- Characterization of membership in the $3 \times 3$ cell neighborhood `cellNeighborhood c`. -/
+theorem mem_cellNeighborhood_iff (c d : ℤ × ℤ) :
+    d ∈ cellNeighborhood c ↔ |c.1 - d.1| ≤ 1 ∧ |c.2 - d.2| ≤ 1 := by
+  simp only [cellNeighborhood, Finset.mem_product, Finset.mem_insert, Finset.mem_singleton, abs_le]
+  omega
 
 /-- Every $3 \times 3$ cell neighborhood has cardinality `9`. -/
 theorem card_cellNeighborhood (c : ℤ × ℤ) : (cellNeighborhood c).card = 9 := by
@@ -1148,9 +1154,15 @@ noncomputable def blms2017Step (st : List Point2 × List Point2) (p : Point2) :
     (p :: st.1, blmsFourDisks p ++ st.2)
   else st
 
-/-- Algorithm 4 (`BLMS-2017`, `main.tex:311-326`) emitting a list of placed disk centers. -/
+/-- Left-to-right lexicographic order on `Point2` (`main.tex:316`). -/
+noncomputable def leftToRightLE (p q : Point2) : Bool := by
+  classical
+  exact decide (p 0 < q 0 ∨ (p 0 = q 0 ∧ p 1 ≤ q 1))
+
+/-- Algorithm 4 (`BLMS-2017`, `main.tex:311-326`) emitting a list of placed disk centers after
+sorting `P` from left to right (`main.tex:316`). -/
 noncomputable def blms2017 (P : List Point2) : List Point2 :=
-  (P.foldl blms2017Step ([], [])).2
+  ((P.mergeSort leftToRightLE).foldl blms2017Step ([], [])).2
 
 /-- Section 2.4 observation (`main.tex:309`): if every two distinct points in `P` are at distance
 strictly greater than `2`, then `optUnitDiskCover P.toFinset = P.length` and `BLMS-2017` places
@@ -1175,7 +1187,14 @@ theorem blms2017_far_points_four_opt (P : List Point2) (hnd : P.Nodup)
       (∀ p ∈ L, ∀ c ∈ C, 2 < dist p c) →
       (∀ p ∈ L, ∀ q ∈ L, p ≠ q → 2 < dist p q) →
       (L.foldl blms2017Step (C, D)).2.length = D.length + 4 * L.length by
-    simpa [blms2017] using hgen P [] [] hnd (fun _ _ _ hc ↦ absurd hc List.not_mem_nil) hfar
+    have hperm : (P.mergeSort leftToRightLE).Perm P := List.mergeSort_perm P leftToRightLE
+    have hnd_s : (P.mergeSort leftToRightLE).Nodup := hperm.nodup_iff.mpr hnd
+    have hfar_s : ∀ p ∈ P.mergeSort leftToRightLE, ∀ q ∈ P.mergeSort leftToRightLE,
+        p ≠ q → 2 < dist p q :=
+      fun p hp q hq hpq ↦ hfar p (hperm.mem_iff.mp hp) q (hperm.mem_iff.mp hq) hpq
+    simpa [blms2017, hperm.length_eq] using
+      hgen (P.mergeSort leftToRightLE) [] [] hnd_s
+        (fun _ _ _ hc ↦ absurd hc List.not_mem_nil) hfar_s
   intro L
   induction L with
   | nil =>
@@ -1202,5 +1221,10 @@ theorem blms2017_far_points_four_opt (P : List Point2) (hnd : P.Nodup)
     rw [ih (p :: C) (blmsFourDisks p ++ D) hndL.2 hpsC hps, List.length_append]
     simp only [blmsFourDisks, List.length_cons, List.length_nil]
     omega
+
+attribute [nolint defsWithUnderscore]
+  cellCorners diskGridPoints cellNeighborhood diskHitCells
+  tightGadgetCenter tightGadget shiftGridX tightPointSet
+  blmsFourDisks blms2017Step leftToRightLE blms2017
 
 end Papers.arxiv_2205_01716

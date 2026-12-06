@@ -42,22 +42,25 @@ Schaefer (*Flexible Correct-by-Construction Programming*, `arXiv:2211.15261`, LM
   (`Section 4.1`, `Listing 10`), reusing `MaxETrait3.accessHead` without re-verifying its body.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_15261
 
 section MethodAndProgramVerification
 
 private theorem methodOK_of_sem (name : DeclName) (mh : MethodHeader FOLFormula)
-    (e : TraitExprSyntax) (P P' : FOLFormula)
-    (htyp : ExprHasType maxEFlatTable (methodTypeEnv name mh) e (Sum.inr mh.retType) P P')
+    (e : TraitExprSyntax) (P P' : FOLFormula) {fresh : List VarName}
+    (htyp : ExprHasTypeWith maxEFlatTable (methodTypeEnv name mh) e (Sum.inr mh.retType)
+      P P' fresh)
+    (hfresh : ∀ v ∈ fresh,
+      v ∉ AssertionSyntax.vars mh.spec.pre ∧ v ∉ AssertionSyntax.vars mh.spec.post)
     (hsem : ∀ (ty : DeclName → ObjVal → Prop), ValidDomainTy ty →
       ∀ (benv : List Nat) (env : VarName → ObjVal),
         ((AssertionSyntax.and (methodTypeEnv name mh).toFormula
           (AssertionSyntax.and mh.spec.pre P)).semEval ty benv env) →
         ((AssertionSyntax.and P' mh.spec.post).semEval ty benv env)) :
     MethodOK maxEFlatTable name { header := mh, body := some e } :=
-  MethodOK.concrete mh e P P' htyp (FOLProof.semValid _ _ hsem)
+  MethodOK.concrete mh e P P' fresh htyp hfresh (FOLProof.semValid _ _ hsem)
 
 private theorem allAbsAreGetters_of_all {Formula : Type*} {b : TraitBody Formula}
     (h : b.absMethods.all MethodHeader.isGetter = true) : b.allAbsAreGetters :=
@@ -111,7 +114,7 @@ private theorem bZero_ok : BodyOK maxEFlatTable (Sum.inr cZero) bZero := by
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
   rcases hm with rfl | rfl | rfl | rfl | rfl
   · refine methodOK_of_sem (Sum.inr cZero) mhMaxWith (.var "other") _ _
-      ⟨[], ExprHasTypeWith.var _ "other" (Sum.inr cNum) rfl⟩ ?_
+      (ExprHasTypeWith.var _ "other" (Sum.inr cNum) rfl) (by decide) ?_
     rintro ty ⟨hZero, _, hNum, _⟩ benv env ⟨⟨hthis, hother, _⟩, _, _, hres⟩
     have hz := hZero _ hthis
     obtain ⟨n, hn⟩ := hNum _ hother
@@ -119,9 +122,9 @@ private theorem bZero_ok : BodyOK maxEFlatTable (Sum.inr cZero) bZero := by
     · exact ⟨n, 0, hres.trans hn, hz, Nat.zero_le n⟩
     · exact ⟨n, n, hres.trans hn, hn, Nat.le_refl n⟩
   · refine methodOK_of_sem (Sum.inr cZero) mhMaxWithSucc (.var "s") _ _
-      ⟨[], ExprHasTypeWith.sub _ _ (Sum.inr cSucc) (Sum.inr cNum) _ _ _
+      (ExprHasTypeWith.sub _ _ (Sum.inr cSucc) (Sum.inr cNum) _ _ _
         (ExprHasTypeWith.var _ "s" (Sum.inr cSucc) rfl)
-        (InstanceOf.iface rfl (by decide))⟩ ?_
+        (InstanceOf.iface rfl (by decide))) (by decide) ?_
     rintro ty ⟨hZero, hSucc, _⟩ benv env ⟨⟨hthis, hs, _⟩, _, _, hres⟩
     have hz := hZero _ hthis
     obtain ⟨k, hk⟩ := hSucc _ hs
@@ -129,9 +132,9 @@ private theorem bZero_ok : BodyOK maxEFlatTable (Sum.inr cZero) bZero := by
     · exact ⟨k + 1, 0, hres.trans hk, hz, Nat.zero_le _⟩
     · exact ⟨k + 1, k + 1, hres.trans hk, hk, Nat.le_refl _⟩
   · refine methodOK_of_sem (Sum.inr cZero) mhMinWith (.var thisVar) _ _
-      ⟨[], ExprHasTypeWith.sub _ _ (Sum.inr cZero) (Sum.inr cNum) _ _ _
+      (ExprHasTypeWith.sub _ _ (Sum.inr cZero) (Sum.inr cNum) _ _ _
         (ExprHasTypeWith.var _ thisVar (Sum.inr cZero) rfl)
-        (InstanceOf.iface rfl (by decide))⟩ ?_
+        (InstanceOf.iface rfl (by decide))) (by decide) ?_
     rintro ty ⟨hZero, _, hNum, _⟩ benv env ⟨⟨hthis, hother, _⟩, _, _, hres⟩
     have hz := hZero _ hthis
     obtain ⟨n, hn⟩ := hNum _ hother
@@ -139,9 +142,9 @@ private theorem bZero_ok : BodyOK maxEFlatTable (Sum.inr cZero) bZero := by
     · exact ⟨0, 0, hres.trans hz, hz, Nat.le_refl 0⟩
     · exact ⟨0, n, hres.trans hz, hn, Nat.zero_le n⟩
   · refine methodOK_of_sem (Sum.inr cZero) mhMinWithSucc (.var thisVar) _ _
-      ⟨[], ExprHasTypeWith.sub _ _ (Sum.inr cZero) (Sum.inr cNum) _ _ _
+      (ExprHasTypeWith.sub _ _ (Sum.inr cZero) (Sum.inr cNum) _ _ _
         (ExprHasTypeWith.var _ thisVar (Sum.inr cZero) rfl)
-        (InstanceOf.iface rfl (by decide))⟩ ?_
+        (InstanceOf.iface rfl (by decide))) (by decide) ?_
     rintro ty ⟨hZero, hSucc, _⟩ benv env ⟨⟨hthis, hs, _⟩, _, _, hres⟩
     have hz := hZero _ hthis
     obtain ⟨k, hk⟩ := hSucc _ hs
@@ -150,9 +153,9 @@ private theorem bZero_ok : BodyOK maxEFlatTable (Sum.inr cZero) bZero := by
     · exact ⟨0, k + 1, hres.trans hz, hk, Nat.zero_le _⟩
   · refine methodOK_of_sem (Sum.inr cZero) (mkHeader .top .top cNum "zeroTag" [])
       (.var thisVar) _ _
-      ⟨[], ExprHasTypeWith.sub _ _ (Sum.inr cZero) (Sum.inr cNum) _ _ _
+      (ExprHasTypeWith.sub _ _ (Sum.inr cZero) (Sum.inr cNum) _ _ _
         (ExprHasTypeWith.var _ thisVar (Sum.inr cZero) rfl)
-        (InstanceOf.iface rfl (by decide))⟩ ?_
+        (InstanceOf.iface rfl (by decide))) (by decide) ?_
     exact fun _ _ _ _ _ ↦ ⟨trivial, trivial⟩
 
 private theorem bSucc_ok : BodyOK maxEFlatTable (Sum.inr cSucc) bSucc := by
@@ -174,7 +177,7 @@ private theorem bSucc_ok : BodyOK maxEFlatTable (Sum.inr cSucc) bSucc := by
             refine ⟨by decide, by decide, by decide, by decide, by decide, by decide,
               by decide, by decide, by decide, by decide, by decide⟩) (by decide) (by decide)
     refine methodOK_of_sem (Sum.inr cSucc) mhMaxWith
-      (.methodCall (.var "other") "maxWithSucc" [.var thisVar]) _ _ ⟨_, htyp⟩ ?_
+      (.methodCall (.var "other") "maxWithSucc" [.var thisVar]) _ _ htyp (by decide) ?_
     rintro ty ⟨_, hSucc, _⟩ benv env
       ⟨⟨hthis, _⟩, _, _, ⟨_, x0eq⟩, ⟨⟨_, x1eq⟩, _⟩, himp⟩
     change env "_x0" = env "other" at x0eq
@@ -233,10 +236,10 @@ private theorem bSucc_ok : BodyOK maxEFlatTable (Sum.inr cSucc) bSucc := by
           [.methodCall (.var "s") "pred" []]]
         [_] [_] ["_n0"] ["_m0", "_m1", "_p0", "_p1"] (by decide)
         (ExprHasTypeListWith.cons hmax (ExprHasTypeListWith.nil _) (by decide) (by decide))
-        rfl (by decide) (by decide)
+        rfl (by decide) (by decide) (by decide)
     have hsub := ExprHasTypeWith.sub _ _ (Sum.inr cSucc) (Sum.inr cNum) _ _ _ hnew
       (InstanceOf.iface rfl (by decide))
-    refine methodOK_of_sem (Sum.inr cSucc) mhMaxWithSucc _ _ _ ⟨_, hsub⟩ ?_
+    refine methodOK_of_sem (Sum.inr cSucc) mhMaxWithSucc _ _ _ hsub (by decide) ?_
     rintro ty ⟨_, hSucc, _⟩ benv env
       ⟨⟨hthis, hs, _⟩, _, hresTy,
         ⟨⟨_, ⟨_, ⟨_, hm0_this⟩, _, himpP1⟩, ⟨⟨_, ⟨_, hm1_s⟩, _, himpP2⟩, _⟩, himpMax⟩,
@@ -304,7 +307,7 @@ private theorem bSucc_ok : BodyOK maxEFlatTable (Sum.inr cSucc) bSucc := by
           rcases hv with rfl | rfl <;> repeat (first | refine ⟨?_, ?_⟩ | decide))
         (by decide) (by decide)
     refine methodOK_of_sem (Sum.inr cSucc) mhMinWith
-      (.methodCall (.var "other") "minWithSucc" [.var thisVar]) _ _ ⟨_, htyp⟩ ?_
+      (.methodCall (.var "other") "minWithSucc" [.var thisVar]) _ _ htyp (by decide) ?_
     rintro ty ⟨_, hSucc, _⟩ benv env
       ⟨⟨hthis, _⟩, _, _, ⟨_, x0eq⟩, ⟨⟨_, x1eq⟩, _⟩, himp⟩
     change env "_x0" = env "other" at x0eq
@@ -363,10 +366,10 @@ private theorem bSucc_ok : BodyOK maxEFlatTable (Sum.inr cSucc) bSucc := by
           [.methodCall (.var "s") "pred" []]]
         [_] [_] ["_n0"] ["_m0", "_m1", "_p0", "_p1"] (by decide)
         (ExprHasTypeListWith.cons hmin (ExprHasTypeListWith.nil _) (by decide) (by decide))
-        rfl (by decide) (by decide)
+        rfl (by decide) (by decide) (by decide)
     have hsub := ExprHasTypeWith.sub _ _ (Sum.inr cSucc) (Sum.inr cNum) _ _ _ hnew
       (InstanceOf.iface rfl (by decide))
-    refine methodOK_of_sem (Sum.inr cSucc) mhMinWithSucc _ _ _ ⟨_, hsub⟩ ?_
+    refine methodOK_of_sem (Sum.inr cSucc) mhMinWithSucc _ _ _ hsub (by decide) ?_
     rintro ty ⟨_, hSucc, _⟩ benv env
       ⟨⟨hthis, hs, _⟩, _, hresTy,
         ⟨⟨_, ⟨_, ⟨_, hm0_this⟩, _, himpP1⟩, ⟨⟨_, ⟨_, hm1_s⟩, _, himpP2⟩, _⟩, himpMin⟩,
@@ -424,9 +427,9 @@ private theorem bSucc_ok : BodyOK maxEFlatTable (Sum.inr cSucc) bSucc := by
     · exact ⟨r + 1, m + 1, hr, hm, Nat.succ_le_succ hcd⟩
   · refine methodOK_of_sem (Sum.inr cSucc) (mkHeader .top .top cNum "succTag" [])
       (.var thisVar) _ _
-      ⟨[], ExprHasTypeWith.sub _ _ (Sum.inr cSucc) (Sum.inr cNum) _ _ _
+      (ExprHasTypeWith.sub _ _ (Sum.inr cSucc) (Sum.inr cNum) _ _ _
         (ExprHasTypeWith.var _ thisVar (Sum.inr cSucc) rfl)
-        (InstanceOf.iface rfl (by decide))⟩ ?_
+        (InstanceOf.iface rfl (by decide))) (by decide) ?_
     exact fun _ _ _ _ _ ↦ ⟨trivial, trivial⟩
 
 private theorem bList_ok : BodyOK maxEFlatTable (Sum.inr cList) bList := by
@@ -445,16 +448,16 @@ private theorem bSingleList_ok : BodyOK maxEFlatTable (Sum.inr cSingleList) bSin
         (.newObj cZero []) (Sum.inr cNum) _ _ _ :=
       ExprHasTypeWith.sub _ _ (Sum.inr cZero) (Sum.inr cNum) _ _ _
         (ExprHasTypeWith.new _ cZero bZero [] [] [] [] [] rfl (ExprHasTypeListWith.nil _)
-          rfl (by decide) (by decide))
+          rfl (by decide) (by decide) (by decide))
         (InstanceOf.iface rfl (by decide))
     have hsucc : ExprHasTypeWith maxEFlatTable (methodTypeEnv (Sum.inr cSingleList) mhSize)
         (.newObj cSucc [.newObj cZero []]) (Sum.inr cSucc) _ _ _ :=
       ExprHasTypeWith.new _ cSucc bSucc [.newObj cZero []] [_] [_] ["_z0"] [] rfl
         (ExprHasTypeListWith.cons hzero (ExprHasTypeListWith.nil _) (by decide) (by decide))
-        rfl (by decide) (by decide)
+        rfl (by decide) (by decide) (by decide)
     have hsub := ExprHasTypeWith.sub _ _ (Sum.inr cSucc) (Sum.inr cNum) _ _ _ hsucc
       (InstanceOf.iface rfl (by decide))
-    refine methodOK_of_sem (Sum.inr cSingleList) mhSize _ _ _ ⟨_, hsub⟩ ?_
+    refine methodOK_of_sem (Sum.inr cSingleList) mhSize _ _ _ hsub (by decide) ?_
     rintro ty ⟨hZero, hSucc, _, hSingle, _⟩ benv env
       ⟨⟨hthis, _⟩, _, hres, ⟨⟨⟨hz, _⟩, hget⟩, _⟩⟩
     obtain ⟨a, ha⟩ := hSingle _ hthis
@@ -471,9 +474,9 @@ private theorem bSingleList_ok : BodyOK maxEFlatTable (Sum.inr cSingleList) bSin
     change (env thisVar).evalGetter? "size" = some (env resultVar)
     rw [ha, hr, hr0, ObjVal.evalGetter?_single_size]
   · refine methodOK_of_sem (Sum.inr cSingleList) mhTailIface (.var thisVar) _ _
-      ⟨[], ExprHasTypeWith.sub _ _ (Sum.inr cSingleList) (Sum.inr cList) _ _ _
+      (ExprHasTypeWith.sub _ _ (Sum.inr cSingleList) (Sum.inr cList) _ _ _
         (ExprHasTypeWith.var _ thisVar (Sum.inr cSingleList) rfl)
-        (InstanceOf.iface rfl (by decide))⟩ ?_
+        (InstanceOf.iface rfl (by decide))) (by decide) ?_
     rintro ty ⟨_, _, _, hSingle, _⟩ benv env ⟨⟨hthis, _⟩, hgt, _⟩
     obtain ⟨a, ha⟩ := hSingle _ hthis
     rcases hgt with ⟨h, h', t', hlist⟩
@@ -493,7 +496,7 @@ private theorem bSingleList_ok : BodyOK maxEFlatTable (Sum.inr cSingleList) bSin
         (forall_pair (by repeat (first | refine ⟨?_, ?_⟩ | decide))
           (by repeat (first | refine ⟨?_, ?_⟩ | decide)))
         (by decide) (by decide)
-    refine methodOK_of_sem (Sum.inr cSingleList) mhFoldMax _ _ _ ⟨_, htyp⟩ ?_
+    refine methodOK_of_sem (Sum.inr cSingleList) mhFoldMax _ _ _ htyp (by decide) ?_
     rintro ty ⟨_, _, _, hSingle, _⟩ benv env
       ⟨⟨hthis, _⟩, _, _, _, ⟨⟨_, hl0⟩, _⟩, himp⟩
     change env "_l0" = env thisVar at hl0
@@ -525,7 +528,7 @@ private theorem bSingleList_ok : BodyOK maxEFlatTable (Sum.inr cSingleList) bSin
         (forall_pair (by repeat (first | refine ⟨?_, ?_⟩ | decide))
           (by repeat (first | refine ⟨?_, ?_⟩ | decide)))
         (by decide) (by decide)
-    refine methodOK_of_sem (Sum.inr cSingleList) mhFoldMin _ _ _ ⟨_, htyp⟩ ?_
+    refine methodOK_of_sem (Sum.inr cSingleList) mhFoldMin _ _ _ htyp (by decide) ?_
     rintro ty ⟨_, _, _, hSingle, _⟩ benv env
       ⟨⟨hthis, _⟩, _, _, _, ⟨⟨_, hl0⟩, _⟩, himp⟩
     change env "_l0" = env thisVar at hl0
@@ -547,11 +550,11 @@ private theorem bSingleList_ok : BodyOK maxEFlatTable (Sum.inr cSingleList) bSin
         (methodTypeEnv (Sum.inr cSingleList) (mkHeader .top .top cNum "singleTag" []))
         (.newObj cZero []) (Sum.inr cZero) _ _ _ :=
       ExprHasTypeWith.new _ cZero bZero [] [] [] [] [] rfl (ExprHasTypeListWith.nil _)
-        rfl (by decide) (by decide)
+        rfl (by decide) (by decide) (by decide)
     have hsub := ExprHasTypeWith.sub _ _ (Sum.inr cZero) (Sum.inr cNum) _ _ _ hzero
       (InstanceOf.iface rfl (by decide))
     refine methodOK_of_sem (Sum.inr cSingleList) (mkHeader .top .top cNum "singleTag" [])
-      (.newObj cZero []) _ _ ⟨_, hsub⟩ ?_
+      (.newObj cZero []) _ _ hsub (by decide) ?_
     exact fun _ _ _ _ _ ↦ ⟨⟨trivial, trivial⟩, trivial⟩
 
 private theorem bConsList_ok : BodyOK maxEFlatTable (Sum.inr cConsList) bConsList := by
@@ -585,10 +588,10 @@ private theorem bConsList_ok : BodyOK maxEFlatTable (Sum.inr cConsList) bConsLis
         [.methodCall (.methodCall (.var thisVar) "tail" []) "size" []]
         [_] [_] ["_n0"] ["_s0", "_t0"] rfl
         (ExprHasTypeListWith.cons hsize (ExprHasTypeListWith.nil _) (by decide) (by decide))
-        rfl (by decide) (by decide)
+        rfl (by decide) (by decide) (by decide)
     have hsub := ExprHasTypeWith.sub _ _ (Sum.inr cSucc) (Sum.inr cNum) _ _ _ hnew
       (InstanceOf.iface rfl (by decide))
-    refine methodOK_of_sem (Sum.inr cConsList) mhSize _ _ _ ⟨_, hsub⟩ ?_
+    refine methodOK_of_sem (Sum.inr cConsList) mhSize _ _ _ hsub (by decide) ?_
     rintro ty ⟨_, hSucc, _, _, hCons, _⟩ benv env
       ⟨⟨hthis, _⟩, _, hres, ⟨⟨_, ⟨_, ⟨_, ht0⟩, _, himpT⟩, _, himpS⟩, hgetPred⟩, _⟩
     change env "_t0" = env thisVar at ht0
@@ -657,7 +660,7 @@ private theorem bConsList_ok : BodyOK maxEFlatTable (Sum.inr cConsList) bConsLis
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
           rcases hv with rfl | rfl <;> repeat (first | refine ⟨?_, ?_⟩ | decide))
         (by decide) (by decide)
-    refine methodOK_of_sem (Sum.inr cConsList) mhFoldMax _ _ _ ⟨_, hmax⟩ ?_
+    refine methodOK_of_sem (Sum.inr cConsList) mhFoldMax _ _ _ hmax (by decide) ?_
     rintro ty ⟨_, _, _, _, hCons, _⟩ benv env
       ⟨⟨hthis, _⟩, _, _,
         ⟨_, _, ⟨⟨_, hl0⟩, _⟩, himpH⟩,
@@ -767,7 +770,7 @@ private theorem bConsList_ok : BodyOK maxEFlatTable (Sum.inr cConsList) bConsLis
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
           rcases hv with rfl | rfl <;> repeat (first | refine ⟨?_, ?_⟩ | decide))
         (by decide) (by decide)
-    refine methodOK_of_sem (Sum.inr cConsList) mhFoldMin _ _ _ ⟨_, hmin⟩ ?_
+    refine methodOK_of_sem (Sum.inr cConsList) mhFoldMin _ _ _ hmin (by decide) ?_
     rintro ty ⟨_, _, _, _, hCons, _⟩ benv env
       ⟨⟨hthis, _⟩, _, _,
         ⟨_, _, ⟨⟨_, hl0⟩, _⟩, himpH⟩,
@@ -837,11 +840,11 @@ private theorem bConsList_ok : BodyOK maxEFlatTable (Sum.inr cConsList) bConsLis
         (methodTypeEnv (Sum.inr cConsList) (mkHeader .top .top cNum "consTag" []))
         (.newObj cZero []) (Sum.inr cZero) _ _ _ :=
       ExprHasTypeWith.new _ cZero bZero [] [] [] [] [] rfl (ExprHasTypeListWith.nil _)
-        rfl (by decide) (by decide)
+        rfl (by decide) (by decide) (by decide)
     have hsub := ExprHasTypeWith.sub _ _ (Sum.inr cZero) (Sum.inr cNum) _ _ _ hzero
       (InstanceOf.iface rfl (by decide))
     refine methodOK_of_sem (Sum.inr cConsList) (mkHeader .top .top cNum "consTag" [])
-      (.newObj cZero []) _ _ ⟨_, hsub⟩ ?_
+      (.newObj cZero []) _ _ hsub (by decide) ?_
     exact fun _ _ _ _ _ ↦ ⟨⟨trivial, trivial⟩, trivial⟩
 
 private theorem bMaxHandler_ok : BodyOK maxEFlatTable (Sum.inr cMaxHandler) bMaxHandler := by
@@ -882,7 +885,7 @@ theorem maxETrait2_ok : BodyOK maxEFlatTable (Sum.inl tMax2) maxETrait2 := by
         (forall_pair (by repeat (first | refine ⟨?_, ?_⟩ | decide))
           (by repeat (first | refine ⟨?_, ?_⟩ | decide)))
         (by decide) (by decide)
-    refine methodOK_of_sem (Sum.inl tMax2) mhMaxElement _ _ _ ⟨_, htyp⟩ ?_
+    refine methodOK_of_sem (Sum.inl tMax2) mhMaxElement _ _ _ htyp (by decide) ?_
     rintro ty _ benv env ⟨_, hpos, _, ⟨_, hl0⟩, _, himp⟩
     change env "_l0" = env "list" at hl0
     rcases hpos with ⟨h, t, hlist⟩
@@ -911,7 +914,7 @@ theorem maxETrait3_ok : BodyOK maxEFlatTable (Sum.inl tMax3) maxETrait3 := by
           rw [List.mem_singleton] at hv; subst hv
           repeat (first | refine ⟨?_, ?_⟩ | decide))
       (by decide) (by decide)
-  refine methodOK_of_sem (Sum.inl tMax3) mhAccessHead _ _ _ ⟨_, htyp⟩ ?_
+  refine methodOK_of_sem (Sum.inl tMax3) mhAccessHead _ _ _ htyp (by decide) ?_
   rintro ty _ benv env ⟨_, hpos, _, ⟨_, hl0⟩, _, himp⟩
   change env "_l0" = env "list" at hl0
   rcases hpos with ⟨h, t, hlist⟩
@@ -949,7 +952,7 @@ theorem maxETrait4_ok : BodyOK maxEFlatTable (Sum.inl tMax4) maxETrait4 := by
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
           rcases hv with rfl | rfl <;> repeat (first | refine ⟨?_, ?_⟩ | decide))
         (by decide) (by decide)
-    refine methodOK_of_sem (Sum.inl tMax4) mhMaxTail _ _ _ ⟨_, htyp⟩ ?_
+    refine methodOK_of_sem (Sum.inl tMax4) mhMaxTail _ _ _ htyp (by decide) ?_
     rintro ty _ benv env ⟨_, hgt1, _, _, ⟨⟨_, ⟨_, hl0⟩, _, himpT⟩, _⟩, himpM⟩
     change env "_l0" = env "list" at hl0
     rcases hgt1 with ⟨h, h', t', hlist⟩
@@ -994,7 +997,7 @@ theorem minETrait_ok : BodyOK maxEFlatTable (Sum.inl tMin) minETrait := by
           simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
           rcases hv with rfl | rfl <;> repeat (first | refine ⟨?_, ?_⟩ | decide))
         (by decide) (by decide)
-    refine methodOK_of_sem (Sum.inl tMin) mhMinElement _ _ _ ⟨_, htyp⟩ ?_
+    refine methodOK_of_sem (Sum.inl tMin) mhMinElement _ _ _ htyp (by decide) ?_
     rintro ty _ benv env ⟨_, hpos, _, ⟨_, hl0⟩, _, himp⟩
     change env "_l0" = env "list" at hl0
     rcases hpos with ⟨h, t, hlist⟩
@@ -1033,7 +1036,7 @@ theorem flattensExpr_body_no_missing {Ds : DeclTable FOLFormula} {name : DeclNam
 /-- Local reflexivity helper for `RefinesMethod Ds m m`. -/
 theorem refinesMethod_refl_local {Ds : DeclTable FOLFormula} (m : MethodDecl FOLFormula) :
     RefinesMethod Ds m m :=
-  ⟨rfl, rfl, rfl, ⟨FOLProof.refl _, FOLProof.refl _⟩⟩
+  ⟨rfl, rfl, rfl, fun _ _ _ _ ↦ ⟨FOLProof.refl _, FOLProof.refl _⟩⟩
 
 private theorem refine_of_lookup_some {Ds : DeclTable FOLFormula}
     {m₁ m₂ d_i : MethodDecl FOLFormula}
@@ -1089,7 +1092,7 @@ theorem maxEProgram_wellFormed : WellFormedDecls maxEProgramDecls := by
         (by decide : maxEProgramDecls.all (fun d ↦ checkWellFormedExpr d.expr) = true) d hd)
 
 /-- Complete `MaxE` / `MinE` program `Prog ::= Ds e` (`Section 4.1`). -/
-def maxEProgram : Program FOLFormula :=
+@[expose] def maxEProgram : Program FOLFormula :=
   { decls := maxEProgramDecls
     main := .methodCall (.newObj cMaxE []) "maxElement"
       [.newObj cSingleList [.newObj cZero []]] }
@@ -1179,7 +1182,8 @@ theorem maxEProgram_flattens : FlattensProg maxEProgramDecls maxEFlatTable := by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
       rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
       · exact refine_of_lookup_some hlook
-          ⟨rfl, rfl, rfl, ⟨FOLProof.semValid _ _ (fun _ _ _ _ _ ↦ trivial), FOLProof.refl _⟩⟩
+          ⟨rfl, rfl, rfl, fun _ _ _ _ ↦
+            ⟨FOLProof.semValid _ _ (fun _ _ _ _ _ ↦ trivial), FOLProof.refl _⟩⟩
       · exact refine_of_lookup_some hlook (refinesMethod_refl_local _)
       · exact refine_of_lookup_some hlook (refinesMethod_refl_local _)
       · exact refine_of_lookup_some hlook (refinesMethod_refl_local _)
@@ -1205,9 +1209,11 @@ theorem maxEProgram_flattens : FlattensProg maxEProgramDecls maxEFlatTable := by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
       rcases hd with rfl | rfl | rfl | rfl | rfl | rfl
       · exact refine_of_lookup_some hlook
-          ⟨rfl, rfl, rfl, ⟨FOLProof.semValid _ _ (fun _ _ _ _ _ ↦ trivial), FOLProof.refl _⟩⟩
+          ⟨rfl, rfl, rfl, fun _ _ _ _ ↦
+            ⟨FOLProof.semValid _ _ (fun _ _ _ _ _ ↦ trivial), FOLProof.refl _⟩⟩
       · exact refine_of_lookup_some hlook
-          ⟨rfl, rfl, rfl, ⟨FOLProof.semValid _ _ (fun _ _ _ _ _ ↦ trivial), FOLProof.refl _⟩⟩
+          ⟨rfl, rfl, rfl, fun _ _ _ _ ↦
+            ⟨FOLProof.semValid _ _ (fun _ _ _ _ _ ↦ trivial), FOLProof.refl _⟩⟩
       · exact refine_of_lookup_some hlook (refinesMethod_refl_local _)
       · exact refine_of_lookup_some hlook (refinesMethod_refl_local _)
       · exact refine_of_lookup_some hlook (refinesMethod_refl_local _)

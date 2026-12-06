@@ -11,7 +11,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2211_15261.ClassicAndBlockCbC
+import Papers.arxiv_2211_15261.ClassicAndBlockCbC
+public import PaperLib.Logic.HoareRefinement.GuardedCommand
+public import PaperLib.Logic.HoareRefinement.Refinement
 
 /-!
 # CbC-Block Case Study: `maxElement` and `Listing 2` Precondition Counterexample
@@ -44,7 +46,7 @@ from `Listing 1` (`maxElementB1Pre`).
   concrete evaluation of `maxElementFinal`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_15261
 
@@ -64,11 +66,11 @@ structure MaxElementState where
 
 /-- Predicate asserting that `m` is the maximum element of `xs`: `m ∈ xs` and every element of `xs`
 is at most `m` (Listing 1, lines 372--373). -/
-def IsMaxInList (xs : List Int) (m : Int) : Prop :=
+@[expose] def IsMaxInList (xs : List Int) (m : Int) : Prop :=
   m ∈ xs ∧ ∀ (q : ℕ) (hq : q < xs.length), xs[q] ≤ m
 
 /-- Helper extracting element `0` of `xs` via pattern matching without totalized indexing. -/
-def headInt (xs : List Int) : Int :=
+@[expose] def headInt (xs : List Int) : Int :=
   match xs with
   | x :: _ => x
   | [] => 0
@@ -90,46 +92,46 @@ private theorem getD_eq_getElem_int {xs : List Int} {n : ℕ} (hn : n < xs.lengt
 
 /-- Precondition of `maxElement` (`Listing 1`, line 371) and shortened `B1` precondition printed in
 `Listing 2` (line 423): `list.size() > 0`. -/
-def maxElementPre (σ : MaxElementState) : Prop :=
+@[expose] def maxElementPre (σ : MaxElementState) : Prop :=
   0 < σ.list.length
 
 /-- Postcondition of `maxElement` and block `B1` (`Listing 1`, lines 372--373). -/
-def maxElementPost (σ : MaxElementState) : Prop :=
+@[expose] def maxElementPost (σ : MaxElementState) : Prop :=
   IsMaxInList σ.list (σ.vars "i")
 
 /-- Precondition of block `B1` after initializing `i = list.get(0); j = 1` (`Listing 1`,
 line 383; referenced as the intended repeated contract of `B1` in `LMCS.tex:409`). -/
-def maxElementB1Pre (σ : MaxElementState) : Prop :=
+@[expose] def maxElementB1Pre (σ : MaxElementState) : Prop :=
   0 < σ.list.length ∧ σ.vars "i" = headInt σ.list ∧ σ.vars "j" = 1
 
 /-- Loop invariant for the refinement of block `B1` (`Listing 2`, lines 428--429). -/
-def maxElementB1Inv (σ : MaxElementState) : Prop :=
+@[expose] def maxElementB1Inv (σ : MaxElementState) : Prop :=
   σ.vars "i" ∈ σ.list ∧ 0 < σ.vars "j" ∧ σ.vars "j" ≤ (σ.list.length : Int) ∧
     ∀ (q : ℕ) (hq : (q : Int) < σ.vars "j"), ∃ hq' : q < σ.list.length, σ.list[q] ≤ σ.vars "i"
 
 /-- Loop variant `list.size() - j` for block `B1` (`Listing 2`, line 430). -/
-def maxElementB1Var (σ : MaxElementState) : Int :=
+@[expose] def maxElementB1Var (σ : MaxElementState) : Int :=
   (σ.list.length : Int) - σ.vars "j"
 
 /-- Loop guard `j < list.size()` for block `B1` (`Listing 2`, line 431). -/
-def maxElementB1Guard (σ : MaxElementState) : Prop :=
+@[expose] def maxElementB1Guard (σ : MaxElementState) : Prop :=
   σ.vars "j" < (σ.list.length : Int)
 
 /-- Precondition of inner block `B2` (`Listing 2`, lines 435--436; `Listing 3`, lines 461--462). -/
-def maxElementB2Pre (σ : MaxElementState) : Prop :=
+@[expose] def maxElementB2Pre (σ : MaxElementState) : Prop :=
   σ.vars "i" ∈ σ.list ∧ 0 < σ.vars "j" ∧ σ.vars "j" < (σ.list.length : Int) ∧
     ∀ (q : ℕ) (hq : (q : Int) < σ.vars "j"), ∃ hq' : q < σ.list.length, σ.list[q] ≤ σ.vars "i"
 
 /-- Postcondition of inner block `B2` (`Listing 2`, lines 437--438; `Listing 3`, lines 463--464).
 -/
-def maxElementB2Post (σ : MaxElementState) : Prop :=
+@[expose] def maxElementB2Post (σ : MaxElementState) : Prop :=
   σ.vars "i" ∈ σ.list ∧ 0 < σ.vars "j" ∧ σ.vars "j" < (σ.list.length : Int) ∧
     ∀ (q : ℕ) (hq : (q : Int) < σ.vars "j" + 1),
       ∃ hq' : q < σ.list.length, σ.list[q] ≤ σ.vars "i"
 
 /-- Refinement of inner block `B2` (`Listing 3`, lines 467--469):
 `if (list.get(j) > i) { i = list.get(j); }`. -/
-def blockB2Body : Stmt MaxElementState :=
+@[expose] def blockB2Body : Stmt MaxElementState :=
   .cond
     [ (fun σ ↦ σ.vars "i" < σ.list.getD (σ.vars "j").toNat 0,
         .assign fun σ ↦
@@ -139,12 +141,12 @@ def blockB2Body : Stmt MaxElementState :=
 
 /-- Framed postcondition of outer block `B1`: establishes `maxElementPost` while leaving `list`
 unchanged. -/
-def maxElementB1Frame (σ₀ σ₁ : MaxElementState) : Prop :=
+@[expose] def maxElementB1Frame (σ₀ σ₁ : MaxElementState) : Prop :=
   maxElementPost σ₁ ∧ σ₁.list = σ₀.list
 
 /-- Framed postcondition of inner block `B2`: establishes `maxElementB2Post` while leaving `list`
 and `"j"` unchanged (`accessible = [list, j]`, `assignable = [i]`). -/
-def maxElementB2Frame (σ₀ σ₁ : MaxElementState) : Prop :=
+@[expose] def maxElementB2Frame (σ₀ σ₁ : MaxElementState) : Prop :=
   maxElementB2Post σ₁ ∧ σ₁.list = σ₀.list ∧ σ₁.vars "j" = σ₀.vars "j"
 
 /-- Framed verification of inner block `B2` (`Listing 3`, Section 3.2): executing `blockB2Body`
@@ -202,7 +204,7 @@ theorem maxElement_b2_valid (env : String → MethodSpec MaxElementState) :
 
 /-- Refinement of outer block `B1` (`Listing 2`, lines 431--443), nesting inner abstract block
 `{ \Block B2; }` inside the `while (j < list.size())` loop body. -/
-def blockB1Body : Stmt MaxElementState :=
+@[expose] def blockB1Body : Stmt MaxElementState :=
   .loop maxElementB1Inv maxElementB1Var maxElementB1Guard
     (.seq (.block "B2" maxElementB2Pre maxElementB2Frame)
       (.assign fun σ ↦
@@ -210,7 +212,7 @@ def blockB1Body : Stmt MaxElementState :=
 
 /-- Initial `maxElement` program (`Listing 1`, lines 376--392) with `i = list.get(0)`, `j = 1`,
 and abstract block `Block B1`. -/
-def maxElementStep0 : Stmt MaxElementState :=
+@[expose] def maxElementStep0 : Stmt MaxElementState :=
   .seq
     (.seq
       (.assign fun σ ↦ { σ with vars := fun y ↦ if y = "i" then headInt σ.list else σ.vars y })
@@ -219,12 +221,12 @@ def maxElementStep0 : Stmt MaxElementState :=
 
 /-- Step 1 (`Listing 2`): intermediate `maxElement` program obtained by instantiating outer block
 `B1` in `maxElementStep0` with `blockB1Body` (still containing inner abstract block `B2`). -/
-def maxElementStep1 : Stmt MaxElementState :=
+@[expose] def maxElementStep1 : Stmt MaxElementState :=
   maxElementStep0.substBlock "B1" blockB1Body
 
 /-- Final flattened concrete `maxElement` program (`Listing 4`, lines 487--500) obtained by
 instantiating `B2` with `blockB2Body` in `maxElementStep1`. -/
-def maxElementFinal : Stmt MaxElementState :=
+@[expose] def maxElementFinal : Stmt MaxElementState :=
   maxElementStep1.substBlock "B2" blockB2Body
 
 /-- Counterexample to `Listing 2`'s shortened precondition (`LMCS.tex:423`): omitting

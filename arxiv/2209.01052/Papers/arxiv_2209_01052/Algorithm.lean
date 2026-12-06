@@ -50,25 +50,30 @@ axioms.
 
 ## Source correspondence
 
-- Section 3, lines 637–660, 724–727 (`\eqref{eq-dirSrch}`):
+- Section 3, lines 637–660, 724–727 (Eq. (6)):
   `totalRobustEfficiency`, `totalRobustEfficiency_eq_card_iff`,
   `categoryProximity_eq_sInf_totalRobustEfficiency`, `dirSearchFeasible`, `dirSearchOptVal`,
   `isLeast_dirSearchOptVal`, `norm_eq_one_of_isMin_dirSearch`, `norm_add_smul_lt_of_inner_neg`.
-- Section 3, lines 661–713, 728–734 (`\eqref{eq-alphaBnd}`, `\eqref{eq-grad}`): `stepDiscriminant`,
+- Section 3, lines 661–713, 728–734 (Eq. (7), Eq. (8)): `stepDiscriminant`,
   `alphaMax`, `lowerBound_le_norm_add_smul_of_mem_Icc_alphaMax`,
   `lowerBound_lt_norm_add_smul_of_stepDiscriminant_neg`, `backwardFiniteDiff`, `forwardFiniteDiff`,
   `bisectionFeasibleSteps`, `zero_mem_bisectionFeasibleSteps`.
 
 ## Formalization Notes
 
-- In `arXiv:2209.01052v1`, Section 3, Eq. `\eqref{eq-alphaBnd}`
-  (lines 664–670), the radicand `stepDiscriminant` can be strictly negative when $d^T \sigma < 0$:
-  both at $\sigma = \hat{\sigma}({\bf\Sigma}) = (c, c)$ (`stepDiscriminant_neg_at_equal_init`) and
-  with backward finite differences `\eqref{eq-grad}` on `(negDiscThreeObjX, negDiscThreeObjY)`
+- In `arXiv:2209.01052v1`, Section 3, Eq. (7)
+  (`Classifying_with_Uncertain_Data_Envelopment.tex:664–670`), the radicand `stepDiscriminant`
+  can be strictly negative when $d^T \sigma < 0$: both at
+  $\sigma = \hat{\sigma}({\bf\Sigma}) = (c, c)$ (`stepDiscriminant_neg_at_equal_init`) and with
+  backward finite differences from Eq. (8) on `(negDiscThreeObjX, negDiscThreeObjY)`
   (`exists_dea_category_backwardDiff_stepDiscriminant_neg`). When `stepDiscriminant < 0`, the whole
   line $\sigma + \alpha d$ stays strictly above the lower bound
   (`lowerBound_lt_norm_add_smul_of_stepDiscriminant_neg`); when `0 ≤ stepDiscriminant`,
-  `lowerBound_le_norm_add_smul_of_mem_Icc_alphaMax` proves exactness of Eq. `\eqref{eq-alphaBnd}`.
+  `lowerBound_le_norm_add_smul_of_mem_Icc_alphaMax` proves exactness of Eq. (7).
+- In `arXiv:2209.01052v1`, Section 3, Step 2 (line 730), the bisection stopping threshold is
+  printed as $\Gamma(\sigma + \alpha d) \ge S - \varepsilon$, whereas $S$ is the number of
+  categories and lines 674 and 705 write $|C^s| - \varepsilon$; `bisectionFeasibleSteps`
+  formalizes the intended threshold $|C^s| - \varepsilon$.
 -/
 
 public section
@@ -383,18 +388,21 @@ private lemma norm_add_smul_sq_sub_lowerBound_sq {M N : ℕ}
   rw [norm_add_smul_sq, stepDiscriminant_def, real_inner_comm d σ, hd, one_pow, mul_one, hlb_sq]
   ring
 
-/-- Nonnegativity of `alphaMax` under the proximity lower bound and `inner ℝ σ d ≤ 0`. -/
+/-- Nonnegativity of `alphaMax` under the proximity lower bound, `inner ℝ σ d ≤ 0`, and
+nonnegative step discriminant. -/
 theorem alphaMax_nonneg {M N : ℕ} {σ d σHat : EuclideanSpace ℝ (Fin M ⊕ Fin N)}
     (hMN : 0 < M + N) (hinner : inner ℝ σ d ≤ 0)
-    (hlb : (1 / Real.sqrt ((M + N : ℕ) : ℝ)) * ‖σHat‖ ≤ ‖σ‖) :
+    (hlb : (1 / Real.sqrt ((M + N : ℕ) : ℝ)) * ‖σHat‖ ≤ ‖σ‖)
+    (hdisc : 0 ≤ stepDiscriminant M N σ d σHat) :
     0 ≤ alphaMax M N σ d σHat := by
   have hMN_pos : 0 < ((M + N : ℕ) : ℝ) := Nat.cast_pos.mpr hMN
   have hlb_sq : (1 / ((M + N : ℕ) : ℝ)) * ‖σHat‖ ^ 2 ≤ ‖σ‖ ^ 2 := by
     have hsq := pow_le_pow_left₀ (by positivity) hlb 2
     rwa [mul_pow, div_pow, one_pow, Real.sq_sqrt hMN_pos.le] at hsq
   have hsqrt_le : Real.sqrt (stepDiscriminant M N σ d σHat) ≤ -inner ℝ σ d := by
-    rw [← Real.sqrt_sq (neg_nonneg.mpr hinner)]
-    exact Real.sqrt_le_sqrt (by rw [stepDiscriminant_def]; linarith)
+    have hsq : (Real.sqrt (stepDiscriminant M N σ d σHat)) ^ 2 ≤ (-inner ℝ σ d) ^ 2 := by
+      rw [Real.sq_sqrt hdisc, stepDiscriminant_def]; linarith
+    nlinarith [Real.sqrt_nonneg (stepDiscriminant M N σ d σHat), neg_nonneg.mpr hinner]
   rw [alphaMax_def]; linarith
 
 /-- At `α = alphaMax` with `0 ≤ stepDiscriminant` and `‖d‖ = 1`, `σ + alphaMax • d` lies on the
@@ -441,7 +449,8 @@ theorem lowerBound_le_norm_add_smul_of_mem_Icc_alphaMax {M N : ℕ}
         ∀ α ∈ Set.Ioo (alphaMax M N σ d σHat)
           (-inner ℝ σ d + Real.sqrt (stepDiscriminant M N σ d σHat)),
           ‖σ + α • d‖ < (1 / Real.sqrt ((M + N : ℕ) : ℝ)) * ‖σHat‖) := by
-  refine ⟨alphaMax_nonneg hMN hinner hlb, ?_, norm_add_alphaMax_smul_eq_lowerBound hMN hd hdisc,
+  refine ⟨alphaMax_nonneg hMN hinner hlb hdisc, ?_,
+    norm_add_alphaMax_smul_eq_lowerBound hMN hd hdisc,
     fun _ α hα ↦ norm_add_smul_lt_lowerBound_of_mem_Ioo hMN hd hdisc hα⟩
   rintro α ⟨_, hα_le⟩; rw [alphaMax_def] at hα_le
   have hsq_ge : stepDiscriminant M N σ d σHat ≤ (α + inner ℝ σ d) ^ 2 := by
@@ -700,17 +709,17 @@ theorem isFeasibleForClassification_add_smul_coordUnitVec
   change σ j ≤ σ j + δ * coordUnitVec i j
   linarith [mul_nonneg hδ (coordUnitVec_apply_nonneg i j)]
 
-/-- **Degeneracy of forward finite differences**: at any classification-feasible `σ` and `0 ≤ δ`,
+/-- **Degeneracy of forward finite differences**: at any classification-feasible `σ` and `0 < δ`,
 `forwardFiniteDiff X Y R' δ σ = 0`. -/
 theorem forwardFiniteDiff_eq_zero_of_isFeasibleForClassification
     {X : Matrix (Fin N) C ℝ} {Y : Matrix (Fin M) C ℝ} {ρ : Fin M ⊕ Fin N → Type*}
     [∀ i, Fintype (ρ i)] {R' : ∀ i : Fin M ⊕ Fin N, Matrix (ρ i) C ℝ}
     {σ : EuclideanSpace ℝ (Fin M ⊕ Fin N)} {δ : ℝ}
-    (hσ : IsFeasibleForClassification X Y R' σ) (hδ : 0 ≤ δ) :
+    (hσ : IsFeasibleForClassification X Y R' σ) (hδ : 0 < δ) :
     forwardFiniteDiff X Y R' δ σ = 0 := by
   ext i; change forwardFiniteDiff X Y R' δ σ i = 0
   rw [forwardFiniteDiff_apply,
-    (isFeasibleForClassification_add_smul_coordUnitVec hσ hδ i).totalRobustEfficiency_eq_card,
+    (isFeasibleForClassification_add_smul_coordUnitVec hσ hδ.le i).totalRobustEfficiency_eq_card,
     hσ.totalRobustEfficiency_eq_card, sub_self, zero_div]
 
 end FiniteDiff
@@ -756,13 +765,13 @@ theorem unique_min_dirSearch_zero {ι : Type*} [Fintype ι] {σ : EuclideanSpace
   · rw [sub_smul, one_smul, div_eq_mul_inv, mul_smul, smul_neg, sub_eq_add_neg]
 
 /-- **Forward-difference search-direction collapse**: for nonzero classification-feasible `σ` and
-`0 ≤ δ`, `forwardFiniteDiff` forces the unique optimal search direction `-(‖σ‖⁻¹ • σ)`. -/
+`0 < δ`, `forwardFiniteDiff` forces the unique optimal search direction `-(‖σ‖⁻¹ • σ)`. -/
 theorem unique_min_dirSearch_of_forwardFiniteDiff
     {M N : ℕ} {C : Type*} [Fintype C] {X : Matrix (Fin N) C ℝ} {Y : Matrix (Fin M) C ℝ}
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
     {R' : ∀ i : Fin M ⊕ Fin N, Matrix (ρ i) C ℝ}
     {σ : EuclideanSpace ℝ (Fin M ⊕ Fin N)} {δ : ℝ}
-    (hσ : IsFeasibleForClassification X Y R' σ) (hσ_ne : σ ≠ 0) (hδ : 0 ≤ δ) :
+    (hσ : IsFeasibleForClassification X Y R' σ) (hσ_ne : σ ≠ 0) (hδ : 0 < δ) :
     let g := forwardFiniteDiff X Y R' δ σ; let dStar := -(‖σ‖⁻¹ • σ)
     dStar ∈ dirSearchFeasible g ∧ dirSearchOptVal σ g = -‖σ‖ ∧ dirSearchOptVal σ g < 0 ∧
       (∀ d ∈ dirSearchFeasible g, inner ℝ d σ ≤ inner ℝ dStar σ → d = dStar) ∧
@@ -922,8 +931,7 @@ theorem forwardFiniteDiff_zero_and_backwardFiniteDiff_pos_dominatedTwoObj :
     rw [hτ_eq, norm_twoCoordVec_sq, zero_pow two_ne_zero, zero_add]
     dsimp [δ]; field_simp [hsqrt2_pos.ne']; norm_num
   have hlt_card : totalRobustEfficiency dominatedTwoObjX dominatedTwoObjY R₂ τ <
-      (Fintype.card (Fin 2) : ℝ) :=
-    lt_of_le_of_ne (totalRobustEfficiency_le_card _ _ _ τ) fun heq ↦
+      (Fintype.card (Fin 2) : ℝ) := lt_of_le_of_ne (totalRobustEfficiency_le_card _ _ _ τ) fun heq ↦
       not_lt_of_ge ((mem_singleObjectArgmin_iff.mp
         dominatedTwoObjSigmaStar_mem_singleObjectArgmin_one).2 τ
         (((totalRobustEfficiency_eq_card_iff hτ0).mp heq).isSingleObjectFeasible 1)) hτ_norm_lt
@@ -931,7 +939,7 @@ theorem forwardFiniteDiff_zero_and_backwardFiniteDiff_pos_dominatedTwoObj :
       (sigmaHat dominatedTwoObjProfile) (.inr 0) := by
     rw [backwardFiniteDiff_apply, hfeas.totalRobustEfficiency_eq_card]
     exact div_pos (sub_pos.mpr hlt_card) hδ_pos
-  refine ⟨forwardFiniteDiff_eq_zero_of_isFeasibleForClassification hfeas hδ_pos.le,
+  refine ⟨forwardFiniteDiff_eq_zero_of_isFeasibleForClassification hfeas hδ_pos,
     hbwd_pos, fun hzero ↦ ?_⟩
   have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1) ↦ v (.inr 0)) hzero
   change backwardFiniteDiff dominatedTwoObjX dominatedTwoObjY R₂ δ
@@ -1016,14 +1024,12 @@ private lemma threeCoordVec_sub_smul (μ ν a₁ b₁ c₁ a₂ b₂ c₂ : ℝ)
 
 private lemma threeCoordVec_le {a₁ b₁ c₁ a₂ b₂ c₂ : ℝ}
     (ha : a₁ ≤ a₂) (hb : b₁ ≤ b₂) (hc : c₁ ≤ c₂) :
-    threeCoordVec a₁ b₁ c₁ ≤ threeCoordVec a₂ b₂ c₂ :=
-  euclidean_le_of_forall fun
+    threeCoordVec a₁ b₁ c₁ ≤ threeCoordVec a₂ b₂ c₂ := euclidean_le_of_forall fun
     | .inl m => by rw [fin_one_eq_zero m]; exact ha
     | .inr n => by rcases fin_two_cases n with rfl | rfl <;> [exact hb; exact hc]
 
 private lemma threeCoordVec_nonneg {a b₀ b₁ : ℝ} (ha : 0 ≤ a) (hb₀ : 0 ≤ b₀) (hb₁ : 0 ≤ b₁) :
-    0 ≤ threeCoordVec a b₀ b₁ :=
-  euclidean_nonneg_of_forall fun
+    0 ≤ threeCoordVec a b₀ b₁ := euclidean_nonneg_of_forall fun
     | .inl m => by rw [fin_one_eq_zero m]; exact ha
     | .inr n => by rcases fin_two_cases n with rfl | rfl <;> [exact hb₀; exact hb₁]
 
@@ -1157,8 +1163,7 @@ private lemma one_div_sqrt_two_le_norm_negDiscThreeObj (t : Fin 3) (ht : t = 1 �
     have h1 : δ ≤ (1 - σ (.inr 0) * Real.sqrt 2) / 4 := (min_le_right _ _).trans (min_le_left _ _)
     linarith
   have hδ_inr1 : 40 * δ ≤ 1 - σ (.inr 1) * Real.sqrt 2 := by
-    have h1 : δ ≤ (1 - σ (.inr 1) * Real.sqrt 2) / 40 :=
-      (min_le_right _ _).trans (min_le_right _ _)
+    have h1 : δ ≤ (1 - σ (.inr 1) * Real.sqrt 2) / 40 := (min_le_right _ _).trans (min_le_right _ _)
     linarith
   have hsqrt_le : Real.sqrt (1 + (1 - δ) ^ 2) ≤ Real.sqrt 2 := Real.sqrt_le_sqrt (by nlinarith)
   have h0_nn : 0 ≤ σ (.inr 0) := hσ0 (.inr 0); have h1_nn : 0 ≤ σ (.inr 1) := hσ0 (.inr 1)
@@ -1220,8 +1225,7 @@ private lemma unit_mem_singleObjectArgmin_negDiscThreeObj (t s : Fin 3) (n : Fin
     have hu_coord : u (.inr n) = 1 / Real.sqrt 2 := by
       change (1 / Real.sqrt 2) * e (.inr n) = _; dsimp [e]; rw [coordUnitVec_self, mul_one]
     change deaMatrix negDiscThreeObjX negDiscThreeObjY t (.inr n) ⬝ᵥ η + u (.inr n) * ‖w‖ ≤ 0 at hin
-    rw [hu_coord, hw_norm] at hin
-    linarith [socp_three_coord_lower_bound α β δ]
+    rw [hu_coord, hw_norm] at hin; linarith [socp_three_coord_lower_bound α β δ]
   · rw [hnorm]; exact one_div_sqrt_two_le_norm_negDiscThreeObj t ht12 hσ'
 
 /-- `negDiscThreeObjSigmaOne` belongs to `singleObjectArgmin` for object `1 : Fin 3`. -/
@@ -1314,8 +1318,7 @@ private lemma backwardFiniteDiff_negDiscThreeObj_bounds :
   let c : ℝ := 1 / Real.sqrt 2; let δ : ℝ := 1 / (2 * Real.sqrt 2)
   let eOut : EuclideanSpace ℝ (Fin 1 ⊕ Fin 2) := coordUnitVec (.inl 0)
   have hsqrt2_pos : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
-  have hc_pos : 0 < c := by positivity
-  have hδ_pos : 0 < δ := by positivity
+  have hc_pos : 0 < c := one_div_pos.mpr hsqrt2_pos; have hδ_pos : 0 < δ := by positivity
   have hσ_eq : σ = threeCoordVec 0 c c := sigmaHat_negDiscThreeObjProfile_eq
   have hfeas :=
     isFeasibleForClassification_sigmaHat negDiscThreeObjProfile_mem_singleObjectArgminProd
@@ -1453,8 +1456,7 @@ theorem exists_dea_category_backwardDiff_stepDiscriminant_neg :
   have hd_orth : inner ℝ d g = 0 := by rw [hg_eq, inner_threeCoordVec]; ring
   have hd_feas : d ∈ dirSearchFeasible g := by
     rw [mem_dirSearchFeasible_iff, hd_orth, hd_norm]; exact ⟨le_rfl, le_rfl⟩
-  let c : ℝ := 1 / Real.sqrt 2
-  have hc_pos : 0 < c := by positivity
+  let c : ℝ := 1 / Real.sqrt 2; have hc_pos : 0 < c := by positivity
   have hσ_eq : σ = threeCoordVec 0 c c := sigmaHat_negDiscThreeObjProfile_eq
   let μ : ℝ := c * (g₁ + g₂) / (g₁ ^ 2 + g₂ ^ 2); let ν : ℝ := c * (g₁ - g₂) / r
   have hμ_pos : 0 < μ := by positivity
@@ -1485,5 +1487,10 @@ theorem exists_dea_category_backwardDiff_stepDiscriminant_neg :
     by positivity, hg1_pos, hg2_pos, hg2_lt_g1.ne', hd_feas,
     kkt_unique_min_of_decomp hd_norm hμ_pos.le hν_pos hd_inner hσ_kkt,
     by linarith [hd_inner, hν_pos], hdisc_neg⟩
+
+attribute [nolint defsWithUnderscore] totalRobustEfficiency dirSearchFeasible dirSearchOptVal
+  stepDiscriminant alphaMax twoCoordVec equalInitOptDir coordUnitVec backwardFiniteDiff
+  forwardFiniteDiff bisectionFeasibleSteps negDiscThreeObjX negDiscThreeObjY
+  negDiscThreeObjSigmaOne negDiscThreeObjSigmaTwo negDiscThreeObjProfile
 
 end Papers.arxiv_2209_01052

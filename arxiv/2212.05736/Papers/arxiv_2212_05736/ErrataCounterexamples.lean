@@ -2,25 +2,16 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of
-   mean field type control system with major agent", arXiv:2212.05736,
-   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 the author(s), licensed
+   mean field type control system with major agent", arXiv:2212.05736 (v1),
+   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original author is implied. See README.md.
 -/
 
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of mean
-field type control system with major agent", arXiv:2212.05736 (v1),
-https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
-under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-statements and proofs translated and formalized in Lean 4; no endorsement by the original author
-is implied. See README.md.
--/
-
+public import Papers.arxiv_2212_05736.Discrepancy
+public import Papers.arxiv_2212_05736.EulerApprox
 public import Papers.arxiv_2212_05736.Trajectories
 
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -32,26 +23,31 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
 # Genuine-Carrier Counterexamples to Three Estimates in `arXiv:2212.05736v1`
 
 This module constructs concrete, self-contained counterexamples on the canonical state,
-Wasserstein, relaxed-control, and dynamics carriers (`StateSpace`, `WassSpace`, `RelaxedControl`,
-`MinorDynamics`, `MajorDynamics`, `IsMotion`, `IsMajorTraj`, `paperGrowthBound`) demonstrating
+Wasserstein, relaxed-control, Euler-delay, and dynamics carriers (`StateSpace`, `WassSpace`,
+`RelaxedControl`, `MinorDynamics`, `MajorDynamics`, `IsMotion`, `IsMajorTraj`, `paperGrowthBound`,
+`eulerApproxMajor`, `eulerApproxMinor`, `eulerApproxMeasure`, `tildeA`, `barA`) demonstrating
 three mathematical discrepancies in Yurii Averboukh,
 *"Stability analysis of mean field type control system with major agent"* (`arXiv:2212.05736v1`):
 
-1. **Equation `(5)` (`\label{intro:growth}`, `counterexample_paperGrowthBound`)**:
+1. **Equation `(6)` (`counterexample_paperGrowthBound`)**:
    On $d = d' = 1$, $p = 1$, $A = 1$, $T = 5$, $x_0 = y_0 = 1$, $m_0 = \delta_1$ with coupled
    linear drifts $f_I(t, x, m, y, u) = 1 + x + \int z\,dm(z)$, $f_{II}(t, x, m, y, v) = y$, and
    $g(t, y, m, v) = 1 + y + \int z\,dm(z)$ (which belong to $\mathrm{SLLL}_0[1]$ and
    $\mathrm{SLLL}^0[1]$), the exact motion grows at rate
    $\lambda_1 = (3 + \sqrt{5})/2 \approx 2.618$ and violates
    `paperGrowthBound 1 1 1 5 = 3 * Real.exp 10` at $t = 5$, confirming that exponent
-   $2 c_3 T$ in `(5)` must be repaired to $3 c_3 T$ (`growthBound`).
-2. **Lemma 5.1 (`\label{lm:ineq_last_two}`, `counterexample_lemma51_first_step`)**:
+   $2 c_3 T$ in `(6)` must be repaired to $3 c_3 T$ (`growthBound`).
+2. **Lemmas 5.1–5.2 (`counterexample_lemma51_first_step`, `counterexample_lemma51_eulerApprox`,
+   `counterexample_lemma52_first_step`)**:
    On the first Euler step $[0, T/N]$ with $y_0 = 0$, $m_0 = \delta_0$, $A = 1$, $g = 1$, $f_I = 1$,
    $f_{II} = 0$, the piecewise-frozen Euler step satisfies
    $\|\hat{y}^N(t)\| + \varsigma_1(\hat{m}^N(t)) = 2t > t e^{2t}$ for $t \in (0, \tfrac{1}{2}\ln 2)$
    (in particular at $t = 1/4$), refuting the paper's un-repaired Lemma 5.1 bound
-   $(t + \|y_0\| + 2\varsigma_p(m_0)) e^{2At}$ where a factor of $2$ in front of $At$ was omitted.
-3. **Lemma 6.1 (`\label{lm:key_estimate}`, `counterexample_lemma61_pointwise_tildeA`)**:
+   $(t + \|y_0\| + 2\varsigma_p(m_0)) e^{2At}$ where a factor of $2A$ was omitted. Likewise, with
+   $A = 3$, $f_I = 3$, $f_{II} = 0$, $g = 0$, $x_0 = 0$, $y_0 = 0$, $m_0 = \delta_0$,
+   $\|\hat{x}^1(1/20, 0, \xi)\| = 3/20 > (1/20)(e^{3/20} + e^{3/10})$, refuting Lemma 5.2's
+   missing factor $A$ in $(\|x_0\| + t) e^{At}$.
+3. **Lemma 6.1 (`counterexample_lemma61_pointwise_tildeA`)**:
    On $d' = 1$, $T = 2$, $V = \mathrm{Bool}$, $g(t, y, m, v) = y + (\text{if } v \text{ then } 1
    \text{ else } -1)$, $y_0 = 0$, bang-bang controls $\zeta, \zeta' \in \mathcal{V}$ switching at
    $t = 1$ have identical terminal integrated action at $t = 2$ ($\tilde{a}(2) = 0$) yet distinct
@@ -62,9 +58,10 @@ three mathematical discrepancies in Yurii Averboukh,
 
 * `coord0`, `vec1`: canonical 1-dimensional coordinate projection and embedding on `StateSpace 1`.
 * `erratum1MinorDyn`, `erratum1MajorDyn`, `counterexample_paperGrowthBound`: counterexample to
-  equation `(5)` (`paperGrowthBound`).
-* `erratum2MinorDyn`, `erratum2MajorDyn`, `counterexample_lemma51_first_step`: counterexample to
-  Lemma 5.1 on the first Euler step.
+  equation `(6)` (`paperGrowthBound`).
+* `erratum2MinorDyn`, `erratum2MajorDyn`, `counterexample_lemma51_first_step`,
+  `counterexample_lemma51_eulerApprox`, `counterexample_lemma52_first_step`: counterexamples to
+  Lemmas 5.1–5.2 on the first Euler step.
 * `erratum3MajorDyn`, `zetaSwitch1`, `zetaSwitch2`, `counterexample_lemma61_pointwise_tildeA`:
   counterexample to pointwise $\tilde{a}(t)$ in Lemma 6.1.
 
@@ -72,9 +69,10 @@ three mathematical discrepancies in Yurii Averboukh,
 
 Source file: `averboukh-stability_DI_ab.tex` (`arXiv:2212.05736v1`).
 
-* Equation `(5)` (`\label{intro:growth}`, line 186): `counterexample_paperGrowthBound`.
-* Lemma 5.1 (`\label{lm:ineq_last_two}`, lines 212–224): `counterexample_lemma51_first_step`.
-* Lemma 6.1 (`\label{lm:key_estimate}`, lines 338–361): `counterexample_lemma61_pointwise_tildeA`.
+* Equation `(6)`: `counterexample_paperGrowthBound`.
+* Lemmas 5.1–5.2: `counterexample_lemma51_first_step`, `counterexample_lemma51_eulerApprox`,
+  `counterexample_lemma52_first_step`.
+* Lemma 6.1: `counterexample_lemma61_pointwise_tildeA`.
 
 ## Formalization Notes
 
@@ -555,12 +553,12 @@ theorem isMotion_erratum1
     simp only [diracProba, ProbabilityMeasure.coe_mk, hfst, Measure.map_dirac]
     dsimp only [xCurve₀, vec1]
 
-/-- **Erratum 1 counterexample (`arXiv:2212.05736v1`, equation `(5)` / `\label{intro:growth}`)**:
+/-- **Equation `(6)` counterexample (`arXiv:2212.05736v1`, equation `(6)`)**:
 For `erratum1MinorDyn ∈ SLLL₀[1]` and `erratum1MajorDyn ∈ SLLL⁰[1]` on $T = 5$ with
 $\|y_0\| = 1$ and $\varsigma_1(m_0) = 1$, the exact motion satisfies
 `paperGrowthBound ‖y₀‖ (momentNorm 1 m₀) 1 5 < ‖y 5‖ + momentNorm 1 (m 5)`
 (specifically $3 e^{10} < \|y(5)\| + \varsigma_1(m(5))$), demonstrating that exponent $2 c_3 T$ in
-`(5)` must be repaired to $3 c_3 T$ (`growthBound`). -/
+`(6)` must be repaired to $3 c_3 T$ (`growthBound`). -/
 theorem counterexample_paperGrowthBound
     (α : MinorControlDist 5 1 1 Unit (diracWass 1 (vec1 1)))
     (ζ : RelaxedControl 5 Unit) :
@@ -711,7 +709,7 @@ theorem eulerFirstMinorState_zero_eq (ξ ζ : RelaxedControl 1 Unit) (t : TimeIn
     simp [erratum2MinorDyn]
   rw [h1, h2, add_zero]
 
-/-- **Erratum 2 counterexample (`arXiv:2212.05736v1`, Lemma 5.1 / `\label{lm:ineq_last_two}`)**:
+/-- **Lemma 5.1 counterexample (`arXiv:2212.05736v1`, Lemma 5.1)**:
 For $y_0 = 0$, $m_0 = \delta_0$, $A = 1$, $g = 1$, $f_I = 1$, $f_{II} = 0$, the first Euler step
 gives $\|\hat{y}^1(t)\| + \varsigma_1(\hat{m}^1(t)) = 2t >
 (t + \|y_0\| + 2\varsigma_1(m_0)) e^{2At}$ for every $t \in (0, \tfrac{1}{2}\ln 2)$, and in
@@ -750,6 +748,228 @@ theorem counterexample_lemma51_first_step
         rw [sq, ← Real.exp_add]; norm_num
       nlinarith [Real.exp_one_lt_three, Real.exp_pos (2 * (1 / 4 : ℝ))]
     linarith
+
+/-- For `erratum2MinorDyn` and `erratum2MajorDyn` with `N = 1`, `eulerApproxMajor` coincides
+with `eulerFirstMajor`. -/
+theorem eulerApproxMajor_erratum2_eq
+    (α : MinorControlDist 1 1 1 Unit (diracWass 1 (0 : StateSpace 1)))
+    (ζ : RelaxedControl 1 Unit) (t : TimeInterval 1) :
+    eulerApproxMajor zero_lt_one Nat.one_pos erratum2MinorDyn erratum2MajorDyn
+        (0 : StateSpace 1) α ζ t =
+      eulerFirstMajor ζ t := by
+  rw [eulerApproxMajor_eq_add_integral zero_le_one erratum2MinorDyn_isSLLL0 zero_lt_one
+    Nat.one_pos erratum2MajorDyn 0 α ζ t]
+  simp [erratum2MajorDyn, eulerFirstMajor, RelaxedControl.measure_def]
+
+/-- For `erratum2MinorDyn` and `erratum2MajorDyn` with `N = 1`, `eulerApproxMinor` coincides
+with `eulerFirstMinorState`. -/
+theorem eulerApproxMinor_erratum2_eq
+    (α : MinorControlDist 1 1 1 Unit (diracWass 1 (0 : StateSpace 1)))
+    (ζ : RelaxedControl 1 Unit) (t : TimeInterval 1)
+    (x₀ : StateSpace 1) (ξ : RelaxedControl 1 Unit) :
+    eulerApproxMinor zero_lt_one Nat.one_pos erratum2MinorDyn erratum2MajorDyn
+        (0 : StateSpace 1) α ζ t x₀ ξ =
+      eulerFirstMinorState ξ ζ x₀ t := by
+  rw [eulerApproxMinor_eq_add_integral zero_le_one erratum2MinorDyn_isSLLL0 zero_lt_one
+    Nat.one_pos erratum2MajorDyn 0 α ζ t x₀ ξ]
+  simp [erratum2MinorDyn, eulerFirstMinorState, RelaxedControl.measure_def]
+
+private theorem eulerFirstMinorState_eq_add (ξ ζ : RelaxedControl 1 Unit)
+    (x₀ : StateSpace 1) (t : TimeInterval 1) :
+    eulerFirstMinorState ξ ζ x₀ t = x₀ + vec1 t.1 := by
+  rw [eulerFirstMinorState]
+  have h1 : (∫ q : TimeInterval 1 × Unit in {q | q.1.1 ≤ t.1},
+      erratum2MinorDyn.fI q.1 x₀ (diracWass 1 0) 0 q.2
+        ∂((ξ : FiniteMeasure (TimeInterval 1 × Unit)) : Measure (TimeInterval 1 × Unit))) =
+      vec1 t.1 := by
+    change (∫ q : TimeInterval 1 × Unit in {q | q.1.1 ≤ t.1},
+      (fun _ : TimeInterval 1 ↦ vec1 1) q.1
+        ∂((ξ : FiniteMeasure (TimeInterval 1 × Unit)) : Measure (TimeInterval 1 × Unit))) =
+      vec1 t.1
+    rw [setIntegral_relaxedControl_fst zero_le_one ξ t continuous_const,
+      intervalIntegral.integral_const, sub_zero, ← vec1_smul, mul_one]
+  have h2 : (∫ q : TimeInterval 1 × Unit in {q | q.1.1 ≤ t.1},
+      erratum2MinorDyn.fII q.1 x₀ (diracWass 1 0) 0 q.2
+        ∂((ζ : FiniteMeasure (TimeInterval 1 × Unit)) : Measure (TimeInterval 1 × Unit))) = 0 := by
+    simp [erratum2MinorDyn]
+  rw [h1, h2, add_zero]
+
+/-- For `erratum2MinorDyn` and `erratum2MajorDyn` with `N = 1`, `eulerApproxMeasure` equals
+`diracWass 1 (vec1 t.1)`. -/
+theorem eulerApproxMeasure_erratum2_eq
+    (α : MinorControlDist 1 1 1 Unit (diracWass 1 (0 : StateSpace 1)))
+    (ζ : RelaxedControl 1 Unit) (t : TimeInterval 1) :
+    eulerApproxMeasure zero_lt_one Nat.one_pos erratum2MinorDyn erratum2MajorDyn
+        (0 : StateSpace 1) α ζ t =
+      diracWass 1 (vec1 t.1) := by
+  apply TauCeti.WassersteinSpace.ext
+  apply ProbabilityMeasure.toMeasure_injective
+  rw [eulerApproxMeasure_eq_map_evalAt zero_lt_one Nat.one_pos erratum2MinorDyn erratum2MajorDyn
+      0 α ζ t,
+    eulerApproxLaw_toMeasure,
+    Measure.map_map (continuous_evalAt t).measurable
+      (measurable_eulerApproxCurve zero_lt_one Nat.one_pos erratum2MinorDyn erratum2MajorDyn
+        0 α ζ)]
+  have hev : (evalAt t ∘ eulerApproxCurve zero_lt_one Nat.one_pos erratum2MinorDyn
+      erratum2MajorDyn 0 α ζ) =
+      (fun x₀ : StateSpace 1 ↦ id x₀ + vec1 t.1) ∘ Prod.fst := by
+    funext q
+    rw [Function.comp_apply, evalAt_apply, eulerApproxCurve_apply,
+      eulerApproxMinor_erratum2_eq, eulerFirstMinorState_eq_add]; rfl
+  rw [hev, ← Measure.map_map (measurable_id.add_const (vec1 t.1)) measurable_fst]
+  have hfst : ((α : ProbabilityMeasure (StateSpace 1 × RelaxedControl 1 Unit)).toMeasure.map
+      Prod.fst) = Measure.dirac (0 : StateSpace 1) := by
+    have h := congrArg ProbabilityMeasure.toMeasure α.fst_eq
+    rw [ProbabilityMeasure.toMeasure_map] at h
+    simpa [coe_diracWass, diracProba] using h
+  rw [hfst, coe_diracWass]
+  simp only [diracProba, ProbabilityMeasure.coe_mk, Measure.map_dirac, id_eq, zero_add]
+
+/-- **Lemma 5.1 canonical Euler-delay counterexample (`arXiv:2212.05736v1`, Lemma 5.1)**:
+Directly on `eulerApproxMajor` and `eulerApproxMeasure` for `N = 1`, the paper's bound
+$(t + \|y_0\| + 2\varsigma_p(m_0)) e^{2At}$ fails for all $t \in (0, \tfrac{1}{2}\ln 2)$ and in
+particular at $t = 1/4$. -/
+theorem counterexample_lemma51_eulerApprox
+    (α : MinorControlDist 1 1 1 Unit (diracWass 1 (0 : StateSpace 1)))
+    (ζ : RelaxedControl 1 Unit) :
+    IsSLLL0 1 erratum2MinorDyn ∧
+    IsSLLL0Major 1 erratum2MajorDyn ∧
+    (∀ t : TimeInterval 1, 0 < t.1 → 2 * t.1 < Real.log 2 →
+      (t.1 + ‖(0 : StateSpace 1)‖ + 2 * momentNorm 1 (diracWass 1 (0 : StateSpace 1))) *
+        Real.exp (2 * 1 * t.1) <
+      ‖eulerApproxMajor zero_lt_one Nat.one_pos erratum2MinorDyn erratum2MajorDyn 0 α ζ t‖ +
+        momentNorm 1 (eulerApproxMeasure zero_lt_one Nat.one_pos
+          erratum2MinorDyn erratum2MajorDyn 0 α ζ t)) ∧
+    (let tQuarter : TimeInterval 1 := ⟨1 / 4, ⟨by norm_num, by norm_num⟩⟩
+     (tQuarter.1 + ‖(0 : StateSpace 1)‖ + 2 * momentNorm 1 (diracWass 1 (0 : StateSpace 1))) *
+       Real.exp (2 * 1 * tQuarter.1) <
+     ‖eulerApproxMajor zero_lt_one Nat.one_pos erratum2MinorDyn erratum2MajorDyn
+         0 α ζ tQuarter‖ +
+       momentNorm 1 (eulerApproxMeasure zero_lt_one Nat.one_pos
+         erratum2MinorDyn erratum2MajorDyn 0 α ζ tQuarter)) := by
+  have h0 := counterexample_lemma51_first_step (Classical.arbitrary (RelaxedControl 1 Unit)) ζ
+  refine ⟨h0.1, h0.2.1, ?_, ?_⟩
+  · intro t ht0 htlog
+    rw [eulerApproxMajor_erratum2_eq, eulerApproxMeasure_erratum2_eq,
+      ← zero_add (vec1 t.1), ← eulerFirstMinorState_eq_add
+        (Classical.arbitrary (RelaxedControl 1 Unit)) ζ 0 t]
+    exact h0.2.2.1 t ht0 htlog
+  · dsimp only
+    let tQuarter : TimeInterval 1 := ⟨1 / 4, ⟨by norm_num, by norm_num⟩⟩
+    rw [eulerApproxMajor_erratum2_eq, eulerApproxMeasure_erratum2_eq,
+      ← zero_add (vec1 tQuarter.1), ← eulerFirstMinorState_eq_add
+        (Classical.arbitrary (RelaxedControl 1 Unit)) ζ 0 tQuarter]
+    exact h0.2.2.2
+
+/-- Constant drift minor-agent dynamics $f_I = 3$, $f_{II} = 0$ on $d = d' = 1$, $p = 1$, $T = 1$,
+belonging to $\mathrm{SLLL}_0[3]$. -/
+def erratum2bMinorDyn : MinorDynamics 1 1 1 1 Unit Unit where
+  fI _ _ _ _ _ := vec1 3
+  fII _ _ _ _ _ := 0
+  continuous_fI := continuous_const
+  continuous_fII := continuous_const
+
+/-- Zero major-agent dynamics $g = 0$ on $d = d' = 1$, $p = 1$, $T = 1$. -/
+def erratum2bMajorDyn : MajorDynamics 1 1 1 1 Unit where
+  g _ _ _ _ := 0
+  continuous_g := continuous_const
+
+/-- `erratum2bMinorDyn` satisfies `IsSLLL0 3`. -/
+theorem erratum2bMinorDyn_isSLLL0 : IsSLLL0 3 erratum2bMinorDyn := by
+  refine ⟨fun _ x m y _ _ ↦ ?_, fun _ ↦ ⟨0, 0, le_rfl, le_rfl, ?_, ?_⟩⟩
+  · simp only [erratum2bMinorDyn, norm_vec1, show |(3 : ℝ)| = 3 by norm_num, norm_zero, add_zero]
+    linarith [norm_nonneg x, momentNorm_nonneg 1 m, norm_nonneg y]
+  · intro _ _ _ _ _ _ _ _ _ _ _ _; simp [erratum2bMinorDyn]
+  · intro _ _ _ _ _ _ _ _ _ _ _ _; simp [erratum2bMinorDyn]
+
+/-- `erratum2bMajorDyn` satisfies `IsSLLL0Major 3`. -/
+theorem erratum2bMajorDyn_isSLLL0Major : IsSLLL0Major 3 erratum2bMajorDyn := by
+  refine ⟨fun _ y m _ ↦ ?_, fun _ ↦ ⟨0, le_rfl, ?_⟩⟩
+  · simp only [erratum2bMajorDyn, norm_zero]
+    have hm := momentNorm_nonneg 1 m
+    have hy := norm_nonneg y
+    positivity
+  · intro _ _ _ _ _ _ _ _ _ _; simp [erratum2bMajorDyn]
+
+/-- **Lemma 5.2 counterexample (`arXiv:2212.05736v1`, Lemma 5.2)**:
+For $A = 3$, $f_I = 3$, $f_{II} = 0$, $g = 0$, $x_0 = 0$, $y_0 = 0$, $m_0 = \delta_0$, $N = 1$, and
+$t = 1/20$, $\hat{x}^1(t, 0, \xi) = 3t = 3/20$ strictly exceeds the paper's un-repaired Lemma 5.2
+bound $(\|x_0\| + t) e^{At} + (t + \|y_0\| + 2\varsigma_1(m_0)) e^{2At}$ (which omitted the factor
+$A$ in front of $t$). -/
+theorem counterexample_lemma52_first_step
+    (α : MinorControlDist 1 1 1 Unit (diracWass 1 (0 : StateSpace 1)))
+    (ξ : RelaxedControl 1 Unit) (ζ : RelaxedControl 1 Unit) :
+    let t20 : TimeInterval 1 := ⟨1 / 20, ⟨by norm_num, by norm_num⟩⟩
+    IsSLLL0 3 erratum2bMinorDyn ∧
+    IsSLLL0Major 3 erratum2bMajorDyn ∧
+    (‖(0 : StateSpace 1)‖ + t20.1) * Real.exp (3 * t20.1) +
+      (t20.1 + ‖(0 : StateSpace 1)‖ + 2 * momentNorm 1 (diracWass 1 (0 : StateSpace 1))) *
+        Real.exp (2 * 3 * t20.1) <
+      ‖eulerApproxMinor zero_lt_one Nat.one_pos erratum2bMinorDyn erratum2bMajorDyn
+        (0 : StateSpace 1) α ζ t20 (0 : StateSpace 1) ξ‖ := by
+  dsimp only
+  let t20 : TimeInterval 1 := ⟨1 / 20, ⟨by norm_num, by norm_num⟩⟩
+  refine ⟨erratum2bMinorDyn_isSLLL0, erratum2bMajorDyn_isSLLL0Major, ?_⟩
+  have hval : eulerApproxMinor zero_lt_one Nat.one_pos erratum2bMinorDyn erratum2bMajorDyn
+      (0 : StateSpace 1) α ζ t20 (0 : StateSpace 1) ξ = vec1 (3 / 20) := by
+    rw [eulerApproxMinor_eq_add_integral (by norm_num : (0 : ℝ) ≤ 3) erratum2bMinorDyn_isSLLL0
+      zero_lt_one Nat.one_pos erratum2bMajorDyn 0 α ζ t20 0 ξ, zero_add]
+    have h1 : (∫ q : TimeInterval 1 × Unit in {q | q.1.1 ≤ t20.1},
+        erratum2bMinorDyn.fI q.1
+          (eulerApproxMinor zero_lt_one Nat.one_pos erratum2bMinorDyn erratum2bMajorDyn 0 α ζ
+            (delayTime zero_lt_one Nat.one_pos q.1.1) 0 ξ)
+          (eulerApproxMeasure zero_lt_one Nat.one_pos erratum2bMinorDyn erratum2bMajorDyn 0 α ζ
+            (delayTime zero_lt_one Nat.one_pos q.1.1))
+          (eulerApproxMajor zero_lt_one Nat.one_pos erratum2bMinorDyn erratum2bMajorDyn 0 α ζ
+            (delayTime zero_lt_one Nat.one_pos q.1.1))
+          q.2 ∂ξ.measure) =
+        vec1 (3 / 20) := by
+      have hconst : (fun q : TimeInterval 1 × Unit ↦
+          erratum2bMinorDyn.fI q.1
+            (eulerApproxMinor zero_lt_one Nat.one_pos erratum2bMinorDyn erratum2bMajorDyn 0 α ζ
+              (delayTime zero_lt_one Nat.one_pos q.1.1) 0 ξ)
+            (eulerApproxMeasure zero_lt_one Nat.one_pos erratum2bMinorDyn erratum2bMajorDyn 0 α ζ
+              (delayTime zero_lt_one Nat.one_pos q.1.1))
+            (eulerApproxMajor zero_lt_one Nat.one_pos erratum2bMinorDyn erratum2bMajorDyn 0 α ζ
+              (delayTime zero_lt_one Nat.one_pos q.1.1))
+            q.2) = fun q : TimeInterval 1 × Unit ↦ (fun _ : TimeInterval 1 ↦ vec1 3) q.1 := rfl
+      rw [hconst, RelaxedControl.measure_def,
+        setIntegral_relaxedControl_fst zero_le_one ξ t20 continuous_const,
+        intervalIntegral.integral_const, sub_zero, ← vec1_smul]
+      norm_num [t20]
+    have h2 : (∫ q : TimeInterval 1 × Unit in {q | q.1.1 ≤ t20.1},
+        erratum2bMinorDyn.fII q.1
+          (eulerApproxMinor zero_lt_one Nat.one_pos erratum2bMinorDyn erratum2bMajorDyn 0 α ζ
+            (delayTime zero_lt_one Nat.one_pos q.1.1) 0 ξ)
+          (eulerApproxMeasure zero_lt_one Nat.one_pos erratum2bMinorDyn erratum2bMajorDyn 0 α ζ
+            (delayTime zero_lt_one Nat.one_pos q.1.1))
+          (eulerApproxMajor zero_lt_one Nat.one_pos erratum2bMinorDyn erratum2bMajorDyn 0 α ζ
+            (delayTime zero_lt_one Nat.one_pos q.1.1))
+          q.2 ∂ζ.measure) = 0 := by
+      simp [erratum2bMinorDyn]
+    rw [h1, h2, add_zero]
+  rw [hval, norm_vec1, show |(3 / 20 : ℝ)| = 3 / 20 by norm_num]
+  simp only [norm_zero, zero_add, momentNorm_dirac_zero, mul_zero, add_zero]
+  have hexp1 : Real.exp (3 * t20.1) ≤ 20 / 17 := by
+    have hneg : (17 / 20 : ℝ) ≤ Real.exp (-(3 * t20.1)) := by
+      have h := Real.add_one_le_exp (-(3 * t20.1))
+      dsimp only [t20] at h ⊢
+      linarith
+    rw [← inv_inv (Real.exp (3 * t20.1)), ← Real.exp_neg]
+    calc (Real.exp (-(3 * t20.1)))⁻¹ ≤ (17 / 20 : ℝ)⁻¹ :=
+          inv_anti₀ (by norm_num) hneg
+      _ = 20 / 17 := by norm_num
+  have hexp2 : Real.exp (2 * 3 * t20.1) ≤ 10 / 7 := by
+    have hneg : (7 / 10 : ℝ) ≤ Real.exp (-(2 * 3 * t20.1)) := by
+      have h := Real.add_one_le_exp (-(2 * 3 * t20.1))
+      dsimp only [t20] at h ⊢
+      linarith
+    rw [← inv_inv (Real.exp (2 * 3 * t20.1)), ← Real.exp_neg]
+    calc (Real.exp (-(2 * 3 * t20.1)))⁻¹ ≤ (7 / 10 : ℝ)⁻¹ :=
+          inv_anti₀ (by norm_num) hneg
+      _ = 10 / 7 := by norm_num
+  have ht20 : t20.1 = 1 / 20 := rfl
+  nlinarith
 
 end Erratum2Lemma51
 
@@ -1053,7 +1273,7 @@ private theorem isMajorTraj_ySwitch2 (m : C(TimeInterval 2, WassSpace 1 1)) :
     all_goals { congr 1; ring }
   rw [hvec, intervalIntegral_vec1, intervalIntegral.integral_neg, integral_ySwitch1_rhs hT2 t]; rfl
 
-/-- **Erratum 3 counterexample (`arXiv:2212.05736v1`, Lemma 6.1 / `\label{lm:key_estimate}`)**:
+/-- **Lemma 6.1 counterexample (`arXiv:2212.05736v1`, Lemma 6.1)**:
 With $g(t, y, m, v) = y + (\text{if } v \text{ then } 1 \text{ else } -1)$ on $T = 2$ and
 bang-bang controls $\zeta, \zeta' \in \mathcal{V}$ switching at $t = 1$, the terminal integrated
 action difference at $t = 2$ vanishes ($\tilde{a}(2) = 0$) whereas
@@ -1082,7 +1302,7 @@ theorem counterexample_lemma61_pointwise_tildeA
     have hy2 : ySwitch1Val 2 = (Real.exp 1 - 1) ^ 2 := by
       simp only [ySwitch1Val, show ¬ ((2 : ℝ) ≤ 1) by norm_num, ↓reduceIte]
       have he2 : Real.exp 2 = Real.exp 1 ^ 2 := by rw [sq, ← Real.exp_add]; norm_num
-      rw [he2]; ring
+      rw [he2, show (2 : ℝ) - 1 = 1 by norm_num]; ring
     have hdiff : ySwitch1Val 2 - -ySwitch1Val 2 = 2 * (Real.exp 1 - 1) ^ 2 := by rw [hy2]; ring
     rw [hdiff, abs_of_nonneg (by positivity)]
   refine ⟨erratum3MajorDyn_isSLLL0Major, isMajorTraj_ySwitch1 m, isMajorTraj_ySwitch2 m,
@@ -1179,5 +1399,10 @@ theorem counterexample_lemma61_pointwise_tildeA
     linarith
 
 end Erratum3Lemma61
+
+attribute [nolint defsWithUnderscore] coord0 vec1 erratum1MinorDyn erratum1MajorDyn
+  erratum1MajorCurve erratum1MinorDistCurve erratum2MinorDyn erratum2MajorDyn eulerFirstMajor
+  eulerFirstMinorState erratum2bMinorDyn erratum2bMajorDyn erratum3MajorDyn zetaSwitch1 zetaSwitch2
+  ySwitch1 ySwitch2
 
 end Papers.arxiv_2212_05736

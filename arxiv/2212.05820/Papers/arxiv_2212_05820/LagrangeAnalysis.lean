@@ -26,7 +26,7 @@ of Distributions"* (`arXiv:2212.05820v2`):
   lines 425–439): `caseC_probTvDist_eq_and_gt` and `caseD_probTvDist_eq_and_gt`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -38,19 +38,21 @@ open scoped BigOperators ENNReal NNReal ProbabilityTheory
 /-! ### Quadratic Multiplier Polynomials -/
 
 /-- Quadratic multiplier polynomial `c₀ + c₁ t + c₂ t²`. -/
+@[nolint defsWithUnderscore]
 def qPoly (c : Fin 3 → ℝ) (t : ℝ) : ℝ :=
   c 0 + c 1 * t + c 2 * t ^ 2
 
 @[simp] lemma qPoly_apply (c : Fin 3 → ℝ) (t : ℝ) :
-    qPoly c t = c 0 + c 1 * t + c 2 * t ^ 2 :=
+    qPoly c t = c 0 + c 1 * t + c 2 * t ^ 2 := by
   rfl
 
 /-- Derivative `c₁ + 2 c₂ t` of `qPoly c`. -/
+@[nolint defsWithUnderscore]
 def qPolyDeriv (c : Fin 3 → ℝ) (t : ℝ) : ℝ :=
   c 1 + 2 * c 2 * t
 
 @[simp] lemma qPolyDeriv_apply (c : Fin 3 → ℝ) (t : ℝ) :
-    qPolyDeriv c t = c 1 + 2 * c 2 * t :=
+    qPolyDeriv c t = c 1 + 2 * c 2 * t := by
   rfl
 
 private lemma qPoly_eq_vertex {c : Fin 3 → ℝ} {x0 v0 : ℝ}
@@ -359,6 +361,7 @@ theorem caseC_probTvDist_eq_and_gt {mP σP mQ σQ p q : ℝ} {x : Fin 3 → ℝ}
     (mP - mQ) ^ 2 / ((σP + σQ) ^ 2 + (mP - mQ) ^ 2) <
       probTvDist (finiteAtomicMeasure ![(1 - p) * (1 - q), (1 - p) * q, p] x)
         (finiteAtomicMeasure ![1 - q, q, 0] x) := by
+  rw [mem_momentPairSet_iff] at hmem
   rcases hmem with ⟨_, _, _, _, hmP, hmQ, _, _, hvP, hvQ⟩
   have h1mp : 0 < 1 - p := sub_pos.mpr hp1
   have h1mq : 0 < 1 - q := sub_pos.mpr hq1

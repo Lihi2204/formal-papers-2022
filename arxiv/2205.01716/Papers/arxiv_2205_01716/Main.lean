@@ -29,15 +29,16 @@ every custom predicate and structure.
 
 ## Main results
 
-- `theorem_1_fastCover`: Complete formal statement of Theorem 1 (`\label{thm:GHS}`,
-  `main.tex:386-388`): `FastCover` is a valid `7`-approximation algorithm for UDC, runs in `O(n)`
+- `theorem_1_fastCover`: Complete formal statement of Theorem 1 (`main.tex:386-388`):
+  `FastCover` is a valid `7`-approximation algorithm for UDC, runs in `O(n)`
   expected time (`≤ 11 * n`) using `O(s)` extra space (`≤ 3 * s + 1`) without prior knowledge of
   `s`, and admits a tight `7n`-point family for every `n : ℕ` where `OPT = n` and `FastCover`
   places `7n` disks.
 - `heuristics_summary`: Combined guarantees for Algorithm 7 (`FastCover+`) and Algorithm 8
   (`FastCover++`, `main.tex:449-599`): validity, monotonicity
   `|FastCover++| ≤ |FastCover+| ≤ |FastCover|`, `7`-approximation, and `O(n)` expected time
-  (`≤ 71 * n`) + `O(s)` extra space (`≤ 3 * s + 1`) for `FastCover++`.
+  (`≤ 109 * n` for `P ≠ []`, `≤ 2` for `P = []`) + `O(s)` extra space (`≤ 3 * s + 1`) on
+  `DynHashMap` for `FastCover++`.
 - `nonvacuity_remark_matrix_fastCover`, `nonvacuity_wordRAM_fastCover`,
   `nonvacuity_fastCoverPP_expected_time`, `nonvacuity_blms2017_far_points`: Unconditional
   non-degenerate joint-hypothesis witnesses.
@@ -53,7 +54,7 @@ open Cslib.DataStructure.Dictionary.WordRAM
 open Cslib.Probability
 open Cslib.WordRAM
 
-/-- **Theorem 1 (`\label{thm:GHS}`, `main.tex:386-388`)**:
+/-- **Theorem 1 (`main.tex:386-388`)**:
 1. For every finite pointset `P`, `FastCover` outputs a valid unit disk cover of size at most
    `7 * optUnitDiskCover P`.
 2. For every input list `P` of `n = P.length` points, `FastCover` executes on a dynamic doubling
@@ -92,8 +93,10 @@ theorem theorem_1_fastCover :
 /-- **Combined Guarantees for Heuristics 1 and 2 (`FastCover+` and `FastCover++`,
 `main.tex:449-599`)**: for every input list `P`, both `FastCover+` and `FastCover++` produce
 valid `7`-approximate unit disk covers satisfying
-`|FastCover++(P)| ≤ |FastCover+(P)| ≤ |FastCover(P)|`, and `FastCover++` executes on
-`DynHashTable` in `≤ 3 * s + 1 = O(s)` extra space and `≤ 71 * n = O(n)` expected time. -/
+`|FastCover++(P)| ≤ |FastCover+(P)| ≤ |FastCover(P)|`, and `FastCover++` executes directly on
+`DynHashMap` (driving control flow from lookups, traversing hash buckets for Phase 2 order, and
+charging Phase 3 output bucket scans) in `≤ 3 * s + 1 = O(s)` extra space and `O(n)` expected
+time (`≤ 109 * n` when `P ≠ []`, `≤ 2` when `P = []`). -/
 theorem heuristics_summary (P : List Point2) :
     IsUnitDiskCover P.toFinset (fastCoverPlus P) ∧
     IsUnitDiskCover P.toFinset (fastCoverPlusPlus P) ∧
@@ -103,24 +106,25 @@ theorem heuristics_summary (P : List Point2) :
     (fastCoverPlusPlus P).card ≤ 7 * optUnitDiskCover P.toFinset ∧
     ∃ (w₀ : ℕ) (enc : ℤ × ℤ → Fin (2 ^ w₀)),
       0 < w₀ ∧
-      Set.InjOn enc (fastCoverCells P.toFinset) ∧
+      Set.InjOn enc (cellSetNeighborhood (fastCoverCells P.toFinset)) ∧
       (∀ b : Fin (2 ^ (w₀ - 1)),
-        (fastCoverPPDynRun enc b P (fastCoverPPPhase1 P).cells.toList).ret.2 =
-          fastCoverPlusPlus P ∧
-        dynSpace (fastCoverPPDynRun enc b P (fastCoverPPPhase1 P).cells.toList).ret.1 ≤
+        let order := fastCoverPPDynBucketOrder enc b P
+        order.Nodup ∧
+        order.toFinset = (fastCoverPPPhase1 P).cells ∧
+        (fastCoverPPDynRun enc b P).ret.2.toFinset = fastCoverPlusPlusWithOrder P order ∧
+        IsUnitDiskCover P.toFinset (fastCoverPPDynRun enc b P).ret.2.toFinset ∧
+        (fastCoverPPDynRun enc b P).ret.2.toFinset.card ≤ (fastCoverPlus P).card ∧
+        dynMapSpace (fastCoverPPDynRun enc b P).ret.1 ≤
           3 * (fastCover P.toFinset).card + 1) ∧
       (∑ b : Fin (2 ^ (w₀ - 1)),
         ((PMF.uniformOfFintype (Fin (2 ^ (w₀ - 1))) b).toReal) *
-          ((fastCoverPPDynRun enc b P (fastCoverPPPhase1 P).cells.toList).time : ℝ)) ≤
-        71 * (P.length : ℝ) := by
+          ((fastCoverPPDynRun enc b P).time : ℝ)) ≤
+        (if P.isEmpty then 2 else 109 * (P.length : ℝ)) := by
   have hmono := fastCoverPlusPlus_card_le_fastCoverPlus P
   refine ⟨isUnitDiskCover_fastCoverPlus P, isUnitDiskCover_fastCoverPlusPlus P,
     hmono.1, hmono.2, (fastCoverPlus_seven_approx P).2, (fastCoverPlusPlus_seven_approx P).2, ?_⟩
-  obtain ⟨w₀, enc, hw₀, hinj⟩ := exists_cellEncoding P
-  have hord : (fastCoverPPPhase1 P).cells.toList.length = (fastCoverPlus P).card := by
-    rw [Finset.length_toList, fastCoverPPPhase1_cells_eq, fastCoverPlus_card_eq_cells_card]
-  have hdyn := fastCoverPPDynRun_expected_time_le hw₀ enc P
-    (fastCoverPPPhase1 P).cells.toList hinj hord
+  obtain ⟨w₀, enc, hw₀, hinj⟩ := exists_cellEncoding_neighborhood P
+  have hdyn := fastCoverPPDynRun_expected_time_le hw₀ enc P hinj
   exact ⟨w₀, enc, hw₀, hinj, hdyn.1, hdyn.2⟩
 
 /-! ### Unconditional Non-Degenerate Joint-Hypothesis Non-Vacuity Witnesses -/
@@ -131,18 +135,22 @@ private lemma sqrt_two_bounds : 1 < Real.sqrt 2 ∧ Real.sqrt 2 < 2 := by
   exact ⟨by nlinarith, by nlinarith⟩
 
 /-- Non-vacuity witness for Remark (`main.tex:441`, `CellBox` and `fastCoverMatrixRun`):
-a concrete `4`-point list occupying `3` cells `(0, 0), (1, 0), (0, 1)` (exercising both the hit
-and miss branches of `fastCoverMatrixStep`) inside a `2 × 2` bounding box runs in exact
-deterministic time `4 + 3 = 7 ≤ 8`. -/
+a concrete `4`-point list occupying `3` cells `(0, 0), (1, 0), (0, 1)` (exercising both hit
+and miss branches of `fastCoverMatrixStep`) inside a `2 × 2` bounding box runs deterministically
+from arbitrary uninitialized `initStamp` and `initBack` arrays in time `≤ 1 + 2*4 + 2*3 = 15`. -/
 theorem nonvacuity_remark_matrix_fastCover :
     let P : List Point2 :=
       [mkPoint (1 / 2) (1 / 2), mkPoint (Real.sqrt 2) (1 / 2),
        mkPoint (1 / 2) (Real.sqrt 2), mkPoint (1 / 3) (1 / 3)]
     ∃ box : CellBox P,
-      (fastCoverMatrixRun box).ret.2.Nodup ∧
-      (fastCoverMatrixRun box).ret.2.toFinset = fastCover P.toFinset ∧
       (fastCover P.toFinset).card = 3 ∧
-      (fastCoverMatrixRun box).time = 7 := by
+      ∀ (initStamp : Fin box.width × Fin box.height → ℕ)
+        (initBack : ℕ → Fin box.width × Fin box.height),
+        let res := fastCoverMatrixRun box initStamp initBack
+        res.ret.centers.Nodup ∧
+        res.ret.centers.toFinset = fastCover P.toFinset ∧
+        res.ret.count = 3 ∧
+        res.time ≤ 15 := by
   classical
   intro P
   have hs := sqrt_two_bounds
@@ -192,10 +200,12 @@ theorem nonvacuity_remark_matrix_fastCover :
   have hcard : (fastCover P.toFinset).card = 3 := by
     rw [fastCover_card_eq_cells_card, hcells]
     decide
-  have hrun := fastCoverMatrixRun_correct_and_time box
-  refine ⟨box, hrun.1, hrun.2.1, hcard, ?_⟩
+  refine ⟨box, hcard, fun initStamp initBack ↦ ?_⟩
+  have hrun := fastCoverMatrixRun_correct_and_time box initStamp initBack
+  refine ⟨hrun.1, hrun.2.1, hcard ▸ hrun.2.2.1, ?_⟩
   have hlen : P.length = 4 := rfl
-  rw [hrun.2.2.1, hlen, hcard]
+  have htime := hrun.2.2.2.1
+  omega
 
 /-- Non-vacuity witness for `fastCover_wordRAM_expected_time_space`: exhibits concrete
 non-degenerate `P` (`2` distinct cells), `U = 4`, `enc`, `w`, `base = 0`, and initial WordRAM
@@ -269,22 +279,25 @@ theorem nonvacuity_wordRAM_fastCover :
 
 /-- Non-vacuity witness for `fastCoverPPDynRun_expected_time_le` (`main.tex:540`): on the
 concrete `2`-point input where `FastCover++` strictly improves over `FastCover+` and `FastCover`,
-explicit `w₀ = 2`, `enc`, and `order = [(0, 0), (1, 1)]` satisfy all hypotheses and achieve
-expected time `≤ 142` and extra space `≤ 7` while outputting a `1`-disk cover. -/
+explicit `w₀ = 4` and arithmetic grid-encoding `enc` injective on the 1-neighborhood of
+`{(0, 0), (1, 1)}` satisfy all hypotheses and achieve expected time `≤ 218` and extra space `≤ 7`
+while producing the coalesced cover for `fastCoverPPDynBucketOrder enc b P`. -/
 theorem nonvacuity_fastCoverPP_expected_time :
     let p1 : Point2 := mkPoint (Real.sqrt 2 - 1 / 10) (Real.sqrt 2 - 1 / 10)
     let p2 : Point2 := mkPoint (Real.sqrt 2 + 1 / 10) (Real.sqrt 2 + 1 / 10)
     let P : List Point2 := [p1, p2]
-    let enc : ℤ × ℤ → Fin (2 ^ 2) := fun c ↦ if c = (0, 0) then ⟨0, by omega⟩ else ⟨1, by omega⟩
-    let order : List (ℤ × ℤ) := [(0, 0), (1, 1)]
-    (∀ b : Fin (2 ^ (2 - 1)),
-      (fastCoverPPDynRun enc b P order).ret.2 = fastCoverPlusPlusWithOrder P order ∧
-      dynSpace (fastCoverPPDynRun enc b P order).ret.1 ≤ 7) ∧
-    (∑ b : Fin (2 ^ (2 - 1)),
-      ((PMF.uniformOfFintype (Fin (2 ^ (2 - 1))) b).toReal) *
-        ((fastCoverPPDynRun enc b P order).time : ℝ)) ≤ 142 := by
+    let enc : ℤ × ℤ → Fin (2 ^ 4) :=
+      fun c ↦ ⟨((c.1 + 1) + 4 * (c.2 + 1)).toNat % 16, Nat.mod_lt _ (by omega)⟩
+    (∀ b : Fin (2 ^ (4 - 1)),
+      let order := fastCoverPPDynBucketOrder enc b P
+      (fastCoverPPDynRun enc b P).ret.2.toFinset = fastCoverPlusPlusWithOrder P order ∧
+      (fastCoverPPDynRun enc b P).ret.2.toFinset.card ≤ 2 ∧
+      dynMapSpace (fastCoverPPDynRun enc b P).ret.1 ≤ 7) ∧
+    (∑ b : Fin (2 ^ (4 - 1)),
+      ((PMF.uniformOfFintype (Fin (2 ^ (4 - 1))) b).toReal) *
+        ((fastCoverPPDynRun enc b P).time : ℝ)) ≤ 218 := by
   classical
-  intro p1 p2 P enc order
+  intro p1 p2 P enc
   have hs := sqrt_two_bounds
   have hc1 : gridCell p1 = (0, 0) := by
     rw [gridCell_eq_iff]
@@ -297,27 +310,36 @@ theorem nonvacuity_fastCoverPP_expected_time :
   have hcells : fastCoverCells P.toFinset = {(0, 0), (1, 1)} := by
     simp only [P, List.toFinset_cons, List.toFinset_nil, Finset.insert_empty,
       fastCoverCells_insert, fastCoverCells_singleton, hc1, hc2]
-  have hinj : Set.InjOn enc (fastCoverCells P.toFinset) := by
+  have hinj : Set.InjOn enc (cellSetNeighborhood (fastCoverCells P.toFinset)) := by
     rw [hcells]
+    have hbox : ∀ c ∈ cellSetNeighborhood ({(0, 0), (1, 1)} : Finset (ℤ × ℤ)),
+        -1 ≤ c.1 ∧ c.1 ≤ 2 ∧ -1 ≤ c.2 ∧ c.2 ≤ 2 := by
+      intro c hc
+      rcases mem_cellSetNeighborhood_iff.mp hc with ⟨c₀, hc₀, hnbr⟩
+      rw [mem_cellNeighborhood_iff] at hnbr
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hc₀
+      rcases hc₀ with rfl | rfl <;> (simp only [abs_le] at hnbr; omega)
     intro c₁ hc₁ c₂ hc₂ heq
-    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-      Set.mem_singleton_iff] at hc₁ hc₂
-    rcases hc₁ with rfl | rfl <;> rcases hc₂ with rfl | rfl
-    · rfl
-    · exfalso; simp [enc] at heq
-    · exfalso; simp [enc] at heq
-    · rfl
+    have hb1 := hbox c₁ hc₁
+    have hb2 := hbox c₂ hc₂
+    simp only [enc, Fin.ext_iff] at heq
+    have hm1 : ((c₁.1 + 1) + 4 * (c₁.2 + 1)).toNat < 16 := by omega
+    have hm2 : ((c₂.1 + 1) + 4 * (c₂.2 + 1)).toNat < 16 := by omega
+    rw [Nat.mod_eq_of_lt hm1, Nat.mod_eq_of_lt hm2] at heq
+    exact Prod.ext (by omega) (by omega)
   have hwit := fastCoverPlusPlus_strictly_improves_witness
-  have hord : order.length = (fastCoverPlus P).card := by
-    change 2 = (fastCoverPlus P).card
-    exact hwit.2.1.symm
-  have hrun := fastCoverPPDynRun_expected_time_le (w₀ := 2) (by omega) enc P order hinj hord
-  refine ⟨fun b ↦ ⟨(hrun.1 b).1, ?_⟩, ?_⟩
-  · have hsp := (hrun.1 b).2
+  have hrun := fastCoverPPDynRun_expected_time_le (w₀ := 4) (by omega) enc P hinj
+  refine ⟨fun b ↦ ⟨(hrun.1 b).2.2.1, ?_, ?_⟩, ?_⟩
+  · have hle := (hrun.1 b).2.2.2.2.1
+    have hfp : (fastCoverPlus P).card = 2 := hwit.2.1
+    omega
+  · have hsp := (hrun.1 b).2.2.2.2.2
     have hfc : (fastCover P.toFinset).card = 2 := hwit.2.2
     omega
   · have ht := hrun.2
+    have hne : P.isEmpty = false := rfl
     have hlen : (P.length : ℝ) = 2 := by norm_num [P]
+    simp only [hne, Bool.false_eq_true, ↓reduceIte, hlen] at ht
     linarith
 
 /-- Non-vacuity witness for `blms2017_far_points_four_opt` (`main.tex:309`): a `3`-point set

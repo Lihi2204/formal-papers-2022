@@ -51,16 +51,16 @@ from unsatisfiable 3-SAT (`Computability.threeSATLanguageᶜ`) to standpoint log
 
 ## Source correspondence
 
-- `proof-search.tex` (, items
-  3--4): syntactic input encoding and polynomial-time reduction from classical propositional
-  validity (unsatisfiable 3-SAT) to validity in $\mathrm{SL}_{\mathcal{V}}$.
+- `proof-search.tex` (Corollary 1, items 3--4, lines 354--367): syntactic input encoding and
+  polynomial-time reduction from classical propositional validity (unsatisfiable 3-SAT) to
+  validity in $\mathrm{SL}_{\mathcal{V}}$.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_02749
 
@@ -274,8 +274,7 @@ noncomputable def encodingTokens {S : Type} [Fintype S] (I : StandpointImplicati
 lemma encodingTokens_def {S : Type} [Fintype S] (I : StandpointImplication ℕ S) :
     I.encodingTokens =
       antecedentTokens I.antecedent ++ [I.succedent.astSize] ++
-        I.succedent.preorderTokens (standpointEquivFin S) := by
-  rfl
+        I.succedent.preorderTokens (standpointEquivFin S) := by rfl
 
 @[simp]
 lemma length_encodingTokens {S : Type} [Fintype S] (I : StandpointImplication ℕ S) :
@@ -286,20 +285,19 @@ lemma length_encodingTokens {S : Type} [Fintype S] (I : StandpointImplication �
 end StandpointImplication
 
 /-- Canonical prefix-free unary bit-string encoding of `I : StandpointImplication ℕ S`. -/
-noncomputable def encodeStandpointImplication (S : Type) [Fintype S]
+@[expose] noncomputable def encodeStandpointImplication (S : Type) [Fintype S]
     (I : StandpointImplication ℕ S) : List Bool :=
   I.encodingTokens.flatMap encodeUnaryNat
 
 lemma encodeStandpointImplication_def (S : Type) [Fintype S] (I : StandpointImplication ℕ S) :
-    encodeStandpointImplication S I = I.encodingTokens.flatMap encodeUnaryNat := by
-  rfl
+    encodeStandpointImplication S I = I.encodingTokens.flatMap encodeUnaryNat := by rfl
 
 /-- Exact recovery of the `r`-th unary token of `encodeStandpointImplication S I`. -/
 @[simp, grind =]
 theorem nthUnaryToken_encodeStandpointImplication (S : Type) [Fintype S]
     (I : StandpointImplication ℕ S) (r : ℕ) :
     nthUnaryToken (encodeStandpointImplication S I) r = I.encodingTokens.getD r 0 := by
-  rw [encodeStandpointImplication_def, nthUnaryToken_flatMap_encodeUnaryNat]
+  rw [encodeStandpointImplication_def S I, nthUnaryToken_flatMap_encodeUnaryNat]
 
 private lemma flatMap_encodeUnaryNat_inj : Function.Injective (List.flatMap encodeUnaryNat) := by
   intro ts₁
@@ -417,7 +415,7 @@ theorem le_length_encodeStandpointImplication (S : Type) [Fintype S]
     (I : StandpointImplication ℕ S) :
     Fintype.card S * Fintype.card S + 1 + 2 * I.succedent.astSize ≤
       (encodeStandpointImplication S I).length := by
-  rw [encodeStandpointImplication_def, length_flatMap_encodeUnaryNat,
+  rw [encodeStandpointImplication_def S I, length_flatMap_encodeUnaryNat,
     StandpointImplication.length_encodingTokens]
   omega
 

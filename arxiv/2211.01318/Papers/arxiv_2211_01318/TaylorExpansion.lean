@@ -11,9 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2211_01318.Operators
+public import Mathlib.Data.EReal.Basic
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Data.EReal.Operations
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
@@ -21,8 +23,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # Taylor's Theorem via Fixed-Point Iteration of the Fundamental Theorem of Calculus
 
-Formalization of Theorem 2
-and Section 3.1 (`\label{Method}`, Eqs. `\label{iter2}`–`\label{TTNd}`) of Christopher Thron,
+Formalization of Theorem 2 and Section 3.1 (Eqs. (19)–(28)) of Christopher Thron,
 *Proving Taylor's Theorem from the Fundamental Theorem of Calculus by Fixed-point Iteration*
 (`arXiv:2211.01318v1`).
 
@@ -30,35 +31,37 @@ and Section 3.1 (`\label{Method}`, Eqs. `\label{iter2}`–`\label{TTNd}`) of Chr
 
 - `Papers.arxiv_2211_01318.taylorOpSum`: the operator-form Taylor partial sum
   $\sum_{k=0}^N (\mathcal{D}^k f)(a)(\mathcal{I}_a^k \mathbf{1})(x)$.
-- `Papers.arxiv_2211_01318.taylorPoly`: the standard Taylor polynomial
-  $\sum_{k=0}^N \frac{(x-a)^k}{k!} f^{(k)}(a)$.
-- `Papers.arxiv_2211_01318.taylorRemainder`: the iterated-integral remainder
-  $R_N(x) = (\mathcal{I}_a^{N+1} \mathcal{D}^{N+1} f)(x)$.
+- `Papers.arxiv_2211_01318.taylorPoly`, `taylorPolyWithin`: classical Taylor polynomials using
+  ambient `iteratedDeriv` and intrinsic `[a, b]` `iteratedDerivWithin`.
+- `Papers.arxiv_2211_01318.taylorRemainder`, `taylorRemainderWithin`: iterated-integral
+  remainders $R_N(x)$.
 - `Papers.arxiv_2211_01318.ftoc_fixedPt_step`: single fixed-point replacement step.
 - `Papers.arxiv_2211_01318.taylor_operator_expansion`: operator-form Taylor identity.
 - `Papers.arxiv_2211_01318.intOp_iterate_oneFn`: closed form
   $(\mathcal{I}_a^n \mathbf{1})(x) = (x-a)^n / n!$.
 - `Papers.arxiv_2211_01318.integral_integral_swap_triangle`: exchange of triangular iterated
   integrals.
-- `Papers.arxiv_2211_01318.taylorRemainder_eq_integral`: exact integral remainder.
-- `Papers.arxiv_2211_01318.taylor_theorem`: full statement of Theorem 2.
+- `Papers.arxiv_2211_01318.taylorRemainder_eq_integral`, `taylorRemainderWithin_eq_integral`:
+  exact integral remainders.
+- `Papers.arxiv_2211_01318.taylor_theorem`: full statement of Theorem 2 with unconditional
+  extended-real (`EReal`) supremum bound.
+- `Papers.arxiv_2211_01318.taylor_theorem_within`, `taylor_theorem_Icc`: intrinsic `[a, b]`
+  formulations of Theorem 2 with one-sided endpoint derivatives and unconditional `EReal` bound.
 
 ## Source correspondence
 
-- `\label{iter2}`, `\label{TTN}` (`TaylorLatex.tex:190-215`):
-  `ftoc_fixedPt_step`, `taylor_operator_expansion_two`, `taylor_operator_expansion_three`,
-  `taylor_operator_expansion`.
-- `\label{TTNb}` (`TaylorLatex.tex:217-225`): `intOp_iterate_oneFn`.
-- `\label{boundR}` (`TaylorLatex.tex:81-83`, `227-232`): `taylor_remainder_bound_of_le`,
-  `taylor_remainder_bound`.
-- `\label{exch}`, `\label{TTNc0}`–`\label{TTNd}`, `\label{exactR}` (`TaylorLatex.tex:85-87`,
-  `236-270`): `integral_integral_swap_triangle`, `intOp_iterate_eq_integral_remainder`,
-  `taylorRemainder_eq_integral`.
-- `\label{thm1}`, `\label{taylor}` (`TaylorLatex.tex:72-89`): `taylor_poly_expansion`,
-  `taylor_theorem`.
+- Eqs. (19)–(21) (`TaylorLatex.tex:190-215`): `ftoc_fixedPt_step`,
+  `taylor_operator_expansion_two`, `taylor_operator_expansion_three`, `taylor_operator_expansion`.
+- Eq. (22) (`TaylorLatex.tex:217-225`): `intOp_iterate_oneFn`.
+- Eq. (3) (`TaylorLatex.tex:81-83`, `227-232`): `taylor_remainder_bound_of_le`,
+  `taylor_remainder_bound_ereal`, `taylor_remainder_bound`.
+- Eqs. (4), (24)–(28) (`TaylorLatex.tex:85-87`, `236-270`): `integral_integral_swap_triangle`,
+  `intOp_iterate_eq_integral_remainder`, `taylorRemainder_eq_integral`.
+- Theorem 2, Eq. (2) (`TaylorLatex.tex:72-89`): `taylor_poly_expansion`, `taylor_theorem`,
+  `taylor_theorem_real_sSup`, `taylor_theorem_within`, `taylor_theorem_Icc`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_01318
 
@@ -68,6 +71,7 @@ open MeasureTheory Set Filter
 
 /-- Operator-form Taylor partial sum
 $\sum_{k=0}^{N} (\mathcal{D}^k f)(a)(\mathcal{I}_a^k \mathbf{1})(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def taylorOpSum (N : ℕ) (f : ℝ → ℝ) (a x : ℝ) : ℝ :=
   ∑ k ∈ Finset.range (N + 1), (diffOp^[k]) f a * (intOp a)^[k] oneFn x
 
@@ -86,6 +90,7 @@ theorem taylorOpSum_succ (N : ℕ) (f : ℝ → ℝ) (a x : ℝ) :
 
 /-- Classical Taylor polynomial
 $\sum_{k=0}^{N} \frac{(x-a)^k}{k!} f^{(k)}(a)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def taylorPoly (N : ℕ) (f : ℝ → ℝ) (a x : ℝ) : ℝ :=
   ∑ k ∈ Finset.range (N + 1), (x - a) ^ k / (Nat.factorial k) * iteratedDeriv k f a
 
@@ -104,11 +109,54 @@ theorem taylorPoly_succ (N : ℕ) (f : ℝ → ℝ) (a x : ℝ) :
   simp [taylorPoly_def, Finset.sum_range_succ]
 
 /-- The iterated-integral remainder $R_N(x) := (\mathcal{I}_a^{N+1} \mathcal{D}^{N+1} f)(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def taylorRemainder (N : ℕ) (f : ℝ → ℝ) (a x : ℝ) : ℝ :=
   (intOp a)^[N + 1] ((diffOp^[N + 1]) f) x
 
 theorem taylorRemainder_def (N : ℕ) (f : ℝ → ℝ) (a x : ℝ) :
     taylorRemainder N f a x = (intOp a)^[N + 1] ((diffOp^[N + 1]) f) x := rfl
+
+/-- Intrinsic `[a, b]` Taylor polynomial using within-interval derivatives
+`iteratedDerivWithin k f (Icc a b) a` (one-sided at the endpoint `a`). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def taylorPolyWithin (N : ℕ) (f : ℝ → ℝ) (a b x : ℝ) : ℝ :=
+  ∑ k ∈ Finset.range (N + 1),
+    (x - a) ^ k / (Nat.factorial k) * iteratedDerivWithin k f (Icc a b) a
+
+theorem taylorPolyWithin_def (N : ℕ) (f : ℝ → ℝ) (a b x : ℝ) :
+    taylorPolyWithin N f a b x =
+      ∑ k ∈ Finset.range (N + 1),
+        (x - a) ^ k / (Nat.factorial k) * iteratedDerivWithin k f (Icc a b) a := rfl
+
+@[simp]
+theorem taylorPolyWithin_zero (f : ℝ → ℝ) (a b x : ℝ) :
+    taylorPolyWithin 0 f a b x = f a := by
+  simp [taylorPolyWithin_def]
+
+theorem taylorPolyWithin_succ (N : ℕ) (f : ℝ → ℝ) (a b x : ℝ) :
+    taylorPolyWithin (N + 1) f a b x =
+      taylorPolyWithin N f a b x +
+        (x - a) ^ (N + 1) / (Nat.factorial (N + 1)) *
+          iteratedDerivWithin (N + 1) f (Icc a b) a := by
+  simp [taylorPolyWithin_def, Finset.sum_range_succ]
+
+/-- Intrinsic `[a, b]` iterated-integral remainder using `iteratedDerivWithin`. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def taylorRemainderWithin (N : ℕ) (f : ℝ → ℝ) (a b x : ℝ) : ℝ :=
+  (intOp a)^[N + 1] (iteratedDerivWithin (N + 1) f (Icc a b)) x
+
+theorem taylorRemainderWithin_def (N : ℕ) (f : ℝ → ℝ) (a b x : ℝ) :
+    taylorRemainderWithin N f a b x =
+      (intOp a)^[N + 1] (iteratedDerivWithin (N + 1) f (Icc a b)) x := rfl
+
+/-- Zero extension of a subtype function `f : Icc a b → ℝ` to `ℝ → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def extendIcc (a b : ℝ) (f : Icc a b → ℝ) : ℝ → ℝ :=
+  Function.extend Subtype.val f (fun _ ↦ 0)
+
+theorem extendIcc_apply {a b : ℝ} (f : Icc a b → ℝ) {x : ℝ} (hx : x ∈ Icc a b) :
+    extendIcc a b f x = f ⟨x, hx⟩ :=
+  Subtype.val_injective.extend_apply f (fun _ ↦ 0) ⟨x, hx⟩
 
 /-! ### Absolute continuity of lower-order derivatives (`TaylorLatex.tex:212`) -/
 
@@ -194,7 +242,7 @@ theorem ftoc_fixedPt_step (k : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b
     intOp_iterate_const_mul k a ((diffOp^[k]) f a) oneFn x,
     Function.iterate_add_apply, Function.iterate_one, Function.iterate_succ_apply']
 
-/-- Two-step fixed-point expansion (`\label{iter2}`, `TaylorLatex.tex:198`):
+/-- Two-step fixed-point expansion (Eq. (19), `TaylorLatex.tex:198`):
 $f(x) = f(a)\mathbf{1}(x) + \mathcal{D}f(a)(\mathcal{I}_a \mathbf{1})(x) +
 (\mathcal{I}_a^2 \mathcal{D}^2 f)(x)$. -/
 theorem taylor_operator_expansion_two {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
@@ -208,7 +256,7 @@ theorem taylor_operator_expansion_two {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤
   simp only [Function.iterate_zero_apply, Function.iterate_one, zero_add] at h0 h1
   linarith
 
-/-- Three-step fixed-point expansion (`\label{iter3}`, `TaylorLatex.tex:209`):
+/-- Three-step fixed-point expansion (Eq. (20), `TaylorLatex.tex:209`):
 $f(x) = f(a)\mathbf{1}(x) + \mathcal{D}f(a)(\mathcal{I}_a \mathbf{1})(x) +
 \mathcal{D}^2 f(a)(\mathcal{I}_a^2 \mathbf{1})(x) + (\mathcal{I}_a^3 \mathcal{D}^3 f)(x)$. -/
 theorem taylor_operator_expansion_three {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
@@ -222,7 +270,7 @@ theorem taylor_operator_expansion_three {f : ℝ → ℝ} {a b : ℝ} (hab : a �
   have h2 := ftoc_fixedPt_step 2 hab hac2 hx
   linarith
 
-/-- Inductive $N$-step fixed-point expansion (`\label{TTN}`, `TaylorLatex.tex:214`):
+/-- Inductive $N$-step fixed-point expansion (Eq. (21), `TaylorLatex.tex:214`):
 if $\mathcal{D}^k f$ is absolutely continuous on $[a,b]$ for all $k \le N$, then for every
 $x \in [a,b]$, $f(x) = \sum_{k=0}^N (\mathcal{D}^k f)(a)(\mathcal{I}_a^k \mathbf{1})(x) +
 (\mathcal{I}_a^{N+1} \mathcal{D}^{N+1} f)(x)$. -/
@@ -243,7 +291,7 @@ theorem taylor_operator_expansion (N : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab :
 /-! ### Iterated integral of $\mathbf{1}$ and Taylor polynomial expansion -/
 
 /-- Closed-form evaluation $(\mathcal{I}_a^n \mathbf{1})(x) = \frac{(x-a)^n}{n!}$
-(`TaylorLatex.tex:217-225`, Eq. `\label{TTNb}`). -/
+(`TaylorLatex.tex:217-225`, Eq. (22)). -/
 theorem intOp_iterate_oneFn (n : ℕ) (a x : ℝ) :
     (intOp a)^[n] oneFn x = (x - a) ^ n / (Nat.factorial n) := by
   induction n generalizing x with
@@ -263,7 +311,7 @@ theorem taylorOpSum_eq_taylorPoly (N : ℕ) (f : ℝ → ℝ) (a x : ℝ) :
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [diffOp_iterate_eq_iteratedDeriv, intOp_iterate_oneFn, mul_comm]
 
-/-- Polynomial Taylor expansion (`\label{taylor}`, `TaylorLatex.tex:75-79`) under absolute
+/-- Polynomial Taylor expansion (Eq. (2), `TaylorLatex.tex:75-79`) under absolute
 continuity of $f^{(N)}$ and differentiability of lower-order derivatives $f^{(k)}$ ($k < N$). -/
 theorem taylor_poly_expansion (N : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hdiff : ∀ k < N, ∀ x ∈ Icc a b, DifferentiableAt ℝ (iteratedDeriv k f) x)
@@ -296,8 +344,8 @@ theorem taylor_remainder_bound_of_le (N : ℕ) {f : ℝ → ℝ} {a b M : ℝ} (
   exact abs_intOp_iterate_le_of_bound (N + 1) hx.1 hintN1 fun c hc ↦ by
     simpa only [diffOp_iterate_apply] using hbound c hc
 
-/-- Supremum remainder bound (`\label{boundR}`, `TaylorLatex.tex:82`, `229-230`):
-$|R_N(x)| \le \sup_{c \in [a,x]} |f^{(N+1)}(c)| \frac{(x-a)^{N+1}}{(N+1)!}$. -/
+/-- Real-valued supremum remainder bound under `BddAbove` (Eq. (3), `TaylorLatex.tex:82`,
+`229-230`): $|R_N(x)| \le \sup_{c \in [a,x]} |f^{(N+1)}(c)| \frac{(x-a)^{N+1}}{(N+1)!}$. -/
 theorem taylor_remainder_bound (N : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hacN : AbsolutelyContinuousOnInterval (iteratedDeriv N f) a b)
     {x : ℝ} (hx : x ∈ Icc a b)
@@ -308,10 +356,28 @@ theorem taylor_remainder_bound (N : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab : a 
   refine taylor_remainder_bound_of_le N hab hacN hx fun c hc ↦ ?_
   exact le_csSup hbdd ⟨c, hc, rfl⟩
 
-/-! ### Exact integral remainder via exchange of integration order (`\label{exch}`–`\label{exactR}`)
--/
+/-- Unconditional extended-real supremum remainder bound (Eq. (3), `TaylorLatex.tex:82`,
+`229-230`): $|R_N(x)| \le \sup_{c \in [a,x]} |f^{(N+1)}(c)| \frac{(x-a)^{N+1}}{(N+1)!}$ in
+`EReal`, requiring no boundedness hypothesis on $f^{(N+1)}$. -/
+theorem taylor_remainder_bound_ereal (N : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hacN : AbsolutelyContinuousOnInterval (iteratedDeriv N f) a b)
+    {x : ℝ} (hx : x ∈ Icc a b) :
+    ((|taylorRemainder N f a x| : ℝ) : EReal) ≤
+      sSup ((fun c ↦ ((|iteratedDeriv (N + 1) f c| : ℝ) : EReal)) '' Icc a x) *
+        (((x - a) ^ (N + 1) / (Nat.factorial (N + 1)) : ℝ) : EReal) := by
+  have hsub : uIcc a x ⊆ uIcc a b := by
+    rw [uIcc_of_le hx.1, uIcc_of_le hab]
+    exact Icc_subset_Icc_right hx.2
+  have hintN1 : IntervalIntegrable ((diffOp^[N + 1]) f) volume a x := by
+    rw [diffOp_iterate_eq_iteratedDeriv, iteratedDeriv_succ]
+    exact (hacN.mono hsub).intervalIntegrable_deriv
+  have hbound := abs_intOp_iterate_le_ereal (N + 1) hx.1 hintN1
+  rw [← taylorRemainder_def, intOp_iterate_oneFn] at hbound
+  simpa only [diffOp_iterate_apply] using hbound
 
-/-- Exchange of triangular iterated integrals (`TaylorLatex.tex:237`, Eq. `\label{exch}`):
+/-! ### Exact integral remainder via exchange of integration order (Eqs. (4), (24)–(28)) -/
+
+/-- Exchange of triangular iterated integrals (`TaylorLatex.tex:237`, Eq. (24)):
 $\int_a^x \int_a^u g(t,u)\,dt\,du = \int_a^x \int_t^x g(t,u)\,du\,dt$. -/
 theorem integral_integral_swap_triangle {a x : ℝ} (hax : a ≤ x) {g : ℝ → ℝ → ℝ}
     (hint : Integrable (Function.uncurry fun u t ↦ g t u)
@@ -353,7 +419,7 @@ theorem integral_integral_swap_triangle {a x : ℝ} (hax : a ≤ x) {g : ℝ →
   rw [hL, hR, MeasureTheory.integral_integral_swap hintF]
 
 /-- Reduction of the $(N+1)$-fold iterated integral $(\mathcal{I}_a^{N+1} g)(x)$ to a single
-integral $\int_a^x \frac{(x-t)^N}{N!} g(t)\,dt$ (`\label{TTNc0}`–`\label{TTNd}`,
+integral $\int_a^x \frac{(x-t)^N}{N!} g(t)\,dt$ (Eqs. (25)–(28),
 `TaylorLatex.tex:241-270`). -/
 theorem intOp_iterate_eq_integral_remainder (N : ℕ) {a x : ℝ} (hax : a ≤ x) {g : ℝ → ℝ}
     (hg : IntervalIntegrable g volume a x) :
@@ -407,8 +473,7 @@ theorem intOp_iterate_eq_integral_remainder (N : ℕ) {a x : ℝ} (hax : a ≤ x
       rw [hfac]
       ring
 
-/-- Exact integral form of the Taylor remainder (`\label{exactR}`,
-`TaylorLatex.tex:86`, `267`):
+/-- Exact integral form of the Taylor remainder (Eq. (4), `TaylorLatex.tex:86`, `267`):
 $R_N(x) = \int_a^x \frac{(x-t)^N}{N!} f^{(N+1)}(t)\,dt$. -/
 theorem taylorRemainder_eq_integral (N : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hacN : AbsolutelyContinuousOnInterval (iteratedDeriv N f) a b)
@@ -426,14 +491,13 @@ theorem taylorRemainder_eq_integral (N : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab
 
 /-! ### Theorem 2: Taylor's theorem -/
 
-/-- Complete statement of Theorem 2 (`\label{thm1}`, `TaylorLatex.tex:72-89`): if $f^{(k)}$ is
-differentiable on $[a,b]$ for all
-$k < N$ and $f^{(N)}$ is absolutely continuous on $[a,b]$ ($a \le b$), then for every
-$x \in [a,b]$:
-1. $f(x) = \sum_{k=0}^N \frac{(x-a)^k}{k!} f^{(k)}(a) + R_N(x)$;
-2. $R_N(x) = \int_a^x \frac{(x-t)^N}{N!} f^{(N+1)}(t)\,dt$;
-3. whenever $|f^{(N+1)}|$ is bounded above on $[a,x]$,
-   $|R_N(x)| \le \sup_{c \in [a,x]} |f^{(N+1)}(c)| \frac{(x-a)^{N+1}}{(N+1)!}$. -/
+/-- Complete statement of Theorem 2 (`TaylorLatex.tex:72-89`): if $f^{(k)}$ is differentiable on
+$[a,b]$ for all $k < N$ and $f^{(N)}$ is absolutely continuous on $[a,b]$ ($a \le b$), then for
+every $x \in [a,b]$:
+1. $f(x) = \sum_{k=0}^N \frac{(x-a)^k}{k!} f^{(k)}(a) + R_N(x)$ (Eq. (2));
+2. $R_N(x) = \int_a^x \frac{(x-t)^N}{N!} f^{(N+1)}(t)\,dt$ (Eq. (4));
+3. $|R_N(x)| \le \sup_{c \in [a,x]} |f^{(N+1)}(c)| \frac{(x-a)^{N+1}}{(N+1)!}$ in `EReal`
+   (Eq. (3), unconditional without boundedness assumptions). -/
 theorem taylor_theorem (N : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hdiff : ∀ k < N, ∀ x ∈ Icc a b, DifferentiableAt ℝ (iteratedDeriv k f) x)
     (hacN : AbsolutelyContinuousOnInterval (iteratedDeriv N f) a b)
@@ -441,12 +505,238 @@ theorem taylor_theorem (N : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     f x = taylorPoly N f a x + taylorRemainder N f a x ∧
       taylorRemainder N f a x =
         (∫ t in a..x, (x - t) ^ N / (Nat.factorial N) * iteratedDeriv (N + 1) f t) ∧
-      (BddAbove ((fun c ↦ |iteratedDeriv (N + 1) f c|) '' Icc a x) →
-        |taylorRemainder N f a x| ≤
-          sSup ((fun c ↦ |iteratedDeriv (N + 1) f c|) '' Icc a x) *
-            ((x - a) ^ (N + 1) / (Nat.factorial (N + 1)))) :=
+      ((|taylorRemainder N f a x| : ℝ) : EReal) ≤
+        sSup ((fun c ↦ ((|iteratedDeriv (N + 1) f c| : ℝ) : EReal)) '' Icc a x) *
+          (((x - a) ^ (N + 1) / (Nat.factorial (N + 1)) : ℝ) : EReal) :=
   ⟨taylor_poly_expansion N hab hdiff hacN hx,
     taylorRemainder_eq_integral N hab hacN hx,
-    fun hbdd ↦ taylor_remainder_bound N hab hacN hx hbdd⟩
+    taylor_remainder_bound_ereal N hab hacN hx⟩
+
+/-- Real-valued supremum corollary of Theorem 2 (`TaylorLatex.tex:72-89`) when $|f^{(N+1)}|$
+is bounded above on $[a, x]$. -/
+theorem taylor_theorem_real_sSup (N : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hdiff : ∀ k < N, ∀ x ∈ Icc a b, DifferentiableAt ℝ (iteratedDeriv k f) x)
+    (hacN : AbsolutelyContinuousOnInterval (iteratedDeriv N f) a b)
+    {x : ℝ} (hx : x ∈ Icc a b)
+    (hbdd : BddAbove ((fun c ↦ |iteratedDeriv (N + 1) f c|) '' Icc a x)) :
+    f x = taylorPoly N f a x + taylorRemainder N f a x ∧
+      taylorRemainder N f a x =
+        (∫ t in a..x, (x - t) ^ N / (Nat.factorial N) * iteratedDeriv (N + 1) f t) ∧
+      |taylorRemainder N f a x| ≤
+        sSup ((fun c ↦ |iteratedDeriv (N + 1) f c|) '' Icc a x) *
+          ((x - a) ^ (N + 1) / (Nat.factorial (N + 1))) :=
+  ⟨taylor_poly_expansion N hab hdiff hacN hx,
+    taylorRemainder_eq_integral N hab hacN hx,
+    taylor_remainder_bound N hab hacN hx hbdd⟩
+
+/-! ### Intrinsic `[a, b]` formalization of Theorem 2 (`iteratedDerivWithin`) -/
+
+/-- If `iteratedDerivWithin k f (Icc a b)` is differentiable within `[a, b]` for every `k < N`
+and `iteratedDerivWithin N f (Icc a b)` is absolutely continuous on `[a, b]`, then every
+lower-order within-interval derivative `iteratedDerivWithin k f (Icc a b)` (`k ≤ N`) is
+absolutely continuous on `[a, b]`. -/
+theorem absolutelyContinuousOnInterval_iteratedDerivWithin_of_lt {f : ℝ → ℝ} {a b : ℝ}
+    (hab : a ≤ b) {N : ℕ}
+    (hdiff : ∀ k < N, DifferentiableOn ℝ (iteratedDerivWithin k f (Icc a b)) (Icc a b))
+    (hacN : AbsolutelyContinuousOnInterval (iteratedDerivWithin N f (Icc a b)) a b) :
+    ∀ k ≤ N, AbsolutelyContinuousOnInterval (iteratedDerivWithin k f (Icc a b)) a b := by
+  have hdown :
+      ∀ m ≤ N, AbsolutelyContinuousOnInterval (iteratedDerivWithin (N - m) f (Icc a b)) a b := by
+    intro m hm
+    induction m with
+    | zero => simpa using hacN
+    | succ m ih =>
+        have hmle : m ≤ N := Nat.le_of_succ_le hm
+        have hlt : N - (m + 1) < N := Nat.sub_lt_of_pos_le (Nat.succ_pos m) hm
+        have hsucc_eq : N - (m + 1) + 1 = N - m := by omega
+        have hac_succ : AbsolutelyContinuousOnInterval
+            (iteratedDerivWithin (N - (m + 1) + 1) f (Icc a b)) a b :=
+          hsucc_eq ▸ ih hmle
+        have hcont : ContinuousOn
+            (iteratedDerivWithin (N - (m + 1) + 1) f (Icc a b)) (Icc a b) := by
+          simpa only [uIcc_of_le hab] using hac_succ.continuousOn
+        obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hcont
+        have hderiv : ∀ x ∈ Icc a b,
+            HasDerivWithinAt (iteratedDerivWithin (N - (m + 1)) f (Icc a b))
+              (iteratedDerivWithin (N - (m + 1) + 1) f (Icc a b) x) (Icc a b) x := by
+          intro x hx
+          rw [iteratedDerivWithin_succ]
+          exact (hdiff (N - (m + 1)) hlt x hx).hasDerivWithinAt
+        have hlip : LipschitzOnWith ⟨max M 0, le_max_right M 0⟩
+            (iteratedDerivWithin (N - (m + 1)) f (Icc a b)) (Icc a b) := by
+          refine (convex_Icc a b).lipschitzOnWith_of_nnNorm_hasDerivWithin_le hderiv ?_
+          intro x hx
+          change ‖iteratedDerivWithin (N - (m + 1) + 1) f (Icc a b) x‖ ≤ max M 0
+          exact (hM x hx).trans (le_max_left M 0)
+        have hlip' : LipschitzOnWith ⟨max M 0, le_max_right M 0⟩
+            (iteratedDerivWithin (N - (m + 1)) f (Icc a b)) (uIcc a b) := by
+          rwa [uIcc_of_le hab]
+        exact hlip'.absolutelyContinuousOnInterval
+  intro k hk
+  have hsub : N - (N - k) = k := Nat.sub_sub_self hk
+  exact hsub ▸ hdown (N - k) (Nat.sub_le N k)
+
+private lemma derivWithin_Icc_ae_eq_deriv (g : ℝ → ℝ) {a b : ℝ} (hab : a ≤ b) :
+    ∀ᵐ t ∂volume, t ∈ uIcc a b → derivWithin g (Icc a b) t = deriv g t := by
+  have hae_ne : ∀ᵐ t ∂volume, t ≠ a ∧ t ≠ b :=
+    (ae_iff.mpr (by simp)).and (ae_iff.mpr (by simp))
+  filter_upwards [hae_ne] with t ⟨hta, htb⟩ ht
+  rw [uIcc_of_le hab] at ht
+  have htIoo : t ∈ Ioo a b :=
+    ⟨lt_of_le_of_ne ht.1 hta.symm, lt_of_le_of_ne ht.2 htb⟩
+  exact derivWithin_of_mem_nhds
+    (mem_of_superset (Ioo_mem_nhds htIoo.1 htIoo.2) Ioo_subset_Icc_self)
+
+private lemma intervalIntegrable_derivWithin_Icc {g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hg : AbsolutelyContinuousOnInterval g a b) :
+    IntervalIntegrable (derivWithin g (Icc a b)) volume a b := by
+  have hint := (ftoc_lebesgue_forward hab hg).2.1
+  refine hint.congr_ae ?_
+  have hae := derivWithin_Icc_ae_eq_deriv g hab
+  filter_upwards [ae_restrict_mem measurableSet_uIoc, ae_restrict_of_ae hae] with t ht hteq
+  exact (hteq (uIoc_subset_uIcc ht)).symm
+
+private lemma intOp_derivWithin_Icc_eq {g : ℝ → ℝ} {a b x : ℝ} (hab : a ≤ b)
+    (hx : x ∈ Icc a b) :
+    intOp a (derivWithin g (Icc a b)) x = intOp a (deriv g) x := by
+  simp only [intOp_apply]
+  refine intervalIntegral.integral_congr_ae ?_
+  have hae := derivWithin_Icc_ae_eq_deriv g hab
+  filter_upwards [hae] with t ht htuIoc
+  have hsub : uIoc a x ⊆ uIcc a b := by
+    rw [uIoc_of_le hx.1, uIcc_of_le hab]
+    exact Ioc_subset_Icc_self.trans (Icc_subset_Icc_right hx.2)
+  exact ht (hsub htuIoc)
+
+/-- Single fixed-point replacement step using intrinsic `[a, b]` within-interval derivatives. -/
+theorem ftoc_fixedPt_within_step (k : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hack : AbsolutelyContinuousOnInterval (iteratedDerivWithin k f (Icc a b)) a b)
+    {x : ℝ} (hx : x ∈ Icc a b) :
+    (intOp a)^[k] (iteratedDerivWithin k f (Icc a b)) x =
+      iteratedDerivWithin k f (Icc a b) a * (intOp a)^[k] oneFn x +
+        (intOp a)^[k + 1] (iteratedDerivWithin (k + 1) f (Icc a b)) x := by
+  have hx_uIcc : x ∈ uIcc a b := by
+    rw [uIcc_of_le hab]
+    exact hx
+  have hcongr : EqOn (iteratedDerivWithin k f (Icc a b))
+      ((fun t ↦ iteratedDerivWithin k f (Icc a b) a * oneFn t) +
+        intOp a (iteratedDerivWithin (k + 1) f (Icc a b))) (uIcc a x) := by
+    intro t ht
+    have htIcc : t ∈ Icc a b := by
+      rw [← uIcc_of_le hab]
+      exact uIcc_subset_uIcc_left hx_uIcc ht
+    have hfp := (ftocOp_fixedPt_on hab hack htIcc).symm
+    simp only [ftocOp_apply, diffOp_def] at hfp
+    rw [← intOp_derivWithin_Icc_eq (g := iteratedDerivWithin k f (Icc a b)) hab htIcc] at hfp
+    simpa only [Pi.add_apply, oneFn_apply, mul_one, iteratedDerivWithin_succ] using hfp
+  have hint1 : IntervalIntegrable (fun t ↦ iteratedDerivWithin k f (Icc a b) a * oneFn t)
+      volume a b := by
+    simpa only [oneFn_apply, mul_one] using
+      (intervalIntegrable_const (c := iteratedDerivWithin k f (Icc a b) a))
+  have hint2 : IntervalIntegrable (intOp a (iteratedDerivWithin (k + 1) f (Icc a b)))
+      volume a b := by
+    rw [iteratedDerivWithin_succ]
+    exact (continuousOn_intOp (intervalIntegrable_derivWithin_Icc hab hack)).intervalIntegrable
+  rw [intOp_iterate_congr k hcongr, intOp_iterate_add k hint1 hint2 hx_uIcc,
+    intOp_iterate_const_mul k a (iteratedDerivWithin k f (Icc a b) a) oneFn x,
+    Function.iterate_add_apply, Function.iterate_one]
+
+/-- Polynomial Taylor expansion using intrinsic `[a, b]` within-interval derivatives
+(one-sided differentiability at endpoints `a` and `b`). -/
+theorem taylor_poly_expansion_within (N : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hdiff : ∀ k < N, DifferentiableOn ℝ (iteratedDerivWithin k f (Icc a b)) (Icc a b))
+    (hacN : AbsolutelyContinuousOnInterval (iteratedDerivWithin N f (Icc a b)) a b)
+    {x : ℝ} (hx : x ∈ Icc a b) :
+    f x = taylorPolyWithin N f a b x + taylorRemainderWithin N f a b x := by
+  have hacAll := absolutelyContinuousOnInterval_iteratedDerivWithin_of_lt hab hdiff hacN
+  have hexp : ∀ n ≤ N,
+      f x = taylorPolyWithin n f a b x +
+        (intOp a)^[n + 1] (iteratedDerivWithin (n + 1) f (Icc a b)) x := by
+    intro n hn
+    induction n with
+    | zero =>
+        have h0 := ftoc_fixedPt_within_step 0 hab (hacAll 0 hn) hx
+        simpa only [Function.iterate_zero_apply, iteratedDerivWithin_zero,
+          taylorPolyWithin_zero, oneFn_apply, mul_one, zero_add, Function.iterate_one] using h0
+    | succ n ih =>
+        rw [ih (Nat.le_of_succ_le hn), taylorPolyWithin_succ,
+          ftoc_fixedPt_within_step (n + 1) hab (hacAll (n + 1) hn) hx, intOp_iterate_oneFn]
+        ring
+  simpa only [taylorRemainderWithin_def] using hexp N le_rfl
+
+/-- Exact integral form of `taylorRemainderWithin`. -/
+theorem taylorRemainderWithin_eq_integral (N : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hacN : AbsolutelyContinuousOnInterval (iteratedDerivWithin N f (Icc a b)) a b)
+    {x : ℝ} (hx : x ∈ Icc a b) :
+    taylorRemainderWithin N f a b x =
+      ∫ t in a..x,
+        (x - t) ^ N / (Nat.factorial N) * iteratedDerivWithin (N + 1) f (Icc a b) t := by
+  have hsub : uIcc a x ⊆ uIcc a b := by
+    rw [uIcc_of_le hx.1, uIcc_of_le hab]
+    exact Icc_subset_Icc_right hx.2
+  have hintN1 : IntervalIntegrable (iteratedDerivWithin (N + 1) f (Icc a b)) volume a x := by
+    rw [iteratedDerivWithin_succ]
+    exact (intervalIntegrable_derivWithin_Icc hab hacN).mono_set hsub
+  rw [taylorRemainderWithin_def]
+  exact intOp_iterate_eq_integral_remainder N hx.1 hintN1
+
+/-- Unconditional extended-real supremum remainder bound for `taylorRemainderWithin`. -/
+theorem taylor_remainder_bound_within_ereal (N : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hacN : AbsolutelyContinuousOnInterval (iteratedDerivWithin N f (Icc a b)) a b)
+    {x : ℝ} (hx : x ∈ Icc a b) :
+    ((|taylorRemainderWithin N f a b x| : ℝ) : EReal) ≤
+      sSup ((fun c ↦ ((|iteratedDerivWithin (N + 1) f (Icc a b) c| : ℝ) : EReal)) '' Icc a x) *
+        (((x - a) ^ (N + 1) / (Nat.factorial (N + 1)) : ℝ) : EReal) := by
+  have hsub : uIcc a x ⊆ uIcc a b := by
+    rw [uIcc_of_le hx.1, uIcc_of_le hab]
+    exact Icc_subset_Icc_right hx.2
+  have hintN1 : IntervalIntegrable (iteratedDerivWithin (N + 1) f (Icc a b)) volume a x := by
+    rw [iteratedDerivWithin_succ]
+    exact (intervalIntegrable_derivWithin_Icc hab hacN).mono_set hsub
+  have hbound := abs_intOp_iterate_le_ereal (N + 1) hx.1 hintN1
+  rw [← taylorRemainderWithin_def, intOp_iterate_oneFn] at hbound
+  exact hbound
+
+/-- Intrinsic `[a, b]` formulation of Theorem 2 (`TaylorLatex.tex:72-89`) requiring only
+within-interval differentiability `DifferentiableOn ℝ (iteratedDerivWithin k f (Icc a b)) (Icc a b)`
+(one-sided derivatives at `a` and `b`) and no boundedness hypothesis on $f^{(N+1)}$. -/
+theorem taylor_theorem_within (N : ℕ) {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
+    (hdiff : ∀ k < N, DifferentiableOn ℝ (iteratedDerivWithin k f (Icc a b)) (Icc a b))
+    (hacN : AbsolutelyContinuousOnInterval (iteratedDerivWithin N f (Icc a b)) a b)
+    {x : ℝ} (hx : x ∈ Icc a b) :
+    f x = taylorPolyWithin N f a b x + taylorRemainderWithin N f a b x ∧
+      taylorRemainderWithin N f a b x =
+        (∫ t in a..x,
+          (x - t) ^ N / (Nat.factorial N) * iteratedDerivWithin (N + 1) f (Icc a b) t) ∧
+      ((|taylorRemainderWithin N f a b x| : ℝ) : EReal) ≤
+        sSup ((fun c ↦
+          ((|iteratedDerivWithin (N + 1) f (Icc a b) c| : ℝ) : EReal)) '' Icc a x) *
+          (((x - a) ^ (N + 1) / (Nat.factorial (N + 1)) : ℝ) : EReal) :=
+  ⟨taylor_poly_expansion_within N hab hdiff hacN hx,
+    taylorRemainderWithin_eq_integral N hab hacN hx,
+    taylor_remainder_bound_within_ereal N hab hacN hx⟩
+
+/-- Subtype-domain formulation of Theorem 2 (`TaylorLatex.tex:72-89`) for functions
+$f : [a, b] \to \mathbb{R}$, via `extendIcc a b f` and intrinsic `[a, b]` derivatives. -/
+theorem taylor_theorem_Icc (N : ℕ) {a b : ℝ} (hab : a ≤ b) (f : Icc a b → ℝ)
+    (hdiff : ∀ k < N,
+      DifferentiableOn ℝ (iteratedDerivWithin k (extendIcc a b f) (Icc a b)) (Icc a b))
+    (hacN : AbsolutelyContinuousOnInterval
+      (iteratedDerivWithin N (extendIcc a b f) (Icc a b)) a b)
+    {x : ℝ} (hx : x ∈ Icc a b) :
+    f ⟨x, hx⟩ =
+        taylorPolyWithin N (extendIcc a b f) a b x +
+          taylorRemainderWithin N (extendIcc a b f) a b x ∧
+      taylorRemainderWithin N (extendIcc a b f) a b x =
+        (∫ t in a..x,
+          (x - t) ^ N / (Nat.factorial N) *
+            iteratedDerivWithin (N + 1) (extendIcc a b f) (Icc a b) t) ∧
+      ((|taylorRemainderWithin N (extendIcc a b f) a b x| : ℝ) : EReal) ≤
+        sSup ((fun c ↦
+          ((|iteratedDerivWithin (N + 1) (extendIcc a b f) (Icc a b) c| : ℝ) : EReal)) ''
+            Icc a x) *
+          (((x - a) ^ (N + 1) / (Nat.factorial (N + 1)) : ℝ) : EReal) := by
+  have h := taylor_theorem_within N hab hdiff hacN hx
+  rwa [extendIcc_apply f hx] at h
 
 end Papers.arxiv_2211_01318

@@ -179,40 +179,39 @@ variable {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
 noncomputable def degPot (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) (r : ℕ) : ℝ :=
   max 0 (Real.log (degSum G cfg ρ r v / potFloor))
 
+private theorem degPot_le_nat_mul_log_two (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V)
+    (r k : ℕ) (hbound : degSum G cfg ρ r v ≤ (2 : ℝ) ^ k * potFloor) :
+    degPot G cfg ρ v r ≤ (k : ℝ) * Real.log 2 := by
+  unfold degPot
+  have hlog2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+  refine max_le (by positivity) ?_
+  rcases (degSum_nonneg G cfg ρ r v).eq_or_lt with h0 | hpos
+  · rw [← h0, zero_div, Real.log_zero]; positivity
+  · have hdiv : degSum G cfg ρ r v / potFloor ≤ (2 : ℝ) ^ k :=
+      (div_le_iff₀ potFloor_pos).mpr hbound
+    calc Real.log (degSum G cfg ρ r v / potFloor)
+        ≤ Real.log ((2 : ℝ) ^ k) := Real.log_le_log (div_pos hpos potFloor_pos) hdiv
+      _ = (k : ℝ) * Real.log 2 := by rw [Real.log_pow]
+
 theorem degPot_nonneg (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) (r : ℕ) :
     0 ≤ degPot G cfg ρ v r :=
-  le_max_left _ _
+  le_max_left 0 (Real.log (degSum G cfg ρ r v / potFloor))
 
 theorem degPot_eq_zero_of_le (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) (r : ℕ)
     (hle : degSum G cfg ρ r v ≤ potFloor) :
-    degPot G cfg ρ v r = 0 := by
-  unfold degPot
-  refine max_eq_left ?_
-  by_cases h0 : degSum G cfg ρ r v = 0
-  · rw [h0, zero_div, Real.log_zero]
-  · have hpos : 0 < degSum G cfg ρ r v :=
-      lt_of_le_of_ne (degSum_nonneg G cfg ρ r v) (Ne.symm h0)
-    have hdiv : degSum G cfg ρ r v / potFloor ≤ 1 :=
-      (div_le_one potFloor_pos).mpr hle
-    exact Real.log_nonpos (div_pos hpos potFloor_pos).le hdiv
+    degPot G cfg ρ v r = 0 :=
+  le_antisymm
+    (by simpa using degPot_le_nat_mul_log_two G cfg ρ v r 0 (by simpa using hle))
+    (degPot_nonneg G cfg ρ v r)
 
 theorem degPot_one_le (cfg : LocalConfig) (hΔ : ∀ u, G.degree u ≤ cfg.maxDeg)
     (ρ : RandTape V cfg) (v : V) :
     degPot G cfg ρ v 1 ≤ 9 * Real.log 2 := by
-  unfold degPot
-  have hlog2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-  refine max_le (by linarith) ?_
-  by_cases h0 : degSum G cfg ρ 1 v = 0
-  · rw [h0, zero_div, Real.log_zero]; linarith
-  · have hpos : 0 < degSum G cfg ρ 1 v :=
-      lt_of_le_of_ne (degSum_nonneg G cfg ρ 1 v) (Ne.symm h0)
-    have hhalf := degSum_one_le_half G cfg hΔ ρ v
-    have hbound : degSum G cfg ρ 1 v / potFloor ≤ (2 : ℝ) ^ 9 := by
-      rw [div_le_iff₀ potFloor_pos, potFloor_eq, deltaConst_eq]
-      linarith
-    calc Real.log (degSum G cfg ρ 1 v / potFloor)
-        ≤ Real.log ((2 : ℝ) ^ 9) := Real.log_le_log (div_pos hpos potFloor_pos) hbound
-      _ = 9 * Real.log 2 := by rw [Real.log_pow]; norm_num
+  have hhalf := degSum_one_le_half G cfg hΔ ρ v
+  have hbound : degSum G cfg ρ 1 v ≤ (2 : ℝ) ^ 9 * potFloor := by
+    rw [potFloor_eq, deltaConst_eq]
+    linarith
+  simpa using degPot_le_nat_mul_log_two G cfg ρ v 1 9 hbound
 
 theorem degPot_step_le_log_two (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V)
     {r : ℕ} (hr : 1 ≤ r) :
@@ -316,19 +315,11 @@ theorem degPot_drop_of_sleep_witness (cfg : LocalConfig) (ρ : RandTape V cfg) (
       -(((s - a + 1 : ℕ) : ℝ) * Real.log 2) := by
   have hlog2 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
   have hpot_s1 : degPot G cfg ρ v (s + 1) ≤ 2 * Real.log 2 := by
-    unfold degPot
-    refine max_le (by linarith) ?_
-    by_cases h0 : degSum G cfg ρ (s + 1) v = 0
-    · rw [h0, zero_div, Real.log_zero]; linarith
-    · have hpos : 0 < degSum G cfg ρ (s + 1) v :=
-        lt_of_le_of_ne (degSum_nonneg G cfg ρ (s + 1) v) (Ne.symm h0)
-      have h2 := degSum_succ_le_two_mul G cfg ρ (by omega : 1 ≤ s) v
-      have hdiv : degSum G cfg ρ (s + 1) v / potFloor ≤ (2 : ℝ) ^ 2 := by
-        rw [div_le_iff₀ potFloor_pos, potFloor_eq]
-        linarith [deltaConst_pos]
-      calc Real.log (degSum G cfg ρ (s + 1) v / potFloor)
-          ≤ Real.log ((2 : ℝ) ^ 2) := Real.log_le_log (div_pos hpos potFloor_pos) hdiv
-        _ = 2 * Real.log 2 := by rw [Real.log_pow]; norm_num
+    have h2 := degSum_succ_le_two_mul G cfg ρ (by omega : 1 ≤ s) v
+    have hbound : degSum G cfg ρ (s + 1) v ≤ (2 : ℝ) ^ 2 * potFloor := by
+      rw [potFloor_eq]
+      linarith [deltaConst_pos]
+    simpa using degPot_le_nat_mul_log_two G cfg ρ v (s + 1) 2 hbound
   have hpot_a : (((3 * (t'' - a) + 9 : ℕ) : ℝ) * Real.log 2) ≤ degPot G cfg ρ v a := by
     have hfl : potFloor ≤ ((2 : ℝ)⁻¹) ^ 9 := by
       rw [potFloor_eq, deltaConst_eq]; norm_num
@@ -391,7 +382,7 @@ theorem goodStepBool_eq_true_iff [DecidableEq V] (cfg : LocalConfig) (ρ : RandT
     (v : V) :
     goodStepBool G cfg ρ t v = true ↔ IsGoodStep G cfg ρ t v := by
   unfold goodStepBool
-  exact @decide_eq_true_iff _ (Classical.propDecidable _)
+  exact @decide_eq_true_iff (IsGoodStep G cfg ρ t v) (Classical.propDecidable _)
 
 theorem goodStepBool_eq_of_rand_agree [DecidableEq V] (cfg : LocalConfig) {ρ₁ ρ₂ : RandTape V cfg}
     {t : ℕ}
@@ -419,7 +410,7 @@ noncomputable def removedByBool (cfg : LocalConfig) (ρ : RandTape V cfg) (t : �
 theorem removedByBool_eq_true_iff (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) :
     removedByBool G cfg ρ t v = true ↔ IsRemovedBy G cfg ρ t v := by
   unfold removedByBool
-  exact @decide_eq_true_iff _ (Classical.propDecidable _)
+  exact @decide_eq_true_iff (IsRemovedBy G cfg ρ t v) (Classical.propDecidable _)
 
 theorem removedByBool_zero (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) :
     removedByBool G cfg ρ 0 v = false := by
@@ -1081,6 +1072,10 @@ theorem deterministic_many_good_rounds [DecidableEq V] (cfg : LocalConfig)
   have h134 : 134 * deltaConst * (T : ℝ) < (1 / 10 : ℝ) * (T : ℝ) :=
     mul_lt_mul_of_pos_right hδ_num hT_pos
   linarith
+
+attribute [nolint defsWithUnderscore]
+  potFloor goodStepProbConst decayRateConst localRoundsConst degPot HasOwnHighPastDeg
+  IsType1GoodStep IsGoodStep goodStepBool IsRemovedBy removedByBool
 
 end LocalAnalysis
 

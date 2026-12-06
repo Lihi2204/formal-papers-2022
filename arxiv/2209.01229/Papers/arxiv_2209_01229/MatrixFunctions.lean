@@ -64,10 +64,10 @@ Frobenius norm and trace inner product:
 
 ## Source correspondence
 Anchored to `arxiv_main.tex` (`arXiv:2209.01229v1`):
-- Section 2 (`\label{sec:matrix_functions}`, Definition 1 `\label{def:mat_func}`, lines 196–204):
+- Section 2 (Definition 1, Equation (3), lines 196–204):
   `symmEigenvalues`, `matrixFun`, `matrixFun_eq_orthogonal_conj_diagonal`,
   `matrixFun_orthogonal_conj_indep`, `exists_orthogonal_conj_symmEigenvalues`.
-- Section 2 (Theorem 1 `\label{thm:primary_matrix_func_deriv}`, lines 206–219):
+- Section 2 (Theorem 1, lines 206–219):
   `firstDividedDiff`, `secondDividedDiff`, `diagFirstDeriv`, `diagSecondDeriv`,
   `contDiff_two_matrixFun`, `fderiv_matrixFun_apply`, `matDirDeriv_matrixFun`,
   `iteratedFDeriv_two_matrixFun_apply_self`, `vecDirDeriv2_matrixFun`, `primary_matrix_func_deriv`.
@@ -76,7 +76,7 @@ Anchored to `arxiv_main.tex` (`arXiv:2209.01229v1`):
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open Filter MeasureTheory Polynomial Topology
 open scoped ContDiff Matrix Matrix.Norms.Frobenius InnerProductSpace
@@ -178,6 +178,7 @@ private lemma aeval_orthogonal_conj_diagonal {n : ℕ} {Q : Matrix (Fin n) (Fin 
 
 /-- Nonincreasingly ordered eigenvalues $\lambda_1(X) \ge \dots \ge \lambda_n(X)$ of an
 $n \times n$ real symmetric matrix $X \in \mathcal{S}^{n \times n}$. -/
+@[expose, nolint defsWithUnderscore]
 def symmEigenvalues {n : ℕ} (X : symmSubmodule n) : Fin n → ℝ :=
   (Matrix.isHermitian_iff_isSelfAdjoint.mpr X.2).eigenvalues₀ ∘ Fin.cast (Fintype.card_fin n).symm
 
@@ -223,6 +224,7 @@ theorem mem_symmSubmodule_cfc {n : ℕ} (F : ℝ → ℝ) (X : symmSubmodule n) 
 
 /-- The primary symmetric matrix function $F(X) \in \mathcal{S}^{n \times n}$ associated with a
 scalar map $F : \mathbb{R} \to \mathbb{R}$ on `symmSubmodule n`. -/
+@[expose, nolint defsWithUnderscore]
 def matrixFun {n : ℕ} (F : ℝ → ℝ) (X : symmSubmodule n) : symmSubmodule n :=
   ⟨(Matrix.isHermitian_iff_isSelfAdjoint.mpr X.2).cfc F, mem_symmSubmodule_cfc F X⟩
 
@@ -396,6 +398,7 @@ theorem matrixFun_exp {n : ℕ} (X : symmSubmodule n) :
 
 /-- The first-order divided difference $F^{[1]}(a, b)$ of $F : \mathbb{R} \to \mathbb{R}$, equal to
 $(F(b) - F(a)) / (b - a)$ for $a \ne b$ and $F'(a)$ for $a = b$. -/
+@[expose, nolint defsWithUnderscore]
 def firstDividedDiff (F : ℝ → ℝ) (a b : ℝ) : ℝ := dslope F a b
 
 /-- Unfolding identity for `firstDividedDiff`. -/
@@ -423,6 +426,7 @@ theorem firstDividedDiff_comm (F : ℝ → ℝ) (a b : ℝ) :
 /-- The second-order divided difference $F^{[2]}(a, b, c)$ of $F : \mathbb{R} \to \mathbb{R}$,
 defined for all $(a, b, c) \in \mathbb{R}^3$ via the Hermite–Genocchi simplex integral
 `Lagrange.hermiteGenocchi 2 F ![a, b, c]`. -/
+@[expose, nolint defsWithUnderscore]
 def secondDividedDiff (F : ℝ → ℝ) (a b c : ℝ) : ℝ := Lagrange.hermiteGenocchi 2 F ![a, b, c]
 
 /-- Unfolding identity for `secondDividedDiff`. -/
@@ -507,6 +511,7 @@ theorem sub_mul_secondDividedDiff {F : ℝ → ℝ} (hF : ContDiff ℝ 2 F) (a b
 
 /-- Diagonal first-order directional derivative operator
 $DF(\Lambda)[K] = \sum_{i, j} F^{[1]}(\lambda_i, \lambda_j) E_{ii} K E_{jj}$. -/
+@[expose, nolint defsWithUnderscore]
 def diagFirstDeriv {n : ℕ} (F : ℝ → ℝ) (lam : Fin n → ℝ)
     (K : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   ∑ i : Fin n, ∑ j : Fin n,
@@ -532,6 +537,7 @@ theorem diagFirstDeriv_apply {n : ℕ} (F : ℝ → ℝ) (lam : Fin n → ℝ)
 /-- Diagonal second-order directional derivative operator
 $D^2 F(\Lambda)[K, K] = \sum_{i, j, k} F^{[2]}(\lambda_i, \lambda_j, \lambda_k)
 E_{ii} K E_{jj} K E_{kk}$. -/
+@[expose, nolint defsWithUnderscore]
 def diagSecondDeriv {n : ℕ} (F : ℝ → ℝ) (lam : Fin n → ℝ)
     (K : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, secondDividedDiff F (lam i) (lam j) (lam k) •

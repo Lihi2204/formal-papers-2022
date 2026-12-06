@@ -142,7 +142,8 @@ theorem InTreeTower.isFinsetRamseyOn
         ext u
         simp [B]
       refine ⟨B, (S.geomPolySet_zero_iff B).mpr
-        (hB_img ▸ (S.mem_geomNatSet_iff).mpr ⟨t, hx_eq, rfl⟩), col, ?_⟩
+        (hB_img ▸ (S.mem_geomNatSet_iff).mpr ⟨t, fun j ↦
+          Nat.one_lt_two_pow (x j).pos.ne', hx_eq, rfl⟩), col, ?_⟩
       intro z hz
       obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hz
       obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hu
@@ -744,7 +745,7 @@ theorem corArithGeom (k : ℕ+) {r : ℕ} (hr : 1 ≤ r) (c : ℕ+ → Fin r) :
   obtain ⟨x, hx⟩ := hXinf.nonempty
   rcases hA with ⟨B₀, hB₀, rfl⟩
   rw [(geomProgRadoSystem k).mem_geomNatSet_iff] at hB₀
-  obtain ⟨t, ht, rfl⟩ := hB₀
+  obtain ⟨t, _, ht, rfl⟩ := hB₀
   let z := t (Fin.cast (geomProgRadoSystem_cols k).symm 0)
   let y := t (Fin.cast (geomProgRadoSystem_cols k).symm ⟨(k : ℕ) + 1, by omega⟩)
   have hy_mem : y ∈ (Finset.univ.image t : Set ℕ+) :=
@@ -1095,26 +1096,69 @@ theorem exists_nontrivial_inTreeClass_witness :
     { rows := 1
       cols := 3
       colsNonempty := ⟨0⟩
-      mat := Matrix.of fun _ j ↦ Matrix.schurMatrix ℤ () j
+      mat := Matrix.of ![![(1 : ℤ), 1, -1]]
       colsCond := by
-        let L : (Unit → ℚ) ≃ₗ[ℚ] (Fin 1 → ℚ) :=
-          { toFun := fun f _ ↦ f ()
-            map_add' := fun _ _ ↦ rfl
-            map_smul' := fun _ _ ↦ rfl
-            invFun := fun f _ ↦ f 0
-            left_inv := fun _ ↦ rfl
-            right_inv := fun f ↦ funext fun i ↦ by fin_cases i; rfl }
-        have hL : (Matrix.of fun (_ : Fin 1) j ↦ Matrix.schurMatrix ℤ () j).map
-            (Int.cast : ℤ → ℚ) = Matrix.of fun i j ↦ L ((Matrix.schurMatrix ℚ).col j) i := by
-          ext i j; fin_cases j <;> simp [L, Matrix.schurMatrix_apply, Matrix.col]
-        rw [hL, Matrix.satisfiesColumnsCondition_comp_linearEquiv_iff]
-        exact Matrix.satisfiesColumnsCondition_schurMatrix }
+        rw [Matrix.satisfiesColumnsCondition_iff_head_zero_and_tail_span]
+        let B : Fin 2 → Finset (Fin 3) := ![{0, 2}, {1}]
+        refine ⟨1, B, fun s ↦ by fin_cases s <;> decide, ?_,
+          fun j ↦ by fin_cases j; exacts [⟨0, by decide⟩, ⟨1, by decide⟩, ⟨0, by decide⟩], ?_, ?_⟩
+        · intro s₁ s₂ hs j hj₁ hj₂
+          fin_cases s₁ <;> fin_cases s₂ <;>
+            first | exact hs rfl | (revert hj₁ hj₂; fin_cases j <;> decide)
+        · ext i
+          fin_cases i
+          change (∑ j ∈ ({0, 2} : Finset (Fin 3)),
+            ((Matrix.of ![![(1 : ℤ), 1, -1]]).map (Int.cast : ℤ → ℚ)).col j) 0 = 0
+          rw [Finset.sum_apply, Finset.sum_pair (by decide)]
+          norm_num [Matrix.col]
+        · intro s
+          have hs : s.succ = (1 : Fin 2) := by fin_cases s; rfl
+          rw [hs]
+          let M : Matrix (Fin 1) (Fin 3) ℚ :=
+            (Matrix.of ![![(1 : ℤ), 1, -1]]).map (Int.cast : ℤ → ℚ)
+          have hmem : M.col 0 ∈ Submodule.span ℚ
+              {v : Fin 1 → ℚ | ∃ u : Fin 2, u < (1 : Fin 2) ∧ ∃ j ∈ B u, M.col j = v} :=
+            Submodule.subset_span ⟨0, by decide, 0, by decide, rfl⟩
+          have heq : ∑ j ∈ B 1, M.col j = M.col 0 := by
+            ext i
+            fin_cases i
+            change (∑ j ∈ ({1} : Finset (Fin 3)), M.col j) 0 = M.col 0 0
+            rw [Finset.sum_apply, Finset.sum_singleton]
+            norm_num [M, Matrix.col]
+          rwa [heq] }
   let ℬ₀ : Set (Set ℕ+) := {B : Set ℕ+ | ∃ B₀ ∈ S_schur.geomNatSet, B = (B₀ : Set ℕ+)}
   let P : Finset IntZeroPoly := {⟨Polynomial.X, by simp⟩, ⟨Polynomial.X ^ 2, by simp⟩}
   let ℬ : Set (Set ℕ+) := composeNatFamily 2 P ℬ₀
   have hℬ : InTreeClass ℬ := inTreeClass_step (inTreeClass_geomRado S_schur) 2 P
   obtain ⟨B, hB, _, _⟩ := (isRamseyOn_def _).mp (thmMain.1 hℬ) 1 le_rfl (fun _ ↦ 0)
   exact ⟨ℬ, hℬ, ⟨B, hB⟩, fun {r} hr c ↦ (isRamseyOn_def _).mp (thmMain.1 hℬ) r hr c⟩
+
+/-- The degenerate singleton `{1}` does not belong to `S.geomNatSet` for any `RadoSystem`. -/
+theorem not_singleton_one_mem_geomNatSet (S : RadoSystem) :
+    ({(1 : ℕ+)} : Finset ℕ+) ∉ S.geomNatSet := by
+  intro h
+  rw [S.mem_geomNatSet_iff] at h
+  obtain ⟨x, hx_gt, _, hxEq⟩ := h
+  obtain ⟨j₀⟩ := S.colsNonempty
+  have hmem : x j₀ ∈ ({(1 : ℕ+)} : Finset ℕ+) := by
+    rw [hxEq]
+    exact Finset.mem_image_of_mem x (Finset.mem_univ j₀)
+  rw [Finset.mem_singleton] at hmem
+  have h1 : (1 : ℕ+) < x j₀ := hx_gt j₀
+  rw [hmem] at h1
+  exact lt_irrefl (1 : ℕ+) h1
+
+/-- The multiplicative identity singleton `{polySpaceZeroEquiv 1}` does not belong to
+`S.geomPolySet 0` for any `RadoSystem`. -/
+theorem not_singleton_one_mem_geomPolySet_zero (S : RadoSystem) :
+    ({polySpaceZeroEquiv (1 : ℕ+)} : Finset (PolySpace 0)) ∉ S.geomPolySet 0 := by
+  intro h
+  rw [S.geomPolySet_zero_iff] at h
+  have himg : ({polySpaceZeroEquiv (1 : ℕ+)} : Finset (PolySpace 0)).image
+      polySpaceZeroEquiv.symm = {(1 : ℕ+)} := by
+    simp
+  rw [himg] at h
+  exact not_singleton_one_mem_geomNatSet S h
 
 end
 

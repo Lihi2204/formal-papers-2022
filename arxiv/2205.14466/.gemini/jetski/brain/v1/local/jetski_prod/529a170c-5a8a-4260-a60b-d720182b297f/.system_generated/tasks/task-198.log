@@ -1,0 +1,56 @@
+✖ [5328/5329] Building Papers.arxiv_2205_14466.InducedSP (10s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2205_14466/InducedSP.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2205_14466/InducedSP.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2205_14466/InducedSP.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2205_14466/InducedSP.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2205_14466/InducedSP.setup.json --json
+error: Papers/arxiv_2205_14466/InducedSP.lean:671:9: unsolved goals
+V : Type u_1
+inst✝ : Finite V
+G : SimpleGraph V
+hconn : G.Connected
+x₀ : V
+i i' : ℕ
+hii' : i ≤ i'
+A : Set V := ⋃ j ∈ Finset.Icc i i', bfsLayer G x₀ j
+p : V → V := bfsParent G hconn x₀
+rootFn : V → V := fun x ↦ p^[G.dist x₀ x - i] x
+rootSet : Finset V := ⋯.toFinset
+comp : V → Set ↑A := fun u ↦ {z | rootFn ↑z = u}
+hroot_mem : ∀ (z : ↑A), rootFn ↑z ∈ rootSet
+u : V
+hu : u ∈ rootSet
+hui : u ∈ bfsLayer G x₀ i
+r : ↑(comp u) := ⟨⟨u, ⋯⟩, ⋯⟩
+z : V
+hz : z ∈ A
+hzu : ⟨z, hz⟩ ∈ comp u
+j : ℕ
+hj : i ≤ j ∧ j ≤ i'
+hzj : G.dist x₀ z = j
+T : Set V := {v | ∃ (hv : v ∈ A), ⟨v, hv⟩ ∈ comp u}
+m : ℕ
+hm : m ≤ j - i
+hdm : G.dist x₀ ((bfsParent G hconn x₀)^[m] z) = G.dist x₀ z - m
+⊢ j - m = i'
+error: Papers/arxiv_2205_14466/InducedSP.lean:941:8: automatically included section variable(s) unused in theorem `_private.Papers.arxiv_2205_14466.InducedSP.0.Papers.arxiv_2205_14466.ncard_bfsLayer_zero`:
+  [Finite V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Finite V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+error: Papers/arxiv_2205_14466/InducedSP.lean:1071:31: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b - c ≥ 1
+  0 ≤ a ≤ 2
+where
+ a := ↑d.h₀
+ b := ↑(d.pSeq 2)
+ c := ↑(d.pSeq 1)
+error: Papers/arxiv_2205_14466/InducedSP.lean:1226:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2205_14466/InducedSP.lean:1259:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+Some required targets logged failures:
+- Papers.arxiv_2205_14466.InducedSP
+error: build failed

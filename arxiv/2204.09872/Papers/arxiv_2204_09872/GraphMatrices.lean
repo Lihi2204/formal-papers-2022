@@ -39,12 +39,13 @@ multipartite graphs*, `arXiv:2204.09872v1`.
 
 ## Source correspondence
 
-- `\label{eq1}`: `negEigenvalueSum`, `traceNorm_eq_neg_two_mul_negEigenvalueSum`.
-- `\label{ost}`: `exists_ostrowski_theta`, `exists_ostrowski_theta_real`.
-- `\label{l2}`: `weyl_eigenvalues₀_add_lower`, `weyl_eigenvalues₀_add_upper`.
+- Equation (2.1) (lines 125–128): `negEigenvalueSum`,
+  `traceNorm_eq_neg_two_mul_negEigenvalueSum`.
+- Lemma 2.1 (lines 108–111): `exists_ostrowski_theta`, `exists_ostrowski_theta_real`.
+- Lemma 2.2 (lines 113–116): `weyl_eigenvalues₀_add_lower`, `weyl_eigenvalues₀_add_upper`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Polynomial InnerProductSpace ComplexOrder
 
@@ -58,6 +59,7 @@ variable {ι 𝕜 : Type*} [RCLike 𝕜] [Fintype ι]
 
 /-- The sum $S^-(H)$ of all negative eigenvalues of a Hermitian matrix $H$ over `𝕜`, counted with
 multiplicity. -/
+@[nolint defsWithUnderscore]
 noncomputable def negEigenvalueSum {H : Matrix ι ι 𝕜} (hH : H.IsHermitian) : ℝ :=
   let := Classical.decEq ι
   ∑ i : Fin (Fintype.card ι), min (hH.eigenvalues₀ i) 0
@@ -126,6 +128,7 @@ section GraphMatricesAndEnergies
 
 /-- The **reciprocal distance matrix** (Harary matrix) $RD(G)$ of a simple graph $G$, with
 diagonal entries $0$ and off-diagonal $(u, v)$-entry $(d_G(u, v))^{-1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def reciprocalDistanceMatrix {V : Type*} (G : SimpleGraph V) : Matrix V V ℝ :=
   Matrix.of fun u v ↦ @ite ℝ (u = v) (Classical.propDecidable _) 0 (G.dist u v : ℝ)⁻¹
 
@@ -133,7 +136,7 @@ noncomputable def reciprocalDistanceMatrix {V : Type*} (G : SimpleGraph V) : Mat
 theorem reciprocalDistanceMatrix_def {V : Type*} (G : SimpleGraph V) :
     reciprocalDistanceMatrix G =
       Matrix.of fun u v ↦ @ite ℝ (u = v) (Classical.propDecidable _) 0 (G.dist u v : ℝ)⁻¹ :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem reciprocalDistanceMatrix_apply {V : Type*} [DecidableEq V] (G : SimpleGraph V) (u v : V) :
@@ -227,6 +230,7 @@ theorem Iso.eigenvalues₀_reciprocalDistanceMatrix_eq {V W : Type*} [Fintype V]
 /-- The **reciprocal distance spectral radius** (largest eigenvalue $\lambda_1(RD(G))$) of a finite
 simple graph $G$, equal to `0` on an empty vertex set and `(isHermitian_reciprocalDistanceMatrix
 G).eigenvalues₀ ⟨0, _⟩` when `Nonempty V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reciprocalDistanceSpectralRadius {V : Type*} [Fintype V] (G : SimpleGraph V) :
     ℝ :=
   (isSymm_reciprocalDistanceMatrix G).maxEigenvalue
@@ -234,7 +238,7 @@ noncomputable def reciprocalDistanceSpectralRadius {V : Type*} [Fintype V] (G : 
 /-- Definitional expansion of `reciprocalDistanceSpectralRadius`. -/
 theorem reciprocalDistanceSpectralRadius_def {V : Type*} [Fintype V] (G : SimpleGraph V) :
     reciprocalDistanceSpectralRadius G = (isSymm_reciprocalDistanceMatrix G).maxEigenvalue :=
-  rfl
+  by rfl
 
 /-- On a nonempty finite vertex set, `reciprocalDistanceSpectralRadius G` coincides with the top
 sorted eigenvalue `(isHermitian_reciprocalDistanceMatrix G).eigenvalues₀ ⟨0, Fintype.card_pos⟩`. -/
@@ -263,13 +267,14 @@ theorem Iso.reciprocalDistanceSpectralRadius_eq {V W : Type*} [Fintype V] [Finty
 
 /-- The **reciprocal distance energy** (Harary energy) $\mathcal{E}_{RD}(G)$ of a finite simple
 graph $G$, defined as the matrix energy `(reciprocalDistanceMatrix G).traceNorm`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reciprocalDistanceEnergy {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
   (reciprocalDistanceMatrix G).traceNorm
 
 /-- Definitional expansion of `reciprocalDistanceEnergy`. -/
 theorem reciprocalDistanceEnergy_def {V : Type*} [Fintype V] (G : SimpleGraph V) :
     reciprocalDistanceEnergy G = (reciprocalDistanceMatrix G).traceNorm :=
-  rfl
+  by rfl
 
 /-- Spectral formula $\mathcal{E}_{RD}(G) = \sum_{i=1}^n |\lambda_i(RD(G))|$ for
 `reciprocalDistanceEnergy`. -/
@@ -293,16 +298,18 @@ theorem Iso.reciprocalDistanceEnergy_eq {V W : Type*} [Fintype V] [Fintype W]
 
 /-- The **distance energy** $\mathcal{E}_D(G)$ of a finite simple graph $G$, defined as the matrix
 energy `(G.distanceMatrix ℝ).traceNorm`. -/
+@[nolint defsWithUnderscore]
 noncomputable def distanceEnergy {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
   (G.distanceMatrix ℝ).traceNorm
 
 /-- Definitional expansion of `distanceEnergy`. -/
 theorem distanceEnergy_def {V : Type*} [Fintype V] (G : SimpleGraph V) :
     distanceEnergy G = (G.distanceMatrix ℝ).traceNorm :=
-  rfl
+  by rfl
 
 /-- The **Seidel energy** $\mathcal{E}_S(G)$ of a finite simple graph $G$, defined as the matrix
 energy `(G.seidelMatrix ℝ).traceNorm`. -/
+@[nolint defsWithUnderscore]
 noncomputable def seidelEnergy {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : ℝ :=
   (G.seidelMatrix ℝ).traceNorm
@@ -311,10 +318,11 @@ noncomputable def seidelEnergy {V : Type*} [Fintype V] [DecidableEq V] (G : Simp
 theorem seidelEnergy_def {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] :
     seidelEnergy G = (G.seidelMatrix ℝ).traceNorm :=
-  rfl
+  by rfl
 
 /-- The **complementary distance matrix** $CD(G)$ of a simple graph $G$, with diagonal entries $0$
 and off-diagonal $(u, v)$-entry $1 + \mathrm{diam}(G) - d_G(u, v)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def complementaryDistanceMatrix {V : Type*} (G : SimpleGraph V) : Matrix V V ℝ :=
   Matrix.of fun u v ↦
     @ite ℝ (u = v) (Classical.propDecidable _) 0 ((1 : ℝ) + (G.diam : ℝ) - (G.dist u v : ℝ))
@@ -325,7 +333,7 @@ theorem complementaryDistanceMatrix_def {V : Type*} (G : SimpleGraph V) :
       Matrix.of fun u v ↦
         @ite ℝ (u = v) (Classical.propDecidable _) 0
           ((1 : ℝ) + (G.diam : ℝ) - (G.dist u v : ℝ)) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem complementaryDistanceMatrix_apply {V : Type*} [DecidableEq V] (G : SimpleGraph V)
@@ -349,16 +357,18 @@ theorem isHermitian_complementaryDistanceMatrix {V : Type*} (G : SimpleGraph V) 
 
 /-- The **complementary distance energy** $\mathcal{E}_{CD}(G)$ of a finite simple graph $G$,
 defined as `(complementaryDistanceMatrix G).traceNorm`. -/
+@[nolint defsWithUnderscore]
 noncomputable def complementaryDistanceEnergy {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
   (complementaryDistanceMatrix G).traceNorm
 
 /-- Definitional expansion of `complementaryDistanceEnergy`. -/
 theorem complementaryDistanceEnergy_def {V : Type*} [Fintype V] (G : SimpleGraph V) :
     complementaryDistanceEnergy G = (complementaryDistanceMatrix G).traceNorm :=
-  rfl
+  by rfl
 
 /-- The **reciprocal complementary distance matrix** $RCD(G)$ of a simple graph $G$, with diagonal
 entries $0$ and off-diagonal $(u, v)$-entry $(1 + \mathrm{diam}(G) - d_G(u, v))^{-1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def reciprocalComplementaryDistanceMatrix {V : Type*} (G : SimpleGraph V) :
     Matrix V V ℝ :=
   Matrix.of fun u v ↦
@@ -371,7 +381,7 @@ theorem reciprocalComplementaryDistanceMatrix_def {V : Type*} (G : SimpleGraph V
       Matrix.of fun u v ↦
         @ite ℝ (u = v) (Classical.propDecidable _) 0
           ((1 : ℝ) + (G.diam : ℝ) - (G.dist u v : ℝ))⁻¹ :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem reciprocalComplementaryDistanceMatrix_apply {V : Type*} [DecidableEq V]
@@ -396,6 +406,7 @@ theorem isHermitian_reciprocalComplementaryDistanceMatrix {V : Type*} (G : Simpl
 
 /-- The **reciprocal complementary distance energy** $\mathcal{E}_{RCD}(G)$ of a finite simple
 graph $G$, defined as `(reciprocalComplementaryDistanceMatrix G).traceNorm`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reciprocalComplementaryDistanceEnergy {V : Type*} [Fintype V]
     (G : SimpleGraph V) : ℝ :=
   (reciprocalComplementaryDistanceMatrix G).traceNorm
@@ -404,7 +415,7 @@ noncomputable def reciprocalComplementaryDistanceEnergy {V : Type*} [Fintype V]
 theorem reciprocalComplementaryDistanceEnergy_def {V : Type*} [Fintype V] (G : SimpleGraph V) :
     reciprocalComplementaryDistanceEnergy G =
       (reciprocalComplementaryDistanceMatrix G).traceNorm :=
-  rfl
+  by rfl
 
 end GraphMatricesAndEnergies
 

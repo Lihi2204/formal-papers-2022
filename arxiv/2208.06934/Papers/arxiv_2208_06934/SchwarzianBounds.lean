@@ -15,7 +15,6 @@ public import Mathlib.Data.Matrix.Basic
 public import Papers.arxiv_2208_06934.Preliminaries
 public import Papers.arxiv_2208_06934.SchwarzianNorm
 
-import all Papers.arxiv_2208_06934.Preliminaries
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -1025,10 +1024,12 @@ theorem norm_schwarzianZeroQuad_le {n : ℕ} (hn : 2 ≤ n)
 /-! ### Slice Matrix, Slice Vector, Dimensional Constants, and Comparison Bounds -/
 
 /-- The `n × n` slice matrix `A(ζ, z)` with entries `A_{kj} = ∑ i, ζ_i P^k_{ij}(z)`. -/
+@[nolint defsWithUnderscore]
 def pdeSliceMat {n : ℕ} (S : SchwarzianPDE n) (ζ z : Fin n → ℂ) : Matrix (Fin n) (Fin n) ℂ :=
   Matrix.of fun k j ↦ ∑ i, ζ i * S.P k i j z
 
 /-- The slice vector `B(ζ, z)` with entries `B_j = ∑ i, ζ_i P^0_{ij}(z)`. -/
+@[nolint defsWithUnderscore]
 def pdeSliceVec {n : ℕ} (S : SchwarzianPDE n) (ζ z : Fin n → ℂ) : Fin n → ℂ :=
   fun j ↦ ∑ i, ζ i * S.P0 i j z
 
@@ -1049,9 +1050,11 @@ lemma pdeSliceVec_def {n : ℕ} (S : SchwarzianPDE n) (ζ z : Fin n → ℂ) :
     pdeSliceVec S ζ z j = ∑ i, ζ i * S.P0 i j z := by rfl
 
 /-- Dimension constant `c_1(n) = 2 √(2n) / (n - 1) * (2 + (n - 1)^2)`. -/
+@[nolint defsWithUnderscore]
 def c1Const (n : ℕ) : ℝ := 2 * Real.sqrt (2 * n) / ((n : ℝ) - 1) * (2 + ((n : ℝ) - 1) ^ 2)
 
 /-- Dimension constant `c_2(n) = 2 √n / (n - 1) * (n + (n - 1)^2)`. -/
+@[nolint defsWithUnderscore]
 def c2Const (n : ℕ) : ℝ := 2 * Real.sqrt n / ((n : ℝ) - 1) * (n + ((n : ℝ) - 1) ^ 2)
 
 /-- Definitional unfolding of `c1Const`. -/

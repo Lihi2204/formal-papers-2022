@@ -38,7 +38,7 @@ complex coefficients*, `arXiv:2204.08729` (2022-10-24).
   `isCharRoot`, `characteristicMatrix`, `characteristicDet`).
 * Nonlinear retarded differential-difference equation equilibrium stability (`IsEquilibrium`,
   `IsDDESolution`, `IsExponentiallyStable`, `IsLyapunovStable`, `IsUnstable`), formalizing
-  `\label{def:asymptotic_stability}`, with concrete decay and instability witnesses.
+  Definition 1, with concrete decay and instability witnesses.
 * Auxiliary real functions `lFun`, `rFun`, and sublevel set `sublevelSet` from Section 2.
 * Stability-region radii `sPiNeg`, `etaPiNormNeg`, `sPiPos`, `etaPiNormPos`, casewise regions
   `lambdaNeg`, `lambdaZero`, `lambdaPos`, and unified stability region `stabilityRegion`.
@@ -46,18 +46,18 @@ complex coefficients*, `arXiv:2204.08729` (2022-10-24).
 ## Source correspondence
 
 * `Kapica_Zawiski_roots_2022.10.24_arxiv.tex` (`arXiv:2204.08729`):
-  - `\label{eq:characteristic_equation_general}` (L124): `charFun`, `isCharRoot`.
-  - `\label{def:asymptotic_stability}` (L135-137): `IsEquilibrium`, `IsDDESolution`,
+  - Eq. (2) (L124): `charFun`, `isCharRoot`.
+  - Definition 1 (L135-137): `IsEquilibrium`, `IsDDESolution`,
     `IsExponentiallyStable`, `IsLyapunovStable`, `IsUnstable`.
-  - `\label{eq:characteristic_equation_general_linearized}` (L145): `characteristicMatrix`,
+  - Eq. (5) (L145): `characteristicMatrix`,
     `characteristicDet`.
-  - `\label{eq:rational_trig_aux_functions}` (L192), L198: `lFun`, `rFun`, `sublevelSet`.
+  - Eq. (8) (L192), L198: `lFun`, `rFun`, `sublevelSet`.
   - L231-234: `cPlus`, `cMinus`, `piPlus`, `piMinus`.
-  - `\label{eq:lambda_tau_a_neg}`–`\label{eq:lambda_tau_a_pos}` (L247-271): `argFunNeg`,
+  - Eqs. (9)–(11) (L247-271): `argFunNeg`,
     `etaPiNormNeg`, `etaPiNormPos`, `lambdaNeg`, `lambdaZero`, `lambdaPos`, `stabilityRegion`.
 
 At the positive critical parameter `a = 1 / τ`, the auxiliary equation in
-`\label{eq:lambda_tau_a_pos}` has no solution `η_π` with `‖η_π‖ > a`; here `etaPiNormPos` sets
+Eq. (11) has no solution `η_π` with `‖η_π‖ > a`; here `etaPiNormPos` sets
 the boundary radius to `a` when `a ≥ 1 / τ` and `stabilityRegion τ a` evaluates to `∅`. See
 `README.md#formalization-notes`.
 -/
@@ -75,16 +75,20 @@ section HalfPlanes
 
 /-- The open right half-plane $\mathbb{C}_+ = \{s \in \mathbb{C} \mid \mathrm{Re} s > 0\}$.
 -/
+@[nolint defsWithUnderscore]
 def cPlus : Set ℂ := {s : ℂ | 0 < s.re}
 
 /-- The open left half-plane $\mathbb{C}_- = \{s \in \mathbb{C} \mid \mathrm{Re} s < 0\}$.
 -/
+@[nolint defsWithUnderscore]
 def cMinus : Set ℂ := {s : ℂ | s.re < 0}
 
 /-- The open upper half-plane $\Pi_+ = \{s \in \mathbb{C} \mid \mathrm{Im} s > 0\}$. -/
+@[nolint defsWithUnderscore]
 def piPlus : Set ℂ := {s : ℂ | 0 < s.im}
 
 /-- The open lower half-plane $\Pi_- = \{s \in \mathbb{C} \mid \mathrm{Im} s < 0\}$. -/
+@[nolint defsWithUnderscore]
 def piMinus : Set ℂ := {s : ℂ | s.im < 0}
 
 /-- Definitional unfolding of `cPlus`. -/
@@ -125,6 +129,7 @@ section CharacteristicEquations
 
 /-- Characteristic exponential function $s - \lambda - \gamma e^{-s\tau}$ associated with
 $x'(t) = \lambda x(t) + \gamma x(t - \tau)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def charFun (lam gam : ℂ) (τ : ℝ) (s : ℂ) : ℂ :=
   s - lam - gam * Complex.exp (-s * (τ : ℂ))
 
@@ -140,6 +145,7 @@ theorem charFun_apply (lam gam : ℂ) (τ : ℝ) (s : ℂ) :
   unfold charFun; rfl
 
 /-- Root predicate for `charFun lam gam τ s = 0`. -/
+@[nolint defsWithUnderscore]
 def isCharRoot (lam gam : ℂ) (τ : ℝ) (s : ℂ) : Prop :=
   charFun lam gam τ s = 0
 
@@ -169,6 +175,7 @@ theorem isCharRoot_conj_iff (lam gam : ℂ) (τ : ℝ) (s : ℂ) :
 
 /-- Characteristic matrix $sI - A - B e^{-s\tau}$ for the linearized system
 $x'(t) = A x(t) + B x(t - \tau)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def characteristicMatrix {n : ℕ}
     (A B : Matrix (Fin n) (Fin n) ℂ) (τ : ℝ) (s : ℂ) : Matrix (Fin n) (Fin n) ℂ :=
   s • (1 : Matrix (Fin n) (Fin n) ℂ) - A - Complex.exp (-s * (τ : ℂ)) • B
@@ -187,6 +194,7 @@ theorem characteristicMatrix_apply {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) 
   unfold characteristicMatrix; rfl
 
 /-- Characteristic determinant $\det[sI - A - B e^{-s\tau}]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def characteristicDet {n : ℕ}
     (A B : Matrix (Fin n) (Fin n) ℂ) (τ : ℝ) (s : ℂ) : ℂ :=
   (characteristicMatrix A B τ s).det
@@ -209,6 +217,7 @@ end CharacteristicEquations
 section DDEStability
 
 /-- Constant equilibrium condition $f(x_0, x_0) = 0$ for $x'(t) = f(x(t), x(t - \tau))$. -/
+@[nolint defsWithUnderscore]
 def IsEquilibrium {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x₀ : EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -231,6 +240,7 @@ theorem isEquilibrium_iff {n : ℕ}
 
 /-- Solution of the autonomous retarded differential-difference equation
 $x'(t) = f(x(t), x(t - \tau))$ on $[0, \infty)$ with continuous history on $[-\tau, \infty)$. -/
+@[nolint defsWithUnderscore]
 def IsDDESolution {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (τ : ℝ) (x : ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -256,6 +266,7 @@ theorem isDDESolution_iff {n : ℕ}
 
 /-- Finite-horizon solution of $x'(t) = f(x(t), x(t - \tau))$ on $[0, T]$ with continuous history
 on $[-\tau, T]$. -/
+@[nolint defsWithUnderscore]
 def IsDDESolutionOn {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (τ T : ℝ) (x : ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -289,7 +300,8 @@ theorem IsDDESolution.isDDESolutionOn {n : ℕ}
   refine ⟨hx.1.mono (fun _ ht ↦ ht.1), fun t ht ↦ (hx.2 t ht.1).mono (fun _ hu ↦ hu.1)⟩
 
 /-- Exponential stability of an equilibrium $x^*(t) \equiv x_0 \in \mathbb{R}^n$
-(`\label{def:asymptotic_stability}`). -/
+(Definition 1). -/
+@[nolint defsWithUnderscore]
 def IsExponentiallyStable {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (τ : ℝ) (x₀ : EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -323,6 +335,7 @@ theorem isExponentiallyStable_iff {n : ℕ}
 
 /-- Lyapunov stability of an equilibrium $x^*(t) \equiv x_0 \in \mathbb{R}^n$ over finite-horizon
 forward solutions (capturing both unbounded growth and finite-time escape). -/
+@[nolint defsWithUnderscore]
 def IsLyapunovStable {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (τ : ℝ) (x₀ : EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -343,6 +356,7 @@ theorem isLyapunovStable_def {n : ℕ}
 
 /-- Instability of an equilibrium $x^*(t) \equiv x_0 \in \mathbb{R}^n$ (negation of Lyapunov
 stability). -/
+@[nolint defsWithUnderscore]
 def IsUnstable {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (τ : ℝ) (x₀ : EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -355,6 +369,33 @@ theorem isUnstable_iff {n : ℕ}
     (τ : ℝ) (x₀ : EuclideanSpace ℝ (Fin n)) :
     IsUnstable f τ x₀ ↔ ¬ IsLyapunovStable f τ x₀ := by
   unfold IsUnstable; rfl
+
+/-- Non-trivial solution witness for `IsDDESolution`: `x(t) = e^{-t} e₁` solves
+$x'(t) = -x(t)$ in $\mathbb{R}^1$ with delay `1` and satisfies `x 0 ≠ 0`. -/
+theorem isDDESolution_neg_fst_witness :
+    let f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
+      fun x _ ↦ -x
+    let e₁ : EuclideanSpace ℝ (Fin 1) :=
+      (EuclideanSpace.equiv (Fin 1) ℝ).symm (fun _ ↦ 1)
+    let x : ℝ → EuclideanSpace ℝ (Fin 1) := fun t ↦ Real.exp (-t) • e₁
+    x 0 ≠ 0 ∧ IsDDESolution f 1 x := by
+  dsimp only
+  set e₁ : EuclideanSpace ℝ (Fin 1) := (EuclideanSpace.equiv (Fin 1) ℝ).symm (fun _ ↦ 1)
+  have he₁ : e₁ ≠ 0 := by
+    intro h
+    have h0 : e₁ 0 = (0 : EuclideanSpace ℝ (Fin 1)) 0 := congrArg (fun v ↦ v 0) h
+    simp [e₁] at h0
+  refine ⟨by simpa using he₁, ?_⟩
+  rw [isDDESolution_iff]
+  refine ⟨((Real.continuous_exp.comp continuous_neg).smul continuous_const).continuousOn,
+    fun t _ ↦ ?_⟩
+  have hexp : HasDerivAt (fun u : ℝ ↦ Real.exp (-u)) (-Real.exp (-t)) t := by
+    have h := (Real.hasDerivAt_exp (-t)).comp t (hasDerivAt_neg t)
+    rw [mul_neg_one] at h
+    exact h
+  have hderiv : HasDerivAt (fun u : ℝ ↦ Real.exp (-u) • e₁) ((-Real.exp (-t)) • e₁) t :=
+    hexp.smul_const e₁
+  simpa [neg_smul] using hderiv.hasDerivWithinAt
 
 /-- Non-vacuity witness for `IsExponentiallyStable`: the trivial equilibrium `0` of
 $x'(t) = -x(t)$ in $\mathbb{R}^1$ with delay `1` is exponentially stable. -/
@@ -452,14 +493,17 @@ end DDEStability
 
 section AuxTrig
 
-/-- Rational function $L(r) = \frac{r}{r^2 + 1}$ from `\label{eq:rational_trig_aux_functions}`. -/
+/-- Rational function $L(r) = \frac{r}{r^2 + 1}$ from Eq. (8). -/
+@[nolint defsWithUnderscore]
 noncomputable def lFun (r : ℝ) : ℝ := r / (r ^ 2 + 1)
 
 /-- Shifted arctangent function $R(r) = \arctan r + \beta$ from
-`\label{eq:rational_trig_aux_functions}`. -/
+Eq. (8). -/
+@[nolint defsWithUnderscore]
 noncomputable def rFun (β r : ℝ) : ℝ := Real.arctan r + β
 
 /-- Sublevel set $A(\beta) = \{r \in [0, \infty) \mid L(r) \le R(r)\}$. -/
+@[nolint defsWithUnderscore]
 def sublevelSet (β : ℝ) : Set ℝ := {r : ℝ | 0 ≤ r ∧ lFun r ≤ rFun β r}
 
 /-- Definitional unfolding of `lFun`. -/
@@ -492,6 +536,7 @@ end AuxTrig
 section StabilityRegions
 
 /-- Auxiliary radial phase function $s \mapsto \tau s + \arctan(-s / a)$ for $s \ge 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def argFunNeg (τ a s : ℝ) : ℝ :=
   τ * s + Real.arctan (-(1 / a) * s)
 
@@ -507,7 +552,8 @@ theorem argFunNeg_apply (τ a s : ℝ) :
   unfold argFunNeg; rfl
 
 /-- Continuous argument increment $\Delta\gamma_+(w)$ for $a < 0$
-(`\label{eq:stability_of_complex_poly_gamma+_argument}`). -/
+(Eq. (21)). -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaGammaPosNeg (τ a w : ℝ) : ℝ :=
   argFunNeg τ a (Real.sqrt (w ^ 2 - a ^ 2))
 
@@ -518,7 +564,8 @@ theorem deltaGammaPosNeg_apply (τ a w : ℝ) :
   unfold deltaGammaPosNeg; rfl
 
 /-- Continuous argument increment $\Delta\gamma_+(w)$ for $a > 0$
-(`\label{eq:stability_of_complex_poly_gamma+_argument_a_pos}`). -/
+(Eq. (29)). -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaGammaPosPos (τ a w : ℝ) : ℝ :=
   argFunNeg τ a (Real.sqrt (w ^ 2 - a ^ 2)) + Real.pi
 
@@ -570,6 +617,7 @@ theorem existsUnique_sPiNeg {τ a : ℝ} (hτ : 0 < τ) (ha : a < 0) :
 
 /-- Unique nonnegative parameter $s_\pi = \sqrt{|\eta_\pi|^2 - a^2}$ for $a < 0, \tau > 0$
 (totalized to `0` off-domain). -/
+@[nolint defsWithUnderscore]
 noncomputable def sPiNeg (τ a : ℝ) : ℝ :=
   if h : 0 < τ ∧ a < 0 then Classical.choose (existsUnique_sPiNeg h.1 h.2) else 0
 
@@ -585,7 +633,8 @@ theorem sPiNeg_spec {τ a : ℝ} (hτ : 0 < τ) (ha : a < 0) :
   rw [hdef]
   exact h.1
 
-/-- Radius $|\eta_\pi| = \sqrt{s_\pi^2 + a^2}$ for $a < 0$ (`\label{eq:lambda_tau_a_neg}`). -/
+/-- Radius $|\eta_\pi| = \sqrt{s_\pi^2 + a^2}$ for $a < 0$ (Eq. (9)). -/
+@[nolint defsWithUnderscore]
 noncomputable def etaPiNormNeg (τ a : ℝ) : ℝ :=
   Real.sqrt (sPiNeg τ a ^ 2 + a ^ 2)
 
@@ -712,6 +761,7 @@ theorem existsUnique_sPiPos {τ a : ℝ} (hτ : 0 < τ) (ha : 0 < a) (hat : a < 
 
 /-- Unique positive parameter $s_\pi = \sqrt{|\eta_\pi|^2 - a^2}$ for $0 < a < 1/\tau$
 (totalized to `0` off-domain). -/
+@[nolint defsWithUnderscore]
 noncomputable def sPiPos (τ a : ℝ) : ℝ :=
   if h : 0 < τ ∧ 0 < a ∧ a < 1 / τ then
     Classical.choose (existsUnique_sPiPos h.1 h.2.1 h.2.2)
@@ -729,8 +779,9 @@ theorem sPiPos_spec {τ a : ℝ} (hτ : 0 < τ) (ha : 0 < a) (hat : a < 1 / τ) 
   rw [hdef]
   exact h.1
 
-/-- Radius $|\eta_\pi| = \sqrt{s_\pi^2 + a^2}$ for $a > 0$ (`\label{eq:lambda_tau_a_pos}`),
+/-- Radius $|\eta_\pi| = \sqrt{s_\pi^2 + a^2}$ for $a > 0$ (Eq. (11)),
 set to `a` when `a ≥ 1 / τ` where the interior region is empty. -/
+@[nolint defsWithUnderscore]
 noncomputable def etaPiNormPos (τ a : ℝ) : ℝ :=
   if a < 1 / τ then Real.sqrt (sPiPos τ a ^ 2 + a ^ 2) else a
 
@@ -759,23 +810,27 @@ theorem etaPiNormPos_spec {τ a : ℝ} (hτ : 0 < τ) (ha : 0 < a) (hat : a < 1 
       zero_add]
   exact ⟨hlt, hdelta⟩
 
-/-- Stability region $\Lambda_{\tau, a}$ for $a < 0$ (`\label{eq:lambda_tau_a_neg}`). -/
+/-- Stability region $\Lambda_{\tau, a}$ for $a < 0$ (Eq. (9)). -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaNeg (τ a : ℝ) : Set ℂ :=
   {η : ℂ | η ∉ ball (0 : ℂ) |a| ∧ η.re + a < 0 ∧ ‖η‖ < etaPiNormNeg τ a ∧
     deltaGammaPosNeg τ a ‖η‖ < |η.arg|} ∪ ball (0 : ℂ) |a|
 
-/-- Stability region $\Lambda_{\tau, 0}$ for $a = 0$ (`\label{eq:lambda_tau_a_zero}`). -/
+/-- Stability region $\Lambda_{\tau, 0}$ for $a = 0$ (Eq. (10)). -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaZero (τ : ℝ) : Set ℂ :=
   {η : ℂ | η ≠ 0 ∧ η.re < 0 ∧ ‖η‖ < Real.pi / (2 * τ) ∧
     τ * ‖η‖ + Real.pi / 2 < |η.arg|}
 
 /-- Stability region $\Lambda_{\tau, a}$ for $0 < a \le 1 / \tau$
-(`\label{eq:lambda_tau_a_pos}`). -/
+(Eq. (11)). -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaPos (τ a : ℝ) : Set ℂ :=
   {η : ℂ | η.re + a < 0 ∧ ‖η‖ < etaPiNormPos τ a ∧ deltaGammaPosPos τ a ‖η‖ < |η.arg|}
 
 /-- Unified stability region $\Lambda_{\tau, a} \subseteq \mathbb{C}$ for $\tau > 0$ and
 $a \le 1 / \tau$ (empty when $a \ge 1 / \tau$). -/
+@[nolint defsWithUnderscore]
 noncomputable def stabilityRegion (τ a : ℝ) : Set ℂ :=
   if a < 0 then lambdaNeg τ a
   else if a = 0 then lambdaZero τ

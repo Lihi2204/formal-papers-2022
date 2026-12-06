@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 /-!
 # T-Singularity Minimal Resolutions, Length Encodings, and Palindromic Splits
 
-Formalizes Section 6 (`\label{tsingsection}`, lines 1577–1736) of Markus Perling, *Unfocused notes
+Formalizes Section 6 (lines 1577–1736) of Markus Perling, *Unfocused notes
 on the Markoff equation and T-Singularities* (`arXiv:2210.12982v1`), under standard Lean axioms:
 - Minimal-resolution plumbings (lines 1586–1596): `IsTSingHJ`, `tSingResolutionPlumbing`,
   `isNegativeDefinite_tSingResolutionPlumbing`.
@@ -36,7 +36,7 @@ on the Markoff equation and T-Singularities* (`arXiv:2210.12982v1`), under stand
 None.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2210_12982
 open GenContFract (continuant continuantMatrix)
 open TauCeti (minusContinuant hjMatrix hjFraction)
@@ -117,10 +117,10 @@ def leToHJAux : List ℤ → List ℕ → List ℤ
 def leToHJ : List ℕ → List ℤ
   | [] => [4] | c :: cs => leToHJAux ((c + 4 : ℤ) :: List.replicate c 2) cs
 /-- Empty length encoding maps to `[4]`. -/
-@[simp] theorem leToHJ_nil : leToHJ [] = [4] := rfl
+@[simp] theorem leToHJ_nil : leToHJ [] = [4] := by rfl
 /-- Singleton length encoding `[c₁]` maps to `(c₁ + 4) :: replicate c₁ 2`. -/
 @[simp] theorem leToHJ_singleton (c₁ : ℕ) :
-    leToHJ [c₁] = (c₁ + 4 : ℤ) :: List.replicate c₁ 2 := rfl
+    leToHJ [c₁] = (c₁ + 4 : ℤ) :: List.replicate c₁ 2 := by rfl
 /-- Recursive append formula for `leToHJ` on nonempty lists `c`. -/
 theorem leToHJ_append_singleton {c : List ℕ} (hc : c ≠ []) (d : ℕ) :
     leToHJ (c ++ [d]) = leToHJStep (leToHJ c) d := by
@@ -194,17 +194,17 @@ private lemma leToHJ_ends {c : List ℕ} (hne : c ≠ []) (hc : ∀ x ∈ c, 0 <
         exact getLast!_append_singleton _ 2
 /-- A positive list `c` is a length encoding of `(n, k)` if `leToHJ c` or its reversal evaluates
 under `hjFraction` to `n² / (nk - 1)`. -/
-def IsLengthEncoding (c : List ℕ) (n k : ℕ) : Prop :=
+@[expose] def IsLengthEncoding (c : List ℕ) (n k : ℕ) : Prop :=
   (∀ x ∈ c, 0 < x) ∧ (hjFraction (leToHJ c) = (n : ℚ) ^ 2 / (n * k - 1) ∨
     hjFraction (leToHJ c).reverse = (n : ℚ) ^ 2 / (n * k - 1))
 /-- Defining equation for `IsLengthEncoding`. -/
 theorem isLengthEncoding_def (c : List ℕ) (n k : ℕ) : IsLengthEncoding c n k = ((∀ x ∈ c, 0 < x) ∧
     (hjFraction (leToHJ c) = (n : ℚ) ^ 2 / (n * k - 1) ∨
-      hjFraction (leToHJ c).reverse = (n : ℚ) ^ 2 / (n * k - 1))) := rfl
+      hjFraction (leToHJ c).reverse = (n : ℚ) ^ 2 / (n * k - 1))) := by rfl
 /-- Unfolding characterization of `IsLengthEncoding`. -/
 theorem isLengthEncoding_iff {c : List ℕ} {n k : ℕ} : IsLengthEncoding c n k ↔ (∀ x ∈ c, 0 < x) ∧
     (hjFraction (leToHJ c) = (n : ℚ) ^ 2 / (n * k - 1) ∨
-      hjFraction (leToHJ c).reverse = (n : ℚ) ^ 2 / (n * k - 1)) := Iff.rfl
+      hjFraction (leToHJ c).reverse = (n : ℚ) ^ 2 / (n * k - 1)) := by rfl
 /-- Every entry of a length encoding `c` is strictly positive. -/
 theorem pos_of_isLengthEncoding {c : List ℕ} {n k : ℕ} (h : IsLengthEncoding c n k) :
     ∀ x ∈ c, 0 < x := h.1
@@ -383,11 +383,11 @@ def leToCF : List ℕ → List ℕ
   | [] => [] | [c₁] => [c₁ + 2]
   | c₁ :: rest => (rest.getLast! + 1) :: rest.dropLast.reverse ++ [c₁ + 1]
 /-- Empty list maps to empty continued fraction. -/
-@[simp] theorem leToCF_nil : leToCF [] = [] := rfl
+@[simp] theorem leToCF_nil : leToCF [] = [] := by rfl
 /-- Singleton `[c₁]` maps to `[c₁ + 2]`. -/
-@[simp] theorem leToCF_singleton (c₁ : ℕ) : leToCF [c₁] = [c₁ + 2] := rfl
+@[simp] theorem leToCF_singleton (c₁ : ℕ) : leToCF [c₁] = [c₁ + 2] := by rfl
 /-- Pair `[c₁, c₂]` maps to `[c₂ + 1, c₁ + 1]`. -/
-@[simp] theorem leToCF_pair (c₁ c₂ : ℕ) : leToCF [c₁, c₂] = [c₂ + 1, c₁ + 1] := rfl
+@[simp] theorem leToCF_pair (c₁ c₂ : ℕ) : leToCF [c₁, c₂] = [c₂ + 1, c₁ + 1] := by rfl
 /-- Explicit formula for `leToCF (c₁ :: r)` when `r` is nonempty. -/
 theorem leToCF_cons_ne_nil (c₁ : ℕ) {r : List ℕ} (hr : r ≠ []) :
     leToCF (c₁ :: r) = (r.getLast! + 1) :: r.dropLast.reverse ++ [c₁ + 1] := by
@@ -735,13 +735,13 @@ def paliEven (c : List ℕ) : List ℕ :=
   c.dropLast ++ [c.getLast! - 1, c.getLast! + 1] ++ c.dropLast.reverse
 /-- Definitional equation for `paliEven`. -/
 theorem paliEven_def (c : List ℕ) :
-    paliEven c = c.dropLast ++ [c.getLast! - 1, c.getLast! + 1] ++ c.dropLast.reverse := rfl
+    paliEven c = c.dropLast ++ [c.getLast! - 1, c.getLast! + 1] ++ c.dropLast.reverse := by rfl
 /-- Almost-palindromic split of `c` in the odd-length case. -/
 def paliOdd (c : List ℕ) : List ℕ :=
   c.dropLast ++ [c.getLast! + 1, c.getLast! - 1] ++ c.dropLast.reverse
 /-- Definitional equation for `paliOdd`. -/
 theorem paliOdd_def (c : List ℕ) :
-    paliOdd c = c.dropLast ++ [c.getLast! + 1, c.getLast! - 1] ++ c.dropLast.reverse := rfl
+    paliOdd c = c.dropLast ++ [c.getLast! + 1, c.getLast! - 1] ++ c.dropLast.reverse := by rfl
 /-- If `n / k = K(c) / K(c.tail)` for coprime `(n, k)` (`0 < k`, positive `c`, `2 ≤ c.getLast!`),
 then `n² / (nk - 1)` is represented by `paliEven c` (even length) or `paliOdd c` (odd length). -/
 theorem palisplit {n k : ℕ} (hk : 0 < k) (hcop : Nat.Coprime n k)

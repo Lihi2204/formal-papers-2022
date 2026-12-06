@@ -43,35 +43,60 @@ counterexample to Eq. (26), and a concrete continuous joint KKT step witness for
   `continuousOn_optWmmseFourierVec`, `continuousOn_qcqpTotalPower_optWmmseFourierVec`:
   Antitonicity, strict antitonicity under a nontrivial active channel, and continuity of the
   stationary solution and total power curve on $(0, \infty)$.
-- `exists_pos_kkt_multiplier_of_lt_power`, `optLagrangeMultiplier_eq_zero_of_forall_pos_le`:
-  Intermediate-value KKT root existence, uniqueness, complementary slackness, and global
-  constrained optimality of `optLagrangeMultiplier` in the power-limited regime, and vanishing
-  infimum multiplier $\zeta^{\mathrm{opt}} = 0$ in the unconstrained regime.
+- `exists_pos_kkt_multiplier_of_lt_power`, `optLagrangeMultiplier_eq_zero_of_forall_pos_le`,
+  `zero_mem_nonneg_totalized_multiplierSet_of_not_isUnit`,
+  `optLagrangeMultiplier_eq_sInf_nonneg_of_isUnit`: Intermediate-value KKT root existence,
+  uniqueness, complementary slackness, and global constrained optimality of `optLagrangeMultiplier`
+  in the power-limited regime, vanishing infimum multiplier $\zeta^{\mathrm{opt}} = 0$ in the
+  unconstrained regime, totalization trap at $\zeta = 0$ when `wmmseQcqpMatrix N ρ H 0` is singular
+  (e.g., $K < 3N_F$), and exact coincidence with the unguarded $\zeta \ge 0$ infimum whenever
+  `wmmseQcqpMatrix N ρ H 0` is invertible.
 - `errata_eq26_distinct_rho_constrained_counterexample`: Strengthened $K = 2$ distinct-weight
   constrained counterexample to Eq. (26) showing that `optPaperFourierVec` at $\zeta = 1$ is
   power-feasible yet strictly suboptimal relative to `optWmmseFourierVec` at the exact KKT
   multiplier $\zeta^{\mathrm{opt}} = 1$, and remains strictly suboptimal across all feasible
   $\zeta \in \mathbb{R}$.
-- `exists_algorithm1_kkt_step_planarAperture2D`: Multi-user, multi-mode continuous Algorithm 1 KKT
-  step witness on `(planarAperture2D 1 1, planarApertureMeasure 1 1)` instantiating
-  `sumRate_le_reconstructOptPattern_of_kkt` via `exists_pos_kkt_multiplier_of_lt_power`.
+- `exists_algorithm1_kkt_step_planarAperture2D`,
+  `errata_alg1_printed_order_sumRate_decrease_counterexample`: Multi-user, multi-mode continuous
+  Algorithm 1 KKT step witness on `(planarAperture2D 1 1, planarApertureMeasure 1 1)` in the
+  standard WMMSE order ($\bm{\psi}$ before $\bm{\rho}$), and continuous counterexample showing
+  strict sum-rate decrease under the literal printed Algorithm 1 order ($\bm{\rho}$ before
+  $\bm{\psi}$).
 
 ## Source correspondence
 
 - Section III-B.3, Eq. (27): `feasibleMultiplierSet`,
   `optLagrangeMultiplier`, `exists_pos_kkt_multiplier_of_lt_power`,
-  `optLagrangeMultiplier_eq_zero_of_forall_pos_le`. Note that `feasibleMultiplierSet` guards
+  `optLagrangeMultiplier_eq_zero_of_forall_pos_le`,
+  `zero_mem_nonneg_totalized_multiplierSet_of_not_isUnit`,
+  `optLagrangeMultiplier_eq_sInf_nonneg_of_isUnit`. Note that `feasibleMultiplierSet` guards
   $\zeta > 0$ rather than $\zeta \ge 0$ so that `wmmseQcqpMatrix` is strictly positive definite
   and invertible on the entire feasibility set even when $K < 3N_F$ makes the $\zeta = 0$ Hessian
-  singular, avoiding Mathlib's singular-matrix zero inverse while still giving
+  singular, avoiding Mathlib's singular-matrix zero inverse while coinciding with the $\zeta \ge 0$
+  infimum whenever `wmmseQcqpMatrix N ρ H 0` is invertible and still giving
   `optLagrangeMultiplier = 0` in the unconstrained regime.
 - Section III-B.3, Eq. (26):
   `errata_eq26_distinct_rho_constrained_counterexample`.
 - Section III-B, Algorithm 1 and Section IV-A:
-  `exists_algorithm1_kkt_step_planarAperture2D`.
+  `exists_algorithm1_kkt_step_planarAperture2D`,
+  `errata_alg1_printed_order_sumRate_decrease_counterexample`.
 
 ## Formalization Notes
 
+- **Section III-B, Algorithm 1 (lines 308–309)**: Algorithm 1 prints `Update ρ` before
+  `Update ψ`, whereas `exists_algorithm1_kkt_step_planarAperture2D` (via
+  `sumRate_le_reconstructOptPattern_of_kkt`) updates $\bm{\psi}$ before $\bm{\rho}$.
+  `errata_alg1_printed_order_sumRate_decrease_counterexample` exhibits a continuous $K = 2$,
+  $N_F = 2$ system on `(planarAperture2D 1 1, planarApertureMeasure 1 1)` where updating $\bm{\rho}$
+  before $\bm{\psi}$ strictly decreases $R_{\mathrm{sum}}$ in a single KKT step
+  ($\log_2(1924/625) < \log_2 4 = 2$).
+- **Section III-B.3, Eq. (27)**: Whenever `wmmseQcqpMatrix N ρ H 0` is singular (such as
+  $K < 3N_F$), Mathlib's totalized `Matrix.inv` evaluates `(wmmseQcqpMatrix N ρ H 0)⁻¹ = 0`, which
+  would spuriously place $\zeta = 0$ in $\{\zeta \ge 0 \mid \sum_k \|\mathbf{w}_k(\zeta)\|^2 \le
+  P_{\mathrm{T}}\}$ (`zero_mem_nonneg_totalized_multiplierSet_of_not_isUnit`). Guarding $\zeta > 0$
+  in `feasibleMultiplierSet` avoids this artifact while agreeing identically with the $\zeta \ge 0$
+  infimum whenever `wmmseQcqpMatrix N ρ H 0` is invertible
+  (`optLagrangeMultiplier_eq_sInf_nonneg_of_isUnit`).
 - **Section III-B.3, Eq. (26)**: Extending
   `errata_eq26_distinct_rho_counterexample` to the power-constrained problem $\mathcal{P}_5$ with
   $K = 2$, $\bm{\rho} = (1, 2)$, $\mathbf{h}_0 = \mathbf{h}_1 = \mathbf{e}_0$, and $P_{\mathrm{T}}
@@ -94,6 +119,7 @@ open scoped ComplexOrder InnerProductSpace Matrix.Norms.Elementwise
 $\{\zeta > 0 \mid \sum_{k=1}^K \|\mathbf{w}_k^{\mathrm{opt}}(\zeta)\|^2 \le P_{\mathrm{T}}\}$
 for subproblem $\mathcal{P}_5$ (Eq. (27)), enforcing strict positivity $\zeta > 0$ so that
 `wmmseQcqpMatrix N ρ H ζ` is positive definite and invertible throughout the feasibility set. -/
+@[nolint defsWithUnderscore]
 def feasibleMultiplierSet {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (P_T : ℝ) : Set ℝ :=
   {ζ : ℝ | 0 < ζ ∧ qcqpTotalPower N (optWmmseFourierVec N ρ H ζ) ≤ P_T}
@@ -108,6 +134,7 @@ theorem mem_feasibleMultiplierSet_iff {K : ℕ} (N : Fin 3 → ℕ)
 
 /-- Optimal Lagrange multiplier $\zeta^{\mathrm{opt}} = \inf \{ \zeta > 0 \mid
 \sum_{k=1}^K \|\mathbf{w}_k^{\mathrm{opt}}(\zeta)\|^2 \le P_{\mathrm{T}} \}$ of Eq. (27). -/
+@[nolint defsWithUnderscore]
 noncomputable def optLagrangeMultiplier {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (P_T : ℝ) : ℝ :=
   sInf (feasibleMultiplierSet N ρ H P_T)
@@ -468,6 +495,107 @@ theorem optLagrangeMultiplier_eq_zero_of_forall_pos_le {K : ℕ} (N : Fin 3 → 
   exact csInf_le (bddBelow_feasibleMultiplierSet N ρ H P_T)
     ((mem_feasibleMultiplierSet_iff N ρ H P_T ε).mpr ⟨hε, h_all ε hε⟩)
 
+/-- When `wmmseQcqpMatrix N ρ H 0` is singular (for instance whenever $K < 3N_F$), Mathlib's
+totalized matrix inverse evaluates `(wmmseQcqpMatrix N ρ H 0)⁻¹ = 0`, placing $\zeta = 0$ in the
+naive unguarded set $\{\zeta \ge 0 \mid \sum_{k=1}^K \|\mathbf{w}_k^{\mathrm{opt}}(\zeta)\|^2 \le
+P_{\mathrm{T}}\}$ for every $P_{\mathrm{T}} \ge 0$ and collapsing its `sInf` to $0$ (even when
+$0 < \mathrm{optLagrangeMultiplier}$). This justifies the strict positivity guard $\zeta > 0$ in
+`feasibleMultiplierSet`. -/
+theorem zero_mem_nonneg_totalized_multiplierSet_of_not_isUnit {K : ℕ} (N : Fin 3 → ℕ)
+    (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) {P_T : ℝ}
+    (h_sing : ¬ IsUnit (wmmseQcqpMatrix N ρ H 0)) (hP : 0 ≤ P_T) :
+    (0 : ℝ) ∈ {ζ : ℝ | 0 ≤ ζ ∧ qcqpTotalPower N (optWmmseFourierVec N ρ H ζ) ≤ P_T} ∧
+      sInf {ζ : ℝ | 0 ≤ ζ ∧ qcqpTotalPower N (optWmmseFourierVec N ρ H ζ) ≤ P_T} = 0 := by
+  have hdet : ¬ IsUnit (wmmseQcqpMatrix N ρ H 0).det :=
+    fun h ↦ h_sing ((Matrix.isUnit_iff_isUnit_det _).mpr h)
+  have hinv : (wmmseQcqpMatrix N ρ H 0)⁻¹ = 0 := by
+    rw [Matrix.inv_def, Ring.inverse_non_unit _ hdet, zero_smul]
+  have hvec0 : ∀ k, optWmmseFourierVec N ρ H 0 k = 0 := fun k ↦ by
+    rw [optWmmseFourierVec_def, hinv, fourierMatVecMul_zero_left, smul_zero]
+  have hpow0 : qcqpTotalPower N (optWmmseFourierVec N ρ H 0) = 0 := by
+    simp [qcqpTotalPower_def, hvec0]
+  have hmem : (0 : ℝ) ∈
+      {ζ : ℝ | 0 ≤ ζ ∧ qcqpTotalPower N (optWmmseFourierVec N ρ H ζ) ≤ P_T} :=
+    ⟨le_rfl, by rw [hpow0]; exact hP⟩
+  refine ⟨hmem, le_antisymm ?_ (Real.sInf_nonneg fun _ hx ↦ hx.1)⟩
+  exact csInf_le ⟨0, fun _ hx ↦ hx.1⟩ hmem
+
+/-- Whenever `wmmseQcqpMatrix N ρ H 0` is invertible (`IsUnit`) and $\rho_j \ge 0$, the guarded
+multiplier `optLagrangeMultiplier` ($\zeta > 0$) coincides identically with the unguarded infimum
+$\inf \{ \zeta \ge 0 \mid \sum_{k=1}^K \|\mathbf{w}_k^{\mathrm{opt}}(\zeta)\|^2 \le P_{\mathrm{T}}
+\}$ of Eq. (27). -/
+theorem optLagrangeMultiplier_eq_sInf_nonneg_of_isUnit {K : ℕ} (N : Fin 3 → ℕ)
+    (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (P_T : ℝ)
+    (hρ : ∀ j, 0 ≤ ρ j) (h0 : IsUnit (wmmseQcqpMatrix N ρ H 0)) :
+    optLagrangeMultiplier N ρ H P_T =
+      sInf {ζ : ℝ | 0 ≤ ζ ∧ qcqpTotalPower N (optWmmseFourierVec N ρ H ζ) ≤ P_T} := by
+  let S_nonneg : Set ℝ :=
+    {ζ : ℝ | 0 ≤ ζ ∧ qcqpTotalPower N (optWmmseFourierVec N ρ H ζ) ≤ P_T}
+  change optLagrangeMultiplier N ρ H P_T = sInf S_nonneg
+  by_cases hmem0 : qcqpTotalPower N (optWmmseFourierVec N ρ H 0) ≤ P_T
+  · have hmem : (0 : ℝ) ∈ S_nonneg := ⟨le_rfl, hmem0⟩
+    have hsInf0 : sInf S_nonneg = 0 :=
+      le_antisymm (csInf_le ⟨0, fun _ hx ↦ hx.1⟩ hmem) (Real.sInf_nonneg fun _ hx ↦ hx.1)
+    have hpow_le_0 : ∀ ζ > 0,
+        qcqpTotalPower N (optWmmseFourierVec N ρ H ζ) ≤
+          qcqpTotalPower N (optWmmseFourierVec N ρ H 0) := by
+      intro ζ hζ
+      have hdet0 : IsUnit (wmmseQcqpMatrix N ρ H 0).det :=
+        (Matrix.isUnit_iff_isUnit_det _).mp h0
+      have hmul0 : ∀ k,
+          fourierMatVecMul N (wmmseQcqpMatrix N ρ H 0) (optWmmseFourierVec N ρ H 0 k) =
+            (ρ k : ℂ) • H k := fun k ↦ by
+        rw [optWmmseFourierVec_def, fourierMatVecMul_smul, ← fourierMatVecMul_mul,
+          Matrix.mul_nonsing_inv _ hdet0, fourierMatVecMul_one]
+      have hmat := wmmseQcqpMatrix_eq_add_sub N ρ H 0 ζ
+      rw [sub_zero] at hmat
+      rw [qcqpTotalPower_def, qcqpTotalPower_def]
+      refine Finset.sum_le_sum fun k _ ↦ ?_
+      let w₁ := optWmmseFourierVec N ρ H 0 k
+      let w₂ := optWmmseFourierVec N ρ H ζ k
+      let d := w₁ - w₂
+      have h2 := fourierMatVecMul_wmmseQcqpMatrix_optWmmseFourierVec N ρ H hρ hζ k
+      rw [hmat, fourierMatVecMul_add_left, fourierMatVecMul_smul_left,
+        fourierMatVecMul_one] at h2
+      have hAd : fourierMatVecMul N (wmmseQcqpMatrix N ρ H 0) d = (ζ : ℂ) • w₂ := by
+        calc
+          fourierMatVecMul N (wmmseQcqpMatrix N ρ H 0) (w₁ - w₂)
+              = fourierMatVecMul N (wmmseQcqpMatrix N ρ H 0) w₁ -
+                  fourierMatVecMul N (wmmseQcqpMatrix N ρ H 0) w₂ := fourierMatVecMul_sub _ _ _ _
+          _ = (ρ k : ℂ) • H k - fourierMatVecMul N (wmmseQcqpMatrix N ρ H 0) w₂ := by rw [hmul0]
+          _ = (ζ : ℂ) • w₂ := by rw [← h2]; abel
+      have hw₂_eq : w₂ = ((ζ⁻¹ : ℝ) : ℂ) •
+          fourierMatVecMul N (wmmseQcqpMatrix N ρ H 0) d := by
+        rw [hAd, smul_smul, ← Complex.ofReal_mul, inv_mul_cancel₀ hζ.ne', Complex.ofReal_one,
+          one_smul]
+      have hnorm_sq : ‖w₁‖ ^ 2 = ‖d‖ ^ 2 + 2 * (⟪d, w₂⟫_ℂ).re + ‖w₂‖ ^ 2 := by
+        have hdw : d + w₂ = w₁ := sub_add_cancel w₁ w₂
+        rw [← hdw]; exact norm_add_sq (𝕜 := ℂ) d w₂
+      have hinner : (⟪d, w₂⟫_ℂ).re =
+          ζ⁻¹ * (⟪d, fourierMatVecMul N (wmmseQcqpMatrix N ρ H 0) d⟫_ℂ).re := by
+        rw [hw₂_eq, inner_smul_right, Complex.re_ofReal_mul]
+      have hquad : 0 ≤ (⟪d, fourierMatVecMul N (wmmseQcqpMatrix N ρ H 0) d⟫_ℂ).re := by
+        rw [inner_fourierMatVecMul_eq_dotProduct]
+        exact (posSemidef_wmmseQcqpMatrix N ρ H hρ le_rfl).re_dotProduct_nonneg _
+      have hterm : 0 ≤ 2 * ζ⁻¹ *
+          (⟪d, fourierMatVecMul N (wmmseQcqpMatrix N ρ H 0) d⟫_ℂ).re :=
+        mul_nonneg (mul_nonneg (by norm_num) (inv_nonneg.mpr hζ.le)) hquad
+      linarith [sq_nonneg ‖d‖]
+    rw [hsInf0]
+    exact optLagrangeMultiplier_eq_zero_of_forall_pos_le N ρ H fun ζ hζ ↦
+      (hpow_le_0 ζ hζ).trans hmem0
+  · have hset_eq : S_nonneg = feasibleMultiplierSet N ρ H P_T := by
+      ext ζ
+      simp only [S_nonneg, mem_feasibleMultiplierSet_iff, Set.mem_ofPred_eq]
+      constructor
+      · rintro ⟨hζ_ge, hpow⟩
+        refine ⟨lt_of_le_of_ne hζ_ge ?_, hpow⟩
+        rintro rfl
+        exact hmem0 hpow
+      · rintro ⟨hζ_pos, hpow⟩
+        exact ⟨hζ_pos.le, hpow⟩
+    rw [hset_eq, optLagrangeMultiplier_def]
+
 /-! ### Strengthened Constrained Counterexample to Eq. (26) -/
 
 private theorem fourierMatVecMul_inv_eigenvec {N : Fin 3 → ℕ} (A : FourierMat N)
@@ -679,8 +807,9 @@ private theorem greenFourierCoeff_const_planar2D (L_z : ℝ) {n : Fin 3 → ℤ}
     integral_congr_ae (Filter.Eventually.of_forall fun s ↦ by
       dsimp only
       rw [hbasis0 s, one_mul])
-  rw [hint_eq, isOrthonormalModeSet_planarApertureMeasure (L_z := L_z) one_pos one_pos
-    (mul_one 1).symm 0 rfl n hn]
+  rw [hint_eq, (isOrthonormalModeSet_def _ _ _ _ _).mp
+    (isOrthonormalModeSet_planarApertureMeasure (L_z := L_z) one_pos one_pos (mul_one 1).symm)
+    0 rfl n hn]
 
 private theorem greenFourierCoeff_const_planar2D_zero (L_z : ℝ)
     (M : Matrix (Fin 3) (Fin 3) ℂ) :
@@ -718,14 +847,72 @@ private theorem channelGainVec_const_planar2D (N_x N_y : ℕ) (L_z : ℝ)
   rw [hsingle, greenFourierCoeff_const_planar2D_zero L_z M,
     unpackFourierVec_packFourierVec_of_mem ![N_x, N_y, 0] w (zero_mem_modeBox3D ![N_x, N_y, 0])]
 
-/-- **Continuous Joint KKT Step Witness on `planarAperture2D`**:
+private theorem channelGainVec_const_reconstruct_planar2D {K : ℕ}
+    (W : Fin K → FourierVec ![1, 0, 0]) (k : Fin K)
+    (M : Matrix (Fin 3) (Fin 3) ℂ) (w : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3))
+    (hWk : W k = packFourierVec ![1, 0, 0] w)
+    (hInt : ∀ n ∈ modeBox3D ![1, 0, 0], IntegrableOn
+      (fun s ↦ fourierBasis3D 1 ![1, 1, 1] n s • M) (planarAperture2D 1 1)
+      (planarApertureMeasure 1 1)) :
+    channelGainVec (planarApertureMeasure 1 1) (planarAperture2D 1 1) (fun _ ↦ M)
+      (reconstructOptPattern 1 ![1, 1, 1] ![1, 0, 0] W k) =
+      matVecMul M (w 0) := by
+  have hfun : reconstructOptPattern 1 ![1, 1, 1] ![1, 0, 0] W k =
+      truncatedPattern 1 ![1, 1, 1] ![1, 0, 0]
+        (unpackFourierVec ![1, 0, 0] (packFourierVec ![1, 0, 0] w)) := by
+    rw [← hWk]; exact funext fun s ↦ reconstructOptPattern_def 1 ![1, 1, 1] ![1, 0, 0] W k s
+  rw [hfun]
+  exact channelGainVec_const_planar2D 1 0 1 M w hInt
+
+private theorem planar2D_e0_e1_facts :
+    let e₀ : EuclideanSpace ℂ (Fin 3) := EuclideanSpace.single 0 (1 : ℂ)
+    let e₁ : EuclideanSpace ℂ (Fin 3) := EuclideanSpace.single 1 (1 : ℂ)
+    ‖e₀‖ = 1 ∧ ‖e₁‖ = 1 ∧ ⟪e₀, e₀⟫_ℂ = 1 ∧ ⟪e₁, e₁⟫_ℂ = 1 ∧
+      ⟪e₀, e₁⟫_ℂ = 0 ∧ ⟪e₁, e₀⟫_ℂ = 0 := by
+  intro e₀ e₁
+  have he₀ : ‖e₀‖ = 1 := by simp [e₀, PiLp.norm_single]
+  have he₁ : ‖e₁‖ = 1 := by simp [e₁, PiLp.norm_single]
+  refine ⟨he₀, he₁, by rw [inner_self_eq_norm_sq_to_K, he₀]; norm_num,
+    by rw [inner_self_eq_norm_sq_to_K, he₁]; norm_num, by simp [e₀, e₁, PiLp.inner_apply],
+    by simp [e₀, e₁, PiLp.inner_apply]⟩
+
+private theorem integrableOn_planar2D_const_mat (M₀ M₁ : Matrix (Fin 3) (Fin 3) ℂ)
+    (k : Fin 2) {n : Fin 3 → ℤ} (_hn : n ∈ modeBox3D ![1, 0, 0]) :
+    IntegrableOn (fun s ↦ fourierBasis3D 1 ![1, 1, 1] n s •
+      (![fun _ ↦ M₀, fun _ ↦ M₁] k s)) (planarAperture2D 1 1) (planarApertureMeasure 1 1) := by
+  fin_cases k
+  · exact integrableOn_fourierBasis3D_smul_const _ _ (measure_ne_top _ _) one_pos _ n M₀
+  · exact integrableOn_fourierBasis3D_smul_const _ _ (measure_ne_top _ _) one_pos _ n M₁
+
+private theorem qcqpTotalPower_two_single_eq_half :
+    let N : Fin 3 → ℕ := ![1, 0, 0]
+    let w₀ : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3) :=
+      fun n ↦ if n = 0 then (1 / 2 : ℂ) • EuclideanSpace.single 0 (1 : ℂ) else 0
+    let w₁ : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3) :=
+      fun n ↦ if n = 0 then (1 / 2 : ℂ) • EuclideanSpace.single 1 (1 : ℂ) else 0
+    qcqpTotalPower N ![packFourierVec N w₀, packFourierVec N w₁] = 1 / 2 := by
+  intro N w₀ w₁
+  have ⟨he₀, he₁, _⟩ := planar2D_e0_e1_facts
+  have hpt : ∀ v : EuclideanSpace ℂ (Fin 3), ‖v‖ = 1 →
+      ‖packFourierVec N (fun n ↦ if n = 0 then (1 / 2 : ℂ) • v else 0)‖ ^ 2 = 1 / 4 := by
+    intro v hv
+    rw [norm_packFourierVec_sq, truncatedPower_def,
+      Finset.sum_eq_single_of_mem 0 (zero_mem_modeBox3D N) fun n _ hn ↦ by simp [hn]]
+    simp [norm_smul, hv]; norm_num
+  rw [qcqpTotalPower_def, Fin.sum_univ_two]
+  change ‖packFourierVec N w₀‖ ^ 2 + ‖packFourierVec N w₁‖ ^ 2 = 1 / 2
+  rw [hpt _ he₀, hpt _ he₁]; norm_num
+
+/-- **Continuous Joint KKT Step Witness on `planarAperture2D` (Standard WMMSE Order)**:
 Instantiates `sumRate_le_reconstructOptPattern_of_kkt` on the genuine 2D planar Lebesgue aperture
 `(planarAperture2D 1 1, planarApertureMeasure 1 1)` for a non-degenerate $K = 2$ multi-user,
 $N_F = 2$ multi-mode (`N = ![1, 0, 0]`) CAP-MIMO system with $P_{\mathrm{T}} = 1/2$ and
-$\sigma = 1$, proving existence of a strictly positive KKT multiplier
-$\zeta^{\mathrm{opt}} = \mathrm{optLagrangeMultiplier}(N, \bm{\rho}^{\mathrm{next}}, \mathbf{H},
-P_{\mathrm{T}}) > 0$ via `exists_pos_kkt_multiplier_of_lt_power` such that the reconstructed
-pattern `reconstructOptPattern` is power-feasible and achieves nondecreasing sum-rate
+$\sigma = 1$, using the standard WMMSE update order ($\bm{\psi}^{\mathrm{next}}$ before
+$\bm{\rho}^{\mathrm{next}}$, swapping Algorithm 1 lines 308–309), proving existence of a strictly
+positive KKT multiplier $\zeta^{\mathrm{opt}} = \mathrm{optLagrangeMultiplier}(N,
+\bm{\rho}^{\mathrm{next}}, \mathbf{H}, P_{\mathrm{T}}) > 0$ via
+`exists_pos_kkt_multiplier_of_lt_power` such that the reconstructed pattern `reconstructOptPattern`
+is power-feasible and achieves nondecreasing sum-rate
 $R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{curr}}) \le
 R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{next}})$. -/
 theorem exists_algorithm1_kkt_step_planarAperture2D :
@@ -747,18 +934,18 @@ theorem exists_algorithm1_kkt_step_planarAperture2D :
           qcqpTotalPower N (optWmmseFourierVec N ρ_next H ζ_opt) = P_T ∧
           IsPowerFeasible μ S_T P_T θ_next ∧
           sumRate μ S_T G θ_curr σ ≤ sumRate μ S_T G θ_next σ := by
-  let N : Fin 3 → ℕ := ![1, 0, 0]
-  let μ := planarApertureMeasure 1 1
-  let S_T := planarAperture2D 1 1
-  let L : Fin 3 → ℝ := ![1, 1, 1]
   let e₀ : EuclideanSpace ℂ (Fin 3) := EuclideanSpace.single 0 (1 : ℂ)
   let e₁ : EuclideanSpace ℂ (Fin 3) := EuclideanSpace.single 1 (1 : ℂ)
+  let N : Fin 3 → ℕ := ![1, 0, 0]
   let M₀ : Matrix (Fin 3) (Fin 3) ℂ := (2 : ℂ) • outerProd e₀ e₀
   let M₁ : Matrix (Fin 3) (Fin 3) ℂ := (3 : ℂ) • outerProd e₁ e₁
   let G : Fin 2 → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ := ![fun _ ↦ M₀, fun _ ↦ M₁]
   let w₀ : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3) := fun n ↦ if n = 0 then (1 / 2 : ℂ) • e₀ else 0
   let w₁ : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3) := fun n ↦ if n = 0 then (1 / 2 : ℂ) • e₁ else 0
   let W_curr : Fin 2 → FourierVec N := ![packFourierVec N w₀, packFourierVec N w₁]
+  let μ := planarApertureMeasure 1 1
+  let S_T := planarAperture2D 1 1
+  let L : Fin 3 → ℝ := ![1, 1, 1]
   have hμ : μ S_T ≠ ⊤ := measure_ne_top _ _
   have hOrtho : IsOrthonormalModeSet μ S_T 1 L (modeBox3D N : Set (Fin 3 → ℤ)) :=
     isOrthonormalModeSet_planarApertureMeasure_modeBox3D one_pos one_pos (mul_one 1).symm 1 0
@@ -766,25 +953,12 @@ theorem exists_algorithm1_kkt_step_planarAperture2D :
       IntegrableOn (fun s ↦ star (fourierBasis3D 1 L m s) * fourierBasis3D 1 L n s) S_T μ :=
     fun m _ n _ ↦ integrableOn_star_fourierBasis3D_mul μ S_T one_pos L m n
   have hIntGreen : ∀ k : Fin 2, ∀ n ∈ modeBox3D N,
-      IntegrableOn (fun s ↦ fourierBasis3D 1 L n s • G k s) S_T μ := fun k n _ ↦ by
-    fin_cases k
-    · exact integrableOn_fourierBasis3D_smul_const μ S_T hμ one_pos L n M₀
-    · exact integrableOn_fourierBasis3D_smul_const μ S_T hμ one_pos L n M₁
-  have he₀_norm : ‖e₀‖ = 1 := by simp [e₀, PiLp.norm_single]
-  have he₁_norm : ‖e₁‖ = 1 := by simp [e₁, PiLp.norm_single]
-  have he₀_inner : ⟪e₀, e₀⟫_ℂ = 1 := by rw [inner_self_eq_norm_sq_to_K, he₀_norm]; norm_num
-  have he₁e₀ : ⟪e₁, e₀⟫_ℂ = 0 := by simp [e₀, e₁, PiLp.inner_apply]
-  have he₀e₁ : ⟪e₀, e₁⟫_ℂ = 0 := by simp [e₀, e₁, PiLp.inner_apply]
-  have hpow_pt : ∀ v : EuclideanSpace ℂ (Fin 3), ‖v‖ = 1 →
-      ‖packFourierVec N (fun n ↦ if n = 0 then (1 / 2 : ℂ) • v else 0)‖ ^ 2 = 1 / 4 := by
-    intro v hv
-    rw [norm_packFourierVec_sq, truncatedPower_def,
-      Finset.sum_eq_single_of_mem 0 (zero_mem_modeBox3D N) fun n _ hn ↦ by simp [hn]]
-    simp [norm_smul, hv]; norm_num
-  have hpow_curr : qcqpTotalPower N W_curr = 1 / 2 := by
-    rw [qcqpTotalPower_def, Fin.sum_univ_two]
-    change ‖packFourierVec N w₀‖ ^ 2 + ‖packFourierVec N w₁‖ ^ 2 = 1 / 2
-    rw [hpow_pt e₀ he₀_norm, hpow_pt e₁ he₁_norm]; norm_num
+      IntegrableOn (fun s ↦ fourierBasis3D 1 L n s • G k s) S_T μ :=
+    fun k _ hn ↦ integrableOn_planar2D_const_mat M₀ M₁ k hn
+  have ⟨he₀_norm, _, he₀_inner, _, he₀e₁, he₁e₀⟩ :=
+    (show ‖e₀‖ = 1 ∧ ‖e₁‖ = 1 ∧ ⟪e₀, e₀⟫_ℂ = 1 ∧ ⟪e₁, e₁⟫_ℂ = 1 ∧
+      ⟪e₀, e₁⟫_ℂ = 0 ∧ ⟪e₁, e₀⟫_ℂ = 0 from planar2D_e0_e1_facts)
+  have hpow_curr : qcqpTotalPower N W_curr = 1 / 2 := qcqpTotalPower_two_single_eq_half
   let θ_curr := reconstructOptPattern 1 L N W_curr
   let ψ_next := mmseCombiner μ S_T G θ_curr 1
   let ρ_next := optWeight μ S_T G θ_curr 1 ψ_next
@@ -794,15 +968,17 @@ theorem exists_algorithm1_kkt_step_planarAperture2D :
     rw [matVecMul_smul, matVecMul_smul_left, matVecMul_outerProd, he₀_inner, one_smul, smul_smul]
     norm_num
   have hgain00 : channelGainVec μ S_T (G 0) (θ_curr 0) = e₀ := by
-    change channelGainVec μ S_T (fun _ ↦ M₀)
-      (truncatedPattern 1 L N (unpackFourierVec N (packFourierVec N w₀))) = e₀
-    rw [channelGainVec_const_planar2D 1 0 1 M₀ w₀ (hIntGreen 0)]
+    dsimp only [G, θ_curr, L]
+    simp only [Matrix.cons_val_zero]
+    rw [channelGainVec_const_reconstruct_planar2D W_curr 0 M₀ w₀
+      (by simp [W_curr, N]) (hIntGreen 0)]
     simpa [w₀] using hM0_mul_e0
   have hgain01 : channelGainVec μ S_T (G 0) (θ_curr 1) = 0 := by
     have hw₁0 : w₁ 0 = (1 / 2 : ℂ) • e₁ := by simp [w₁]
-    change channelGainVec μ S_T (fun _ ↦ M₀)
-      (truncatedPattern 1 L N (unpackFourierVec N (packFourierVec N w₁))) = 0
-    rw [channelGainVec_const_planar2D 1 0 1 M₀ w₁ (hIntGreen 0), hw₁0]
+    dsimp only [G, θ_curr, L]
+    simp only [Matrix.cons_val_zero]
+    rw [channelGainVec_const_reconstruct_planar2D W_curr 1 M₀ w₁
+      (by simp [W_curr, N]) (hIntGreen 0), hw₁0]
     dsimp only [M₀]
     rw [matVecMul_smul, matVecMul_smul_left, matVecMul_outerProd, he₀e₁, zero_smul, smul_zero,
       smul_zero]
@@ -886,5 +1062,404 @@ theorem exists_algorithm1_kkt_step_planarAperture2D :
     hpow_curr.le hμ hOrtho hIntBasis hIntGreen hkkt.1 hkkt.2.1.le hkkt.2.2.2.1
   exact ⟨2, N, G, 1, 1 / 2, W_curr, by norm_num, by simp [N, numFourierModes_apply], one_ne_zero,
     by norm_num, by rw [hpow_curr]; norm_num, hpow_curr.le, hkkt.1, hkkt.2.1, hstep.1, hstep.2⟩
+
+private theorem sumRate_two_ortho_planar2D
+    (μ : Measure (EuclideanSpace ℝ (Fin 3))) (S_T : Set (EuclideanSpace ℝ (Fin 3)))
+    (M₀ M₁ : Matrix (Fin 3) (Fin 3) ℂ)
+    (e₀ e₁ : EuclideanSpace ℂ (Fin 3)) (he₀ : ‖e₀‖ = 1) (he₁ : ‖e₁‖ = 1)
+    (θ : Fin 2 → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
+    (c₀ c₁ : ℝ)
+    (hg00 : channelGainVec μ S_T (fun _ ↦ M₀) (θ 0) = (c₀ : ℂ) • e₀)
+    (hg01 : channelGainVec μ S_T (fun _ ↦ M₀) (θ 1) = 0)
+    (hg11 : channelGainVec μ S_T (fun _ ↦ M₁) (θ 1) = (c₁ : ℂ) • e₁)
+    (hg10 : channelGainVec μ S_T (fun _ ↦ M₁) (θ 0) = 0) :
+    sumRate μ S_T ![fun _ ↦ M₀, fun _ ↦ M₁] θ 1 =
+      Real.logb 2 ((1 + c₀ ^ 2) * (1 + c₁ ^ 2)) := by
+  let G : Fin 2 → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ :=
+    ![fun _ ↦ M₀, fun _ ↦ M₁]
+  have hsinr : ∀ (k : Fin 2) (c : ℝ) (v : EuclideanSpace ℂ (Fin 3)), ‖v‖ = 1 →
+      alphaVec μ S_T G θ k = (c : ℂ) • v →
+      (∀ j ∈ Finset.univ.erase k, channelGainVec μ S_T (G k) (θ j) = 0) →
+      userRate μ S_T G θ 1 k = Real.logb 2 (1 + c ^ 2) := by
+    intro k c v hv hα hinter
+    rw [userRate_eq_logb_one_add_userSINR μ S_T G θ one_ne_zero k, userSINR_def]
+    have hJ : interferenceNoiseCov μ S_T G θ 1 k = 1 := by
+      rw [interferenceNoiseCov_def, Finset.sum_eq_zero (fun j hj ↦ by
+        rw [hinter j hj, outerProd_zero_left]), zero_add]
+      simp
+    rw [hJ, inv_one, matVecMul_one, hα, inner_smul_left, inner_smul_right,
+      inner_self_eq_norm_sq_to_K, hv, Complex.conj_ofReal]
+    simp [← pow_two, ← Complex.ofReal_pow]
+  have h0_erase : (Finset.univ.erase (0 : Fin 2)) = {1} := by decide
+  have h1_erase : (Finset.univ.erase (1 : Fin 2)) = {0} := by decide
+  have hr0 := hsinr 0 c₀ e₀ he₀ (by rw [alphaVec_def]; exact hg00)
+    (fun j hj ↦ by rw [h0_erase, Finset.mem_singleton] at hj; subst hj; exact hg01)
+  have hr1 := hsinr 1 c₁ e₁ he₁ (by rw [alphaVec_def]; exact hg11)
+    (fun j hj ↦ by rw [h1_erase, Finset.mem_singleton] at hj; subst hj; exact hg10)
+  rw [sumRate_def, Fin.sum_univ_two]
+  change userRate μ S_T G θ 1 0 + userRate μ S_T G θ 1 1 = _
+  rw [hr0, hr1, ← Real.logb_mul (by positivity) (by positivity)]
+
+private theorem alg1_counterexample_kkt_aux :
+    let N : Fin 3 → ℕ := ![1, 0, 0]
+    let μ := planarApertureMeasure 1 1
+    let S_T := planarAperture2D 1 1
+    let L : Fin 3 → ℝ := ![1, 1, 1]
+    let e₀ : EuclideanSpace ℂ (Fin 3) := EuclideanSpace.single 0 (1 : ℂ)
+    let e₁ : EuclideanSpace ℂ (Fin 3) := EuclideanSpace.single 1 (1 : ℂ)
+    let M₀ : Matrix (Fin 3) (Fin 3) ℂ := (2 : ℂ) • outerProd e₀ e₀
+    let M₁ : Matrix (Fin 3) (Fin 3) ℂ := (2 : ℂ) • outerProd e₁ e₁
+    let G : Fin 2 → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ :=
+      ![fun _ ↦ M₀, fun _ ↦ M₁]
+    let w₀ : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3) :=
+      fun n ↦ if n = 0 then (1 / 2 : ℂ) • e₀ else 0
+    let w₁ : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3) :=
+      fun n ↦ if n = 0 then (1 / 2 : ℂ) • e₁ else 0
+    let W_curr : Fin 2 → FourierVec N := ![packFourierVec N w₀, packFourierVec N w₁]
+    let θ_curr := reconstructOptPattern 1 L N W_curr
+    let ψ_curr : Fin 2 → EuclideanSpace ℂ (Fin 3) := ![((-2 + 2 * Complex.I) : ℂ) • e₀, 0]
+    let ρ_next := optWeight μ S_T G θ_curr 1 ψ_curr
+    let ψ_next := mmseCombiner μ S_T G θ_curr 1
+    let H := fun k ↦ packFourierVec N (effChannelMode μ S_T 1 L G ψ_next k)
+    let ζ_opt := optLagrangeMultiplier N ρ_next H (1 / 2)
+    let w₀_next : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3) :=
+      fun n ↦ if n = 0 then (1 / 10 : ℂ) • e₀ else 0
+    let w₁_next : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3) :=
+      fun n ↦ if n = 0 then (7 / 10 : ℂ) • e₁ else 0
+    ζ_opt = 3 / 7 ∧
+      qcqpTotalPower N (optWmmseFourierVec N ρ_next H ζ_opt) ≤ 1 / 2 ∧
+      optWmmseFourierVec N ρ_next H ζ_opt 0 = packFourierVec N w₀_next ∧
+      optWmmseFourierVec N ρ_next H ζ_opt 1 = packFourierVec N w₁_next := by
+  intro N μ S_T L e₀ e₁ M₀ M₁ G w₀ w₁ W_curr θ_curr ψ_curr ρ_next ψ_next H ζ_opt w₀_next w₁_next
+  have hIntGreen : ∀ k : Fin 2, ∀ n ∈ modeBox3D N,
+      IntegrableOn (fun s ↦ fourierBasis3D 1 L n s • G k s) S_T μ :=
+    fun k _ hn ↦ integrableOn_planar2D_const_mat M₀ M₁ k hn
+  have ⟨he₀_norm, he₁_norm, he₀_inner, he₁_inner, he₀e₁, he₁e₀⟩ :=
+    (show ‖e₀‖ = 1 ∧ ‖e₁‖ = 1 ∧ ⟪e₀, e₀⟫_ℂ = 1 ∧ ⟪e₁, e₁⟫_ℂ = 1 ∧
+      ⟪e₀, e₁⟫_ℂ = 0 ∧ ⟪e₁, e₀⟫_ℂ = 0 from planar2D_e0_e1_facts)
+  have hM0_mul_e0 : matVecMul M₀ ((1 / 2 : ℂ) • e₀) = e₀ := by
+    dsimp only [M₀]
+    rw [matVecMul_smul, matVecMul_smul_left, matVecMul_outerProd, he₀_inner, one_smul, smul_smul]
+    norm_num
+  have hM1_mul_e1 : matVecMul M₁ ((1 / 2 : ℂ) • e₁) = e₁ := by
+    dsimp only [M₁]
+    rw [matVecMul_smul, matVecMul_smul_left, matVecMul_outerProd, he₁_inner, one_smul, smul_smul]
+    norm_num
+  have hgain00 : channelGainVec μ S_T (G 0) (θ_curr 0) = e₀ := by
+    dsimp only [G, θ_curr, L]
+    simp only [Matrix.cons_val_zero]
+    rw [channelGainVec_const_reconstruct_planar2D W_curr 0 M₀ w₀
+      (by simp [W_curr, N]) (hIntGreen 0)]
+    simpa [w₀] using hM0_mul_e0
+  have hgain01 : channelGainVec μ S_T (G 0) (θ_curr 1) = 0 := by
+    have hw₁0 : w₁ 0 = (1 / 2 : ℂ) • e₁ := by simp [w₁]
+    dsimp only [G, θ_curr, L]
+    simp only [Matrix.cons_val_zero]
+    rw [channelGainVec_const_reconstruct_planar2D W_curr 1 M₀ w₁
+      (by simp [W_curr, N]) (hIntGreen 0), hw₁0]
+    dsimp only [M₀]
+    rw [matVecMul_smul, matVecMul_smul_left, matVecMul_outerProd, he₀e₁, zero_smul, smul_zero,
+      smul_zero]
+  have hgain11 : channelGainVec μ S_T (G 1) (θ_curr 1) = e₁ := by
+    dsimp only [G, θ_curr, L]
+    simp only [Matrix.cons_val_one, Matrix.cons_val_zero]
+    rw [channelGainVec_const_reconstruct_planar2D W_curr 1 M₁ w₁
+      (by simp [W_curr, N]) (hIntGreen 1)]
+    simpa [w₁] using hM1_mul_e1
+  have hgain10 : channelGainVec μ S_T (G 1) (θ_curr 0) = 0 := by
+    have hw₀0 : w₀ 0 = (1 / 2 : ℂ) • e₀ := by simp [w₀]
+    dsimp only [G, θ_curr, L]
+    simp only [Matrix.cons_val_one, Matrix.cons_val_zero]
+    rw [channelGainVec_const_reconstruct_planar2D W_curr 0 M₁ w₀
+      (by simp [W_curr, N]) (hIntGreen 1), hw₀0]
+    dsimp only [M₁]
+    rw [matVecMul_smul, matVecMul_smul_left, matVecMul_outerProd, he₁e₀, zero_smul, smul_zero,
+      smul_zero]
+  have hmse_curr_0 : userMSE μ S_T G θ_curr 1 ψ_curr 0 = 21 := by
+    have hc_norm : ‖((-2 + 2 * Complex.I) : ℂ)‖ ^ 2 = 8 := by
+      rw [Complex.sq_norm, Complex.normSq_apply]; norm_num
+    have h1mc : ‖(1 : ℂ) - starRingEnd ℂ ((-2 + 2 * Complex.I) : ℂ)‖ ^ 2 = 13 := by
+      have hre : ((1 : ℂ) - starRingEnd ℂ ((-2 + 2 * Complex.I) : ℂ)).re = 3 := by
+        simp; norm_num
+      have him : ((1 : ℂ) - starRingEnd ℂ ((-2 + 2 * Complex.I) : ℂ)).im = 2 := by simp
+      rw [Complex.sq_norm, Complex.normSq_apply, hre, him]; norm_num
+    have h0_erase : (Finset.univ.erase (0 : Fin 2)) = {1} := by decide
+    rw [userMSE_def, h0_erase, Finset.sum_singleton, hgain00, hgain01]
+    change ‖(1 : ℂ) - ⟪((-2 + 2 * Complex.I) : ℂ) • e₀, e₀⟫_ℂ‖ ^ 2 +
+        ‖⟪((-2 + 2 * Complex.I) : ℂ) • e₀, 0⟫_ℂ‖ ^ 2 +
+        1 ^ 2 * ‖((-2 + 2 * Complex.I) : ℂ) • e₀‖ ^ 2 = 21
+    rw [inner_smul_left, he₀_inner, mul_one, inner_zero_right, norm_zero, norm_smul, he₀_norm,
+      mul_one, hc_norm, h1mc]
+    norm_num
+  have hmse_curr_1 : userMSE μ S_T G θ_curr 1 ψ_curr 1 = 1 := by
+    have h1_erase : (Finset.univ.erase (1 : Fin 2)) = {0} := by decide
+    rw [userMSE_def, h1_erase, Finset.sum_singleton, hgain11, hgain10]
+    change ‖(1 : ℂ) - ⟪(0 : EuclideanSpace ℂ (Fin 3)), e₁⟫_ℂ‖ ^ 2 +
+        ‖⟪(0 : EuclideanSpace ℂ (Fin 3)), 0⟫_ℂ‖ ^ 2 +
+        1 ^ 2 * ‖(0 : EuclideanSpace ℂ (Fin 3))‖ ^ 2 = 1
+    simp
+  have hρ0 : ρ_next 0 = 1 / 21 := by
+    change optWeight μ S_T G θ_curr 1 ψ_curr 0 = 1 / 21
+    rw [optWeight_def, hmse_curr_0]; norm_num
+  have hρ1 : ρ_next 1 = 1 := by
+    change optWeight μ S_T G θ_curr 1 ψ_curr 1 = 1; rw [optWeight_def, hmse_curr_1]; norm_num
+  have hψ0 : ψ_next 0 = (1 / 2 : ℂ) • e₀ := by
+    have hcov_mul : matVecMul (totalCovMatrix μ S_T G θ_curr 1 0) ((1 / 2 : ℂ) • e₀) = e₀ := by
+      rw [totalCovMatrix_def, Fin.sum_univ_two, hgain00, hgain01, outerProd_zero_left, add_zero,
+        matVecMul_add_left, matVecMul_outerProd, matVecMul_smul_left, matVecMul_one,
+        inner_smul_right, he₀_inner, mul_one, smul_smul]
+      ext i; simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Complex.ofReal_one,
+        one_pow, one_mul]; ring
+    have hmul := congrArg (matVecMul (totalCovMatrix μ S_T G θ_curr 1 0)⁻¹) hcov_mul
+    rw [← matVecMul_mul, Matrix.nonsing_inv_mul _ (isUnit_det_totalCovMatrix μ S_T G θ_curr
+      one_ne_zero 0), matVecMul_one] at hmul
+    change mmseCombiner μ S_T G θ_curr 1 0 = _
+    rw [mmseCombiner_def, alphaVec_def, hgain00, ← hmul]
+  have hψ1 : ψ_next 1 = (1 / 2 : ℂ) • e₁ := by
+    have hcov_mul : matVecMul (totalCovMatrix μ S_T G θ_curr 1 1) ((1 / 2 : ℂ) • e₁) = e₁ := by
+      rw [totalCovMatrix_def, Fin.sum_univ_two, hgain10, hgain11, outerProd_zero_left, zero_add,
+        matVecMul_add_left, matVecMul_outerProd, matVecMul_smul_left, matVecMul_one,
+        inner_smul_right, he₁_inner, mul_one, smul_smul]
+      ext i; simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Complex.ofReal_one,
+        one_pow, one_mul]; ring
+    have hmul := congrArg (matVecMul (totalCovMatrix μ S_T G θ_curr 1 1)⁻¹) hcov_mul
+    rw [← matVecMul_mul, Matrix.nonsing_inv_mul _ (isUnit_det_totalCovMatrix μ S_T G θ_curr
+      one_ne_zero 1), matVecMul_one] at hmul
+    change mmseCombiner μ S_T G θ_curr 1 1 = _
+    rw [mmseCombiner_def, alphaVec_def, hgain11, ← hmul]
+  have hM0_conj : M₀.conjTranspose = M₀ := by
+    simp [M₀, conjTranspose_smul, outerProd_conjTranspose]
+  have hM1_conj : M₁.conjTranspose = M₁ := by
+    simp [M₁, conjTranspose_smul, outerProd_conjTranspose]
+  let h₀_mode : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3) := fun n ↦ if n = 0 then e₀ else 0
+  let h₁_mode : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3) := fun n ↦ if n = 0 then e₁ else 0
+  have hH0_eq : H 0 = packFourierVec N h₀_mode := by
+    ext ⟨⟨n, hn⟩, i⟩
+    simp only [H, packFourierVec_apply, effChannelMode_def]
+    change (matVecMul (greenFourierCoeff μ S_T 1 L (fun _ ↦ M₀) n).conjTranspose (ψ_next 0)) i =
+      h₀_mode n i
+    by_cases hn0 : n = 0
+    · subst hn0
+      rw [greenFourierCoeff_const_planar2D_zero 1 M₀, hM0_conj, hψ0, hM0_mul_e0]; simp [h₀_mode]
+    · rw [greenFourierCoeff_const_planar2D_of_ne_zero 1 (mem_modeBox3D_xy_eq_zero hn) hn0 M₀,
+        conjTranspose_zero, matVecMul_zero_left]; simp [h₀_mode, hn0]
+  have hH1_eq : H 1 = packFourierVec N h₁_mode := by
+    ext ⟨⟨n, hn⟩, i⟩
+    simp only [H, packFourierVec_apply, effChannelMode_def]
+    change (matVecMul (greenFourierCoeff μ S_T 1 L (fun _ ↦ M₁) n).conjTranspose (ψ_next 1)) i =
+      h₁_mode n i
+    by_cases hn0 : n = 0
+    · subst hn0
+      rw [greenFourierCoeff_const_planar2D_zero 1 M₁, hM1_conj, hψ1, hM1_mul_e1]; simp [h₁_mode]
+    · rw [greenFourierCoeff_const_planar2D_of_ne_zero 1 (mem_modeBox3D_xy_eq_zero hn) hn0 M₁,
+        conjTranspose_zero, matVecMul_zero_left]; simp [h₁_mode, hn0]
+  have hH0_norm : ‖H 0‖ = 1 := by
+    have hsq : ‖H 0‖ ^ 2 = 1 := by
+      rw [hH0_eq, norm_packFourierVec_sq, truncatedPower_def,
+        Finset.sum_eq_single_of_mem 0 (zero_mem_modeBox3D N) fun n _ hn ↦ by simp [h₀_mode, hn]]
+      simp [h₀_mode, he₀_norm]
+    nlinarith [norm_nonneg (H 0)]
+  have hH1_norm : ‖H 1‖ = 1 := by
+    have hsq : ‖H 1‖ ^ 2 = 1 := by
+      rw [hH1_eq, norm_packFourierVec_sq, truncatedPower_def,
+        Finset.sum_eq_single_of_mem 0 (zero_mem_modeBox3D N) fun n _ hn ↦ by simp [h₁_mode, hn]]
+      simp [h₁_mode, he₁_norm]
+    nlinarith [norm_nonneg (H 1)]
+  have hH0_inner : ⟪H 0, H 0⟫_ℂ = 1 := by rw [inner_self_eq_norm_sq_to_K, hH0_norm]; norm_num
+  have hH1_inner : ⟪H 1, H 1⟫_ℂ = 1 := by rw [inner_self_eq_norm_sq_to_K, hH1_norm]; norm_num
+  have hH01_inner : ⟪H 0, H 1⟫_ℂ = 0 := by
+    rw [hH0_eq, hH1_eq, inner_packFourierVec, modeInner_def,
+      Finset.sum_eq_single_of_mem 0 (zero_mem_modeBox3D N) fun n _ hn ↦ by simp [h₀_mode, hn]]
+    simp [h₀_mode, h₁_mode, he₀e₁]
+  have hH10_inner : ⟪H 1, H 0⟫_ℂ = 0 := by
+    rw [hH0_eq, hH1_eq, inner_packFourierVec, modeInner_def,
+      Finset.sum_eq_single_of_mem 0 (zero_mem_modeBox3D N) fun n _ hn ↦ by simp [h₁_mode, hn]]
+    simp [h₀_mode, h₁_mode, he₁e₀]
+  have hρ_nonneg : ∀ j : Fin 2, 0 ≤ ρ_next j :=
+    fun j ↦ (optWeight_pos μ S_T G θ_curr one_ne_zero ψ_curr j).le
+  have hW_at (ζ : ℝ) (hζ : 0 < ζ) :
+      optWmmseFourierVec N ρ_next H ζ 0 = (((1 / 21) / (1 / 21 + ζ) : ℝ) : ℂ) • H 0 ∧
+      optWmmseFourierVec N ρ_next H ζ 1 = ((1 / (1 + ζ) : ℝ) : ℂ) • H 1 := by
+    have hdet := isUnit_det_wmmseQcqpMatrix N ρ_next H hρ_nonneg hζ
+    have hm0 : fourierMatVecMul N (wmmseQcqpMatrix N ρ_next H ζ) (H 0) =
+        ((1 / 21 + ζ : ℝ) : ℂ) • H 0 := by
+      rw [wmmseQcqpMatrix_def, fourierMatVecMul_add_left, fourierMatVecMul_sum, Fin.sum_univ_two,
+        fourierMatVecMul_smul_left, fourierMatVecMul_smul_left, fourierMatVecMul_fourierOuterProd,
+        fourierMatVecMul_fourierOuterProd, fourierMatVecMul_smul_left, fourierMatVecMul_one,
+        hH0_inner, hH10_inner, hρ0, hρ1, one_smul, zero_smul, smul_zero, add_zero, ← add_smul]
+      congr 1; push_cast; ring
+    have hm1 : fourierMatVecMul N (wmmseQcqpMatrix N ρ_next H ζ) (H 1) =
+        ((1 + ζ : ℝ) : ℂ) • H 1 := by
+      rw [wmmseQcqpMatrix_def, fourierMatVecMul_add_left, fourierMatVecMul_sum, Fin.sum_univ_two,
+        fourierMatVecMul_smul_left, fourierMatVecMul_smul_left, fourierMatVecMul_fourierOuterProd,
+        fourierMatVecMul_fourierOuterProd, fourierMatVecMul_smul_left, fourierMatVecMul_one,
+        hH01_inner, hH1_inner, hρ0, hρ1, zero_smul, smul_zero, one_smul, zero_add, ← add_smul]
+      congr 1; push_cast; ring
+    have hinv0 := fourierMatVecMul_inv_eigenvec (wmmseQcqpMatrix N ρ_next H ζ) hdet (H 0)
+      (Complex.ofReal_ne_zero.mpr (by linarith)) hm0
+    have hinv1 := fourierMatVecMul_inv_eigenvec (wmmseQcqpMatrix N ρ_next H ζ) hdet (H 1)
+      (Complex.ofReal_ne_zero.mpr (by linarith)) hm1
+    refine ⟨?_, ?_⟩
+    · rw [optWmmseFourierVec_def, hρ0, hinv0, smul_smul, ← Complex.ofReal_inv,
+        ← Complex.ofReal_mul]; rfl
+    · rw [optWmmseFourierVec_def, hρ1, hinv1, smul_smul, ← Complex.ofReal_inv,
+        ← Complex.ofReal_mul]; rfl
+  have hpow_at_1_7 : (1 / 2 : ℝ) < qcqpTotalPower N (optWmmseFourierVec N ρ_next H (1 / 7)) := by
+    have ⟨hw0, hw1⟩ := hW_at (1 / 7) (by norm_num)
+    rw [qcqpTotalPower_def, Fin.sum_univ_two, hw0, hw1, norm_smul, norm_smul, hH0_norm, hH1_norm]
+    simp only [Complex.norm_real, mul_one, Real.norm_eq_abs]; norm_num
+  have hkkt := exists_pos_kkt_multiplier_of_lt_power N ρ_next H hρ_nonneg (by norm_num)
+    ⟨1 / 7, by norm_num, hpow_at_1_7⟩
+  have hpow_at_3_7 : qcqpTotalPower N (optWmmseFourierVec N ρ_next H (3 / 7)) = 1 / 2 := by
+    have ⟨hw0, hw1⟩ := hW_at (3 / 7) (by norm_num)
+    rw [qcqpTotalPower_def, Fin.sum_univ_two, hw0, hw1, norm_smul, norm_smul, hH0_norm, hH1_norm]
+    simp only [Complex.norm_real, mul_one, Real.norm_eq_abs]; norm_num
+  have hζ_eq : ζ_opt = 3 / 7 := (hkkt.2.2.1 (3 / 7) (by norm_num) hpow_at_3_7).symm
+  have hW_opt := hW_at (3 / 7) (by norm_num)
+  have hW0_opt : optWmmseFourierVec N ρ_next H ζ_opt 0 = (1 / 10 : ℂ) • H 0 := by
+    rw [hζ_eq, hW_opt.1]; congr 1; push_cast; norm_num
+  have hW1_opt : optWmmseFourierVec N ρ_next H ζ_opt 1 = (7 / 10 : ℂ) • H 1 := by
+    rw [hζ_eq, hW_opt.2]; congr 1; push_cast; norm_num
+  refine ⟨hζ_eq, hkkt.2.1.le, ?_, ?_⟩
+  · ext ⟨⟨n, hn⟩, i⟩
+    simp only [hW0_opt, hH0_eq, PiLp.smul_apply, packFourierVec_apply, smul_eq_mul]
+    by_cases hn0 : n = 0 <;> simp [h₀_mode, w₀_next, hn0]
+  · ext ⟨⟨n, hn⟩, i⟩
+    simp only [hW1_opt, hH1_eq, PiLp.smul_apply, packFourierVec_apply, smul_eq_mul]
+    by_cases hn0 : n = 0 <;> simp [h₁_mode, w₁_next, hn0]
+
+/-- **Counterexample to Single-Step Sum-Rate Monotonicity in Literal Printed Algorithm 1 Order**:
+On the genuine 2D planar Lebesgue aperture `(planarAperture2D 1 1, planarApertureMeasure 1 1)` with
+$K = 2$, $N_F = 2$ (`N = ![1, 0, 0]`), $\sigma = 1$, $P_{\mathrm{T}} = 1/2$, initial
+power-feasible pattern $\bm{\theta}^{\mathrm{curr}}$, and initial combiner
+$\bm{\psi}^{\mathrm{curr}} = ((-2 + 2\mathrm{i})\mathbf{e}_0, 0)$, executing the literal printed
+update order of Algorithm 1 (`CAP-MIMO-conference.tex`, lines 308–311)—updating
+$\bm{\rho}^{\mathrm{next}} = \bm{\rho}^{\mathrm{opt}}(\bm{\theta}^{\mathrm{curr}},
+\bm{\psi}^{\mathrm{curr}}) = (1/21, 1)$ **before** updating
+$\bm{\psi}^{\mathrm{next}} = \bm{\psi}^{\mathrm{mmse}}(\bm{\theta}^{\mathrm{curr}})$, and then
+solving the KKT subproblem $\mathcal{P}_5$ at the exact multiplier $\zeta^{\mathrm{opt}} = 3/7$—
+yields a power-feasible iterate $\bm{\theta}^{\mathrm{next}}$ whose true sum-rate **strictly
+decreases**: $R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{next}}) = \log_2(1924/625) < \log_2 4 =
+R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{curr}})$. This demonstrates why
+`sumRate_le_of_alternating_step` and `sumRate_le_reconstructOptPattern_of_kkt` update $\bm{\psi}$
+before $\bm{\rho}$. -/
+theorem errata_alg1_printed_order_sumRate_decrease_counterexample :
+    let N : Fin 3 → ℕ := ![1, 0, 0]
+    let μ := planarApertureMeasure 1 1
+    let S_T := planarAperture2D 1 1
+    let L : Fin 3 → ℝ := ![1, 1, 1]
+    let e₀ : EuclideanSpace ℂ (Fin 3) := EuclideanSpace.single 0 (1 : ℂ)
+    let e₁ : EuclideanSpace ℂ (Fin 3) := EuclideanSpace.single 1 (1 : ℂ)
+    let M₀ : Matrix (Fin 3) (Fin 3) ℂ := (2 : ℂ) • outerProd e₀ e₀
+    let M₁ : Matrix (Fin 3) (Fin 3) ℂ := (2 : ℂ) • outerProd e₁ e₁
+    let G : Fin 2 → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ :=
+      ![fun _ ↦ M₀, fun _ ↦ M₁]
+    let w₀ : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3) :=
+      fun n ↦ if n = 0 then (1 / 2 : ℂ) • e₀ else 0
+    let w₁ : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3) :=
+      fun n ↦ if n = 0 then (1 / 2 : ℂ) • e₁ else 0
+    let W_curr : Fin 2 → FourierVec N := ![packFourierVec N w₀, packFourierVec N w₁]
+    let θ_curr := reconstructOptPattern 1 L N W_curr
+    let ψ_curr : Fin 2 → EuclideanSpace ℂ (Fin 3) := ![((-2 + 2 * Complex.I) : ℂ) • e₀, 0]
+    let ρ_next := optWeight μ S_T G θ_curr 1 ψ_curr
+    let ψ_next := mmseCombiner μ S_T G θ_curr 1
+    let H := fun k ↦ packFourierVec N (effChannelMode μ S_T 1 L G ψ_next k)
+    let ζ_opt := optLagrangeMultiplier N ρ_next H (1 / 2)
+    let θ_next := reconstructOptPattern 1 L N (optWmmseFourierVec N ρ_next H ζ_opt)
+    IsPowerFeasible μ S_T (1 / 2) θ_curr ∧
+      IsPowerFeasible μ S_T (1 / 2) θ_next ∧
+      ζ_opt = 3 / 7 ∧
+      sumRate μ S_T G θ_curr 1 = Real.logb 2 4 ∧
+      sumRate μ S_T G θ_next 1 = Real.logb 2 (1924 / 625) ∧
+      sumRate μ S_T G θ_next 1 < sumRate μ S_T G θ_curr 1 := by
+  intro N μ S_T L e₀ e₁ M₀ M₁ G w₀ w₁ W_curr θ_curr ψ_curr ρ_next ψ_next H ζ_opt θ_next
+  let w₀_next : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3) :=
+    fun n ↦ if n = 0 then (1 / 10 : ℂ) • e₀ else 0
+  let w₁_next : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3) :=
+    fun n ↦ if n = 0 then (7 / 10 : ℂ) • e₁ else 0
+  have ⟨hζ_eq, hkkt_le, hW0_pack, hW1_pack⟩ := alg1_counterexample_kkt_aux
+  have hμ : μ S_T ≠ ⊤ := measure_ne_top _ _
+  have hOrtho : IsOrthonormalModeSet μ S_T 1 L (modeBox3D N : Set (Fin 3 → ℤ)) :=
+    isOrthonormalModeSet_planarApertureMeasure_modeBox3D one_pos one_pos (mul_one 1).symm 1 0
+  have hIntBasis : ∀ m ∈ modeBox3D N, ∀ n ∈ modeBox3D N,
+      IntegrableOn (fun s ↦ star (fourierBasis3D 1 L m s) * fourierBasis3D 1 L n s) S_T μ :=
+    fun m _ n _ ↦ integrableOn_star_fourierBasis3D_mul μ S_T one_pos L m n
+  have hIntGreen : ∀ k : Fin 2, ∀ n ∈ modeBox3D N,
+      IntegrableOn (fun s ↦ fourierBasis3D 1 L n s • G k s) S_T μ :=
+    fun k _ hn ↦ integrableOn_planar2D_const_mat M₀ M₁ k hn
+  have ⟨he₀_norm, he₁_norm, he₀_inner, he₁_inner, he₀e₁, he₁e₀⟩ :
+      ‖e₀‖ = 1 ∧ ‖e₁‖ = 1 ∧ ⟪e₀, e₀⟫_ℂ = 1 ∧ ⟪e₁, e₁⟫_ℂ = 1 ∧
+        ⟪e₀, e₁⟫_ℂ = 0 ∧ ⟪e₁, e₀⟫_ℂ = 0 := planar2D_e0_e1_facts
+  have hpow_curr : qcqpTotalPower N W_curr = 1 / 2 := qcqpTotalPower_two_single_eq_half
+  have hfeas_curr : IsPowerFeasible μ S_T (1 / 2) θ_curr :=
+    (isPowerFeasible_reconstructOptPattern_iff μ S_T 1 L N (1 / 2) W_curr hμ hOrtho hIntBasis).mpr
+      hpow_curr.le
+  have hfeas_next : IsPowerFeasible μ S_T (1 / 2) θ_next :=
+    (isPowerFeasible_reconstructOptPattern_iff μ S_T 1 L N (1 / 2) _ hμ hOrtho hIntBasis).mpr
+      hkkt_le
+  have hgain_c00 : channelGainVec μ S_T (fun _ ↦ M₀) (θ_curr 0) = (1 : ℂ) • e₀ := by
+    dsimp only [θ_curr, L]
+    rw [channelGainVec_const_reconstruct_planar2D
+      W_curr 0 M₀ w₀ (by simp [W_curr, N]) (hIntGreen 0)]
+    simp only [w₀, ↓reduceIte, M₀, one_smul]
+    rw [matVecMul_smul, matVecMul_smul_left, matVecMul_outerProd, he₀_inner, one_smul, smul_smul]
+    norm_num
+  have hgain_c01 : channelGainVec μ S_T (fun _ ↦ M₀) (θ_curr 1) = 0 := by
+    dsimp only [θ_curr, L]
+    rw [channelGainVec_const_reconstruct_planar2D
+      W_curr 1 M₀ w₁ (by simp [W_curr, N]) (hIntGreen 0)]
+    simp only [w₁, ↓reduceIte, M₀]
+    rw [matVecMul_smul, matVecMul_smul_left, matVecMul_outerProd, he₀e₁, zero_smul, smul_zero,
+      smul_zero]
+  have hgain_c11 : channelGainVec μ S_T (fun _ ↦ M₁) (θ_curr 1) = (1 : ℂ) • e₁ := by
+    dsimp only [θ_curr, L]
+    rw [channelGainVec_const_reconstruct_planar2D
+      W_curr 1 M₁ w₁ (by simp [W_curr, N]) (hIntGreen 1)]
+    simp only [w₁, ↓reduceIte, M₁, one_smul]
+    rw [matVecMul_smul, matVecMul_smul_left, matVecMul_outerProd, he₁_inner, one_smul, smul_smul]
+    norm_num
+  have hgain_c10 : channelGainVec μ S_T (fun _ ↦ M₁) (θ_curr 0) = 0 := by
+    dsimp only [θ_curr, L]
+    rw [channelGainVec_const_reconstruct_planar2D
+      W_curr 0 M₁ w₀ (by simp [W_curr, N]) (hIntGreen 1)]
+    simp only [w₀, ↓reduceIte, M₁]
+    rw [matVecMul_smul, matVecMul_smul_left, matVecMul_outerProd, he₁e₀, zero_smul, smul_zero,
+      smul_zero]
+  have hgain_n00 : channelGainVec μ S_T (fun _ ↦ M₀) (θ_next 0) = ((1 / 5 : ℝ) : ℂ) • e₀ := by
+    dsimp only [θ_next, L]
+    rw [channelGainVec_const_reconstruct_planar2D _ 0 M₀ w₀_next hW0_pack (hIntGreen 0)]
+    simp only [w₀_next, ↓reduceIte, M₀]
+    rw [matVecMul_smul, matVecMul_smul_left, matVecMul_outerProd, he₀_inner, one_smul, smul_smul]
+    congr 1; push_cast; norm_num
+  have hgain_n01 : channelGainVec μ S_T (fun _ ↦ M₀) (θ_next 1) = 0 := by
+    dsimp only [θ_next, L]
+    rw [channelGainVec_const_reconstruct_planar2D _ 1 M₀ w₁_next hW1_pack (hIntGreen 0)]
+    simp only [w₁_next, ↓reduceIte, M₀]
+    rw [matVecMul_smul, matVecMul_smul_left, matVecMul_outerProd, he₀e₁, zero_smul, smul_zero,
+      smul_zero]
+  have hgain_n11 : channelGainVec μ S_T (fun _ ↦ M₁) (θ_next 1) = ((7 / 5 : ℝ) : ℂ) • e₁ := by
+    dsimp only [θ_next, L]
+    rw [channelGainVec_const_reconstruct_planar2D _ 1 M₁ w₁_next hW1_pack (hIntGreen 1)]
+    simp only [w₁_next, ↓reduceIte, M₁]
+    rw [matVecMul_smul, matVecMul_smul_left, matVecMul_outerProd, he₁_inner, one_smul, smul_smul]
+    congr 1; push_cast; norm_num
+  have hgain_n10 : channelGainVec μ S_T (fun _ ↦ M₁) (θ_next 0) = 0 := by
+    dsimp only [θ_next, L]
+    rw [channelGainVec_const_reconstruct_planar2D _ 0 M₁ w₀_next hW0_pack (hIntGreen 1)]
+    simp only [w₀_next, ↓reduceIte, M₁]
+    rw [matVecMul_smul, matVecMul_smul_left, matVecMul_outerProd, he₁e₀, zero_smul, smul_zero,
+      smul_zero]
+  have hrate_curr : sumRate μ S_T G θ_curr 1 = Real.logb 2 4 := by
+    have h := sumRate_two_ortho_planar2D μ S_T M₀ M₁ e₀ e₁ he₀_norm he₁_norm θ_curr 1 1
+      hgain_c00 hgain_c01 hgain_c11 hgain_c10
+    norm_num at h; exact h
+  have hrate_next : sumRate μ S_T G θ_next 1 = Real.logb 2 (1924 / 625) := by
+    have h := sumRate_two_ortho_planar2D μ S_T M₀ M₁ e₀ e₁ he₀_norm he₁_norm θ_next (1 / 5) (7 / 5)
+      hgain_n00 hgain_n01 hgain_n11 hgain_n10
+    norm_num at h; exact h
+  have hlt : sumRate μ S_T G θ_next 1 < sumRate μ S_T G θ_curr 1 := by
+    rw [hrate_next, hrate_curr]
+    exact Real.logb_lt_logb (by norm_num) (by norm_num) (by norm_num)
+  exact ⟨hfeas_curr, hfeas_next, hζ_eq, hrate_curr, hrate_next, hlt⟩
 
 end Papers.arxiv_2203_14264

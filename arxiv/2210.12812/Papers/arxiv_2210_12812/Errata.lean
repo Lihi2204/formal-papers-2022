@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,8 +27,7 @@ non-vacuity witnesses exercising the main theorems on non-degenerate `2 × 2` ga
 ## Main declarations
 
 * `erratum_ncnc_midpoint_softmax`: midpoint softmax evaluation in `NPG_background.tex` line 49.
-* `erratum_vanilla_npg_nu_sign`: partition-function sign in `Formulation.tex` eq.
-  `\eqref{equ:vanilla_NPG_2}` (line 74).
+* `erratum_vanilla_npg_nu_sign`: partition-function sign in `Formulation.tex` Eq. (2.6) (line 74).
 * `erratum_mwu_entropy_grad_sign`: entropy-gradient sign in `Appendix.tex` lines 100–115.
 * `erratum_l2_maxNorm_missing_dim`: missing action-dimension factor in the `ℓ²` max-norm bound of
   `Appendix.tex` lines 239 and 414.
@@ -37,22 +36,25 @@ non-vacuity witnesses exercising the main theorems on non-degenerate `2 × 2` ga
 * `erratum_monotone_V0_theta_t_typo`: iterate-index typo `θ^t` in `V_0` of `General_Monotone.tex`
   line 133 and `Appendix.tex` lines 1040, 1187.
 * `erratum_unreg_boundary_no_finite_param_NE`: non-existence of exact finite-parameter equilibria
-  at `τ = 0` for boundary equilibria (`Markov.tex` line 143 `\label{lemma:exist_para_NE}`,
-  `Appendix.tex` lines 1265 `\label{lemma:func_approx_monotone}` and 1780
-  `\label{lemma:exist_para_NE_FA}`).
+  at `τ = 0` for boundary equilibria (`Markov.tex` line 143 Lemma 6.2, `Appendix.tex` lines 1265
+  Lemma D.8 and 1780 Lemma E.7).
 * `erratum_markov_def_para_eps_NE_unsat`: unsatisfiability of the printed inequality direction in
   `Markov.tex` line 119.
 * `erratum_markov_param_sensitivity_tau_sq`: missing `1 / τ²` exponent in `Appendix.tex`
   lines 1470–1474.
+* `erratum_monotone_entropy_not_lipschitz`: non-Lipschitzness of Shannon entropy on the simplex
+  and independence of `IsLipschitzCosts` from Assumption 5.1 (`Appendix.tex` lines 992–994).
+* `erratum_markov_sign_inconsistency`: sign inconsistencies in `Markov.tex` lines 24, 52, 173, 189,
+  249 and `Appendix.tex` lines 1602, 1684, 1727, 1741–1767.
 * `nonvacuous_tabular_matrix_game`, `nonvacuous_fa_matrix_game`, `nonvacuous_monotone_game`,
   `nonvacuous_markov_game`: joint intended-domain non-vacuity witnesses on non-degenerate `2 × 2`
   games across all four settings.
 
 ## Source correspondence
 
-Every erratum theorem corresponds 1-to-1 with the numbered items in
+Every discrepancy witness corresponds 1-to-1 with the numbered items in
 `README.md#formalization-notes` and the compiled LaTeX sources in
-`arXiv:2210.12812` (`NPG_background.tex`, `Formulation.tex`, `FA_Matrix.tex`,
+`arXiv:2210.12812v1` (`NPG_background.tex`, `Formulation.tex`, `FA_Matrix.tex`,
 `General_Monotone.tex`, `Markov.tex`, `Appendix.tex`).
 
 ## Formalization Notes
@@ -61,7 +63,7 @@ This module provides the compiling witnesses referenced throughout
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology ProbabilityTheory InformationTheory GameTheory
 open scoped BigOperators ENNReal Matrix Matrix.Norms.Elementwise
@@ -137,7 +139,7 @@ private lemma matchingPennies_frobSq :
 
 /-! ### Part 1: Compiling Counterexamples for Verified Compiled-Source Discrepancies -/
 
-/-- **Erratum 1 (`NPG_background.tex` line 49, proof of `\label{lemma:ncnc}`)**:
+/-- **Erratum 1 (`NPG_background.tex` line 49, proof of Lemma 2.2)**:
 for `θ₁ = (0, 0)` and `θ₂ = (log 4, log 9)`, the midpoint softmax `g_{(θ₁ + θ₂)/2}` equals
 `(2/5, 3/5)`, not `(1/3, 2/3)`. -/
 theorem erratum_ncnc_midpoint_softmax :
@@ -171,9 +173,9 @@ theorem erratum_ncnc_midpoint_softmax :
   have h0 := congrFun hne 0
   norm_num at h0
 
-/-- **Erratum 2 (`Formulation.tex` eq. `\eqref{equ:vanilla_NPG_2}`, line 74)**:
+/-- **Erratum 2 (`Formulation.tex`, Eq. (2.6), line 74)**:
 for `Q = 0`, `τ = 1`, `η = 1`, `θ = 0`, `ν = 0`, the printed right-hand side of
-`\eqref{equ:vanilla_NPG_2}` (with `-η τ (log ∑ e^{ν(b')} - 1)`) evaluates to `1 - log 2`,
+Eq. (2.6) (with `-η τ (log ∑ e^{ν(b')} - 1)`) evaluates to `1 - log 2`,
 whereas the Fisher-NPG update `vanillaNPGStepNu` evaluates to `log 2 - 1 ≠ 1 - log 2`. -/
 theorem erratum_vanilla_npg_nu_sign :
     let Q : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of fun _ _ ↦ (0 : ℝ)
@@ -271,8 +273,8 @@ theorem erratum_mwu_entropy_grad_sign :
     rw [pairKL_def, discreteKLDiv_self]; linarith
   exact ⟨hgS, hhS, hg, hh, hsaddle, by linarith, by linarith⟩
 
-/-- **Erratum 4 (`Appendix.tex` lines 239 and 414, proofs of `\label{thm:Para_conv_MWU}` and
-`\label{thm:param_con}`)**:
+/-- **Erratum 4 (`Appendix.tex` lines 239 and 414, proofs of Theorem B.6 and
+Theorem 3.4)**:
 for `Q = [[1, -1], [1, -1]]` (`‖Q‖ = 1`) and valid probability distributions `h₁ = (1, 0)`,
 `h₂ = (0, 1)`, `‖Q (h₁ - h₂)‖₂² = 8 > 4 = ‖Q‖² ‖h₁ - h₂‖₁²`. -/
 theorem erratum_l2_maxNorm_missing_dim :
@@ -304,7 +306,7 @@ theorem erratum_l2_maxNorm_missing_dim :
 /-- **Erratum 5 (`FA_Matrix.tex` lines 166–173)**:
 under Assumption 4.1 (`Φ = [M | 0]` with invertible `M`), rescaling `M₁ = c · I₁` (`c > 0`) leaves
 the initial policy `z₀` and saddle point `z*` invariant while scaling `‖θ₁ - θ*‖₂²` by `c⁻²`, so
-for sufficiently small `c > 0` the first iterate strictly violates the unscaled Theorem 3.3 bound.
+for sufficiently small `c > 0` the first iterate strictly violates the unscaled Theorem 3.4 bound.
 -/
 theorem erratum_fa_matrix_missing_feature_scale :
     let Q : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ := Matrix.of fun a b ↦
@@ -453,8 +455,8 @@ theorem erratum_fa_matrix_missing_feature_scale :
   · rw [hQnorm]; dsimp only [η]; norm_num
   · rw [hV0_eq, hθ_sq]; linarith [l2NormSq_nonneg (s1.ν - νStar)]
 
-/-- **Erratum 6 (`General_Monotone.tex` line 133 `\label{thm:eg_og_conv_mono}`, `Appendix.tex`
-lines 1040 `\label{prop:pp_conv_mono}` and 1187 `\label{thm:eg_conv_mono}`)**:
+/-- **Erratum 6 (`General_Monotone.tex` line 133, Theorem 5.3; `Appendix.tex`
+lines 1040, Theorem D.6, and 1187, Theorem D.7)**:
 for `ι = Fin 1`, `A = Fin 2`, constant zero cost `f = 0`, `F = 0` (`L = 0`), `τ = 1`, `η = 1/4`,
 and `θ₀ = (1, 0)`, at `t = 5` the printed `V₀(t)` using `θ^t` instead of `θ^0` is strictly
 violated by Optimistic NPG, Extragradient NPG, and Proximal Point NPG. -/
@@ -512,8 +514,8 @@ theorem erratum_monotone_V0_theta_t_typo :
   · rwa [hogda_eq 5, hogda_eq 6]
   · rwa [heg_eq 5, heg_eq 6]
 
-/-- **Erratum 7 (`Markov.tex` line 143 `\label{lemma:exist_para_NE}`, `Appendix.tex` lines 1265
-`\label{lemma:func_approx_monotone}` and 1780 `\label{lemma:exist_para_NE_FA}`)**:
+/-- **Erratum 7 (`Markov.tex` line 143, Lemma 6.2; `Appendix.tex` lines 1265,
+Lemma D.8, and 1780, Lemma E.7)**:
 at `τ = 0`, an exact (`ε = 0`) finite-parameter softmax equilibrium need not exist when the unique
 equilibrium lies on the boundary of the simplex, across tabular Markov games, linear-FA Markov
 games, and linear-FA monotone games. -/
@@ -649,7 +651,7 @@ theorem erratum_markov_def_para_eps_NE_unsat {S A B : Type*}
   have h1 := (h s θTilde νTilde).1
   linarith
 
-/-- **Erratum 9 (`Appendix.tex` lines 1470–1474, proof of `\label{thm:Markov_game_convergence}`)**:
+/-- **Erratum 9 (`Appendix.tex` lines 1470–1474, proof of Theorem 6.3)**:
 for `1 × 1` matrices `Q₁ = [1]`, `Q₂ = [0]` and `τ = 1/4`,
 `‖θ*_{Q₁} - θ*_{Q₂}‖₂² = 16`, strictly exceeding both printed `1 / τ` bounds (`4` and `8`). -/
 theorem erratum_markov_param_sensitivity_tau_sq :
@@ -692,6 +694,192 @@ theorem erratum_markov_param_sensitivity_tau_sq :
   refine ⟨hl2_param, hl2_rhs, by linarith, fun C ↦ ?_⟩
   rw [hfrob2, hfrob12, hl2_param]
   constructor <;> dsimp only [τ] <;> norm_num
+
+/-- **Erratum 10 (`Appendix.tex` lines 992–994, proof of Corollary 5.5)**:
+1. Shannon entropy `shannonEntropy` is not globally Lipschitz on the probability simplex (`Fin 2`),
+   so `f_i^τ(g) = f_i(g) - τ H(g_i)` is not Lipschitz on `Δ^N` despite being continuous on a
+   compact domain.
+2. Assumption 5.1 (`IsPseudoGradientOn f F`, `IsMonotonePseudoGrad F`, `IsSmoothPseudoGrad 0 F`)
+   does not imply `IsLipschitzCosts M f` for any `M : ℝ`, because `IsPseudoGradientOn` only
+   constrains `∂f_i/∂g_i`. -/
+theorem erratum_monotone_entropy_not_lipschitz :
+    (¬ ∃ M : ℝ, ∀ p q : Fin 2 → ℝ, IsProbDist p → IsProbDist q →
+      |shannonEntropy p - shannonEntropy q| ≤ M * l2Dist p q) ∧
+    (¬ ∀ (f : Fin 2 → (Fin 2 → Fin 2 → ℝ) → ℝ) (F : (Fin 2 → Fin 2 → ℝ) → (Fin 2 → Fin 2 → ℝ)),
+      IsPseudoGradientOn f F → IsMonotonePseudoGrad F → IsSmoothPseudoGrad 0 F →
+        ∃ M : ℝ, IsLipschitzCosts M f) := by
+  constructor
+  · rintro ⟨M, hM⟩
+    set K : ℝ := |M| + 2
+    have hK : 2 ≤ K := by dsimp only [K]; linarith [abs_nonneg M]
+    set δ : ℝ := (Real.exp (2 * K))⁻¹
+    have hδ_pos : 0 < δ := inv_pos.mpr (Real.exp_pos _)
+    have hexp_gt : (2 : ℝ) < Real.exp (2 * K) := by
+      have h1 := Real.add_one_le_exp (2 * K)
+      linarith
+    have hδ_lt : δ < 1 / 2 := by
+      dsimp only [δ]
+      rw [inv_lt_iff_one_lt_mul₀ (Real.exp_pos _)]
+      linarith
+    have hp : IsProbDist (![1, 0] : Fin 2 → ℝ) := isProbDist_fin2 zero_le_one le_rfl (by norm_num)
+    have hq : IsProbDist (![1 - δ, δ] : Fin 2 → ℝ) :=
+      isProbDist_fin2 (by linarith) hδ_pos.le (by ring)
+    have hHp : shannonEntropy (![1, 0] : Fin 2 → ℝ) = 0 := by
+      rw [shannonEntropy_eq_neg_sum_mul_log, Fin.sum_univ_two]
+      simp
+    have hHq_ge : 2 * K * δ ≤ shannonEntropy (![1 - δ, δ] : Fin 2 → ℝ) := by
+      rw [shannonEntropy_eq_neg_sum_mul_log, Fin.sum_univ_two]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+      have hlog1 : Real.log (1 - δ) ≤ 0 := Real.log_nonpos (by linarith) (by linarith)
+      have hterm1 : 0 ≤ -((1 - δ) * Real.log (1 - δ)) :=
+        neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos (by linarith) hlog1)
+      have hlogδ : Real.log δ = -(2 * K) := by
+        dsimp only [δ]; rw [Real.log_inv, Real.log_exp]
+      have heq : -( (1 - δ) * Real.log (1 - δ) + δ * Real.log δ ) =
+          -((1 - δ) * Real.log (1 - δ)) + 2 * K * δ := by
+        rw [hlogδ]; ring
+      linarith
+    have hdist_le : l2Dist (![1 - δ, δ] : Fin 2 → ℝ) ![1, 0] ≤ 2 * δ := by
+      have hsq : l2Dist (![1 - δ, δ] : Fin 2 → ℝ) ![1, 0] ^ 2 ≤ (2 * δ) ^ 2 := by
+        rw [← l2NormSq_sub_eq_l2Dist_sq, l2NormSq_apply, Fin.sum_univ_two]
+        simp only [Pi.sub_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
+        nlinarith [sq_nonneg δ]
+      have hrt := Real.sqrt_le_sqrt hsq
+      rw [Real.sqrt_sq (l2Dist_nonneg _ _), Real.sqrt_sq (by linarith)] at hrt
+      exact hrt
+    have hbd := hM ![1 - δ, δ] ![1, 0] hq hp
+    have hM_le : M * l2Dist (![1 - δ, δ] : Fin 2 → ℝ) ![1, 0] ≤ |M| * (2 * δ) := by
+      calc M * l2Dist (![1 - δ, δ] : Fin 2 → ℝ) ![1, 0]
+          ≤ |M| * l2Dist (![1 - δ, δ] : Fin 2 → ℝ) ![1, 0] :=
+            mul_le_mul_of_nonneg_right (le_abs_self M) (l2Dist_nonneg _ _)
+        _ ≤ |M| * (2 * δ) := mul_le_mul_of_nonneg_left hdist_le (abs_nonneg M)
+    have habs : shannonEntropy (![1 - δ, δ] : Fin 2 → ℝ) ≤
+        |shannonEntropy (![1 - δ, δ] : Fin 2 → ℝ) - shannonEntropy (![1, 0] : Fin 2 → ℝ)| := by
+      rw [hHp, sub_zero]
+      exact le_abs_self _
+    have hcontra : 2 * K * δ ≤ |M| * (2 * δ) := hHq_ge.trans (habs.trans (hbd.trans hM_le))
+    have : K ≤ |M| := by nlinarith
+    dsimp only [K] at this
+    linarith
+  · intro h
+    let f : Fin 2 → (Fin 2 → Fin 2 → ℝ) → ℝ := fun i z ↦
+      if i = 0 then (if z 1 0 = 0 then 0 else 1) else 0
+    let F : (Fin 2 → Fin 2 → ℝ) → (Fin 2 → Fin 2 → ℝ) := 0
+    have hgrad : IsPseudoGradientOn f F := fun z _ i ↦ by
+      fin_cases i
+      · dsimp
+        have hconst : (fun g : Fin 2 → ℝ ↦ f 0 (Function.update z 0 g)) =
+            fun _ ↦ if z 1 0 = 0 then (0 : ℝ) else 1 := by
+          ext g; simp [f]
+        have hzero : monoVecInnerCLM (F z 0) = 0 := by
+          ext v; simp [F, vecInner_apply]
+        rw [hconst, hzero]
+        exact hasFDerivAt_const _ _
+      · dsimp
+        have hconst : (fun g : Fin 2 → ℝ ↦ f 1 (Function.update z 1 g)) = fun _ ↦ (0 : ℝ) := by
+          ext g; simp [f]
+        have hzero : monoVecInnerCLM (F z 1) = 0 := by
+          ext v; simp [F, vecInner_apply]
+        rw [hconst, hzero]
+        exact hasFDerivAt_const _ _
+    have hmono : IsMonotonePseudoGrad F := fun z z' _ _ ↦ by
+      simp [F, profileInner_def, vecInner_apply]
+    have hsmooth : IsSmoothPseudoGrad 0 F := fun z z' _ _ ↦ by
+      simp [F, profileL2NormSq_def, l2NormSq_apply]
+    obtain ⟨M, hM⟩ := h f F hgrad hmono hsmooth
+    let δ : ℝ := (2 * (|M| + 1))⁻¹
+    have hδ_pos : 0 < δ := inv_pos.mpr (by positivity)
+    have hδ_lt : δ < 1 := by
+      dsimp only [δ]
+      rw [inv_lt_one_iff₀]; right; linarith [abs_nonneg M]
+    let z : Fin 2 → Fin 2 → ℝ := ![ ![1, 0], ![0, 1] ]
+    let z' : Fin 2 → Fin 2 → ℝ := ![ ![1, 0], ![δ, 1 - δ] ]
+    have hz : IsProfileProbDist z := fun i ↦ by
+      fin_cases i
+      · exact isProbDist_fin2 zero_le_one le_rfl (by norm_num)
+      · exact isProbDist_fin2 le_rfl zero_le_one (by norm_num)
+    have hz' : IsProfileProbDist z' := fun i ↦ by
+      fin_cases i
+      · exact isProbDist_fin2 zero_le_one le_rfl (by norm_num)
+      · exact isProbDist_fin2 hδ_pos.le (by linarith) (by ring)
+    have hf_diff : |f 0 z' - f 0 z| = 1 := by
+      have hz10 : z 1 0 = 0 := by simp [z]
+      have hz'10 : z' 1 0 = δ := by simp [z']
+      simp [f, hz10, hz'10, hδ_pos.ne']
+    have hdist_le : Real.sqrt (profileL2NormSq (z' - z)) ≤ 2 * δ := by
+      have hsq : profileL2NormSq (z' - z) ≤ (2 * δ) ^ 2 := by
+        rw [profileL2NormSq_def, Fin.sum_univ_two, l2NormSq_apply, l2NormSq_apply,
+          Fin.sum_univ_two, Fin.sum_univ_two]
+        simp only [Pi.sub_apply, z', z, Matrix.cons_val_zero, Matrix.cons_val_one]
+        nlinarith [sq_nonneg δ]
+      exact (Real.sqrt_le_sqrt hsq).trans_eq (Real.sqrt_sq (by positivity))
+    have hbd := hM 0 z' z hz' hz
+    rw [hf_diff] at hbd
+    have hM_lt : M * Real.sqrt (profileL2NormSq (z' - z)) < 1 := by
+      calc M * Real.sqrt (profileL2NormSq (z' - z))
+          ≤ |M| * Real.sqrt (profileL2NormSq (z' - z)) :=
+            mul_le_mul_of_nonneg_right (le_abs_self M) (Real.sqrt_nonneg _)
+        _ ≤ |M| * (2 * δ) := mul_le_mul_of_nonneg_left hdist_le (abs_nonneg M)
+        _ = |M| / (|M| + 1) := by
+            dsimp only [δ]
+            have hne : |M| + 1 ≠ 0 := by linarith [abs_nonneg M]
+            field_simp [hne]
+        _ < 1 := by
+            rw [div_lt_one (by linarith [abs_nonneg M])]
+            linarith
+    linarith
+
+/-- **Erratum 11 (`Markov.tex` lines 24, 52, 173, 189, 249 and `Appendix.tex` lines 1602, 1684,
+1727, 1741–1767)**:
+1. Under the literal Eq. (6.4) integrand `r_t - τ log g + τ log h` (`Markov.tex` line 173), whose
+   expectation is `gᵀ Q h + τ H(g) - τ H(h)`, for `Q = 0`, `τ = 1/2` (`0 < τ < 1` per
+   `Markov.tex` line 176), and `h = (1/2, 1/2)`, the boundary policy `(1, 0)` gives strictly lower
+   Player 1 objective than the interior uniform policy `(1/2, 1/2)` (`-(1/2) log 2 < 0`), whereas
+   under `entrRegMatrixPayoff` (`gᵀ Q h - τ H(g) + τ H(h)`), `(1/2, 1/2)` is the unique saddle
+   point.
+2. Under Eq. (6.6) `f_τ(Q; g, h) := -gᵀ Q h - τ H(g) + τ H(h)` (`Markov.tex` line 189) used
+   unnegated in `Q_{t+1} = r + γ E[f_τ]` (`Markov.tex` line 249), for `r ≡ 1`, `γ = 1/2`, `τ = 0`,
+   and `Q_0 ≡ 1`, one step yields `1/2 < 1` rather than advancing toward `Q* = 2`. -/
+theorem erratum_markov_sign_inconsistency :
+    let Q0 : Matrix (Fin 2) (Fin 2) ℝ := 0
+    let u : Fin 2 → ℝ := ![1 / 2, 1 / 2]
+    let e0 : Fin 2 → ℝ := ![1, 0]
+    (matrixPayoff Q0 e0 u + (1 / 2 : ℝ) * shannonEntropy e0 - (1 / 2 : ℝ) * shannonEntropy u <
+      matrixPayoff Q0 u u + (1 / 2 : ℝ) * shannonEntropy u - (1 / 2 : ℝ) * shannonEntropy u) ∧
+      entrRegMatrixSaddle Q0 (1 / 2) = (u, u) ∧
+      (let f_lit : Matrix (Fin 1) (Fin 1) ℝ → (Fin 1 → ℝ) → (Fin 1 → ℝ) → ℝ :=
+        fun Q g h ↦ -matrixPayoff Q g h
+      1 + (1 / 2 : ℝ) * f_lit (Matrix.of fun _ _ ↦ (1 : ℝ)) ![1] ![1] = (1 / 2 : ℝ)) := by
+  intro Q0 u e0
+  have he0_ent : shannonEntropy e0 = 0 := by
+    rw [shannonEntropy_eq_neg_sum_mul_log, Fin.sum_univ_two]
+    simp [e0]
+  have hu_ent : shannonEntropy u = Real.log 2 := by
+    have hu_eq : u = fun _ : Fin 2 ↦ (Fintype.card (Fin 2) : ℝ)⁻¹ := by
+      ext a; fin_cases a <;> norm_num [u]
+    rw [hu_eq, shannonEntropy_uniform, Fintype.card_fin]
+    norm_num
+  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  refine ⟨?_, ?_, ?_⟩
+  · have hQ : ∀ g h, matrixPayoff Q0 g h = 0 := fun g h ↦ by simp [matrixPayoff_def, Q0]
+    rw [hQ, hQ, he0_ent, hu_ent]
+    linarith
+  · have hu_prob : IsProbDist u := isProbDist_fin2 (by norm_num) (by norm_num) (by norm_num)
+    have hu_eq : u = softmax (0 : Fin 2 → ℝ) := by
+      ext a; fin_cases a <;> norm_num [u]
+    have hsp : IsSaddlePointOn {p : Fin 2 → ℝ | IsProbDist p} {q : Fin 2 → ℝ | IsProbDist q}
+        (entrRegMatrixPayoff Q0 (1 / 2)) u u := by
+      rw [entrRegMatrixPayoff_saddle_iff_softmax Q0 (by norm_num) hu_prob hu_prob]
+      constructor
+      · rw [hu_eq]; congr 1; ext a; simp [Q0]
+      · rw [hu_eq]; congr 1; ext b; simp [Q0]
+    obtain ⟨_, h⟩ := existsUnique_entrRegMatrixSaddle Q0 (by norm_num : (0 : ℝ) < 1 / 2)
+    have hspec := entrRegMatrixSaddle_spec Q0 (by norm_num : (0 : ℝ) ≤ 1 / 2)
+    exact (h.2 _ ⟨hspec.1, hspec.2.1, hspec.2.2⟩).trans
+      (h.2 (u, u) ⟨hu_prob, hu_prob, hsp⟩).symm
+  · intro f_lit
+    simp [f_lit, matrixPayoff_def]
+    norm_num
 
 /-! ### Part 2: Joint Intended-Domain Non-Vacuity Witnesses (`2 × 2` Non-Degenerate Games) -/
 
@@ -964,7 +1152,7 @@ theorem nonvacuous_monotone_game :
     rw [lt_div_iff₀ hdenom_pos]; dsimp only [η]; linarith
   obtain ⟨T, hT⟩ := exists_nat_ge
     ((1 / (η * (1 / (4 * (Fintype.card (Fin 2) : ℝ) * Real.log (Fintype.card (Fin 2)))))) *
-      Real.log (32 * (4 : ℝ) ^ 2 * (Fintype.card (Fin 2) : ℝ) *
+      Real.log (8 * (monotoneGradBound F 2) ^ 2 * (Fintype.card (Fin 2) : ℝ) *
         Real.log (Fintype.card (Fin 2)) / (1 : ℝ) ^ 2))
   exact ⟨hgrad, hmono, hsmooth, hlip,
     ⟨zStar, hne_reg,
@@ -974,8 +1162,8 @@ theorem nonvacuous_monotone_game :
         hsmooth hzStar hsm hpp t).1⟩,
       fun t ↦ (thm_eg_conv_mono (L := 2) (by norm_num) hτ hη hstep_eg hmono hsmooth
         hzStar hsm θ₀ t).1⟩,
-    ⟨T, cor_small_tau_N_player (L := 2) (M := 4) (ε := 1) (by norm_num) (by norm_num) one_pos
-      hgrad hmono hsmooth hlip hη hstep_small hT⟩⟩
+    ⟨T, cor_small_tau_N_player (L := 2) (ε := 1) (by norm_num) one_pos
+      hgrad hmono hsmooth hη hstep_small hT⟩⟩
 
 /-- **Non-vacuity witness 4 (Discounted Two-Player Zero-Sum Markov Games)**:
 a non-degenerate 2-state 2-action discounted Markov game (`γ = 1/2`, state-dependent rewards in

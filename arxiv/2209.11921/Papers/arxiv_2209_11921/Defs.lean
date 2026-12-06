@@ -122,7 +122,7 @@ Ricci solitons"* (`arXiv:2209.11921`):
     `HasGeodesicIntegralCurves`.
 -/
 
-@[expose] public section
+public section
 
 open Bundle CovariantDerivative FiberBundle LinearMap.BilinForm Manifold Metric Module Set
   TauCeti.Manifold
@@ -143,7 +143,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- **Einstein manifold** (equation (1.1)): $\mathrm{Ric}(X, Y) = \frac{r}{n} g(X, Y)$ at every
 point $x \in M$ and for all tangent vectors $X, Y \in T_x M$. -/
-def IsEinsteinManifold : Prop :=
+@[expose, nolint defsWithUnderscore] def IsEinsteinManifold : Prop :=
   ∀ (x : M) (u v : TangentSpace I x),
     (leviCivitaConnection I M).ricciTensor x u v =
       ((leviCivitaConnection I M).scalarCurvature x /
@@ -169,7 +169,7 @@ theorem isEinsteinManifold_iff_isEinstein :
 /-- **Nearly quasi-Einstein manifold** $E^n_{\mathrm{NQ}}$ (equation (1.2)):
 $\mathrm{Ric} \not\equiv 0$ and $\mathrm{Ric} = a g + b E$ with $a, b$ non-zero scalars and
 $E$ a non-zero $(0, 2)$-tensor. -/
-def IsNearlyQuasiEinstein : Prop :=
+@[nolint defsWithUnderscore] def IsNearlyQuasiEinstein : Prop :=
   ∃ (a b : M → ℝ) (E : (x : M) → TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ),
     (∀ x : M, a x ≠ 0) ∧ (∀ x : M, b x ≠ 0) ∧ (∃ x : M, E x ≠ 0) ∧
     (∃ x : M, (leviCivitaConnection I M).ricciTensor x ≠ 0) ∧
@@ -188,7 +188,7 @@ theorem isNearlyQuasiEinstein_def :
 /-- **Mixed quasi-Einstein manifold** $E^n_{\mathrm{MQ}}$ (equations (1.3)–(1.4)):
 $\mathrm{Ric}(X, Y) = a g(X, Y) + b [A(X) B(Y) + B(X) A(Y)]$ for orthonormal unit generators
 $U, V$ with $b \ne 0$ and $\mathrm{Ric} \not\equiv 0$. -/
-def IsMixedQuasiEinstein : Prop :=
+@[nolint defsWithUnderscore] def IsMixedQuasiEinstein : Prop :=
   ∃ (a b : M → ℝ) (U V : Π x : M, TangentSpace I x),
     CMDiff ∞ (T% U) ∧ CMDiff ∞ (T% V) ∧
     (∀ x : M, inner ℝ (U x) (U x) = 1) ∧
@@ -219,7 +219,7 @@ theorem isMixedQuasiEinstein_def :
 /-- **Pseudo quasi-Einstein manifold** $E^n_{\mathrm{PQ}}$ (equation (1.5)):
 $\mathrm{Ric}(X, Y) = a g(X, Y) + b A(X) A(Y) + c E(X, Y)$ where $U$ is a unit generator,
 $c \ne 0$, and $E$ is a symmetric trace-free $(0, 2)$-tensor satisfying $E(X, U) = 0$. -/
-def IsPseudoQuasiEinstein : Prop :=
+@[nolint defsWithUnderscore] def IsPseudoQuasiEinstein : Prop :=
   ∃ (a b c : M → ℝ) (U : Π x : M, TangentSpace I x)
     (E : (x : M) → TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ),
     CMDiff ∞ (T% U) ∧
@@ -290,6 +290,10 @@ structure ExtendedQuasiEinsteinForm where
       a x * inner ℝ u v + b x * (inner ℝ u (U x) * inner ℝ v (U x)) +
         c x * (inner ℝ u (V x) * inner ℝ v (T x) + inner ℝ u (T x) * inner ℝ v (V x))
 
+attribute [nolint defsWithUnderscore]
+  ExtendedQuasiEinsteinForm.a ExtendedQuasiEinsteinForm.b ExtendedQuasiEinsteinForm.c
+  ExtendedQuasiEinsteinForm.U ExtendedQuasiEinsteinForm.V ExtendedQuasiEinsteinForm.T
+
 /-- An **extended quasi-Einstein structure** $E^n_{\mathrm{EQ}}$ (Definition 2.1): an extended
 quasi-Einstein decomposition with non-vanishing associated scalar $c \ne 0$. -/
 @[ext]
@@ -299,7 +303,8 @@ structure ExtendedQuasiEinstein extends ExtendedQuasiEinsteinForm I M where
 
 /-- Predicate asserting that $(M, g)$ admits an extended quasi-Einstein structure
 $E^n_{\mathrm{EQ}}$ (Definition 2.1). -/
-def IsExtendedQuasiEinstein : Prop := Nonempty (ExtendedQuasiEinstein I M)
+@[expose, nolint defsWithUnderscore] def IsExtendedQuasiEinstein : Prop :=
+  Nonempty (ExtendedQuasiEinstein I M)
 
 theorem isExtendedQuasiEinstein_def :
     IsExtendedQuasiEinstein I M ↔ Nonempty (ExtendedQuasiEinstein I M) :=
@@ -308,6 +313,7 @@ theorem isExtendedQuasiEinstein_def :
 /-- **Mixed generalized quasi-Einstein decomposition** with respect to mutually orthogonal unit
 generators $V, T$ (equation (2.43)):
 $\mathrm{Ric}(X, Y) = a_1 g(X, Y) + a_2 B(X) B(Y) + a_3 D(X) D(Y) + a_4 [B(X) D(Y) + D(X) B(Y)]$. -/
+@[expose, nolint defsWithUnderscore]
 def IsMixedGeneralizedQuasiEinsteinWith (V T : Π x : M, TangentSpace I x) : Prop :=
   CMDiff ∞ (T% V) ∧ CMDiff ∞ (T% T) ∧
   (∀ x : M, inner ℝ (V x) (V x) = 1) ∧
@@ -323,7 +329,7 @@ def IsMixedGeneralizedQuasiEinsteinWith (V T : Π x : M, TangentSpace I x) : Pro
 
 /-- Predicate asserting that $(M, g)$ is a **mixed generalized quasi-Einstein manifold**
 (equation (2.43)). -/
-def IsMixedGeneralizedQuasiEinstein : Prop :=
+@[expose, nolint defsWithUnderscore] def IsMixedGeneralizedQuasiEinstein : Prop :=
   ∃ (V T : Π x : M, TangentSpace I x), IsMixedGeneralizedQuasiEinsteinWith I M V T
 
 theorem isMixedGeneralizedQuasiEinstein_def :
@@ -333,6 +339,7 @@ theorem isMixedGeneralizedQuasiEinstein_def :
 
 /-- The **Ricci operator** $Q_x : T_x M \to_L T_x M$ determined by
 $g(Q_x u, v) = \mathrm{Ric}_x(u, v)$ (equations (2.4) and (2.14)). -/
+@[expose, nolint defsWithUnderscore]
 def ricciOperator (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x :=
   let cov := leviCivitaConnection I M
   let L : TangentSpace I x →ₗ[ℝ] TangentSpace I x :=
@@ -370,6 +377,7 @@ variable (I M)
 
 /-- The **squared Ricci tensor** $\mathrm{Ric}^2(u, v) = \mathrm{Ric}(Q u, v) = g(Q u, Q v)$
 (equation (2.4)). -/
+@[expose, nolint defsWithUnderscore]
 def ricciSqTensor (x : M) : TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ :=
   let L : TangentSpace I x →ₗ[ℝ] TangentSpace I x →L[ℝ] ℝ :=
     { toFun := fun u ↦
@@ -393,7 +401,7 @@ theorem ricciSqTensor_eq_inner (x : M) (u v : TangentSpace I x) :
 variable (I M)
 
 /-- The **squared length of the Ricci tensor** $l^2 = \|\mathrm{Ric}\|_g^2$ (equation (2.15)). -/
-def ricciLengthSq (x : M) : ℝ :=
+@[expose, nolint defsWithUnderscore] def ricciLengthSq (x : M) : ℝ :=
   LinearMap.BilinForm.hilbertSchmidtNormSq ((leviCivitaConnection I M).ricciTensor x)
 
 variable {I M}
@@ -423,7 +431,7 @@ variable (I M)
 /-- **Cyclic parallel Ricci tensor** (equation (2.22)):
 $(\nabla_X \mathrm{Ric})(Y, Z) + (\nabla_Y \mathrm{Ric})(Z, X) +
 (\nabla_Z \mathrm{Ric})(X, Y) = 0$. -/
-def HasCyclicParallelRicci : Prop :=
+@[expose, nolint defsWithUnderscore] def HasCyclicParallelRicci : Prop :=
   ∀ (x : M) (u v w : TangentSpace I x),
     (leviCivitaConnection I M).derivRicciTensor x v w u +
       (leviCivitaConnection I M).derivRicciTensor x w u v +
@@ -440,7 +448,7 @@ theorem hasCyclicParallelRicci_def :
 /-- **Ricci-recurrent manifold** (equation (2.25)): $\mathrm{Ric} \not\equiv 0$ and there exists
 a non-zero $1$-form $\alpha$ such that
 $(\nabla_X \mathrm{Ric})(Y, Z) = \alpha(X) \mathrm{Ric}(Y, Z)$. -/
-def IsRicciRecurrent : Prop :=
+@[expose, nolint defsWithUnderscore] def IsRicciRecurrent : Prop :=
   (∃ x : M, (leviCivitaConnection I M).ricciTensor x ≠ 0) ∧
   ∃ (α : Π x : M, TangentSpace I x →L[ℝ] ℝ),
     (∃ x : M, α x ≠ 0) ∧
@@ -460,21 +468,24 @@ theorem isRicciRecurrent_def :
 
 /-- **Concurrent vector field** with constant $\alpha \ne 0$ (Section 2.5):
 $\nabla_X \xi = \alpha X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsConcurrentFieldWith (ξ : Π x : M, TangentSpace I x) (α : ℝ) : Prop :=
   α ≠ 0 ∧ ∀ (x : M) (u : TangentSpace I x), leviCivitaConnection I M ξ x u = α • u
 
 /-- Predicate asserting that $\xi$ is a concurrent vector field for some nonzero constant
 $\alpha$ (Section 2.5). -/
+@[expose, nolint defsWithUnderscore]
 def IsConcurrentField (ξ : Π x : M, TangentSpace I x) : Prop :=
   ∃ α : ℝ, IsConcurrentFieldWith I M ξ α
 
 /-- **Parallel vector field** (Section 2.4): $\nabla_X \xi = 0$ everywhere on $M$. -/
+@[expose, nolint defsWithUnderscore]
 def IsParallelField (ξ : Π x : M, TangentSpace I x) : Prop :=
   ∀ (x : M) (u : TangentSpace I x), leviCivitaConnection I M ξ x u = 0
 
 /-- **Ricci-semisymmetric manifold** (equations (2.33)–(2.34)): $R \cdot \mathrm{Ric} = 0$, i.e.,
 $\mathrm{Ric}(R(X, Y) Z, W) + \mathrm{Ric}(Z, R(X, Y) W) = 0$. -/
-def IsRicciSemiSymmetric : Prop :=
+@[expose, nolint defsWithUnderscore] def IsRicciSemiSymmetric : Prop :=
   ∀ (x : M) (u v w z : TangentSpace I x),
     (leviCivitaConnection I M).ricciTensor x
         ((leviCivitaConnection I M).curvatureTensor x u v w) z +
@@ -493,6 +504,7 @@ theorem isRicciSemiSymmetric_def :
 /-- **Generalised Ricci soliton** $(g, X)$ with parameters $(c_1, c_2, \lambda)$ (equation (3.1)):
 $X$ is smooth, $X^\flat \not\equiv 0$, and
 $(\mathcal{L}_X g)(Y, Z) + 2 c_1 g(X, Y) g(X, Z) = 2 c_2 \mathrm{Ric}(Y, Z) + 2 \lambda g(Y, Z)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsGeneralisedRicciSoliton (X : Π x : M, TangentSpace I x) (c₁ c₂ lam : ℝ) : Prop :=
   CMDiff ∞ (T% X) ∧ (∃ x : M, X x ≠ 0) ∧
   ∀ (x : M) (u v : TangentSpace I x),
@@ -509,6 +521,7 @@ theorem isGeneralisedRicciSoliton_def (X : Π x : M, TangentSpace I x) (c₁ c�
 
 /-- **Riemann soliton** $(g, V)$ with constant $\lambda$ (equations (3.2) and (3.19)):
 $V$ is smooth and $R + \frac{1}{2} \mathcal{L}_V g \odot g = \frac{\lambda}{2} g \odot g$. -/
+@[expose, nolint defsWithUnderscore]
 def IsRiemannSoliton (V : Π x : M, TangentSpace I x) (lam : ℝ) : Prop :=
   CMDiff ∞ (T% V) ∧
   ∀ (x : M) (u v w z : TangentSpace I x),
@@ -527,16 +540,19 @@ theorem isRiemannSoliton_def (V : Π x : M, TangentSpace I x) (lam : ℝ) :
 
 /-- **$\varphi(\mathrm{Ric})$-vector field** with constant $\mu$ (equation (3.3)):
 $\varphi$ is smooth and $\nabla_X \varphi = \mu Q X$ everywhere on $M$. -/
+@[expose, nolint defsWithUnderscore]
 def IsPhiRicciFieldWith (φ : Π x : M, TangentSpace I x) (μ : ℝ) : Prop :=
   CMDiff ∞ (T% φ) ∧
   ∀ (x : M) (u : TangentSpace I x), leviCivitaConnection I M φ x u = μ • ricciOperator I M x u
 
 /-- **Proper $\varphi(\mathrm{Ric})$-vector field** with constant $\mu \ne 0$ (equation (3.3)). -/
+@[expose, nolint defsWithUnderscore]
 def IsProperPhiRicciFieldWith (φ : Π x : M, TangentSpace I x) (μ : ℝ) : Prop :=
   μ ≠ 0 ∧ IsPhiRicciFieldWith I M φ μ
 
 /-- Existential predicate asserting that $\varphi$ is a $\varphi(\mathrm{Ric})$-vector field for
 some constant $\mu \in \mathbb{R}$ (equation (3.3)). -/
+@[expose, nolint defsWithUnderscore]
 def IsPhiRicciField (φ : Π x : M, TangentSpace I x) : Prop :=
   ∃ μ : ℝ, IsPhiRicciFieldWith I M φ μ
 
@@ -558,6 +574,7 @@ variable (I M)
 
 /-- Predicate asserting that every integral curve of $V$ on an open interval (in the interior
 of $M$) is a geodesic of $(M, g)$. -/
+@[expose, nolint defsWithUnderscore]
 def HasGeodesicIntegralCurves (V : Π x : M, TangentSpace I x) : Prop :=
   ∀ (γ : ℝ → M) (s : Set ℝ), IsOpen s → IsMIntegralCurveOn γ V s →
     (∀ t ∈ s, I.IsInteriorPoint (γ t)) → IsGeodesicCurveOn I γ s
@@ -619,13 +636,16 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (h : ExtendedQuasiEinsteinForm I M)
 
 /-- Associated $1$-form $A(X) = g(X, U)$ (equation (2.2)). -/
-def A (x : M) : TangentSpace I x →L[ℝ] ℝ := (innerSL ℝ (h.U x)).comp (ContinuousLinearMap.id ℝ _)
+@[expose, nolint defsWithUnderscore] def A (x : M) : TangentSpace I x →L[ℝ] ℝ :=
+  (innerSL ℝ (h.U x)).comp (ContinuousLinearMap.id ℝ _)
 
 /-- Associated $1$-form $B(X) = g(X, V)$ (equation (2.2)). -/
-def B (x : M) : TangentSpace I x →L[ℝ] ℝ := (innerSL ℝ (h.V x)).comp (ContinuousLinearMap.id ℝ _)
+@[expose, nolint defsWithUnderscore] def B (x : M) : TangentSpace I x →L[ℝ] ℝ :=
+  (innerSL ℝ (h.V x)).comp (ContinuousLinearMap.id ℝ _)
 
 /-- Associated $1$-form $D(X) = g(X, T)$ (equation (2.2)). -/
-def D (x : M) : TangentSpace I x →L[ℝ] ℝ := (innerSL ℝ (h.T x)).comp (ContinuousLinearMap.id ℝ _)
+@[expose, nolint defsWithUnderscore] def D (x : M) : TangentSpace I x →L[ℝ] ℝ :=
+  (innerSL ℝ (h.T x)).comp (ContinuousLinearMap.id ℝ _)
 
 @[simp]
 theorem A_apply (x : M) (u : TangentSpace I x) : h.A x u = inner ℝ u (h.U x) := by
@@ -807,7 +827,7 @@ theorem contMDiff_c : ContMDiff I 𝓘(ℝ) ∞ h.c := by
   exact (leviCivitaConnection I M).contMDiffAt_ricciTensor_apply (h.smooth_T x) (h.smooth_V x)
 
 /-- Orthonormal frame of the three generators $(U_x, V_x, T_x)$ at $x \in M$. -/
-def generatorFrame (x : M) : Fin 3 → TangentSpace I x
+@[expose, nolint defsWithUnderscore] def generatorFrame (x : M) : Fin 3 → TangentSpace I x
   | 0 => h.U x
   | 1 => h.V x
   | 2 => h.T x

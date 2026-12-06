@@ -9,12 +9,13 @@ complete multipartite graphs* (`arXiv:2204.09872v1`, 2022-04-21), contained insi
 
 All references below are to the compiled text of
 `Reciprocal_distance_energy.tex` (`arXiv:2204.09872v1`, 2022-04-21).
-Both discrepancies below are proved formally inside `namespace Papers.arxiv_2204_09872` under
-standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+The discrepancies in Notes 1–2 below are proved formally inside `namespace Papers.arxiv_2204_09872`
+under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and Note 3 records the
+explicit standing connectedness and non-degeneracy hypotheses.
 
-### 1. Quadratic Coefficient in Bipartite Edge-Deleted Spectrum (Section 4, Lemma 4.3 `\label{dl2}`, p. 8, line 377)
+### 1. Quadratic Coefficient in Bipartite Edge-Deleted Spectrum (Section 4, Lemma 4.3, p. 8, line 377)
 
-- **Compiled statement**: Lemma 4.3 (`\label{dl2}`, `Reciprocal_distance_energy.tex`, lines
+- **Compiled statement**: Lemma 4.3 (`Reciprocal_distance_energy.tex`, lines
   374–379) states that the reciprocal distance spectrum of $K_{m,n} \setminus \{e\}$ consists of
   $-1/2$ with multiplicity $m + n - 4$ and the four roots of
   $$144 t^4 + (-72 m - 72 n + 288) \lambda^3 + ((-108 n - 108) m - 108 q + 344) \lambda^2
@@ -38,10 +39,10 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   `Papers.arxiv_2204_09872.roots_charpoly_reciprocalDistanceMatrix_completeBipartite_deleteEdge`
   prove the exact characteristic polynomial and root multiset using $-108 n + 344$.
 
-### 2. Lower-Bound Quotient Average in the Proof of Case (iii) (Section 2, Theorem 2.3(iii) `\label{thm1}`, p. 6, lines 241–249)
+### 2. Lower-Bound Quotient Average in the Proof of Case (iii) (Section 2, Theorem 2.3(iii), p. 6, lines 241–249)
 
 - **Compiled text**: On line 105, the paper sets $\frac{r_1}{n_1} = \max_{1 \le i \le k} \frac{r_i}{n_i}$
-  and $\frac{r_k}{n_k} = \min_{1 \le i \le k} \frac{r_i}{n_i}$. Theorem 2.3(iii) (`\label{thm1}`(iii),
+  and $\frac{r_k}{n_k} = \min_{1 \le i \le k} \frac{r_i}{n_i}$. Theorem 2.3(iii) (`Reciprocal_distance_energy.tex`,
   line 121) assumes $a < 0$ and $a(k - 1) + \frac{r_k}{n_k} \le \lambda_{n_i}(M_i) \le 0$ for all
   $1 \le i \le k$. However, in Case III of the proof (lines 241 and 249), the text assumes and
   applies the strictly stronger inequality $a(k - 1) + \frac{r_1}{n_1} \le \lambda_{i n_i} \le 0$.
@@ -61,6 +62,40 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   stated on line 121 and is proved without the $\max_j (r_j / p_j)$ inequality via the Rayleigh
   quotient of `partitionedSymmQuotient` on $x_j = 1 / \sqrt{p_j}$ combined with
   $\mathrm{trace}(M_i) = 0$.
+
+### 3. Explicit Standing Connectedness and Non-Degeneracy Hypotheses (Sections 1–4)
+
+Section 1 (`Reciprocal_distance_energy.tex`, line 88) imposes a standing convention that all graphs
+considered are simple, connected, and undirected, and matrix/block dimensions are positive. In Lean,
+natural-number dimensions start at `0`, so the formal statements record these implicit
+non-degeneracy and connectedness hypotheses explicitly:
+
+- **Lemma 2.1 (`Reciprocal_distance_energy.tex`, lines 108–111)**: `exists_ostrowski_theta` and
+  `exists_ostrowski_theta_real` (`Papers/arxiv_2204_09872/GraphMatrices.lean`) include `0 < n`
+  so the extremal eigenvalues $\lambda_1(S^T S)$ and $\lambda_n(S^T S)$ are well-indexed on `Fin n`.
+- **Theorem 2.3 (`Reciprocal_distance_energy.tex`, lines 96–122)**:
+  `traceNorm_partitionedMatrix_eq_sum`, `traceNorm_partitionedMatrix_eq_two_mul_max`, and
+  `traceNorm_partitionedMatrix_eq_sum_sub_two_mul_min` (`Papers/arxiv_2204_09872/PartitionedMatrix.lean`,
+  `Papers/arxiv_2204_09872/PartitionedEnergy.lean`) include `∀ i, 1 ≤ p i` (and `1 ≤ k` in Case (iii))
+  so block dimensions $n_i$ are positive and the averages $r_i / p_i$ and $\lambda_n(M)$ are
+  non-vacuously defined.
+- **Lemma 4.2 (`Reciprocal_distance_energy.tex`, lines 360–373)**: `charpoly_edgeDeletedBlockMatrix`
+  and `roots_charpoly_edgeDeletedBlockMatrix` (`Papers/arxiv_2204_09872/EdgeDeletionSpectrum.lean`)
+  include `1 ≤ p` and `1 ≤ q`, matching the $p - 1$ and $q - 1$ eigenvector families and four-block
+  indexing used in the proof (lines 364–365; without $1 \le p, q$, e.g. at $p = 0, q = 1$, the
+  $3 \times 3$ matrix $E$ cannot have the degree-$4$ characteristic polynomial on the right-hand side).
+- **Lemma 4.3 (`Reciprocal_distance_energy.tex`, lines 374–388)**:
+  `charpoly_reciprocalDistanceMatrix_completeBipartite_deleteEdge` and
+  `roots_charpoly_reciprocalDistanceMatrix_completeBipartite_deleteEdge`
+  (`Papers/arxiv_2204_09872/EdgeDeletionSpectrum.lean`) include `2 ≤ m` and `2 ≤ n`, which is sharp
+  for the standing connectedness convention (witnessed by
+  `not_connected_completeBipartiteGraph_deleteEdge_one_two` on $K_{1,2} \setminus \{e\}$) and matches
+  $p = m - 1 \ge 1$, $q = n - 1 \ge 1$ in the proof (line 388).
+- **Multipartite and tripartite results (`Reciprocal_distance_energy.tex`, lines 251–286, 429–431)**:
+  Section 2–3 multipartite theorems explicitly carry `2 ≤ k` and `1 ≤ p i` (or `2 ≤ p i` in
+  Corollaries 2.4 and 2.9 as stated), and Theorem 4.5 includes `1 ≤ p`, `1 ≤ q`, `1 ≤ r` so
+  $K_{p,q,r}$ has three nonempty parts and $K_{p,q,r} \setminus \{e\}$ remains connected
+  (`connected_completeTripartiteGraph_deleteEdge`).
 
 ## Source & Attribution
 
@@ -87,8 +122,6 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Module Map
 
-- [`Papers/arxiv_2204_09872.lean`](Papers/arxiv_2204_09872/) — root export umbrella importing all six
-  submodules.
 - [`GraphMatrices.lean`](Papers/arxiv_2204_09872/GraphMatrices.lean) — `negEigenvalueSum` and trace-zero identity
   $\mathcal{E}(H) = -2 S^-(H)$; reciprocal distance (`reciprocalDistanceMatrix`,
   `reciprocalDistanceEnergy`, `reciprocalDistanceSpectralRadius`), distance (`distanceEnergy`),
@@ -140,7 +173,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 | Source item (`Reciprocal_distance_energy.tex`, `arXiv:2204.09872v1`) | Lean 4 declaration(s) in `Papers.arxiv_2204_09872` | Module |
 |:--- |:--- |:--- |
-| Section 1 (`eq1`, L125–128): $\mathcal{E}(H) = -2 S^-(H)$ | `negEigenvalueSum`, `traceNorm_eq_neg_two_mul_negEigenvalueSum` | `GraphMatrices` |
+| Section 2 (`eq1`, L125–128): $\mathcal{E}(H) = -2 S^-(H)$ | `negEigenvalueSum`, `traceNorm_eq_neg_two_mul_negEigenvalueSum` | `GraphMatrices` |
 | Section 1 (L88–92): $RD(G)$, $\mathcal{E}_{RD}$, $D$, $S$, $CD$, $RCD$, $CS(n, k)$, $T(n, k)$ | `reciprocalDistanceMatrix`, `reciprocalDistanceEnergy`, `distanceEnergy`, `seidelEnergy`, `complementaryDistanceMatrix`, `reciprocalComplementaryDistanceMatrix`, `completeSplitGraph`, `turanGraphIsoCompleteMultipartite` | `GraphMatrices`, `ExtremalMultipartite` |
 | Lemma 2.1 (`ost`, L108–111): Ostrowski's inertia theorem | `exists_ostrowski_theta`, `exists_ostrowski_theta_real` | `GraphMatrices` |
 | Lemma 2.2 (`l2`, L113–116): Weyl's additive inequalities | `weyl_eigenvalues₀_add_lower`, `weyl_eigenvalues₀_add_upper` | `GraphMatrices` |

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Khazali, H. Daghigh, A. Alidadi,
-   "Generators for the elliptic curve $E_{(p,q)} : y^2 = x^3 - p^2x + q^2$", arXiv:2206.05740,
+   "Generators for the elliptic curve $E_{(p,q)} : y^2 = x^3 - p^2x + q^2$", arXiv:2206.05740v1,
    https://arxiv.org/abs/2206.05740. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -60,6 +60,7 @@ theorem pointP1_nonsingular (p q : ℕ) (hq : 0 < q) :
   exact mul_ne_zero (by norm_num) (Nat.cast_ne_zero.mpr hq.ne')
 
 /-- The canonical rational point `P₁ = (0, q)` on `E_{(p,q)}(ℚ)`. -/
+@[nolint defsWithUnderscore]
 def pointP1 (p q : ℕ) (hq : 0 < q) : (curvePQRat p q).toAffine.Point :=
   .some 0 (q : ℚ) (pointP1_nonsingular p q hq)
 
@@ -87,6 +88,7 @@ theorem pointP2_nonsingular (p q : ℕ) (hq : 0 < q) :
   exact mul_ne_zero (by norm_num) (Nat.cast_ne_zero.mpr hq.ne')
 
 /-- The canonical rational point `P₂ = (-p, q)` on `E_{(p,q)}(ℚ)`. -/
+@[nolint defsWithUnderscore]
 def pointP2 (p q : ℕ) (hq : 0 < q) : (curvePQRat p q).toAffine.Point :=
   .some (-(p : ℚ)) (q : ℚ) (pointP2_nonsingular p q hq)
 

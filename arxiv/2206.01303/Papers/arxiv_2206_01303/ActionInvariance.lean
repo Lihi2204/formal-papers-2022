@@ -54,10 +54,11 @@ Samuel A. Hokamp, *Spaces of Bounded Measurable Functions Invariant Under a Grou
   `ContinuousFn.IsActionInvariant`.
 - Remark 2.4 (`main.tex:142-145`):
   `ContinuousFn.isActionInvariantSubspace_continuousFnSubmodule_iff`.
-- Definition 2.6 (`main.tex:171-173`, `2.3 \cite{hokampconti}`):
+- Definition 2.6 (`main.tex:171-173`, Definition 2.3 of Hokamp, `arXiv:2110.12060`):
   `ContinuousFn.IsActionEquivariantBetween`, `ContinuousFn.IsActionEquivariant`.
-- Definition 2.7 (`main.tex:175-177`, `2.4 \cite{hokampconti}`): `ContinuousFn.IsActionMinimal`.
-- Definition 2.8 (`main.tex:193-197`, `4.1 \cite{hokampconti}`):
+- Definition 2.7 (`main.tex:175-177`, Definition 2.4 of Hokamp, `arXiv:2110.12060`):
+  `ContinuousFn.IsActionMinimal`.
+- Definition 2.8 (`main.tex:193-197`, Definition 4.1 of Hokamp, `arXiv:2110.12060`):
   `ContinuousFn.stabilizerInvariantSubspace`.
 - Theorem 3.1 (`main.tex:285-293`, `C(X)` case): `ContinuousFn.precompSMul`.
 - Corollary 3.2 (`main.tex:295-297`, `C(X)` case): `ContinuousFn.IsActionInvariantSet.closure`,
@@ -85,7 +86,7 @@ variable (G : Type*) {X : Type*} [SMul G X]
 
 /-- A subset `Y` of `X → ℂ` is invariant under `G` if `x ↦ f (α • x)` lies in `Y` for all `f ∈ Y`
 and `α : G`. -/
-@[expose] def IsActionInvariantSet (Y : Set (X → ℂ)) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsActionInvariantSet (Y : Set (X → ℂ)) : Prop :=
   ∀ ⦃f : X → ℂ⦄, f ∈ Y → ∀ α : G, (fun x ↦ f (α • x)) ∈ Y
 
 /-- Unfolding equation for `IsActionInvariantSet`. -/
@@ -97,7 +98,8 @@ theorem isActionInvariantSet_def (Y : Set (X → ℂ)) :
 
 /-- A `ℂ`-linear subspace `Y` of `X → ℂ` is invariant under `G` if `x ↦ f (α • x)` lies in `Y` for
 all `f ∈ Y` and `α : G`. -/
-@[expose] def IsActionInvariantSubspace (Y : Submodule ℂ (X → ℂ)) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsActionInvariantSubspace (Y : Submodule ℂ (X → ℂ)) : Prop :=
   ∀ ⦃f : X → ℂ⦄, f ∈ Y → ∀ α : G, (fun x ↦ f (α • x)) ∈ Y
 
 /-- Unfolding equation for `IsActionInvariantSubspace`. -/
@@ -126,7 +128,8 @@ end RawFn
 namespace ContinuousFn
 
 /-- Continuous complex-valued functions on `X` viewed as a `ℂ`-linear subspace of `X → ℂ`. -/
-@[expose] def continuousFnSubmodule (X : Type*) [TopologicalSpace X] : Submodule ℂ (X → ℂ) where
+@[expose, nolint defsWithUnderscore]
+def continuousFnSubmodule (X : Type*) [TopologicalSpace X] : Submodule ℂ (X → ℂ) where
   carrier := {f : X → ℂ | Continuous f}
   zero_mem' := continuous_zero
   add_mem' hf hg := hf.add hg
@@ -162,7 +165,8 @@ variable {G X : Type*} [Group G] [TopologicalSpace X] [MulAction G X] [Continuou
 
 /-- Precomposition `f ↦ (x ↦ f (α • x))` as a `𝕜`-linear isometric equivalence on `C(X, E)` for a
 compact space `X`. -/
-@[expose] noncomputable def precompSMul (α : G) : C(X, E) ≃ₗᵢ[𝕜] C(X, E) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def precompSMul (α : G) : C(X, E) ≃ₗᵢ[𝕜] C(X, E) :=
   LinearIsometryEquiv.ofBounds
     { toFun := fun f ↦ f.comp ⟨fun x ↦ α • x, continuous_const_smul α⟩
       invFun := fun f ↦ f.comp ⟨fun x ↦ α⁻¹ • x, continuous_const_smul α⁻¹⟩
@@ -224,7 +228,7 @@ variable (G : Type*) {X : Type*} [Group G] [TopologicalSpace X] [CompactSpace X]
   [MulAction G X] [ContinuousConstSMul G X]
 
 /-- A subset `Y` of `C(X, ℂ)` is `G`-invariant if `precompSMul α f ∈ Y` for all `f ∈ Y`, `α : G`. -/
-@[expose] def IsActionInvariantSet (Y : Set C(X, ℂ)) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsActionInvariantSet (Y : Set C(X, ℂ)) : Prop :=
   ∀ ⦃f : C(X, ℂ)⦄, f ∈ Y → ∀ α : G, precompSMul (𝕜 := ℂ) α f ∈ Y
 
 /-- Unfolding equation for `IsActionInvariantSet`. -/
@@ -243,7 +247,7 @@ theorem IsActionInvariantSet.closure {Y : Set C(X, ℂ)} (hY : IsActionInvariant
 
 /-- A `ℂ`-linear subspace `Y` of `C(X, ℂ)` is `G`-invariant if `precompSMul α f ∈ Y` for all
 `f ∈ Y` and `α : G`. -/
-@[expose] def IsActionInvariant (Y : Submodule ℂ C(X, ℂ)) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsActionInvariant (Y : Submodule ℂ C(X, ℂ)) : Prop :=
   ∀ ⦃f : C(X, ℂ)⦄, f ∈ Y → ∀ α : G, precompSMul (𝕜 := ℂ) α f ∈ Y
 
 /-- Unfolding equation for `IsActionInvariant`. -/
@@ -299,7 +303,7 @@ theorem IsActionInvariant.topologicalClosure {Y : Submodule ℂ C(X, ℂ)}
 
 /-- A `ℂ`-linear map `T : Y₁ →ₗ[ℂ] Y₂` between `G`-invariant subspaces of `C(X, ℂ)` commutes with
 `G` if `T (f ∘ φ_α) = (T f) ∘ φ_α` for all `f ∈ Y₁` and `α : G`. -/
-@[expose] def IsActionEquivariantBetween {Y₁ Y₂ : Submodule ℂ C(X, ℂ)}
+@[expose, nolint defsWithUnderscore] def IsActionEquivariantBetween {Y₁ Y₂ : Submodule ℂ C(X, ℂ)}
     (hY₁ : IsActionInvariant G Y₁) (hY₂ : IsActionInvariant G Y₂) (T : Y₁ →ₗ[ℂ] Y₂) : Prop :=
   ∀ (f : Y₁) (α : G),
     T ⟨precompSMul (𝕜 := ℂ) α f.1, hY₁ f.2 α⟩ = ⟨precompSMul (𝕜 := ℂ) α (T f).1, hY₂ (T f).2 α⟩
@@ -344,7 +348,8 @@ theorem IsActionEquivariantBetween.comp {Y₁ Y₂ Y₃ : Submodule ℂ C(X, ℂ
 
 /-- A linear transformation `T : Y →ₗ[ℂ] Y` on a `G`-invariant subspace `Y ⊆ C(X, ℂ)` commutes with
 `G` if `T (f ∘ φ_α) = (T f) ∘ φ_α` for all `f ∈ Y` and `α : G`. -/
-@[expose] def IsActionEquivariant {Y : Submodule ℂ C(X, ℂ)} (hY : IsActionInvariant G Y)
+@[expose, nolint defsWithUnderscore]
+def IsActionEquivariant {Y : Submodule ℂ C(X, ℂ)} (hY : IsActionInvariant G Y)
     (T : Y →ₗ[ℂ] Y) : Prop := IsActionEquivariantBetween G hY hY T
 
 /-- Unfolding equation for `IsActionEquivariant`. -/
@@ -364,7 +369,7 @@ theorem IsActionEquivariant.id {Y : Submodule ℂ C(X, ℂ)} (hY : IsActionInvar
 
 /-- A subspace `Y ⊆ C(X, ℂ)` is `G`-minimal if it is nonzero, `G`-invariant, and contains no
 proper nonzero `G`-invariant subspace. -/
-@[expose] def IsActionMinimal (Y : Submodule ℂ C(X, ℂ)) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsActionMinimal (Y : Submodule ℂ C(X, ℂ)) : Prop :=
   Y ≠ ⊥ ∧ IsActionInvariant G Y ∧
     ∀ Z : Submodule ℂ C(X, ℂ), Z ≤ Y → IsActionInvariant G Z → Z = ⊥ ∨ Z = Y
 
@@ -412,7 +417,8 @@ theorem IsActionMinimal.of_finrank_eq_one {Y : Submodule ℂ C(X, ℂ)}
 
 /-- For `x : X`, the subspace `H(x) ⊆ C(X, ℂ)` of continuous functions unchanged under every
 group element `α : G` stabilizing `x` (`α • x = x`). -/
-@[expose] def stabilizerInvariantSubspace (x : X) : Submodule ℂ C(X, ℂ) where
+@[expose, nolint defsWithUnderscore]
+def stabilizerInvariantSubspace (x : X) : Submodule ℂ C(X, ℂ) where
   carrier := {f : C(X, ℂ) | ∀ α : G, α • x = x → f = precompSMul (𝕜 := ℂ) α f}
   zero_mem' _ _ := by simp
   add_mem' hf hg α hα := by rw [map_add, ← hf α hα, ← hg α hα]

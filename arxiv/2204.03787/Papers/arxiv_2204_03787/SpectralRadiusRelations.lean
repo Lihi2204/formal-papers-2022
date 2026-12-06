@@ -10,8 +10,8 @@ module
 -/
 
 public import Papers.arxiv_2204_03787.Spectrum
-public import Papers.arxiv_2204_03787.WeylEquality
 
+import Papers.arxiv_2204_03787.WeylEquality
 import TauCeti.LinearAlgebra.Matrix.PerronFrobenius.Irreducible
 
 /-!

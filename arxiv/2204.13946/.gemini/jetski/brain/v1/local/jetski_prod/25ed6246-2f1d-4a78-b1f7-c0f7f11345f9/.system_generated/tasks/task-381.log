@@ -1,0 +1,85 @@
+✖ [11508/11509] Building Papers.arxiv_2204_13946.RAAGWeakModules (15s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2204_13946/RAAGWeakModules.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2204_13946/RAAGWeakModules.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2204_13946/RAAGWeakModules.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2204_13946/RAAGWeakModules.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2204_13946/RAAGWeakModules.setup.json --json
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:580:51: No goals to be solved
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:582:8: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  d ≤ -1
+  c ≥ 0
+  c - 2*d ≥ 0
+  c - 2*d - e ≤ 0
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ -1
+where
+ a := ↑n
+ b := ↑x.syllableLength
+ c := ↑(wordLetterLength M)
+ d := ↑s.2
+ e := ↑(letterLength Γ (evalSyllableWord Γ M))
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:666:13: Unknown constant `Fin.eq_zero_or_eq_one`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:666:44: Tactic `rcases` failed: `x✝ : ?m.1710` is not an inductive datatype
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:643:6: This simp argument is unused:
+  List.getElem_cons_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Fin.mk_lt_mk, Nat.lt_irrefl, not_lt_zero, W, s0, s1, List.getElem_cons_succ] at hij hv ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:643:30: This simp argument is unused:
+  List.getElem_cons_succ
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Fin.mk_lt_mk, Nat.lt_irrefl, not_lt_zero, W, s0, s1, List.getElem_cons_zero] at hij hv ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:789:37: Function expected at
+  conj_zpow
+but this term has type
+  (p⁻¹ * b i * p⁻¹⁻¹) ^ ?m.353 = p⁻¹ * b i ^ ?m.353 * p⁻¹⁻¹
+
+Note: Expected a function because this term is being applied to the argument
+  (t i)
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:834:6: Tactic `apply` failed: could not unify the conclusion of `@funext`
+  ?f = ?g
+with the goal
+  Set.range (⇑(MulEquiv.toMonoidHom (MulAut.conj p)) ∘ b') = Set.range b
+
+Note: The full type of `@funext` is
+  ∀ {α : Sort ?u.687} {β : α → Sort ?u.686} {f g : (x : α) → β x}, (∀ (x : α), f x = g x) → f = g
+
+case e_a
+V : Type u_1
+Γ : SimpleGraph V
+g h : Γ.RightAngledArtinGroup
+hg : IsLetterCyclicallyReduced Γ (h⁻¹ * g * h)
+ℓ : ℕ
+b : Fin ℓ → Γ.RightAngledArtinGroup
+t : Fin ℓ → ℤ
+ht : ∀ (i : Fin ℓ), t i ≠ 0
+hb_root : ∀ (i : Fin ℓ), IsRootElement Γ (b i)
+hb_conn : ∀ (i : Fin ℓ), (induce (↑(b i).support) Γᶜ).Connected
+hb_disj : ∀ (i j : Fin ℓ), i ≠ j → Disjoint (b i).support (b j).support
+hb_supp : ⋃ i, ↑(b i).support = ↑(h⁻¹ * g * h).support
+hb_adj : ∀ (i j : Fin ℓ), i ≠ j → ∀ u ∈ (b i).support, ∀ v ∈ (b j).support, Γ.Adj u v
+hb_comm : ∀ (i j : Fin ℓ), Commute (b i) (b j)
+hg_eq : h⁻¹ * g * h = (List.map (fun i ↦ b i ^ t i) (List.finRange ℓ)).prod
+g₀ : Γ.RightAngledArtinGroup := h⁻¹ * g * h
+p : Γ.RightAngledArtinGroup
+hp_mem : p ∈ parabolicSubgroup Γ ↑(h⁻¹ * g * h).support
+hp_cyc : IsCyclicallyReduced Γ (p⁻¹ * (h⁻¹ * g * h) * p)
+hp_supp : (p⁻¹ * (h⁻¹ * g * h) * p).support = (h⁻¹ * g * h).support
+hp_sub : ↑p.support ⊆ ⋃ j, ↑(b j).support
+b' : Fin ℓ → Γ.RightAngledArtinGroup := fun i ↦ p⁻¹ * b i * p
+hb'_sub : ∀ (i : Fin ℓ), ↑(b' i).support ⊆ ↑(b i).support
+hprod_conj : p⁻¹ * g₀ * p = (List.map (fun i ↦ b' i ^ t i) (List.finRange ℓ)).prod
+hb'_supp_union : ↑(p⁻¹ * g₀ * p).support ⊆ ⋃ i, ↑(b' i).support
+hb'_supp_eq : ∀ (i : Fin ℓ), (b' i).support = (b i).support
+hcent_p :
+  Subgroup.centralizer {p⁻¹ * g₀ * p} =
+    Subgroup.closure (Set.range b') ⊔ parabolicSubgroup Γ (centralizerVerts Γ (p⁻¹ * g₀ * p))
+hcv_eq : centralizerVerts Γ (p⁻¹ * g₀ * p) = centralizerVerts Γ g₀
+⊢ Set.range (⇑(MulEquiv.toMonoidHom (MulAut.conj p)) ∘ b') = Set.range b
+Some required targets logged failures:
+- Papers.arxiv_2204_13946.RAAGWeakModules
+error: build failed

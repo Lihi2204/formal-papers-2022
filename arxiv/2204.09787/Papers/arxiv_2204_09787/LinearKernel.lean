@@ -21,10 +21,10 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 /-!
 # Linear Kernel POMDPs and Tabular Embeddings
 
-This module formalizes the linear kernel POMDP candidate class (`Definition \ref{linearpomdp-def}`),
+This module formalizes the linear kernel POMDP candidate class (Definition A.1),
 establishes structural integrability and pointwise bounds together with the specialized bridge
 property (`LinearKernelPOMDP.bridge_property`), and proves that all tabular POMDPs embed into
-linear kernel POMDPs (`Lemma \ref{1}`), under standard Lean axioms.
+linear kernel POMDPs (Lemma A.2), under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ linear kernel POMDPs (`Lemma \ref{1}`), under standard Lean axioms.
 
 ## Source correspondence
 
-* `appendix.tex` §A (, Definition `\ref{linearpomdp-def}`, Lemma `\ref{1}`).
+* `appendix.tex` §A (Definition A.1, Lemma A.2).
 
 ## Formalization Notes
 
@@ -59,7 +59,7 @@ namespace Papers.arxiv_2204_09787
 
 open scoped EpisodicPOMDP
 
-/-! ### Linear Kernel POMDP Model (`Definition \ref{linearpomdp-def}`) -/
+/-! ### Linear Kernel POMDP Model (Definition A.1) -/
 
 /-- A linear kernel POMDP candidate class whose transition and emission densities factorize as
 $\mathcal{T}^\theta_h(s' \mid s, a) = u(s')^\top M^\theta_{h, a} v(s)$ and
@@ -368,7 +368,7 @@ end StructuralBounds
 
 end LinearKernelPOMDP
 
-/-! ### Tabular POMDPs as Linear Kernel POMDPs (`Lemma \ref{1}`) -/
+/-! ### Tabular POMDPs as Linear Kernel POMDPs (Lemma A.2) -/
 
 section TabularPOMDP
 

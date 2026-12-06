@@ -17,8 +17,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 Autonomous super-cubic energy and blow-up bounds, finite-time singularity for the decaying
 family at even exponents $\mu$, and non-existence of Hastings--McLeod-type solutions for
 even $\mu \in \mathbb{N}$, for Holroyd and Joshi (`arXiv:2209.01523v1`), under standard Lean
-axioms (`arXiv:2209.01523` , ,
-; errata: None).
+axioms (Theorem 4.2, Remark 4.3, Lemma 4.5, Eq. (4.2), `main.tex:308-313, 336-355`).
 -/
 
 public section
@@ -198,7 +197,7 @@ theorem not_exists_pos_supercubic_Iic (x₀ : ℝ) :
     dsimp [x]; field_simp [(hpos x₁ hx₁_lt.le).ne']; ring
   linarith
 
-/-- **Unit-interval blow-up lemma** (`main.tex`, proof of Lemma `\ref{lem:oddmublowupopen}`):
+/-- **Unit-interval blow-up lemma** (Lemma 4.6 proof, `main.tex:359-378`):
 if `decayingSol μ k x₁ > max ((|x₁| + 1) ^ ((μ : ℝ) / 2)) 8` and `deriv (decayingSol μ k) x₁ ≤ 0`,
 then `decayingSingPoint μ k` lies strictly above `x₁ - 1`, and `decayingSol μ k` stays
 positive and strictly decreasing to the left of `x₁`. -/

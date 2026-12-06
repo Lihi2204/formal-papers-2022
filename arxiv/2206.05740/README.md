@@ -12,7 +12,7 @@ In accordance with the source text (`main.tex:158`) and the counterexamples docu
 [Formalization Notes](#formalization-notes), Theorem 2.3 (`theorem2_3_lb` / `theorem2_3`) and Theorem 1.1
 (`theorem1_1`) explicitly assume squarefreeness of the reduced discriminant
 $\Delta' = 4p^6 - 27q^4$ (`Squarefree (deltaPrime p q)`), Theorem 2.3 additionally requires
-$P \neq \mathcal{O}$, Theorem 3.1 (`theorem3_1_points`) uses $\le$ in place of strict $<$ for the
+$P \neq \mathcal{O}$, Theorem 3.1 (`theorem3_1` / `theorem3_1_points`) uses $\le$ in place of strict $<$ for the
 general regulator bound (with strict $<$ proved under nonzero Néron–Tate pairing in
 `theorem3_1_strict_of_pairing_ne_zero` and verified for $(P_1, P_2)$ in
 `silvNeronTatePairing_pointP1_pointP2_neg`), and the index bound $v < 3$ in the proof of Theorem
@@ -31,8 +31,6 @@ source estimate).
 
 ## Module Map
 
-- [`Papers/arxiv_2206_05740.lean`](Papers/arxiv_2206_05740/): public umbrella module exporting the
-  five formalization modules below.
 - [`Curve.lean`](Papers/arxiv_2206_05740/Curve.lean): integral/rational Weierstrass models `curvePQ` and `curvePQRat`,
   reduced discriminant `deltaPrime`, Weierstrass invariants ($c_4, c_6, b_2, b_4, b_6, b_8, \Delta$),
   non-divisibility $3, 5 \nmid \Delta'$, Silverman's canonical height normalization

@@ -2,23 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of
-   mean field type control system with major agent", arXiv:2212.05736,
-   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 the author(s), licensed
+   mean field type control system with major agent", arXiv:2212.05736v1,
+   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of mean
-field type control system with major agent", arXiv:2212.05736 (v1),
-https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
-under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-statements and proofs translated and formalized in Lean 4; no endorsement by the original author
-is implied. See README.md.
+   (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original author is implied. See README.md.
 -/
 
 public import Mathlib.MeasureTheory.Measure.FiniteMeasure
@@ -100,16 +89,16 @@ Source file: `averboukh-stability_DI_ab.tex` (`arXiv:2212.05736v1`).
 
 ## Formalization Notes
 
-* In `arXiv:2212.05736v1`, Appendix A (`\label{A:prop:Lip}`, lines 613–614), equation `(A.1)`
-  writes $\hat{\phi}_l(x) \triangleq \min\{\phi(z) + l d_X(w, z) : z \in X\}$ with $x$ on the
-  left-hand side and $X$ in place of $W$, and the displayed error estimate writes
+* In `arXiv:2212.05736v1`, Appendix A (Proposition A.1, `averboukh-stability_DI_ab.tex:611-615`),
+  equation `(A.1)` writes $\hat{\phi}_l(x) \triangleq \min\{\phi(z) + l d_X(w, z) : z \in X\}$ with
+  $x$ on the left-hand side and $X$ in place of $W$, and the displayed error estimate writes
   $|\phi(w) - \hat{\phi}_l(z)| \le 2\omega(2C'/l)$ with $z$ in place of $w$. Both
   `Metric.abs_sub_lipschitzApprox_le_modulus` (giving the sharp factor $1$) and
   `Metric.abs_sub_lipschitzApprox_le` (retaining the factor $2$ from the source) formalize the
   pointwise estimate $|\phi(w) - \hat{\phi}_l(w)|$ at $w \in W$, with $0 < l$ made explicit.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -133,12 +122,14 @@ def IsModulusOfContinuity (ϕ : W → ℝ) (ω : ℝ → ℝ) : Prop :=
 
 theorem isModulusOfContinuity_def (ϕ : W → ℝ) (ω : ℝ → ℝ) :
     IsModulusOfContinuity ϕ ω =
-      (∀ ⦃δ : ℝ⦄, 0 ≤ δ → ∀ w z : W, dist w z ≤ δ → |ϕ w - ϕ z| ≤ ω δ) := rfl
+      (∀ ⦃δ : ℝ⦄, 0 ≤ δ → ∀ w z : W, dist w z ≤ δ → |ϕ w - ϕ z| ≤ ω δ) := by
+  unfold IsModulusOfContinuity; rfl
 
 @[grind =]
 theorem isModulusOfContinuity_iff {ϕ : W → ℝ} {ω : ℝ → ℝ} :
     IsModulusOfContinuity ϕ ω ↔
-      ∀ ⦃δ : ℝ⦄, 0 ≤ δ → ∀ w z : W, dist w z ≤ δ → |ϕ w - ϕ z| ≤ ω δ := Iff.rfl
+      ∀ ⦃δ : ℝ⦄, 0 ≤ δ → ∀ w z : W, dist w z ≤ δ → |ϕ w - ϕ z| ≤ ω δ := by
+  unfold IsModulusOfContinuity; rfl
 
 /-- The Pasch–Hausdorff $l$-Lipschitz infimal convolution
 $\hat{\phi}_l(w) = \inf_{z \in W} (\phi(z) + l \, \mathrm{dist}(w, z))$. -/
@@ -146,11 +137,13 @@ noncomputable def lipschitzApprox (l : ℕ) (ϕ : W → ℝ) (w : W) : ℝ :=
   ⨅ z : W, (ϕ z + (l : ℝ) * dist w z)
 
 theorem lipschitzApprox_def (l : ℕ) (ϕ : W → ℝ) :
-    lipschitzApprox l ϕ = fun w ↦ ⨅ z : W, (ϕ z + (l : ℝ) * dist w z) := rfl
+    lipschitzApprox l ϕ = fun w ↦ ⨅ z : W, (ϕ z + (l : ℝ) * dist w z) := by
+  unfold lipschitzApprox; rfl
 
 @[simp, grind =]
 theorem lipschitzApprox_apply (l : ℕ) (ϕ : W → ℝ) (w : W) :
-    lipschitzApprox l ϕ w = ⨅ z : W, (ϕ z + (l : ℝ) * dist w z) := rfl
+    lipschitzApprox l ϕ w = ⨅ z : W, (ϕ z + (l : ℝ) * dist w z) := by
+  unfold lipschitzApprox; rfl
 
 private def modulusSet (ϕ : C(W, ℝ)) (δ : ℝ) : Set ℝ :=
   { r : ℝ | ∃ p : W × W, dist p.1 p.2 ≤ δ ∧ r = |ϕ p.1 - ϕ p.2| }
@@ -171,7 +164,8 @@ noncomputable def modulusOfContinuity (ϕ : C(W, ℝ)) (δ : ℝ) : ℝ :=
 theorem modulusOfContinuity_def (ϕ : C(W, ℝ)) (δ : ℝ) :
     modulusOfContinuity ϕ δ =
       @ite ℝ ((Set.univ : Set W).Nonempty ∧ 0 ≤ δ) (Classical.propDecidable _)
-        (sSup { r : ℝ | ∃ p : W × W, dist p.1 p.2 ≤ δ ∧ r = |ϕ p.1 - ϕ p.2| }) 0 := rfl
+        (sSup { r : ℝ | ∃ p : W × W, dist p.1 p.2 ≤ δ ∧ r = |ϕ p.1 - ϕ p.2| }) 0 := by
+  unfold modulusOfContinuity; rfl
 
 @[simp]
 theorem modulusOfContinuity_of_neg {ϕ : C(W, ℝ)} {δ : ℝ} (hδ : δ < 0) :
@@ -355,11 +349,13 @@ noncomputable def lipschitzApproxContinuousMap (l : ℕ) (ϕ : C(W, ℝ)) : C(W,
 
 theorem lipschitzApproxContinuousMap_def (l : ℕ) (ϕ : C(W, ℝ)) :
     lipschitzApproxContinuousMap l ϕ =
-      ⟨lipschitzApprox l ϕ, (lipschitzWith_lipschitzApprox ϕ.continuous l).continuous⟩ := rfl
+      ⟨lipschitzApprox l ϕ, (lipschitzWith_lipschitzApprox ϕ.continuous l).continuous⟩ := by
+  unfold lipschitzApproxContinuousMap; rfl
 
 @[simp, grind =]
 theorem lipschitzApproxContinuousMap_apply (l : ℕ) (ϕ : C(W, ℝ)) (w : W) :
-    lipschitzApproxContinuousMap l ϕ w = lipschitzApprox l ϕ w := rfl
+    lipschitzApproxContinuousMap l ϕ w = lipschitzApprox l ϕ w := by
+  unfold lipschitzApproxContinuousMap; rfl
 
 /-- `lipschitzApproxContinuousMap l ϕ` is `l`-Lipschitz continuous. -/
 theorem lipschitzWith_lipschitzApproxContinuousMap (l : ℕ) (ϕ : C(W, ℝ)) :
@@ -373,6 +369,9 @@ theorem norm_lipschitzApproxContinuousMap_le (l : ℕ) (ϕ : C(W, ℝ)) :
     abs_lipschitzApprox_le ϕ.continuous (fun z ↦ ϕ.norm_coe_le_norm z) l w
 
 end CompactSpace
+
+attribute [nolint defsWithUnderscore] IsModulusOfContinuity lipschitzApprox
+  modulusOfContinuity lipschitzApproxContinuousMap
 
 end Metric
 
@@ -388,11 +387,13 @@ def unitLipschitzBall (W : Type*) [PseudoMetricSpace W] (l : ℕ) : Set C(W, ℝ
   { ν : C(W, ℝ) | LipschitzWith l ν ∧ ∀ w, |ν w| ≤ 1 }
 
 theorem unitLipschitzBall_def (W : Type*) [PseudoMetricSpace W] (l : ℕ) :
-    unitLipschitzBall W l = { ν : C(W, ℝ) | LipschitzWith l ν ∧ ∀ w, |ν w| ≤ 1 } := rfl
+    unitLipschitzBall W l = { ν : C(W, ℝ) | LipschitzWith l ν ∧ ∀ w, |ν w| ≤ 1 } := by
+  unfold unitLipschitzBall; rfl
 
 @[simp, grind =]
 theorem mem_unitLipschitzBall_iff {W : Type*} [PseudoMetricSpace W] {l : ℕ} {ν : C(W, ℝ)} :
-    ν ∈ unitLipschitzBall W l ↔ LipschitzWith l ν ∧ ∀ w, |ν w| ≤ 1 := Iff.rfl
+    ν ∈ unitLipschitzBall W l ↔ LipschitzWith l ν ∧ ∀ w, |ν w| ≤ 1 := by
+  unfold unitLipschitzBall; rfl
 
 /-- The zero continuous map belongs to `unitLipschitzBall W l` for every `l : ℕ`. -/
 theorem zero_mem_unitLipschitzBall {W : Type*} [PseudoMetricSpace W] (l : ℕ) :
@@ -570,7 +571,7 @@ private lemma summable_narrowDistTerm (net : UnitLipschitzNet W) (μ μ' : Finit
 $$\mathbf{d}(\mu, \mu') = |\mu(W) - \mu'(W)| +
   \sum_{l=1}^\infty 2^{-l} \max_{1 \le j \le J_l}
     \left| \int_W \nu_l^j \, d\mu - \int_W \nu_l^j \, d\mu' \right|.$$ -/
-noncomputable def narrowDist (net : UnitLipschitzNet W) (μ μ' : FiniteMeasure W) : ℝ :=
+@[expose] noncomputable def narrowDist (net : UnitLipschitzNet W) (μ μ' : FiniteMeasure W) : ℝ :=
   |(μ.mass : ℝ) - (μ'.mass : ℝ)| +
     ∑' n : ℕ, (2 : ℝ)⁻¹ ^ (n + 1) *
       (net.elems n).sup' (net.elems_nonempty n)
@@ -581,7 +582,8 @@ theorem narrowDist_def (net : UnitLipschitzNet W) (μ μ' : FiniteMeasure W) :
       |(μ.mass : ℝ) - (μ'.mass : ℝ)| +
         ∑' n : ℕ, (2 : ℝ)⁻¹ ^ (n + 1) *
           (net.elems n).sup' (net.elems_nonempty n)
-            (fun ν ↦ |∫ w, ν w ∂(μ : Measure W) - ∫ w, ν w ∂(μ' : Measure W)|) := rfl
+            (fun ν ↦ |∫ w, ν w ∂(μ : Measure W) - ∫ w, ν w ∂(μ' : Measure W)|) :=
+  rfl
 
 /-- The series in `narrowDist net μ μ'` is summable for all `μ μ' : FiniteMeasure W`. -/
 theorem summable_narrowDist_term (net : UnitLipschitzNet W) (μ μ' : FiniteMeasure W) :
@@ -599,7 +601,7 @@ theorem narrowDist_nonneg (net : UnitLipschitzNet W) (μ μ' : FiniteMeasure W) 
 @[simp, grind =]
 theorem narrowDist_self (net : UnitLipschitzNet W) (μ : FiniteMeasure W) :
     narrowDist net μ μ = 0 := by
-  simp [narrowDist_def]
+  simp [narrowDist_def net]
 
 /-- `narrowDist net` is symmetric. -/
 theorem narrowDist_comm (net : UnitLipschitzNet W) (μ μ' : FiniteMeasure W) :
@@ -929,7 +931,7 @@ theorem isOpen_iff_narrowDist (net : UnitLipschitzNet W) (s : Set (FiniteMeasure
 /-- Metric space structure on `FiniteMeasure W` with distance `narrowDist net` whose induced
 topology coincides definitionally with `FiniteMeasure.instTopologicalSpace` (the topology of narrow
 convergence). -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def narrowDistMetricSpace (net : UnitLipschitzNet W) :
     MetricSpace (FiniteMeasure W) :=
   MetricSpace.ofDistTopology (narrowDist net) (narrowDist_self net) (narrowDist_comm net)
@@ -937,13 +939,15 @@ noncomputable def narrowDistMetricSpace (net : UnitLipschitzNet W) :
 
 /-- The distance of `narrowDistMetricSpace net` is definitionally `narrowDist net`. -/
 theorem narrowDistMetricSpace_dist (net : UnitLipschitzNet W) :
-    (narrowDistMetricSpace net).toPseudoMetricSpace.toDist.dist = narrowDist net := rfl
+    (narrowDistMetricSpace net).toPseudoMetricSpace.toDist.dist = narrowDist net :=
+  rfl
 
 /-- The topology induced by `narrowDistMetricSpace net` is definitionally equal to the narrow
 topology `FiniteMeasure.instTopologicalSpace`. -/
 theorem narrowDistMetricSpace_toTopologicalSpace_eq (net : UnitLipschitzNet W) :
     (narrowDistMetricSpace net).toPseudoMetricSpace.toUniformSpace.toTopologicalSpace =
-      (inferInstance : TopologicalSpace (FiniteMeasure W)) := rfl
+      (inferInstance : TopologicalSpace (FiniteMeasure W)) :=
+  rfl
 
 /-- Convergence in `narrowDist net` is equivalent to narrow convergence in `FiniteMeasure W` along
 any filter. -/
@@ -953,6 +957,9 @@ theorem tendsto_narrowDist_iff_tendsto {ι : Type*} {l : Filter ι} {net : UnitL
   (@tendsto_iff_dist_tendsto_zero _ _ (narrowDistMetricSpace net).toPseudoMetricSpace μs l μ).symm
 
 end NarrowDistTopology
+
+attribute [nolint defsWithUnderscore] unitLipschitzBall UnitLipschitzNet.elems
+  defaultUnitLipschitzNet narrowDist narrowDistMetricSpace
 
 end MeasureTheory
 

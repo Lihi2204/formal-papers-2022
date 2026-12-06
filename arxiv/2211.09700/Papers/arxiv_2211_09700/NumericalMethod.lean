@@ -53,29 +53,33 @@ standard Lean axioms.
 - **Root mean square error and triangular-parameter benchmark**: `rmsError`, `rmsError_nonneg`,
   `rmsError_eq_zero_iff`, `ex5FuzzyRates`, `ex5InitFuzzy`, `ex5FuzzyRates_isPositive`,
   `ex5FuzzyRates_hmf`, `ex5FuzzyRates_hmf_alpha_one`, `ex5_hmfFtEulerMidpointSeq_alpha_one_indep`,
-  `ex5_initial_slope_signs_and_step_one`.
+  `ex5_initial_slope_signs_and_step_one`, `ex5_initial_slope_signs_decoupled`.
 
 ## Source correspondence
 
 From Section 5 of `abb.tex` (`arXiv:2211.09700v1`, lines 792–1156):
-- `\label{gr5}`–`\label{gr8}` (`abb.tex:794-833`): `grFTransform_ode_eqs`,
+- $F$-transform ODE equations (`abb.tex:794-833`): `grFTransform_ode_eqs`,
   `grFTransform_ode_hmf_eqs`, `fTransform_derivWithin_ode_hmf_eqs`, `fTransform_deriv_ode_hmf_eqs`.
-- `\label{grm2}`, `D'`, `(D')⁻¹`, `\label{gr9}`
+- Central-difference matrices `D`, `D'`, `(D')⁻¹` and midpoint recurrence
   (`abb.tex:840-922`): `centralDiffMatrix` through
   `completedDiffMatrix_mulVec_eq_rhs_iff_recurrence`.
-- Autonomous substitution (`abb.tex:924-928`), `\label{gr10}`–`\label{gr12}` (`abb.tex:930-964`),
+- Autonomous substitution (`abb.tex:924-928`), FT-Euler midpoint recurrences (`abb.tex:930-964`),
   and inverse reconstruction (`abb.tex:965-972`): `fTransformComp_autonomous_const`,
   `ftEulerMidpointSeq`, `hmfFtEulerMidpointSeq`,
   `completedDiffMatrix_mulVec_ftEulerMidpointSeq`, `grMidpointRecurrence_iff_hmf`,
   `ftEulerMidpointApprox`, `grNodalApprox`, `centralDiff_truncation_bound`.
-- `\label{grex5}` (`abb.tex:974-985`) and Tables 5–8 (`abb.tex:1002-1155`): `rmsError` through
-  `ex5_initial_slope_signs_and_step_one`.
+- Example 5.1 (`abb.tex:974-985`) and Tables 5–8 (`abb.tex:1002-1155`): `rmsError` through
+  `ex5_initial_slope_signs_decoupled`.
 
 ## Formalization Notes
 
-Typographical slips in `abb.tex:808-809` (`\widehat{p}` for `\widehat{q}, \widehat{r}`),
-`abb.tex:874` (`g_2` for `F_2`), and `abb.tex:960-961` (unmatched `)`) are formalized in their
-unambiguous intended mathematical form.
+1. Typographical slips in `abb.tex:808-809` (`\widehat{p}` for `\widehat{q}, \widehat{r}`),
+   `abb.tex:874` (`g_2` for `F_2`), and `abb.tex:960-961` (unmatched `)`) are formalized in their
+   unambiguous intended mathematical form.
+2. Tables 5–8 (`abb.tex:1002-1155`) report 4-decimal floating-point trajectory values and RMS
+   errors at `h = 0.01`; all underlying discrete recurrences, matrix inversions, `O(h²)`
+   consistency, RMS error definitions, and Example 5.1 initial dynamics (both coupled and decoupled
+   in RDM coordinates) are formalized symbolically.
 -/
 
 public section
@@ -886,5 +890,39 @@ theorem ex5_initial_slope_signs_and_step_one {α μ : ℝ}
       ext c; fin_cases c <;> simp [ex5InitFuzzy, ex5InitState]
     rw [hmfFtEulerMidpointSeq_def, hb0, hb1, hb2, hb3, hb4, hinit1, ftEulerMidpointSeq_one]
     ext c; fin_cases c <;> (simp [ex5InitState]; norm_num)
+
+/-- Decoupled-RDM initial-slope signs and step-one monotonicity for Example 5.1: for every
+`α ∈ [0, 1]` and arbitrary independent parameter RDM vector `μa : Fin 5 → [0, 1]` and initial
+RDM vector `μ₀ : Fin 3 → ℝ`, the first prey density decreases while the second prey and predator
+densities increase at step `1` (`h = 1 / 100`). -/
+theorem ex5_initial_slope_signs_decoupled {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1)
+    {μa : Fin 5 → ℝ} (hμa : ∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) (μ₀ : Fin 3 → ℝ) :
+    let seq := hmfFtEulerMidpointSeq ex5FuzzyRates α μa (1 / 100) ex5InitFuzzy μ₀
+    hmfPreyPredatorField ex5FuzzyRates α μa ex5InitState 0 < 0 ∧
+      0 < hmfPreyPredatorField ex5FuzzyRates α μa ex5InitState 1 ∧
+      0 < hmfPreyPredatorField ex5FuzzyRates α μa ex5InitState 2 ∧
+      seq 1 0 < seq 0 0 ∧ seq 0 1 < seq 1 1 ∧ seq 0 2 < seq 1 2 := by
+  obtain ⟨ha0, ha1, ha2, ha3, ha4, hinit⟩ := ex5FuzzyRates_hmf hα μa μ₀
+  have hinit_eq : (fun c ↦ (ex5InitFuzzy c).hmf α (μ₀ c)) = ex5InitState := funext hinit
+  have hs0 : hmfPreyPredatorField ex5FuzzyRates α μa ex5InitState 0 < 0 := by
+    rw [hmfPreyPredatorField_def, preyPredatorField_zero, ha0]
+    dsimp [ex5InitState]; nlinarith [hα.1, hα.2, (hμa 0).1, (hμa 0).2]
+  have hs1 : 0 < hmfPreyPredatorField ex5FuzzyRates α μa ex5InitState 1 := by
+    rw [hmfPreyPredatorField_def, preyPredatorField_one, ha1]
+    dsimp [ex5InitState]; nlinarith [hα.1, hα.2, (hμa 1).1, (hμa 1).2]
+  have hs2 : 0 < hmfPreyPredatorField ex5FuzzyRates α μa ex5InitState 2 := by
+    rw [hmfPreyPredatorField_def, preyPredatorField_two, ha2, ha3, ha4]
+    dsimp [ex5InitState]
+    nlinarith [hα.1, hα.2, (hμa 2).1, (hμa 2).2, (hμa 3).1, (hμa 3).2, (hμa 4).1, (hμa 4).2]
+  refine ⟨hs0, hs1, hs2, ?_, ?_, ?_⟩
+  · rw [hmfPreyPredatorField_def] at hs0
+    rw [hmfFtEulerMidpointSeq_def, hinit_eq, ftEulerMidpointSeq_zero, ftEulerMidpointSeq_one,
+      Pi.add_apply, Pi.smul_apply, smul_eq_mul]; linarith
+  · rw [hmfPreyPredatorField_def] at hs1
+    rw [hmfFtEulerMidpointSeq_def, hinit_eq, ftEulerMidpointSeq_zero, ftEulerMidpointSeq_one,
+      Pi.add_apply, Pi.smul_apply, smul_eq_mul]; linarith
+  · rw [hmfPreyPredatorField_def] at hs2
+    rw [hmfFtEulerMidpointSeq_def, hinit_eq, ftEulerMidpointSeq_zero, ftEulerMidpointSeq_one,
+      Pi.add_apply, Pi.smul_apply, smul_eq_mul]; linarith
 
 end Papers.arxiv_2211_09700

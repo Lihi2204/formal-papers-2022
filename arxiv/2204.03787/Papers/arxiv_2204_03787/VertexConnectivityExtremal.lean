@@ -74,6 +74,7 @@ namespace Papers.arxiv_2204_03787
 section SplitAndExtremalGraphs
 
 /-- The complete join $K_r \vee (K_a \cup K_b)$ on `Fin r ⊕ (Fin a ⊕ Fin b)`. -/
+@[nolint defsWithUnderscore]
 def splitCliqueUnionGraph (r a b : ℕ) : SimpleGraph (Fin r ⊕ (Fin a ⊕ Fin b)) :=
   (⊤ : SimpleGraph (Fin r)).join ((⊤ : SimpleGraph (Fin a)) ⊕g (⊤ : SimpleGraph (Fin b)))
 
@@ -90,6 +91,7 @@ theorem splitCliqueUnionGraph_adj (r a b : ℕ) (x y : Fin r ⊕ (Fin a ⊕ Fin 
 
 /-- The extremal connectivity graph $K_r \vee (K_1 \cup K_{n - r - 1})$ on
 `Fin r ⊕ (Fin 1 ⊕ Fin (n - r - 1))`. -/
+@[nolint defsWithUnderscore]
 def extremalConnectivityGraph (n r : ℕ) :
     SimpleGraph (Fin r ⊕ (Fin 1 ⊕ Fin (n - r - 1))) :=
   splitCliqueUnionGraph r 1 (n - r - 1)
@@ -291,6 +293,7 @@ theorem edgeConnectivity_eq_card_sub_one_iff {V : Type*} [Fintype V] {G : Simple
 /-- The graph on `V` obtained from the complete graph by deleting all edges between `S₂` and `S₃`.
 When `S₁, S₂, S₃` partition `V`, this realizes $K_{|S_1|} \vee (K_{|S_2|} \cup K_{|S_3|})$ on
 `V`. -/
+@[nolint defsWithUnderscore]
 def partitionCliqueUnionGraph {V : Type*} (S₂ S₃ : Finset V) : SimpleGraph V where
   Adj u v := u ≠ v ∧ ¬ ((u ∈ S₂ ∧ v ∈ S₃) ∨ (u ∈ S₃ ∧ v ∈ S₂))
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, fun h' ↦ h.2 (h'.elim (fun ⟨a, b⟩ ↦ Or.inr ⟨b, a⟩)

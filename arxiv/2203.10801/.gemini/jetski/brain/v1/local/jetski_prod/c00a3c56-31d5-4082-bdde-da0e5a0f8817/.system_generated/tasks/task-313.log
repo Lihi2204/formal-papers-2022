@@ -1,0 +1,80 @@
+✔ [39/72] Built Batteries.Tactic.Lint:c.o (193ms)
+✔ [40/72] Built Batteries.Tactic.Unreachable:c.o (216ms)
+✔ [45/72] Built Batteries.Util.LibraryNote:c.o (456ms)
+✔ [46/72] Built Batteries.Lean.TagAttribute:c.o (225ms)
+✔ [49/72] Built Batteries.Linter:c.o (138ms)
+✔ [52/72] Built Batteries.Tactic.Basic:c.o (144ms)
+✔ [53/72] Built Batteries.Classes.Order:c.o (144ms)
+✔ [54/72] Built Batteries.Data.UInt:c.o (143ms)
+✔ [55/72] Built Batteries.Tactic.Lint.TypeClass:c.o (781ms)
+✔ [56/72] Built Batteries.Lean.AttributeExtra:c.o (518ms)
+✔ [57/72] Built Batteries.Tactic.Init:c.o (747ms)
+✔ [58/72] Built Batteries.Tactic.SeqFocus:c.o (714ms)
+✔ [59/72] Built Batteries.Tactic.Lint.Misc:c.o (983ms)
+✔ [60/72] Built Batteries.CodeAction.Deprecated:c.o (945ms)
+✔ [61/72] Built Batteries.Linter.UnnecessarySeqFocus:c.o (1.0s)
+✔ [62/72] Built Batteries.Tactic.Lint.Basic:c.o (1.5s)
+✔ [63/72] Built Batteries.Linter.UnreachableTactic:c.o (1.3s)
+✔ [64/72] Built Batteries.Data.Array.Basic:c.o (1.2s)
+✔ [65/72] Built Batteries.Tactic.Lint.Simp:c.o (2.3s)
+✔ [66/72] Built Batteries.Tactic.Lint.Frontend:c.o (3.9s)
+✔ [67/72] Built Batteries.Tactic.Alias:c.o (3.9s)
+✔ [68/72] Built runLinter (3.6s)
+✔ [70/72] Built Batteries.Util.ProofWanted:c.o (4.8s)
+✔ [71/72] Built runLinter:c.o (3.7s)
+✔ [72/72] Built runLinter:exe (2.5s)
+[«arxiv-2203-10801»/Papers_arxiv_2203_10801:default] Axiom audit: 10717 declarations checked; axioms used: [_private.PaperLib.GroupTheory.FiniteSimpleGroup.FischerTransposition.Classification.0.PaperLib.Group.fischer_classification_threeTransposition_iff.megatheoremAx, Quot.sound, Classical.choice, _private.PaperLib.GroupTheory.FiniteSimpleGroup.Classification.OrderClassification.0.PaperLib.GroupTheory.FiniteSimpleGroup.finite_isSimpleGroup_and_natCard_eq_iff.megatheoremAx, propext, _private.PaperLib.GroupTheory.FiniteSimpleGroup.FischerTransposition.Classification.0.PaperLib.Group.fischer_nonSymplectic_centralizerQuot_equiv.megatheoremAx, _private.PaperLib.GroupTheory.FiniteSimpleGroup.FischerTransposition.Classification.0.PaperLib.Group.fi24_doubleCentralizer_triality_equiv.megatheoremAx]
+-- Found 26 errors in 4884 declarations (plus 5833 automatically generated ones) in «arxiv-2203-10801»/Papers_arxiv_2203_10801:default with 15 linters
+
+/- The `defsWithUnderscore` linter reports:
+FOUND definitions with an underscore in their name.
+This linter can be disabled with `@[nolint defsWithUnderscore]`. -/
+-- Papers.arxiv_2203_10801.FischerSporadic.OrthBridge
+/work/paper/Papers/arxiv_2203_10801/FischerSporadic/OrthBridge.lean:45:1: error: @Papers.arxiv_2203_10801.transpositionMulEquiv_projOrthZMod3 The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_projOrthZMod3` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/FischerSporadic/OrthBridge.lean:109:1: error: Papers.arxiv_2203_10801.transpositionMulEquiv_projOrthPlusZMod3 The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_projOrthPlusZMod3` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/FischerSporadic/OrthBridge.lean:119:1: error: Papers.arxiv_2203_10801.transpositionMulEquiv_projOrthMinusZMod3 The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_projOrthMinusZMod3` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+
+-- Papers.arxiv_2203_10801.GeometricReps.OrthogonalCharThreeMod0
+/work/paper/Papers/arxiv_2203_10801/GeometricReps/OrthogonalCharThreeMod0.lean:315:1: error: Papers.arxiv_2203_10801.isometryEquiv_geomOrthF3Mod0MinusQuot The definition `Papers.arxiv_2203_10801.isometryEquiv_geomOrthF3Mod0MinusQuot` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/GeometricReps/OrthogonalCharThreeMod0.lean:725:1: error: Papers.arxiv_2203_10801.isometryEquiv_geomOrthF3Mod0PlusQuot The definition `Papers.arxiv_2203_10801.isometryEquiv_geomOrthF3Mod0PlusQuot` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+
+-- Papers.arxiv_2203_10801.GeometricReps.OrthogonalCharThreeMod12
+/work/paper/Papers/arxiv_2203_10801/GeometricReps/OrthogonalCharThreeMod12.lean:510:1: error: Papers.arxiv_2203_10801.isometryEquiv_zeroSumPlusF3_mod1 The definition `Papers.arxiv_2203_10801.isometryEquiv_zeroSumPlusF3_mod1` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/GeometricReps/OrthogonalCharThreeMod12.lean:607:1: error: Papers.arxiv_2203_10801.isometryEquiv_zeroSumPlusF3_mod2 The definition `Papers.arxiv_2203_10801.isometryEquiv_zeroSumPlusF3_mod2` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/GeometricReps/OrthogonalCharThreeMod12.lean:830:1: error: Papers.arxiv_2203_10801.isometryEquiv_geomOrthF3Mod1Quot The definition `Papers.arxiv_2203_10801.isometryEquiv_geomOrthF3Mod1Quot` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+
+-- Papers.arxiv_2203_10801.MainTheorems
+/work/paper/Papers/arxiv_2203_10801/MainTheorems.lean:114:1: error: Papers.arxiv_2203_10801.transpositionMulEquiv_stdSymplecticZMod2 The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_stdSymplecticZMod2` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+
+-- Papers.arxiv_2203_10801.OrthogonalCharThree.Basic
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharThree/Basic.lean:983:1: error: @Papers.arxiv_2203_10801.transpositionMulEquiv_pglOrthPlusF3 The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_pglOrthPlusF3` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharThree/Basic.lean:992:1: error: @Papers.arxiv_2203_10801.transpositionMulEquiv_pglOrthMinusF3 The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_pglOrthMinusF3` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharThree/Basic.lean:1178:1: error: @Papers.arxiv_2203_10801.transpositionMulEquiv_orthReflectionGroupF3_of_mulEquiv The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_orthReflectionGroupF3_of_mulEquiv` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharThree/Basic.lean:1219:1: error: @Papers.arxiv_2203_10801.transpositionMulEquiv_orthReflectionGroupF3_neg The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_orthReflectionGroupF3_neg` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharThree/Basic.lean:1237:1: error: @Papers.arxiv_2203_10801.transpositionMulEquiv_orthReflectionGroupF3_of_isometryEquiv The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_orthReflectionGroupF3_of_isometryEquiv` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharThree/Basic.lean:1259:1: error: @Papers.arxiv_2203_10801.transpositionMulEquiv_quotient_center The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_quotient_center` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharThree/Basic.lean:1371:1: error: Papers.arxiv_2203_10801.isometryEquiv_neg_orthFormPlusF3_even The definition `Papers.arxiv_2203_10801.isometryEquiv_neg_orthFormPlusF3_even` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharThree/Basic.lean:1382:1: error: Papers.arxiv_2203_10801.isometryEquiv_neg_orthFormPlusF3_odd The definition `Papers.arxiv_2203_10801.isometryEquiv_neg_orthFormPlusF3_odd` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharThree/Basic.lean:1402:1: error: Papers.arxiv_2203_10801.isometryEquiv_neg_orthFormMinusF3_odd The definition `Papers.arxiv_2203_10801.isometryEquiv_neg_orthFormMinusF3_odd` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharThree/Basic.lean:1411:1: error: Papers.arxiv_2203_10801.isometryEquiv_neg_orthFormMinusF3_even The definition `Papers.arxiv_2203_10801.isometryEquiv_neg_orthFormMinusF3_even` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharThree/Basic.lean:1447:1: error: @Papers.arxiv_2203_10801.transpositionMulEquiv_projOrth_neg_of_isometryEquiv The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_projOrth_neg_of_isometryEquiv` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharThree/Basic.lean:1461:1: error: Papers.arxiv_2203_10801.transpositionMulEquiv_projOrthPlusMinusF3_odd The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_projOrthPlusMinusF3_odd` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharThree/Basic.lean:1468:1: error: Papers.arxiv_2203_10801.transpositionMulEquiv_projOrthPlusMinusF3_even The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_projOrthPlusMinusF3_even` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharThree/Basic.lean:1475:1: error: Papers.arxiv_2203_10801.transpositionMulEquiv_projOrthMinusMinusF3_odd The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_projOrthMinusMinusF3_odd` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharThree/Basic.lean:1482:1: error: Papers.arxiv_2203_10801.transpositionMulEquiv_projOrthMinusMinusF3_even The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_projOrthMinusMinusF3_even` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+
+-- Papers.arxiv_2203_10801.OrthogonalCharTwo.Bounds
+/work/paper/Papers/arxiv_2203_10801/OrthogonalCharTwo/Bounds.lean:384:1: error: Papers.arxiv_2203_10801.transpositionMulEquiv_orthOddF2_symplecticF2 The definition `Papers.arxiv_2203_10801.transpositionMulEquiv_orthOddF2_symplecticF2` contains an underscore. This almost surely violates mathlib's naming convention; use lowerCamelCase or UpperCamelCase instead.
+
+/- The `simpNF` linter reports:
+SOME SIMP LEMMAS ARE NOT IN SIMP-NORMAL FORM.
+Please change the lemma to make sure their left-hand sides are in simp normal form.
+To learn about simp normal forms, see
+https://leanprover-community.github.io/extras/simp.html#simp-normal-form
+and https://lean-lang.org/doc/reference/latest/The-Simplifier/Simp-Normal-Forms/.
+This linter can be disabled with `@[nolint simpNF]`. -/
+-- PaperLib.CategoryTheory.Equivalence.OuterAut
+/paperlib/PaperLib/CategoryTheory/Equivalence/OuterAut.lean:885:1: error: CategoryTheory.SingleObj.outAut_mk_conj_swap_perm_fin_three simp can prove this:
+  by simp only [*, @MulAut.outAut_mk_conj]
+One of the lemmas above could be a duplicate.
+If that's not the case try reordering lemmas or adding @[priority].

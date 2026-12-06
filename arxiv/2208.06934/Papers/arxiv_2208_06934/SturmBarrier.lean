@@ -61,7 +61,7 @@ standard Lean axioms.
   lines 616, 620, and 632 use the true `(1 - t^2)^2` denominator.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,6 +96,7 @@ private lemma hasDerivAt_artanh' {t : ℝ} (ht : t ∈ Ioo (-1 : ℝ) 1) :
 
 /-- Hyperbolic-coordinate lower barrier `H(s)` solving `H'' + (ε + 1) H = -2 δ exp (2 γ s)`
 with `H 0 = 1` and `H' 0 = 0` for `0 < ε + 1`. -/
+@[expose, nolint defsWithUnderscore]
 def lowerBarrierHyperbolic (ε δ γ s : ℝ) : ℝ :=
   let k := Real.sqrt (ε + 1)
   Real.cos (k * s) -
@@ -113,6 +114,7 @@ theorem lowerBarrierHyperbolic_def (ε δ γ s : ℝ) :
 /-- Explicit `t`-coordinate lower barrier `y(t) = √(1 - t ^ 2) * H (artanh t)` satisfying
 `y'' + (ε + 2) / (1 - t ^ 2) ^ 2 * y =`
 `-2 δ √(1 - t ^ 2) / (1 - t ^ 2) ^ 2 * ((1 + t) / (1 - t)) ^ γ` on `(-1, 1)`. -/
+@[expose, nolint defsWithUnderscore]
 def lowerBarrierSol (ε δ γ t : ℝ) : ℝ :=
   Real.sqrt (1 - t ^ 2) * lowerBarrierHyperbolic ε δ γ (Real.artanh t)
 
@@ -123,6 +125,7 @@ theorem lowerBarrierSol_def (ε δ γ t : ℝ) :
 
 /-- Explicit positive radius `r₀ ∈ (0, 1 / 2]` on which `lowerBarrierSol ε δ γ > 0`
 whenever `0 < ε + 1`, `0 ≤ δ`, and `0 ≤ γ`. -/
+@[expose, nolint defsWithUnderscore]
 def lowerBarrierRadius (ε δ γ : ℝ) : ℝ :=
   let k := Real.sqrt (ε + 1)
   let M := (2 * δ) / ((2 * γ) ^ 2 + k ^ 2) + 1

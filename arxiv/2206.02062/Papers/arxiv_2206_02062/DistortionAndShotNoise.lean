@@ -25,7 +25,7 @@ Formalization of Section 3 (Proposition 3 `spadSecondMomentClosed`, distortion n
 Eqs. (32), (38)–(56)) of `arXiv:2206.02062v1` under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -66,11 +66,12 @@ private lemma fft_apply_eq (K : ℕ) [NeZero K] (y : EuclideanSpace ℂ (ZMod K)
 section Proposition3
 
 /-- Shifted second-order Gaussian interval integral $\mathcal{U}_1$. -/
+@[nolint defsWithUnderscore]
 def spadU1 (ψ₁ κb κt τd : ℝ) (Na : ℕ) : ℝ :=
   ∫ x in κb..κt, x ^ 2 * Real.exp (-(1 / 2) * (x + 2 * ψ₁ * τd / Na) ^ 2)
 /-- Definitional formula for `spadU1`. -/
 theorem spadU1_def (ψ₁ κb κt τd : ℝ) (Na : ℕ) : spadU1 ψ₁ κb κt τd Na =
-    ∫ x in κb..κt, x ^ 2 * Real.exp (-(1 / 2) * (x + 2 * ψ₁ * τd / Na) ^ 2) := rfl
+    ∫ x in κb..κt, x ^ 2 * Real.exp (-(1 / 2) * (x + 2 * ψ₁ * τd / Na) ^ 2) := by rfl
 /-- Reduction of `spadU1` to `expShiftedTwo`. -/
 theorem spadU1_eq_expShiftedTwo (ψ₁ κb κt τd : ℝ) (Na : ℕ) :
     spadU1 ψ₁ κb κt τd Na = ProbabilityTheory.expShiftedTwo κb κt (2 * ψ₁ * τd / Na) := by
@@ -91,11 +92,12 @@ theorem spadU1_eq (ψ₁ κb κt τd : ℝ) (Na : ℕ) : spadU1 ψ₁ κb κt τ
   rw [spadU1_eq_expShiftedTwo, ProbabilityTheory.expShiftedTwo_eq_exp]
 
 /-- Shifted first-order Gaussian interval integral $\mathcal{U}_2$. -/
+@[nolint defsWithUnderscore]
 def spadU2 (ψ₁ κb κt τd : ℝ) (Na : ℕ) : ℝ :=
   ∫ x in κb..κt, x * Real.exp (-(1 / 2) * (x + 2 * ψ₁ * τd / Na) ^ 2)
 /-- Definitional formula for `spadU2`. -/
 theorem spadU2_def (ψ₁ κb κt τd : ℝ) (Na : ℕ) : spadU2 ψ₁ κb κt τd Na =
-    ∫ x in κb..κt, x * Real.exp (-(1 / 2) * (x + 2 * ψ₁ * τd / Na) ^ 2) := rfl
+    ∫ x in κb..κt, x * Real.exp (-(1 / 2) * (x + 2 * ψ₁ * τd / Na) ^ 2) := by rfl
 /-- Reduction of `spadU2` to `expShiftedOne`. -/
 theorem spadU2_eq_expShiftedOne (ψ₁ κb κt τd : ℝ) (Na : ℕ) :
     spadU2 ψ₁ κb κt τd Na = ProbabilityTheory.expShiftedOne κb κt (2 * ψ₁ * τd / Na) := by
@@ -115,11 +117,12 @@ theorem spadU2_eq (ψ₁ κb κt τd : ℝ) (Na : ℕ) : spadU2 ψ₁ κb κt τ
   rw [spadU2_eq_expShiftedOne, ProbabilityTheory.expShiftedOne_eq_exp]
 
 /-- Shifted zeroth-order Gaussian interval integral $\mathcal{U}_3$. -/
+@[nolint defsWithUnderscore]
 def spadU3 (ψ₁ κb κt τd : ℝ) (Na : ℕ) : ℝ :=
   ∫ x in κb..κt, Real.exp (-(1 / 2) * (x + 2 * ψ₁ * τd / Na) ^ 2)
 /-- Definitional formula for `spadU3`. -/
 theorem spadU3_def (ψ₁ κb κt τd : ℝ) (Na : ℕ) : spadU3 ψ₁ κb κt τd Na =
-    ∫ x in κb..κt, Real.exp (-(1 / 2) * (x + 2 * ψ₁ * τd / Na) ^ 2) := rfl
+    ∫ x in κb..κt, Real.exp (-(1 / 2) * (x + 2 * ψ₁ * τd / Na) ^ 2) := by rfl
 /-- Reduction of `spadU3` to `expShiftedZero`. -/
 theorem spadU3_eq_expShiftedZero (ψ₁ κb κt τd : ℝ) (Na : ℕ) :
     spadU3 ψ₁ κb κt τd Na = ProbabilityTheory.expShiftedZero κb κt (2 * ψ₁ * τd / Na) := by
@@ -131,11 +134,12 @@ theorem spadU3_eq (ψ₁ κb κt τd : ℝ) (Na : ℕ) : spadU3 ψ₁ κb κt τ
   rw [spadU3_eq_expShiftedZero, ProbabilityTheory.expShiftedZero_eq]
 
 /-- Interior second-moment integral $\mathcal{U}$. -/
+@[nolint defsWithUnderscore]
 def spadU (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : ℝ :=
   ∫ x in κb..κt, spadDistortCore ψ₁ ψ₂ Ts τd Na x ^ 2 * stdGaussPDF x
 /-- Definitional formula for `spadU`. -/
 theorem spadU_def (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : spadU ψ₁ ψ₂ κb κt Ts τd Na =
-    ∫ x in κb..κt, spadDistortCore ψ₁ ψ₂ Ts τd Na x ^ 2 * stdGaussPDF x := rfl
+    ∫ x in κb..κt, spadDistortCore ψ₁ ψ₂ Ts τd Na x ^ 2 * stdGaussPDF x := by rfl
 /-- Decomposition of $\mathcal{U}$ in terms of `spadU1`, `spadU2`, and `spadU3`. -/
 theorem spadU_eq (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : spadU ψ₁ ψ₂ κb κt Ts τd Na =
     Ts ^ 2 / Real.sqrt (2 * Real.pi) *
@@ -171,6 +175,7 @@ theorem spadU_eq (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : spadU ψ₁ ψ�
   simp only [g, pow_one, pow_zero, one_mul, spadU1_def, spadU2_def, spadU3_def]
 
 /-- Closed-form second moment $\mathbb{E}[\mu_{\mathrm{a}}^2(x)]$ of the clipped PQ-SPAD output. -/
+@[nolint defsWithUnderscore]
 def spadSecondMomentClosed (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : ℝ :=
   Ts ^ 2 / Real.sqrt (2 * Real.pi) * Real.exp (-(2 * (ψ₁ * κb + ψ₂) * τd / Na)) *
       ((ψ₁ ^ 2 * κb - 2 * ψ₁ ^ 3 * τd / Na + 2 * ψ₁ * ψ₂) * Real.exp (-(1 / 2 * κb ^ 2)) +
@@ -192,7 +197,7 @@ theorem spadSecondMomentClosed_def (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ)
             Real.sqrt (2 * Real.pi) * (ψ₁ * κt + ψ₂) ^ 2 * gaussianQ κt) +
         Ts ^ 2 * Real.exp (-(2 * ψ₂ * τd / Na) + 2 * ψ₁ ^ 2 * τd ^ 2 / Na ^ 2) *
           (ψ₁ ^ 2 + (2 * ψ₁ ^ 2 * τd / Na - ψ₂) ^ 2) *
-          (gaussianQ (κb + 2 * ψ₁ * τd / Na) - gaussianQ (κt + 2 * ψ₁ * τd / Na)) := rfl
+          (gaussianQ (κb + 2 * ψ₁ * τd / Na) - gaussianQ (κt + 2 * ψ₁ * τd / Na)) := by rfl
 
 /-- Boundary plus interior decomposition of $\mathbb{E}[\mu_{\mathrm{a}}^2(x)]$ via `spadU`. -/
 theorem integral_spadDistort_sq_eq_add_spadU (ψ₁ ψ₂ : ℝ) {κb κt : ℝ} (hκ : κb ≤ κt)
@@ -254,13 +259,14 @@ theorem integral_spadDistort_sq_eq_spadSecondMomentClosed (ψ₁ ψ₂ : ℝ) {�
   field_simp [hs, hNaR]; ring
 
 /-- Closed-form variance $\sigma_{w_{\mathrm{d}}}^2$ of the Bussgang distortion-induced noise. -/
+@[nolint defsWithUnderscore]
 def spadDistortNoiseVar (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : ℝ :=
   spadSecondMomentClosed ψ₁ ψ₂ κb κt Ts τd Na -
     spadMeanClosed ψ₁ ψ₂ κb κt Ts τd Na ^ 2 - spadGainClosed ψ₁ ψ₂ κb κt Ts τd Na ^ 2
 /-- Definitional formula for `spadDistortNoiseVar`. -/
 theorem spadDistortNoiseVar_def (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) :
     spadDistortNoiseVar ψ₁ ψ₂ κb κt Ts τd Na = spadSecondMomentClosed ψ₁ ψ₂ κb κt Ts τd Na -
-      spadMeanClosed ψ₁ ψ₂ κb κt Ts τd Na ^ 2 - spadGainClosed ψ₁ ψ₂ κb κt Ts τd Na ^ 2 := rfl
+      spadMeanClosed ψ₁ ψ₂ κb κt Ts τd Na ^ 2 - spadGainClosed ψ₁ ψ₂ κb κt Ts τd Na ^ 2 := by rfl
 
 /-- Exact equality between `ProbabilityTheory.variance (spadDistortNoise ...)` under `N(0, 1)`
 and `spadDistortNoiseVar`. -/
@@ -272,10 +278,12 @@ theorem variance_spadDistortNoise_eq (ψ₁ ψ₂ : ℝ) {κb κt : ℝ} (hκ : 
     ProbabilityTheory.bussgang_noise_variance_eq (memLp_two_spadDistort ψ₁ ψ₂ κb κt hκ Ts τd Na),
     integral_spadDistort_sq_eq_spadSecondMomentClosed ψ₁ ψ₂ hκ Ts τd hNa,
     integral_spadDistort_eq_spadMeanClosed ψ₁ ψ₂ hκ Ts τd hNa]
-  change _ - _ - spadBussgangGain ψ₁ ψ₂ κb κt hκ Ts τd Na ^ 2 = _
-  rw [spadBussgangGain_eq_spadGainClosed ψ₁ ψ₂ hκ Ts τd hNa, spadDistortNoiseVar_def]
+  rw [show ProbabilityTheory.bussgangGain (spadDistort ψ₁ ψ₂ κb κt hκ Ts τd Na) =
+        spadBussgangGain ψ₁ ψ₂ κb κt hκ Ts τd Na by rw [spadBussgangGain_def],
+    spadBussgangGain_eq_spadGainClosed ψ₁ ψ₂ hκ Ts τd hNa, spadDistortNoiseVar_def]
 
 /-- Closed-form distortion noise variance for an ideal receiver ($\tau_{\mathrm{d}} = 0$). -/
+@[nolint defsWithUnderscore]
 def spadDistortNoiseVarIdeal (ψ₁ κb κt Ts : ℝ) : ℝ :=
   ψ₁ ^ 2 * Ts ^ 2 * (gaussianQ κb - gaussianQ κt + κb * stdGaussPDF κb - κt * stdGaussPDF κt) +
     ψ₁ ^ 2 * Ts ^ 2 *
@@ -288,7 +296,7 @@ theorem spadDistortNoiseVarIdeal_def (ψ₁ κb κt Ts : ℝ) : spadDistortNoise
       ψ₁ ^ 2 * Ts ^ 2 *
         (κb ^ 2 * gaussianQ (-κb) + κt ^ 2 * gaussianQ κt - (gaussianQ κb - gaussianQ κt) ^ 2) -
       ψ₁ ^ 2 * Ts ^ 2 *
-        (stdGaussPDF κb - stdGaussPDF κt + κb * gaussianQ (-κb) + κt * gaussianQ κt) ^ 2 := rfl
+        (stdGaussPDF κb - stdGaussPDF κt + κb * gaussianQ (-κb) + κt * gaussianQ κt) ^ 2 := by rfl
 
 /-- Specialization of `spadDistortNoiseVar` to zero dead time ($\tau_{\mathrm{d}} = 0$). -/
 theorem spadDistortNoiseVar_ideal (ψ₁ ψ₂ κb κt Ts : ℝ) (Na : ℕ) :
@@ -328,8 +336,10 @@ theorem spadDistortNoiseVar_pos {ψ₁ ψ₂ κb κt Ts τd : ℝ} {Na : ℕ}
   let α := spadBussgangGain ψ₁ ψ₂ κb κt hκ.le Ts τd Na
   have hw (x : ℝ) : spadDistort ψ₁ ψ₂ κb κt hκ.le Ts τd Na x - α * x = c := by
     have hx := congrFun heq x
+    rw [spadDistortNoise_apply] at hx
     change ProbabilityTheory.bussgangNoise (spadDistort ψ₁ ψ₂ κb κt hκ.le Ts τd Na) x = c at hx
-    rwa [ProbabilityTheory.bussgangNoise_apply] at hx
+    rw [ProbabilityTheory.bussgangNoise_apply] at hx
+    dsimp only [α]; rwa [spadBussgangGain_def]
   have h1 := hw (κb - 1); have h2 := hw (κb - 2)
   rw [spadDistort_apply, ofdmClip_of_le hκ.le (by linarith)] at h1
   rw [spadDistort_apply, ofdmClip_of_le hκ.le (by linarith)] at h2
@@ -376,7 +386,8 @@ theorem ofdmChannelOutput_fft (K : ℕ) [NeZero K] (α : ℝ) (X wd ws y : Eucli
   subst hy
   rw [ofdmFFT_def, map_add, map_add, map_smul, PiLp.add_apply, PiLp.add_apply, PiLp.smul_apply,
     ← ofdmFFT_def, ← ofdmFFT_def, ← ofdmFFT_def,
-    show ofdmFFT K (ofdmIFFT K X) = X from (ZMod.unitaryDFT K).apply_symm_apply X, smul_eq_mul]
+    show ofdmFFT K (ofdmIFFT K X) = X by
+      rw [ofdmFFT_def, ofdmIFFT_def]; exact (ZMod.unitaryDFT K).apply_symm_apply X, smul_eq_mul]
 
 /-- The normalized OFDM FFT of a constant vector vanishes at every nonzero subcarrier $k \neq 0$. -/
 theorem ofdmFFT_const_eq_zero {K : ℕ} [NeZero K] (c : ℂ) {k : ZMod K} (hk : k ≠ 0) :
@@ -514,7 +525,36 @@ theorem ofdmFFT_distortNoise_sq_mean {K : ℕ} [NeZero K] {Ω : Type*} [Measurab
       ofdmFFT_const_eq_zero (μd : ℂ) hk, add_zero]
   simp_rw [hfft]; exact ofdmFFT_shotNoise_sq_mean_of_eq hmem0 hmean0 huncorr0 hvar0 k
 
+/-- Counterexample showing the necessity of pairwise uncorrelatedness in Eq. (32) and
+Proposition 4 (`SPAD_OFDM.tex`, Section 3, lines 316 and 335–343): for any nonzero subcarrier
+$k \neq 0$, feeding identical standard Gaussian time-domain samples $x[n] = Z \sim \mathcal{N}(0,
+1)$ into `spadDistortNoise` preserves all marginal moments (`HasLaw`, `MemLp`, mean, and
+positive time-domain variance `spadDistortNoiseVar`), yet the frequency-domain FFT variance at $k$
+vanishes (`0 ≠ spadDistortNoiseVar`). -/
+theorem exists_correlated_distortNoise_fft_variance_ne {K : ℕ} [NeZero K] {k : ZMod K}
+    (hk : k ≠ 0) {ψ₁ ψ₂ κb κt Ts τd : ℝ} {Na : ℕ}
+    (hκ : κb < κt) (hψ₁ : ψ₁ ≠ 0) (hTs : Ts ≠ 0) (hNa : 0 < Na) :
+    ∃ (Ω : Type) (_mΩ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (x wd : ZMod K → Ω → ℝ),
+      (∀ n, HasLaw (x n) (gaussianReal 0 1) P) ∧
+      (∀ n, MemLp (wd n) 2 P) ∧
+      (∀ n, ∫ ω, wd n ω ∂P =
+        ∫ t, spadDistortNoise ψ₁ ψ₂ κb κt hκ.le Ts τd Na t ∂(gaussianReal 0 1)) ∧
+      (∀ n, ProbabilityTheory.variance (wd n) P = spadDistortNoiseVar ψ₁ ψ₂ κb κt Ts τd Na) ∧
+      ∫ ω, ‖ofdmFFT K (WithLp.toLp 2 fun n ↦ (wd n ω : ℂ)) k‖ ^ 2 ∂P ≠
+        spadDistortNoiseVar ψ₁ ψ₂ κb κt Ts τd Na := by
+  let wd₀ : ℝ → ℝ := spadDistortNoise ψ₁ ψ₂ κb κt hκ.le Ts τd Na
+  refine ⟨ℝ, inferInstance, gaussianReal 0 1, inferInstance, fun _ y ↦ y, fun _ y ↦ wd₀ y,
+    fun _ ↦ HasLaw.id, fun _ ↦ memLp_two_spadDistortNoise ψ₁ ψ₂ κb κt hκ.le Ts τd Na,
+    fun _ ↦ rfl, fun _ ↦ variance_spadDistortNoise_eq ψ₁ ψ₂ hκ.le Ts τd hNa, ?_⟩
+  have hzero : ∀ y : ℝ,
+      ofdmFFT K (WithLp.toLp 2 fun _ : ZMod K ↦ (wd₀ y : ℂ)) k = 0 :=
+    fun y ↦ ofdmFFT_const_eq_zero (wd₀ y : ℂ) hk
+  simp_rw [hzero, norm_zero, zero_pow (by norm_num : 2 ≠ 0), integral_zero]
+  exact (spadDistortNoiseVar_pos hκ hψ₁ hTs hNa).ne
+
 /-- Unclipped PQ-SPAD array conditional shot-noise variance kernel $\sigma_{\mathrm{a}}^2(x)$. -/
+@[nolint defsWithUnderscore]
 def spadCondVarCore (ψ₁ ψ₂ Ts τd : ℝ) (Na : ℕ) (x : ℝ) : ℝ :=
   (ψ₁ * x + ψ₂) * Ts * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na)) -
     ((ψ₁ * x + ψ₂) ^ 2 * Ts * τd / Na) * (2 - τd / Ts) *
@@ -523,28 +563,29 @@ def spadCondVarCore (ψ₁ ψ₂ Ts τd : ℝ) (Na : ℕ) (x : ℝ) : ℝ :=
 theorem spadCondVarCore_def (ψ₁ ψ₂ Ts τd : ℝ) (Na : ℕ) : spadCondVarCore ψ₁ ψ₂ Ts τd Na =
     fun x ↦ (ψ₁ * x + ψ₂) * Ts * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na)) -
       ((ψ₁ * x + ψ₂) ^ 2 * Ts * τd / Na) * (2 - τd / Ts) *
-        Real.exp (-(2 * (ψ₁ * x + ψ₂) * τd / Na)) := rfl
+        Real.exp (-(2 * (ψ₁ * x + ψ₂) * τd / Na)) := by rfl
 /-- Pointwise evaluation formula for `spadCondVarCore`. -/
 @[simp, grind =] theorem spadCondVarCore_apply (ψ₁ ψ₂ Ts τd : ℝ) (Na : ℕ) (x : ℝ) :
     spadCondVarCore ψ₁ ψ₂ Ts τd Na x =
       (ψ₁ * x + ψ₂) * Ts * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na)) -
         ((ψ₁ * x + ψ₂) ^ 2 * Ts * τd / Na) * (2 - τd / Ts) *
-          Real.exp (-(2 * (ψ₁ * x + ψ₂) * τd / Na)) := rfl
+          Real.exp (-(2 * (ψ₁ * x + ψ₂) * τd / Na)) := by rfl
 /-- Continuity of `spadCondVarCore`. -/
 @[fun_prop] theorem continuous_spadCondVarCore (ψ₁ ψ₂ Ts τd : ℝ) (Na : ℕ) :
     Continuous (spadCondVarCore ψ₁ ψ₂ Ts τd Na) := by rw [spadCondVarCore_def]; fun_prop
 
 /-- Clipped PQ-SPAD array conditional shot-noise variance. -/
+@[nolint defsWithUnderscore]
 def spadCondVar (ψ₁ ψ₂ κb κt : ℝ) (hκ : κb ≤ κt) (Ts τd : ℝ) (Na : ℕ) (x : ℝ) : ℝ :=
   spadCondVarCore ψ₁ ψ₂ Ts τd Na (ofdmClip κb κt hκ x)
 /-- Function-level definitional formula for `spadCondVar`. -/
 theorem spadCondVar_def (ψ₁ ψ₂ κb κt : ℝ) (hκ : κb ≤ κt) (Ts τd : ℝ) (Na : ℕ) :
     spadCondVar ψ₁ ψ₂ κb κt hκ Ts τd Na =
-      fun x ↦ spadCondVarCore ψ₁ ψ₂ Ts τd Na (ofdmClip κb κt hκ x) := rfl
+      fun x ↦ spadCondVarCore ψ₁ ψ₂ Ts τd Na (ofdmClip κb κt hκ x) := by rfl
 /-- Pointwise evaluation formula for `spadCondVar`. -/
 @[simp, grind =] theorem spadCondVar_apply (ψ₁ ψ₂ κb κt : ℝ) (hκ : κb ≤ κt) (Ts τd : ℝ)
     (Na : ℕ) (x : ℝ) : spadCondVar ψ₁ ψ₂ κb κt hκ Ts τd Na x =
-      spadCondVarCore ψ₁ ψ₂ Ts τd Na (ofdmClip κb κt hκ x) := rfl
+      spadCondVarCore ψ₁ ψ₂ Ts τd Na (ofdmClip κb κt hκ x) := by rfl
 /-- Continuity of `spadCondVar`. -/
 @[fun_prop] theorem continuous_spadCondVar (ψ₁ ψ₂ κb κt : ℝ) (hκ : κb ≤ κt) (Ts τd : ℝ) (Na : ℕ) :
     Continuous (spadCondVar ψ₁ ψ₂ κb κt hκ Ts τd Na) := by
@@ -584,28 +625,31 @@ theorem integrable_spadCondVar (ψ₁ ψ₂ κb κt : ℝ) (hκ : κb ≤ κt) (
   (memLp_two_spadCondVar ψ₁ ψ₂ κb κt hκ Ts τd Na).integrable one_le_two
 
 /-- First interior shot-noise integral $\mathcal{S}_1$. -/
+@[nolint defsWithUnderscore]
 def spadS1 (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : ℝ :=
   ∫ x in κb..κt, (ψ₁ * x + ψ₂) * Ts * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na)) * stdGaussPDF x
 /-- Definitional formula for `spadS1`. -/
 theorem spadS1_def (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : spadS1 ψ₁ ψ₂ κb κt Ts τd Na =
     ∫ x in κb..κt,
-      (ψ₁ * x + ψ₂) * Ts * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na)) * stdGaussPDF x := rfl
+      (ψ₁ * x + ψ₂) * Ts * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na)) * stdGaussPDF x := by rfl
 
 /-- Second interior shot-noise integral $\mathcal{S}_2$. -/
+@[nolint defsWithUnderscore]
 def spadS2 (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : ℝ :=
   ∫ x in κb..κt, ((ψ₁ * x + ψ₂) ^ 2 * Ts * τd / Na) * (2 - τd / Ts) *
     Real.exp (-(2 * (ψ₁ * x + ψ₂) * τd / Na)) * stdGaussPDF x
 /-- Definitional formula for `spadS2`. -/
 theorem spadS2_def (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : spadS2 ψ₁ ψ₂ κb κt Ts τd Na =
     ∫ x in κb..κt, ((ψ₁ * x + ψ₂) ^ 2 * Ts * τd / Na) * (2 - τd / Ts) *
-      Real.exp (-(2 * (ψ₁ * x + ψ₂) * τd / Na)) * stdGaussPDF x := rfl
+      Real.exp (-(2 * (ψ₁ * x + ψ₂) * τd / Na)) * stdGaussPDF x := by rfl
 
 /-- Total interior shot-noise integral $\mathcal{S}$. -/
+@[nolint defsWithUnderscore]
 def spadS (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : ℝ :=
   ∫ x in κb..κt, spadCondVarCore ψ₁ ψ₂ Ts τd Na x * stdGaussPDF x
 /-- Definitional formula for `spadS`. -/
 theorem spadS_def (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : spadS ψ₁ ψ₂ κb κt Ts τd Na =
-    ∫ x in κb..κt, spadCondVarCore ψ₁ ψ₂ Ts τd Na x * stdGaussPDF x := rfl
+    ∫ x in κb..κt, spadCondVarCore ψ₁ ψ₂ Ts τd Na x * stdGaussPDF x := by rfl
 
 /-- Splitting $\mathcal{S} = \mathcal{S}_1 - \mathcal{S}_2$. -/
 theorem spadS_eq_sub (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) :
@@ -657,6 +701,7 @@ theorem spadS2_eq (ψ₁ ψ₂ κb κt : ℝ) {Ts : ℝ} (hTs : Ts ≠ 0) (τd :
   field_simp [hTs, hNaR]
 
 /-- Closed-form frequency-domain shot-noise variance $\sigma_{W_{\mathrm{s}}}^2$. -/
+@[nolint defsWithUnderscore]
 def spadShotNoiseVarClosed (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : ℝ :=
   spadCondVarCore ψ₁ ψ₂ Ts τd Na κb * gaussianQ (-κb) +
     spadCondVarCore ψ₁ ψ₂ Ts τd Na κt * gaussianQ κt +
@@ -693,7 +738,7 @@ theorem spadShotNoiseVarClosed_def (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ)
               Real.exp (-(1 / 2) * (κt + 2 * ψ₁ * τd / Na) ^ 2) +
             (Real.sqrt (2 * Real.pi) * ψ₁ ^ 2 +
               Real.sqrt (2 * Real.pi) * (2 * ψ₁ ^ 2 * τd / Na - ψ₂) ^ 2) *
-              (gaussianQ (κb + 2 * ψ₁ * τd / Na) - gaussianQ (κt + 2 * ψ₁ * τd / Na))) := rfl
+              (gaussianQ (κb + 2 * ψ₁ * τd / Na) - gaussianQ (κt + 2 * ψ₁ * τd / Na))) := by rfl
 
 /-- Boundary plus interior decomposition of $\mathbb{E}[\sigma_{\mathrm{a}}^2(\mathrm{clip}(x))]$.
 -/
@@ -735,13 +780,14 @@ theorem integral_spadCondVar_eq_spadShotNoiseVarClosed (ψ₁ ψ₂ : ℝ) {κb 
   ring
 
 /-- Ideal linear receiver ($\tau_{\mathrm{d}} = 0$) frequency-domain shot-noise variance. -/
+@[nolint defsWithUnderscore]
 def spadShotNoiseVarIdeal (ψ₁ ψ₂ κb κt Ts : ℝ) : ℝ :=
   (ψ₁ * κb + ψ₂) * Ts - ψ₁ * κb * gaussianQ κb * Ts + ψ₁ * κt * gaussianQ κt * Ts +
     ψ₁ * Ts * stdGaussPDF κb - ψ₁ * Ts * stdGaussPDF κt
 /-- Definitional formula for `spadShotNoiseVarIdeal`. -/
 theorem spadShotNoiseVarIdeal_def (ψ₁ ψ₂ κb κt Ts : ℝ) : spadShotNoiseVarIdeal ψ₁ ψ₂ κb κt Ts =
     (ψ₁ * κb + ψ₂) * Ts - ψ₁ * κb * gaussianQ κb * Ts + ψ₁ * κt * gaussianQ κt * Ts +
-      ψ₁ * Ts * stdGaussPDF κb - ψ₁ * Ts * stdGaussPDF κt := rfl
+      ψ₁ * Ts * stdGaussPDF κb - ψ₁ * Ts * stdGaussPDF κt := by rfl
 
 /-- Specialization of `spadShotNoiseVarClosed` to zero dead time ($\tau_{\mathrm{d}} = 0$). -/
 theorem spadShotNoiseVarClosed_ideal (ψ₁ ψ₂ κb κt Ts : ℝ) (Na : ℕ) :
@@ -822,6 +868,97 @@ theorem spadShotNoiseVarClosed_pos {ψ₁ ψ₂ κb κt Ts τd : ℝ} {Na : ℕ}
     positivity
   exact (continuous_spadCondVar ψ₁ ψ₂ κb κt hκ.le Ts τd Na).isOpen_support.measure_pos
     (gaussianReal 0 1) ⟨x₀, hf_pos.ne'⟩
+
+/-- Key ideal-receiver ($\tau_{\mathrm{d}} = 0$) moment and noise-variance bounds at any symmetric
+clipping threshold $\kappa \in (0, 1/2]$: lower bound on squared Bussgang gain $\alpha^2$, exact
+shot-noise variance identity $\sigma_{W_{\mathrm{s}}}^2 = \sigma_{\mathrm{s}}^2$, and
+linear-in-$\kappa$ upper bound on $\sigma_{w_{\mathrm{d}}}^2 + \alpha^2$. -/
+theorem idealSymmClipping_moments_bound {cs cn pMin pMax Ts κ : ℝ} {Na : ℕ}
+    (hNa : 0 < Na) (hTs : 0 < Ts) (hp : pMin < pMax) (hcs : 0 < cs)
+    (hκ : 0 < κ) (hκ_half : κ ≤ 1 / 2) :
+    let Δ := cs * (pMax - pMin) * Ts
+    let σs2 := (cs * ((pMin + pMax) / 2) + cn) * Ts
+    let ψ₁ := spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ)
+    let ψ₂ := spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn
+    let α₀ := Δ / Real.sqrt (2 * Real.pi)
+    α₀ ^ 2 * (1 - κ ^ 2 / 3) ≤ spadGainClosed ψ₁ ψ₂ (-κ) κ Ts 0 Na ^ 2 ∧
+      spadShotNoiseVarClosed ψ₁ ψ₂ (-κ) κ Ts 0 Na = σs2 ∧
+      spadDistortNoiseVar ψ₁ ψ₂ (-κ) κ Ts 0 Na + spadGainClosed ψ₁ ψ₂ (-κ) κ Ts 0 Na ^ 2 ≤
+        Δ ^ 2 / 4 * (1 - 7 / 12 * (Real.sqrt (2 * Real.pi))⁻¹ * κ) := by
+  intro Δ σs2 ψ₁ ψ₂ α₀
+  have hΔ : 0 < Δ := mul_pos (mul_pos hcs (sub_pos.mpr hp)) hTs
+  have hα₀ : 0 < α₀ := by dsimp [α₀]; positivity
+  have hψ₁_eq : ψ₁ * Ts = Δ / (2 * κ) := by
+    dsimp [ψ₁, Δ]; rw [spadCoeffPsi1_def, txScale_symm]; ring
+  have hψ₂_eq : ψ₂ * Ts = σs2 := by
+    dsimp [ψ₂, σs2]; rw [spadCoeffPsi2_def, txBias_symm pMin pMax hκ.ne']; ring
+  have hκle : -κ ≤ κ := by linarith
+  have hα_sq_lb : α₀ ^ 2 * (1 - κ ^ 2 / 3) ≤ spadGainClosed ψ₁ ψ₂ (-κ) κ Ts 0 Na ^ 2 := by
+    have hα_lb : α₀ * (1 - κ ^ 2 / 6) ≤ spadGainClosed ψ₁ ψ₂ (-κ) κ Ts 0 Na := by
+      rw [spadGainClosed_ideal, spadGainIdeal_def, hψ₁_eq]
+      have hmul := mul_le_mul_of_nonneg_left (gaussianQ_symm_diff_ge hκ)
+        (div_nonneg hΔ.le (by positivity : 0 ≤ 2 * κ))
+      refine le_trans ?_ hmul
+      dsimp [α₀]; field_simp [hκ.ne']; ring_nf; rfl
+    have hpoly : α₀ ^ 2 * (1 - κ ^ 2 / 3) ≤ (α₀ * (1 - κ ^ 2 / 6)) ^ 2 := by
+      have : (α₀ * (1 - κ ^ 2 / 6)) ^ 2 - α₀ ^ 2 * (1 - κ ^ 2 / 3) = α₀ ^ 2 * κ ^ 4 / 36 := by ring
+      linarith [show 0 ≤ α₀ ^ 2 * κ ^ 4 / 36 by positivity]
+    exact hpoly.trans (pow_le_pow_left₀ (mul_nonneg hα₀.le (by nlinarith)) hα_lb 2)
+  have hshot_eq : spadShotNoiseVarClosed ψ₁ ψ₂ (-κ) κ Ts 0 Na = σs2 := by
+    rw [spadShotNoiseVarClosed_ideal, spadShotNoiseVarIdeal_def]
+    have hpdf : stdGaussPDF (-κ) = stdGaussPDF κ := by rw [stdGaussPDF_eq, stdGaussPDF_eq]; ring_nf
+    rw [hpdf, ← hψ₂_eq]
+    linear_combination ψ₁ * Ts * κ * gaussianQ_add_gaussianQ_neg κ
+  have hmean_eq : spadMeanClosed ψ₁ ψ₂ (-κ) κ Ts 0 Na = σs2 := by
+    rw [← integral_spadDistort_eq_spadMeanClosed ψ₁ ψ₂ hκle Ts 0 hNa]
+    have hfun : spadDistort ψ₁ ψ₂ (-κ) κ hκle Ts 0 Na =
+        fun x ↦ cs * Ts * txOpticalSignal pMin pMax (-κ) κ hκle x + cn * Ts := by
+      ext x
+      rw [spadDistort_eq_pqArraySpadMean, pqArraySpadMean_ideal, incidentPhotonRate_def]; ring
+    have htx_int : Integrable (txOpticalSignal pMin pMax (-κ) κ hκle) (gaussianReal 0 1) := by
+      refine (MemLp.of_bound ?_ (max |pMin| |pMax|) (.of_forall fun x ↦ ?_)).integrable
+        one_le_two
+      · simp_rw [txOpticalSignal_def, ofdmClip_def]; fun_prop
+      · have hmem := txOpticalSignal_mem_Icc hp.le (by linarith : -κ < κ) x
+        rw [Real.norm_eq_abs]; exact abs_le_max_abs_abs hmem.1 hmem.2
+    rw [hfun, integral_add (htx_int.const_mul _) (integrable_const _), integral_const_mul,
+      integral_txOpticalSignal_gaussianReal pMin pMax (by linarith : -κ < κ),
+      avgTxOpticalPower_symm pMin pMax hκ.ne', integral_const, probReal_univ, smul_eq_mul, one_mul]
+    dsimp [σs2]; ring
+  have hwd_ub : spadDistortNoiseVar ψ₁ ψ₂ (-κ) κ Ts 0 Na +
+      spadGainClosed ψ₁ ψ₂ (-κ) κ Ts 0 Na ^ 2 ≤
+      Δ ^ 2 / 4 * (1 - 7 / 12 * (Real.sqrt (2 * Real.pi))⁻¹ * κ) := by
+    have hvar_eq : spadDistortNoiseVar ψ₁ ψ₂ (-κ) κ Ts 0 Na +
+        spadGainClosed ψ₁ ψ₂ (-κ) κ Ts 0 Na ^ 2 =
+        ∫ x, (spadDistort ψ₁ ψ₂ (-κ) κ hκle Ts 0 Na x - σs2) ^ 2 ∂(gaussianReal 0 1) := by
+      have hsq : ∀ x, (spadDistort ψ₁ ψ₂ (-κ) κ hκle Ts 0 Na x - σs2) ^ 2 =
+          spadDistort ψ₁ ψ₂ (-κ) κ hκle Ts 0 Na x ^ 2 -
+            2 * σs2 * spadDistort ψ₁ ψ₂ (-κ) κ hκle Ts 0 Na x + σs2 ^ 2 := fun x ↦ by ring
+      simp_rw [hsq]
+      have hint2 := integrable_sq_spadDistort ψ₁ ψ₂ (-κ) κ hκle Ts 0 Na
+      have hint1 := integrable_spadDistort ψ₁ ψ₂ (-κ) κ hκle Ts 0 Na
+      rw [integral_add (f := fun x ↦ spadDistort ψ₁ ψ₂ (-κ) κ hκle Ts 0 Na x ^ 2 -
+            2 * σs2 * spadDistort ψ₁ ψ₂ (-κ) κ hκle Ts 0 Na x)
+          (hint2.sub (hint1.const_mul _)) (integrable_const _),
+        integral_sub hint2 (hint1.const_mul _), integral_const_mul,
+        integral_spadDistort_sq_eq_spadSecondMomentClosed ψ₁ ψ₂ hκle Ts 0 hNa,
+        integral_spadDistort_eq_spadMeanClosed ψ₁ ψ₂ hκle Ts 0 hNa,
+        integral_const, probReal_univ, smul_eq_mul, one_mul, spadDistortNoiseVar_def, hmean_eq]
+      ring
+    have hclip_eq : ∀ x, (spadDistort ψ₁ ψ₂ (-κ) κ hκle Ts 0 Na x - σs2) ^ 2 =
+        (Δ ^ 2 / 4) * (ofdmClip (-κ) κ hκle x / κ) ^ 2 := fun x ↦ by
+      rw [spadDistort_apply, spadDistortCore_apply]
+      simp only [mul_zero, zero_div, neg_zero, Real.exp_zero, mul_one]
+      have hlin : (ψ₁ * ofdmClip (-κ) κ hκle x + ψ₂) * Ts - σs2 =
+          (Δ / 2) * (ofdmClip (-κ) κ hκle x / κ) := by
+        calc (ψ₁ * ofdmClip (-κ) κ hκle x + ψ₂) * Ts - σs2
+            = ψ₁ * Ts * ofdmClip (-κ) κ hκle x + ψ₂ * Ts - σs2 := by ring
+          _ = (Δ / 2) * (ofdmClip (-κ) κ hκle x / κ) := by rw [hψ₁_eq, hψ₂_eq]; ring
+      rw [hlin]; ring
+    simp_rw [hclip_eq, integral_const_mul] at hvar_eq
+    rw [hvar_eq]
+    exact mul_le_mul_of_nonneg_left (integral_ofdmClip_div_sq_le hκ hκ_half) (by positivity)
+  exact ⟨hα_sq_lb, hshot_eq, hwd_ub⟩
 
 end FrequencyDomainAndProposition4
 

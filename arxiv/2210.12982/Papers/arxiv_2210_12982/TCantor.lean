@@ -35,11 +35,10 @@ standard Lean axioms.
   `tPathLimit_bounds`, `tPathLimit_pos`, `irrational_tPathLimit`, `tendsto_markoff_tSlope`,
   `tendsto_markoff_div_wG`, `tendsto_cfNat_tSingCF`, `tPathLimit_strictAnti_lex`,
   `inv_tPathLimit_strictMono_lex`, `tPathLimit_injective`.
-- **Quadratic T-spectrum & opposite-period symmetry (lines 2141–2212,
-  Figure `\label{quadraticfig2}`)**:
+- **Quadratic T-spectrum & opposite-period symmetry (lines 2141–2212, Figure 7.12)**:
   `tPeriodLeft`, `tPeriodRight`, `tPathLimit_left_const_R`, `tPathLimit_right_const_L`,
   `tPeriod_rootTriple`, `tPathLimit_const_L`, `tPathLimit_const_R`, `tPeriod_zipWith_add`.
-- **T-singularity Cantor set `\mathfrak{T}` (lines 2213–2239, Theorem `\label{tcantor}`)**:
+- **T-singularity Cantor set `T` (lines 2213–2239, Theorem 7.11)**:
   `tMarkoffA`, `tMarkoffB`, `tLeftEnd`, `tRightEnd`, `tInterval`, `tGap`, `tMarkoffA_eq_affine`,
   `tMarkoffB_eq_affine`, `tLeftEnd_eq_affine`, `tRightEnd_eq_affine`, `tMarkoffA_eq`,
   `tMarkoffB_eq`, `tInterval_len`, `tGap_len`, `tCantorScheme`, `tCantorSet`,
@@ -48,8 +47,8 @@ standard Lean axioms.
 
 ## Formalization Notes
 
-None (Figure `\label{quadraticfig2}` reuses the symbol `\mathfrak{l}_p` for the limits of `g / w_g`
-instead of `g / r_g` from Section 4).
+None (the quadratic T-spectrum figure at lines 2158–2211 reuses `\mathfrak{l}_p` for the limits
+of `g / w_g` instead of `g / r_g` from Section 4).
 -/
 
 public section
@@ -809,7 +808,7 @@ theorem tPeriod_zipWith_add (p : TreePath) :
             exact Option.some.inj ((List.getElem?_eq_getElem _).symm.trans hr)
           rw [ha_i, hb_i]
 
-/-! ### 3. The T-Singularity Cantor Set `\mathfrak{T}` and Theorem `\label{tcantor}` -/
+/-! ### 3. The T-Singularity Cantor Set `T` and Theorem 7.11 -/
 
 /-- Left T-gap endpoint `A^T_g = 1 / tPathLimit (p L \bar{R})` of a regular Markoff triple `T`. -/
 noncomputable def tMarkoffA (T : RegularMarkoffTriple) : ℝ :=

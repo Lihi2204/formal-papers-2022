@@ -27,19 +27,20 @@ import Mathlib.Tactic.Ring
 Formalizes Section 2.5 (`subsec:completeLCA`, `main.tex:555-572`):
 
 * **Corollary 2.15 (`corollary_2_15_near_mis_lca`, `crl:LCA`)**: combines `lemma_2_3_lca_simulation`
-  and `lemma_2_14_shattering` for `nearMISLCA`.
+  and `lemma_2_14_shattering` for `nearMISLCA` (both oracle queries and total computation steps).
 * **Lexicographic greedy MIS** (`greedyMISFromAdj`, `greedyMIS`) and the globally consistent
   **complete MIS** (`completeMIS`), proven unconditionally to be a maximal independent set
   (`maximal_isIndepSet_completeMIS`) for every random tape `ρ`.
 * **Operational BFS LCA** (`bfsCompLCA`, `completeMISLCA`): determines membership in `completeMIS`
-  using only `queryAdj` and `queryRand` oracle calls, with zero direct dependence on `G` or `ρ`,
-  returning the exact Boolean `decide (v ∈ completeMIS G cfg ρ)` (`eval_completeMISLCA`) in at most
-  `nearMISQueryBound cfg + |C_H(v)| * (Δ + Δ * nearMISQueryBound cfg)` queries
-  (`totalQueries_completeMISLCA_le`).
+  using only `queryAdj`, `queryRand`, and `step` nodes, returning `decide (v ∈ completeMIS G cfg ρ)`
+  (`eval_completeMISLCA`) in at most `(1 + |C_H(v)|) * completeMISQueryFactor cfg` queries
+  (`totalQueries_completeMISLCA_le`) and `(1 + |C_H(v)|) ^ 2 * completeMISStepFactor cfg` total
+  computation steps (`totalSteps_completeMISLCA_le`).
 * **Theorem 2.16 (`theorem_2_16_complete_lca`, `main.tex:563-565`)**: deterministic maximal
-  independent set, exact operational LCA agreement, w.h.p. `poly(Δ) log n` query complexity for all
-  vertices simultaneously, per-vertex `ε`-bound `poly(Δ) log(1/ε)` with probability `≥ 1 - ε`, and
-  expected per-vertex query complexity `poly(Δ)`.
+  independent set, exact operational LCA agreement, w.h.p. `poly(Δ) log n` query / `poly(Δ) log² n`
+  step complexity for all vertices simultaneously, per-vertex `ε`-bound `poly(Δ) log(1/ε)` queries
+  (`poly(Δ) log²(1/ε)` steps) with probability `≥ 1 - ε`, and expected query / step complexity
+  `poly(Δ)`.
 -/
 
 public section
@@ -56,8 +57,9 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableR
 
 /-- **Corollary 2.15 (`crl:LCA`, `main.tex:555-557`)**:
 There is an operational LCA `nearMISLCA cfg v` that deterministically determines whether
-`v ∈ I`, `v ∈ Γ(I)`, or `v ∈ H = V \ (I ∪ Γ(I))` in at most `nearMISQueryBound cfg` queries
-(`poly(Δ)` for `K = O(1)` and `T = O(log Δ)`), while the residual subgraph `G[H]` shatters:
+`v ∈ I`, `v ∈ Γ(I)`, or `v ∈ H = V \ (I ∪ Γ(I))` in at most `nearMISQueryBound cfg` queries and
+`nearMISStepBound cfg` total computation steps (`poly(Δ)` for `K = O(1)` and `T = O(log Δ)`),
+while the residual subgraph `G[H]` shatters:
 1. Per-vertex `ε`-bound: `Pr[|C_H(v)| ≤ Nat.clog 2 ⌈ε⁻¹⌉ * (Δ + 1)⁴] ≥ 1 - ε`.
 2. All-vertices w.h.p. bound: for `2 ≤ n`,
    `Pr[∀ v, |C_H(v)| ≤ (c + 1) * Nat.clog 2 n * (Δ + 1)⁴] ≥ 1 - n⁻ᶜ`.
@@ -72,7 +74,8 @@ theorem corollary_2_15_near_mis_lca (cfg : LocalConfig)
           v ∉ localIndepSet G cfg ρ ∧ v ∈ graphNbrhd G (localIndepSet G cfg ρ)) ∧
       ((nearMISLCA cfg v).eval O.lookup ρ = LCAQueryTree.NearMISStatus.uncovered ↔
           v ∈ uncoveredSet G cfg ρ) ∧
-      (nearMISLCA cfg v).totalQueries O.lookup ρ ≤ nearMISQueryBound cfg) ∧
+      (nearMISLCA cfg v).totalQueries O.lookup ρ ≤ nearMISQueryBound cfg ∧
+      (nearMISLCA cfg v).totalSteps O.lookup ρ ≤ nearMISStepBound cfg) ∧
     (∀ (v : V) {ε : ℝ}, 0 < ε →
       1 - ε ≤ prob (tapePMF V cfg)
         {ρ | (inducedComp G (uncoveredSet G cfg ρ) v).card ≤
@@ -226,7 +229,7 @@ theorem mem_completeMIS [Fintype V] [LinearOrder V] (G : SimpleGraph V) [Decidab
       v ∈ localIndepSet G cfg ρ ∨
         (v ∈ uncoveredSet G cfg ρ ∧ v ∈ greedyMIS G (inducedComp G (uncoveredSet G cfg ρ) v)) := by
   unfold completeMIS
-  simp only [Finset.mem_union, Finset.mem_filter]
+  rw [Finset.mem_union (s := localIndepSet G cfg ρ), Finset.mem_filter]
 
 /-- Deterministic maximality and independence: for **every** graph `G`, configuration `cfg`, and
 random tape `ρ`, `completeMIS G cfg ρ` is a maximal independent set of `G`. -/
@@ -296,21 +299,23 @@ noncomputable def bfsCompLCA [DecidableEq V] (cfg : LocalConfig) :
             LCAQueryTree.ret (w, st == LCAQueryTree.NearMISStatus.uncovered))).bind fun res =>
           let newH := ((res.filter fun p => p.2).map Prod.fst).toFinset
           let adjMap' := fun x => if x = u then nbrs else adjMap x
-          bfsCompLCA cfg fuel (insert u expanded) (visited ∪ newH)
-            (rest ++ newH.toList) adjMap'
+          LCAQueryTree.step ((visited.card + 1) * (cfg.maxDeg + 2))
+            (bfsCompLCA cfg fuel (insert u expanded) (visited ∪ newH)
+              (rest ++ newH.toList) adjMap')
 
 /-- Operational complete MIS LCA (`main.tex:567-571`): runs `nearMISLCA` on `v`; if `v` is
 uncovered, explores `C_H(v)` via `bfsCompLCA` with `fuel` steps and evaluates the deterministic
-lexicographic greedy MIS on the revealed component using zero additional queries. -/
+lexicographic greedy MIS on the revealed component (`step`-counted). -/
 noncomputable def completeMISLCA [LinearOrder V] (cfg : LocalConfig) (fuel : ℕ) (v : V) :
     LCAQueryTree V cfg.maxDeg cfg.rounds cfg.precBits Bool :=
   (nearMISLCA cfg v).bind fun st =>
     match st with
-    | .inI => LCAQueryTree.ret true
-    | .inGammaI => LCAQueryTree.ret false
+    | .inI => LCAQueryTree.step 1 (LCAQueryTree.ret true)
+    | .inGammaI => LCAQueryTree.step 1 (LCAQueryTree.ret false)
     | .uncovered =>
         (bfsCompLCA cfg fuel ∅ {v} [v] (fun _ => ∅)).bind fun res =>
-          LCAQueryTree.ret (decide (v ∈ greedyMISFromAdj res.2 res.1))
+          LCAQueryTree.step ((res.1.card + 1) ^ 2 * (cfg.maxDeg + 2))
+            (LCAQueryTree.ret (decide (v ∈ greedyMISFromAdj res.2 res.1)))
 
 /-- Query cost per explored BFS vertex: at most `Δ + Δ * nearMISQueryBound cfg`. -/
 def bfsStepQueryBound (cfg : LocalConfig) : ℕ :=
@@ -322,16 +327,26 @@ def completeMISQueryFactor (cfg : LocalConfig) : ℕ :=
   (cfg.maxDeg + 1) * (nearMISQueryBound cfg + 1)
 
 theorem completeMISQueryFactor_eq (cfg : LocalConfig) :
-    completeMISQueryFactor cfg = (cfg.maxDeg + 1) * (nearMISQueryBound cfg + 1) := by
-  rfl
+    completeMISQueryFactor cfg = (cfg.maxDeg + 1) * (nearMISQueryBound cfg + 1) := by rfl
 
 theorem completeMISQueryFactor_ge (cfg : LocalConfig) :
     nearMISQueryBound cfg ≤ completeMISQueryFactor cfg ∧
     bfsStepQueryBound cfg ≤ completeMISQueryFactor cfg := by
   unfold completeMISQueryFactor bfsStepQueryBound
-  constructor
-  · nlinarith
-  · nlinarith
+  exact ⟨by nlinarith [cfg.maxDeg.zero_le], by nlinarith [cfg.maxDeg.zero_le]⟩
+
+/-- Per-vertex BFS computation-step cost (excluding `|C_H(v)|` set/list bookkeeping):
+`2 * Δ + Δ * nearMISStepBound cfg`. -/
+@[expose] def bfsStepStepBound (cfg : LocalConfig) : ℕ :=
+  2 * cfg.maxDeg + cfg.maxDeg * nearMISStepBound cfg
+
+/-- Step multiplier `(Δ + 2) * (nearMISStepBound cfg + 5)` such that `completeMISLCA` takes at
+most `(|C_H(v)| + 1) ^ 2 * completeMISStepFactor cfg` total computation steps. -/
+@[expose] def completeMISStepFactor (cfg : LocalConfig) : ℕ :=
+  (cfg.maxDeg + 2) * (nearMISStepBound cfg + 5)
+
+theorem completeMISStepFactor_eq (cfg : LocalConfig) :
+    completeMISStepFactor cfg = (cfg.maxDeg + 2) * (nearMISStepBound cfg + 5) := by rfl
 
 private structure BFSInv [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (H : Finset V) (v : V) (expanded visited : Finset V) (queue : List V)
@@ -356,7 +371,11 @@ private theorem bfsCompLCA_spec [Fintype V] [DecidableEq V] {G : SimpleGraph V}
       (∀ x ∈ inducedComp G (uncoveredSet G cfg ρ) v, res.2 x = G.neighborFinset x) ∧
       t.totalQueries O.lookup ρ ≤
         ((inducedComp G (uncoveredSet G cfg ρ) v).card - expanded.card) *
-          bfsStepQueryBound cfg := by
+          bfsStepQueryBound cfg ∧
+      t.totalSteps O.lookup ρ ≤
+        ((inducedComp G (uncoveredSet G cfg ρ) v).card - expanded.card) *
+          (bfsStepStepBound cfg +
+            ((inducedComp G (uncoveredSet G cfg ρ) v).card + 1) * (cfg.maxDeg + 2)) := by
   intro fuel
   induction fuel with
   | zero =>
@@ -368,8 +387,8 @@ private theorem bfsCompLCA_spec [Fintype V] [DecidableEq V] {G : SimpleGraph V}
       Finset.eq_of_subset_of_card_le hsubC hcard_le
     have hvis_eq : visited = inducedComp G (uncoveredSet G cfg ρ) v :=
       Finset.Subset.antisymm hinv.vis_sub (hexp_eq ▸ hinv.exp_sub)
-    simp only [bfsCompLCA, LCAQueryTree.eval_ret, LCAQueryTree.totalQueries_ret, zero_le,
-      and_true]
+    simp only [bfsCompLCA, LCAQueryTree.eval_ret, LCAQueryTree.totalQueries_ret,
+      LCAQueryTree.totalSteps_ret, zero_le, and_true]
     refine ⟨hvis_eq, fun x hx => hinv.adj_eq x (hexp_eq.symm ▸ hx)⟩
   | succ fuel ih =>
     intro expanded visited queue adjMap hinv hfuel
@@ -391,8 +410,8 @@ private theorem bfsCompLCA_spec [Fintype V] [DecidableEq V] {G : SimpleGraph V}
         exact hy.2 hyV
       have hexp_eq : expanded = inducedComp G (uncoveredSet G cfg ρ) v :=
         hvis_eq_exp.symm.trans hvis_eq
-      simp only [bfsCompLCA, LCAQueryTree.eval_ret, LCAQueryTree.totalQueries_ret, zero_le,
-        and_true]
+      simp only [bfsCompLCA, LCAQueryTree.eval_ret, LCAQueryTree.totalQueries_ret,
+        LCAQueryTree.totalSteps_ret, zero_le, and_true]
       exact ⟨hvis_eq, fun x hx => hinv.adj_eq x (hexp_eq.symm ▸ hx)⟩
     | cons u rest =>
       have hu_mem : u ∈ visited ∧ u ∉ expanded := (hinv.queue_iff u).mp List.mem_cons_self
@@ -493,9 +512,15 @@ private theorem bfsCompLCA_spec [Fintype V] [DecidableEq V] {G : SimpleGraph V}
       have hfuel' :
           (inducedComp G (uncoveredSet G cfg ρ) v).card - (insert u expanded).card ≤ fuel := by
         omega
-      obtain ⟨hres1, hres2, hrecQ⟩ :=
+      obtain ⟨hres1, hres2, hrecQ, hrecS⟩ :=
         ih (insert u expanded) (visited ∪ newH) (rest ++ newH.toList) adjMap' hinv' hfuel'
-      -- Step query bound
+      have hcand_len : cand.length ≤ cfg.maxDeg := by
+        calc cand.length = (rawNbrs.toFinset \ visited).card := Finset.length_toList _
+          _ ≤ rawNbrs.toFinset.card := Finset.card_le_card Finset.sdiff_subset
+          _ = (G.neighborFinset u).card := by rw [hnbrs_eq]
+          _ = G.degree u := G.card_neighborFinset_eq_degree u
+          _ ≤ cfg.maxDeg := hΔ u
+      -- Step query and computation-step bounds
       have hstepQ :
           (LCAQueryTree.queryAllAdj (Δ := cfg.maxDeg) (T := cfg.rounds)
             (B := cfg.precBits) u).totalQueries O.lookup ρ +
@@ -505,12 +530,6 @@ private theorem bfsCompLCA_spec [Fintype V] [DecidableEq V] {G : SimpleGraph V}
               (B := cfg.precBits) u).totalQueries O.lookup ρ = cfg.maxDeg := by
           rw [LCAQueryTree.totalQueries_eq, LCAQueryTree.graphQueries_queryAllAdj,
             LCAQueryTree.randQueries_queryAllAdj, add_zero]
-        have hcand_len : cand.length ≤ cfg.maxDeg := by
-          calc cand.length = (rawNbrs.toFinset \ visited).card := Finset.length_toList _
-            _ ≤ rawNbrs.toFinset.card := Finset.card_le_card Finset.sdiff_subset
-            _ = (G.neighborFinset u).card := by rw [hnbrs_eq]
-            _ = G.degree u := G.card_neighborFinset_eq_degree u
-            _ ≤ cfg.maxDeg := hΔ u
         have hq2 : seqTree.totalQueries O.lookup ρ ≤ cfg.maxDeg * nearMISQueryBound cfg := by
           rw [show seqTree.totalQueries O.lookup ρ =
               (cand.map fun w => ((nearMISLCA cfg w).bind fun st =>
@@ -524,23 +543,57 @@ private theorem bfsCompLCA_spec [Fintype V] [DecidableEq V] {G : SimpleGraph V}
               ≤ (cand.map fun _ => nearMISQueryBound cfg).sum := by
                 refine List.sum_le_sum fun w _ => ?_
                 rw [LCAQueryTree.totalQueries_bind, LCAQueryTree.totalQueries_ret, add_zero]
-                exact (lemma_2_3_lca_simulation cfg hΔ O ρ w).2.2.2
+                exact (lemma_2_3_lca_simulation cfg hΔ O ρ w).2.2.2.1
             _ = cand.length * nearMISQueryBound cfg := by simp
             _ ≤ cfg.maxDeg * nearMISQueryBound cfg := Nat.mul_le_mul_right _ hcand_len
         unfold bfsStepQueryBound
         omega
-      refine ⟨?_, ?_, ?_⟩
-      · simpa only [bfsCompLCA, LCAQueryTree.eval_bind] using hres1
+      have hstepS :
+          (LCAQueryTree.queryAllAdj (Δ := cfg.maxDeg) (T := cfg.rounds)
+            (B := cfg.precBits) u).totalSteps O.lookup ρ +
+          seqTree.totalSteps O.lookup ρ + (visited.card + 1) * (cfg.maxDeg + 2) ≤
+            bfsStepStepBound cfg +
+              ((inducedComp G (uncoveredSet G cfg ρ) v).card + 1) * (cfg.maxDeg + 2) := by
+        have hs1 : (LCAQueryTree.queryAllAdj (Δ := cfg.maxDeg) (T := cfg.rounds)
+            (B := cfg.precBits) u).totalSteps O.lookup ρ = 2 * cfg.maxDeg :=
+          LCAQueryTree.totalSteps_queryAllAdj _ _ u
+        have hs2 : seqTree.totalSteps O.lookup ρ ≤ cfg.maxDeg * nearMISStepBound cfg := by
+          rw [show seqTree.totalSteps O.lookup ρ =
+              (cand.map fun w => ((nearMISLCA cfg w).bind fun st =>
+                LCAQueryTree.ret (w, st == LCAQueryTree.NearMISStatus.uncovered)).totalSteps
+                O.lookup ρ).sum by
+            simp only [seqTree, LCAQueryTree.totalSteps_sequence, List.map_map,
+              Function.comp_def]]
+          calc (cand.map fun w => ((nearMISLCA cfg w).bind fun st =>
+                LCAQueryTree.ret (w, st == LCAQueryTree.NearMISStatus.uncovered)).totalSteps
+                O.lookup ρ).sum
+              ≤ (cand.map fun _ => nearMISStepBound cfg).sum := by
+                refine List.sum_le_sum fun w _ => ?_
+                rw [LCAQueryTree.totalSteps_bind, LCAQueryTree.totalSteps_ret, add_zero]
+                exact (lemma_2_3_lca_simulation cfg hΔ O ρ w).2.2.2.2
+            _ = cand.length * nearMISStepBound cfg := by simp
+            _ ≤ cfg.maxDeg * nearMISStepBound cfg := Nat.mul_le_mul_right _ hcand_len
+        have hvis_le : (visited.card + 1) * (cfg.maxDeg + 2) ≤
+            ((inducedComp G (uncoveredSet G cfg ρ) v).card + 1) * (cfg.maxDeg + 2) :=
+          Nat.mul_le_mul_right _ (Nat.add_le_add_right (Finset.card_le_card hinv.vis_sub) 1)
+        unfold bfsStepStepBound
+        omega
+      have hrem :
+          (inducedComp G (uncoveredSet G cfg ρ) v).card - expanded.card =
+            ((inducedComp G (uncoveredSet G cfg ρ) v).card - (insert u expanded).card) + 1 := by
+        omega
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · simpa only [bfsCompLCA, LCAQueryTree.eval_bind, LCAQueryTree.eval_step] using hres1
       · intro x hx
-        simpa only [bfsCompLCA, LCAQueryTree.eval_bind] using hres2 x hx
-      · simp only [bfsCompLCA, LCAQueryTree.totalQueries_bind]
-        have hrem :
-            (inducedComp G (uncoveredSet G cfg ρ) v).card - expanded.card =
-              ((inducedComp G (uncoveredSet G cfg ρ) v).card - (insert u expanded).card) + 1 := by
-          omega
+        simpa only [bfsCompLCA, LCAQueryTree.eval_bind, LCAQueryTree.eval_step] using hres2 x hx
+      · simp only [bfsCompLCA, LCAQueryTree.totalQueries_bind, LCAQueryTree.totalQueries_step]
         rw [hrem, Nat.add_mul, one_mul]
         dsimp only [seqTree, resList, newH, adjMap', cand, rawNbrs] at hstepQ hrecQ
         omega
+      · simp only [bfsCompLCA, LCAQueryTree.totalSteps_bind, LCAQueryTree.totalSteps_step]
+        rw [hrem, Nat.add_mul, one_mul]
+        dsimp only [seqTree, resList, newH, adjMap', cand, rawNbrs] at hstepS hrecS
+        linarith
 
 /-- Exact operational agreement of `completeMISLCA` with `completeMIS` for every `fuel ≥ |C_H(v)|`
 (in particular for `fuel = Fintype.card V`). -/
@@ -574,9 +627,9 @@ theorem eval_completeMISLCA [Fintype V] [LinearOrder V] {G : SimpleGraph V} [Dec
       · intro x; simp
       · intro x hx; simp at hx
       · intro x hx; simp at hx
-    obtain ⟨hres1, hres2, _⟩ :=
+    obtain ⟨hres1, hres2, _, _⟩ :=
       bfsCompLCA_spec cfg hΔ O ρ fuel ∅ {v} [v] (fun _ => ∅) hinv0 (by simpa using hfuel)
-    simp only [LCAQueryTree.eval_bind, LCAQueryTree.eval_ret]
+    simp only [LCAQueryTree.eval_bind, LCAQueryTree.eval_step, LCAQueryTree.eval_ret]
     rw [hres1, greedyMISFromAdj_eq_greedyMIS G hres2]
     have hiff : v ∈ completeMIS G cfg ρ ↔
         v ∈ greedyMIS G (inducedComp G (uncoveredSet G cfg ρ) v) := by
@@ -593,19 +646,19 @@ theorem totalQueries_completeMISLCA_le [Fintype V] [LinearOrder V] {G : SimpleGr
     (completeMISLCA cfg fuel v).totalQueries O.lookup ρ ≤
       ((inducedComp G (uncoveredSet G cfg ρ) v).card + 1) * completeMISQueryFactor cfg := by
   have ⟨hF1, hF2⟩ := completeMISQueryFactor_ge cfg
-  have hq0 := (lemma_2_3_lca_simulation cfg hΔ O ρ v).2.2.2
+  have hq0 := (lemma_2_3_lca_simulation cfg hΔ O ρ v).2.2.2.1
   unfold completeMISLCA
   rw [LCAQueryTree.totalQueries_bind]
   cases hst : (nearMISLCA cfg v).eval O.lookup ρ with
   | inI =>
-    simp only [LCAQueryTree.totalQueries_ret, add_zero]
+    simp only [LCAQueryTree.totalQueries_step, LCAQueryTree.totalQueries_ret, add_zero]
     calc (nearMISLCA cfg v).totalQueries O.lookup ρ
         ≤ completeMISQueryFactor cfg := hq0.trans hF1
       _ = 1 * completeMISQueryFactor cfg := (one_mul _).symm
       _ ≤ ((inducedComp G (uncoveredSet G cfg ρ) v).card + 1) * completeMISQueryFactor cfg :=
           Nat.mul_le_mul_right _ (Nat.le_add_left 1 _)
   | inGammaI =>
-    simp only [LCAQueryTree.totalQueries_ret, add_zero]
+    simp only [LCAQueryTree.totalQueries_step, LCAQueryTree.totalQueries_ret, add_zero]
     calc (nearMISLCA cfg v).totalQueries O.lookup ρ
         ≤ completeMISQueryFactor cfg := hq0.trans hF1
       _ = 1 * completeMISQueryFactor cfg := (one_mul _).symm
@@ -619,10 +672,10 @@ theorem totalQueries_completeMISLCA_le [Fintype V] [LinearOrder V] {G : SimpleGr
       · intro x; simp
       · intro x hx; simp at hx
       · intro x hx; simp at hx
-    obtain ⟨_, _, hbfsQ⟩ :=
+    obtain ⟨_, _, hbfsQ, _⟩ :=
       bfsCompLCA_spec cfg hΔ O ρ fuel ∅ {v} [v] (fun _ => ∅) hinv0 (by simpa using hfuel)
-    simp only [LCAQueryTree.totalQueries_bind, LCAQueryTree.totalQueries_ret, add_zero,
-      Finset.card_empty, Nat.sub_zero] at hbfsQ ⊢
+    simp only [LCAQueryTree.totalQueries_bind, LCAQueryTree.totalQueries_step,
+      LCAQueryTree.totalQueries_ret, add_zero, Finset.card_empty, Nat.sub_zero] at hbfsQ ⊢
     calc (nearMISLCA cfg v).totalQueries O.lookup ρ +
           (bfsCompLCA cfg fuel ∅ {v} [v] fun _ => ∅).totalQueries O.lookup ρ
         ≤ completeMISQueryFactor cfg +
@@ -634,20 +687,229 @@ theorem totalQueries_completeMISLCA_le [Fintype V] [LinearOrder V] {G : SimpleGr
       _ = ((inducedComp G (uncoveredSet G cfg ρ) v).card + 1) * completeMISQueryFactor cfg := by
           ring
 
+/-- Deterministic per-instance total computation-step bound for `completeMISLCA`: at most
+`(1 + |C_H(v)|) ^ 2 * completeMISStepFactor cfg` total steps (independent of `fuel`). -/
+theorem totalSteps_completeMISLCA_le [Fintype V] [LinearOrder V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] (cfg : LocalConfig) (hΔ : ∀ u, G.degree u ≤ cfg.maxDeg)
+    (O : AdjListOracle G cfg.maxDeg) (ρ : RandTape V cfg) (v : V) {fuel : ℕ}
+    (hfuel : (inducedComp G (uncoveredSet G cfg ρ) v).card ≤ fuel) :
+    (completeMISLCA cfg fuel v).totalSteps O.lookup ρ ≤
+      ((inducedComp G (uncoveredSet G cfg ρ) v).card + 1) ^ 2 * completeMISStepFactor cfg := by
+  have hs0 := (lemma_2_3_lca_simulation cfg hΔ O ρ v).2.2.2.2
+  unfold completeMISLCA
+  rw [LCAQueryTree.totalSteps_bind]
+  cases hst : (nearMISLCA cfg v).eval O.lookup ρ with
+  | inI =>
+    simp only [LCAQueryTree.totalSteps_step, LCAQueryTree.totalSteps_ret, add_zero]
+    have hsq : 1 ≤ ((inducedComp G (uncoveredSet G cfg ρ) v).card + 1) ^ 2 :=
+      Nat.one_le_pow _ _ (Nat.succ_pos _)
+    have hs_le : nearMISStepBound cfg + 1 ≤ completeMISStepFactor cfg := by
+      unfold completeMISStepFactor
+      nlinarith
+    calc (nearMISLCA cfg v).totalSteps O.lookup ρ + 1
+        ≤ nearMISStepBound cfg + 1 := Nat.add_le_add_right hs0 1
+      _ ≤ 1 * completeMISStepFactor cfg := by simpa using hs_le
+      _ ≤ ((inducedComp G (uncoveredSet G cfg ρ) v).card + 1) ^ 2 *
+          completeMISStepFactor cfg := Nat.mul_le_mul_right _ hsq
+  | inGammaI =>
+    simp only [LCAQueryTree.totalSteps_step, LCAQueryTree.totalSteps_ret, add_zero]
+    have hsq : 1 ≤ ((inducedComp G (uncoveredSet G cfg ρ) v).card + 1) ^ 2 :=
+      Nat.one_le_pow _ _ (Nat.succ_pos _)
+    have hs_le : nearMISStepBound cfg + 1 ≤ completeMISStepFactor cfg := by
+      unfold completeMISStepFactor
+      nlinarith
+    calc (nearMISLCA cfg v).totalSteps O.lookup ρ + 1
+        ≤ nearMISStepBound cfg + 1 := Nat.add_le_add_right hs0 1
+      _ ≤ 1 * completeMISStepFactor cfg := by simpa using hs_le
+      _ ≤ ((inducedComp G (uncoveredSet G cfg ρ) v).card + 1) ^ 2 *
+          completeMISStepFactor cfg := Nat.mul_le_mul_right _ hsq
+  | uncovered =>
+    have hvH : v ∈ uncoveredSet G cfg ρ := (eval_nearMISLCA_uncovered_iff cfg O ρ v).mp hst
+    have hinv0 : BFSInv G (uncoveredSet G cfg ρ) v ∅ {v} [v] (fun _ => ∅) := by
+      refine ⟨Finset.empty_subset _, Finset.singleton_subset_iff.mpr (self_mem_inducedComp G hvH),
+        Finset.mem_singleton_self v, List.nodup_singleton v, ?_, ?_, ?_⟩
+      · intro x; simp
+      · intro x hx; simp at hx
+      · intro x hx; simp at hx
+    obtain ⟨hres1, _, _, hbfsS⟩ :=
+      bfsCompLCA_spec cfg hΔ O ρ fuel ∅ {v} [v] (fun _ => ∅) hinv0 (by simpa using hfuel)
+    simp only [LCAQueryTree.totalSteps_bind, LCAQueryTree.totalSteps_step,
+      LCAQueryTree.totalSteps_ret, add_zero, Finset.card_empty, Nat.sub_zero] at hbfsS ⊢
+    rw [hres1]
+    set c := (inducedComp G (uncoveredSet G cfg ρ) v).card
+    have hc2 : c + 1 ≤ (c + 1) ^ 2 := by dsimp [c]; nlinarith
+    have h1 : 1 + c * cfg.maxDeg ≤ (c + 1) ^ 2 * (cfg.maxDeg + 2) := by
+      have ha : 1 + c * cfg.maxDeg ≤ (c + 1) * (cfg.maxDeg + 2) := by dsimp [c]; nlinarith
+      exact ha.trans (Nat.mul_le_mul_right _ hc2)
+    have h1s : (1 + c * cfg.maxDeg) * nearMISStepBound cfg ≤
+        (c + 1) ^ 2 * (cfg.maxDeg + 2) * nearMISStepBound cfg :=
+      Nat.mul_le_mul_right _ h1
+    have h2 : c * (2 * cfg.maxDeg) ≤ 2 * ((c + 1) ^ 2 * (cfg.maxDeg + 2)) := by
+      have ha : c * (2 * cfg.maxDeg) ≤ 2 * ((c + 1) * (cfg.maxDeg + 2)) := by dsimp [c]; nlinarith
+      exact ha.trans (Nat.mul_le_mul_left 2 (Nat.mul_le_mul_right _ hc2))
+    have h3 : c * ((c + 1) * (cfg.maxDeg + 2)) ≤ (c + 1) ^ 2 * (cfg.maxDeg + 2) := by
+      have hcc : c * (c + 1) ≤ (c + 1) ^ 2 := by dsimp [c]; nlinarith
+      simpa only [mul_assoc] using Nat.mul_le_mul_right (cfg.maxDeg + 2) hcc
+    have hns : nearMISStepBound cfg + c * (bfsStepStepBound cfg + (c + 1) * (cfg.maxDeg + 2)) =
+        (1 + c * cfg.maxDeg) * nearMISStepBound cfg + c * (2 * cfg.maxDeg) +
+          c * ((c + 1) * (cfg.maxDeg + 2)) := by
+      unfold bfsStepStepBound; ring
+    have hfac : (c + 1) ^ 2 * completeMISStepFactor cfg =
+        (c + 1) ^ 2 * (cfg.maxDeg + 2) * nearMISStepBound cfg +
+          5 * ((c + 1) ^ 2 * (cfg.maxDeg + 2)) := by
+      unfold completeMISStepFactor; ring
+    rw [← add_assoc]
+    calc (nearMISLCA cfg v).totalSteps O.lookup ρ +
+          (bfsCompLCA cfg fuel ∅ {v} [v] fun _ => ∅).totalSteps O.lookup ρ +
+          (c + 1) ^ 2 * (cfg.maxDeg + 2)
+        ≤ nearMISStepBound cfg + c * (bfsStepStepBound cfg + (c + 1) * (cfg.maxDeg + 2)) +
+            (c + 1) ^ 2 * (cfg.maxDeg + 2) := by
+          gcongr
+      _ = (1 + c * cfg.maxDeg) * nearMISStepBound cfg + c * (2 * cfg.maxDeg) +
+            c * ((c + 1) * (cfg.maxDeg + 2)) + (c + 1) ^ 2 * (cfg.maxDeg + 2) := by
+          rw [hns]
+      _ ≤ (c + 1) ^ 2 * (cfg.maxDeg + 2) * nearMISStepBound cfg +
+            2 * ((c + 1) ^ 2 * (cfg.maxDeg + 2)) + (c + 1) ^ 2 * (cfg.maxDeg + 2) +
+            (c + 1) ^ 2 * (cfg.maxDeg + 2) := by
+          gcongr
+      _ ≤ (c + 1) ^ 2 * (cfg.maxDeg + 2) * nearMISStepBound cfg +
+            5 * ((c + 1) ^ 2 * (cfg.maxDeg + 2)) := by
+          omega
+      _ = (c + 1) ^ 2 * completeMISStepFactor cfg := hfac.symm
+
+private theorem nat_add_one_sq_eq_sum_Icc (q : ℕ) :
+    ((q + 1 : ℕ) : ℝ) ^ 2 = 1 + ∑ k ∈ Finset.Icc 1 q, ((2 * k + 1 : ℕ) : ℝ) := by
+  induction q with
+  | zero => simp
+  | succ q ih =>
+    rw [Finset.sum_Icc_succ_top (by omega), ← add_assoc, ← ih]
+    push_cast
+    ring
+
+private theorem sum_two_k_add_one_mul_half_pow (M : ℕ) :
+    ∑ k ∈ Finset.Icc 1 M, ((2 * k + 1 : ℕ) : ℝ) * (2 : ℝ)⁻¹ ^ k =
+      5 - ((2 * M + 5 : ℕ) : ℝ) * (2 : ℝ)⁻¹ ^ M := by
+  induction M with
+  | zero => simp
+  | succ M ih =>
+    rw [Finset.sum_Icc_succ_top (by omega), ih]
+    push_cast
+    rw [pow_succ]
+    ring
+
+/-- Expected quadratic bound `𝔼[(|C_H(v)| + 1)²] ≤ 6 * (Δ + 1)⁸` derived from `lemma_2_14_tail`.
+-/
+theorem expect_inducedComp_add_one_sq_le [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (cfg : LocalConfig)
+    (hΔ : ∀ u, G.degree u ≤ cfg.maxDeg) (hK : threshKConst ≤ cfg.threshK)
+    (hT : localRoundsConst * (Nat.clog 2 (cfg.maxDeg + 2) + 1) ≤ cfg.rounds) (v : V) :
+    expect (tapePMF V cfg)
+      (fun ρ => (((inducedComp G (uncoveredSet G cfg ρ) v).card + 1 : ℕ) : ℝ) ^ 2) ≤
+      6 * ((cfg.maxDeg + 1 : ℕ) : ℝ) ^ 8 := by
+  set B := (cfg.maxDeg + 1) ^ 4
+  have hBpos : 0 < B := Nat.pow_pos (Nat.succ_pos _)
+  let q : RandTape V cfg → ℕ := fun ρ => (inducedComp G (uncoveredSet G cfg ρ) v).card / B
+  have hq_le : ∀ ρ, q ρ ≤ Fintype.card V := fun ρ =>
+    (Nat.div_le_self _ _).trans (Finset.card_le_univ _)
+  have hc_le : ∀ ρ, (inducedComp G (uncoveredSet G cfg ρ) v).card + 1 ≤ (q ρ + 1) * B := fun ρ => by
+    have hmod := Nat.div_add_mod (inducedComp G (uncoveredSet G cfg ρ) v).card B
+    have hlt := Nat.mod_lt (inducedComp G (uncoveredSet G cfg ρ) v).card hBpos
+    dsimp only [q]
+    nlinarith
+  have hpt : ∀ ρ,
+      (((inducedComp G (uncoveredSet G cfg ρ) v).card + 1 : ℕ) : ℝ) ^ 2 ≤
+        (B : ℝ) ^ 2 * ((q ρ + 1 : ℕ) : ℝ) ^ 2 := fun ρ => by
+    have h1 : (((inducedComp G (uncoveredSet G cfg ρ) v).card + 1 : ℕ) : ℝ) ≤
+        ((B : ℝ) * ((q ρ + 1 : ℕ) : ℝ)) := by
+      exact_mod_cast (hc_le ρ).trans_eq (mul_comm _ _)
+    have h2 : (((inducedComp G (uncoveredSet G cfg ρ) v).card + 1 : ℕ) : ℝ) ^ 2 ≤
+        ((B : ℝ) * ((q ρ + 1 : ℕ) : ℝ)) ^ 2 :=
+      pow_le_pow_left₀ (Nat.cast_nonneg _) h1 2
+    linarith [show ((B : ℝ) * ((q ρ + 1 : ℕ) : ℝ)) ^ 2 =
+      (B : ℝ) ^ 2 * ((q ρ + 1 : ℕ) : ℝ) ^ 2 by ring]
+  have hq_sum : ∀ ρ,
+      ((q ρ + 1 : ℕ) : ℝ) ^ 2 =
+        1 + ∑ k ∈ Finset.Icc 1 (Fintype.card V),
+          if k ≤ q ρ then ((2 * k + 1 : ℕ) : ℝ) else 0 := fun ρ => by
+    rw [nat_add_one_sq_eq_sum_Icc, ← Finset.sum_filter]
+    congr 1
+    refine Finset.sum_congr ?_ fun _ _ => rfl
+    ext k
+    simp only [Finset.mem_Icc, Finset.mem_filter]
+    have hqm := hq_le ρ
+    omega
+  have htail : ∀ k ∈ Finset.Icc 1 (Fintype.card V),
+      prob (tapePMF V cfg) {ρ | k ≤ q ρ} ≤ (2 : ℝ)⁻¹ ^ k := fun k hk => by
+    have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
+    have hsub : {ρ : RandTape V cfg | k ≤ q ρ} ⊆
+        {ρ | (k - 1) * B < (inducedComp G (uncoveredSet G cfg ρ) v).card} := by
+      intro ρ hρ
+      have hdiv : k * B ≤ (inducedComp G (uncoveredSet G cfg ρ) v).card :=
+        (Nat.mul_le_mul_right B hρ).trans (Nat.div_mul_le_self _ _)
+      have hkB : (k - 1) * B + B = k * B := by
+        calc (k - 1) * B + B = ((k - 1) + 1) * B := by ring
+          _ = k * B := by rw [Nat.sub_add_cancel hk1]
+      exact calc (k - 1) * B < (k - 1) * B + B := Nat.lt_add_of_pos_right hBpos
+        _ = k * B := hkB
+        _ ≤ (inducedComp G (uncoveredSet G cfg ρ) v).card := hdiv
+    exact (prob_mono _ hsub).trans (lemma_2_14_tail G cfg hΔ hK hT v hk1)
+  have hexp_q :
+      expect (tapePMF V cfg) (fun ρ => ((q ρ + 1 : ℕ) : ℝ) ^ 2) ≤ 6 := by
+    have hfun : (fun ρ => ((q ρ + 1 : ℕ) : ℝ) ^ 2) =
+        (fun ρ => 1 + ∑ k ∈ Finset.Icc 1 (Fintype.card V),
+          if k ≤ q ρ then ((2 * k + 1 : ℕ) : ℝ) else 0) := funext hq_sum
+    rw [hfun, expect_add, expect_const, expect_sum]
+    have hterm : ∀ k ∈ Finset.Icc 1 (Fintype.card V),
+        expect (tapePMF V cfg) (fun ρ => if k ≤ q ρ then ((2 * k + 1 : ℕ) : ℝ) else 0) ≤
+          ((2 * k + 1 : ℕ) : ℝ) * (2 : ℝ)⁻¹ ^ k := fun k hk => by
+      have heq :
+          expect (tapePMF V cfg) (fun ρ => if k ≤ q ρ then ((2 * k + 1 : ℕ) : ℝ) else 0) =
+            ((2 * k + 1 : ℕ) : ℝ) * prob (tapePMF V cfg) {ρ | k ≤ q ρ} := by
+        rw [prob_eq_expect_ite, ← expect_const_mul]
+        congr 1
+        ext ρ
+        simp only [Set.mem_ofPred_eq]
+        split_ifs <;> simp
+      rw [heq]
+      exact mul_le_mul_of_nonneg_left (htail k hk) (Nat.cast_nonneg _)
+    have hsum_le :
+        ∑ k ∈ Finset.Icc 1 (Fintype.card V),
+          expect (tapePMF V cfg) (fun ρ => if k ≤ q ρ then ((2 * k + 1 : ℕ) : ℝ) else 0) ≤
+        5 - ((2 * Fintype.card V + 5 : ℕ) : ℝ) * (2 : ℝ)⁻¹ ^ Fintype.card V :=
+      (Finset.sum_le_sum hterm).trans_eq (sum_two_k_add_one_mul_half_pow (Fintype.card V))
+    have hnonneg : 0 ≤ ((2 * Fintype.card V + 5 : ℕ) : ℝ) * (2 : ℝ)⁻¹ ^ Fintype.card V := by
+      positivity
+    linarith
+  have hB8 : (B : ℝ) ^ 2 = ((cfg.maxDeg + 1 : ℕ) : ℝ) ^ 8 := by
+    dsimp only [B]
+    push_cast
+    ring
+  calc expect (tapePMF V cfg)
+        (fun ρ => (((inducedComp G (uncoveredSet G cfg ρ) v).card + 1 : ℕ) : ℝ) ^ 2)
+      ≤ expect (tapePMF V cfg) (fun ρ => (B : ℝ) ^ 2 * ((q ρ + 1 : ℕ) : ℝ) ^ 2) :=
+        expect_mono _ hpt
+    _ = (B : ℝ) ^ 2 * expect (tapePMF V cfg) (fun ρ => ((q ρ + 1 : ℕ) : ℝ) ^ 2) :=
+        expect_const_mul _ _ _
+    _ ≤ (B : ℝ) ^ 2 * 6 := mul_le_mul_of_nonneg_left hexp_q (sq_nonneg _)
+    _ = 6 * ((cfg.maxDeg + 1 : ℕ) : ℝ) ^ 8 := by rw [hB8, mul_comm]
+
 /-- **Theorem 2.16 (`main.tex:563-565`, Complete LCA Algorithm for MIS)**:
 Setting `fuel = Fintype.card V`, the operational LCA `completeMISLCA cfg (Fintype.card V) v`
 computes a globally consistent maximal independent set `I' = completeMIS G cfg ρ` with:
 1. **Deterministic MIS**: `Maximal G.IsIndepSet (completeMIS G cfg ρ : Set V)` for every `ρ`.
 2. **Exact operational faithfulness**: `(completeMISLCA cfg n v).eval O.lookup ρ =
    decide (v ∈ completeMIS G cfg ρ)` for every oracle `O`, tape `ρ`, and vertex `v`.
-3. **All-vertices w.h.p. query bound**: for every `c : ℕ` and `2 ≤ n`, with probability at least
-   `1 - n⁻ᶜ`, EVERY vertex `v` is answered in at most
-   `((c + 1) * Nat.clog 2 n * (Δ + 1)⁴ + 1) * completeMISQueryFactor cfg` (`poly(Δ) log n`) queries.
+3. **All-vertices w.h.p. query and step bounds**: for every `c : ℕ` and `2 ≤ n`, with probability
+   at least `1 - n⁻ᶜ`, EVERY vertex `v` is answered in at most
+   `((c + 1) * Nat.clog 2 n * (Δ + 1)⁴ + 1) * completeMISQueryFactor cfg` (`poly(Δ) log n`) queries
+   and at most `((c + 1) * Nat.clog 2 n * (Δ + 1)⁴ + 1) ^ 2 * completeMISStepFactor cfg`
+   (`poly(Δ) log² n`) total computation steps.
 4. **Per-vertex `ε`-bound**: for every `v` and `ε > 0`, with probability at least `1 - ε`, `v` is
-   answered in at most `(Nat.clog 2 ⌈ε⁻¹⌉ * (Δ + 1)⁴ + 1) * completeMISQueryFactor cfg`
-   (`poly(Δ) log(1/ε)`) queries.
-5. **Expected query complexity**: for every `v`,
-   `𝔼[totalQueries] ≤ ((Δ + 1)⁴ + 1) * completeMISQueryFactor cfg` (`poly(Δ)`). -/
+   answered in at most `(Nat.clog 2 ⌈ε⁻¹⌉ * (Δ + 1)⁴ + 1) * completeMISQueryFactor cfg` queries
+   and `(Nat.clog 2 ⌈ε⁻¹⌉ * (Δ + 1)⁴ + 1) ^ 2 * completeMISStepFactor cfg` computation steps.
+5. **Expected query and step complexity**: for every `v`,
+   `𝔼[totalQueries] ≤ ((Δ + 1)⁴ + 1) * completeMISQueryFactor cfg` and
+   `𝔼[totalSteps] ≤ 6 * (Δ + 1)⁸ * completeMISStepFactor cfg` (`poly(Δ)`). -/
 theorem theorem_2_16_complete_lca [Fintype V] [LinearOrder V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig)
     (hΔ : ∀ u, G.degree u ≤ cfg.maxDeg) (hK : threshKConst ≤ cfg.threshK)
@@ -659,52 +921,90 @@ theorem theorem_2_16_complete_lca [Fintype V] [LinearOrder V] (G : SimpleGraph V
         decide (v ∈ completeMIS G cfg ρ)) ∧
     (∀ (c : ℕ), 2 ≤ Fintype.card V →
       1 - ((Fintype.card V : ℝ) ^ c)⁻¹ ≤ prob (tapePMF V cfg)
-        {ρ | ∀ v : V, (completeMISLCA cfg (Fintype.card V) v).totalQueries O.lookup ρ ≤
-          (((c + 1) * Nat.clog 2 (Fintype.card V)) * (cfg.maxDeg + 1) ^ 4 + 1) *
-            completeMISQueryFactor cfg}) ∧
+        {ρ | ∀ v : V,
+          (completeMISLCA cfg (Fintype.card V) v).totalQueries O.lookup ρ ≤
+            (((c + 1) * Nat.clog 2 (Fintype.card V)) * (cfg.maxDeg + 1) ^ 4 + 1) *
+              completeMISQueryFactor cfg ∧
+          (completeMISLCA cfg (Fintype.card V) v).totalSteps O.lookup ρ ≤
+            (((c + 1) * Nat.clog 2 (Fintype.card V)) * (cfg.maxDeg + 1) ^ 4 + 1) ^ 2 *
+              completeMISStepFactor cfg}) ∧
     (∀ (v : V) {ε : ℝ}, 0 < ε →
       1 - ε ≤ prob (tapePMF V cfg)
-        {ρ | (completeMISLCA cfg (Fintype.card V) v).totalQueries O.lookup ρ ≤
-          (Nat.clog 2 (Nat.ceil ε⁻¹) * (cfg.maxDeg + 1) ^ 4 + 1) *
-            completeMISQueryFactor cfg}) ∧
+        {ρ |
+          (completeMISLCA cfg (Fintype.card V) v).totalQueries O.lookup ρ ≤
+            (Nat.clog 2 (Nat.ceil ε⁻¹) * (cfg.maxDeg + 1) ^ 4 + 1) *
+              completeMISQueryFactor cfg ∧
+          (completeMISLCA cfg (Fintype.card V) v).totalSteps O.lookup ρ ≤
+            (Nat.clog 2 (Nat.ceil ε⁻¹) * (cfg.maxDeg + 1) ^ 4 + 1) ^ 2 *
+              completeMISStepFactor cfg}) ∧
     (∀ v : V,
       expect (tapePMF V cfg)
         (fun ρ => ((completeMISLCA cfg (Fintype.card V) v).totalQueries O.lookup ρ : ℝ)) ≤
-        (((cfg.maxDeg + 1 : ℕ) : ℝ) ^ 4 + 1) * (completeMISQueryFactor cfg : ℝ)) := by
+        (((cfg.maxDeg + 1 : ℕ) : ℝ) ^ 4 + 1) * (completeMISQueryFactor cfg : ℝ) ∧
+      expect (tapePMF V cfg)
+        (fun ρ => ((completeMISLCA cfg (Fintype.card V) v).totalSteps O.lookup ρ : ℝ)) ≤
+        6 * ((cfg.maxDeg + 1 : ℕ) : ℝ) ^ 8 * (completeMISStepFactor cfg : ℝ)) := by
   have hshat := lemma_2_14_shattering G cfg hΔ hK hT
   refine ⟨fun ρ => maximal_isIndepSet_completeMIS G cfg ρ,
     fun ρ v => eval_completeMISLCA cfg hΔ O ρ v (Finset.card_le_univ _), ?_, ?_, ?_⟩
-  · -- Part 3: All-vertices w.h.p. query complexity
+  · -- Part 3: All-vertices w.h.p. query and step complexity
     intro c hn2
     refine (hshat.2.1 c hn2).trans (prob_mono (tapePMF V cfg) fun ρ hρ v => ?_)
     have hq := totalQueries_completeMISLCA_le cfg hΔ O ρ v (Finset.card_le_univ _)
-    exact hq.trans (Nat.mul_le_mul_right _ (Nat.add_le_add_right (hρ v) 1))
+    have hs := totalSteps_completeMISLCA_le cfg hΔ O ρ v (Finset.card_le_univ _)
+    exact ⟨hq.trans (Nat.mul_le_mul_right _ (Nat.add_le_add_right (hρ v) 1)),
+      hs.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (Nat.add_le_add_right (hρ v) 1) 2))⟩
   · -- Part 4: Per-vertex `ε`-bound
     intro v ε hε
     refine (hshat.1 v hε).trans (prob_mono (tapePMF V cfg) fun ρ hρ => ?_)
     have hq := totalQueries_completeMISLCA_le cfg hΔ O ρ v (Finset.card_le_univ _)
-    exact hq.trans (Nat.mul_le_mul_right _ (Nat.add_le_add_right hρ 1))
-  · -- Part 5: Expected per-vertex query complexity
+    have hs := totalSteps_completeMISLCA_le cfg hΔ O ρ v (Finset.card_le_univ _)
+    exact ⟨hq.trans (Nat.mul_le_mul_right _ (Nat.add_le_add_right hρ 1)),
+      hs.trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (Nat.add_le_add_right hρ 1) 2))⟩
+  · -- Part 5: Expected per-vertex query and step complexity
     intro v
-    have hpt : ∀ ρ : RandTape V cfg,
-        ((completeMISLCA cfg (Fintype.card V) v).totalQueries O.lookup ρ : ℝ) ≤
-          (((inducedComp G (uncoveredSet G cfg ρ) v).card : ℝ) + 1) *
-            (completeMISQueryFactor cfg : ℝ) := fun ρ => by
-      exact_mod_cast totalQueries_completeMISLCA_le cfg hΔ O ρ v (Finset.card_le_univ _)
-    calc expect (tapePMF V cfg)
-          (fun ρ => ((completeMISLCA cfg (Fintype.card V) v).totalQueries O.lookup ρ : ℝ))
-        ≤ expect (tapePMF V cfg) (fun ρ =>
-            (completeMISQueryFactor cfg : ℝ) *
-              (((inducedComp G (uncoveredSet G cfg ρ) v).card : ℝ) + 1)) :=
-          expect_mono _ fun ρ => (hpt ρ).trans_eq (mul_comm _ _)
-      _ = (completeMISQueryFactor cfg : ℝ) *
-            (expect (tapePMF V cfg)
-              (fun ρ => ((inducedComp G (uncoveredSet G cfg ρ) v).card : ℝ)) + 1) := by
-          rw [expect_const_mul, expect_add, expect_const]
-      _ ≤ (completeMISQueryFactor cfg : ℝ) * (((cfg.maxDeg + 1 : ℕ) : ℝ) ^ 4 + 1) :=
-          mul_le_mul_of_nonneg_left (by linarith [hshat.2.2 v]) (Nat.cast_nonneg _)
-      _ = (((cfg.maxDeg + 1 : ℕ) : ℝ) ^ 4 + 1) * (completeMISQueryFactor cfg : ℝ) :=
-          mul_comm _ _
+    constructor
+    · have hpt : ∀ ρ : RandTape V cfg,
+          ((completeMISLCA cfg (Fintype.card V) v).totalQueries O.lookup ρ : ℝ) ≤
+            (((inducedComp G (uncoveredSet G cfg ρ) v).card : ℝ) + 1) *
+              (completeMISQueryFactor cfg : ℝ) := fun ρ => by
+        exact_mod_cast totalQueries_completeMISLCA_le cfg hΔ O ρ v (Finset.card_le_univ _)
+      calc expect (tapePMF V cfg)
+            (fun ρ => ((completeMISLCA cfg (Fintype.card V) v).totalQueries O.lookup ρ : ℝ))
+          ≤ expect (tapePMF V cfg) (fun ρ =>
+              (completeMISQueryFactor cfg : ℝ) *
+                (((inducedComp G (uncoveredSet G cfg ρ) v).card : ℝ) + 1)) :=
+            expect_mono _ fun ρ => (hpt ρ).trans_eq (mul_comm _ _)
+        _ = (completeMISQueryFactor cfg : ℝ) *
+              (expect (tapePMF V cfg)
+                (fun ρ => ((inducedComp G (uncoveredSet G cfg ρ) v).card : ℝ)) + 1) := by
+            rw [expect_const_mul, expect_add, expect_const]
+        _ ≤ (completeMISQueryFactor cfg : ℝ) * (((cfg.maxDeg + 1 : ℕ) : ℝ) ^ 4 + 1) :=
+            mul_le_mul_of_nonneg_left (by linarith [hshat.2.2 v]) (Nat.cast_nonneg _)
+        _ = (((cfg.maxDeg + 1 : ℕ) : ℝ) ^ 4 + 1) * (completeMISQueryFactor cfg : ℝ) :=
+            mul_comm _ _
+    · have hpt : ∀ ρ : RandTape V cfg,
+          ((completeMISLCA cfg (Fintype.card V) v).totalSteps O.lookup ρ : ℝ) ≤
+            (completeMISStepFactor cfg : ℝ) *
+              (((inducedComp G (uncoveredSet G cfg ρ) v).card + 1 : ℕ) : ℝ) ^ 2 := fun ρ => by
+        have hnat := totalSteps_completeMISLCA_le cfg hΔ O ρ v (Finset.card_le_univ _)
+        exact_mod_cast hnat.trans_eq (mul_comm _ _)
+      have hexp := expect_inducedComp_add_one_sq_le G cfg hΔ hK hT v
+      calc expect (tapePMF V cfg)
+            (fun ρ => ((completeMISLCA cfg (Fintype.card V) v).totalSteps O.lookup ρ : ℝ))
+          ≤ expect (tapePMF V cfg) (fun ρ => (completeMISStepFactor cfg : ℝ) *
+              (((inducedComp G (uncoveredSet G cfg ρ) v).card + 1 : ℕ) : ℝ) ^ 2) :=
+            expect_mono _ hpt
+        _ = (completeMISStepFactor cfg : ℝ) * expect (tapePMF V cfg)
+              (fun ρ => (((inducedComp G (uncoveredSet G cfg ρ) v).card + 1 : ℕ) : ℝ) ^ 2) :=
+            expect_const_mul _ _ _
+        _ ≤ (completeMISStepFactor cfg : ℝ) * (6 * ((cfg.maxDeg + 1 : ℕ) : ℝ) ^ 8) :=
+            mul_le_mul_of_nonneg_left hexp (Nat.cast_nonneg _)
+        _ = 6 * ((cfg.maxDeg + 1 : ℕ) : ℝ) ^ 8 * (completeMISStepFactor cfg : ℝ) := by ring
+
+attribute [nolint defsWithUnderscore]
+  greedyMISFold greedyMISFromAdj greedyMIS completeMIS bfsCompLCA completeMISLCA
+  bfsStepQueryBound completeMISQueryFactor bfsStepStepBound completeMISStepFactor
 
 end CompleteMISLCA
 

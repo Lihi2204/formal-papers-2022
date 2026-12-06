@@ -25,7 +25,7 @@ and Variances of Distributions"* (`arXiv:2212.05820v2`):
    discrete TV objective `1 / 2 * ∑ j, |u j - v j|` on `activeMomentSimplex m mP σP mQ σQ`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -35,6 +35,7 @@ open MeasureTheory Filter Finset Set Real ProbabilityTheory
 open scoped BigOperators ENNReal NNReal ProbabilityTheory Topology
 
 /-- Moment-and-simplex feasible set on `Fin m` without the `|x_j| ≤ R` box constraint. -/
+@[nolint defsWithUnderscore]
 def activeMomentSimplex (m : ℕ) (mP σP mQ σQ : ℝ) :
     Set ((Fin m → ℝ) × (Fin m → ℝ) × (Fin m → ℝ)) :=
   {w | (∀ j, 0 ≤ w.2.1 j) ∧ ∑ j, w.2.1 j = 1 ∧
@@ -53,8 +54,8 @@ lemma mem_activeMomentSimplex_iff {m : ℕ} {mP σP mQ σQ : ℝ}
       ∑ j, w.2.1 j * w.1 j = mP ∧
       ∑ j, w.2.1 j * w.1 j ^ 2 = mP ^ 2 + σP ^ 2 ∧
       ∑ j, w.2.2 j * w.1 j = mQ ∧
-      ∑ j, w.2.2 j * w.1 j ^ 2 = mQ ^ 2 + σQ ^ 2 :=
-  Iff.rfl
+      ∑ j, w.2.2 j * w.1 j ^ 2 = mQ ^ 2 + σQ ^ 2 := by
+  exact Iff.rfl
 
 private noncomputable def padFin {m n : ℕ} (f : Fin m → ℝ) (c : ℝ) : Fin n → ℝ := fun i ↦
   if h : i.1 < m then f ⟨i.1, h⟩ else c
@@ -94,6 +95,7 @@ private lemma padFin_mem_feasibleTupleSet {m n : ℕ} {R mP σP mQ σQ : ℝ} (h
     (padFin w.1 c, padFin w.2.1 0, padFin w.2.2 0) ∈
       feasibleTupleSet n R mP σP mQ σQ := by
   rcases hw_feas with ⟨hu_nn, hu_sum, hv_nn, hv_sum, hmP_w, hsP_w, hmQ_w, hsQ_w⟩
+  rw [mem_feasibleTupleSet_iff]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i; dsimp [padFin]; split_ifs with h
     · exact hwR _
@@ -142,6 +144,7 @@ private lemma exists_activeSupport_partition {n : ℕ} {R mP σP mQ σQ : ℝ}
       finiteAtomicMeasure p' x' = finiteAtomicMeasure t.2.1 t.1 ∧
       finiteAtomicMeasure q' x' = finiteAtomicMeasure t.2.2 t.1 := by
   classical
+  rw [mem_feasibleTupleSet_iff] at ht
   rcases ht with ⟨_, hp_nn, hp_sum, hq_nn, hq_sum, hmP, hsP, hmQ, hsQ⟩
   let S := Finset.univ.image t.1
   let S_act := S.filter fun y ↦ 0 < (∑ i with t.1 i = y, t.2.1 i) + (∑ i with t.1 i = y, t.2.2 i)

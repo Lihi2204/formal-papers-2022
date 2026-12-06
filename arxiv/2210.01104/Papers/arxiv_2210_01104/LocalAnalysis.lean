@@ -51,12 +51,13 @@ noncomputable def survivalSupermartingale (cfg : LocalConfig) (v : V) (t : ℕ)
 
 theorem survivalSupermartingale_zero (cfg : LocalConfig) (v : V) (ρ : RandTape V cfg) :
     survivalSupermartingale G cfg v 0 ρ = 1 := by
-  simp [survivalSupermartingale, removedByBool_zero]
+  simp [survivalSupermartingale, removedByBool_zero G cfg ρ v]
 
 theorem survivalSupermartingale_nonneg (cfg : LocalConfig) (v : V) (t : ℕ) (ρ : RandTape V cfg) :
     0 ≤ survivalSupermartingale G cfg v t ρ := by
   unfold survivalSupermartingale
-  refine mul_nonneg (by split_ifs <;> norm_num) (Finset.prod_nonneg fun _ _ => ?_)
+  have h0 : 0 ≤ if removedByBool G cfg ρ t v then (0 : ℝ) else 1 := by split_ifs <;> norm_num
+  refine mul_nonneg h0 (Finset.prod_nonneg fun _ _ => ?_)
   split_ifs
   · exact inv_nonneg.mpr (by linarith [goodStepProbConst_lt_one])
   · norm_num
@@ -989,5 +990,7 @@ theorem sleeping_mistake_four_exponent_counterexample :
     rw [← hEpos_eq]
     have hδ5 : deltaConst ^ 5 < 1 / 24 := by rw [deltaConst_eq]; norm_num
     linarith
+
+attribute [nolint defsWithUnderscore] survivalSupermartingale localSupermartingale
 
 end Papers.arxiv_2210_01104

@@ -22,10 +22,10 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 Coordinatewise conditional decomposition of the Adam update direction and one-step
 conditional inner-product drift recursion (`expected_inner_grad_delta_cond_le`) for
 Congliang Chen, Li Shen, Wei Liu, and Zhi-Quan Luo, *"Efficient-Adam: Communication-Efficient
-Distributed Adam"* (`arXiv:2205.14473v1`, Appendix A, proof of Lemma `\ref{Mtmulbit}`).
+Distributed Adam"* (`arXiv:2205.14473v1`, Appendix A, proof of Lemma 7).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14473
 

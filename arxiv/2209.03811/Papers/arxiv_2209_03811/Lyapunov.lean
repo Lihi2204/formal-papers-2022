@@ -10,36 +10,38 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_03811.Auxiliary
-public import Papers.arxiv_2209_03811.Consensus
-public import Papers.arxiv_2209_03811.Descent
+public import Papers.arxiv_2209_03811.Trajectory
+
+import Papers.arxiv_2209_03811.Auxiliary
+import Papers.arxiv_2209_03811.Consensus
+import Papers.arxiv_2209_03811.Descent
 
 /-!
-# Lyapunov Sequence and One-Step / Unrolled Contraction (`arXiv:2209.03811v1`, Lemma 4)
+# Lyapunov Sequence and One-Step / Unrolled Contraction (`arXiv:2209.03811v1`, Lemma 5)
 
 Step-size ratio bridges, scalar unrolling recurrences, the Lyapunov sequence `lyapSeq`, and
-`Lemma 4` (`\label{lem:lya}`, `\eqref{eq:lem_lya_part0}`, `\eqref{eq:lem_lya_fin}`) from Qiang Li,
-Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent Performative Prediction with Greedy Deployment and
+`Lemma 5` (`main.tex:560-570`, Eq. (25) at `main.tex:563`, Eq. (26) at `main.tex:567`) from Qiang
+Li, Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent Performative Prediction with Greedy Deployment and
 Consensus Seeking Agents* (`arXiv:2209.03811v1`, 2022-09-08).
 
 ## Main declarations
 
-* Step-size bridges & scalar unrolling: `Papers.«arxiv-2209.03811».stepSizeRatioSq_of_unit_cbrt`,
-  `Papers.«arxiv-2209.03811».linearRatio_p1_of_sq`, `Papers.«arxiv-2209.03811».le_stepMix_props`,
-  `Papers.«arxiv-2209.03811».scalar_lya_unroll`, `Papers.«arxiv-2209.03811».scalar_geom_unroll`.
-* Lyapunov sequence & `Lemma 4`: `Papers.«arxiv-2209.03811».lyapSeq`,
-  `Papers.«arxiv-2209.03811».lyapSeq_def`,
-  `Papers.«arxiv-2209.03811».lyapSeq_zero`, `Papers.«arxiv-2209.03811».lyapSeq_succ`,
-  `Papers.«arxiv-2209.03811».integral_avgIterate_sub_sq_le_lyapSeq`,
-  `Papers.«arxiv-2209.03811».lyapSeq_one_step`, `Papers.«arxiv-2209.03811».lyapSeq_unroll`.
+* Step-size bridges & scalar unrolling: `Papers.arxiv_2209_03811.stepSizeRatioSq_of_unit_cbrt`,
+  `Papers.arxiv_2209_03811.linearRatio_p1_of_sq`, `Papers.arxiv_2209_03811.le_stepMix_props`,
+  `Papers.arxiv_2209_03811.scalar_lya_unroll`, `Papers.arxiv_2209_03811.scalar_geom_unroll`.
+* Lyapunov sequence & `Lemma 5`: `Papers.arxiv_2209_03811.lyapSeq`,
+  `Papers.arxiv_2209_03811.lyapSeq_def`,
+  `Papers.arxiv_2209_03811.lyapSeq_zero`, `Papers.arxiv_2209_03811.lyapSeq_succ`,
+  `Papers.arxiv_2209_03811.integral_avgIterate_sub_sq_le_lyapSeq`,
+  `Papers.arxiv_2209_03811.lyapSeq_one_step`, `Papers.arxiv_2209_03811.lyapSeq_unroll`.
 
 ## Source correspondence
 
-* Section 3.1 (`\label{lem:lya}`, `\eqref{eq:lem_lya_part0}`, `\eqref{eq:lem_lya_fin}`) and
-  Appendix D (`L1134-1168`).
+* Section 3.1 (`Lemma 5`, `main.tex:560-570`, Eq. (25) and Eq. (26)) and Appendix D
+  (`main.tex:1134-1168`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Matrix MeasureTheory ProbabilityTheory Set
 open scoped ENNReal InnerProductSpace Matrix.Norms.L2Operator MeasureTheory ProbabilityTheory
@@ -253,6 +255,7 @@ variable {Ω Z : Type*} {d n : ℕ} [mΩ : MeasurableSpace Ω]
 /-- Lyapunov energy sequence `L_t` (`L557`, `L569`):
 `L_0 = E[‖θ̄_0 - θps‖^2] + γ_1 * (8 * c₁ / (ρ * n)) * E[‖Θ_o^0‖^2]` (`D`), and for `t ≥ 1`,
 `L_t = E[‖θ̄_t - θps‖^2] + γ_t * (8 * c₁ / (ρ * n)) * E[‖Θ_o^t‖^2]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lyapSeq [NeZero n] (P : Measure Ω) (γ : ℕ → ℝ)
     (θ : ℕ → Fin n → Ω → EuclideanSpace ℝ (Fin d))
     (θps : EuclideanSpace ℝ (Fin d)) (L δ : ℝ) (ε : Fin n → ℝ) (ρ : ℝ) (t : ℕ) : ℝ :=
@@ -267,7 +270,7 @@ theorem lyapSeq_def [NeZero n] (P : Measure Ω) (γ : ℕ → ℝ)
     lyapSeq P γ θ θps L δ ε ρ t =
       ∫ ω, ‖avgIterate (fun i ↦ θ t i ω) - θps‖ ^ 2 ∂P +
         γ (max t 1) * (8 * repairedC1 L δ (avgSensitivity ε) (maxSensitivity ε) / ρ) *
-          ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2 ∂P) := rfl
+          ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2 ∂P) := by rfl
 
 /-- Unfolding `lyapSeq` at `t = 0` (`D` in `L482` and `L569`). -/
 theorem lyapSeq_zero [NeZero n] (P : Measure Ω) (γ : ℕ → ℝ)
@@ -308,7 +311,7 @@ theorem integral_avgIterate_sub_sq_le_lyapSeq [NeZero n] (P : Measure Ω)
     positivity
   linarith only [hterm]
 
-/-- **Lemma 4, Part 1 (`\label{lem:lya}`, `\eqref{eq:lem_lya_part0}`)**: one-step contraction of
+/-- **Lemma 5, Part 1 (`main.tex:560`, Eq. (25) at `main.tex:563`)**: one-step contraction of
 `lyapSeq`. -/
 theorem lyapSeq_one_step [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
     [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
@@ -446,8 +449,8 @@ theorem lyapSeq_one_step [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
   rw [hlyap_t1, hlyap_t]
   linarith only [hsum, hrew, h1, h2]
 
-/-- **Lemma 4, Part 2 (`\label{lem:lya}`, `\eqref{eq:lem_lya_fin}`)**: unrolled non-asymptotic
-bound on `lyapSeq` under non-increasing step sizes satisfying the step-size conditions of `Lemma 4`
+/-- **Lemma 5, Part 2 (`main.tex:560`, Eq. (26) at `main.tex:567`)**: unrolled non-asymptotic
+bound on `lyapSeq` under non-increasing step sizes satisfying the step-size conditions of `Lemma 5`
 and `γ j ^ 2 ≤ (1 + μ̃ / 4 * γ (j + 1)) * γ (j + 1) ^ 2`. -/
 theorem lyapSeq_unroll [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
     [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]

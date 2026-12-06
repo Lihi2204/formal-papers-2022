@@ -53,12 +53,15 @@ noncomputable def indicatorSupermartingale {V : Type*} (cfg : LocalConfig)
 theorem indicatorSupermartingale_zero {V : Type*} (cfg : LocalConfig)
     (E : ℕ → RandTape V cfg → Bool) (p : ℝ) (ρ : RandTape V cfg) :
     indicatorSupermartingale cfg E p 0 ρ = 1 := by
-  simp [indicatorSupermartingale]
+  change (∏ r ∈ Finset.Icc 1 0,
+    (if E r (ρ : RandTape V cfg) then (2 : ℝ) else 1) * Real.exp (-p)) = 1
+  simp
 
 theorem indicatorSupermartingale_nonneg {V : Type*} (cfg : LocalConfig)
     (E : ℕ → RandTape V cfg → Bool) (p : ℝ) (t : ℕ) (ρ : RandTape V cfg) :
     0 ≤ indicatorSupermartingale cfg E p t ρ :=
-  Finset.prod_nonneg fun _ _ => mul_nonneg (by split_ifs <;> norm_num) (Real.exp_pos _).le
+  Finset.prod_nonneg fun r _ =>
+    mul_nonneg (by cases E r (ρ : RandTape V cfg) <;> norm_num) (Real.exp_pos _).le
 
 theorem indicatorSupermartingale_step_le {V : Type*} [Fintype V] [DecidableEq V]
     (cfg : LocalConfig) (E : ℕ → RandTape V cfg → Bool)
@@ -175,8 +178,7 @@ omit [DecidableEq V] in
 theorem isWrongDown3Event_iff (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) :
     IsWrongDown3Event G cfg ρ t v ↔
       degSum G cfg ρ t v ≤ 3 * deltaConst ∧
-        (∃ u ∈ G.neighborFinset v, isMarked G cfg ρ t u = true) := by
-  rfl
+        (∃ u ∈ G.neighborFinset v, isMarked G cfg ρ t u = true) := by rfl
 
 /-- Conditional probability `q_t(w) = Pr[isSleeping t w = true | ℱ_{t-1}]` (`ℱ_{t-1}`-measurable).
 -/
@@ -237,8 +239,8 @@ def IsSecretlyDead (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (w : V) :
 omit [DecidableEq V] in
 theorem isSecretlyDead_iff (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (w : V) :
     IsSecretlyDead G cfg ρ t w ↔
-      ∃ r ∈ Finset.Icc 1 (t - 1), ∃ u ∈ G.neighborFinset w, joinedInRound G cfg ρ r u = true := by
-  rfl
+      ∃ r ∈ Finset.Icc 1 (t - 1), ∃ u ∈ G.neighborFinset w, joinedInRound G cfg ρ r u = true :=
+  by rfl
 
 omit [DecidableEq V] in
 theorem isSecretlyDead_iff_of_rand_agree (cfg : LocalConfig) {ρ₁ ρ₂ : RandTape V cfg} {t : ℕ}
@@ -289,8 +291,9 @@ theorem mem_heavyOrSleepNbrs (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ)
         (heavyConst ≤ degSum G cfg ρ t w ∨
           1 - deltaConst / 4 ≤ sleepProb G cfg ρ t w ∨
           IsSecretlyDead G cfg ρ t w) := by
+  classical
   unfold heavyOrSleepNbrs
-  simp only [Finset.mem_filter]
+  simp only [Finset.mem_filter (p := fun u => (localState G cfg ρ (t - 1) u).dead = false ∧ _)]
 
 theorem heavyOrSleepNbrs_subset (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) :
     heavyOrSleepNbrs G cfg ρ t v ⊆ G.neighborFinset v := fun w hw =>
@@ -316,8 +319,7 @@ theorem isType2GoodRound_iff (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ)
     IsType2GoodRound G cfg ρ t v ↔
       deltaConst ≤ degSum G cfg ρ t v ∧
         ∑ w ∈ heavyOrSleepNbrs G cfg ρ t v, effProb G cfg ρ t w ≤
-          (19 / 20 : ℝ) * degSum G cfg ρ t v := by
-  rfl
+          (19 / 20 : ℝ) * degSum G cfg ρ t v := by rfl
 
 theorem isType2GoodRound_iff_of_rand_agree (cfg : LocalConfig) {ρ₁ ρ₂ : RandTape V cfg} {t : ℕ}
     (hagree : ∀ u s, 1 ≤ s → s ≤ t - 1 → randVal ρ₁ u s = randVal ρ₂ u s) (v : V) :
@@ -340,8 +342,7 @@ theorem isWrongUpEvent_iff (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (
     IsWrongUpEvent G cfg ρ t v ↔
       deltaConst ≤ degSum G cfg ρ t v ∧
         ¬ IsType2GoodRound G cfg ρ t v ∧
-        (7 / 10 : ℝ) * degSum G cfg ρ t v < degSum G cfg ρ (t + 1) v := by
-  rfl
+        (7 / 10 : ℝ) * degSum G cfg ρ t v < degSum G cfg ρ (t + 1) v := by rfl
 
 /-- **Claim 2.6 (`clm:wrongDown`, `main.tex:465-467`)**:
 Unconditionally given rounds `< t` (and independent of `V \ Γ(v)`),
@@ -707,13 +708,14 @@ theorem wrongMoveBool_eq_true_iff (cfg : LocalConfig) (ρ : RandTape V cfg) (t :
     wrongMoveBool G cfg ρ t v = true ↔
       IsWrongDownEvent G cfg ρ t v ∨ IsWrongUpEvent G cfg ρ t v := by
   unfold wrongMoveBool
-  exact @decide_eq_true_iff _ (Classical.propDecidable _)
+  exact @decide_eq_true_iff
+    (IsWrongDownEvent G cfg ρ t v ∨ IsWrongUpEvent G cfg ρ t v) (Classical.propDecidable _)
 
 omit [DecidableEq V] in
 theorem wrongDown3Bool_eq_true_iff (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) :
     wrongDown3Bool G cfg ρ t v = true ↔ IsWrongDown3Event G cfg ρ t v := by
   unfold wrongDown3Bool
-  exact @decide_eq_true_iff _ (Classical.propDecidable _)
+  exact @decide_eq_true_iff (IsWrongDown3Event G cfg ρ t v) (Classical.propDecidable _)
 
 theorem prob_wrongMoveBool_le (cfg : LocalConfig) (ρ : RandTape V cfg) (S : Finset V)
     {t : ℕ} (ht : t < cfg.rounds) {v : V} (hS : ball2 G v ⊆ S) :
@@ -968,4 +970,528 @@ theorem claim_2_10_total_wrong (cfg : LocalConfig) (S : Finset V) (ρ₀ : RandT
 
 end DegreeClaims
 
+/-! ### 3. Counterexample to Claim 2.7 under Literal `!deadAfterStep1` Marking -/
+
+section LiteralMarkedInRoundCounterexample
+
+/-- Step 1 death check under literal history (`main.tex:291`). -/
+def deadAfterStep1Lit {V : Type*} (prev : ℕ → V → NodeState V) (t : ℕ) (v : V) : Bool :=
+  let st := prev (t - 1) v
+  st.dead || (!st.sleeping t &&
+    decide ((Finset.Icc 1 (t - 1)).filter fun r =>
+      ((st.relNbrs r).filter fun w => (prev r w).joinedAt r = true).Nonempty).Nonempty)
+
+/-- Literal `markedInRound` checking `!deadAfterStep1Lit prev t v` (`main.tex:304,306`). -/
+def markedInRoundLiteral {V : Type*} (cfg : LocalConfig) (ρ : RandTape V cfg)
+    (prev : ℕ → V → NodeState V) (t : ℕ) (v : V) : Bool :=
+  !deadAfterStep1Lit prev t v && belowDyadic cfg (randVal ρ v t) (prev (t - 1) v).pShift 0
+
+/-- Full state history using `markedInRoundLiteral` in Step 3. -/
+def localHistLiteralMarked {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (cfg : LocalConfig) (ρ : RandTape V cfg) : (t : ℕ) → (ℕ → V → NodeState V)
+  | 0 => fun _ v => initNodeState G cfg ρ v
+  | t + 1 =>
+    let prev := localHistLiteralMarked G cfg ρ t
+    let rCur := t + 1
+    fun s v =>
+      if s ≤ t then prev s v
+      else
+        let stPrev := prev t v
+        let d1 := deadAfterStep1Lit prev rCur v
+        let deadAt := fun r u => (prev r u).dead
+        let pShiftAt := fun r u => (prev (r - 1) u).pShift
+        let slp := stPrev.sleeping rCur
+        let mkSelf := markedInRoundLiteral cfg ρ prev rCur v
+        let anyNbrMk :=
+          decide (∃ w ∈ stPrev.relNbrs rCur, markedInRoundLiteral cfg ρ prev rCur w = true)
+        let joinedNow := !d1 && !slp && mkSelf && !anyNbrMk
+        { relNbrs := fun t'' => (step2ForTarget cfg ρ deadAt pShiftAt rCur t''
+            (stPrev.relNbrs t'') (stPrev.stopped t'')).1
+          stopped := fun t'' => (step2ForTarget cfg ρ deadAt pShiftAt rCur t''
+            (stPrev.relNbrs t'') (stPrev.stopped t'')).2.1
+          sleeping := fun s' => stPrev.sleeping s' ||
+            step2NewSleep cfg ρ deadAt pShiftAt rCur stPrev.relNbrs stPrev.stopped s'
+          dead := d1 || joinedNow
+          joinedAt := fun r => if r = rCur then joinedNow else stPrev.joinedAt r
+          pShift := if slp ∨ anyNbrMk then stPrev.pShift + 1 else max (stPrev.pShift - 1) 1 }
+
+/-- State of vertex `v` after round `t` under `markedInRoundLiteral`. -/
+def localStateLiteralMarked {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) : NodeState V :=
+  localHistLiteralMarked G cfg ρ t t v
+
+/-- Whether vertex `v` is marked in round `t` under `markedInRoundLiteral`. -/
+def isMarkedLiteral {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) : Bool :=
+  markedInRoundLiteral cfg ρ (localHistLiteralMarked G cfg ρ (t - 1)) t v
+
+/-- Start-of-round marking probability `p_t(v)` (`ℱ_{t-1}`-measurable) under literal marking. -/
+noncomputable def effProbLiteral {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) : ℝ :=
+  if !(localStateLiteralMarked G cfg ρ (t - 1) v).dead then
+    dyadicProb (localStateLiteralMarked G cfg ρ (t - 1) v).pShift
+  else 0
+
+/-- Sum of neighbor marking probabilities `d_t(v)` under `localHistLiteralMarked`. -/
+noncomputable def degSumLiteral {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) : ℝ :=
+  ∑ u ∈ G.neighborFinset v, effProbLiteral G cfg ρ t u
+
+private theorem histLit_zero_eq {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (cfg : LocalConfig) (ρ : RandTape V cfg) (r : ℕ) (x : V) :
+    localHistLiteralMarked G cfg ρ 0 r x = localState G cfg ρ 0 x := by
+  rw [localHistLiteralMarked, localState_zero]
+
+private theorem refineStep2_subset_lit {V : Type*} (cfg : LocalConfig) (ρ : RandTape V cfg)
+    (deadAt : ℕ → V → Bool) (pShiftAt : ℕ → V → ℕ) (t'' : ℕ) :
+    ∀ (rs : List ℕ) (s : Finset V) (b : Bool),
+      (refineStep2ForRound cfg ρ deadAt pShiftAt t'' rs (s, b)).1 ⊆ s
+  | [], _, _ => by rw [refineStep2ForRound_nil]
+  | r :: rs, s, b => by
+    rw [refineStep2ForRound_cons]
+    cases b with
+    | true => simp
+    | false =>
+      simp only [Bool.false_eq_true, ↓reduceIte]
+      split_ifs
+      · exact Finset.filter_subset _ _
+      · exact (refineStep2_subset_lit cfg ρ deadAt pShiftAt t'' rs _ false).trans
+          (Finset.filter_subset _ _)
+
+private theorem refineStep2ForRound_false_of_card_le {V : Type*} (cfg : LocalConfig)
+    (ρ : RandTape V cfg) (deadAt : ℕ → V → Bool) (pShiftAt : ℕ → V → ℕ) (t'' : ℕ) :
+    ∀ (rs : List ℕ) (s : Finset V), s.card ≤ cfg.threshK →
+      (refineStep2ForRound cfg ρ deadAt pShiftAt t'' rs (s, false)).2.1 = false ∧
+      (refineStep2ForRound cfg ρ deadAt pShiftAt t'' rs (s, false)).2.2 = none
+  | [], _, _ => ⟨by rw [refineStep2ForRound_nil], by rw [refineStep2ForRound_nil]⟩
+  | r :: rs, s, hcard => by
+    rw [refineStep2ForRound_cons]
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    have hfilt_card : (s.filter fun u => (!deadAt r u &&
+        belowDyadic cfg (randVal ρ u t'') (pShiftAt r u) (t'' - r)) = true).card ≤
+        cfg.threshK := (Finset.card_filter_le _ _).trans hcard
+    have hnot : ¬ (2 ^ (5 * (t'' - r)) + cfg.threshK < (s.filter fun u => (!deadAt r u &&
+        belowDyadic cfg (randVal ρ u t'') (pShiftAt r u) (t'' - r)) = true).card) :=
+      Nat.not_lt_of_ge (hfilt_card.trans (Nat.le_add_left _ _))
+    simp only [hnot, ↓reduceIte]
+    exact refineStep2ForRound_false_of_card_le cfg ρ deadAt pShiftAt t'' rs _ hfilt_card
+
+private theorem refineStep2ForRound_mem_of_card_le {V : Type*} (cfg : LocalConfig)
+    (ρ : RandTape V cfg) (deadAt : ℕ → V → Bool) (pShiftAt : ℕ → V → ℕ) (t'' : ℕ)
+    (P : ℕ → Prop) {w : V} (hw_d : ∀ r, P r → deadAt r w = false)
+    (hw_b : ∀ r, P r → belowDyadic cfg (randVal ρ w t'') (pShiftAt r w) (t'' - r) = true) :
+    ∀ (rs : List ℕ) (s : Finset V), (∀ r ∈ rs, P r) → s.card ≤ cfg.threshK →
+      w ∈ s → w ∈ (refineStep2ForRound cfg ρ deadAt pShiftAt t'' rs (s, false)).1
+  | [], _, _, _, hw => by rw [refineStep2ForRound_nil]; exact hw
+  | r :: rs, s, hrs, hcard, hw => by
+    rw [refineStep2ForRound_cons]
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    have hfilt_card : (s.filter fun u => (!deadAt r u &&
+        belowDyadic cfg (randVal ρ u t'') (pShiftAt r u) (t'' - r)) = true).card ≤
+        cfg.threshK := (Finset.card_filter_le _ _).trans hcard
+    have hnot : ¬ (2 ^ (5 * (t'' - r)) + cfg.threshK < (s.filter fun u => (!deadAt r u &&
+        belowDyadic cfg (randVal ρ u t'') (pShiftAt r u) (t'' - r)) = true).card) :=
+      Nat.not_lt_of_ge (hfilt_card.trans (Nat.le_add_left _ _))
+    simp only [hnot, ↓reduceIte]
+    refine refineStep2ForRound_mem_of_card_le cfg ρ deadAt pShiftAt t'' P hw_d hw_b rs _
+      (fun x hx => hrs x (by simp [hx])) hfilt_card (Finset.mem_filter.mpr ⟨hw, ?_⟩)
+    simp [hw_d r (hrs r (by simp)), hw_b r (hrs r (by simp))]
+
+private theorem histLit_relNbrs_subset {V : Type*} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) :
+    ∀ k r x t'', (localHistLiteralMarked G cfg ρ k r x).relNbrs t'' ⊆ G.neighborFinset x
+  | 0, r, x, t'' => by
+    rw [histLit_zero_eq, localState_zero_relNbrs]
+    intro u hu; exact (G.mem_neighborFinset x u).mpr ((mem_initRelNbrs G cfg ρ x u t'').mp hu).2.2.1
+  | k + 1, r, x, t'' => by
+    by_cases hrt : r ≤ k
+    · simp only [localHistLiteralMarked, hrt, ↓reduceIte]
+      exact histLit_relNbrs_subset G cfg ρ k r x t''
+    · simp only [localHistLiteralMarked, hrt, ↓reduceIte]
+      rw [step2ForTarget_eq]
+      split_ifs
+      · exact (refineStep2_subset_lit _ _ _ _ _ _ _ _).trans
+          (histLit_relNbrs_subset G cfg ρ k k x t'')
+      · exact histLit_relNbrs_subset G cfg ρ k k x t''
+
+private theorem histLit_sleep_stop_false {V : Type*} [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (cfg : LocalConfig)
+    (hsmall : ∀ x, (G.neighborFinset x).card ≤ cfg.threshK) (ρ : RandTape V cfg) :
+    ∀ k r x s, (localHistLiteralMarked G cfg ρ k r x).sleeping s = false ∧
+      (localHistLiteralMarked G cfg ρ k r x).stopped s = false
+  | 0, r, x, s => by
+    have hcard : ∀ t'', (initRelNbrs G cfg ρ x t'').card ≤ cfg.threshK := fun t'' =>
+      (Finset.card_le_card fun u hu =>
+        (G.mem_neighborFinset x u).mpr ((mem_initRelNbrs G cfg ρ x u t'').mp hu).2.2.1).trans
+        (hsmall x)
+    refine ⟨?_, ?_⟩
+    · rw [histLit_zero_eq, localState_zero_sleeping, ← Bool.not_eq_true, initSleeping_eq_true_iff]
+      rintro ⟨_, _, t, _, hgt⟩
+      rcases hgt with h | ⟨_, h⟩
+      · exact absurd h (Nat.not_lt_of_ge ((hcard t).trans (Nat.le_add_left _ _)))
+      · exact absurd h (Nat.not_lt_of_ge ((hcard t).trans (Nat.le_add_left _ _)))
+    · rw [histLit_zero_eq, localState_zero_stopped, ← Bool.not_eq_true, initStopped_eq_true_iff]
+      rintro ⟨_, _, hgt⟩
+      exact absurd hgt (Nat.not_lt_of_ge ((hcard s).trans (Nat.le_add_left _ _)))
+  | k + 1, r, x, s => by
+    by_cases hrt : r ≤ k
+    · simp only [localHistLiteralMarked, hrt, ↓reduceIte]
+      exact histLit_sleep_stop_false G cfg hsmall ρ k r x s
+    · simp only [localHistLiteralMarked, hrt, ↓reduceIte]
+      have hcard_k : ∀ t'',
+          ((localHistLiteralMarked G cfg ρ k k x).relNbrs t'').card ≤ cfg.threshK :=
+        fun t'' => (Finset.card_le_card (histLit_relNbrs_subset G cfg ρ k k x t'')).trans (hsmall x)
+      have hstep : ∀ t'',
+          (step2ForTarget cfg ρ (fun a b => (localHistLiteralMarked G cfg ρ k a b).dead)
+            (fun a b => (localHistLiteralMarked G cfg ρ k (a - 1) b).pShift) (k + 1) t''
+            ((localHistLiteralMarked G cfg ρ k k x).relNbrs t'')
+            ((localHistLiteralMarked G cfg ρ k k x).stopped t'')).2.1 = false ∧
+          (step2ForTarget cfg ρ (fun a b => (localHistLiteralMarked G cfg ρ k a b).dead)
+            (fun a b => (localHistLiteralMarked G cfg ρ k (a - 1) b).pShift) (k + 1) t''
+            ((localHistLiteralMarked G cfg ρ k k x).relNbrs t'')
+            ((localHistLiteralMarked G cfg ρ k k x).stopped t'')).2.2 = none := fun t'' => by
+        rw [step2ForTarget_eq, (histLit_sleep_stop_false G cfg hsmall ρ k k x t'').2]
+        split_ifs
+        · exact refineStep2ForRound_false_of_card_le _ _ _ _ _ _ _ (hcard_k t'')
+        · exact ⟨rfl, rfl⟩
+      have hnslp : step2NewSleep cfg ρ (fun a b => (localHistLiteralMarked G cfg ρ k a b).dead)
+          (fun a b => (localHistLiteralMarked G cfg ρ k (a - 1) b).pShift) (k + 1)
+          (localHistLiteralMarked G cfg ρ k k x).relNbrs
+          (localHistLiteralMarked G cfg ρ k k x).stopped s = false := by
+        rw [← Bool.not_eq_true, step2NewSleep_eq_true_iff]
+        rintro ⟨t'', _, a, hsome, _⟩
+        rw [(hstep t'').2] at hsome; cases hsome
+      exact ⟨by rw [(histLit_sleep_stop_false G cfg hsmall ρ k k x s).1, hnslp]; rfl,
+        (hstep s).1⟩
+
+private theorem histLit_succ_self_dead_of_not_marked {V : Type*} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V)
+    (hmk : markedInRoundLiteral cfg ρ (localHistLiteralMarked G cfg ρ t) (t + 1) v = false) :
+    (localHistLiteralMarked G cfg ρ (t + 1) (t + 1) v).dead =
+      deadAfterStep1Lit (localHistLiteralMarked G cfg ρ t) (t + 1) v := by
+  rw [localHistLiteralMarked]
+  simp only [Nat.not_succ_le_self, ↓reduceIte, hmk, Bool.and_false, Bool.false_and, Bool.or_false]
+
+private theorem histLit_succ_self_joinedAt_of_not {V : Type*} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V)
+    (h_any : ¬ ∃ w ∈ (localHistLiteralMarked G cfg ρ t t v).relNbrs (t + 1),
+      markedInRoundLiteral cfg ρ (localHistLiteralMarked G cfg ρ t) (t + 1) w = true) :
+    (localHistLiteralMarked G cfg ρ (t + 1) (t + 1) v).joinedAt (t + 1) =
+      (!deadAfterStep1Lit (localHistLiteralMarked G cfg ρ t) (t + 1) v &&
+        !(localHistLiteralMarked G cfg ρ t t v).sleeping (t + 1) &&
+        markedInRoundLiteral cfg ρ (localHistLiteralMarked G cfg ρ t) (t + 1) v) := by
+  rw [localHistLiteralMarked]
+  simp only [Nat.not_succ_le_self, ↓reduceIte, decide_eq_false h_any, Bool.not_false, Bool.and_true]
+
+private theorem histLit_succ_self_joinedAt_ne {V : Type*} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (t s : ℕ) (v : V)
+    (hne : s ≠ t + 1) :
+    (localHistLiteralMarked G cfg ρ (t + 1) (t + 1) v).joinedAt s =
+      (localHistLiteralMarked G cfg ρ t t v).joinedAt s := by
+  rw [localHistLiteralMarked]
+  simp only [Nat.not_succ_le_self, ↓reduceIte, hne]
+
+private theorem histLit_succ_self_pShift_of_any {V : Type*} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V)
+    (h_any : ∃ w ∈ (localHistLiteralMarked G cfg ρ t t v).relNbrs (t + 1),
+      markedInRoundLiteral cfg ρ (localHistLiteralMarked G cfg ρ t) (t + 1) w = true) :
+    (localHistLiteralMarked G cfg ρ (t + 1) (t + 1) v).pShift =
+      (localHistLiteralMarked G cfg ρ t t v).pShift + 1 := by
+  rw [localHistLiteralMarked]
+  simp only [Nat.not_succ_le_self, ↓reduceIte, decide_eq_true h_any, or_true, ↓reduceIte]
+
+private theorem histLit_succ_self_pShift_of_not {V : Type*} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V)
+    (hslp : (localHistLiteralMarked G cfg ρ t t v).sleeping (t + 1) = false)
+    (h_any : ¬ ∃ w ∈ (localHistLiteralMarked G cfg ρ t t v).relNbrs (t + 1),
+      markedInRoundLiteral cfg ρ (localHistLiteralMarked G cfg ρ t) (t + 1) w = true) :
+    (localHistLiteralMarked G cfg ρ (t + 1) (t + 1) v).pShift =
+      max ((localHistLiteralMarked G cfg ρ t t v).pShift - 1) 1 := by
+  rw [localHistLiteralMarked]
+  simp only [Nat.not_succ_le_self, ↓reduceIte, hslp, decide_eq_false h_any, Bool.false_eq_true,
+    or_self]
+
+/-- **Counterexample to Claim 2.7 (`clm: heavy`, `main.tex:473`) under `!deadAfterStep1` marking**:
+For every `R ≥ 8`, on a 2-level spider graph `Fin 177` (`maxDeg = 88`, `threshK = 220`), at
+round `8` (`t = 7`), `d_8(0) = 11 = heavyConst`, yet every neighbor `u_i ∈ Γ(0)` dies in Step 1 of
+round `8` (from its leaf `w_i` having joined in round `7`), so
+`Pr[∀ u ∈ Γ(0), isMarkedLiteral 8 u = false]` equals `1 > δ / 4`. -/
+theorem claim_2_7_counterexample_literal_markedInRound (R : ℕ) (hR : 8 ≤ R) :
+    ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V)
+      (G : SimpleGraph V) (_ : DecidableRel G.Adj)
+      (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (ht : t < cfg.rounds) (v : V),
+      (∀ u, G.degree u ≤ cfg.maxDeg) ∧ 220 ≤ cfg.threshK ∧ cfg.rounds = R ∧
+      heavyConst ≤ degSumLiteral G cfg ρ (t + 1) v ∧
+      ∀ S : Finset V, G.neighborFinset v ⊆ S →
+        deltaConst / 4 < prob (roundSlicePMF V cfg)
+          {slice | ∀ u ∈ G.neighborFinset v,
+            isMarkedLiteral G cfg (spliceRoundOn ρ S ⟨t, ht⟩ slice) (t + 1) u = false} := by
+  let V := Fin 177
+  let v0 : V := ⟨0, by decide⟩
+  let G : SimpleGraph V :=
+    { Adj := fun u w =>
+        (u.val = 0 ∧ 1 ≤ w.val ∧ w.val ≤ 88) ∨
+        (w.val = 0 ∧ 1 ≤ u.val ∧ u.val ≤ 88) ∨
+        (1 ≤ u.val ∧ u.val ≤ 88 ∧ w.val = u.val + 88) ∨
+        (1 ≤ w.val ∧ w.val ≤ 88 ∧ u.val = w.val + 88)
+      symm := ⟨fun _ _ h => by
+        rcases h with h | h | h | h
+        · exact Or.inr (Or.inl h)
+        · exact Or.inl h
+        · exact Or.inr (Or.inr (Or.inr h))
+        · exact Or.inr (Or.inr (Or.inl h))⟩
+      loopless := ⟨fun _ h => by rcases h with h | h | h | h <;> omega⟩ }
+  let cfg : LocalConfig := ⟨88, 220, R⟩
+  have hmd : cfg.maxDeg = 88 := rfl
+  have htk : cfg.threshK = 220 := rfl
+  have hcr : cfg.rounds = R := rfl
+  have hclog : Nat.clog 2 88 = 7 := by decide
+  have hinit8 : cfg.initShift = 8 := by rw [cfg.initShift_eq, hmd, hclog]
+  have hBpos : 0 < 2 ^ cfg.precBits := Nat.two_pow_pos _
+  have hpb : cfg.precBits = 8 + R := by rw [cfg.precBits_eq, hinit8, hcr]
+  have hge2 : ∀ e, 1 ≤ e → e ≤ 8 → 2 ^ (cfg.precBits - e) < 2 ^ cfg.precBits - 1 := by
+    intro e he1 he8
+    have h1 := Nat.pow_le_pow_right (by decide : 1 ≤ 2)
+      (show cfg.precBits - e ≤ cfg.precBits - 1 by omega)
+    have h2 : 2 ^ (cfg.precBits - 1) * 2 = 2 ^ cfg.precBits := by
+      rw [← pow_succ, show cfg.precBits - 1 + 1 = cfg.precBits by omega]
+    have hpos : 2 ≤ 2 ^ (cfg.precBits - 1) := Nat.le_self_pow (by omega) 2
+    omega
+  let ρ : RandTape V cfg := fun x r =>
+    if r.val + 1 = 7 ∧ 89 ≤ x.val then ⟨0, hBpos⟩
+    else ⟨2 ^ cfg.precBits - 1, Nat.sub_lt hBpos (by decide)⟩
+  have hnbr0_mem : ∀ w : V, w ∈ G.neighborFinset v0 ↔ 1 ≤ w.val ∧ w.val ≤ 88 := fun w => by
+    rw [SimpleGraph.mem_neighborFinset]; dsimp only [G, v0]
+    exact ⟨fun h => by rcases h with h | h | h | h <;> omega, fun h => Or.inl ⟨rfl, h⟩⟩
+  have hnbr0_card : (G.neighborFinset v0).card = 88 := by
+    let f : Fin 88 → V := fun i => ⟨i.val + 1, by omega⟩
+    have hf : Function.Injective f := fun i j hij => Fin.ext (by
+      have := congrArg Fin.val hij; dsimp [f] at this; omega)
+    have himg : G.neighborFinset v0 = Finset.univ.image f := by
+      ext w; rw [hnbr0_mem, Finset.mem_image]
+      exact ⟨fun h => ⟨⟨w.val - 1, by omega⟩, Finset.mem_univ _, Fin.ext (by dsimp [f]; omega)⟩,
+        fun ⟨i, _, hi⟩ => by rw [← hi]; dsimp [f]; omega⟩
+    rw [himg, Finset.card_image_of_injective _ hf, Finset.card_univ, Fintype.card_fin]
+  have hdeg : ∀ u : V, G.degree u ≤ cfg.maxDeg := fun u => by
+    rw [← G.card_neighborFinset_eq_degree, hmd]
+    by_cases hu0 : u.val = 0
+    · have hsub : G.neighborFinset u ⊆ G.neighborFinset v0 := fun w hw => by
+        rw [hnbr0_mem]; rw [SimpleGraph.mem_neighborFinset] at hw; dsimp only [G] at hw
+        rcases hw with h | h | h | h <;> omega
+      exact (Finset.card_le_card hsub).trans hnbr0_card.le
+    · let a : V := ⟨min (u.val + 88) 176, by omega⟩
+      let b : V := ⟨u.val - 88, by omega⟩
+      have hsub : G.neighborFinset u ⊆ ({v0, a, b} : Finset V) := fun w hw => by
+        rw [SimpleGraph.mem_neighborFinset] at hw; dsimp only [G] at hw
+        simp only [Finset.mem_insert, Finset.mem_singleton]
+        rcases hw with h | h | h | h
+        · omega
+        · left; exact Fin.ext h.1
+        · right; left; exact Fin.ext (by dsimp [a]; omega)
+        · right; right; exact Fin.ext (by dsimp [b]; omega)
+      have hcard3 : ({v0, a, b} : Finset V).card ≤ 88 := by
+        refine le_trans (Finset.card_insert_le _ _) ?_
+        refine le_trans (Nat.add_le_add_right (Finset.card_insert_le _ _) 1) ?_
+        rw [Finset.card_singleton]; decide
+      exact (Finset.card_le_card hsub).trans hcard3
+  have hsmall : ∀ x : V, (G.neighborFinset x).card ≤ cfg.threshK := fun x => by
+    have := hdeg x; rw [← G.card_neighborFinset_eq_degree] at this; omega
+  have hagree_core : ∀ (ρ' : RandTape V cfg),
+      (∀ x s, 1 ≤ s → s ≤ 7 → randVal ρ' x s = randVal ρ x s) →
+      (∀ k ≤ 6, ∀ r ≤ k, ∀ x : V,
+        (localHistLiteralMarked G cfg ρ' k r x).dead = false ∧
+        (∀ s, (localHistLiteralMarked G cfg ρ' k r x).joinedAt s = false) ∧
+        (localHistLiteralMarked G cfg ρ' k r x).pShift = 8 - r) ∧
+      (∀ k ≤ 7, ∀ u : V, (hu1 : 1 ≤ u.val) → (hu88 : u.val ≤ 88) →
+        (⟨u.val + 88, by omega⟩ : V) ∈ (localStateLiteralMarked G cfg ρ' k u).relNbrs 7) ∧
+      (∀ w : V, 89 ≤ w.val → (localHistLiteralMarked G cfg ρ' 7 7 w).joinedAt 7 = true) ∧
+      (∀ u : V, 1 ≤ u.val → u.val ≤ 88 →
+        (localStateLiteralMarked G cfg ρ' 7 u).dead = false ∧
+        (localStateLiteralMarked G cfg ρ' 7 u).pShift = 3 ∧
+        deadAfterStep1Lit (localHistLiteralMarked G cfg ρ' 7) 8 u = true) := by
+    intro ρ' hρ'
+    have hr_le6 : ∀ x s, 1 ≤ s → s ≤ 6 → randVal ρ' x s = 2 ^ cfg.precBits - 1 := by
+      intro x s hs1 hs6; rw [hρ' x s hs1 (by omega), randVal_eq_of_mem ρ x hs1 (by omega)]
+      simp [ρ, show s ≠ 7 by omega]
+    have hr7_leaf : ∀ x : V, 89 ≤ x.val → randVal ρ' x 7 = 0 := fun x hx => by
+      rw [hρ' x 7 (by omega) (by omega), randVal_eq_of_mem ρ x (by omega) (by omega)]; simp [ρ, hx]
+    have hr7_nleaf : ∀ x : V, x.val ≤ 88 → randVal ρ' x 7 = 2 ^ cfg.precBits - 1 := fun x hx => by
+      rw [hρ' x 7 (by omega) (by omega), randVal_eq_of_mem ρ x (by omega) (by omega)]
+      simp [ρ, show ¬ (89 ≤ x.val) by omega]
+    have h1_6 : ∀ k ≤ 6, ∀ r ≤ k, ∀ x : V,
+        (localHistLiteralMarked G cfg ρ' k r x).dead = false ∧
+        (∀ s, (localHistLiteralMarked G cfg ρ' k r x).joinedAt s = false) ∧
+        (localHistLiteralMarked G cfg ρ' k r x).pShift = 8 - r := by
+      intro k hk; induction k with
+      | zero =>
+        intro r hr x; obtain rfl : r = 0 := Nat.le_zero.mp hr
+        rw [histLit_zero_eq, localState_zero_dead, localState_zero_pShift]
+        exact ⟨rfl, fun s => localState_zero_joinedAt G cfg ρ' x s, hinit8⟩
+      | succ k ih =>
+        intro r hr x
+        by_cases hrk : r ≤ k
+        · rw [localHistLiteralMarked]; simp only [hrk, ↓reduceIte]; exact ih (by omega) r hrk x
+        · obtain rfl : r = k + 1 := by omega
+          have hd1 : ∀ y,
+              deadAfterStep1Lit (localHistLiteralMarked G cfg ρ' k) (k + 1) y = false := by
+            intro y; rw [← Bool.not_eq_true]; unfold deadAfterStep1Lit
+            simp only [Nat.add_sub_cancel, (ih (by omega) k le_rfl y).1,
+              (histLit_sleep_stop_false G cfg hsmall ρ' k k y (k + 1)).1, Bool.false_or,
+              Bool.not_false, Bool.true_and, decide_eq_true_eq, Finset.filter_nonempty_iff,
+              Finset.mem_Icc, not_exists, not_and]
+            rintro a ⟨_, hak⟩ w _
+            simp [(ih (by omega) a hak w).2.1 a]
+          have hmk : ∀ y,
+              markedInRoundLiteral cfg ρ' (localHistLiteralMarked G cfg ρ' k) (k + 1) y =
+                false := by
+            intro y; unfold markedInRoundLiteral
+            rw [hd1 y, Nat.add_sub_cancel, (ih (by omega) k le_rfl y).2.2,
+              hr_le6 y (k + 1) (by omega) hk, Bool.not_false, Bool.true_and,
+              ← Bool.not_eq_true, belowDyadic_eq_true_iff, not_lt]
+            exact (hge2 (8 - k) (by omega) (by omega)).le
+          have hany : ¬ ∃ w ∈ (localHistLiteralMarked G cfg ρ' k k x).relNbrs (k + 1),
+              markedInRoundLiteral cfg ρ' (localHistLiteralMarked G cfg ρ' k) (k + 1) w = true := by
+            rintro ⟨w, _, hw⟩; rw [hmk w] at hw; cases hw
+          have hslp := (histLit_sleep_stop_false G cfg hsmall ρ' k k x (k + 1)).1
+          refine ⟨by rw [histLit_succ_self_dead_of_not_marked G cfg ρ' k x (hmk x), hd1 x],
+            fun s => ?_, ?_⟩
+          · by_cases hs : s = k + 1
+            · subst hs; rw [histLit_succ_self_joinedAt_of_not G cfg ρ' k x hany, hd1 x, hslp,
+                hmk x]; rfl
+            · rw [histLit_succ_self_joinedAt_ne G cfg ρ' k s x hs]
+              exact (ih (by omega) k le_rfl x).2.1 s
+          · rw [histLit_succ_self_pShift_of_not G cfg ρ' k x hslp hany,
+              (ih (by omega) k le_rfl x).2.2]
+            omega
+    have hw_rel7 : ∀ k ≤ 7, ∀ u : V, (hu1 : 1 ≤ u.val) → (hu88 : u.val ≤ 88) →
+        (⟨u.val + 88, by omega⟩ : V) ∈ (localStateLiteralMarked G cfg ρ' k u).relNbrs 7 := by
+      intro k hk u hu1 hu88; induction k with
+      | zero =>
+        unfold localStateLiteralMarked
+        rw [histLit_zero_eq, localState_zero_relNbrs, mem_initRelNbrs]
+        exact ⟨by omega, by omega, Or.inr (Or.inr (Or.inl ⟨hu1, hu88, rfl⟩)),
+          by rw [hr7_leaf _ (by dsimp; omega)]; exact Nat.two_pow_pos _⟩
+      | succ k ih =>
+        have hstep : (localStateLiteralMarked G cfg ρ' (k + 1) u).relNbrs 7 =
+            (step2ForTarget cfg ρ' (fun a b => (localHistLiteralMarked G cfg ρ' k a b).dead)
+              (fun a b => (localHistLiteralMarked G cfg ρ' k (a - 1) b).pShift) (k + 1) 7
+              ((localHistLiteralMarked G cfg ρ' k k u).relNbrs 7)
+              ((localHistLiteralMarked G cfg ρ' k k u).stopped 7)).1 := by
+          unfold localStateLiteralMarked
+          rw [localHistLiteralMarked]; simp only [show ¬ (k + 1 ≤ k) by omega, ↓reduceIte]
+        rw [hstep, step2ForTarget_eq, (histLit_sleep_stop_false G cfg hsmall ρ' k k u 7).2]
+        split_ifs
+        · exact refineStep2ForRound_mem_of_card_le cfg ρ'
+            (fun a b => (localHistLiteralMarked G cfg ρ' k a b).dead)
+            (fun a b => (localHistLiteralMarked G cfg ρ' k (a - 1) b).pShift) 7 (fun r => r ≤ k)
+            (fun r hr => (h1_6 k (by omega) r hr _).1)
+            (fun r _ => by
+              rw [belowDyadic_eq_true_iff, hr7_leaf _ (by dsimp; omega)]
+              exact Nat.two_pow_pos _)
+            (step2Range (k + 1) 7) _ (fun r hr => Nat.lt_succ_iff.mp (mem_step2Range.mp hr).2.1)
+            ((Finset.card_le_card (histLit_relNbrs_subset G cfg ρ' k k u 7)).trans (hsmall u))
+            (ih (by omega))
+        · exact ih (by omega)
+    have hd1_7 : ∀ y, deadAfterStep1Lit (localHistLiteralMarked G cfg ρ' 6) 7 y = false := by
+      intro y; rw [← Bool.not_eq_true]; unfold deadAfterStep1Lit
+      rw [show (7 : ℕ) - 1 = 6 by rfl]
+      simp only [(h1_6 6 le_rfl 6 le_rfl y).1,
+        (histLit_sleep_stop_false G cfg hsmall ρ' 6 6 y 7).1, Bool.false_or, Bool.not_false,
+        Bool.true_and, decide_eq_true_eq, Finset.filter_nonempty_iff, Finset.mem_Icc, not_exists,
+        not_and]
+      rintro a ⟨_, ha6⟩ w _
+      simp [(h1_6 6 le_rfl a ha6 w).2.1 a]
+    have hmk7_leaf : ∀ x : V, 89 ≤ x.val →
+        markedInRoundLiteral cfg ρ' (localHistLiteralMarked G cfg ρ' 6) 7 x = true := by
+      intro x hx; unfold markedInRoundLiteral
+      rw [hd1_7 x, show (7 : ℕ) - 1 = 6 by rfl, (h1_6 6 le_rfl 6 le_rfl x).2.2, Bool.not_false,
+        Bool.true_and, belowDyadic_eq_true_iff, hr7_leaf x hx]
+      exact Nat.two_pow_pos _
+    have hmk7_nleaf : ∀ x : V, x.val ≤ 88 →
+        markedInRoundLiteral cfg ρ' (localHistLiteralMarked G cfg ρ' 6) 7 x = false := by
+      intro x hx; unfold markedInRoundLiteral
+      rw [hd1_7 x, show (7 : ℕ) - 1 = 6 by rfl, (h1_6 6 le_rfl 6 le_rfl x).2.2, hr7_nleaf x hx,
+        Bool.not_false, Bool.true_and, ← Bool.not_eq_true, belowDyadic_eq_true_iff, not_lt]
+      exact (hge2 2 (by decide) (by decide)).le
+    have hleaf_join : ∀ w : V, 89 ≤ w.val →
+        (localHistLiteralMarked G cfg ρ' 7 7 w).joinedAt 7 = true := fun w hw => by
+      have hany : ¬ ∃ y ∈ (localHistLiteralMarked G cfg ρ' 6 6 w).relNbrs 7,
+          markedInRoundLiteral cfg ρ' (localHistLiteralMarked G cfg ρ' 6) 7 y = true := by
+        rintro ⟨y, hy, hy_mk⟩
+        have hadj : G.Adj w y :=
+          (G.mem_neighborFinset w y).mp (histLit_relNbrs_subset G cfg ρ' 6 6 w 7 hy)
+        have hy88 : y.val ≤ 88 := by
+          dsimp only [G] at hadj; rcases hadj with h | h | h | h <;> omega
+        rw [hmk7_nleaf y hy88] at hy_mk; cases hy_mk
+      rw [histLit_succ_self_joinedAt_of_not G cfg ρ' 6 w hany, hd1_7 w,
+        (histLit_sleep_stop_false G cfg hsmall ρ' 6 6 w 7).1, hmk7_leaf w hw]
+      rfl
+    have hmid : ∀ u : V, 1 ≤ u.val → u.val ≤ 88 →
+        (localStateLiteralMarked G cfg ρ' 7 u).dead = false ∧
+        (localStateLiteralMarked G cfg ρ' 7 u).pShift = 3 ∧
+        deadAfterStep1Lit (localHistLiteralMarked G cfg ρ' 7) 8 u = true := fun u hu1 hu88 => by
+      have hw_mem := hw_rel7 6 (by omega) u hu1 hu88
+      have hany : ∃ w ∈ (localHistLiteralMarked G cfg ρ' 6 6 u).relNbrs 7,
+          markedInRoundLiteral cfg ρ' (localHistLiteralMarked G cfg ρ' 6) 7 w = true :=
+        ⟨⟨u.val + 88, by omega⟩, hw_mem, hmk7_leaf _ (by dsimp; omega)⟩
+      have hslp7 := (histLit_sleep_stop_false G cfg hsmall ρ' 6 6 u 7).1
+      have h7d : (localStateLiteralMarked G cfg ρ' 7 u).dead = false := by
+        unfold localStateLiteralMarked
+        rw [histLit_succ_self_dead_of_not_marked G cfg ρ' 6 u (hmk7_nleaf u (by omega)), hd1_7 u]
+      have h7p : (localStateLiteralMarked G cfg ρ' 7 u).pShift = 3 := by
+        unfold localStateLiteralMarked
+        rw [histLit_succ_self_pShift_of_any G cfg ρ' 6 u hany, (h1_6 6 le_rfl 6 le_rfl u).2.2]
+      have hd8 : deadAfterStep1Lit (localHistLiteralMarked G cfg ρ' 7) 8 u = true := by
+        unfold deadAfterStep1Lit
+        rw [show (8 : ℕ) - 1 = 7 by rfl]
+        change (localStateLiteralMarked G cfg ρ' 7 u).dead ||
+          (!(localHistLiteralMarked G cfg ρ' 7 7 u).sleeping 8 && _) = true
+        rw [h7d, (histLit_sleep_stop_false G cfg hsmall ρ' 7 7 u 8).1]
+        simp only [Bool.false_or, Bool.not_false, Bool.true_and, decide_eq_true_eq,
+          Finset.filter_nonempty_iff, Finset.mem_Icc]
+        exact ⟨7, ⟨by omega, by omega⟩, ⟨u.val + 88, by omega⟩, hw_rel7 7 le_rfl u hu1 hu88,
+          hleaf_join _ (by dsimp; omega)⟩
+      exact ⟨h7d, h7p, hd8⟩
+    exact ⟨h1_6, hw_rel7, hleaf_join, hmid⟩
+  have ⟨_, _, _, hmid_ρ⟩ := hagree_core ρ (fun _ _ _ _ => rfl)
+  have ht : 7 < cfg.rounds := by rw [hcr]; omega
+  have hdegsum : heavyConst ≤ degSumLiteral G cfg ρ (7 + 1) v0 := by
+    unfold degSumLiteral effProbLiteral
+    rw [show (7 + 1 : ℕ) - 1 = 7 by rfl]
+    have hsum : ∑ u ∈ G.neighborFinset v0,
+        (if !(localStateLiteralMarked G cfg ρ 7 u).dead then
+          dyadicProb (localStateLiteralMarked G cfg ρ 7 u).pShift else 0) =
+        ∑ _u ∈ G.neighborFinset v0, ((1 / 8 : ℝ)) := by
+      refine Finset.sum_congr rfl fun u hu => ?_
+      obtain ⟨hu1, hu88⟩ := (hnbr0_mem u).mp hu
+      obtain ⟨hd, hp, _⟩ := hmid_ρ u hu1 hu88
+      rw [hd, hp, dyadicProb_eq]
+      norm_num
+    rw [hsum, Finset.sum_const, nsmul_eq_mul, hnbr0_card, heavyConst_eq]
+    norm_num
+  refine ⟨V, inferInstance, inferInstance, G, inferInstance, cfg, ρ, 7, ht, v0, hdeg, le_rfl, rfl,
+    hdegsum, fun S _ => ?_⟩
+  have huniv :
+      {slice : RoundSlice V cfg | ∀ u ∈ G.neighborFinset v0,
+        isMarkedLiteral G cfg (spliceRoundOn ρ S ⟨7, ht⟩ slice) (7 + 1) u = false} = Set.univ := by
+    ext slice; simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
+    intro u hu
+    obtain ⟨hu1, hu88⟩ := (hnbr0_mem u).mp hu
+    have hagr : ∀ x s, 1 ≤ s → s ≤ 7 →
+        randVal (spliceRoundOn ρ S ⟨7, ht⟩ slice) x s = randVal ρ x s := fun x s _ hs7 =>
+      randVal_spliceRoundOn_ne_nat ρ S ht slice x (by omega)
+    obtain ⟨_, _, hd8⟩ := (hagree_core _ hagr).2.2.2 u hu1 hu88
+    unfold isMarkedLiteral markedInRoundLiteral
+    rw [show (7 + 1 : ℕ) - 1 = 7 by rfl, hd8, Bool.not_true, Bool.false_and]
+  have huniv1 : prob (roundSlicePMF V cfg) Set.univ = 1 := by
+    rw [← Set.compl_empty, prob_compl, prob_eq_toReal]; simp
+  rw [huniv, huniv1, deltaConst_eq]
+  norm_num
+
+attribute [nolint defsWithUnderscore] indicatorSupermartingale IsLightRound IsHeavyRound
+  IsModerateRound IsWrongDownEvent IsWrongDown3Event sleepProb IsSecretlyDead heavyOrSleepNbrs
+  IsType2GoodRound IsWrongUpEvent wrongMoveBool wrongDown3Bool deadAfterStep1Lit
+  markedInRoundLiteral localHistLiteralMarked localStateLiteralMarked isMarkedLiteral
+  effProbLiteral degSumLiteral
+end LiteralMarkedInRoundCounterexample
 end Papers.arxiv_2210_01104

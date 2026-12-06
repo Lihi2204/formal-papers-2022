@@ -345,8 +345,7 @@ def SymbolicBuchi.toBuchi {I O Q : Type*} (A : SymbolicBuchi I O Q) :
 /-- Transition relation of `A.toBuchi`. -/
 theorem SymbolicBuchi.toBuchi_tr_iff {I O Q : Type*} (A : SymbolicBuchi I O Q)
     {p q : Q} {w : IOVal I O} :
-    A.toBuchi.Tr p w q ↔ ∃ y, (p, y, q) ∈ A.transitions ∧ w ∈ y :=
-  Iff.rfl
+    A.toBuchi.Tr p w q ↔ ∃ y, (p, y, q) ∈ A.transitions ∧ w ∈ y := by rfl
 
 /-- Initial states of `A.toBuchi`. -/
 @[simp]
@@ -368,13 +367,15 @@ public noncomputable def SymbolicBuchi.chiB {I O Q : Type*} (A : SymbolicBuchi I
 public theorem SymbolicBuchi.chiB_of_mem {I O Q : Type*} (A : SymbolicBuchi I O Q) {q : Q}
     (hq : q ∈ A.buchi) : A.chiB q = 1 := by
   classical
-  simp [SymbolicBuchi.chiB, hq]
+  change (if q ∈ A.buchi then (1 : ℤ) else 0) = 1
+  simp only [hq, ↓reduceIte]
 
 /-- `chiB` evaluates to `0` on non-Büchi states. -/
 public theorem SymbolicBuchi.chiB_of_not_mem {I O Q : Type*} (A : SymbolicBuchi I O Q) {q : Q}
     (hq : q ∉ A.buchi) : A.chiB q = 0 := by
   classical
-  simp [SymbolicBuchi.chiB, hq]
+  change (if q ∈ A.buchi then (1 : ℤ) else 0) = 0
+  simp only [hq, ↓reduceIte]
 
 /-! ## Section 3.2–3.3 & 4.4: IO-Actions, Input-Actions, Validity, Sufficiency, Terminality -/
 
@@ -389,8 +390,7 @@ public def SymbolicBuchi.ioact {I O Q : Type*} (A : SymbolicBuchi I O Q)
 /-- Membership characterization of `ioact`. -/
 public theorem SymbolicBuchi.mem_ioact_iff {I O Q : Type*} (A : SymbolicBuchi I O Q)
     {x : IOExpr I O} {p q : Q} :
-    (p, q) ∈ A.ioact x ↔ ∃ y, (p, y, q) ∈ A.transitions ∧ Compatible x y :=
-  Iff.rfl
+    (p, q) ∈ A.ioact x ↔ ∃ y, (p, y, q) ∈ A.transitions ∧ Compatible x y := by rfl
 
 /-- `ioact` is monotone with respect to inclusion of IO expressions. -/
 theorem SymbolicBuchi.ioact_mono {I O Q : Type*} (A : SymbolicBuchi I O Q)
@@ -408,8 +408,7 @@ def SymbolicBuchi.iact {I O Q : Type*} (A : SymbolicBuchi I O Q)
 /-- Membership characterization of `iact`. -/
 theorem SymbolicBuchi.mem_iact_iff {I O Q : Type*} (A : SymbolicBuchi I O Q)
     {i : InputExpr I} {a : IOAction Q} :
-    a ∈ A.iact i ↔ ∃ x : IOExpr I O, InputCompatibleIO i x ∧ a = A.ioact x :=
-  Iff.rfl
+    a ∈ A.iact i ↔ ∃ x : IOExpr I O, InputCompatibleIO i x ∧ a = A.ioact x := by rfl
 
 /-- The pure-IO input-action `iactPure(i)`, collecting `ioact(x)` over pure IOs `x` compatible
 with `i` (matching the union index of `cpre_i` at `main.tex:146`). -/
@@ -420,8 +419,8 @@ def SymbolicBuchi.iactPure {I O Q : Type*} (A : SymbolicBuchi I O Q)
 /-- Membership characterization of `iactPure`. -/
 theorem SymbolicBuchi.mem_iactPure_iff {I O Q : Type*} (A : SymbolicBuchi I O Q)
     {i : InputExpr I} {a : IOAction Q} :
-    a ∈ A.iactPure i ↔ ∃ x : IOExpr I O, IsPureIO x ∧ InputCompatibleIO i x ∧ a = A.ioact x :=
-  Iff.rfl
+    a ∈ A.iactPure i ↔
+      ∃ x : IOExpr I O, IsPureIO x ∧ InputCompatibleIO i x ∧ a = A.ioact x := by rfl
 
 /-- An IO `x` is *valid* if there is a pure IO with the same IO-action (`main.tex:264-266`). -/
 def SymbolicBuchi.IsValidIO {I O Q : Type*} (A : SymbolicBuchi I O Q)
@@ -430,8 +429,7 @@ def SymbolicBuchi.IsValidIO {I O Q : Type*} (A : SymbolicBuchi I O Q)
 
 /-- Characterization of `IsValidIO`. -/
 theorem SymbolicBuchi.isValidIO_iff {I O Q : Type*} (A : SymbolicBuchi I O Q) {x : IOExpr I O} :
-    A.IsValidIO x ↔ ∃ y : IOExpr I O, IsPureIO y ∧ A.ioact x = A.ioact y :=
-  Iff.rfl
+    A.IsValidIO x ↔ ∃ y : IOExpr I O, IsPureIO y ∧ A.ioact x = A.ioact y := by rfl
 
 /-- An input `i` is *valid* (with respect to `iact`) if there is a pure input with the same
 input-action (`main.tex:264-266`). -/
@@ -442,8 +440,7 @@ def SymbolicBuchi.IsValidInput {I O Q : Type*} (A : SymbolicBuchi I O Q)
 /-- Characterization of `IsValidInput`. -/
 theorem SymbolicBuchi.isValidInput_iff {I O Q : Type*} (A : SymbolicBuchi I O Q)
     {i : InputExpr I} :
-    A.IsValidInput i ↔ ∃ j : InputExpr I, IsPureInput j ∧ A.iact i = A.iact j :=
-  Iff.rfl
+    A.IsValidInput i ↔ ∃ j : InputExpr I, IsPureInput j ∧ A.iact i = A.iact j := by rfl
 
 /-- An input `i` is *pure-valid* if there is a pure input with the same pure-IO input-action. -/
 def SymbolicBuchi.IsValidInputPure {I O Q : Type*} (A : SymbolicBuchi I O Q)
@@ -453,8 +450,8 @@ def SymbolicBuchi.IsValidInputPure {I O Q : Type*} (A : SymbolicBuchi I O Q)
 /-- Characterization of `IsValidInputPure`. -/
 theorem SymbolicBuchi.isValidInputPure_iff {I O Q : Type*} (A : SymbolicBuchi I O Q)
     {i : InputExpr I} :
-    A.IsValidInputPure i ↔ ∃ j : InputExpr I, IsPureInput j ∧ A.iactPure i = A.iactPure j :=
-  Iff.rfl
+    A.IsValidInputPure i ↔
+      ∃ j : InputExpr I, IsPureInput j ∧ A.iactPure i = A.iactPure j := by rfl
 
 /-- A set `X` of IOs is *sufficient* if every element of `X` is valid and `X` realizes all
 IO-actions of pure IOs (`main.tex:266-269`). -/
@@ -467,8 +464,8 @@ def SymbolicBuchi.IsSufficientIOs {I O Q : Type*} (A : SymbolicBuchi I O Q)
 theorem SymbolicBuchi.isSufficientIOs_iff {I O Q : Type*} (A : SymbolicBuchi I O Q)
     {X : Set (IOExpr I O)} :
     A.IsSufficientIOs X ↔
-      (∀ x ∈ X, A.IsValidIO x) ∧ (A.ioact '' X = A.ioact '' {x : IOExpr I O | IsPureIO x}) :=
-  Iff.rfl
+      (∀ x ∈ X, A.IsValidIO x) ∧
+        (A.ioact '' X = A.ioact '' {x : IOExpr I O | IsPureIO x}) := by rfl
 
 /-- A set `E` of inputs is *sufficient* if every element of `E` is valid and `E` realizes all
 input-actions of pure inputs (`main.tex:269-270`). -/
@@ -482,8 +479,7 @@ theorem SymbolicBuchi.isSufficientInputs_iff {I O Q : Type*} (A : SymbolicBuchi 
     {E : Set (InputExpr I)} :
     A.IsSufficientInputs E ↔
       (∀ i ∈ E, A.IsValidInput i) ∧
-        (A.iact '' E = A.iact '' {i : InputExpr I | IsPureInput i}) :=
-  Iff.rfl
+        (A.iact '' E = A.iact '' {i : InputExpr I | IsPureInput i}) := by rfl
 
 /-- Pure-IO variant of a sufficient set of inputs. -/
 def SymbolicBuchi.IsSufficientInputsPure {I O Q : Type*} (A : SymbolicBuchi I O Q)
@@ -496,8 +492,7 @@ theorem SymbolicBuchi.isSufficientInputsPure_iff {I O Q : Type*} (A : SymbolicBu
     {E : Set (InputExpr I)} :
     A.IsSufficientInputsPure E ↔
       (∀ i ∈ E, A.IsValidInputPure i) ∧
-        (A.iactPure '' E = A.iactPure '' {i : InputExpr I | IsPureInput i}) :=
-  Iff.rfl
+        (A.iactPure '' E = A.iactPure '' {i : InputExpr I | IsPureInput i}) := by rfl
 
 /-- An IO `x` is *terminal* if for every compatible IO `y`, `ioact(x) ⊆ ioact(y)`
 (`main.tex:389-391`). -/
@@ -508,8 +503,7 @@ def SymbolicBuchi.IsTerminalIO {I O Q : Type*} (A : SymbolicBuchi I O Q)
 /-- Characterization of `IsTerminalIO`. -/
 theorem SymbolicBuchi.isTerminalIO_iff {I O Q : Type*} (A : SymbolicBuchi I O Q)
     {x : IOExpr I O} :
-    A.IsTerminalIO x ↔ ∀ y : IOExpr I O, Compatible x y → A.ioact x ⊆ A.ioact y :=
-  Iff.rfl
+    A.IsTerminalIO x ↔ ∀ y : IOExpr I O, Compatible x y → A.ioact x ⊆ A.ioact y := by rfl
 
 /-- An input `i` is *terminal* if for every compatible input `j`, `iact(i) ⊆ iact(j)`
 (`main.tex:391-394`). -/
@@ -520,8 +514,7 @@ def SymbolicBuchi.IsTerminalInput {I O Q : Type*} (A : SymbolicBuchi I O Q)
 /-- Characterization of `IsTerminalInput`. -/
 theorem SymbolicBuchi.isTerminalInput_iff {I O Q : Type*} (A : SymbolicBuchi I O Q)
     {i : InputExpr I} :
-    A.IsTerminalInput i ↔ ∀ j : InputExpr I, Compatible i j → A.iact i ⊆ A.iact j :=
-  Iff.rfl
+    A.IsTerminalInput i ↔ ∀ j : InputExpr I, Compatible i j → A.iact i ⊆ A.iact j := by rfl
 
 /-- Pure-IO variant of a terminal input. -/
 def SymbolicBuchi.IsTerminalInputPure {I O Q : Type*} (A : SymbolicBuchi I O Q)
@@ -531,8 +524,8 @@ def SymbolicBuchi.IsTerminalInputPure {I O Q : Type*} (A : SymbolicBuchi I O Q)
 /-- Characterization of `IsTerminalInputPure`. -/
 theorem SymbolicBuchi.isTerminalInputPure_iff {I O Q : Type*} (A : SymbolicBuchi I O Q)
     {i : InputExpr I} :
-    A.IsTerminalInputPure i ↔ ∀ j : InputExpr I, Compatible i j → A.iactPure i ⊆ A.iactPure j :=
-  Iff.rfl
+    A.IsTerminalInputPure i ↔
+      ∀ j : InputExpr I, Compatible i j → A.iactPure i ⊆ A.iactPure j := by rfl
 
 /-! ## Section 2: Bounded Vectors, Clamped Subtraction, `bwd`, `cpre`, `cpre*` -/
 
@@ -783,8 +776,7 @@ noncomputable def SymbolicBuchi.bwdImage {I O Q : Type*} (A : SymbolicBuchi I O 
 /-- Membership characterization of `bwdImage`. -/
 theorem SymbolicBuchi.mem_bwdImage_iff {I O Q : Type*} (A : SymbolicBuchi I O Q)
     {k : ℕ} {S : Set (Vec Q k)} {x : IOExpr I O} {u : Vec Q k} :
-    u ∈ A.bwdImage S x ↔ ∃ v ∈ S, A.bwdVec v x = u :=
-  Iff.rfl
+    u ∈ A.bwdImage S x ↔ ∃ v ∈ S, A.bwdVec v x = u := by rfl
 
 /-- Literal controllable predecessor `cpre_lit_i(S)` without downward closure (`main.tex:146`). -/
 noncomputable def SymbolicBuchi.cpreLiteral {I O Q : Type*} (A : SymbolicBuchi I O Q)
@@ -796,7 +788,9 @@ theorem SymbolicBuchi.mem_cpreLiteral_iff {I O Q : Type*} (A : SymbolicBuchi I O
     {k : ℕ} {i : InputExpr I} {S : Set (Vec Q k)} {u : Vec Q k} :
     u ∈ A.cpreLiteral i S ↔
       u ∈ S ∧ ∃ x : IOExpr I O, IsPureIO x ∧ InputCompatibleIO i x ∧ u ∈ A.bwdImage S x := by
-  simp only [SymbolicBuchi.cpreLiteral, Set.mem_inter_iff, Set.mem_iUnion, exists_prop]
+  change u ∈ S ∩ ⋃ (x : IOExpr I O) (_ : IsPureIO x) (_ : InputCompatibleIO i x),
+    A.bwdImage S x ↔ _
+  simp only [Set.mem_inter_iff, Set.mem_iUnion, exists_prop]
 
 /-- Downward-closed backward image `bwd(S, a)` on downsets for an IO-action `a`. -/
 public noncomputable def SymbolicBuchi.bwdDownAction {I O Q : Type*} (A : SymbolicBuchi I O Q)
@@ -870,7 +864,7 @@ public theorem SymbolicBuchi.cpreDownAction_mono {I O Q : Type*} (A : SymbolicBu
 public theorem SymbolicBuchi.cpreDownAction_le {I O Q : Type*} (A : SymbolicBuchi I O Q)
     {k : ℕ} (act : Set (IOAction Q)) (S : LowerSet (Vec Q k)) :
     A.cpreDownAction act S ≤ S :=
-  inf_le_left
+  fun _ hu ↦ (A.mem_cpreDownAction_iff.mp hu).1
 
 /-- Downset controllable predecessor `cpre_i(S)` for an input `i` (`main.tex:146, 152`). -/
 noncomputable def SymbolicBuchi.cpreDown {I O Q : Type*} (A : SymbolicBuchi I O Q)
@@ -964,7 +958,7 @@ public theorem SymbolicBuchi.le_cpreStar {I O Q : Type*} (A : SymbolicBuchi I O 
     (hinv : ∀ i : InputExpr I, IsPureInput i → T ≤ A.cpreDown i T) :
     T ≤ A.cpreStar S₀ := by
   apply OrderHom.le_gfp
-  exact le_inf hS₀ (le_iInf₂ fun i hi ↦ hinv i hi)
+  exact le_inf hS₀ (show T ≤ A.cpreAll k T from le_iInf₂ fun i hi ↦ hinv i hi)
 
 /-- Initial downset `safe_k`, the smallest downset containing the all-`k` vector
 (`main.tex:161-162`). -/
@@ -986,8 +980,8 @@ def SymbolicBuchi.BackwardRealizability {I O Q : Type*} (A : SymbolicBuchi I O Q
 /-- Characterization of `BackwardRealizability`. -/
 theorem SymbolicBuchi.backwardRealizability_iff {I O Q : Type*} (A : SymbolicBuchi I O Q)
     {k : ℕ} :
-    A.BackwardRealizability k ↔ 0 < k ∧ ∃ v ∈ A.cpreStar (safeSet Q k), 0 ≤ (v A.init).val :=
-  Iff.rfl
+    A.BackwardRealizability k ↔
+      0 < k ∧ ∃ v ∈ A.cpreStar (safeSet Q k), 0 ≤ (v A.init).val := by rfl
 
 /-- Characterization of `cpreAll` as the infimum of `cpreDown` over all pure inputs. -/
 theorem SymbolicBuchi.cpreAll_apply {I O Q : Type*} (A : SymbolicBuchi I O Q)
@@ -997,5 +991,23 @@ theorem SymbolicBuchi.cpreAll_apply {I O Q : Type*} (A : SymbolicBuchi I O Q)
 /-- `clampedSub` with `dec = true` subtracts `1` clamped at `-1`. -/
 theorem clampedSub_true_val {k : ℕ} (v : BoundedVal k) :
     (clampedSub v true).val = max (-1) (v.val - 1) := by rfl
+
+attribute [nolint defsWithUnderscore]
+  BoolFormula.denote BoolFormula.eval BoolFormula.minterm
+  BoundedVal.botVal BoundedVal.equivFin BoundedVal.setInf BoundedVal.topVal BoundedVal.val
+  BoundedVal.zeroVal Compatible IOAction IOExpr IOVal InputCompatibleIO InputExpr InputVal
+  IsPureIO IsPureInput IsPureOutput OutputExpr OutputVal
+  SymbolicBuchi.BackwardRealizability SymbolicBuchi.IsSufficientIOs
+  SymbolicBuchi.IsSufficientInputs SymbolicBuchi.IsSufficientInputsPure SymbolicBuchi.IsTerminalIO
+  SymbolicBuchi.IsTerminalInput SymbolicBuchi.IsTerminalInputPure SymbolicBuchi.IsValidIO
+  SymbolicBuchi.IsValidInput SymbolicBuchi.IsValidInputPure SymbolicBuchi.buchi
+  SymbolicBuchi.bwdAction SymbolicBuchi.bwdDown SymbolicBuchi.bwdDownAction
+  SymbolicBuchi.bwdImage SymbolicBuchi.bwdVec SymbolicBuchi.chiB SymbolicBuchi.cpreAll
+  SymbolicBuchi.cpreDown SymbolicBuchi.cpreDownAction SymbolicBuchi.cpreLiteral
+  SymbolicBuchi.cpreStar SymbolicBuchi.iact SymbolicBuchi.iactPure SymbolicBuchi.init
+  SymbolicBuchi.ioact SymbolicBuchi.toBuchi SymbolicBuchi.transitions Vec clampedSub
+  existsInput existsOutput forallInput inputSlice instBoundedOrderBoundedVal
+  instDecidableEqBoundedVal instFintypeBoundedVal instInhabitedBoundedVal
+  instLinearOrderBoundedVal liftInput liftOutput safeSet
 
 end Papers.arxiv_2204_06079

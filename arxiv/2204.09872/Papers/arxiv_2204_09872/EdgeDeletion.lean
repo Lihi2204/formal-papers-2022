@@ -49,7 +49,7 @@ distance energy of complete multipartite graphs*, `arXiv:2204.09872v1`.
   `reciprocalDistanceEnergy_completeTripartite_deleteEdge_le`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Polynomial
 
@@ -490,12 +490,13 @@ end EquipartiteBipartiteEnergy
 section TripartiteEdgeDeletion
 
 /-- Part-size vector for the complete tripartite graph $K_{p,q,r}$. -/
-def threePartSizes (p q r : ℕ) : Fin 3 → ℕ
+@[expose, nolint defsWithUnderscore] def threePartSizes (p q r : ℕ) : Fin 3 → ℕ
   | 0 => p
   | 1 => q
   | 2 => r
 
 /-- The complete tripartite graph $K_{p,q,r}$ on three parts of sizes $p$, $q$, and $r$. -/
+@[nolint defsWithUnderscore]
 def completeTripartiteGraph (p q r : ℕ) :
     SimpleGraph (Σ i : Fin 3, Fin (threePartSizes p q r i)) :=
   SimpleGraph.completeMultipartiteGraphFin (threePartSizes p q r)
@@ -504,13 +505,13 @@ def completeTripartiteGraph (p q r : ℕ) :
 theorem completeTripartiteGraph_def (p q r : ℕ) :
     completeTripartiteGraph p q r =
       SimpleGraph.completeMultipartiteGraphFin (threePartSizes p q r) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem completeTripartiteGraph_adj {p q r : ℕ}
     {u v : Σ i : Fin 3, Fin (threePartSizes p q r i)} :
     (completeTripartiteGraph p q r).Adj u v ↔ u.1 ≠ v.1 :=
-  Iff.rfl
+  by exact Iff.rfl
 
 private lemma exists_third_fin3 (i j : Fin 3) : ∃ k : Fin 3, k ≠ i ∧ k ≠ j := by
   fin_cases i <;> fin_cases j

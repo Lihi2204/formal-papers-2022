@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Muhammad Umar B. Niazi, Philip E. Paré,
 and Karl H. Johansson, "Feedback Design for Devising Optimal Epidemic Control Policies",
-arXiv:2211.11258 (source file arXiv_-_01Apr23.tex, 2023-04-01; initial arXiv 2022-11-21),
+arXiv:2211.11258v2 (source file arXiv_-_01Apr23.tex, 2023-04-01; initial arXiv 2022-11-21),
 https://arxiv.org/abs/2211.11258.
 Original paper copyright (c) 2022-2023 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -15,14 +15,16 @@ See README.md. -/
 public import Papers.arxiv_2211_11258.Observer
 public import Papers.arxiv_2211_11258.SidherModel
 
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
 /-!
-# Closed-Loop Optimal Feedback Pipeline, SIDHER Control Setup, and Non-Vacuity Witnesses
+# Closed-Loop Optimal Feedback Pipeline, SIDHER Control Setup, Witnesses, and Counterexamples
 
 This module formalizes the end-to-end closed-loop optimal feedback control pipeline of Section 3
-and Figure 1, the SIDHER quadratic optimal control specification and
-least-squares parameter integral normalization analysis of Section 6.2, and concrete non-vacuity
-witnesses from Niazi, Paré, and Johansson, *Feedback Design for Devising Optimal Epidemic Control
-Policies* (`arXiv:2211.11258`, source file `arXiv_-_01Apr23.tex`).
+and Figure 1, the SIDHER quadratic optimal control specification and least-squares parameter
+integral normalization analysis of Section 6.2, concrete non-vacuity witnesses, and Theorem 5.1
+hypothesis counterexamples from Niazi, Paré, and Johansson, *Feedback Design for Devising Optimal
+Epidemic Control Policies* (`arXiv:2211.11258v2`, source file `arXiv_-_01Apr23.tex`).
 
 ## Main declarations
 
@@ -38,52 +40,65 @@ Policies* (`arXiv:2211.11258`, source file `arXiv_-_01Apr23.tex`).
   `Papers.arxiv_2211_11258.sidherOptControlBox`,
   `Papers.arxiv_2211_11258.sidherOptControlBox_subset_sidherControlBox`,
   `Papers.arxiv_2211_11258.sidherStateBoundInequalities`,
+  `Papers.arxiv_2211_11258.sidherStateBoundInequalities_le_zero_iff`,
   `Papers.arxiv_2211_11258.sidher_unnormalized_lsq_integral_eq`,
-  `Papers.arxiv_2211_11258.sidher_normalized_lsq_integral_eq`.
-- **Non-vacuity witnesses**:
+  `Papers.arxiv_2211_11258.sidher_normalized_lsq_integral_eq`,
+  `Papers.arxiv_2211_11258.sidher_unnormalized_lsq_phi_integral_eq`,
+  `Papers.arxiv_2211_11258.sidher_normalized_lsq_phi_integral_eq`,
+  `Papers.arxiv_2211_11258.sidher_unnormalized_lsq_sigma_integral_eq`,
+  `Papers.arxiv_2211_11258.sidher_normalized_lsq_sigma_integral_eq`,
+  `Papers.arxiv_2211_11258.sidher_unnormalized_lsq_xi_integral_eq`,
+  `Papers.arxiv_2211_11258.sidher_normalized_lsq_xi_integral_eq`.
+- **Non-vacuity witnesses and Section 5 counterexamples**:
   `Papers.arxiv_2211_11258.witness_sdp_feasible_and_nonlinear_lipschitz`,
-  `Papers.arxiv_2211_11258.witness_observer_theorem_and_pipeline`.
+  `Papers.arxiv_2211_11258.witness_observer_theorem_and_pipeline`,
+  `Papers.arxiv_2211_11258.exists_counterexample_local_lipschitz_theorem1`,
+  `Papers.arxiv_2211_11258.not_uniform_beta_t1_theorem1`,
+  `Papers.arxiv_2211_11258.exists_counterexample_discontinuous_noise_theorem1`.
 
 ## Source correspondence
 
-- Source file: `arXiv_-_01Apr23.tex` (`arXiv:2211.11258`).
-- Section 3 and Figure 1:
+- Source file: `arXiv_-_01Apr23.tex` (`arXiv:2211.11258v2`).
+- Section 3 and Figure 1 (`arXiv_-_01Apr23.tex:239-313`):
   `Papers.arxiv_2211_11258.IsFeedbackControlPipeline`,
   `Papers.arxiv_2211_11258.isUncertainTrajectoryOn_of_isFeedbackControlPipeline`,
   `Papers.arxiv_2211_11258.feedbackControlPipeline_initial_error_bound`.
-- Section 5:
+- Section 5 (`arXiv_-_01Apr23.tex:354-447`):
   `Papers.arxiv_2211_11258.witness_sdp_feasible_and_nonlinear_lipschitz`,
-  `Papers.arxiv_2211_11258.witness_observer_theorem_and_pipeline`.
-- Section 6.2 (, Simulation results):
+  `Papers.arxiv_2211_11258.witness_observer_theorem_and_pipeline`,
+  `Papers.arxiv_2211_11258.exists_counterexample_local_lipschitz_theorem1`,
+  `Papers.arxiv_2211_11258.not_uniform_beta_t1_theorem1`,
+  `Papers.arxiv_2211_11258.exists_counterexample_discontinuous_noise_theorem1`.
+- Section 6.2 (Simulation results, `arXiv_-_01Apr23.tex:628-722`):
   `Papers.arxiv_2211_11258.sidherCostGamma`, `Papers.arxiv_2211_11258.sidherCostLambda`,
   `Papers.arxiv_2211_11258.sidherRunningCost`, `Papers.arxiv_2211_11258.sidherOptControlBox`,
   `Papers.arxiv_2211_11258.sidherStateBoundInequalities`,
   `Papers.arxiv_2211_11258.sidher_unnormalized_lsq_integral_eq`,
-  `Papers.arxiv_2211_11258.sidher_normalized_lsq_integral_eq`.
+  `Papers.arxiv_2211_11258.sidher_normalized_lsq_integral_eq`, and the `φ`, `σ`, `ξ` variants.
 
 ## Formalization Notes
 
-Section 6.2 writes least-squares parameter estimates as unnormalized integrals
-`∫ t in t₀..t₁, (yBar_3(t)^T yBar_4(t)) / (yBar_3(t)^T yBar_3(t)) dt` (and analogously for
-`φ`, `σ`, `ξ`), which evaluate to `(t₁ - t₀) * ρ` rather than `ρ` on exact noiseless trajectories
-(`Papers.arxiv_2211_11258.sidher_unnormalized_lsq_integral_eq`) unless normalized by `(t₁ - t₀)⁻¹`
-(`Papers.arxiv_2211_11258.sidher_normalized_lsq_integral_eq`).
+Section 6.2 (`arXiv_-_01Apr23.tex:643-646`) writes least-squares parameter estimates as
+unnormalized integrals `∫ t in t₀..t₁, (yBar_3(t)^T yBar_4(t)) / (yBar_3(t)^T yBar_3(t)) dt`
+(and analogously for `φ`, `σ`, `ξ`), which evaluate to `(t₁ - t₀) * ρ` rather than `ρ` on exact
+noiseless trajectories (`Papers.arxiv_2211_11258.sidher_unnormalized_lsq_integral_eq`) unless
+normalized by `(t₁ - t₀)⁻¹` (`Papers.arxiv_2211_11258.sidher_normalized_lsq_integral_eq`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal InnerProductSpace Matrix
 
 namespace Papers.arxiv_2211_11258
 
-/-! ### 1. Closed-Loop Optimal Feedback Pipeline (Section 3 & Figure 1 ) -/
+/-! ### 1. Closed-Loop Optimal Feedback Pipeline (Section 3 & Figure 1) -/
 
 section FeedbackPipeline
 
-/-- Closed-loop optimal feedback control pipeline (Section 3 & Figure 1 ),
-connecting the process `(1)`, noisy data `(4)`, parameter estimation,
-observer synthesis `(8)`–`(9)`, and constrained optimal control on
+/-- Closed-loop optimal feedback control pipeline (Section 3 & Figure 1),
+connecting the process `(1)`, noisy data `(4)`, parameter estimation `(7)`,
+observer synthesis `(11)`–`(12)`, and constrained optimal control `(9a)` on
 `[t₁, t₂]` initialized at `xStar(t₁) = xHat(t₁)`. -/
 def IsFeedbackControlPipeline {p nx nf nH ny nu k l : ℕ}
     (AParam : EuclideanSpace ℝ (Fin p) → Matrix (Fin nx) (Fin nx) ℝ)
@@ -132,7 +147,7 @@ variable {p nx nf nH ny nu k l : ℕ}
   {xStar : ℝ → EuclideanSpace ℝ (Fin nx)} {uStar : ℝ → EuclideanSpace ℝ (Fin nu)} {t₀ t₁ t₂ : ℝ}
 
 /-- Definitional characterization of `Papers.arxiv_2211_11258.IsFeedbackControlPipeline`. -/
-@[simp, grind =]
+@[grind =]
 theorem isFeedbackControlPipeline_iff :
     IsFeedbackControlPipeline AParam GParam CParam H f Θ U_dom yMap qCost rCon sCon
         θ θHat ℓ μ P Q R S K u δu uBar x z xHat y δy yBar yHat xStar uStar t₀ t₁ t₂ ↔
@@ -146,7 +161,7 @@ theorem isFeedbackControlPipeline_iff :
         IsOptimalControl (AParam θHat) (GParam θHat) H f U_dom qCost rCon sCon
           (xHat t₁) t₁ t₂ xStar uStar := Iff.rfl
 
-/-- Any closed-loop feedback pipeline realizes an uncertain trajectory `(7)` at `θHat` with
+/-- Any closed-loop feedback pipeline realizes an uncertain trajectory `(10)` at `θHat` with
 explicit `inducedModelUncertainty` and `inducedMeasurementNoise`. -/
 theorem isUncertainTrajectoryOn_of_isFeedbackControlPipeline
     (hpipe : IsFeedbackControlPipeline AParam GParam CParam H f Θ U_dom yMap qCost rCon sCon
@@ -155,29 +170,47 @@ theorem isUncertainTrajectoryOn_of_isFeedbackControlPipeline
       (inducedModelUncertainty (AParam θ) (AParam θHat) (GParam θ) (GParam θHat) H f u uBar x)
       (inducedMeasurementNoise (CParam θ) (CParam θHat) x δy) x yBar t₀ t₁ := by
   rw [isFeedbackControlPipeline_iff] at hpipe
-  exact isUncertainTrajectoryOn_of_isSystemTrajectoryOn hpipe.2.2.2.2.1 hpipe.2.2.2.2.2.1
+  rcases hpipe with ⟨_, _, _, _, hsys, hdata, _⟩
+  exact isUncertainTrajectoryOn_of_isSystemTrajectoryOn hsys hdata
 
-/-- **End-to-end pipeline guarantee (Section 3 + Theorem 1)**: the optimal-control initial-state
-discrepancy `‖x t₁ - xStar t₁‖ = ‖x t₁ - xHat t₁‖` obeys the ISS bound of Theorem 1. -/
-theorem feedbackControlPipeline_initial_error_bound (hnx : 0 < nx)
-    (hpipe : IsFeedbackControlPipeline AParam GParam CParam H f Θ U_dom yMap qCost rCon sCon
-      θ θHat ℓ μ P Q R S K u δu uBar x z xHat y δy yBar yHat xStar uStar t₀ t₁ t₂)
-    (hlip : IsGlobalFirstArgLipschitz f U_dom ℓ)
-    (huBar : ∀ t ∈ Icc t₀ t₁, uBar t ∈ U_dom) (hδy : ContinuousOn δy (Icc t₀ t₁))
-    (hw : MemLp
-      (inducedModelUncertainty (AParam θ) (AParam θHat) (GParam θ) (GParam θHat) H f u uBar x)
-      ∞ (volume.restrict (Icc t₀ t₁))) :
+/-- **End-to-end pipeline guarantee (Section 3 + Theorem 5.1)**: for any estimated parameter `θHat`
+with feasible observer SDP `(12)` and globally Lipschitz `f`, there exist uniform class-`KL` and
+class-`K_∞` gains `(β, α₁, α₂)` such that every closed-loop feedback pipeline obeys the
+initial-state discrepancy bound `‖x t₁ - xStar t₁‖ = ‖x t₁ - xHat t₁‖` from Theorem 5.1. -/
+theorem feedbackControlPipeline_initial_error_bound
+    (hfeas : IsObserverSDPFeasible (AParam θHat) (GParam θHat) (CParam θHat) H ℓ P Q R S K μ)
+    (hlip : IsGlobalFirstArgLipschitz f U_dom ℓ) :
     ∃ (β : ℝ → ℝ → ℝ) (α₁ α₂ : ℝ → ℝ),
       ODE.IsClassKL β ∧ ODE.IsClassKInf α₁ ∧ ODE.IsClassKInf α₂ ∧
-      ‖x t₁ - xStar t₁‖ ≤ β ‖x t₀ - xHat t₀‖ (t₁ - t₀) +
-        α₁ (signalLInfNorm
+      ∀ {k l : ℕ} {Θ : Set (EuclideanSpace ℝ (Fin p))}
+        {yMap : EuclideanSpace ℝ (Fin p) → ℝ → EuclideanSpace ℝ (Fin ny)}
+        {qCost : EuclideanSpace ℝ (Fin nx) → EuclideanSpace ℝ (Fin nu) → ℝ → ℝ}
+        {rCon : Fin k → (ℝ → EuclideanSpace ℝ (Fin nx)) → (ℝ → EuclideanSpace ℝ (Fin nu)) → ℝ}
+        {sCon : Fin l → (ℝ → EuclideanSpace ℝ (Fin nx)) → (ℝ → EuclideanSpace ℝ (Fin nu)) → ℝ}
+        {θ : EuclideanSpace ℝ (Fin p)} {u δu uBar : ℝ → EuclideanSpace ℝ (Fin nu)}
+        {x z xHat : ℝ → EuclideanSpace ℝ (Fin nx)}
+        {y δy yBar yHat : ℝ → EuclideanSpace ℝ (Fin ny)}
+        {xStar : ℝ → EuclideanSpace ℝ (Fin nx)} {uStar : ℝ → EuclideanSpace ℝ (Fin nu)}
+        {t₀ t₁ t₂ : ℝ},
+        IsFeedbackControlPipeline AParam GParam CParam H f Θ U_dom yMap qCost rCon sCon
+          θ θHat ℓ μ P Q R S K u δu uBar x z xHat y δy yBar yHat xStar uStar t₀ t₁ t₂ →
+        (∀ t ∈ Icc t₀ t₁, uBar t ∈ U_dom) → ContinuousOn δy (Icc t₀ t₁) →
+        MemLp
           (inducedModelUncertainty (AParam θ) (AParam θHat) (GParam θ) (GParam θHat) H f u uBar x)
-          t₀ t₁) +
-        α₂ (signalLInfNorm (inducedMeasurementNoise (CParam θ) (CParam θHat) x δy) t₀ t₁) := by
+          ∞ (volume.restrict (Icc t₀ t₁)) →
+        ‖x t₁ - xStar t₁‖ ≤ β ‖x t₀ - xHat t₀‖ (t₁ - t₀) +
+          α₁ (signalLInfNorm
+            (inducedModelUncertainty (AParam θ) (AParam θHat) (GParam θ) (GParam θHat) H f u uBar
+              x)
+            t₀ t₁) +
+          α₂ (signalLInfNorm (inducedMeasurementNoise (CParam θ) (CParam θHat) x δy) t₀ t₁) := by
+  obtain ⟨β, α₁, α₂, hβ, hα₁, hα₂, hbound⟩ := observer_iss_error_bound hfeas hlip
+  refine ⟨β, α₁, α₂, hβ, hα₁, hα₂,
+    fun {k l Θ yMap qCost rCon sCon θ u δu uBar x z xHat y δy yBar yHat xStar uStar t₀ t₁ t₂}
+      hpipe huBar hδy hw ↦ ?_⟩
   have hunc := isUncertainTrajectoryOn_of_isFeedbackControlPipeline hpipe
   rw [isFeedbackControlPipeline_iff] at hpipe
-  rcases hpipe with ⟨_, ht₀₁, _, _, hsys, _, _, hfeas, hobs, hopt⟩
-  obtain ⟨β, α₁, α₂, hβ, hα₁, hα₂, hbound⟩ := observer_iss_error_bound hnx hfeas hlip
+  rcases hpipe with ⟨_, ht₀₁, _, _, hsys, _, _, _, hobs, hopt⟩
   rw [isSystemTrajectoryOn_iff] at hsys; rw [isOptimalControl_def] at hopt
   have hv_cont :
       ContinuousOn (inducedMeasurementNoise (CParam θ) (CParam θHat) x δy) (Icc t₀ t₁) := by
@@ -188,7 +221,6 @@ theorem feedbackControlPipeline_initial_error_bound (hnx : 0 < nx)
     exact ((CParam θ -
       CParam θHat).toEuclideanLin.toContinuousLinearMap.continuous.comp_continuousOn hsys.1).add
       hδy
-  refine ⟨β, α₁, α₂, hβ, hα₁, hα₂, ?_⟩
   rw [hopt.2.2.1]; exact hbound ht₀₁ huBar hv_cont hw hunc hobs
 
 end FeedbackPipelineAPI
@@ -337,7 +369,7 @@ theorem witness_sdp_feasible_and_nonlinear_lipschitz :
     witness_matrices_ne_zero.1, witness_matrices_ne_zero.2.1, witness_matrices_ne_zero.2.2,
     zero_lt_one, witness_sdp_feasible, hlip⟩
 
-/-- **Non-vacuity witness for Theorem 1 and `IsFeedbackControlPipeline`**. -/
+/-- **Non-vacuity witness for Theorem 5.1 and `IsFeedbackControlPipeline`**. -/
 theorem witness_observer_theorem_and_pipeline :
     (∃ (β : ℝ → ℝ → ℝ), ODE.IsClassKL β ∧
       ∃ (x xHat : ℝ → EuclideanSpace ℝ (Fin 2)),
@@ -363,7 +395,7 @@ theorem witness_observer_theorem_and_pipeline :
     dsimp only [f]; rw [← smul_sub, norm_smul, Real.norm_of_nonneg (by norm_num), one_mul]
     linarith [norm_nonneg (z - zHat)]
   obtain ⟨β, α₁, α₂, hβ, hα₁, hα₂, hbound⟩ :=
-    observer_iss_error_bound (nx := 2) zero_lt_two witness_sdp_feasible hlip
+    observer_iss_error_bound witness_sdp_feasible hlip
   let e₀ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 (1 : ℝ)
   let x : ℝ → EuclideanSpace ℝ (Fin 2) := fun _ ↦ 0
   let z : ℝ → EuclideanSpace ℝ (Fin 2) := fun t ↦ Real.exp (-(39 / 16 : ℝ) * t) • e₀
@@ -446,7 +478,8 @@ theorem witness_observer_theorem_and_pipeline :
       hasDerivWithinAt_const t (Icc 0 1) (0 : EuclideanSpace ℝ (Fin 2))
   · rw [isOptimalControl_def]
     refine ⟨fun _ _ ↦ Set.mem_univ _, continuousOn_const, rfl, fun t _ ↦ ?_,
-      ⟨fun i ↦ Fin.elim0 i, fun j ↦ Fin.elim0 j⟩, by simp [qCost], fun x' u' _ _ _ _ _ _ ↦ ?_⟩
+      trajectoryConstraintsHold_iff.mpr ⟨fun i ↦ Fin.elim0 i, fun j ↦ Fin.elim0 j⟩,
+      by simp [qCost], fun x' u' _ _ _ _ _ _ ↦ ?_⟩
     · simpa [AParam, GParam, f] using
         hasDerivWithinAt_const t (Icc 1 2) (0 : EuclideanSpace ℝ (Fin 2))
     · have hz : predictedCost qCost 1 2 (fun _ ↦ 0) (fun _ ↦ 0) = 0 := by
@@ -465,7 +498,7 @@ noncomputable def sidherCostGamma : Matrix (Fin 6) (Fin 6) ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sidherCostGamma`. -/
 theorem sidherCostGamma_def :
-    sidherCostGamma = Matrix.diagonal ![0.01, 1, 0, 2, 10, 0] := rfl
+    sidherCostGamma = Matrix.diagonal ![0.01, 1, 0, 2, 10, 0] := by rfl
 
 /-- Control penalty matrix `Λ = diag(0.01, 0.01, 0.01, 0.01)` from Section 6.2. -/
 noncomputable def sidherCostLambda : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -473,7 +506,7 @@ noncomputable def sidherCostLambda : Matrix (Fin 4) (Fin 4) ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sidherCostLambda`. -/
 theorem sidherCostLambda_def :
-    sidherCostLambda = Matrix.diagonal ![0.01, 0.01, 0.01, 0.01] := rfl
+    sidherCostLambda = Matrix.diagonal ![0.01, 0.01, 0.01, 0.01] := by rfl
 
 /-- Quadratic running cost `q(x, u, t) = xᵀ Γ x + uᵀ Λ u` from Section 6.2. -/
 noncomputable def sidherRunningCost (x : EuclideanSpace ℝ (Fin 6))
@@ -505,7 +538,7 @@ def sidherOptControlBox : Set (EuclideanSpace ℝ (Fin 4)) :=
   {u | u 0 ∈ Icc 0 1 ∧ u 1 ∈ Icc 0 0.9 ∧ u 2 ∈ Icc 0.1 0.7 ∧ u 3 ∈ Icc 0 0.7}
 
 /-- Characterization of membership in `Papers.arxiv_2211_11258.sidherOptControlBox`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_sidherOptControlBox_iff {u : EuclideanSpace ℝ (Fin 4)} :
     u ∈ sidherOptControlBox ↔
       u 0 ∈ Icc 0 1 ∧ u 1 ∈ Icc 0 0.9 ∧ u 2 ∈ Icc 0.1 0.7 ∧ u 3 ∈ Icc 0 0.7 := Iff.rfl
@@ -531,6 +564,65 @@ noncomputable def sidherStateBoundInequalities :
     fun x _ ↦ sSup {c : ℝ | ∃ t ∈ Icc (30 : ℝ) 100, c = x t 3 - 0.05},
     fun x _ ↦ sSup {c : ℝ | ∃ t ∈ Icc (30 : ℝ) 100, c = x t 4 - 0.005}]
 
+/-- Definitional unfolding of `Papers.arxiv_2211_11258.sidherStateBoundInequalities`. -/
+theorem sidherStateBoundInequalities_def :
+    sidherStateBoundInequalities =
+      ![fun x _ ↦ sSup {c : ℝ | ∃ t ∈ Icc (30 : ℝ) 100, c = x t 1 - 0.5},
+        fun x _ ↦ sSup {c : ℝ | ∃ t ∈ Icc (30 : ℝ) 100, c = x t 3 - 0.05},
+        fun x _ ↦ sSup {c : ℝ | ∃ t ∈ Icc (30 : ℝ) 100, c = x t 4 - 0.005}] := by rfl
+
+/-- For continuous trajectories on `[30, 100]`, the `sSup` constraint predicate
+`∀ j, sidherStateBoundInequalities j x u ≤ 0` is equivalent to the pointwise bounds
+`x t 1 ≤ 0.5`, `x t 3 ≤ 0.05`, and `x t 4 ≤ 0.005` on `Icc 30 100`. -/
+theorem sidherStateBoundInequalities_le_zero_iff
+    {x : ℝ → EuclideanSpace ℝ (Fin 6)} (hx : ContinuousOn x (Icc (30 : ℝ) 100))
+    (u : ℝ → EuclideanSpace ℝ (Fin 4)) :
+    (∀ j, sidherStateBoundInequalities j x u ≤ 0) ↔
+      ∀ t ∈ Icc (30 : ℝ) 100, x t 1 ≤ 0.5 ∧ x t 3 ≤ 0.05 ∧ x t 4 ≤ 0.005 := by
+  have h_sup_le : ∀ (k : Fin 6) (b : ℝ),
+      sSup {c : ℝ | ∃ t ∈ Icc (30 : ℝ) 100, c = x t k - b} ≤ 0 ↔
+        ∀ t ∈ Icc (30 : ℝ) 100, x t k ≤ b := by
+    intro k b
+    have hcont_k : ContinuousOn (fun t ↦ x t k - b) (Icc (30 : ℝ) 100) :=
+      ((EuclideanSpace.proj k).continuous.comp_continuousOn hx).sub continuousOn_const
+    obtain ⟨B, hB⟩ := isCompact_Icc.exists_bound_of_continuousOn hcont_k
+    have hne : {c : ℝ | ∃ t ∈ Icc (30 : ℝ) 100, c = x t k - b}.Nonempty :=
+      ⟨x 30 k - b, 30, ⟨le_rfl, by norm_num⟩, rfl⟩
+    have hbdd : BddAbove {c : ℝ | ∃ t ∈ Icc (30 : ℝ) 100, c = x t k - b} :=
+      ⟨B, by rintro _ ⟨t, ht, rfl⟩; exact (le_abs_self _).trans (by simpa using hB t ht)⟩
+    rw [csSup_le_iff hbdd hne]
+    constructor
+    · intro h t ht; linarith [h (x t k - b) ⟨t, ht, rfl⟩]
+    · rintro h _ ⟨t, ht, rfl⟩; linarith [h t ht]
+  simp only [sidherStateBoundInequalities, Fin.forall_fin_succ, Fin.isValue, Matrix.cons_val_zero,
+    Matrix.cons_val_succ, IsEmpty.forall_iff, and_true, h_sup_le]
+  aesop
+
+private lemma sidher_lsq_ratio_integral_eq
+    {denom num : ℝ → ℝ} {param t₀ t₁ : ℝ} (ht₀₁ : t₀ ≤ t₁)
+    (hdenom : ∀ t ∈ Icc t₀ t₁, denom t ≠ 0)
+    (hnum : ∀ t ∈ Icc t₀ t₁, num t = param * denom t) :
+    (∫ t in t₀..t₁, (denom t * num t) / (denom t * denom t)) = (t₁ - t₀) * param := by
+  have heq : EqOn (fun t ↦ (denom t * num t) / (denom t * denom t)) (fun _ ↦ param)
+      (uIcc t₀ t₁) := by
+    intro t ht
+    rw [uIcc_of_le ht₀₁] at ht
+    have hd := hdenom t ht
+    dsimp only
+    rw [hnum t ht]
+    field_simp [hd]
+  rw [intervalIntegral.integral_congr heq, intervalIntegral.integral_const, smul_eq_mul]
+
+private lemma sidherC_coord_eq (p : SidherParams) (x : EuclideanSpace ℝ (Fin 6)) :
+    (sidherC p).toEuclideanLin x 2 = x 2 ∧
+      (sidherC p).toEuclideanLin x 3 = p.ρ * x 2 ∧
+      (sidherC p).toEuclideanLin x 4 = p.φ * x 2 ∧
+      (sidherC p).toEuclideanLin x 5 = x 3 ∧
+      (sidherC p).toEuclideanLin x 6 = p.σ * x 3 ∧
+      (sidherC p).toEuclideanLin x 7 = p.ξ * x 3 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    simp [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_six]
+
 /-- **Unnormalized least-squares integral identity (Section 6.2)**: along a noiseless SIDHER
 trajectory `y(t) = (sidherC p) x(t)` with `y₃(t) = x₂(t) ≠ 0` on `[t₀, t₁]`, the unnormalized
 integral `∫ t in t₀..t₁, (y₃(t) * y₄(t)) / (y₃(t) * y₃(t))` evaluates to `(t₁ - t₀) * p.ρ`
@@ -540,24 +632,10 @@ theorem sidher_unnormalized_lsq_integral_eq (p : SidherParams)
     {t₀ t₁ : ℝ} (ht₀₁ : t₀ ≤ t₁)
     (hy : ∀ t ∈ Icc t₀ t₁, y t = (sidherC p).toEuclideanLin (x t))
     (hy3 : ∀ t ∈ Icc t₀ t₁, y t 2 ≠ 0) :
-    (∫ t in t₀..t₁, (y t 2 * y t 3) / (y t 2 * y t 2)) = (t₁ - t₀) * p.ρ := by
-  have heq : EqOn (fun t ↦ (y t 2 * y t 3) / (y t 2 * y t 2)) (fun _ ↦ p.ρ) (uIcc t₀ t₁) := by
-    intro t ht
-    rw [uIcc_of_le ht₀₁] at ht
-    have hyt := hy t ht
-    have hy2 : y t 2 = x t 2 := by
-      have h := congrArg (fun v : EuclideanSpace ℝ (Fin 10) ↦ v 2) hyt
-      simpa [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_six] using h
-    have hy3_eq : y t 3 = p.ρ * x t 2 := by
-      have h := congrArg (fun v : EuclideanSpace ℝ (Fin 10) ↦ v 3) hyt
-      simpa [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec, dotProduct,
-        Fin.sum_univ_six] using h
-    have hx2 : x t 2 ≠ 0 := hy2 ▸ hy3 t ht
-    dsimp only
-    rw [hy2, hy3_eq]
-    field_simp [hx2]
-  rw [intervalIntegral.integral_congr heq, intervalIntegral.integral_const, smul_eq_mul]
+    (∫ t in t₀..t₁, (y t 2 * y t 3) / (y t 2 * y t 2)) = (t₁ - t₀) * p.ρ :=
+  sidher_lsq_ratio_integral_eq ht₀₁ hy3 fun t ht ↦ by
+    have h := sidherC_coord_eq p (x t)
+    rw [hy t ht, h.1, h.2.1]
 
 /-- **Duration-normalized least-squares recovery (Section 6.2)**: dividing the least-squares
 integral by `t₁ - t₀` (`t₀ < t₁`) recovers `p.ρ` identically on noiseless SIDHER trajectories. -/
@@ -571,7 +649,379 @@ theorem sidher_normalized_lsq_integral_eq (p : SidherParams)
   have hne : t₁ - t₀ ≠ 0 := sub_ne_zero.mpr ht₀₁.ne'
   field_simp [hne]
 
+/-- **Unnormalized least-squares integral for `p.φ` (Section 6.2)**:
+`∫ t in t₀..t₁, (y₃(t) * y₅(t)) / (y₃(t) * y₃(t))` evaluates to `(t₁ - t₀) * p.φ`. -/
+theorem sidher_unnormalized_lsq_phi_integral_eq (p : SidherParams)
+    {x : ℝ → EuclideanSpace ℝ (Fin 6)} {y : ℝ → EuclideanSpace ℝ (Fin 10)}
+    {t₀ t₁ : ℝ} (ht₀₁ : t₀ ≤ t₁)
+    (hy : ∀ t ∈ Icc t₀ t₁, y t = (sidherC p).toEuclideanLin (x t))
+    (hy3 : ∀ t ∈ Icc t₀ t₁, y t 2 ≠ 0) :
+    (∫ t in t₀..t₁, (y t 2 * y t 4) / (y t 2 * y t 2)) = (t₁ - t₀) * p.φ :=
+  sidher_lsq_ratio_integral_eq ht₀₁ hy3 fun t ht ↦ by
+    have h := sidherC_coord_eq p (x t)
+    rw [hy t ht, h.1, h.2.2.1]
+
+/-- **Duration-normalized least-squares recovery for `p.φ` (Section 6.2)**. -/
+theorem sidher_normalized_lsq_phi_integral_eq (p : SidherParams)
+    {x : ℝ → EuclideanSpace ℝ (Fin 6)} {y : ℝ → EuclideanSpace ℝ (Fin 10)}
+    {t₀ t₁ : ℝ} (ht₀₁ : t₀ < t₁)
+    (hy : ∀ t ∈ Icc t₀ t₁, y t = (sidherC p).toEuclideanLin (x t))
+    (hy3 : ∀ t ∈ Icc t₀ t₁, y t 2 ≠ 0) :
+    (t₁ - t₀)⁻¹ * (∫ t in t₀..t₁, (y t 2 * y t 4) / (y t 2 * y t 2)) = p.φ := by
+  rw [sidher_unnormalized_lsq_phi_integral_eq p ht₀₁.le hy hy3]
+  have hne : t₁ - t₀ ≠ 0 := sub_ne_zero.mpr ht₀₁.ne'
+  field_simp [hne]
+
+/-- **Unnormalized least-squares integral for `p.σ` (Section 6.2)**:
+`∫ t in t₀..t₁, (y₆(t) * y₇(t)) / (y₆(t) * y₆(t))` evaluates to `(t₁ - t₀) * p.σ`. -/
+theorem sidher_unnormalized_lsq_sigma_integral_eq (p : SidherParams)
+    {x : ℝ → EuclideanSpace ℝ (Fin 6)} {y : ℝ → EuclideanSpace ℝ (Fin 10)}
+    {t₀ t₁ : ℝ} (ht₀₁ : t₀ ≤ t₁)
+    (hy : ∀ t ∈ Icc t₀ t₁, y t = (sidherC p).toEuclideanLin (x t))
+    (hy6 : ∀ t ∈ Icc t₀ t₁, y t 5 ≠ 0) :
+    (∫ t in t₀..t₁, (y t 5 * y t 6) / (y t 5 * y t 5)) = (t₁ - t₀) * p.σ :=
+  sidher_lsq_ratio_integral_eq ht₀₁ hy6 fun t ht ↦ by
+    have h := sidherC_coord_eq p (x t)
+    rw [hy t ht, h.2.2.2.1, h.2.2.2.2.1]
+
+/-- **Duration-normalized least-squares recovery for `p.σ` (Section 6.2)**. -/
+theorem sidher_normalized_lsq_sigma_integral_eq (p : SidherParams)
+    {x : ℝ → EuclideanSpace ℝ (Fin 6)} {y : ℝ → EuclideanSpace ℝ (Fin 10)}
+    {t₀ t₁ : ℝ} (ht₀₁ : t₀ < t₁)
+    (hy : ∀ t ∈ Icc t₀ t₁, y t = (sidherC p).toEuclideanLin (x t))
+    (hy6 : ∀ t ∈ Icc t₀ t₁, y t 5 ≠ 0) :
+    (t₁ - t₀)⁻¹ * (∫ t in t₀..t₁, (y t 5 * y t 6) / (y t 5 * y t 5)) = p.σ := by
+  rw [sidher_unnormalized_lsq_sigma_integral_eq p ht₀₁.le hy hy6]
+  have hne : t₁ - t₀ ≠ 0 := sub_ne_zero.mpr ht₀₁.ne'
+  field_simp [hne]
+
+/-- **Unnormalized least-squares integral for `p.ξ` (Section 6.2)**:
+`∫ t in t₀..t₁, (y₆(t) * y₈(t)) / (y₆(t) * y₆(t))` evaluates to `(t₁ - t₀) * p.ξ`. -/
+theorem sidher_unnormalized_lsq_xi_integral_eq (p : SidherParams)
+    {x : ℝ → EuclideanSpace ℝ (Fin 6)} {y : ℝ → EuclideanSpace ℝ (Fin 10)}
+    {t₀ t₁ : ℝ} (ht₀₁ : t₀ ≤ t₁)
+    (hy : ∀ t ∈ Icc t₀ t₁, y t = (sidherC p).toEuclideanLin (x t))
+    (hy6 : ∀ t ∈ Icc t₀ t₁, y t 5 ≠ 0) :
+    (∫ t in t₀..t₁, (y t 5 * y t 7) / (y t 5 * y t 5)) = (t₁ - t₀) * p.ξ :=
+  sidher_lsq_ratio_integral_eq ht₀₁ hy6 fun t ht ↦ by
+    have h := sidherC_coord_eq p (x t)
+    rw [hy t ht, h.2.2.2.1, h.2.2.2.2.2]
+
+/-- **Duration-normalized least-squares recovery for `p.ξ` (Section 6.2)**. -/
+theorem sidher_normalized_lsq_xi_integral_eq (p : SidherParams)
+    {x : ℝ → EuclideanSpace ℝ (Fin 6)} {y : ℝ → EuclideanSpace ℝ (Fin 10)}
+    {t₀ t₁ : ℝ} (ht₀₁ : t₀ < t₁)
+    (hy : ∀ t ∈ Icc t₀ t₁, y t = (sidherC p).toEuclideanLin (x t))
+    (hy6 : ∀ t ∈ Icc t₀ t₁, y t 5 ≠ 0) :
+    (t₁ - t₀)⁻¹ * (∫ t in t₀..t₁, (y t 5 * y t 7) / (y t 5 * y t 5)) = p.ξ := by
+  rw [sidher_unnormalized_lsq_xi_integral_eq p ht₀₁.le hy hy6]
+  have hne : t₁ - t₀ ≠ 0 := sub_ne_zero.mpr ht₀₁.ne'
+  field_simp [hne]
+
 end SidherSection62
+
+/-! ### 4. Section 5 Hypothesis Counterexamples -/
+
+section Theorem1Counterexamples
+
+private lemma cex_sdp_1d :
+    IsObserverSDPFeasible (-1 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ)
+      (1 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ) (1 / 2 : ℝ) 1 1 0 1 0 1 := by
+  rw [isObserverSDPFeasible_iff]
+  refine ⟨by norm_num, by simpa using posDef_scalar_mul_one (n := 1) zero_lt_one,
+    by simpa using posDef_scalar_mul_one (n := 1) zero_lt_one, ?_, ?_, ?_⟩
+  · have heq : -lmi1Mat (-1 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ)
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) 1 1 0 1 =
+        Matrix.fromBlocks ((3 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+          ((-1 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+          ((-1 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+          ((1 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)) := by
+      rw [lmi1Mat_def, Matrix.fromBlocks_neg, symPart_def]
+      ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;> simp; norm_num
+    rw [heq]; exact posDef_fromBlocks_scalar zero_lt_one (by norm_num)
+  · have heq : -lmi2Mat (1 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 1
+        (1 / 2 : ℝ) =
+        Matrix.fromBlocks ((1 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+          ((-1 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+          ((-1 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+          ((4 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)) := by
+      rw [lmi2Mat_def, Matrix.fromBlocks_neg]
+      ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;> simp; norm_num
+    rw [heq]; exact (posDef_fromBlocks_scalar (by norm_num) (by norm_num)).posSemidef
+  · have heq : -lmi3Mat (0 : Matrix (Fin 1) (Fin 1) ℝ) (1 : ℝ) =
+        Matrix.fromBlocks ((1 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+          ((0 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+          ((0 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+          ((1 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)) := by
+      rw [lmi3Mat_def, Matrix.fromBlocks_neg]
+      ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;> simp
+    rw [heq]; exact (posDef_fromBlocks_scalar zero_lt_one (by norm_num)).posSemidef
+
+/-- **Counterexample for Theorem 5.1 under local-domain Lipschitz `(2)`**
+(`arXiv_-_01Apr23.tex:184-186`): assuming `IsOutputLipschitzOn 1 f X_dom Set.univ (1 / 2)` with
+`x(t) ∈ X_dom` and SDP feasibility does not yield an ISS error bound when `q(t)` leaves
+`H '' X_dom`. -/
+theorem exists_counterexample_local_lipschitz_theorem1 :
+    ∃ (Ahat Ghat Chat H : Matrix (Fin 1) (Fin 1) ℝ)
+      (f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1))
+      (X_dom : Set (EuclideanSpace ℝ (Fin 1))) (ℓ μ : ℝ)
+      (P Q R S K : Matrix (Fin 1) (Fin 1) ℝ)
+      (uBar w v x z xHat yBar yHat : ℝ → EuclideanSpace ℝ (Fin 1)),
+      IsObserverSDPFeasible Ahat Ghat Chat H ℓ P Q R S K μ ∧
+      IsOutputLipschitzOn H f X_dom Set.univ ℓ ∧
+      (∀ t, x t ∈ X_dom) ∧ (∀ t, w t = 0) ∧ (∀ t, v t = 0) ∧
+      (∀ t₁ > (0 : ℝ),
+        IsUncertainTrajectoryOn Ahat Ghat Chat H f uBar w v x yBar 0 t₁ ∧
+        IsObserverTrajectoryOn Ahat Ghat Chat H f (observerJ P S) (observerL P R) K
+          uBar yBar z xHat yHat 0 t₁) ∧
+      ¬ ∃ (β : ℝ → ℝ → ℝ) (α₁ α₂ : ℝ → ℝ),
+        ODE.IsClassKL β ∧ ODE.IsClassKInf α₁ ∧ ODE.IsClassKInf α₂ ∧
+        ∀ t₁ > (0 : ℝ), ‖x t₁ - xHat t₁‖ ≤ β ‖x 0 - xHat 0‖ t₁ +
+          α₁ (signalLInfNorm w 0 t₁) + α₂ (signalLInfNorm v 0 t₁) := by
+  let f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
+    fun z _ ↦ WithLp.toLp 2 ![z 0 ^ 2]
+  let X_dom : Set (EuclideanSpace ℝ (Fin 1)) := {x | x 0 ∈ Icc (0 : ℝ) (1 / 4)}
+  let z0 : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 ![2]
+  refine ⟨-1, 1, 1, 1, f, X_dom, 1 / 2, 1, 1, 1, 0, 1, 0,
+    fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ z0, fun _ ↦ z0,
+    fun _ ↦ 0, fun _ ↦ z0, cex_sdp_1d, ?_, ?_, fun _ ↦ rfl, fun _ ↦ rfl, fun t₁ _ ↦ ?_, ?_⟩
+  · rw [isOutputLipschitzOn_iff]
+    refine ⟨by norm_num, fun a ha b hb _ _ ↦ ?_⟩
+    have hnorm : ∀ y : EuclideanSpace ℝ (Fin 1), ‖y‖ = |y 0| := fun y ↦ by
+      rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+    have hdiff : ‖f ((1 : Matrix (Fin 1) (Fin 1) ℝ).toEuclideanLin a) 0 -
+        f ((1 : Matrix (Fin 1) (Fin 1) ℝ).toEuclideanLin b) 0‖ = |a 0 ^ 2 - b 0 ^ 2| := by
+      rw [hnorm]; simp [f]
+    have hin : |a 0 + b 0| ≤ 1 / 2 :=
+      abs_le.mpr ⟨by linarith [ha.1, hb.1], by linarith [ha.2, hb.2]⟩
+    rw [hdiff, show a 0 ^ 2 - b 0 ^ 2 = (a 0 + b 0) * (a 0 - b 0) by ring, abs_mul]
+    calc |a 0 + b 0| * |a 0 - b 0| ≤ (1 / 2) * |a 0 - b 0| :=
+          mul_le_mul_of_nonneg_right hin (abs_nonneg _)
+      _ = (1 / 2) * ‖(1 : Matrix (Fin 1) (Fin 1) ℝ).toEuclideanLin a -
+            (1 : Matrix (Fin 1) (Fin 1) ℝ).toEuclideanLin b‖ := by rw [hnorm]; simp
+  · intro _; exact ⟨le_rfl, by norm_num⟩
+  · rw [isUncertainTrajectoryOn_iff, isObserverTrajectoryOn_iff]
+    refine ⟨⟨continuousOn_const, fun t _ ↦ ?_, fun _ _ ↦ by simp⟩,
+      ⟨continuousOn_const, fun t _ ↦ ?_, fun _ _ ↦ by simp, fun _ _ ↦ by simp⟩⟩
+    · have h0x : (-1 : Matrix (Fin 1) (Fin 1) ℝ).toEuclideanLin (0 : EuclideanSpace ℝ (Fin 1)) +
+          (1 : Matrix (Fin 1) (Fin 1) ℝ).toEuclideanLin
+            (f ((1 : Matrix (Fin 1) (Fin 1) ℝ).toEuclideanLin 0) 0) + 0 = 0 := by
+        ext i; fin_cases i; simp [f]
+      exact (hasDerivWithinAt_const t (Icc 0 t₁)
+        (0 : EuclideanSpace ℝ (Fin 1))).congr_deriv h0x.symm
+    · let id1 : Matrix (Fin 1) (Fin 1) ℝ := 1
+      have h0 : (observerM (-1 : Matrix (Fin 1) (Fin 1) ℝ) id1 (observerJ id1 id1)
+          (observerL id1 0)).toEuclideanLin z0 + 0 +
+          (observerN id1 (observerL id1 0) * id1).toEuclideanLin
+            (f (observerQ id1 0 id1 z0 0) 0) = 0 := by
+        ext i; fin_cases i
+        simp [observerM_def, observerJ_def, observerL_def, observerN_def, observerQ_apply,
+          id1, f, z0]
+        norm_num
+      have h0' : (observerM (-1 : Matrix (Fin 1) (Fin 1) ℝ) id1 (observerJ id1 id1)
+          (observerL id1 0)).toEuclideanLin z0 +
+          (observerM (-1 : Matrix (Fin 1) (Fin 1) ℝ) id1 (observerJ id1 id1)
+            (observerL id1 0) * observerL id1 0 + observerJ id1 id1).toEuclideanLin 0 +
+          (observerN id1 (observerL id1 0) * id1).toEuclideanLin
+            (f (observerQ id1 0 id1 z0 0) 0) = 0 := by
+        simpa using h0
+      exact (hasDerivWithinAt_const t (Icc 0 t₁) z0).congr_deriv h0'.symm
+  · rintro ⟨β, α₁, α₂, hβ, hα₁, hα₂, hb⟩
+    have hnorm2 : ‖(0 : EuclideanSpace ℝ (Fin 1)) - z0‖ = 2 := by
+      rw [zero_sub, norm_neg, EuclideanSpace.norm_eq]; simp [z0]
+    have hlt : ∃ t₁ > (0 : ℝ), β 2 t₁ < 2 := by
+      have ht := (hβ.tendsto_right (by norm_num : (0 : ℝ) ≤ 2)).eventually (gt_mem_nhds zero_lt_two)
+      obtain ⟨T, hT⟩ := eventually_atTop.mp ht
+      exact ⟨max T 1, lt_of_lt_of_le zero_lt_one (le_max_right _ _), hT _ (le_max_left _ _)⟩
+    obtain ⟨t₁, ht₁, hbt⟩ := hlt
+    have h1 := hb t₁ ht₁
+    have hsz : signalLInfNorm (fun _ ↦ (0 : EuclideanSpace ℝ (Fin 1))) 0 t₁ = 0 :=
+      signalLInfNorm_zero 0 t₁
+    rw [hnorm2, hsz, hα₁.isClassK.map_zero, hα₂.isClassK.map_zero, add_zero, add_zero] at h1
+    linarith
+
+/-- **Counterexample to uniform `t₁` decay in Theorem 5.1** (`arXiv_-_01Apr23.tex:422-424`):
+no `t₀`-independent `ODE.IsClassKL` function `β` can bound `‖x t₁ - xHat t₁‖` by
+`β ‖x t₀ - xHat t₀‖ t₁` uniformly for all `t₀ ≥ 0` and `t₁ > t₀`. -/
+theorem not_uniform_beta_t1_theorem1 :
+    ∃ (Ahat Ghat Chat H : Matrix (Fin 1) (Fin 1) ℝ)
+      (f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1))
+      (ℓ μ : ℝ) (P Q R S K : Matrix (Fin 1) (Fin 1) ℝ),
+      IsObserverSDPFeasible Ahat Ghat Chat H ℓ P Q R S K μ ∧
+      IsGlobalFirstArgLipschitz f Set.univ ℓ ∧
+      ¬ ∃ (β : ℝ → ℝ → ℝ) (α₁ α₂ : ℝ → ℝ),
+        ODE.IsClassKL β ∧ ODE.IsClassKInf α₁ ∧ ODE.IsClassKInf α₂ ∧
+        ∀ (t₀ t₁ : ℝ) (uBar w v x z xHat yBar yHat),
+          0 ≤ t₀ → t₀ < t₁ → ContinuousOn v (Icc t₀ t₁) →
+          MemLp w ∞ (volume.restrict (Icc t₀ t₁)) →
+          IsUncertainTrajectoryOn Ahat Ghat Chat H f uBar w v x yBar t₀ t₁ →
+          IsObserverTrajectoryOn Ahat Ghat Chat H f (observerJ P S) (observerL P R) K
+            uBar yBar z xHat yHat t₀ t₁ →
+          ‖x t₁ - xHat t₁‖ ≤ β ‖x t₀ - xHat t₀‖ t₁ +
+            α₁ (signalLInfNorm w t₀ t₁) + α₂ (signalLInfNorm v t₀ t₁) := by
+  let f0 : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
+    fun _ _ ↦ 0
+  refine ⟨-1, 1, 1, 1, f0, 1 / 2, 1, 1, 1, 0, 1, 0, cex_sdp_1d, ?_, ?_⟩
+  · rw [isGlobalFirstArgLipschitz_iff]; exact ⟨by norm_num, fun _ _ _ _ ↦ by simp [f0]⟩
+  rintro ⟨β, α₁, α₂, hβ, hα₁, hα₂, hb⟩
+  have ht := (hβ.tendsto_right zero_le_one).eventually (gt_mem_nhds (Real.exp_pos (-2)))
+  obtain ⟨T, hT⟩ := eventually_atTop.mp ht
+  let t₀ : ℝ := max T 0
+  let t₁ : ℝ := t₀ + 1
+  let e₀ : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single 0 (1 : ℝ)
+  let z : ℝ → EuclideanSpace ℝ (Fin 1) := fun t ↦ Real.exp (-2 * (t - t₀)) • e₀
+  have hunc : IsUncertainTrajectoryOn (-1 : Matrix (Fin 1) (Fin 1) ℝ)
+      (1 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ)
+      (1 : Matrix (Fin 1) (Fin 1) ℝ) f0
+      (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0) t₀ t₁ := by
+    rw [isUncertainTrajectoryOn_iff]
+    refine ⟨continuousOn_const, fun t _ ↦ ?_, fun _ _ ↦ by simp⟩
+    have h0x : (-1 : Matrix (Fin 1) (Fin 1) ℝ).toEuclideanLin (0 : EuclideanSpace ℝ (Fin 1)) +
+        (1 : Matrix (Fin 1) (Fin 1) ℝ).toEuclideanLin (f0 0 0) + 0 = 0 := by
+      simp [f0]
+    exact (hasDerivWithinAt_const t (Icc t₀ t₁) (0 : EuclideanSpace ℝ (Fin 1))).congr_deriv h0x.symm
+  have hobs : IsObserverTrajectoryOn (-1 : Matrix (Fin 1) (Fin 1) ℝ)
+      (1 : Matrix (Fin 1) (Fin 1) ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ)
+      (1 : Matrix (Fin 1) (Fin 1) ℝ) f0
+      (observerJ 1 1) (observerL 1 0) 0 (fun _ ↦ 0) (fun _ ↦ 0) z z z t₀ t₁ := by
+    rw [isObserverTrajectoryOn_iff]
+    refine ⟨Continuous.continuousOn (by fun_prop), fun t _ ↦ ?_, fun _ _ ↦ by simp,
+      fun _ _ ↦ by simp⟩
+    have hd : HasDerivAt z ((-2 * Real.exp (-2 * (t - t₀))) • e₀) t := by
+      have hexp :
+          HasDerivAt (fun s ↦ Real.exp (-2 * (s - t₀))) (-2 * Real.exp (-2 * (t - t₀))) t := by
+        simpa [mul_comm] using (((hasDerivAt_id' t).sub_const t₀).const_mul (-2)).exp
+      exact hexp.smul_const e₀
+    refine hd.hasDerivWithinAt.congr_deriv ?_
+    ext i; fin_cases i
+    simp [observerM_def, observerJ_def, observerL_def, f0, z, e₀]; ring
+  have h1 := hb t₀ t₁ (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0) (fun _ ↦ 0) z z (fun _ ↦ 0) z
+    (le_max_right _ _) (lt_add_one t₀) continuousOn_const
+    (ContinuousOn.memLp_top_Icc continuousOn_const) hunc hobs
+  have hn0 : ‖(0 : EuclideanSpace ℝ (Fin 1)) - z t₀‖ = 1 := by
+    rw [zero_sub, norm_neg]; simp [z, e₀]
+  have hn1 : ‖(0 : EuclideanSpace ℝ (Fin 1)) - z t₁‖ = Real.exp (-2) := by
+    rw [zero_sub, norm_neg, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
+    simp [e₀, t₁]
+  have hsz1 : signalLInfNorm (fun _ ↦ (0 : EuclideanSpace ℝ (Fin 1))) t₀ t₁ = 0 :=
+    signalLInfNorm_zero t₀ t₁
+  rw [hn0, hn1, hsz1, hα₁.isClassK.map_zero, hα₂.isClassK.map_zero, add_zero, add_zero] at h1
+  have hlt := hT t₁ (by dsimp only [t₁, t₀]; linarith [le_max_left T 0])
+  linarith
+
+/-- **Counterexample showing endpoint continuity of `v` is needed for `L^∞` ISS bounds**:
+changing `v` at `{t₁}` alone leaves `signalLInfNorm v t₀ t₁ = 0` unchanged while producing
+nonzero terminal error `‖x t₁ - xHat t₁‖ = 1`. -/
+theorem exists_counterexample_discontinuous_noise_theorem1 :
+    ∃ (Ahat : Matrix (Fin 1) (Fin 1) ℝ) (Ghat : Matrix (Fin 1) (Fin 1) ℝ)
+      (Chat : Matrix (Fin 2) (Fin 1) ℝ) (H : Matrix (Fin 1) (Fin 1) ℝ)
+      (f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1))
+      (ℓ μ : ℝ) (P Q : Matrix (Fin 1) (Fin 1) ℝ)
+      (R S : Matrix (Fin 1) (Fin 2) ℝ) (K : Matrix (Fin 1) (Fin 2) ℝ)
+      (uBar : ℝ → EuclideanSpace ℝ (Fin 1)) (w : ℝ → EuclideanSpace ℝ (Fin 1))
+      (v : ℝ → EuclideanSpace ℝ (Fin 2)) (x z xHat : ℝ → EuclideanSpace ℝ (Fin 1))
+      (yBar yHat : ℝ → EuclideanSpace ℝ (Fin 2)),
+      IsObserverSDPFeasible Ahat Ghat Chat H ℓ P Q R S K μ ∧
+      IsGlobalFirstArgLipschitz f Set.univ ℓ ∧
+      MemLp w ∞ (volume.restrict (Icc 0 1)) ∧
+      MemLp v ∞ (volume.restrict (Icc 0 1)) ∧
+      IsUncertainTrajectoryOn Ahat Ghat Chat H f uBar w v x yBar 0 1 ∧
+      IsObserverTrajectoryOn Ahat Ghat Chat H f (observerJ P S) (observerL P R) K
+        uBar yBar z xHat yHat 0 1 ∧
+      ¬ ∃ (β : ℝ → ℝ → ℝ) (α₁ α₂ : ℝ → ℝ),
+        ODE.IsClassKL β ∧ ODE.IsClassKInf α₁ ∧ ODE.IsClassKInf α₂ ∧
+        ‖x 1 - xHat 1‖ ≤ β ‖x 0 - xHat 0‖ 1 +
+          α₁ (signalLInfNorm w 0 1) + α₂ (signalLInfNorm v 0 1) := by
+  let Ahat : Matrix (Fin 1) (Fin 1) ℝ := (-2 : ℝ) • 1
+  let Chat : Matrix (Fin 2) (Fin 1) ℝ := Matrix.of ![![1], ![0]]
+  let R : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![0, 1 / 2]]
+  let S : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![0, 1]]
+  let Ghat : Matrix (Fin 1) (Fin 1) ℝ := (1 / 2 : ℝ) • 1
+  have hfeas : IsObserverSDPFeasible Ahat Ghat Chat
+      (1 : Matrix (Fin 1) (Fin 1) ℝ) 1 1 1 R S (0 : Matrix (Fin 1) (Fin 2) ℝ) 1 := by
+    rw [isObserverSDPFeasible_iff]
+    refine ⟨zero_lt_one, by simpa using posDef_scalar_mul_one (n := 1) zero_lt_one,
+      by simpa using posDef_scalar_mul_one (n := 1) zero_lt_one, ?_, ?_, ?_⟩
+    · have heq : -lmi1Mat Ahat Ghat Chat 1 1 R S =
+          Matrix.fromBlocks ((3 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+            ((-(1 / 2 : ℝ)) • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+            ((-(1 / 2 : ℝ)) • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+            ((1 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)) := by
+        rw [lmi1Mat_def, Matrix.fromBlocks_neg, symPart_def]
+        dsimp only [Ahat, Chat, R, S, Ghat]
+        ext (i | i) (j | j) <;> fin_cases i <;> fin_cases j <;> simp; norm_num
+      rw [heq]; exact posDef_fromBlocks_scalar zero_lt_one (by norm_num)
+    · have hsym : (-lmi2Mat Chat 1 (0 : Matrix (Fin 1) (Fin 2) ℝ) 1 1).IsHermitian :=
+        Matrix.isHermitian_iff_isSymm.mpr (isSymm_lmi2Mat _ _ _ Matrix.isSymm_one _).neg
+      refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg hsym fun v ↦ ?_
+      rw [star_trivial, ← Sum.elim_comp_inl_inr v, lmi2Mat_def, Matrix.fromBlocks_neg,
+        fromBlocks_dot_mulVec_local]
+      simp only [Function.comp_apply, dotProduct, Fin.sum_univ_one, Matrix.mulVec, Matrix.neg_apply,
+        Matrix.zero_mul, sub_zero, Matrix.one_apply_eq, Matrix.transpose_apply, Matrix.smul_apply,
+        smul_eq_mul, one_pow, div_one, Fin.isValue]
+      nlinarith [sq_nonneg (v (Sum.inl 0) - v (Sum.inr 0))]
+    · have hsym : (-lmi3Mat R 1).IsHermitian :=
+        Matrix.isHermitian_iff_isSymm.mpr (isSymm_lmi3Mat _ _).neg
+      refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg hsym fun v ↦ ?_
+      rw [star_trivial, ← Sum.elim_comp_inl_inr v, lmi3Mat_def, Matrix.fromBlocks_neg,
+        fromBlocks_dot_mulVec_local]
+      simp only [Function.comp_apply, dotProduct, Fin.sum_univ_one, Fin.sum_univ_two, Matrix.mulVec,
+        Matrix.neg_apply, Matrix.smul_apply, Matrix.one_apply, Fin.zero_ne_one,
+        (by decide : (1 : Fin 2) ≠ 0), smul_eq_mul, Matrix.transpose_apply, R, Matrix.of_apply,
+        Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, ↓reduceIte]
+      nlinarith [sq_nonneg (v (Sum.inl 0) - (1 / 2) * v (Sum.inr 1)),
+        sq_nonneg (v (Sum.inr 0)), sq_nonneg (v (Sum.inr 1))]
+  let v : ℝ → EuclideanSpace ℝ (Fin 2) := fun t ↦ if t = 1 then WithLp.toLp 2 ![0, 2] else 0
+  let xHat : ℝ → EuclideanSpace ℝ (Fin 1) := fun t ↦ (observerL 1 R).toEuclideanLin (v t)
+  have hv_ae : v =ᵐ[volume.restrict (Icc 0 1)] 0 := by
+    have hnull : (volume.restrict (Icc (0 : ℝ) 1)) {1} = 0 := by simp
+    filter_upwards [compl_mem_ae_iff.mpr hnull] with t ht
+    simp only [mem_compl_iff, mem_singleton_iff] at ht
+    simp [v, ht]
+  have hv_mem : MemLp v ∞ (volume.restrict (Icc 0 1)) :=
+    memLp_top_of_bound (aestronglyMeasurable_const.congr hv_ae.symm) 0
+      (by filter_upwards [hv_ae] with t ht; simp [ht])
+  have hv_norm : signalLInfNorm v 0 1 = 0 := by
+    rw [signalLInfNorm_def, ← MeasureTheory.toReal_eLpNorm, eLpNorm_congr_ae hv_ae,
+      MeasureTheory.toReal_eLpNorm, ← signalLInfNorm_def, signalLInfNorm_zero]
+  let f0 : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
+    fun _ _ ↦ 0
+  refine ⟨Ahat, Ghat, Chat, 1, f0, 1, 1, 1, 1, R, S, 0,
+    fun _ ↦ 0, fun _ ↦ 0, v, fun _ ↦ 0, fun _ ↦ 0, xHat, v, fun t ↦ Chat.toEuclideanLin (xHat t),
+    hfeas, ?_, ContinuousOn.memLp_top_Icc continuousOn_const, hv_mem, ?_, ?_, ?_⟩
+  · rw [isGlobalFirstArgLipschitz_iff]; exact ⟨zero_le_one, fun _ _ _ _ ↦ by simp [f0]⟩
+  · rw [isUncertainTrajectoryOn_iff]
+    refine ⟨continuousOn_const, fun t _ ↦ ?_, fun _ _ ↦ by simp⟩
+    have h0x : Ahat.toEuclideanLin (0 : EuclideanSpace ℝ (Fin 1)) +
+        Ghat.toEuclideanLin (f0 0 0) + 0 = 0 := by simp [f0]
+    exact (hasDerivWithinAt_const t (Icc 0 1) (0 : EuclideanSpace ℝ (Fin 1))).congr_deriv h0x.symm
+  · rw [isObserverTrajectoryOn_iff]
+    refine ⟨continuousOn_const, fun t _ ↦ ?_, fun _ _ ↦ by simp [xHat], fun _ _ ↦ rfl⟩
+    have h0' : (observerM Ahat Chat (observerJ 1 S) (observerL 1 R)).toEuclideanLin 0 +
+        (observerM Ahat Chat (observerJ 1 S) (observerL 1 R) *
+          observerL 1 R + observerJ 1 S).toEuclideanLin (v t) +
+        (observerN Chat (observerL 1 R) * Ghat).toEuclideanLin (f0 0 0) = 0 := by
+      ext i; fin_cases i
+      simp [observerM_def, observerJ_def, observerL_def, Ahat, Chat, R, S, f0]
+    exact (hasDerivWithinAt_const t (Icc 0 1) (0 : EuclideanSpace ℝ (Fin 1))).congr_deriv h0'.symm
+  · rintro ⟨β, α₁, α₂, hβ, hα₁, hα₂, hb⟩
+    have hx0 : xHat 0 = 0 := by simp [xHat, v]
+    have hx1 : ‖(0 : EuclideanSpace ℝ (Fin 1)) - xHat 1‖ = 1 := by
+      have hx1_eq : xHat 1 = WithLp.toLp 2 ![1] := by
+        ext i; fin_cases i
+        simp [xHat, observerL_def, v, R]
+      rw [hx1_eq, zero_sub, norm_neg, EuclideanSpace.norm_eq]; simp
+    have hszw : signalLInfNorm (fun _ ↦ (0 : EuclideanSpace ℝ (Fin 1))) 0 1 = 0 :=
+      signalLInfNorm_zero 0 1
+    rw [hx1, hx0, sub_zero, norm_zero, hβ.map_zero_left zero_le_one, hszw, hv_norm,
+      hα₁.isClassK.map_zero, hα₂.isClassK.map_zero, add_zero, add_zero] at hb
+    linarith
+
+end Theorem1Counterexamples
+
+attribute [nolint defsWithUnderscore]
+  IsFeedbackControlPipeline sidherCostGamma sidherCostLambda sidherRunningCost sidherOptControlBox
+  sidherStateBoundInequalities
 
 end Papers.arxiv_2211_11258
 

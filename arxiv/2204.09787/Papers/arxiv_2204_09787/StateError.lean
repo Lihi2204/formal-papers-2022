@@ -21,9 +21,9 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # State-Dependent Bellman Error, Upper Bound, and Trajectory Tower Property
 
-This module formalizes the state-dependent Bellman error $e_h(s_{h-1})$ (`\eqref{edef}`), its
-uniform bound $e_h(s_{h-1}) \le 2 \gamma H$ (`Lemma \ref{eupperbound}`), and the trajectory
-tower bound (`\eqref{vdiff2}`) from Cai, Yang, and Wang (`arXiv:2204.09787v1`), under standard
+This module formalizes the state-dependent Bellman error $e_h(s_{h-1})$ (`(4.5)`), its
+uniform bound $e_h(s_{h-1}) \le 2 \gamma H$ (Lemma F.6), and the trajectory
+tower bound (`(D.2)`) from Cai, Yang, and Wang (`arXiv:2204.09787v1`), under standard
 Lean axioms.
 
 ## Main declarations
@@ -32,15 +32,14 @@ Lean axioms.
   Bellman operator difference given $(\mathbf{s}_{h-1} = s, \sigma_{h-1} = \sigma)$.
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.stateError`: state-dependent error $e_h(s)$.
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_eupperbound`: uniform bound
-  $e_h(s) \le 2 \gamma H$ (`Lemma \ref{eupperbound}`).
+  $e_h(s) \le 2 \gamma H$ (Lemma F.6).
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.bellmanDiff_le_integral_stateError`,
   `Papers.arxiv_2204_09787.EpisodicPOMDP.totalRewardValue_sub_le_sum_stateError`: tower
-  bounds for value difference decomposition (`\eqref{vdiff2}`).
+  bounds for value difference decomposition (`(D.2)`).
 
 ## Source correspondence
 
-* `body.tex` §4.2 (`\eqref{edef}`) and `appendix.tex` §D (`\eqref{vdiff2}`), §G.1
-  (`Lemma \ref{eupperbound}`).
+* `body.tex` §4.2 (`(4.5)`) and `appendix.tex` §D (`(D.2)`), §F.6 (Lemma F.6).
 
 ## Formalization notes
 
@@ -61,8 +60,7 @@ namespace EpisodicPOMDP
 variable {S O A Θ : Type*} [MeasurableSpace S] [MeasurableSpace O] [MeasurableSpace A]
   (M : EpisodicPOMDP S O A Θ)
 
-/-! ### Conditional Bellman Difference and State Error (`\eqref{edef}`,
-  `Lemma \ref{eupperbound}`) -/
+/-! ### Conditional Bellman Difference and State Error (`(4.5)`, Lemma F.6) -/
 
 /-- Conditional expectation under $\theta'$ of the Bellman operator difference
 $(\mathbb{B}^{\theta, \pi}_h - \mathbb{B}^{\theta', \pi}_h) V^{\theta, \pi}_{h+1}$ given
@@ -173,7 +171,7 @@ private lemma abs_condExpBellmanDiffGivenStateSigma_le [Finite A] [MeasurableSin
     exact M.abs_condExpNextGivenStateSigma_le θ' π m' s σ hmV hV_bdd
   rw [heq]; exact (abs_sub _ _).trans <| (add_le_add h1 h2).trans_eq (by ring)
 
-/-- State-dependent Bellman error $e_h(s_{h-1})$ (`\eqref{edef}`, `body.tex:580-584`) comparing
+/-- State-dependent Bellman error $e_h(s_{h-1})$ (`(4.5)`, `body.tex:580-584`) comparing
 models $\theta$ and $\theta'$ under policy $\pi$ at step $h$. -/
 def stateError
     {ds do_ : ℕ} {A1 : M.HasLinearApprox ds do_} (A2 : M.HasInvertibleEmission A1)
@@ -286,7 +284,7 @@ lemma stateError_le_of_condExp_le [Finite A] [MeasurableSingletonClass A]
   · exact hC
   · exact hC
 
-/-- Uniform bound on the state-dependent Bellman error (`Lemma \ref{eupperbound}`,
+/-- Uniform bound on the state-dependent Bellman error (Lemma F.6,
 `appendix.tex:1835-1873`): $e_h(s) \le 2 \gamma H$ for $1 \le h \le H$. -/
 theorem lemma_eupperbound [Finite A] [MeasurableSingletonClass A]
     {ds do_ : ℕ} {A1 : M.HasLinearApprox ds do_} (A2 : M.HasInvertibleEmission A1)
@@ -300,7 +298,7 @@ theorem lemma_eupperbound [Finite A] [MeasurableSingletonClass A]
   · exact M.stateError_le_of_condExp_le A2 θ θ' π m' s hC
       (M.abs_condExpBellmanDiffGivenStateSigma_le A2 θ θ' π (by omega) s)
 
-/-! ### Trajectory Tower Property (`\eqref{vdiff2}`) -/
+/-! ### Trajectory Tower Property (`(D.2)`) -/
 
 private lemma measurable_snocAction_traj
     (π : DetPolicy O A) (m' : ℕ) :
@@ -483,7 +481,7 @@ private lemma integral_bellmanDiff_eq_condExp [Finite A] [MeasurableSingletonCla
       rw [ENNReal.toReal_ofReal (M.trajJointDensityDo_nonneg ..), smul_eq_mul, mul_comm])
   exact hLHS.trans hRHS
 
-/-- Tower bound for each step of the value difference decomposition (`\eqref{vdiff2}`,
+/-- Tower bound for each step of the value difference decomposition (`(D.2)`,
 `appendix.tex:844-850`). -/
 theorem bellmanDiff_le_integral_stateError [Finite A] [MeasurableSingletonClass A]
     {ds do_ : ℕ} {A1 : M.HasLinearApprox ds do_} (A2 : M.HasInvertibleEmission A1)
@@ -568,7 +566,7 @@ theorem bellmanDiff_le_integral_stateError [Finite A] [MeasurableSingletonClass 
             (M.stateMarginalDet_nonneg A1 θ' π (by omega) s))
     exact integral_mono_ae hL_int hR_int (hae_bound.mono fun _ h ↦ h.1)
 
-/-- Summed trajectory tower bound for the value difference decomposition (`\eqref{vdiff2}`,
+/-- Summed trajectory tower bound for the value difference decomposition (`(D.2)`,
 `appendix.tex:844-850`). -/
 theorem totalRewardValue_sub_le_sum_stateError [Finite A] [MeasurableSingletonClass A]
     {ds do_ : ℕ} {A1 : M.HasLinearApprox ds do_} (A2 : M.HasInvertibleEmission A1)

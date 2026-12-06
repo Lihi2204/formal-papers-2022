@@ -431,7 +431,7 @@ private lemma subsampledHess_tail_prob_le
     P.real {ω | (m : ℝ) * (C * η) ≤ ‖∑ i ∈ N_H ω, (hess_i i x - finiteSumHess N hess_i x)‖} ≤
       δ_H := by
   have hN_ne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
-  have _ : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp hn
+  have hne : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp hn
   have hCη : 0 < C * η := mul_pos hC hη
   set L : ℝ := Real.log ((2 * n : ℝ) / δ_H)
   have hL_pos : 0 < L := by
@@ -508,8 +508,8 @@ private lemma subsampledHess_tail_prob_le
         simp only [L, Real.exp_neg, Real.exp_log (by positivity : 0 < (2 * n : ℝ) / δ_H)]
         field_simp [hδ0.ne']
 
-/-- **Operator-Bernstein without-replacement gradient concentration** (`main.tex` line 923,
-eq. (38) `\label{ngk}`): if `N_g` is drawn uniformly without replacement of size `m` from
+/-- **Operator-Bernstein without-replacement gradient concentration** (`main.tex:923`,
+eq. (38)): if `N_g` is drawn uniformly without replacement of size `m` from
 `{1, ..., N}` and `m ≥ gradSampleSizeBound N n κ_fg γ_g δ_g`, then
 `‖subsampledGrad N grad_i N_g x - finiteSumGrad N grad_i x‖ ≤ γ_g` holds with probability at
 least `1 - δ_g`. -/
@@ -586,8 +586,8 @@ theorem subsampledGrad_withoutReplacement_prob_ge
       exact hγ.le
     linarith
 
-/-- **Operator-Bernstein without-replacement Hessian concentration** (`main.tex` line 924,
-eq. (39) `\label{nhk}`): if `N_H` is drawn uniformly without replacement of size `m` from
+/-- **Operator-Bernstein without-replacement Hessian concentration** (`main.tex:924`,
+eq. (39)): if `N_H` is drawn uniformly without replacement of size `m` from
 `{1, ..., N}` with `n > 0` and `m ≥ hessSampleSizeBound N n κ_fH C η δ_H`, then
 `‖subsampledHess N hess_i N_H x - finiteSumHess N hess_i x‖ ≤ C * η` holds with probability at
 least `1 - δ_H`. -/
@@ -659,7 +659,7 @@ theorem subsampledHess_withoutReplacement_prob_ge
       exact hCη.le
     linarith
 
-/-- **Gradient accuracy bridge** (eq. (38) `\label{ngk}` + Algorithm 5.1 Step 2.2):
+/-- **Gradient accuracy bridge** (eq. (38) + Algorithm 5.1 Step 2.2):
 if `N_g` is drawn uniformly without replacement of size `m` from `{1, ..., N}` with
 `m ≥ gradSampleSizeBound N n κ_fg γ_g δ_g`, and the inner-loop stopping condition
 `γ_g ≤ t * η * ‖subsampledGrad N grad_i s x‖` holds whenever
@@ -729,7 +729,7 @@ theorem finiteSum_subsampledGrad_isTrueGradientStep_prob_ge
   exact subsampledGrad_withoutReplacement_isTrueGradientStep_prob_ge
     N m n hmN hN hNg hκ hγ hδ0 hδ1 hbound hsample hstop
 
-/-- **Operator-norm bridge to Lemma 4.6** (`\label{convloc2}`, eq. (39) `\label{nhk}`):
+/-- **Operator-norm bridge to Lemma 4.6** (`main.tex:844-895`, eq. (39)):
 under the hypotheses of `subsampledHess_withoutReplacement_prob_ge`, the continuous linear map
 operator-norm bound `‖(H_k - hess x).toEuclideanLin.toContinuousLinearMap‖ ≤ C * η` holds with
 probability at least `1 - δ_H`. -/

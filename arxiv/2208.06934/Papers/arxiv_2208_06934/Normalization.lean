@@ -21,7 +21,6 @@ public import Papers.arxiv_2208_06934.SchwarzianNorm
 public import Papers.arxiv_2208_06934.MoebiusNormalization
 public import Papers.arxiv_2208_06934.SturmBarrier
 
-import all Papers.arxiv_2208_06934.Preliminaries
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Comp
@@ -237,7 +236,8 @@ private lemma norm_pde_P0_le_of_mem_polydiskR {n : ℕ} (hn : 2 ≤ n) {S : Schw
 /-! ### 1. PDE Growth Bounds (Lemma 3.3) -/
 
 /-- Auxiliary parameter `a(n, α) = 0.8 n √n α` for the PDE growth comparison. -/
-@[expose] def lemma33A (n : ℕ) (α : ℝ) : ℝ := 0.8 * (n : ℝ) * Real.sqrt n * α
+@[expose, nolint defsWithUnderscore]
+def lemma33A (n : ℕ) (α : ℝ) : ℝ := 0.8 * (n : ℝ) * Real.sqrt n * α
 
 /-- Explicit formula for `lemma33A`. -/
 lemma lemma33A_def (n : ℕ) (α : ℝ) :
@@ -248,7 +248,8 @@ lemma lemma33A_nonneg {n : ℕ} {α : ℝ} (hα : 0 ≤ α) : 0 ≤ lemma33A n �
   rw [lemma33A_def]; positivity
 
 /-- Auxiliary parameter `b(n, α) = 2 (3 + 2 α) √n a(n, α)` for the PDE growth comparison. -/
-@[expose] def lemma33B (n : ℕ) (α : ℝ) : ℝ := 2 * (3 + 2 * α) * Real.sqrt n * lemma33A n α
+@[expose, nolint defsWithUnderscore]
+def lemma33B (n : ℕ) (α : ℝ) : ℝ := 2 * (3 + 2 * α) * Real.sqrt n * lemma33A n α
 
 /-- Explicit formula for `lemma33B`. -/
 lemma lemma33B_def (n : ℕ) (α : ℝ) :
@@ -261,7 +262,8 @@ lemma lemma33B_nonneg {n : ℕ} {α : ℝ} (hα : 0 ≤ α) : 0 ≤ lemma33B n �
   positivity
 
 /-- Growth exponent `γ(n, α) = (a + √(1 + b + a^2) - 1) / 2` for normalized PDE solutions. -/
-@[expose] def lemma33Gamma (n : ℕ) (α : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def lemma33Gamma (n : ℕ) (α : ℝ) : ℝ :=
   (lemma33A n α + Real.sqrt (1 + lemma33B n α + lemma33A n α ^ 2) - 1) / 2
 
 /-- Explicit formula for `lemma33Gamma`. -/
@@ -946,7 +948,8 @@ theorem corollary34_compactness {n : ℕ} (hn : 2 ≤ n) {α : ℝ} (hα : 0 ≤
 
 /-- Explicit radius `r₀(n, α) ∈ (0, 1 / 2]` on which normalized PDE solutions never vanish
 and normalized maps `g ∈ 𝓕_{α,0}` remain holomorphic and locally biholomorphic. -/
-@[expose] def holomorphicRadius (n : ℕ) (α : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def holomorphicRadius (n : ℕ) (α : ℝ) : ℝ :=
   lowerBarrierRadius
     (5 * (n : ℝ) ^ 2 * α + 2 * (n : ℝ) * ((n : ℝ) + 1) * α ^ 2)
     (6 * (n : ℝ) * Real.sqrt n * α * (1 + 2 * lemma33Gamma n α))
@@ -1242,6 +1245,7 @@ private lemma theorem36MapBound_pos {n : ℕ} {α : ℝ} (hα : 0 ≤ α) :
 
 /-- Uniform Euclidean ball covering radius `s₀(n, α) > 0` for `𝓕_{α,0}` and order bound
 `1 / s₀(n, α)` for `𝓕_α`. -/
+@[nolint defsWithUnderscore]
 def coveringRadius (n : ℕ) (α : ℝ) : ℝ :=
   uniformCoveringRadius (holomorphicRadius n α) (theorem36MapBound n α) / ((n : ℝ) + 1)
 

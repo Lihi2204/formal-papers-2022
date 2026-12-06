@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,25 +23,25 @@ import Mathlib.Analysis.Calculus.MeanValue
 
 Formalization of Section 5 and Appendices D.1–D.3 of Pattathil, Zhang, and Ozdaglar, *Symmetric
 (Optimistic) Natural Policy Gradient for Multi-agent Learning with Parameter Convergence*
-(`arXiv:2210.12812`):
+(`arXiv:2210.12812v1`):
 
 * $N$-player smooth monotone games on the product simplex $\Delta^N$ with pseudo-gradient operator
   $F(z) = [\nabla_{g_i} f_i(g_i, g_{-i})]_{i=1}^N$, bridged directly to
   `GameTheory.IsMonotoneOperatorOn`, `GameTheory.IsVariationalInequalitySol`,
   `GameTheory.IsNashEquilibriumOn`, and `GameTheory.IsEpsNashEquilibriumOn`.
 * Existence of unregularized Nash equilibria (Rosen's theorem) and existence, uniqueness, and
-  softmax characterization of the entropy-regularized Nash equilibrium (`Lemma 5.1`).
-* Optimistic NPG (`Algorithm \ref{alg:ogda_monotone}`), the three-point mirror-descent lemma,
-  the shared KL descent identities (`\eqref{eq:common_1}` and
-  `\eqref{eq:common_2}`), and last-iterate policy and parameter convergence (`Theorem 5.2`).
+  softmax characterization of the entropy-regularized Nash equilibrium (Lemma 5.2).
+* Optimistic NPG (Algorithm 3), the three-point mirror-descent lemma (Lemma D.4),
+  the shared KL descent identities (Lemma D.5, eqs. (D.17) and (D.19)), and last-iterate policy
+  and parameter convergence (Theorem 5.3).
 
 ## Main declarations
 
 * `IsProfileProbDist`, `profileInner`, `profileL2NormSq`, `toProfileEuclid`, `ofProfileEuclid`,
   `profileSimplexEuclid`: product simplex and Euclidean inner-product bridge.
 * `monoVecInnerCLM`, `IsPseudoGradientOn`, `IsMonotonePseudoGrad`,
-  `isMonotonePseudoGrad_iff_isMonotoneOperatorOn`, `IsSmoothPseudoGrad`: Assumption
-  `\label{ass:monotone_smooth_F}` and unilateral convexity from monotonicity.
+  `isMonotonePseudoGrad_iff_isMonotoneOperatorOn`, `IsSmoothPseudoGrad`: Assumption 5.1
+  and unilateral convexity from monotonicity.
 * `entrRegCost`, `IsMonotoneGameNE`, `IsMonotoneGameEpsNE`, `IsInClassNE`, `IsInClassEpsNE`:
   policy-space and parameterized in-class Nash equilibria.
 * `exists_fixedPoint_profileSimplex`, `exists_isMonotoneGameNE_of_monotone_smooth`,
@@ -52,21 +52,22 @@ Formalization of Section 5 and Appendices D.1–D.3 of Pattathil, Zhang, and Ozd
   `ogdaMonotonePolicyBar`, `lemma_1_monotone_mirror_step`, `monotone_common_1`,
   `monotone_common_2`, `ogdaMonotone_kl_decay`, `thm_eg_og_conv_mono`: Optimistic NPG and
   last-iterate convergence.
+* `monotoneGradBound`, `monotoneGradBound_pos`, `unilateral_gap_le_of_regNE_of_smooth`:
+  Assumption 5.1 unilateral regret bound around a regularized NE.
 
 ## Source correspondence
 
-`General_Monotone.tex` and
-`Appendix.tex` (`\label{def:para_NE_mono_in_class}`,
-`\eqref{eq:common_1}`, `\eqref{eq:common_2}`).
+`General_Monotone.tex` (Section 5: Assumption 5.1, Lemma 5.2, Theorem 5.3) and
+`Appendix.tex` (Appendices D.1–D.3: Definition D.2, Algorithm 3, Lemma D.4, Lemma D.5).
 
 ## Formalization Notes
 
-In `Theorem \ref{thm:eg_og_conv_mono}` (`General_Monotone.tex` line 133), `V_0` prints
+In Theorem 5.3 (`General_Monotone.tex` line 133), `V_0` prints
 `‖θ^t - θ⋆‖²` in place of the initial distance `‖θ^0 - θ⋆‖²`; `thm_eg_og_conv_mono` states and
 proves the mathematically valid bound with `θ^0`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology ProbabilityTheory InformationTheory GameTheory
 open scoped BigOperators
@@ -80,7 +81,7 @@ variable {ι A : Type*}
 
 /-- A multi-player strategy profile `z : ι → A → ℝ` lies in the product simplex `Δ^N` when every
 player plays a probability distribution. -/
-def IsProfileProbDist [Fintype A] (z : ι → A → ℝ) : Prop :=
+@[expose] def IsProfileProbDist [Fintype A] (z : ι → A → ℝ) : Prop :=
   ∀ i : ι, IsProbDist (z i)
 
 /-- Logical equivalence unfolding `IsProfileProbDist`. -/
@@ -88,7 +89,7 @@ def IsProfileProbDist [Fintype A] (z : ι → A → ℝ) : Prop :=
     IsProfileProbDist z ↔ ∀ i : ι, IsProbDist (z i) := Iff.rfl
 
 /-- Product inner product `∑ i, vecInner (u i) (v i)` on `ι → A → ℝ`. -/
-def profileInner [Fintype ι] [Fintype A] (u v : ι → A → ℝ) : ℝ :=
+@[expose] def profileInner [Fintype ι] [Fintype A] (u v : ι → A → ℝ) : ℝ :=
   ∑ i : ι, vecInner (u i) (v i)
 
 /-- Definitional sum formula for `profileInner`. -/
@@ -96,7 +97,7 @@ theorem profileInner_def [Fintype ι] [Fintype A] (u v : ι → A → ℝ) :
     profileInner u v = ∑ i : ι, vecInner (u i) (v i) := rfl
 
 /-- Squared Euclidean product norm `∑ i, l2NormSq (u i)` on `ι → A → ℝ`. -/
-def profileL2NormSq [Fintype ι] [Fintype A] (u : ι → A → ℝ) : ℝ :=
+@[expose] def profileL2NormSq [Fintype ι] [Fintype A] (u : ι → A → ℝ) : ℝ :=
   ∑ i : ι, l2NormSq (u i)
 
 /-- Definitional sum formula for `profileL2NormSq`. -/
@@ -154,11 +155,11 @@ theorem sqrt_profileL2NormSq_sub_triangle [Fintype ι] [Fintype A] (u w v : ι �
   linarith
 
 /-- Embedding of a strategy profile `z : ι → A → ℝ` into `EuclideanSpace ℝ (ι × A)`. -/
-def toProfileEuclid (z : ι → A → ℝ) : EuclideanSpace ℝ (ι × A) :=
+@[expose] def toProfileEuclid (z : ι → A → ℝ) : EuclideanSpace ℝ (ι × A) :=
   WithLp.toLp 2 (Function.uncurry z)
 
 /-- Projection of a point in `EuclideanSpace ℝ (ι × A)` back to a strategy profile `ι → A → ℝ`. -/
-def ofProfileEuclid (x : EuclideanSpace ℝ (ι × A)) : ι → A → ℝ :=
+@[expose] def ofProfileEuclid (x : EuclideanSpace ℝ (ι × A)) : ι → A → ℝ :=
   Function.curry (WithLp.ofLp x)
 
 /-- Left inverse `ofProfileEuclid (toProfileEuclid z) = z`. -/
@@ -202,7 +203,7 @@ theorem continuous_ofProfileEuclid : Continuous (ofProfileEuclid (ι := ι) (A :
     (continuous_apply (i, a)).comp (PiLp.continuous_ofLp 2 (fun _ : ι × A ↦ ℝ))
 
 /-- The product probability simplex embedded in `EuclideanSpace ℝ (ι × A)`. -/
-def profileSimplexEuclid [Fintype A] : Set (EuclideanSpace ℝ (ι × A)) :=
+@[expose] def profileSimplexEuclid [Fintype A] : Set (EuclideanSpace ℝ (ι × A)) :=
   {x | IsProfileProbDist (ofProfileEuclid x)}
 
 /-- Membership characterization for `profileSimplexEuclid`. -/
@@ -232,7 +233,7 @@ theorem isCompact_profileSimplexEuclid [Fintype A] :
   exact himg ▸ hpi.image continuous_toProfileEuclid
 
 /-- Continuous linear functional `w ↦ vecInner v w` on `A → ℝ`. -/
-noncomputable def monoVecInnerCLM [Fintype A] (v : A → ℝ) : (A → ℝ) →L[ℝ] ℝ :=
+@[expose] noncomputable def monoVecInnerCLM [Fintype A] (v : A → ℝ) : (A → ℝ) →L[ℝ] ℝ :=
   LinearMap.toContinuousLinearMap
     { toFun := fun w ↦ vecInner v w
       map_add' := fun w₁ w₂ ↦ vecInner_add_right v w₁ w₂
@@ -244,14 +245,13 @@ noncomputable def monoVecInnerCLM [Fintype A] (v : A → ℝ) : (A → ℝ) →L
 
 /-- `F` is the pseudo-gradient operator `F(z)_i = ∇_{g_i} f_i(g_i, g_{-i})` of the `N`-player game
 `f` on the product simplex `Δ^N`. -/
-def IsPseudoGradientOn [Fintype A] [DecidableEq ι] (f : ι → (ι → A → ℝ) → ℝ)
+@[expose] def IsPseudoGradientOn [Fintype A] [DecidableEq ι] (f : ι → (ι → A → ℝ) → ℝ)
     (F : (ι → A → ℝ) → (ι → A → ℝ)) : Prop :=
   ∀ z, IsProfileProbDist z → ∀ i : ι,
     HasFDerivAt (fun g ↦ f i (Function.update z i g)) (monoVecInnerCLM (F z i)) (z i)
 
-/-- Monotonicity of the pseudo-gradient operator `F` on `Δ^N`
-(`General_Monotone.tex`, Assumption `\ref{ass:monotone_smooth_F}`). -/
-def IsMonotonePseudoGrad [Fintype ι] [Fintype A] (F : (ι → A → ℝ) → (ι → A → ℝ)) : Prop :=
+/-- Monotonicity of `F` on `Δ^N` (`General_Monotone.tex`, Assumption 5.1). -/
+@[expose] def IsMonotonePseudoGrad [Fintype ι] [Fintype A] (F : (ι → A → ℝ) → (ι → A → ℝ)) : Prop :=
   ∀ z z', IsProfileProbDist z → IsProfileProbDist z' →
     0 ≤ profileInner (F z - F z') (z - z')
 
@@ -273,8 +273,8 @@ theorem isMonotonePseudoGrad_iff_isMonotoneOperatorOn [Fintype ι] [Fintype A]
     rwa [ofProfileEuclid_toProfileEuclid, ofProfileEuclid_toProfileEuclid, ← toProfileEuclid_sub,
       ← toProfileEuclid_sub, inner_toProfileEuclid] at hxy
 
-/-- `L`-Lipschitz smoothness of the pseudo-gradient operator `F` on `Δ^N`
-(`General_Monotone.tex`, Assumption `\ref{ass:monotone_smooth_F}`). -/
+/-- `L`-Lipschitz smoothness of `F` on `Δ^N` (`General_Monotone.tex`, Assumption 5.1). -/
+@[expose]
 def IsSmoothPseudoGrad [Fintype ι] [Fintype A] (L : ℝ) (F : (ι → A → ℝ) → (ι → A → ℝ)) : Prop :=
   ∀ z z', IsProfileProbDist z → IsProfileProbDist z' →
     profileL2NormSq (F z - F z') ≤ L ^ 2 * profileL2NormSq (z - z')
@@ -366,7 +366,7 @@ theorem sub_ge_vecInner_of_isPseudoGradientOn_isMonotone [Fintype ι] [Fintype A
   linarith [(mul_nonneg_iff_of_pos_left hc.1).mp hmon_c]
 
 /-- Entropy-regularized player cost `f_i^τ(z) = f_i(z) - τ H(z_i)`. -/
-noncomputable def entrRegCost [Fintype A] (f : ι → (ι → A → ℝ) → ℝ) (τ : ℝ) (i : ι)
+@[expose] noncomputable def entrRegCost [Fintype A] (f : ι → (ι → A → ℝ) → ℝ) (τ : ℝ) (i : ι)
     (z : ι → A → ℝ) : ℝ :=
   f i z - τ * shannonEntropy (z i)
 
@@ -376,7 +376,7 @@ theorem entrRegCost_apply [Fintype A] (f : ι → (ι → A → ℝ) → ℝ) (�
 
 /-- Policy-space Nash equilibrium of an `N`-player cost game on `Δ^N`, defined directly via
 `GameTheory.IsNashEquilibriumOn` on utility `-f`. -/
-def IsMonotoneGameNE [Fintype A] [DecidableEq ι] (f : ι → (ι → A → ℝ) → ℝ)
+@[expose] def IsMonotoneGameNE [Fintype A] [DecidableEq ι] (f : ι → (ι → A → ℝ) → ℝ)
     (z : ι → A → ℝ) : Prop :=
   GameTheory.IsNashEquilibriumOn (fun _ ↦ {p : A → ℝ | IsProbDist p}) (fun i w ↦ -f i w) z
 
@@ -390,7 +390,7 @@ theorem isMonotoneGameNE_iff [Fintype A] [DecidableEq ι] {f : ι → (ι → A 
 
 /-- Policy-space `ε`-Nash equilibrium of an `N`-player cost game on `Δ^N`, defined directly via
 `GameTheory.IsEpsNashEquilibriumOn` on utility `-f`. -/
-def IsMonotoneGameEpsNE [Fintype A] [DecidableEq ι] (f : ι → (ι → A → ℝ) → ℝ) (ε : ℝ)
+@[expose] def IsMonotoneGameEpsNE [Fintype A] [DecidableEq ι] (f : ι → (ι → A → ℝ) → ℝ) (ε : ℝ)
     (z : ι → A → ℝ) : Prop :=
   GameTheory.IsEpsNashEquilibriumOn (fun _ ↦ {p : A → ℝ | IsProbDist p}) (fun i w ↦ -f i w) ε z
 
@@ -405,8 +405,8 @@ theorem isMonotoneGameEpsNE_iff [Fintype A] [DecidableEq ι] {f : ι → (ι →
     ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 
 /-- Parameterized in-class Nash equilibrium (`Appendix.tex`, Definition
-`\ref{def:para_NE_mono_in_class}`), defined via `GameTheory.IsNashEquilibriumOn`. -/
-def IsInClassNE [DecidableEq ι] {Θ : Type*} (f : ι → (ι → A → ℝ) → ℝ)
+D.2), defined via `GameTheory.IsNashEquilibriumOn`. -/
+@[expose] def IsInClassNE [DecidableEq ι] {Θ : Type*} (f : ι → (ι → A → ℝ) → ℝ)
     (pol : ι → Θ → A → ℝ) (θ : ι → Θ) : Prop :=
   GameTheory.IsNashEquilibriumOn (fun _ ↦ (Set.univ : Set Θ))
     (fun i ψ ↦ -f i (fun j ↦ pol j (ψ j))) θ
@@ -427,8 +427,8 @@ theorem isInClassNE_iff [DecidableEq ι] {Θ : Type*} {f : ι → (ι → A → 
   rw [hupd]
 
 /-- Parameterized `ε`-in-class Nash equilibrium (`Appendix.tex`, Definition
-`\ref{def:para_eps_NE_mono}`), defined via `GameTheory.IsEpsNashEquilibriumOn`. -/
-def IsInClassEpsNE [DecidableEq ι] {Θ : Type*} (f : ι → (ι → A → ℝ) → ℝ)
+D.3), defined via `GameTheory.IsEpsNashEquilibriumOn`. -/
+@[expose] def IsInClassEpsNE [DecidableEq ι] {Θ : Type*} (f : ι → (ι → A → ℝ) → ℝ)
     (pol : ι → Θ → A → ℝ) (ε : ℝ) (θ : ι → Θ) : Prop :=
   GameTheory.IsEpsNashEquilibriumOn (fun _ ↦ (Set.univ : Set Θ))
     (fun i ψ ↦ -f i (fun j ↦ pol j (ψ j))) ε θ
@@ -609,8 +609,8 @@ theorem isMonotoneGameNE_entrRegCost_of_softmax [Fintype ι] [Nonempty A] [Decid
   nlinarith
 
 /-- **Softmax characterization of parameterized regularized NE**
-(`Lemma \ref{lemma:optimal_solution_N_player}`): a parameter profile `θ⋆` is an in-class NE of the
-regularized game `\eqref{eq:N-payer_monotone_game_reg}` iff
+(Lemma 5.2): a parameter profile `θ⋆` is an in-class NE of the
+regularized game Eq. (5.2) iff
 `softmax (θ⋆ i) = softmax (-F(softmax ∘ θ⋆)_i / τ)` for all `i`. -/
 theorem isInClassNE_entrRegCost_iff_softmax [Fintype ι] [Nonempty A] [DecidableEq ι]
     {f : ι → (ι → A → ℝ) → ℝ} {F : (ι → A → ℝ) → (ι → A → ℝ)} {τ : ℝ} (hτ : 0 < τ)
@@ -792,9 +792,9 @@ theorem isMonotoneGameNE_entrRegCost_iff_softmax [Fintype ι] [Nonempty A] [Deci
     exact hzeq ▸ hsm
   · exact isMonotoneGameNE_entrRegCost_of_softmax hτ hgrad hmono hz
 
-/-- **Lemma `lemma:optimal_solution_N_player`** (`General_Monotone.tex`, Lemma 5.1):
+/-- **Lemma `lemma:optimal_solution_N_player`** (`General_Monotone.tex`, Lemma 5.2):
 for any smooth monotone `N`-player game and `τ > 0`, the regularized game
-`\eqref{eq:N-payer_monotone_game_reg}` admits a finite-parameter Nash equilibrium `θ⋆` with unique
+Eq. (5.2) admits a finite-parameter Nash equilibrium `θ⋆` with unique
 equilibrium policy profile `z⋆`, characterized by `z⋆ i = softmax (-F(z⋆)_i / τ)` and realized
 canonically by `θ⋆ i = -(1 / τ) • F(z⋆)_i`. -/
 theorem lemma_optimal_solution_N_player [Fintype ι] [Nonempty A] [DecidableEq ι]
@@ -820,16 +820,16 @@ theorem lemma_optimal_solution_N_player [Fintype ι] [Nonempty A] [DecidableEq �
 
 end EquilibriumExistence
 
-/-! ### 3. Optimistic NPG (`alg:ogda_monotone`), `Lemma_1`, and `Theorem 5.2` -/
+/-! ### 3. Optimistic NPG (`alg:ogda_monotone`), `Lemma_1`, and `Theorem 5.3` -/
 
 section OptimisticNPG
 variable {ι A : Type*} [Fintype A]
 
 /-- Coupled parameter iterates `(θ_t, θ̄_t)` of Optimistic NPG for multi-player monotone games
-(`Appendix.tex`, Algorithm `\ref{alg:ogda_monotone}`):
+(`Appendix.tex`, Algorithm 3):
 `θ̄_{t+1,i} = (1 - η τ) θ_{t,i} - η F(z̄_t)_i`,
 `θ_{t+1,i} = (1 - η τ) θ_{t,i} - η F(z̄_{t+1})_i`. -/
-noncomputable def ogdaMonotonePair (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
+@[expose] noncomputable def ogdaMonotonePair (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
     (θ₀ θBar₀ : ι → A → ℝ) : ℕ → (ι → A → ℝ) × (ι → A → ℝ)
   | 0 => (θ₀, θBar₀)
   | t + 1 =>
@@ -839,22 +839,22 @@ noncomputable def ogdaMonotonePair (F : (ι → A → ℝ) → (ι → A → ℝ
     (θNext, θBarNext)
 
 /-- Main parameter sequence `θ_t` of Optimistic NPG (`alg:ogda_monotone`). -/
-noncomputable def ogdaMonotoneTheta (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
+@[expose] noncomputable def ogdaMonotoneTheta (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
     (θ₀ θBar₀ : ι → A → ℝ) (t : ℕ) : ι → A → ℝ :=
   (ogdaMonotonePair F η τ θ₀ θBar₀ t).1
 
 /-- Extrapolated parameter sequence `θ̄_t` of Optimistic NPG (`alg:ogda_monotone`). -/
-noncomputable def ogdaMonotoneThetaBar (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
+@[expose] noncomputable def ogdaMonotoneThetaBar (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
     (θ₀ θBar₀ : ι → A → ℝ) (t : ℕ) : ι → A → ℝ :=
   (ogdaMonotonePair F η τ θ₀ θBar₀ t).2
 
 /-- Main softmax policy profile `z_t = (softmax (θ_{t,i}))_i` of Optimistic NPG. -/
-noncomputable def ogdaMonotonePolicy (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
+@[expose] noncomputable def ogdaMonotonePolicy (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
     (θ₀ θBar₀ : ι → A → ℝ) (t : ℕ) (i : ι) : A → ℝ :=
   softmax (ogdaMonotoneTheta F η τ θ₀ θBar₀ t i)
 
 /-- Extrapolated softmax policy profile `z̄_t = (softmax (θ̄_{t,i}))_i` of Optimistic NPG. -/
-noncomputable def ogdaMonotonePolicyBar (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
+@[expose] noncomputable def ogdaMonotonePolicyBar (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
     (θ₀ θBar₀ : ι → A → ℝ) (t : ℕ) (i : ι) : A → ℝ :=
   softmax (ogdaMonotoneThetaBar F η τ θ₀ θBar₀ t i)
 
@@ -951,7 +951,7 @@ theorem lemma_1_monotone_mirror_step [Fintype ι] [Nonempty A]
     rw [profileInner, Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ ↦ hi_eq i
   rw [hsum]; nlinarith [hmono z zStar hz hzStar]
 
-/-- **Shared KL descent inequality `\eqref{eq:common_1}`** (`Appendix.tex`, lines 826–830):
+/-- **Shared KL descent inequality Eq. (D.18)** (`Appendix.tex`, lines 826–830):
 for any update `θ_next i = (1 - η τ) • θ_curr i - η • F(z̄)_i` with strictly positive `z̄ ∈ Δ^N`,
 `(1 - η τ) KL(z̄ ‖ z_curr) + η τ KL(z̄ ‖ z⋆) + KL(z_next ‖ z̄) - ⟨log z̄ - log z_next, z̄ - z_next⟩
 + KL(z⋆ ‖ z_next) ≤ (1 - η τ) KL(z⋆ ‖ z_curr)`. -/
@@ -1006,7 +1006,7 @@ theorem monotone_common_1 [Fintype ι] [Nonempty A]
     exact Finset.sum_congr rfl fun i _ ↦ hterm i
   linarith
 
-/-- **Three-point KL identity `\eqref{eq:common_2}`** (`Appendix.tex`, line 834):
+/-- **Three-point KL identity Eq. (D.19)** (`Appendix.tex`, line 834):
 `KL(z⋆ ‖ z̄) = KL(z⋆ ‖ z_next) - KL(z̄ ‖ z_next) - ⟨z⋆ - z̄, log z̄ - log z_next⟩`. -/
 theorem monotone_common_2 [Fintype ι] {zStar zBar zNext : ι → A → ℝ}
     (hzBar_pos : ∀ i a, 0 < zBar i a) (hzNext_pos : ∀ i a, 0 < zNext i a) :
@@ -1020,7 +1020,7 @@ theorem monotone_common_2 [Fintype ι] {zStar zBar zNext : ι → A → ℝ}
     ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun a _ ↦ by simp only [Pi.sub_apply]; ring
 
-/-- Inner-product error bound for Optimistic NPG (`Appendix.tex`, eq. `\eqref{eq:similar_OGDA_ref}`
+/-- Inner-product error bound for Optimistic NPG (`Appendix.tex`, Eq. (D.25)
 and line 914). -/
 private lemma ogdaMonotone_inner_log_diff_le [Fintype ι] [Nonempty ι] [Nonempty A]
     {F : (ι → A → ℝ) → (ι → A → ℝ)} {L η : ℝ} (τ : ℝ) (hL : 0 ≤ L) (hη : 0 ≤ η)
@@ -1227,10 +1227,9 @@ theorem ogdaMonotone_kl_decay [Fintype ι] [Nonempty ι] [Nonempty A]
   · have := (hV_step t).2.trans (hV_ind t)
     nlinarith
 
-/-- **Theorem `thm:eg_og_conv_mono`** (`General_Monotone.tex`, Theorem 5.2):
-for Optimistic NPG (`alg:ogda_monotone`) with stepsize `0 < η < 1 / (2 (N + 4) L + 2 τ)` and
-initial point `θ̄₀ = θ₀`, both the policy KL divergence and the squared parameter distance to
-`θ⋆_i = -(1 / τ) F(z⋆)_i` converge linearly:
+/-- **Theorem 5.3** (`General_Monotone.tex`): for Optimistic NPG (Algorithm 3) with stepsize
+`0 < η < 1 / (2 (N + 4) L + 2 τ)` and initial point `θ̄₀ = θ₀`, both the policy KL divergence and
+the squared parameter distance to `θ⋆_i = -(1 / τ) F(z⋆)_i` converge linearly:
 1. `max { KL(z⋆ ‖ z_t), KL(z⋆ ‖ z̄_{t+1}) } ≤ (1 - η τ)^t · 2 KL(z⋆ ‖ z_0)`,
 2. `‖θ_{t+1} - θ⋆‖² ≤ (1 - η τ / 2)^t · V_0`,
 with `V_0 = ‖θ_0 - θ⋆‖² + 2 N C / (η τ)` (repairing the source typo `θ^t` in `V_0`) and
@@ -1255,28 +1254,23 @@ theorem thm_eg_og_conv_mono [Fintype ι] [Nonempty ι] [Nonempty A]
   have hkl_all : ∀ k, profileKL zStar (z k) ≤ (1 - η * τ) ^ k * profileKL zStar (z 0) ∧
       profileKL zStar (zBar (k + 1)) ≤ 2 * (1 - η * τ) ^ k * profileKL zStar (z 0) :=
     fun k ↦ ogdaMonotone_kl_decay hL hτ hη hstep_sz hmono hsmooth hzStar hsm θ₀ k
-  have hN_ge : (1 : ℝ) ≤ (Fintype.card ι : ℝ) := Nat.one_le_cast.mpr Fintype.card_pos
-  have hη_bound : 2 * (Fintype.card ι : ℝ) * η * L + 8 * η * L + 2 * η * τ < 1 := by
+  have hητ_pos : 0 < η * τ := mul_pos hη hτ
+  have hητ_lt_half : η * τ < 1 / 2 := by
+    have hN_ge : (1 : ℝ) ≤ (Fintype.card ι : ℝ) := Nat.one_le_cast.mpr Fintype.card_pos
     have h1 := (lt_div_iff₀ (show 0 < 2 * ((Fintype.card ι : ℝ) + 4) * L + 2 * τ by nlinarith)).mp
       hstep_sz
-    linarith
-  have hηL_nn : 0 ≤ η * L := mul_nonneg hη.le hL
-  have hητ_pos : 0 < η * τ := mul_pos hη hτ
-  have hητ_lt_half : η * τ < 1 / 2 := by nlinarith
+    nlinarith [mul_nonneg hη.le hL]
   have hkl0_nn : 0 ≤ profileKL zStar (z 0) :=
     profileKL_nonneg_softmax hzStar (ogdaMonotoneTheta F η τ θ₀ θ₀ 0)
   constructor
-  · exact max_le (by nlinarith [(hkl_all t).1, pow_nonneg (show 0 ≤ 1 - η * τ by linarith) t])
-      (by linarith [(hkl_all t).2])
-  · have hfac_nn : 0 ≤ 1 + (1 - η * τ) ^ 2 / (η * τ) :=
-      add_nonneg zero_le_one (div_nonneg (sq_nonneg _) hητ_pos.le)
-    have hC_nn : 0 ≤ C := by dsimp only [C]; positivity
-    have hplayer : ∀ i : ι,
-        l2NormSq (θ (t + 1) i - θStar i) ≤
-          (1 - η * τ / 2) ^ t * (l2NormSq (θ 0 i - θStar i) + 2 * C / (η * τ)) := fun i ↦ by
-      have hrec : ∀ k : ℕ,
-          l2NormSq (θ (k + 1) i - θStar i) ≤
-            (1 - η * τ / 2) * l2NormSq (θ k i - θStar i) + C * (1 - η * τ) ^ k := fun k ↦ by
+  · have h0 := mul_nonneg (pow_nonneg (by linarith : 0 ≤ 1 - η * τ) t) hkl0_nn
+    exact max_le (by linarith [(hkl_all t).1]) (by linarith [(hkl_all t).2])
+  · have hfac_nn : 0 ≤ 1 + (1 - η * τ) ^ 2 / (η * τ) := by positivity
+    have hC_nn : 0 ≤ C := by dsimp only [C]; exact mul_nonneg (by positivity) hkl0_nn
+    have hplayer : ∀ i : ι, l2NormSq (θ (t + 1) i - θStar i) ≤
+        (1 - η * τ / 2) ^ t * (l2NormSq (θ 0 i - θStar i) + 2 * C / (η * τ)) := fun i ↦ by
+      have hrec : ∀ k : ℕ, l2NormSq (θ (k + 1) i - θStar i) ≤
+          (1 - η * τ / 2) * l2NormSq (θ k i - θStar i) + C * (1 - η * τ) ^ k := fun k ↦ by
         have hdiff : θ (k + 1) i - θStar i =
             (1 - η * τ) • (θ k i - θStar i) + η • (F zStar i - F (zBar (k + 1)) i) := by
           ext a
@@ -1298,40 +1292,204 @@ theorem thm_eg_og_conv_mono [Fintype ι] [Nonempty ι] [Nonempty A]
             rw [profileL2NormSq_sub_eq_sum_l2Dist_sq]
             exact sum_l2Dist_sq_le_two_mul_profileKL hzStar (fun j ↦ isProbDist_softmax _)
               fun j a ha ↦ absurd ha (softmax_pos _ a).ne'
+          have hdist_k : profileL2NormSq (zStar - zBar (k + 1)) ≤
+              4 * (1 - η * τ) ^ k * profileKL zStar (z 0) := by linarith [hpin, (hkl_all k).2]
           have hbound : l2NormSq (F zStar i - F (zBar (k + 1)) i) ≤
               4 * L ^ 2 * (1 - η * τ) ^ k * profileKL zStar (z 0) :=
-            calc l2NormSq (F zStar i - F (zBar (k + 1)) i)
-                ≤ L ^ 2 * profileL2NormSq (zStar - zBar (k + 1)) :=
-                  hsingle.trans (hsmooth _ _ hzStar (fun j ↦ isProbDist_softmax _))
-              _ ≤ L ^ 2 * (2 * (2 * (1 - η * τ) ^ k * profileKL zStar (z 0))) :=
-                  mul_le_mul_of_nonneg_left (by linarith [(hkl_all k).2]) (sq_nonneg L)
-              _ = 4 * L ^ 2 * (1 - η * τ) ^ k * profileKL zStar (z 0) := by ring
-          calc η ^ 2 * l2NormSq (F zStar i - F (zBar (k + 1)) i)
-              ≤ η ^ 2 * (4 * L ^ 2 * (1 - η * τ) ^ k * profileKL zStar (z 0)) :=
-                mul_le_mul_of_nonneg_left hbound (sq_nonneg η)
-            _ = 4 * η ^ 2 * L ^ 2 * (1 - η * τ) ^ k * profileKL zStar (z 0) := by ring
-        calc l2NormSq ((1 - η * τ) • (θ k i - θStar i) + η • (F zStar i - F (zBar (k + 1)) i))
-            ≤ (1 - η * τ / 2) * l2NormSq (θ k i - θStar i) +
-                (1 + (1 - η * τ) ^ 2 / (η * τ)) *
-                  (4 * η ^ 2 * L ^ 2 * (1 - η * τ) ^ k * profileKL zStar (z 0)) := by
-              have hquad : 1 - η * τ + (η * τ) ^ 2 ≤ 1 - η * τ / 2 := by nlinarith
-              exact hstep.trans (add_le_add (mul_le_mul_of_nonneg_right hquad (l2NormSq_nonneg _))
-                (mul_le_mul_of_nonneg_left herr hfac_nn))
-          _ = (1 - η * τ / 2) * l2NormSq (θ k i - θStar i) + C * (1 - η * τ) ^ k := by
-              dsimp only [C]; ring
+            ((hsingle.trans (hsmooth _ _ hzStar (fun j ↦ isProbDist_softmax _))).trans
+              (mul_le_mul_of_nonneg_left hdist_k (sq_nonneg L))).trans_eq (by ring)
+          exact (mul_le_mul_of_nonneg_left hbound (sq_nonneg η)).trans_eq (by ring)
+        have hquad : 1 - η * τ + (η * τ) ^ 2 ≤ 1 - η * τ / 2 := by nlinarith
+        exact (hstep.trans (add_le_add (mul_le_mul_of_nonneg_right hquad (l2NormSq_nonneg _))
+          (mul_le_mul_of_nonneg_left herr hfac_nn))).trans_eq (by dsimp only [C]; ring)
       have hdec := (lyapunov_seq_decay (a := fun k ↦ l2NormSq (θ k i - θStar i))
         (α := η * τ / 2) (C := C) (half_pos hητ_pos) (by linarith) hC_nn
         (fun k ↦ l2NormSq_nonneg _) (by simpa [two_mul, add_halves] using hrec) t).2
       simpa [div_div_eq_mul_div, mul_comm C 2] using hdec
-    calc profileL2NormSq (θ (t + 1) - θStar)
-        ≤ ∑ i : ι, (1 - η * τ / 2) ^ t * (l2NormSq (θ 0 i - θStar i) + 2 * C / (η * τ)) :=
-          Finset.sum_le_sum fun i _ ↦ hplayer i
-      _ = (1 - η * τ / 2) ^ t * V₀ := by
-          rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
-            nsmul_eq_mul]
-          dsimp only [V₀, profileL2NormSq, Pi.sub_apply]
-          ring
+    refine (Finset.sum_le_sum fun i _ ↦ hplayer i).trans_eq ?_
+    rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    dsimp only [V₀, profileL2NormSq, Pi.sub_apply]; ring
 
 end OptimisticNPG
 
+/-! ### 5. Unilateral gap bound from Assumption 5.1 (`IsPseudoGradientOn`, `IsSmoothPseudoGrad`) -/
+
+section UnilateralGap
+
+private lemma l2NormSq_sub_le_two_of_isProbDist {A : Type*} [Fintype A] {p q : A → ℝ}
+    (hp : IsProbDist p) (hq : IsProbDist q) : l2NormSq (p - q) ≤ 2 := by
+  have hle : ∀ {r : A → ℝ}, IsProbDist r → ∀ a, r a ≤ 1 := fun hr a ↦
+    (Finset.single_le_sum (fun b _ ↦ hr.nonneg b) (Finset.mem_univ a)).trans_eq hr.sum_eq_one
+  calc l2NormSq (p - q) = ∑ a : A, (p a - q a) ^ 2 := by simp [l2NormSq_apply]
+    _ ≤ ∑ a : A, (p a + q a) := Finset.sum_le_sum fun a _ ↦ by
+        nlinarith [hp.nonneg a, hle hp a, hq.nonneg a, hle hq a,
+          mul_nonneg (hp.nonneg a) (hq.nonneg a)]
+    _ = 2 := by rw [Finset.sum_add_distrib, hp.sum_eq_one, hq.sum_eq_one]; norm_num
+
+private lemma isProfileProbDist_update {ι A : Type*} [Fintype A] [DecidableEq ι]
+    {w : ι → A → ℝ} (hw : IsProfileProbDist w) (i : ι) {p : A → ℝ} (hp : IsProbDist p) :
+    IsProfileProbDist (Function.update w i p) := fun j ↦ by
+  by_cases hji : j = i
+  · subst hji; simpa using hp
+  · simpa [Function.update_of_ne hji] using hw j
+
+private lemma sqrt_l2NormSq_pseudoGrad_le {ι A : Type*} [Fintype ι] [Fintype A] [Nonempty A]
+    {F : (ι → A → ℝ) → (ι → A → ℝ)} {L : ℝ} (hL : 0 ≤ L) (hsmooth : IsSmoothPseudoGrad L F)
+    {w : ι → A → ℝ} (hw : IsProfileProbDist w) (i : ι) :
+    Real.sqrt (l2NormSq (F w i)) ≤
+      Real.sqrt (profileL2NormSq (F (fun _ _ ↦ (Fintype.card A : ℝ)⁻¹))) +
+        L * Real.sqrt (2 * (Fintype.card ι : ℝ)) := by
+  let zU : ι → A → ℝ := fun _ _ ↦ (Fintype.card A : ℝ)⁻¹
+  have hzU : IsProfileProbDist zU := fun _ ↦ GameTheory.isProbDist_uniform
+  have hi : Real.sqrt (l2NormSq (F w i)) ≤ Real.sqrt (profileL2NormSq (F w)) := Real.sqrt_le_sqrt
+    (Finset.single_le_sum (fun j _ ↦ l2NormSq_nonneg (F w j)) (Finset.mem_univ i))
+  have htri : Real.sqrt (profileL2NormSq (F w)) ≤
+      Real.sqrt (profileL2NormSq (F w - F zU)) + Real.sqrt (profileL2NormSq (F zU)) := by
+    rw [← norm_toProfileEuclid, ← norm_toProfileEuclid, ← norm_toProfileEuclid]
+    simpa [toProfileEuclid_sub] using norm_le_norm_sub_add (toProfileEuclid (F w)) _
+  have hsm : Real.sqrt (profileL2NormSq (F w - F zU)) ≤ L * Real.sqrt (profileL2NormSq (w - zU)) :=
+    (Real.sqrt_le_sqrt (hsmooth w zU hw hzU)).trans_eq <| by rw [Real.sqrt_mul (sq_nonneg L),
+      Real.sqrt_sq hL]
+  have hwd : Real.sqrt (profileL2NormSq (w - zU)) ≤ Real.sqrt (2 * (Fintype.card ι : ℝ)) :=
+    Real.sqrt_le_sqrt <| (Finset.sum_le_sum fun j _ ↦ l2NormSq_sub_le_two_of_isProbDist (hw j)
+      (hzU j)).trans_eq <| by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm]
+  linarith [hi, htri, hsm, mul_le_mul_of_nonneg_left hwd hL]
+
+private lemma hasDerivAt_cost_update_segment {ι A : Type*} [Fintype A] [DecidableEq ι]
+    {f : ι → (ι → A → ℝ) → ℝ} {F : (ι → A → ℝ) → (ι → A → ℝ)}
+    (hgrad : IsPseudoGradientOn f F) {w : ι → A → ℝ} (hw : IsProfileProbDist w)
+    (i : ι) {p₀ p₁ : A → ℝ} (hp₀ : IsProbDist p₀) (hp₁ : IsProbDist p₁)
+    {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
+    HasDerivAt (fun s ↦ f i (Function.update w i ((1 - s) • p₀ + s • p₁)))
+      (vecInner (F (Function.update w i ((1 - t) • p₀ + t • p₁)) i) (p₁ - p₀)) t := by
+  let u : ℝ → A → ℝ := fun s ↦ (1 - s) • p₀ + s • p₁
+  have hu_t : IsProbDist (u t) :=
+    GameTheory.convex_isProbDist hp₀ hp₁ (by linarith [ht.1, ht.2]) ht.1 (by ring)
+  have hp : u t = p₀ + id t • (p₁ - p₀) := by
+    ext a; simp only [u, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, id_eq, smul_eq_mul]; ring
+  have hf : HasFDerivAt (fun x ↦ f i (Function.update w i x))
+      (monoVecInnerCLM (F (Function.update w i (u t)) i)) (p₀ + id t • (p₁ - p₀)) := by
+    rw [← hp]; simpa [Function.update_self, Function.update_idem] using
+      hgrad _ (isProfileProbDist_update hw i hu_t) i
+  have hcomp := hf.comp_hasDerivAt t (((hasDerivAt_id t).smul_const (p₁ - p₀)).const_add p₀)
+  simp only [Function.comp_def, monoVecInnerCLM_apply, one_smul] at hcomp
+  have hfun : (fun s : ℝ ↦ f i (Function.update w i ((1 - s) • p₀ + s • p₁))) =
+      (fun s : ℝ ↦ f i (Function.update w i (p₀ + id s • (p₁ - p₀)))) := funext fun s ↦
+    congrArg (fun x ↦ f i (Function.update w i x))
+      (by ext a; simp [Pi.add_apply, Pi.smul_apply]; ring)
+  rwa [hfun]
+
+private lemma exists_cost_diff_update_sub {ι A : Type*} [Fintype A] [DecidableEq ι]
+    {f₁ f₂ : ι → (ι → A → ℝ) → ℝ} {F₁ F₂ : (ι → A → ℝ) → (ι → A → ℝ)}
+    (hg₁ : IsPseudoGradientOn f₁ F₁) (hg₂ : IsPseudoGradientOn f₂ F₂)
+    {w₁ w₂ : ι → A → ℝ} (hw₁ : IsProfileProbDist w₁) (hw₂ : IsProfileProbDist w₂)
+    (i : ι) {p₀ p₁ : A → ℝ} (hp₀ : IsProbDist p₀) (hp₁ : IsProbDist p₁) :
+    ∃ u : A → ℝ, IsProbDist u ∧
+      (f₁ i (Function.update w₁ i p₁) - f₁ i (Function.update w₁ i p₀)) -
+        (f₂ i (Function.update w₂ i p₁) - f₂ i (Function.update w₂ i p₀)) =
+        vecInner (F₁ (Function.update w₁ i u) i - F₂ (Function.update w₂ i u) i) (p₁ - p₀) := by
+  let u : ℝ → A → ℝ := fun s ↦ (1 - s) • p₀ + s • p₁
+  let φ : ℝ → ℝ := fun s ↦ f₁ i (Function.update w₁ i (u s)) - f₂ i (Function.update w₂ i (u s))
+  let φ' : ℝ → ℝ := fun s ↦
+    vecInner (F₁ (Function.update w₁ i (u s)) i - F₂ (Function.update w₂ i (u s)) i) (p₁ - p₀)
+  have hφ : ∀ t ∈ Set.Icc (0 : ℝ) 1, HasDerivAt φ (φ' t) t := fun t ht ↦ by
+    convert (hasDerivAt_cost_update_segment hg₁ hw₁ i hp₀ hp₁ ht).sub
+      (hasDerivAt_cost_update_segment hg₂ hw₂ i hp₀ hp₁ ht) using 1
+    simp only [φ', u, vecInner_sub_left]
+  obtain ⟨c, hc, hceq⟩ := exists_hasDerivAt_eq_slope φ φ' zero_lt_one
+    (fun t ht ↦ (hφ t ht).continuousAt.continuousWithinAt)
+    (fun t ht ↦ hφ t (Set.Ioo_subset_Icc_self ht))
+  refine ⟨u c, GameTheory.convex_isProbDist hp₀ hp₁ (by linarith [hc.1, hc.2]) hc.1.le (by ring),
+    ?_⟩
+  have h10 : φ 1 - φ 0 = φ' c := by have h := hceq.symm; rwa [sub_zero, div_one] at h
+  refine (show _ = φ 1 - φ 0 by
+    simp only [φ, show u 1 = p₁ by ext a; simp [u], show u 0 = p₀ by ext a; simp [u]]; ring).trans
+    h10
+
+/-- Uniform positive bound on the pseudo-gradient norm across `Δ^N` from `F(z_unif)` and `L`. -/
+@[expose] noncomputable def monotoneGradBound {ι A : Type*} [Fintype ι] [Fintype A]
+    (F : (ι → A → ℝ) → (ι → A → ℝ)) (L : ℝ) : ℝ :=
+  1 + Real.sqrt (profileL2NormSq (F (fun _ _ ↦ (Fintype.card A : ℝ)⁻¹))) +
+    L * (Real.sqrt (2 * (Fintype.card ι : ℝ)) + Real.sqrt 2)
+
+/-- Positivity of `monotoneGradBound F L` whenever `0 ≤ L`. -/
+theorem monotoneGradBound_pos {ι A : Type*} [Fintype ι] [Fintype A]
+    (F : (ι → A → ℝ) → (ι → A → ℝ)) {L : ℝ} (hL : 0 ≤ L) : 0 < monotoneGradBound F L := by
+  unfold monotoneGradBound
+  linarith [Real.sqrt_nonneg (profileL2NormSq (F (fun _ _ ↦ (Fintype.card A : ℝ)⁻¹))),
+    mul_nonneg hL (add_nonneg (Real.sqrt_nonneg (2 * (Fintype.card ι : ℝ))) (Real.sqrt_nonneg 2))]
+
+/-- Monotonicity of `monotoneGradBound` in `profileL2NormSq (F z_unif)`. -/
+theorem monotoneGradBound_le_of_uniform {ι A : Type*} [Fintype ι] [Fintype A]
+    {F₁ F₂ : (ι → A → ℝ) → (ι → A → ℝ)} {L : ℝ}
+    (h : profileL2NormSq (F₁ (fun _ _ ↦ (Fintype.card A : ℝ)⁻¹)) ≤
+      profileL2NormSq (F₂ (fun _ _ ↦ (Fintype.card A : ℝ)⁻¹))) :
+    monotoneGradBound F₁ L ≤ monotoneGradBound F₂ L := by
+  unfold monotoneGradBound; linarith [Real.sqrt_le_sqrt h]
+
+/-- **Direct unilateral deviation bound around a regularized NE from Assumption 5.1**:
+bounded by `monotoneGradBound F L * √(2 KL(z⋆ ‖ z)) + τ log |A|` using only `IsPseudoGradientOn`
+and `IsSmoothPseudoGrad` (no `IsLipschitzCosts` or entropy Lipschitzness). -/
+theorem unilateral_gap_le_of_regNE_of_smooth {ι A : Type*} [Fintype ι] [Fintype A] [Nonempty A]
+    [DecidableEq ι] {f : ι → (ι → A → ℝ) → ℝ} {F : (ι → A → ℝ) → (ι → A → ℝ)} {L τ : ℝ}
+    (hL : 0 ≤ L) (hτ : 0 ≤ τ) (hgrad : IsPseudoGradientOn f F) (hsmooth : IsSmoothPseudoGrad L F)
+    {zStar z : ι → A → ℝ} (hne : IsMonotoneGameNE (entrRegCost f τ) zStar)
+    (hz : IsProfileProbDist z) (hsupp : ∀ i a, z i a = 0 → zStar i a = 0)
+    (i : ι) {g : A → ℝ} (hg : IsProbDist g) :
+    f i z - f i (Function.update z i g) ≤
+      monotoneGradBound F L * Real.sqrt (2 * profileKL zStar z) +
+        τ * Real.log (Fintype.card A) := by
+  have hzStar : IsProfileProbDist zStar := (isMonotoneGameNE_iff.mp hne).1
+  have hdist : Real.sqrt (profileL2NormSq (z - zStar)) ≤ Real.sqrt (2 * profileKL zStar z) := by
+    rw [profileL2NormSq_sub_comm, profileL2NormSq_sub_eq_sum_l2Dist_sq]
+    exact Real.sqrt_le_sqrt (sum_l2Dist_sq_le_two_mul_profileKL hzStar hz hsupp)
+  obtain ⟨u₁, hu₁, hdiff1⟩ := exists_cost_diff_update_sub hgrad hgrad hz hzStar i hg (hz i)
+  simp only [Function.update_eq_self] at hdiff1
+  have hF_bd : Real.sqrt (l2NormSq (F (Function.update z i u₁) i -
+      F (Function.update zStar i u₁) i)) ≤ L * Real.sqrt (profileL2NormSq (z - zStar)) := by
+    have hupd : profileL2NormSq (Function.update z i u₁ - Function.update zStar i u₁) ≤
+        profileL2NormSq (z - zStar) := Finset.sum_le_sum fun j _ ↦ by
+      by_cases hji : j = i
+      · subst hji; simp [l2NormSq_nonneg]
+      · simp [Function.update_of_ne hji]
+    refine (Real.sqrt_le_sqrt ((Finset.single_le_sum (f := fun j ↦ l2NormSq
+      ((F (Function.update z i u₁) - F (Function.update zStar i u₁)) j))
+      (fun j _ ↦ l2NormSq_nonneg _) (Finset.mem_univ i)).trans (hsmooth _ _
+      (isProfileProbDist_update hz i hu₁) (isProfileProbDist_update hzStar i hu₁)))).trans ?_
+    rw [Real.sqrt_mul (sq_nonneg L), Real.sqrt_sq hL]
+    exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hupd) hL
+  have hterm1 : (f i z - f i (Function.update z i g)) -
+      (f i (Function.update zStar i (z i)) - f i (Function.update zStar i g)) ≤
+      L * Real.sqrt 2 * Real.sqrt (2 * profileKL zStar z) := by
+    have hbd := ((le_abs_self _).trans (abs_vecInner_le_sqrt_l2NormSq _ _)).trans
+      (mul_le_mul hF_bd (Real.sqrt_le_sqrt (l2NormSq_sub_le_two_of_isProbDist (hz i) hg))
+        (Real.sqrt_nonneg _) (by positivity))
+    rw [← hdiff1, mul_assoc, mul_comm (Real.sqrt (profileL2NormSq _)), ← mul_assoc] at hbd
+    exact hbd.trans (mul_le_mul_of_nonneg_left hdist (by positivity))
+  have hzero : IsPseudoGradientOn (ι := ι) (A := A) (fun _ _ ↦ (0 : ℝ)) 0 := fun w _ j ↦ by
+    have hzclm : monoVecInnerCLM (0 : A → ℝ) = 0 := by ext v; simp [monoVecInnerCLM, vecInner_apply]
+    change HasFDerivAt (fun _ ↦ (0 : ℝ)) (monoVecInnerCLM (0 : A → ℝ)) (w j)
+    rw [hzclm]; exact hasFDerivAt_const (0 : ℝ) (w j)
+  obtain ⟨u₂, hu₂, hdiff2⟩ := exists_cost_diff_update_sub hgrad hzero hzStar hzStar i (hzStar i)
+    (hz i)
+  simp only [Function.update_eq_self, Pi.zero_apply, sub_zero] at hdiff2
+  have hterm2 : f i (Function.update zStar i (z i)) - f i zStar ≤
+      (Real.sqrt (profileL2NormSq (F (fun _ _ ↦ (Fintype.card A : ℝ)⁻¹))) +
+        L * Real.sqrt (2 * (Fintype.card ι : ℝ))) * Real.sqrt (2 * profileKL zStar z) :=
+    hdiff2 ▸ ((le_abs_self _).trans (abs_vecInner_le_sqrt_l2NormSq _ _)).trans (mul_le_mul
+      (sqrt_l2NormSq_pseudoGrad_le hL hsmooth (isProfileProbDist_update hzStar i hu₂) i)
+      ((Real.sqrt_le_sqrt <| Finset.single_le_sum (fun j _ ↦ l2NormSq_nonneg (z j - zStar j))
+        (Finset.mem_univ i)).trans hdist) (Real.sqrt_nonneg _) (by positivity))
+  have hterm3 : f i zStar - f i (Function.update zStar i g) ≤ τ * Real.log (Fintype.card A) := by
+    have hopt := (isMonotoneGameNE_iff.mp hne).2 i g hg
+    simp only [entrRegCost_apply, Function.update_self] at hopt
+    nlinarith [shannonEntropy_le_log_card (hzStar i), shannonEntropy_nonneg hg]
+  have hmono_b : (Real.sqrt (profileL2NormSq (F (fun _ _ ↦ (Fintype.card A : ℝ)⁻¹))) +
+      L * (Real.sqrt (2 * (Fintype.card ι : ℝ)) + Real.sqrt 2)) *
+        Real.sqrt (2 * profileKL zStar z) ≤
+      monotoneGradBound F L * Real.sqrt (2 * profileKL zStar z) :=
+    mul_le_mul_of_nonneg_right (by unfold monotoneGradBound; linarith) (Real.sqrt_nonneg _)
+  linarith
+
+end UnilateralGap
 end Papers.arxiv_2210_12812

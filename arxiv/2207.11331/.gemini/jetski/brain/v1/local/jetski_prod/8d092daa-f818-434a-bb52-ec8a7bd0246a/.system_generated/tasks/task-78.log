@@ -1,0 +1,123 @@
+✔ [7794/7973] Built TauCeti.Algebra.Group.Hom.Lift (1.6s)
+✔ [7796/7973] Built TauCeti.NumberTheory.NumberField.RingOfIntegers.Basic (3.5s)
+✔ [7801/7975] Built PaperLib.Meta.Megatheorem (3.8s)
+✔ [7808/7975] Built PaperLib.LinearAlgebra.Submodule.FiniteUnion (3.6s)
+✔ [7821/7975] Built TauCeti.Algebra.Polynomial.Degree.Operations (3.4s)
+✔ [7834/7975] Built TauCeti.Algebra.Polynomial.Lifts (3.7s)
+✔ [7862/7993] Built TauCeti.RingTheory.MvPolynomial.Rescale (4.4s)
+✔ [7874/8007] Built TauCeti.LinearAlgebra.Finsupp.LinearCombination (4.3s)
+✔ [7880/8017] Built TauCeti.NumberTheory.Padics.HeightOneSpectrum (5.5s)
+✔ [7893/8031] Built TauCeti.Algebra.BigOperators.Finprod (6.1s)
+✔ [7940/8047] Built TauCeti.RingTheory.DedekindDomain.PrimesAbove (5.9s)
+✔ [8099/8201] Built TauCeti.Algebra.Order.Field.Basic (9.0s)
+✔ [8238/8357] Built TauCeti.Algebra.Group.Hom.Instances (6.3s)
+✔ [8298/8391] Built TauCeti.Algebra.Ring.Subgroup (8.1s)
+✔ [8300/8397] Built Papers.arxiv_2207_11331.PadovanFibonacci (12s)
+✔ [8306/8401] Built TauCeti.Algebra.ContinuedFractions.Approximations (5.2s)
+✔ [8309/8405] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentBivar (12s)
+✔ [8311/8405] Built TauCeti.Data.Rat.BoundedDen (5.3s)
+✔ [8315/8405] Built TauCeti.Analysis.Calculus.IteratedDeriv.Leibniz (7.6s)
+✔ [8317/8426] Built TauCeti.RingTheory.Polynomial.Pochhammer (9.0s)
+✔ [8321/8426] Built TauCeti.Analysis.Analytic.Order (8.9s)
+✔ [8324/8426] Built PaperLib.NumberTheory.Analytic.FareyArcs.Defs (8.2s)
+✔ [8326/8426] Built TauCeti.NumberTheory.NumberField.InfinitePlace.Basic (7.5s)
+✔ [8328/8426] Built TauCeti.RingTheory.MvPolynomial.WeightedHomogeneous (9.7s)
+✔ [8329/8426] Built TauCeti.NumberTheory.NumberField.FinitePlace.Basic (6.5s)
+✔ [8332/8426] Built TauCeti.Analysis.SpecialFunctions.Sqrt (15s)
+✔ [8334/8426] Built TauCeti.RingTheory.Algebraic.Denominator (5.9s)
+✔ [8335/8426] Built TauCeti.Algebra.Polynomial.Normalize (4.7s)
+✔ [8336/8426] Built TauCeti.Algebra.Polynomial.Taylor (6.5s)
+✔ [8340/8426] Built TauCeti.RingTheory.Polynomial.Primitive (4.8s)
+✔ [8342/8426] Built TauCeti.FieldTheory.IntermediateField.Adjoin.Inv (4.7s)
+✔ [8344/8426] Built TauCeti.RingTheory.RootsOfUnity.Basic (7.4s)
+✔ [8346/8426] Built TauCeti.NumberTheory.NumberField.InfinitePlace.Roots (5.0s)
+✔ [8348/8426] Built TauCeti.RingTheory.Binomial (5.3s)
+✔ [8350/8426] Built TauCeti.NumberTheory.NumberField.AdjoinPair (4.2s)
+✔ [8352/8426] Built TauCeti.RingTheory.Polynomial.GaussNorm (4.3s)
+✔ [8354/8426] Built TauCeti.Analysis.Analytic.ExtractZeros (4.5s)
+✔ [8356/8426] Built TauCeti.RingTheory.MvPolynomial.Initial.Weight (4.1s)
+✔ [8358/8426] Built TauCeti.NumberTheory.NumberField.InfinitePlace.Mult (4.9s)
+✔ [8360/8426] Built TauCeti.NumberTheory.DiophantineApproximation.Exponent (8.3s)
+✔ [8362/8426] Built TauCeti.NumberTheory.Height.FundamentalInequality (5.1s)
+✔ [8364/8426] Built TauCeti.Algebra.Polynomial.Reverse (4.8s)
+✔ [8366/8426] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (5.1s)
+✔ [8368/8426] Built TauCeti.NumberTheory.NumberField.Global.Places.Basic (5.9s)
+✔ [8370/8426] Built TauCeti.Analysis.Complex.Schwarz (5.8s)
+✔ [8372/8426] Built TauCeti.RingTheory.MvPolynomial.Homogeneous (5.8s)
+✔ [8374/8426] Built TauCeti.FieldTheory.Minpoly.Primitive (4.4s)
+✔ [8376/8426] Built TauCeti.NumberTheory.NumberField.Global.Places.Height (4.9s)
+✔ [8378/8426] Built TauCeti.NumberTheory.Height.NumberField (7.7s)
+✔ [8380/8426] Built TauCeti.Analysis.SpecialFunctions.Pow.Bounds (7.9s)
+✔ [8382/8426] Built TauCeti.NumberTheory.Height.MahlerMeasure (4.1s)
+✔ [8384/8426] Built TauCeti.NumberTheory.DiophantineApproximation.ContinuedFractions.Basic (3.3s)
+✔ [8386/8426] Built TauCeti.NumberTheory.Height.Absolute (4.5s)
+✔ [8388/8426] Built TauCeti.Algebra.Polynomial.Homogenize (9.0s)
+✔ [8390/8426] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentLattice (38s)
+✔ [8392/8426] Built TauCeti.Analysis.Polynomial.L1Norm (3.8s)
+✔ [8394/8426] Built TauCeti.NumberTheory.Transcendental.Baker.Delta (5.1s)
+✔ [8396/8426] Built PaperLib.NumberTheory.DiophantineApproximation.Matveev (20s)
+✔ [8398/8426] Built Papers.arxiv_2207_11331.FiniteSearch (37s)
+✔ [8400/8426] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentAnalyticBound (10s)
+✔ [8402/8426] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentMomentBounds (17s)
+✔ [8404/8426] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentZeroEstimate (25s)
+✔ [8406/8426] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentParamPoly (43s)
+✔ [8408/8426] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentDetBounds (15s)
+✔ [8410/8426] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentParamClosure (47s)
+✔ [8412/8426] Built PaperLib.NumberTheory.DiophantineApproximation.LaurentProof (9.8s)
+✔ [8414/8426] Built PaperLib.NumberTheory.DiophantineApproximation.MatveevLaurent (7.3s)
+✖ [8416/8426] Building Papers.arxiv_2207_11331.TranscendentalTools (4.1s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2207_11331/TranscendentalTools.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2207_11331/TranscendentalTools.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2207_11331/TranscendentalTools.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2207_11331/TranscendentalTools.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2207_11331/TranscendentalTools.setup.json --json
+error: Papers/arxiv_2207_11331/TranscendentalTools.lean:291:55: Unknown constant `Real.matveevLowerBoundRHS`
+error: Papers/arxiv_2207_11331/TranscendentalTools.lean:292:24: Unknown constant `Real.matveevLowerBoundRHS_def`
+error: Papers/arxiv_2207_11331/TranscendentalTools.lean:291:92: unsolved goals
+s D : ℕ
+B : ℝ
+A : Fin s → ℝ
+⊢ 1.4 * 30 ^ (s + 3) * ↑s ^ 4.5 * ↑D ^ 2 * (1 + Real.log ↑D) * (1 + Real.log B) * ∏ j, A j = sorry
+error: Papers/arxiv_2207_11331/TranscendentalTools.lean:320:12: Unknown constant `Real.mulLinearFormSubOne`
+error: Papers/arxiv_2207_11331/TranscendentalTools.lean:321:8: Unknown constant `Real.mulLinearFormSubOne_def`
+error: Papers/arxiv_2207_11331/TranscendentalTools.lean:323:15: Unknown constant `Real.matveev_linearForm_log`
+error: Papers/arxiv_2207_11331/TranscendentalTools.lean:310:32: unsolved goals
+s : ℕ
+γ : Fin s → ℝ
+hγ_alg : ∀ (j : Fin s), IsAlgebraic ℚ (γ j)
+hγ_pos : ∀ (j : Fin s), 0 < γ j
+b : Fin s → ℤ
+hb : ∀ (j : Fin s), b j ≠ 0
+B : ℝ
+hB : ∀ (j : Fin s), |↑(b j)| ≤ B
+A : Fin s → ℝ
+hA :
+  ∀ (j : Fin s),
+    max (↑(Module.finrank ℚ ↥(IntermediateField.adjoin ℚ (Set.range γ))) * NumberField.absLogHeight₁ (γ j))
+        (max |Real.log (γ j)| 0.16) ≤
+      A j
+hne : ∏ j, γ j ^ b j ≠ 1
+hs : 1 ≤ s
+E : IntermediateField ℚ ℝ := IntermediateField.adjoin ℚ (Set.range γ)
+this : FiniteDimensional ℚ ↥E
+γE : Fin s → ↥E := fun j ↦ ⟨γ j, ⋯⟩
+hΛ : sorry ≠ 0
+⊢ Real.exp
+      (-matveevConst s (Module.finrank ℚ ↥(IntermediateField.adjoin ℚ (Set.range γ))) * (1 + Real.log B) * ∏ j, A j) <
+    |∏ j, γ j ^ b j - 1|
+error: Papers/arxiv_2207_11331/TranscendentalTools.lean:367:12: Unknown constant `Real.mulLinearFormSubOne`
+error: Papers/arxiv_2207_11331/TranscendentalTools.lean:368:8: Unknown constant `Real.mulLinearFormSubOne_def`
+error: Papers/arxiv_2207_11331/TranscendentalTools.lean:370:18: Unknown constant `Real.satisfiesMatveevBound_iff`
+error: Papers/arxiv_2207_11331/TranscendentalTools.lean:366:47: unsolved goals
+s : ℕ
+E : IntermediateField ℚ ℝ
+inst✝ : FiniteDimensional ℚ ↥E
+γ : Fin s → ↥E
+b : Fin s → ℤ
+B : ℝ
+A : Fin s → ℝ
+hγ_pos : ∀ (j : Fin s), 0 < ↑(γ j)
+hne : ∏ j, ↑(γ j) ^ b j ≠ 1
+hB : ∀ (j : Fin s), |↑(b j)| ≤ B
+hA : ∀ (j : Fin s), max (↑(Module.finrank ℚ ↥E) * NumberField.absLogHeight₁ ↑(γ j)) (max |Real.log ↑(γ j)| 0.16) ≤ A j
+hΛ : sorry ≠ 0
+⊢ -matveevConst s (Module.finrank ℚ ↥E) * (1 + Real.log B) * ∏ j, A j < Real.log |∏ j, ↑(γ j) ^ b j - 1|
+Some required targets logged failures:
+- Papers.arxiv_2207_11331.TranscendentalTools
+error: build failed

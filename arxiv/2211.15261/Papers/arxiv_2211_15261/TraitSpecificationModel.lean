@@ -40,7 +40,7 @@ Sections 4.1--4.3 (Listings 5--10) of Runge, Bordis, Potanin, Thüm, and Schaefe
   `maxEFlatTable ⊢ top ⊨ (x = y)` is unprovable.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_15261
 
@@ -48,7 +48,7 @@ section FirstOrderSpecificationLogic
 
 mutual
   /-- Decision procedure for syntactic equality of `TraitExprSyntax`. -/
-  def decEqTraitExpr : (a b : TraitExprSyntax) → Decidable (a = b)
+  @[expose] def decEqTraitExpr : (a b : TraitExprSyntax) → Decidable (a = b)
     | .var x, .var y =>
         if h : x = y then isTrue (h ▸ rfl) else isFalse (fun h' ↦ by cases h'; exact h rfl)
     | .methodCall r₁ m₁ es₁, .methodCall r₂ m₂ es₂ =>
@@ -70,7 +70,7 @@ mutual
     | .newObj _ _, .methodCall _ _ _ => isFalse (fun h ↦ by cases h)
 
   /-- Decision procedure for syntactic equality of `List TraitExprSyntax`. -/
-  def decEqTraitExprList : (a b : List TraitExprSyntax) → Decidable (a = b)
+  @[expose] def decEqTraitExprList : (a b : List TraitExprSyntax) → Decidable (a = b)
     | [], [] => isTrue rfl
     | _ :: _, [] => isFalse (fun h ↦ by cases h)
     | [], _ :: _ => isFalse (fun h ↦ by cases h)
@@ -113,7 +113,7 @@ inductive ObjVal : Type where
   deriving DecidableEq, Repr
 
 /-- Dynamic class name of a semantic runtime object `ObjVal`. -/
-def ObjVal.dynamicClass : ObjVal → ClassName
+@[expose] def ObjVal.dynamicClass : ObjVal → ClassName
   | .num 0 => ⟨"Zero"⟩
   | .num (_ + 1) => ⟨"Succ"⟩
   | .list _ [] => ⟨"SingleList"⟩
@@ -126,7 +126,7 @@ def ObjVal.dynamicClass : ObjVal → ClassName
         C
 
 /-- Evaluates abstract zero-argument getters (`pred`, `element`, `tail`, `size`) on `ObjVal`. -/
-def ObjVal.evalGetter? : ObjVal → MethodName → Option ObjVal
+@[expose] def ObjVal.evalGetter? : ObjVal → MethodName → Option ObjVal
   | .num (k + 1), "pred" => some (.num k)
   | .list h [], "element" => some (.num h)
   | .list _ [], "size" => some (.num 1)
@@ -208,10 +208,47 @@ inductive FOLFormula : Type where
   | tailEq : VarName → VarName → FOLFormula
   /-- Universal quantification over natural numbers `∀ Num n, P(n)`. -/
   | forallNum : FOLFormula → FOLFormula
-  deriving DecidableEq, Repr
+  deriving Repr
+
+/-- Exposed boolean equality on `FOLFormula` for cross-module `DecidableEq` reduction. -/
+@[expose] def FOLFormula.beq : FOLFormula → FOLFormula → Bool
+  | .top, .top => true
+  | .and p₁ q₁, .and p₂ q₂ => p₁.beq p₂ && q₁.beq q₂
+  | .imp p₁ q₁, .imp p₂ q₂ => p₁.beq p₂ && q₁.beq q₂
+  | .or p₁ q₁, .or p₂ q₂ => p₁.beq p₂ && q₁.beq q₂
+  | .hasType v₁ t₁, .hasType v₂ t₂ => v₁ == v₂ && t₁ == t₂
+  | .varEq a₁ b₁, .varEq a₂ b₂ => a₁ == a₂ && b₁ == b₂
+  | .getterEq v₁ m₁ y₁, .getterEq v₂ m₂ y₂ => v₁ == v₂ && m₁ == m₂ && y₁ == y₂
+  | .numPos v₁, .numPos v₂ => v₁ == v₂
+  | .listSizePos v₁, .listSizePos v₂ => v₁ == v₂
+  | .listSizeGtOne v₁, .listSizeGtOne v₂ => v₁ == v₂
+  | .geVar a₁ b₁, .geVar a₂ b₂ => a₁ == a₂ && b₁ == b₂
+  | .leVar a₁ b₁, .leVar a₂ b₂ => a₁ == a₂ && b₁ == b₂
+  | .geBVar v₁ k₁, .geBVar v₂ k₂ => v₁ == v₂ && k₁ == k₂
+  | .leBVar v₁ k₁, .leBVar v₂ k₂ => v₁ == v₂ && k₁ == k₂
+  | .containsVar a₁ b₁, .containsVar a₂ b₂ => a₁ == a₂ && b₁ == b₂
+  | .containsBVar v₁ k₁, .containsBVar v₂ k₂ => v₁ == v₂ && k₁ == k₂
+  | .tailContainsVar a₁ b₁, .tailContainsVar a₂ b₂ => a₁ == a₂ && b₁ == b₂
+  | .tailContainsBVar v₁ k₁, .tailContainsBVar v₂ k₂ => v₁ == v₂ && k₁ == k₂
+  | .tailEq a₁ b₁, .tailEq a₂ b₂ => a₁ == a₂ && b₁ == b₂
+  | .forallNum p₁, .forallNum p₂ => p₁.beq p₂
+  | _, _ => false
+
+theorem FOLFormula.beq_eq_true_iff :
+    ∀ a b : FOLFormula, a.beq b = true ↔ a = b := by
+  intro a
+  induction a <;> intro b <;> cases b <;>
+    simp [FOLFormula.beq, Bool.and_eq_true, beq_iff_eq, and_assoc, *]
+
+/-- Exposed decidable equality for `FOLFormula`. -/
+@[expose] def decEqFOLFormula (a b : FOLFormula) : Decidable (a = b) :=
+  if h : a.beq b then isTrue ((FOLFormula.beq_eq_true_iff a b).1 h)
+  else isFalse (fun heq ↦ h ((FOLFormula.beq_eq_true_iff a b).2 heq))
+
+instance : DecidableEq FOLFormula := decEqFOLFormula
 
 /-- Simultaneous capture-free renaming of program variables `VarName` in `FOLFormula`. -/
-def FOLFormula.rename (ρ : VarName → VarName) : FOLFormula → FOLFormula
+@[expose] def FOLFormula.rename (ρ : VarName → VarName) : FOLFormula → FOLFormula
   | .top => .top
   | .and P Q => .and (P.rename ρ) (Q.rename ρ)
   | .imp P Q => .imp (P.rename ρ) (Q.rename ρ)
@@ -234,7 +271,7 @@ def FOLFormula.rename (ρ : VarName → VarName) : FOLFormula → FOLFormula
   | .forallNum P => .forallNum (P.rename ρ)
 
 /-- List of program variables occurring in a `FOLFormula`. -/
-def FOLFormula.vars : FOLFormula → List VarName
+@[expose] def FOLFormula.vars : FOLFormula → List VarName
   | .top => []
   | .and P Q => P.vars ++ Q.vars
   | .imp P Q => P.vars ++ Q.vars
@@ -279,6 +316,111 @@ private theorem FOLFormula.vars_rename (ρ : VarName → VarName) :
   | .tailEq _ _ => rfl
   | .forallNum P => vars_rename ρ P
 
+private theorem FOLFormula.rename_comp (ρ₂ ρ₁ : VarName → VarName) :
+    ∀ P : FOLFormula, (P.rename ρ₁).rename ρ₂ = P.rename (ρ₂ ∘ ρ₁)
+  | .top => rfl
+  | .and P Q => by
+      simp [FOLFormula.rename, rename_comp ρ₂ ρ₁ P, rename_comp ρ₂ ρ₁ Q]
+  | .imp P Q => by
+      simp [FOLFormula.rename, rename_comp ρ₂ ρ₁ P, rename_comp ρ₂ ρ₁ Q]
+  | .or P Q => by
+      simp [FOLFormula.rename, rename_comp ρ₂ ρ₁ P, rename_comp ρ₂ ρ₁ Q]
+  | .hasType _ _ => rfl
+  | .varEq _ _ => rfl
+  | .getterEq _ _ _ => rfl
+  | .numPos _ => rfl
+  | .listSizePos _ => rfl
+  | .listSizeGtOne _ => rfl
+  | .geVar _ _ => rfl
+  | .leVar _ _ => rfl
+  | .geBVar _ _ => rfl
+  | .leBVar _ _ => rfl
+  | .containsVar _ _ => rfl
+  | .containsBVar _ _ => rfl
+  | .tailContainsVar _ _ => rfl
+  | .tailContainsBVar _ _ => rfl
+  | .tailEq _ _ => rfl
+  | .forallNum P => congrArg FOLFormula.forallNum (rename_comp ρ₂ ρ₁ P)
+
+private theorem FOLFormula.rename_id : ∀ P : FOLFormula, P.rename id = P
+  | .top => rfl
+  | .and P Q => by simp [FOLFormula.rename, rename_id P, rename_id Q]
+  | .imp P Q => by simp [FOLFormula.rename, rename_id P, rename_id Q]
+  | .or P Q => by simp [FOLFormula.rename, rename_id P, rename_id Q]
+  | .hasType _ _ => rfl
+  | .varEq _ _ => rfl
+  | .getterEq _ _ _ => rfl
+  | .numPos _ => rfl
+  | .listSizePos _ => rfl
+  | .listSizeGtOne _ => rfl
+  | .geVar _ _ => rfl
+  | .leVar _ _ => rfl
+  | .geBVar _ _ => rfl
+  | .leBVar _ _ => rfl
+  | .containsVar _ _ => rfl
+  | .containsBVar _ _ => rfl
+  | .tailContainsVar _ _ => rfl
+  | .tailContainsBVar _ _ => rfl
+  | .tailEq _ _ => rfl
+  | .forallNum P => congrArg FOLFormula.forallNum (rename_id P)
+
+private theorem FOLFormula.rename_congr_vars {ρ₁ ρ₂ : VarName → VarName} :
+    ∀ P : FOLFormula, (∀ v ∈ P.vars, ρ₁ v = ρ₂ v) → P.rename ρ₁ = P.rename ρ₂
+  | .top, _ => rfl
+  | .and P Q, h => by
+      simp only [FOLFormula.rename]
+      exact congrArg₂ FOLFormula.and
+        (rename_congr_vars P (fun v hv ↦ h v (List.mem_append_left _ hv)))
+        (rename_congr_vars Q (fun v hv ↦ h v (List.mem_append_right _ hv)))
+  | .imp P Q, h => by
+      simp only [FOLFormula.rename]
+      exact congrArg₂ FOLFormula.imp
+        (rename_congr_vars P (fun v hv ↦ h v (List.mem_append_left _ hv)))
+        (rename_congr_vars Q (fun v hv ↦ h v (List.mem_append_right _ hv)))
+  | .or P Q, h => by
+      simp only [FOLFormula.rename]
+      exact congrArg₂ FOLFormula.or
+        (rename_congr_vars P (fun v hv ↦ h v (List.mem_append_left _ hv)))
+        (rename_congr_vars Q (fun v hv ↦ h v (List.mem_append_right _ hv)))
+  | .hasType v T, h => by
+      simp only [FOLFormula.rename, h v List.mem_cons_self]
+  | .varEq v₁ v₂, h => by
+      simp only [FOLFormula.rename, h v₁ List.mem_cons_self,
+        h v₂ (List.mem_cons_of_mem _ List.mem_cons_self)]
+  | .getterEq v m y, h => by
+      simp only [FOLFormula.rename, h v List.mem_cons_self,
+        h y (List.mem_cons_of_mem _ List.mem_cons_self)]
+  | .numPos v, h => by
+      simp only [FOLFormula.rename, h v List.mem_cons_self]
+  | .listSizePos v, h => by
+      simp only [FOLFormula.rename, h v List.mem_cons_self]
+  | .listSizeGtOne v, h => by
+      simp only [FOLFormula.rename, h v List.mem_cons_self]
+  | .geVar v₁ v₂, h => by
+      simp only [FOLFormula.rename, h v₁ List.mem_cons_self,
+        h v₂ (List.mem_cons_of_mem _ List.mem_cons_self)]
+  | .leVar v₁ v₂, h => by
+      simp only [FOLFormula.rename, h v₁ List.mem_cons_self,
+        h v₂ (List.mem_cons_of_mem _ List.mem_cons_self)]
+  | .geBVar v k, h => by
+      simp only [FOLFormula.rename, h v List.mem_cons_self]
+  | .leBVar v k, h => by
+      simp only [FOLFormula.rename, h v List.mem_cons_self]
+  | .containsVar l v, h => by
+      simp only [FOLFormula.rename, h l List.mem_cons_self,
+        h v (List.mem_cons_of_mem _ List.mem_cons_self)]
+  | .containsBVar l k, h => by
+      simp only [FOLFormula.rename, h l List.mem_cons_self]
+  | .tailContainsVar l v, h => by
+      simp only [FOLFormula.rename, h l List.mem_cons_self,
+        h v (List.mem_cons_of_mem _ List.mem_cons_self)]
+  | .tailContainsBVar l k, h => by
+      simp only [FOLFormula.rename, h l List.mem_cons_self]
+  | .tailEq l r, h => by
+      simp only [FOLFormula.rename, h l List.mem_cons_self,
+        h r (List.mem_cons_of_mem _ List.mem_cons_self)]
+  | .forallNum P, h => congrArg FOLFormula.forallNum (rename_congr_vars P h)
+
 /-- Canonical `AssertionSyntax` instance for `FOLFormula`. -/
 instance : AssertionSyntax FOLFormula where
   top := .top
@@ -292,7 +434,7 @@ instance : AssertionSyntax FOLFormula where
 
 /-- Tarskian truth evaluation of `FOLFormula` relative to type interpretation `ty`, bound `Nat`
 stack `benv`, and program-variable environment `env`. -/
-def FOLFormula.semEval (ty : DeclName → ObjVal → Prop)
+@[expose] def FOLFormula.semEval (ty : DeclName → ObjVal → Prop)
     (benv : List Nat) (env : VarName → ObjVal) : FOLFormula → Prop
   | .top => True
   | .and P Q => P.semEval ty benv env ∧ Q.semEval ty benv env
@@ -346,48 +488,48 @@ private theorem FOLFormula.semEval_rename (ty : DeclName → ObjVal → Prop)
       forall_congr' fun n ↦ semEval_rename ty ρ P (n :: benv) env
 
 /-- Marker interface distinguishing `Zero`. -/
-def cZeroTag : ClassName := ⟨"ZeroTag"⟩
+@[expose] def cZeroTag : ClassName := ⟨"ZeroTag"⟩
 /-- Marker interface distinguishing `Succ`. -/
-def cSuccTag : ClassName := ⟨"SuccTag"⟩
+@[expose] def cSuccTag : ClassName := ⟨"SuccTag"⟩
 /-- Marker interface distinguishing `SingleList`. -/
-def cSingleTag : ClassName := ⟨"SingleTag"⟩
+@[expose] def cSingleTag : ClassName := ⟨"SingleTag"⟩
 /-- Marker interface distinguishing `ConsList`. -/
-def cConsTag : ClassName := ⟨"ConsTag"⟩
+@[expose] def cConsTag : ClassName := ⟨"ConsTag"⟩
 /-- Concrete class `Zero` representing `0 : Nat`. -/
-def cZero : ClassName := ⟨"Zero"⟩
+@[expose] def cZero : ClassName := ⟨"Zero"⟩
 /-- Concrete class `Succ` representing `n + 1 : Nat`. -/
-def cSucc : ClassName := ⟨"Succ"⟩
+@[expose] def cSucc : ClassName := ⟨"Succ"⟩
 /-- Interface `Num` for natural numbers. -/
-def cNum : ClassName := ⟨"Num"⟩
+@[expose] def cNum : ClassName := ⟨"Num"⟩
 /-- Concrete class `SingleList` representing singleton lists `[a]`. -/
-def cSingleList : ClassName := ⟨"SingleList"⟩
+@[expose] def cSingleList : ClassName := ⟨"SingleList"⟩
 /-- Concrete class `ConsList` representing non-empty cons lists `a :: b :: bs`. -/
-def cConsList : ClassName := ⟨"ConsList"⟩
+@[expose] def cConsList : ClassName := ⟨"ConsList"⟩
 /-- Interface `List` for non-empty lists. -/
-def cList : ClassName := ⟨"List"⟩
+@[expose] def cList : ClassName := ⟨"List"⟩
 /-- Handler interface exposing `accessHead` and `maxTail` to `List.foldMax`. -/
-def cMaxHandler : ClassName := ⟨"MaxHandler"⟩
+@[expose] def cMaxHandler : ClassName := ⟨"MaxHandler"⟩
 /-- Handler interface exposing `accessHead` and `minElement` to `List.foldMin`. -/
-def cMinHandler : ClassName := ⟨"MinHandler"⟩
+@[expose] def cMinHandler : ClassName := ⟨"MinHandler"⟩
 /-- Composed target class `MaxE` (`Listing 9`). -/
-def cMaxE : ClassName := ⟨"MaxE"⟩
+@[expose] def cMaxE : ClassName := ⟨"MaxE"⟩
 /-- Composed target class `MinEClass` (`Section 4.1`). -/
-def cMinE : ClassName := ⟨"MinEClass"⟩
+@[expose] def cMinE : ClassName := ⟨"MinEClass"⟩
 
 /-- Trait name `MaxETrait1` (`Listing 5`). -/
-def tMax1 : TraitName := ⟨"MaxETrait1"⟩
+@[expose] def tMax1 : TraitName := ⟨"MaxETrait1"⟩
 /-- Trait name `MaxETrait2` (`Listing 6`). -/
-def tMax2 : TraitName := ⟨"MaxETrait2"⟩
+@[expose] def tMax2 : TraitName := ⟨"MaxETrait2"⟩
 /-- Trait name `MaxETrait3` (`Listing 7`). -/
-def tMax3 : TraitName := ⟨"MaxETrait3"⟩
+@[expose] def tMax3 : TraitName := ⟨"MaxETrait3"⟩
 /-- Trait name `MaxETrait4` (`Listing 8`). -/
-def tMax4 : TraitName := ⟨"MaxETrait4"⟩
+@[expose] def tMax4 : TraitName := ⟨"MaxETrait4"⟩
 /-- Trait name `MinE` (`Listing 10`). -/
-def tMin : TraitName := ⟨"MinE"⟩
+@[expose] def tMin : TraitName := ⟨"MinE"⟩
 
 /-- Domain invariant satisfied by any valid `ObjVal` type interpretation of the `MaxE`/`MinE`
 hierarchy. -/
-def ValidDomainTy (ty : DeclName → ObjVal → Prop) : Prop :=
+@[expose] def ValidDomainTy (ty : DeclName → ObjVal → Prop) : Prop :=
   (∀ x, ty (Sum.inr cZero) x → x = .num 0) ∧
   (∀ x, ty (Sum.inr cSucc) x → ∃ k, x = .num (k + 1)) ∧
   (∀ x, ty (Sum.inr cNum) x → ∃ n, x = .num n) ∧
@@ -396,16 +538,37 @@ def ValidDomainTy (ty : DeclName → ObjVal → Prop) : Prop :=
   (∀ x, ty (Sum.inr cList) x → ∃ a t, x = .list a t)
 
 mutual
-  /-- Witness that some method in `ms₁` refines `m₂` under `FOLProof Ds`. -/
+  /-- Witness that some method in `ms₁` refines `m₂` under `FOLProof Ds` (modulo parameter
+  α-renaming per `def:mplus`). -/
   inductive FOLMethodIn (Ds : DeclTable FOLFormula) :
       MethodDecl FOLFormula → List (MethodDecl FOLFormula) → Prop where
     /-- Head of `ms₁` refines `m₂`. -/
     | head (m₁ m₂ : MethodDecl FOLFormula) (ms₁ : List (MethodDecl FOLFormula)) :
         m₂.header.name = m₁.header.name →
         m₂.header.retType = m₁.header.retType →
-        m₂.header.params = m₁.header.params →
-        FOLProof Ds m₂.header.spec.pre m₁.header.spec.pre →
-        FOLProof Ds m₁.header.spec.post m₂.header.spec.post →
+        m₂.header.paramTypes = m₁.header.paramTypes →
+        (∀ (ws : List VarName),
+          ws.length = m₂.header.params.length →
+          ws.Nodup →
+          (∀ w ∈ ws, w ≠ thisVar ∧ w ≠ resultVar ∧
+            w ∉ FOLFormula.vars m₂.header.spec.pre ∧
+            w ∉ FOLFormula.vars m₂.header.spec.post ∧
+            w ∉ FOLFormula.vars m₁.header.spec.pre ∧
+            w ∉ FOLFormula.vars m₁.header.spec.post) →
+          FOLProof Ds
+            (m₂.header.spec.pre.rename (paramRenameMap m₂.header.params ws))
+            (m₁.header.spec.pre.rename (paramRenameMap m₁.header.params ws))) →
+        (∀ (ws : List VarName),
+          ws.length = m₂.header.params.length →
+          ws.Nodup →
+          (∀ w ∈ ws, w ≠ thisVar ∧ w ≠ resultVar ∧
+            w ∉ FOLFormula.vars m₂.header.spec.pre ∧
+            w ∉ FOLFormula.vars m₂.header.spec.post ∧
+            w ∉ FOLFormula.vars m₁.header.spec.pre ∧
+            w ∉ FOLFormula.vars m₁.header.spec.post) →
+          FOLProof Ds
+            (m₁.header.spec.post.rename (paramRenameMap m₁.header.params ws))
+            (m₂.header.spec.post.rename (paramRenameMap m₂.header.params ws))) →
         FOLMethodIn Ds m₂ (m₁ :: ms₁)
     /-- Tail of `ms₁` refines `m₂`. -/
     | tail (m₁ m₂ : MethodDecl FOLFormula) (ms₁ : List (MethodDecl FOLFormula)) :
@@ -423,7 +586,8 @@ mutual
         FOLMethodsRefine Ds ms₁ ms₂ →
         FOLMethodsRefine Ds ms₁ (m₂ :: ms₂)
 
-  /-- Positive subtyping closure mirroring `InstanceOf` for `FOLFormula`. -/
+  /-- Internal subtype closure of the first-order specification model combining nominal `InstanceOf`
+  with behavioral body refinement (`RefinesBody`) for `entails_hasType_of_refinesBody`. -/
   inductive FOLSub (Ds : DeclTable FOLFormula) : DeclName → DeclName → Prop where
     /-- Reflexivity `T ⊑ T`. -/
     | refl (T : DeclName) : FOLSub Ds T T
@@ -433,7 +597,7 @@ mutual
     /-- Interface implementation `T ⊑ C`. -/
     | iface {T : DeclName} {b : TraitBody FOLFormula} {C : ClassName} :
         Ds.lookupBody? T = some b → C ∈ b.interfaces → FOLSub Ds T (Sum.inr C)
-    /-- Behavioral body refinement `T₁ ⊑ T₂`. -/
+    /-- Behavioral body refinement `T₁ ⊑ T₂` (used internally for `RefinesBody` transfer). -/
     | refine {T₁ T₂ : DeclName} {b₁ b₂ : TraitBody FOLFormula} :
         Ds.lookupBody? T₁ = some b₁ → Ds.lookupBody? T₂ = some b₂ →
         b₂.interfaces.all (fun c ↦ b₁.interfaces.contains c) = true →
@@ -477,14 +641,16 @@ end
 
 /-- Canonical `AssertionEntails` instance for `FOLFormula`. -/
 instance : AssertionEntails FOLFormula where
-  entails := FOLProof
+  entailsSet Ds := { p | FOLProof Ds p.1 p.2 }
 
 private theorem folMethodIn_of_mem {Ds : DeclTable FOLFormula}
     {m_sub m_sup : MethodDecl FOLFormula} :
     ∀ {ms_sub : List (MethodDecl FOLFormula)},
       m_sub ∈ ms_sub → RefinesMethod Ds m_sup m_sub → FOLMethodIn Ds m_sup ms_sub
-  | _ :: _, .head _, ⟨hn, hr, hp, hpre, hpost⟩ =>
-      FOLMethodIn.head _ _ _ hn hr hp hpre hpost
+  | _ :: _, .head _, ⟨hn, hr, hp, hspec⟩ =>
+      FOLMethodIn.head _ _ _ hn hr hp
+        (fun ws hlen hnd hdisj ↦ (hspec ws hlen hnd hdisj).1)
+        (fun ws hlen hnd hdisj ↦ (hspec ws hlen hnd hdisj).2)
   | _ :: _, .tail _ hm, href =>
       FOLMethodIn.tail _ _ _ (folMethodIn_of_mem hm href)
 
@@ -506,10 +672,6 @@ theorem instanceOf_imp_folSub {Ds : DeclTable FOLFormula} {T₁ T₂ : DeclName}
   | refl T => exact FOLSub.refl T
   | trans _ _ ih₁ ih₂ => exact FOLSub.trans ih₁ ih₂
   | iface hlook hmem => exact FOLSub.iface hlook hmem
-  | @refine _ _ b₁ b₂ hlook₁ hlook₂ href =>
-      have hifaces : b₂.interfaces.all (fun c ↦ b₁.interfaces.contains c) = true :=
-        List.all_eq_true.2 (fun c hc ↦ List.elem_iff.2 (href.1 c hc))
-      exact FOLSub.refine hlook₁ hlook₂ hifaces (folMethodsRefine_of_forall href.2)
 
 /-- Canonical `AssertionLogic` instance for `FOLFormula`, proved under standard Lean axioms.
 -/
@@ -527,8 +689,15 @@ instance : AssertionLogic FOLFormula where
   rename_hasType _ _ _ := rfl
   rename_varEq _ _ _ := rfl
   rename_getterEq _ _ _ _ := rfl
+  rename_comp ρ₂ ρ₁ P := by exact FOLFormula.rename_comp ρ₂ ρ₁ P
+  rename_id P := by exact FOLFormula.rename_id P
+  rename_congr_vars h := by exact FOLFormula.rename_congr_vars _ h
   entails_rename {_} ρ {_ _} := FOLProof.rename ρ
   entails_hasType_of_instanceOf h := FOLProof.subType _ (instanceOf_imp_folSub h)
+  entails_hasType_of_refinesBody hlook₁ hlook₂ href := by
+    exact FOLProof.subType _ (FOLSub.refine hlook₁ hlook₂
+      (List.all_eq_true.2 (fun c hc ↦ List.elem_iff.2 (href.1 c hc)))
+      (folMethodsRefine_of_forall href.2))
   vars_top w := by simp [AssertionSyntax.vars, AssertionSyntax.top, FOLFormula.vars]
   vars_and P Q w := by simp [AssertionSyntax.vars, AssertionSyntax.and, FOLFormula.vars]
   vars_imp P Q w := by simp [AssertionSyntax.vars, AssertionSyntax.imp, FOLFormula.vars]
@@ -546,13 +715,13 @@ end FirstOrderSpecificationLogic
 section MaxEAndMinEProgram
 
 /-- Pairwise maximum/minimum postcondition on `result` relative to `v₁` and `v₂`. -/
-def orderSpec (isMax : Bool) (v₁ v₂ : VarName) : FOLFormula :=
+@[expose] def orderSpec (isMax : Bool) (v₁ v₂ : VarName) : FOLFormula :=
   .and (.or (.varEq "result" v₁) (.varEq "result" v₂))
     (if isMax then .and (.geVar "result" v₁) (.geVar "result" v₂)
      else .and (.leVar "result" v₁) (.leVar "result" v₂))
 
 /-- Extremal-element postcondition on `listVar` (or `listVar.tail()`). -/
-def extListPost (listVar : VarName) (isMax isTail : Bool) : FOLFormula :=
+@[expose] def extListPost (listVar : VarName) (isMax isTail : Bool) : FOLFormula :=
   let memRes :=
     if isTail then .tailContainsVar listVar "result" else .containsVar listVar "result"
   let memBVar :=
@@ -561,7 +730,7 @@ def extListPost (listVar : VarName) (isMax isTail : Bool) : FOLFormula :=
   .and memRes (.forallNum (.imp memBVar cmpBVar))
 
 /-- Helper constructing a `MethodHeader FOLFormula`. -/
-def mkHeader (pre post : FOLFormula) (ret : ClassName) (m : MethodName)
+@[expose] def mkHeader (pre post : FOLFormula) (ret : ClassName) (m : MethodName)
     (params : List ParamDecl) : MethodHeader FOLFormula :=
   { spec := { pre := pre, post := post }, retType := ret, name := m, params := params }
 
@@ -572,7 +741,7 @@ theorem mkHeader_params (pre post : FOLFormula) (ret : ClassName) (m : MethodNam
   rfl
 
 /-- Header of `pred()`. -/
-def mhPred : MethodHeader FOLFormula :=
+@[expose] def mhPred : MethodHeader FOLFormula :=
   mkHeader .top (.getterEq thisVar "pred" resultVar) cNum "pred" []
 
 @[simp]
@@ -580,7 +749,7 @@ theorem mhPred_params : mhPred.params = [] :=
   rfl
 
 /-- Header of `maxWith(Num other)`. -/
-def mhMaxWith : MethodHeader FOLFormula :=
+@[expose] def mhMaxWith : MethodHeader FOLFormula :=
   mkHeader .top (orderSpec true thisVar "other") cNum "maxWith" [⟨cNum, "other"⟩]
 
 @[simp]
@@ -588,7 +757,7 @@ theorem mhMaxWith_params : mhMaxWith.params = [⟨cNum, "other"⟩] :=
   rfl
 
 /-- Header of `maxWithSucc(Succ s)`. -/
-def mhMaxWithSucc : MethodHeader FOLFormula :=
+@[expose] def mhMaxWithSucc : MethodHeader FOLFormula :=
   mkHeader (.numPos "s") (orderSpec true thisVar "s") cNum "maxWithSucc" [⟨cSucc, "s"⟩]
 
 @[simp]
@@ -596,7 +765,7 @@ theorem mhMaxWithSucc_params : mhMaxWithSucc.params = [⟨cSucc, "s"⟩] :=
   rfl
 
 /-- Header of `minWith(Num other)`. -/
-def mhMinWith : MethodHeader FOLFormula :=
+@[expose] def mhMinWith : MethodHeader FOLFormula :=
   mkHeader .top (orderSpec false thisVar "other") cNum "minWith" [⟨cNum, "other"⟩]
 
 @[simp]
@@ -604,7 +773,7 @@ theorem mhMinWith_params : mhMinWith.params = [⟨cNum, "other"⟩] :=
   rfl
 
 /-- Header of `minWithSucc(Succ s)`. -/
-def mhMinWithSucc : MethodHeader FOLFormula :=
+@[expose] def mhMinWithSucc : MethodHeader FOLFormula :=
   mkHeader (.numPos "s") (orderSpec false thisVar "s") cNum "minWithSucc" [⟨cSucc, "s"⟩]
 
 @[simp]
@@ -612,7 +781,7 @@ theorem mhMinWithSucc_params : mhMinWithSucc.params = [⟨cSucc, "s"⟩] :=
   rfl
 
 /-- Header of `size()`. -/
-def mhSize : MethodHeader FOLFormula :=
+@[expose] def mhSize : MethodHeader FOLFormula :=
   mkHeader .top (.getterEq thisVar "size" resultVar) cNum "size" []
 
 @[simp]
@@ -620,7 +789,7 @@ theorem mhSize_params : mhSize.params = [] :=
   rfl
 
 /-- Interface header of `element()`. -/
-def mhElemIface : MethodHeader FOLFormula :=
+@[expose] def mhElemIface : MethodHeader FOLFormula :=
   mkHeader (.listSizePos thisVar) (.getterEq thisVar "element" resultVar) cNum "element" []
 
 @[simp]
@@ -628,7 +797,7 @@ theorem mhElemIface_params : mhElemIface.params = [] :=
   rfl
 
 /-- Getter header of `element()`. -/
-def mhElemGetter : MethodHeader FOLFormula :=
+@[expose] def mhElemGetter : MethodHeader FOLFormula :=
   mkHeader .top (.getterEq thisVar "element" resultVar) cNum "element" []
 
 @[simp]
@@ -636,7 +805,7 @@ theorem mhElemGetter_params : mhElemGetter.params = [] :=
   rfl
 
 /-- Interface header of `tail()`. -/
-def mhTailIface : MethodHeader FOLFormula :=
+@[expose] def mhTailIface : MethodHeader FOLFormula :=
   mkHeader (.listSizeGtOne thisVar) (.tailEq thisVar resultVar) cList "tail" []
 
 @[simp]
@@ -644,7 +813,7 @@ theorem mhTailIface_params : mhTailIface.params = [] :=
   rfl
 
 /-- Getter header of `tail()`. -/
-def mhTailGetter : MethodHeader FOLFormula :=
+@[expose] def mhTailGetter : MethodHeader FOLFormula :=
   mkHeader .top (.tailEq thisVar resultVar) cList "tail" []
 
 @[simp]
@@ -652,7 +821,7 @@ theorem mhTailGetter_params : mhTailGetter.params = [] :=
   rfl
 
 /-- Header of `foldMax(MaxHandler h)`. -/
-def mhFoldMax : MethodHeader FOLFormula :=
+@[expose] def mhFoldMax : MethodHeader FOLFormula :=
   mkHeader (.listSizePos thisVar) (extListPost thisVar true false)
     cNum "foldMax" [⟨cMaxHandler, "h"⟩]
 
@@ -661,7 +830,7 @@ theorem mhFoldMax_params : mhFoldMax.params = [⟨cMaxHandler, "h"⟩] :=
   rfl
 
 /-- Header of `foldMin(MinHandler h)`. -/
-def mhFoldMin : MethodHeader FOLFormula :=
+@[expose] def mhFoldMin : MethodHeader FOLFormula :=
   mkHeader (.listSizePos thisVar) (extListPost thisVar false false)
     cNum "foldMin" [⟨cMinHandler, "h"⟩]
 
@@ -670,7 +839,7 @@ theorem mhFoldMin_params : mhFoldMin.params = [⟨cMinHandler, "h"⟩] :=
   rfl
 
 /-- Header of `maxElement(List list)` (`Listing 5`). -/
-def mhMaxElement : MethodHeader FOLFormula :=
+@[expose] def mhMaxElement : MethodHeader FOLFormula :=
   mkHeader (.listSizePos "list") (extListPost "list" true false)
     cNum "maxElement" [⟨cList, "list"⟩]
 
@@ -679,7 +848,7 @@ theorem mhMaxElement_params : mhMaxElement.params = [⟨cList, "list"⟩] :=
   rfl
 
 /-- Header of `minElement(List list)` (`Listing 10`). -/
-def mhMinElement : MethodHeader FOLFormula :=
+@[expose] def mhMinElement : MethodHeader FOLFormula :=
   mkHeader (.listSizePos "list") (extListPost "list" false false)
     cNum "minElement" [⟨cList, "list"⟩]
 
@@ -688,7 +857,7 @@ theorem mhMinElement_params : mhMinElement.params = [⟨cList, "list"⟩] :=
   rfl
 
 /-- Header of `accessHead(List list)` (`Listings 6, 7, 10`). -/
-def mhAccessHead : MethodHeader FOLFormula :=
+@[expose] def mhAccessHead : MethodHeader FOLFormula :=
   mkHeader (.listSizePos "list") (.getterEq "list" "element" resultVar)
     cNum "accessHead" [⟨cList, "list"⟩]
 
@@ -701,7 +870,7 @@ theorem mhAccessHead_name : mhAccessHead.name = "accessHead" :=
   rfl
 
 /-- Header of `maxTail(List list)` (`Listings 6, 8`). -/
-def mhMaxTail : MethodHeader FOLFormula :=
+@[expose] def mhMaxTail : MethodHeader FOLFormula :=
   mkHeader (.listSizeGtOne "list") (extListPost "list" true true)
     cNum "maxTail" [⟨cList, "list"⟩]
 
@@ -710,22 +879,22 @@ theorem mhMaxTail_params : mhMaxTail.params = [⟨cList, "list"⟩] :=
   rfl
 
 /-- Helper constructing a tagged marker interface body. -/
-def mkTagIface (m : MethodName) : TraitBody FOLFormula :=
+@[expose] def mkTagIface (m : MethodName) : TraitBody FOLFormula :=
   { isInterface := true
     interfaces := []
     methods := [⟨mkHeader .top .top cNum m [], none⟩] }
 
 /-- Body of `ZeroTag` interface. -/
-def bZeroTag : TraitBody FOLFormula := mkTagIface "zeroTag"
+@[expose] def bZeroTag : TraitBody FOLFormula := mkTagIface "zeroTag"
 /-- Body of `SuccTag` interface. -/
-def bSuccTag : TraitBody FOLFormula := mkTagIface "succTag"
+@[expose] def bSuccTag : TraitBody FOLFormula := mkTagIface "succTag"
 /-- Body of `SingleTag` interface. -/
-def bSingleTag : TraitBody FOLFormula := mkTagIface "singleTag"
+@[expose] def bSingleTag : TraitBody FOLFormula := mkTagIface "singleTag"
 /-- Body of `ConsTag` interface. -/
-def bConsTag : TraitBody FOLFormula := mkTagIface "consTag"
+@[expose] def bConsTag : TraitBody FOLFormula := mkTagIface "consTag"
 
 /-- Body of `Num` interface. -/
-def bNum : TraitBody FOLFormula :=
+@[expose] def bNum : TraitBody FOLFormula :=
   { isInterface := true
     interfaces := []
     methods :=
@@ -737,7 +906,7 @@ theorem bNum_methods :
   rfl
 
 /-- Body of `Zero` class. -/
-def bZero : TraitBody FOLFormula :=
+@[expose] def bZero : TraitBody FOLFormula :=
   { isInterface := false
     interfaces := [cNum, cZeroTag]
     methods :=
@@ -757,7 +926,7 @@ theorem bZero_methods :
   rfl
 
 /-- Body of `Succ` class. -/
-def bSucc : TraitBody FOLFormula :=
+@[expose] def bSucc : TraitBody FOLFormula :=
   { isInterface := false
     interfaces := [cNum, cSuccTag]
     methods :=
@@ -787,7 +956,7 @@ theorem bSucc_methods :
   rfl
 
 /-- Body of `List` interface. -/
-def bList : TraitBody FOLFormula :=
+@[expose] def bList : TraitBody FOLFormula :=
   { isInterface := true
     interfaces := []
     methods :=
@@ -801,7 +970,7 @@ theorem bList_methods :
   rfl
 
 /-- Body of `SingleList` class. -/
-def bSingleList : TraitBody FOLFormula :=
+@[expose] def bSingleList : TraitBody FOLFormula :=
   { isInterface := false
     interfaces := [cList, cSingleTag]
     methods :=
@@ -823,7 +992,7 @@ theorem bSingleList_methods :
   rfl
 
 /-- Body of `ConsList` class. -/
-def bConsList : TraitBody FOLFormula :=
+@[expose] def bConsList : TraitBody FOLFormula :=
   { isInterface := false
     interfaces := [cList, cConsTag]
     methods :=
@@ -855,7 +1024,7 @@ theorem bConsList_methods :
   rfl
 
 /-- Body of `MaxHandler` interface. -/
-def bMaxHandler : TraitBody FOLFormula :=
+@[expose] def bMaxHandler : TraitBody FOLFormula :=
   { isInterface := true
     interfaces := []
     methods := [⟨mhAccessHead, none⟩, ⟨mhMaxTail, none⟩] }
@@ -865,7 +1034,7 @@ theorem bMaxHandler_methods :
   rfl
 
 /-- Body of `MinHandler` interface exposing `accessHead` and `minElement`. -/
-def bMinHandler : TraitBody FOLFormula :=
+@[expose] def bMinHandler : TraitBody FOLFormula :=
   { isInterface := true
     interfaces := []
     methods := [⟨mhAccessHead, none⟩, ⟨mhMinElement, none⟩] }
@@ -875,14 +1044,14 @@ theorem bMinHandler_methods :
   rfl
 
 /-- Initial abstract trait `MaxETrait1` (`Listing 5`). -/
-def maxETrait1 : TraitBody FOLFormula :=
+@[expose] def maxETrait1 : TraitBody FOLFormula :=
   { isInterface := false
     interfaces := []
     methods := [⟨mhMaxElement, none⟩] }
 
 /-- Step-1 trait `MaxETrait2` (`Listing 6`) implementing `maxElement` via abstract `accessHead`
 and `maxTail`. -/
-def maxETrait2 : TraitBody FOLFormula :=
+@[expose] def maxETrait2 : TraitBody FOLFormula :=
   { isInterface := false
     interfaces := [cMaxHandler]
     methods :=
@@ -898,7 +1067,7 @@ theorem maxETrait2_methods :
   rfl
 
 /-- Step-2 trait `MaxETrait3` (`Listing 7`) implementing `accessHead`. -/
-def maxETrait3 : TraitBody FOLFormula :=
+@[expose] def maxETrait3 : TraitBody FOLFormula :=
   { isInterface := false
     interfaces := []
     methods :=
@@ -910,7 +1079,7 @@ theorem maxETrait3_methods :
   rfl
 
 /-- Step-3 trait `MaxETrait4` (`Listing 8`) implementing `maxTail` via recursive `maxElement`. -/
-def maxETrait4 : TraitBody FOLFormula :=
+@[expose] def maxETrait4 : TraitBody FOLFormula :=
   { isInterface := false
     interfaces := []
     methods :=
@@ -927,7 +1096,7 @@ theorem maxETrait4_methods :
 
 /-- Flattened body of class `MaxE = MaxETrait1 + MaxETrait2 + MaxETrait3 + MaxETrait4`
 (`Listing 9`). -/
-def maxEClassBody : TraitBody FOLFormula :=
+@[expose] def maxEClassBody : TraitBody FOLFormula :=
   { isInterface := false
     interfaces := [cMaxHandler]
     methods :=
@@ -938,7 +1107,7 @@ def maxEClassBody : TraitBody FOLFormula :=
 
 /-- Reusable `MinE` trait (`Listing 10`) implementing `minElement` directly (without introducing an
 auxiliary `minTail` method) and declaring abstract `accessHead`. -/
-def minETrait : TraitBody FOLFormula :=
+@[expose] def minETrait : TraitBody FOLFormula :=
   { isInterface := false
     interfaces := [cMinHandler]
     methods :=
@@ -952,7 +1121,7 @@ theorem minETrait_methods :
   rfl
 
 /-- Flattened body of class `MinEClass = MinE + MaxETrait3` (`Section 4.1`, line 834). -/
-def minEClassBody : TraitBody FOLFormula :=
+@[expose] def minEClassBody : TraitBody FOLFormula :=
   { isInterface := false
     interfaces := [cMinHandler]
     methods :=
@@ -960,7 +1129,7 @@ def minEClassBody : TraitBody FOLFormula :=
         ⟨mhAccessHead, some (.methodCall (.var "list") "element" [])⟩ ] }
 
 /-- Source declaration list for the complete `MaxE` and `MinE` program. -/
-def maxEProgramDecls : List (DeclItem FOLFormula) :=
+@[expose] def maxEProgramDecls : List (DeclItem FOLFormula) :=
   [ ⟨Sum.inr cZeroTag, .body bZeroTag⟩,
     ⟨Sum.inr cSuccTag, .body bSuccTag⟩,
     ⟨Sum.inr cSingleTag, .body bSingleTag⟩,
@@ -1009,7 +1178,7 @@ theorem maxEProgramDecls_def :
   rfl
 
 /-- Flattened declaration table `Ds'` of `maxEProgramDecls`. -/
-def maxEFlatTable : DeclTable FOLFormula :=
+@[expose] def maxEFlatTable : DeclTable FOLFormula :=
   [ ⟨Sum.inr cZeroTag, bZeroTag⟩,
     ⟨Sum.inr cSuccTag, bSuccTag⟩,
     ⟨Sum.inr cSingleTag, bSingleTag⟩,

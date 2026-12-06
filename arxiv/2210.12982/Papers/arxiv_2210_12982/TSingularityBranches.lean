@@ -21,8 +21,8 @@ import Mathlib.Tactic.Ring
 # Continued Fractions on Fibonacci/Pell Branches, Partial Quotients, and Flip Symmetry
 
 Section 7, Part IB (lines 1846–2035) of Markus Perling, *Unfocused notes on the Markoff equation
-and T-Singularities* (`arXiv:2210.12982v1`), plus reversal-sum flip symmetry (`Prop. 7.5`
-`\label{fibpellcontfrac}`, `Prop. 7.6` `\label{fibpellmutcontfrac}`, `Cor. 7.7`).
+and T-Singularities* (`arXiv:2210.12982v1`), plus reversal-sum flip symmetry (Prop. 7.5,
+Cor. 7.6, Cor. 7.7).
 
 ## Main declarations & source correspondence
 - Cyclic repetition & insertion: `cyclicRepeat`, `insertAt1`, `example_fib_cf_list`,
@@ -32,12 +32,16 @@ and T-Singularities* (`arXiv:2210.12982v1`), plus reversal-sum flip symmetry (`P
   `tSingCF_zipWith_add_reverse_flip`.
 - Partial quotients & subtrees: `mem_tSingCF_subset`, `isChain_ne_tSingCF`, `tSingCF_pell_subtree`,
   `four_mem_tSingCF_iff`, `five_mem_tSingCF_iff`, `tSingCF_f_eq_five_entries`,
-  `tSingCF_pell_subtree_iff`, `tSingCF_fibonacci_subtree_iff`, `cor_7_7_paper_counterexample`.
+  `tSingCF_pell_subtree_iff`, `tSingCF_pell_subtree_or_root_iff`, `tSingCF_fibonacci_subtree_iff`,
+  `cor_7_7_paper_counterexample`.
 
 ## Formalization Notes
-- Corollary 7.7(iii)–(iv) (`arXiv:2210.12982v1`, lines 1966–1972): `p = .L :: replicate k .R`
+- Corollary 7.7(iii)–(iv) (`arXiv:2210.12982v1`, lines 1961–1975): `p = .L :: replicate k .R`
   (`k ≥ 1`, e.g. `(13, 194, 5)` with `[6, 3, 1, 6, 8, 1, 3, 6]`) is in the `(1, 13, 5)` subtree
   with `g > 13` yet has entries in `{1, 3, 6, 8}`, refuting `(iii)` and `(iv)`.
+  For `(iv)`, `tSingCF_pell_subtree_iff` assumes `p ≠ []` and `(markoffAt p).f ≠ 5`, while
+  `tSingCF_pell_subtree_or_root_iff` includes the root `(1, 5, 2)` (`tSingCF = [6, 4]`) under
+  `(markoffAt p).f ≠ 5` alone.
 -/
 public section
 namespace Papers.arxiv_2210_12982
@@ -190,7 +194,7 @@ private lemma fib_cf_eq : ∀ k : ℕ, tSingCF (markoffAt (replicate (k + 1) .L)
       simpa [show fibInt 3 = 2 from rfl] using
         (fibonacci_pell_t_weights (n := 3) (by omega)).1.2.2.2.2.1
     rw [replicate_one, show insertAt1 3 3 ([6] ++ cyclicRepeat [1, 5] 1 ++ [6]) = [6, 1, 3, 6] by
-      decide]
+      decide, tSingCF_def]
     refine canonicalCFNat_eq_of_isCanonicalCF ⟨by simp, by decide, Or.inr fun _ ↦ by norm_num⟩ ?_
     rw [show (markoffAt [.L]).g = 13 from rfl, hwG]; norm_num [cfNat_def]
   | k + 1 => by
@@ -774,6 +778,16 @@ theorem tSingCF_pell_subtree_iff {p : TreePath} (hp : p ≠ []) (hf5 : (markoffA
   exfalso; exact hf5 ((markoffAt_f_eq_five_iff (.L :: q)).mpr ⟨q.length, by
     rw [← repR_noL fun hL ↦ by
       have := hsub 5 ((five_mem_tSingCF_iff (.L :: q)).mpr ⟨q, rfl, hL⟩); simp at this]⟩)
+/-- Root-inclusive Pell-subtree equivalence for `(markoffAt p).f ≠ 5`: the root `(1, 5, 2)`
+(`p = []`) has `tSingCF = [6, 4]`, so `p = [] ∨ ∃ q, p = .R :: q` holds without `p ≠ []`. -/
+theorem tSingCF_pell_subtree_or_root_iff {p : TreePath} (hf5 : (markoffAt p).f ≠ 5) :
+    ((p = [] ∨ ∃ q, p = .R :: q) ↔ 4 ∈ tSingCF (markoffAt p)) ∧
+      (4 ∈ tSingCF (markoffAt p) ↔
+        ∀ x ∈ tSingCF (markoffAt p), x ∈ ({1, 3, 4, 6, 8} : Finset ℕ)) := by
+  refine ⟨(four_mem_tSingCF_iff p).symm, ?_⟩
+  rcases eq_or_ne p [] with rfl | hp
+  · simp [tSingCF_rootTriple]
+  · exact (tSingCF_pell_subtree_iff hp hf5).2
 /-- Repaired Fibonacci-subtree equivalence for `(markoffAt p).g > 13` with `(markoffAt p).f ≠ 5`. -/
 theorem tSingCF_fibonacci_subtree_iff {p : TreePath} (hg : 13 < (markoffAt p).g) (hf5 : (markoffAt
   p).f ≠ 5) : ((∃ q, p = .L :: q) ↔ 5 ∈ tSingCF (markoffAt p)) ∧ (5 ∈ tSingCF (markoffAt p) ↔ ∀ x ∈

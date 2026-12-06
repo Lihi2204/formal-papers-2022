@@ -1,0 +1,56 @@
+/paperlib:
+total 9
+drwxrwxr-x 1 leanuser 317070  200 Dec  6 13:28 .
+drwxrwxrwx 1 root     root    120 Dec  6 13:28 ..
+drwxrwxr-x 1 leanuser 317070  100 Dec  6 13:30 .lake
+drwxrwxr-x 1 leanuser 317070  200 Dec  6 13:28 PaperLib
+-rw-r--r-- 1 leanuser 317070  746 Jan  1  1970 PaperLib.lean
+drwxrwxr-x 1 leanuser 317070   60 Dec  6 13:28 google-release
+-rw-r--r-- 1 leanuser 317070 4167 Jan  1  1970 lake-manifest.json
+-rw-r--r-- 1 leanuser 317070 2050 Jan  1  1970 lakefile.toml
+-rw-r--r-- 1 leanuser 317070   25 Jan  1  1970 lean-toolchain
+drwxrwxr-x 1 leanuser 317070  220 Dec  6 13:34 scripts
+
+/paperlib/scripts:
+total 264
+drwxrwxr-x 1 leanuser 317070   220 Dec  6 13:34 .
+drwxrwxr-x 1 leanuser 317070   200 Dec  6 13:28 ..
+-rw-r--r-- 1 leanuser 317070 15914 Jan  1  1970 Axioms.lean
+-rw-r--r-- 1 leanuser 317070  2693 Jan  1  1970 Cache.lean
+-rw-r--r-- 1 leanuser 317070 11145 Jan  1  1970 KernelCheck.lean
+-rw-r--r-- 1 leanuser 317070  7857 Jan  1  1970 ModuleSystem.lean
+drwxrwxr-x 1 leanuser 317070    60 Dec  6 13:34 __pycache__
+-rw-r--r-- 1 leanuser 317070 49404 Jan  1  1970 audit_env_v2.lean
+-rw-r--r-- 1 leanuser 317070 98344 Jan  1  1970 formalization_yaml.py
+-rw-r--r-- 1 leanuser 317070 54044 Jan  1  1970 google_status.py
+-rw-r--r-- 1 leanuser 317070 28316 Jan  1  1970 runLinter.lean
+/home/leanuser/.cache/uv/archive-v0/Oa9-Spgh32mX_mo6lBM-2/jsonschema_specifications/schemas/draft3/metaschema.json
+/home/leanuser/.cache/uv/archive-v0/Oa9-Spgh32mX_mo6lBM-2/jsonschema_specifications/schemas/draft201909/metaschema.json
+/home/leanuser/.cache/uv/archive-v0/Oa9-Spgh32mX_mo6lBM-2/jsonschema_specifications/schemas/draft4/metaschema.json
+/home/leanuser/.cache/uv/archive-v0/Oa9-Spgh32mX_mo6lBM-2/jsonschema_specifications/schemas/draft7/metaschema.json
+/home/leanuser/.cache/uv/archive-v0/Oa9-Spgh32mX_mo6lBM-2/jsonschema_specifications/schemas/draft6/metaschema.json
+/home/leanuser/.cache/uv/archive-v0/Oa9-Spgh32mX_mo6lBM-2/jsonschema_specifications/schemas/draft202012/metaschema.json
+/home/leanuser/.cache/uv/archive-v0/ZUWLnF7YsobkZspqOUmiI/setuptools/config/distutils.schema.json
+/home/leanuser/.cache/uv/archive-v0/ZUWLnF7YsobkZspqOUmiI/setuptools/config/setuptools.schema.json
+/home/leanuser/.local/share/uv/tools/lean-lsp-mcp/lib/python3.14/site-packages/jsonschema_specifications/schemas/draft6/metaschema.json
+/home/leanuser/.local/share/uv/tools/lean-lsp-mcp/lib/python3.14/site-packages/jsonschema_specifications/schemas/draft4/metaschema.json
+/home/leanuser/.local/share/uv/tools/lean-lsp-mcp/lib/python3.14/site-packages/jsonschema_specifications/schemas/draft202012/metaschema.json
+/home/leanuser/.local/share/uv/tools/lean-lsp-mcp/lib/python3.14/site-packages/jsonschema_specifications/schemas/draft3/metaschema.json
+/home/leanuser/.local/share/uv/tools/lean-lsp-mcp/lib/python3.14/site-packages/jsonschema_specifications/schemas/draft7/metaschema.json
+/home/leanuser/.local/share/uv/tools/lean-lsp-mcp/lib/python3.14/site-packages/jsonschema_specifications/schemas/draft201909/metaschema.json
+/root/.cache/uv/archive-v0/dzXT45vJlNGNbdjkASsPi/jsonschema_specifications/schemas/draft6/metaschema.json
+/root/.cache/uv/archive-v0/dzXT45vJlNGNbdjkASsPi/jsonschema_specifications/schemas/draft4/metaschema.json
+/root/.cache/uv/archive-v0/dzXT45vJlNGNbdjkASsPi/jsonschema_specifications/schemas/draft202012/metaschema.json
+/root/.cache/uv/archive-v0/dzXT45vJlNGNbdjkASsPi/jsonschema_specifications/schemas/draft3/metaschema.json
+/root/.cache/uv/archive-v0/dzXT45vJlNGNbdjkASsPi/jsonschema_specifications/schemas/draft201909/metaschema.json
+/root/.cache/uv/archive-v0/dzXT45vJlNGNbdjkASsPi/jsonschema_specifications/schemas/draft7/metaschema.json
+/usr/local/lib/python3.14/site-packages/jsonschema_specifications/schemas/draft201909/metaschema.json
+/usr/local/lib/python3.14/site-packages/jsonschema_specifications/schemas/draft7/metaschema.json
+/usr/local/lib/python3.14/site-packages/jsonschema_specifications/schemas/draft3/metaschema.json
+/usr/local/lib/python3.14/site-packages/jsonschema_specifications/schemas/draft4/metaschema.json
+/usr/local/lib/python3.14/site-packages/jsonschema_specifications/schemas/draft202012/metaschema.json
+/usr/local/lib/python3.14/site-packages/jsonschema_specifications/schemas/draft6/metaschema.json
+/usr/share/iso-codes/json/schema-3166-2.json
+/usr/share/iso-codes/json/schema-3166-3.json
+/usr/share/iso-codes/json/schema-15924.json
+/usr/share/iso-codes/json/schema-4217.json

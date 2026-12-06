@@ -60,7 +60,7 @@ Minor print typos in Appendix B.1 (`lines 1954, 1960`) are excluded; the exact c
 identity (`lines 1943–1948`) holds identically.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,7 +78,7 @@ def stdNormCDF (x : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `stdNormCDF`. -/
 theorem stdNormCDF_def (x : ℝ) :
-    stdNormCDF x = cdf (gaussianReal 0 1) x :=
+    stdNormCDF x = cdf (gaussianReal 0 1) x := by
   rfl
 
 /-- Representation of `stdNormCDF` via the error function. -/
@@ -138,7 +138,7 @@ def discountH (σ t : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `discountH`. -/
 theorem discountH_def (σ t : ℝ) :
-    discountH σ t = 2 * stdNormCDF (σ * (1 - t) / 2) - 1 :=
+    discountH σ t = 2 * stdNormCDF (σ * (1 - t) / 2) - 1 := by
   rfl
 
 /-- Representation of `discountH` via the error function $\mathrm{erf}(\sigma(1-t)/(2\sqrt{2}))$. -/
@@ -192,7 +192,7 @@ def discountHDeriv (σ t : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `discountHDeriv`. -/
 theorem discountHDeriv_def (σ t : ℝ) :
-    discountHDeriv σ t = -(σ / √(2 * π)) * Real.exp (-(σ ^ 2 * (1 - t) ^ 2 / 8)) :=
+    discountHDeriv σ t = -(σ / √(2 * π)) * Real.exp (-(σ ^ 2 * (1 - t) ^ 2 / 8)) := by
   rfl
 
 /-- Exact derivative of `discountH σ` at every $t \in \mathbb{R}$. -/
@@ -263,7 +263,7 @@ def discountHSecondDeriv (σ t : ℝ) : ℝ :=
 /-- Unfolding lemma for `discountHSecondDeriv`. -/
 theorem discountHSecondDeriv_def (σ t : ℝ) :
     discountHSecondDeriv σ t =
-      -(σ ^ 3 * (1 - t) / (4 * √(2 * π))) * Real.exp (-(σ ^ 2 * (1 - t) ^ 2 / 8)) :=
+      -(σ ^ 3 * (1 - t) / (4 * √(2 * π))) * Real.exp (-(σ ^ 2 * (1 - t) ^ 2 / 8)) := by
   rfl
 
 /-- Exact derivative of `discountHDeriv σ`. -/
@@ -445,7 +445,7 @@ def discountG (σ t : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `discountG`. -/
 theorem discountG_def (σ t : ℝ) :
-    discountG σ t = ∫ u in (0 : ℝ)..t, discountH σ u :=
+    discountG σ t = ∫ u in (0 : ℝ)..t, discountH σ u := by
   rfl
 
 /-- At $t = 0$, $g(0) = 0$. -/
@@ -688,7 +688,7 @@ def etaRatio (σ t : ℝ) : ℝ :=
 
 /-- Unfolding lemma for `etaRatio`. -/
 theorem etaRatio_def (σ t : ℝ) :
-    etaRatio σ t = -discountHDeriv σ t / (discountH σ t) ^ 2 :=
+    etaRatio σ t = -discountHDeriv σ t / (discountH σ t) ^ 2 := by
   rfl
 
 /-- For $\sigma > 0$ and $t < 1$, $\eta(t) > 0$. -/

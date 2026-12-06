@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 # Simplex Volume Evaluation of the Iterated Taylor Remainder
 
-Formalization of Section 3.2 (`TaylorLatex.tex:272-308`, Eqs. `\label{A_int}` and `\label{lastInt}`)
+Formalization of Section 3.2 (`TaylorLatex.tex:272-308`, Eqs. (31) and (34))
 of Christopher Thron, *Proving Taylor's Theorem from the Fundamental Theorem of Calculus by
 Fixed-point Iteration* (`arXiv:2211.01318v1`).
 
@@ -44,21 +44,21 @@ Fixed-point Iteration* (`arXiv:2211.01318v1`).
 - `Papers.arxiv_2211_01318.taylorRemainder_eq_volume_integral`: volume-integral representation of
   $R_N(x)$.
 - `Papers.arxiv_2211_01318.lastInt_printed_counterexample`: counterexample showing that the
-  printed factor $(t-a)^N/N!$ in Eq. `\label{lastInt}` (`TaylorLatex.tex:304`) differs from the
+  printed factor $(t-a)^N/N!$ in Eq. (34) (`TaylorLatex.tex:304`) differs from the
   true cross-section volume $(x-t)^N/N!$.
 
 ## Source correspondence
 
-- `\label{A_int}` (`TaylorLatex.tex:275-290`): `cubeSet`, `orderSimplex`, `antitoneSimplex`,
+- Eq. (31) (`TaylorLatex.tex:275-290`): `cubeSet`, `orderSimplex`, `antitoneSimplex`,
   `permOrderSimplex`, `cubeSet_eq_iUnion_permOrderSimplex`,
   `volume_permOrderSimplex_inter_eq_zero`, `volume_orderSimplex_three`,
   `volume_orderSimplex_toReal`, `volume_antitoneSimplex_toReal`, `setIntegral_antitoneSimplex_one`.
-- Slice & volume integral (`TaylorLatex.tex:292-308`, Eq. `\label{lastInt}`): `slicedSimplex`,
+- Slice & volume integral (`TaylorLatex.tex:292-308`, Eq. (34)): `slicedSimplex`,
   `mem_antitoneSimplex_snoc_iff`, `volume_slicedSimplex_toReal`, `setIntegral_slicedSimplex_const`,
   `taylorRemainder_eq_volume_integral`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_01318
 
@@ -67,6 +67,7 @@ open MeasureTheory Set Filter
 /-! ### Cube $[a,x]^n$ and ordered simplices (`TaylorLatex.tex:275-286`) -/
 
 /-- The $n$-dimensional cube $[a,x]^n \subset \mathbb{R}^n$. -/
+@[nolint defsWithUnderscore]
 def cubeSet (n : ℕ) (a x : ℝ) : Set (Fin n → ℝ) :=
   {t | ∀ i, a ≤ t i ∧ t i ≤ x}
 
@@ -87,6 +88,7 @@ theorem volume_cubeSet (n : ℕ) {a x : ℝ} (hax : a ≤ x) :
   simp [ENNReal.ofReal_pow (sub_nonneg.mpr hax)]
 
 /-- Monotone $n$-simplex $\{t \in [a,x]^n \mid t_0 \le t_1 \le \dots \le t_{n-1}\}$. -/
+@[nolint defsWithUnderscore]
 def orderSimplex (n : ℕ) (a x : ℝ) : Set (Fin n → ℝ) :=
   {t | (∀ i, a ≤ t i ∧ t i ≤ x) ∧ Monotone t}
 
@@ -105,6 +107,7 @@ theorem measurableSet_orderSimplex (n : ℕ) (a x : ℝ) : MeasurableSet (orderS
 /-- Antitone $n$-simplex
 $\mathtt{S}_n := \{t \in [a,x]^n \mid a \le t_{n-1} \le \dots \le t_0 \le x\}$
 (`TaylorLatex.tex:276`). -/
+@[nolint defsWithUnderscore]
 def antitoneSimplex (n : ℕ) (a x : ℝ) : Set (Fin n → ℝ) :=
   {t | (∀ i, a ≤ t i ∧ t i ≤ x) ∧ Antitone t}
 
@@ -139,6 +142,7 @@ theorem volume_antitoneSimplex_eq_orderSimplex (n : ℕ) (a x : ℝ) :
 
 /-- The permutation simplex $\{t \in [a,x]^n \mid \mathrm{Monotone}(t \circ \sigma)\}$
 (`TaylorLatex.tex:278-286`). -/
+@[nolint defsWithUnderscore]
 def permOrderSimplex (n : ℕ) (a x : ℝ) (σ : Equiv.Perm (Fin n)) : Set (Fin n → ℝ) :=
   {t | (∀ i, a ≤ t i ∧ t i ≤ x) ∧ Monotone (t ∘ σ)}
 
@@ -214,7 +218,7 @@ theorem volume_permOrderSimplex_inter_eq_zero (n : ℕ) (a x : ℝ)
   refine measure_mono_null hsub (measure_iUnion_null fun p ↦ ?_)
   exact volume_coordEq_hyperplane_zero p.2
 
-/-! ### Simplex volume formula (`\label{A_int}`, `TaylorLatex.tex:289`) -/
+/-! ### Simplex volume formula (Eq. (31), `TaylorLatex.tex:289`) -/
 
 private lemma measure_biUnion_null_inter {α ι : Type*} [MeasurableSpace α] (μ : Measure α)
     (s : Finset ι) (A : ι → Set α) (hmeas : ∀ i ∈ s, MeasurableSet (A i))
@@ -255,7 +259,7 @@ theorem factorial_mul_volume_orderSimplex (n : ℕ) {a x : ℝ} (hax : a ≤ x) 
     Fintype.card_fin, nsmul_eq_mul] at hsum
   exact hsum.symm
 
-/-- Volume of the monotone $n$-simplex (`\label{A_int}`, `TaylorLatex.tex:289`):
+/-- Volume of the monotone $n$-simplex (Eq. (31), `TaylorLatex.tex:289`):
 $\mathrm{Vol}(\mathtt{S}_n) = \frac{(x-a)^n}{n!}$. -/
 theorem volume_orderSimplex_toReal (n : ℕ) {a x : ℝ} (hax : a ≤ x) :
     (volume (orderSimplex n a x)).toReal = (x - a) ^ n / (Nat.factorial n) := by
@@ -265,7 +269,7 @@ theorem volume_orderSimplex_toReal (n : ℕ) {a x : ℝ} (hax : a ≤ x) :
   have hfac : (Nat.factorial n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
   exact (eq_div_iff hfac).mpr (by simpa [mul_comm] using h)
 
-/-- Volume of the antitone $n$-simplex $\mathtt{S}_n$ (`\label{A_int}`, `TaylorLatex.tex:289`):
+/-- Volume of the antitone $n$-simplex $\mathtt{S}_n$ (Eq. (31), `TaylorLatex.tex:289`):
 $\mathrm{Vol}(\mathtt{S}_n) = \frac{(x-a)^n}{n!}$. -/
 theorem volume_antitoneSimplex_toReal (n : ℕ) {a x : ℝ} (hax : a ≤ x) :
     (volume (antitoneSimplex n a x)).toReal = (x - a) ^ n / (Nat.factorial n) := by
@@ -290,6 +294,7 @@ theorem setIntegral_antitoneSimplex_one (n : ℕ) {a x : ℝ} (hax : a ≤ x) :
 
 /-- The $N$-dimensional sliced simplex
 $\mathtt{S}'_N(t) := \{t \le s_{N-1} \le \dots \le s_0 \le x\}$ (`TaylorLatex.tex:297`). -/
+@[nolint defsWithUnderscore]
 def slicedSimplex (N : ℕ) (t x : ℝ) : Set (Fin N → ℝ) :=
   antitoneSimplex N t x
 
@@ -333,7 +338,7 @@ theorem setIntegral_slicedSimplex_const (N : ℕ) (f : ℝ → ℝ) {t x : ℝ} 
       iteratedDeriv (N + 1) f t * ((x - t) ^ N / (Nat.factorial N)) := by
   rw [setIntegral_const, smul_eq_mul, Measure.real, volume_slicedSimplex_toReal N htx, mul_comm]
 
-/-- Volume-integral evaluation of the Taylor remainder (repaired Eq. `\label{lastInt}`,
+/-- Volume-integral evaluation of the Taylor remainder (repaired Eq. (34),
 `TaylorLatex.tex:300-308`):
 $R_N(x) = \int_a^x \left(\int_{s \in \mathtt{S}'_N(t)} f^{(N+1)}(t)\,ds\right) dt =
 \int_a^x f^{(N+1)}(t)\frac{(x-t)^N}{N!}\,dt$. -/
@@ -363,7 +368,7 @@ private lemma iteratedDeriv_two_cube (t : ℝ) :
   rw [iteratedDeriv_succ, iteratedDeriv_one_cube]
   exact (hasDerivAt_three_sq t).deriv
 
-/-- Counterexample to the printed factor $(t-a)^N/N!$ in Eq. `\label{lastInt}`
+/-- Counterexample to the printed factor $(t-a)^N/N!$ in Eq. (34)
 (`TaylorLatex.tex:304`, `arXiv:2211.01318v1`): for $f(t) = t^3$, $N = 1$, $a = 0$, $x = 1$,
 the true remainder is $R_1(1) = 1$ whereas
 $\int_0^1 f''(t)\frac{(t-0)^1}{1!}\,dt = \int_0^1 6t^2\,dt = 2$. -/

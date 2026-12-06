@@ -638,7 +638,6 @@ theorem isAdmissibleControl_def (pi : ℝ → ℝ) :
   rfl
 
 /-- Equivalence characterization of `IsAdmissibleControl`. -/
-@[simp]
 theorem isAdmissibleControl_iff {pi : ℝ → ℝ} :
     IsAdmissibleControl pi ↔
       (∀ t ∈ Icc (0 : ℝ) 1, pi t ∈ Icc (0 : ℝ) 1) ∧

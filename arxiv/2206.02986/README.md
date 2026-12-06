@@ -23,7 +23,7 @@ with the corresponding amended theorem proved under standard Lean axioms.
 
 - **Source location**:
   `On_a_framework_of_data_assimilation_for_neuronal_networks.tex`, lines 506–552 (`(R1)`–`(R4)`,
-  Theorem 1) and lines 810–905 (S3 Appendix), in `arXiv:2206.02986v1`.
+  Theorem 1) and lines 810–907 (S3 Appendix), in `arXiv:2206.02986v1`.
 - **Source statement**:
   Under conditions `(R1)`–`(R4)`, any solution $\hat{h}_{n,m}$ of the score equation
   $\partial_h L_{n,m}(h) = 0$ converges in probability to the true hyperparameter
@@ -59,7 +59,7 @@ with the corresponding amended theorem proved under standard Lean axioms.
 
 - **Source location**:
   `On_a_framework_of_data_assimilation_for_neuronal_networks.tex`, lines 506–547 (`(R1)`–`(R3)`)
-  and lines 855–905 (Bartlett identity, S3 Appendix), in `arXiv:2206.02986v1`.
+  and lines 851–907 (Bartlett identity, S3 Appendix), in `arXiv:2206.02986v1`.
 - **Source argument**:
   In `S3 Appendix`, the Hellinger-$L^2$ expectation inequality
   (`abs_integral_mul_sub_le_two_mul_hellingerDist`) and Chebyshev's inequality are applied to
@@ -79,16 +79,19 @@ with the corresponding amended theorem proved under standard Lean axioms.
 - **Machine-checked counterexample**:
   `Papers.arxiv_2206_02986.s3_secondDeriv_log_not_memLp_two_counterexample`
   (`Papers/arxiv_2206_02986/GaussianLocationModel.lean`) exhibits an explicit smooth positive
-  normalized countable Gaussian scale-location mixture `s3ScaleMixturePdf` on $\mathbb{R}$
-  satisfying `(R1)`–`(R3)` around $\tilde{h} = 0$ (including integrable $L^1$ envelopes for
-  $\partial_h p$ and $\partial_h^2 p$, positive Fisher information, and finite fourth score moment)
-  for which $\int (\partial_h^2 \log p(0, y))^2 p(0, y)\,dy = +\infty$.
+  normalized Gaussian scale-location mixture `s3ScaleMixturePdf` on $\mathbb{R}$ satisfying `(R1)`
+  ($C^3$ smoothness, positivity, unit integral), `(R2)` (integrable $L^1$ envelopes `fDom`, `gDom`
+  for $\partial_h p$ and $\partial_h^2 p$ and a uniform third log-derivative envelope $H$ integrable
+  against $p(0, \cdot)$), and `(R3)` at $\tilde{h} = 0$ (positive Fisher information and finite
+  fourth score moment) for which $\int (\partial_h^2 \log p(0, y))^2 p(0, y)\,dy = +\infty$.
 - **Amended formalization**:
   `Papers.arxiv_2206_02986.abs_integral_secondDeriv_log_add_fisherInfo_le` and
   `Papers.arxiv_2206_02986.mleHyperparam_tendstoInProbability`
   (`Papers/arxiv_2206_02986/AsymptoticConsistency.lean`) include the explicit uniform $L^2$ bound
   on $\partial_h^2 \log p_m(\tilde{h}, \cdot)$ under both $p_m(\tilde{h}, \cdot)$ and
-  $p_m^{\mathrm{true}}$.
+  $p_m^{\mathrm{true}}$, together with the mean-convergence hypothesis `hH_tendsto`
+  ($\int H(y) p_m^{\mathrm{true}}(y)\,d\nu \to \int H(y) p_{\lim}(y)\,d\nu$) that makes `(R2)`'s
+  $\mathbb{E}_Y[H(Y)] < \infty$ well-posed when $Y_i \sim p_m^{\mathrm{true}}$ varies with $m$.
 
 ---
 
@@ -170,8 +173,26 @@ with the corresponding amended theorem proved under standard Lean axioms.
 
 ### 5. Additional Formalization Notes (`arXiv:2206.02986v1`)
 
+- **Hellinger distance normalization (`(R4)`, `S3 Appendix`, `Theorem 2`, `arXiv:2206.02986v1`)**:
+  In `On_a_framework_of_data_assimilation_for_neuronal_networks.tex` (line 534), `(R4)` defines the
+  Hellinger distance with prefactor $\frac{1}{\sqrt{2}}$, i.e.
+  $\bigl(\frac{1}{2}\int (\sqrt{p_1} - \sqrt{p_2})^2\,dy\bigr)^{1/2}$. In
+  `Papers/arxiv_2206_02986/HellingerStability.lean`, `densityHellingerDist` reuses Mathlib's
+  canonical `InformationTheory.hellingerDist`, which equals
+  $\bigl(\int (\sqrt{p_1} - \sqrt{p_2})^2\,dy\bigr)^{1/2} = \sqrt{2}\,d_{\mathrm{Hell}}$.
+  Accordingly, `abs_integral_mul_sub_le_hellingerDist` carries the matching $\sqrt{2}$ inside the
+  square root ($\sqrt{2\int f^2 p_1 + 2\int f^2 p_2}\,d_{\mathrm{H}}$, equivalent to the paper's
+  $2\sqrt{\int f^2 p_1 + \int f^2 p_2}\,d_{\mathrm{Hell}}$), and all asymptotic limits and
+  Lipschitz constants in Theorems 1 and 2 are invariant up to this benign $\sqrt{2}$ scaling.
+- **Common $m$-indexed density in Eq. (20) (`Theorem 1`, `S3 Appendix`, `arXiv:2206.02986v1`)**:
+  In `On_a_framework_of_data_assimilation_for_neuronal_networks.tex` (lines 486–488 and 839), the
+  empirical log-likelihood $L(h, Y_1, \dots, Y_n, \Theta_m)$ alternates between a shared
+  parameter $\Theta_m$ and $i$-indexed $\Theta_m^i$. Because the proof treats the $n$ score terms
+  as identically distributed at fixed $m$, `empiricalNegLogLik`, `mleHyperparam_tendstoInProbability`,
+  and `mleHyperparam_asymptotic_normal` formalize the common deterministic $m$-indexed density
+  `p m h y` across `i : Fin n` with i.i.d. observations `Y_{n,m,i} ~ pTrue m`.
 - **Discrete-time trajectory observation potentials (Theorem 2, S4 Appendix, `arXiv:2206.02986v1`)**:
-  In `On_a_framework_of_data_assimilation_for_neuronal_networks.tex` (lines 556–566 and 924–1017),
+  In `On_a_framework_of_data_assimilation_for_neuronal_networks.tex` (lines 556–566 and 924–1014),
   Theorem 2 and S4 Appendix formulate the trajectory observation potential as a discrete sum over
   $t \in \{1, \dots, T\}$. In `Papers/arxiv_2206_02986/HellingerStability.lean`,
   `trajectoryObsPotential` and `hellingerDist_trajectoryObsPosterior_le` are formulated over
@@ -272,7 +293,6 @@ compiling counterexamples and amended theorems in `## Formalization Notes`.
 
 | File | Description |
 |:--- |:--- |
-| `Papers/arxiv_2206_02986.lean` | Top-level entry point re-exporting all modules for `arXiv:2206.02986v1` |
 | `Papers/arxiv_2206_02986/HellingerStability.lean` | Hellinger-$L^2$ expectation bounds, Theorem 2 trajectory/sequence posterior Lipschitz stability, and bivariate Gaussian witness |
 | `Papers/arxiv_2206_02986/AsymptoticConsistency.lean` | Dominated Leibniz differentiation, Bartlett identities, Hellinger bias transfer, WLLN, Taylor score remainder, and local MLE consistency |
 | `Papers/arxiv_2206_02986/AsymptoticNormality.lean` | Centered score variance convergence and Lindeberg–Feller / Slutsky MLE asymptotic normality |

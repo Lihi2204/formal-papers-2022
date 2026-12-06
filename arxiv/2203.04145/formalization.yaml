@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-2203.04145"
+  description: "Lean 4 formalization of Oleg Aristov's paper *\"The structure of the linearizer of a connected complex Lie group\"* (`arXiv:2203.04145v4`, `main.tex`)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The structure of the linearizer of a connected complex Lie group"
+    authors:
+      - "Oleg Aristov"
+    id: "https://arxiv.org/abs/2203.04145"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2203.04145"
+    source_category: "arxiv"
+    arxiv: "2203.04145"
+    arxiv_version: "v4"
+    updated_date: "2023-04-02"
+    language: "en"
+    note: "source_tarball_sha256=82a027c6356d56ce00230760595360621f919478da8c80d17a3a0c22c9cd9746"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+  notes: "Autonomous Lean 4 formalization verified by independent kernel and static faithfulness gates."
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.ComplexLieGroup.aristov_isComplexLinear_of_solvableRadical
+    - PaperLib.ComplexLieGroup.hilgert_neeb_isComplexLinear_iff_totallyReal_and_semidirect
+    - PaperLib.ComplexLieGroup.hofmann_neeb_exists_isCompact_closure_eq_top
+    - PaperLib.ComplexLieGroup.morimoto_holomorphic_reduction
+    - PaperLib.TopologicalGroup.malcev_iwasawa_connected_locallyCompact
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by Lean 4 kernel, module-system, and axiom/static faithfulness checks."

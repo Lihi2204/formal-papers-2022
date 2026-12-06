@@ -80,6 +80,7 @@ namespace Papers.arxiv_2208_06934
 /-- One-parameter family of entire maps on `Fin 1 → ℂ` given by
 `dimOneExpMap c z = fun _ ↦ (exp(c * z 0) - 1) / c`. For `c ≠ 0`, `dimOneExpMap c` is locally
 biholomorphic on `polydisk 1` with `f(0) = 0`, `Df(0) = I`, and `‖S_f‖ = 0`. -/
+@[nolint defsWithUnderscore]
 def dimOneExpMap (c : ℂ) (z : Fin 1 → ℂ) : Fin 1 → ℂ :=
   fun _ ↦ (Complex.exp (c * z 0) - 1) / c
 
@@ -688,6 +689,7 @@ theorem counterexample_dim_one_theorem42 :
 
 /-- Normalized coordinate-slice holomorphic mapping on `Fin n → ℂ`:
 `coordSliceWitness n c z j = z_0 / (1 - conj c * z_0)` if `j.val = 0`, and `z_j` otherwise. -/
+@[nolint defsWithUnderscore]
 def coordSliceWitness (n : ℕ) (c : ℂ) (z : Fin n → ℂ) : Fin n → ℂ :=
   fun j ↦ if j.val = 0 then z j / (1 - starRingEnd ℂ c * z j) else z j
 

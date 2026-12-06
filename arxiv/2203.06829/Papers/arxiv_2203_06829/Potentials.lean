@@ -91,20 +91,20 @@ potentials studied in Ju–Li–Qiao (`arXiv:2203.06829v2`, Section 4):
 ## Source correspondence
 
 * `sESAV_MBP_rev1.tex`:
-  *  and  (lines 2012–2018): `doubleWellPotential`,
+  * Section 4.1 double-well potential (lines 2012–2018): `doubleWellPotential`,
     `doubleWellReaction`, `hasDerivAt_doubleWellPotential`,
     `satisfiesMBPCondition_doubleWellReaction`, `derivSupNorm_doubleWellReaction`,
     `doubleWellSplitBound`, `doubleWell_split_ge`, `doubleWell_split_eq_at_sqrt`,
     `allenCahnSplitEnergy_doubleWell_ge`, `discreteSplitPotentialEnergy_doubleWell_ge`,
     `classicSAVModifiedEnergy_doubleWell_sqrt`.
-  *  and  (lines 2019–2034): `floryHugginsPotential`,
+  * Section 4.1 Flory–Huggins potential (lines 2019–2034): `floryHugginsPotential`,
     `floryHugginsReaction`, `hasDerivAt_floryHugginsPotential`,
     `hasDerivAt_floryHugginsReaction`, `existsUnique_floryHuggins_pos_root`,
     `floryHugginsBeta`, `satisfiesMBPCondition_floryHugginsReaction`,
     `derivSupNorm_floryHugginsReaction`, `floryHugginsSplitBound`, `floryHuggins_split_ge`,
     `allenCahnSplitEnergy_floryHuggins_ge`, `discreteSplitPotentialEnergy_floryHuggins_ge`,
     `floryHugginsBeta_benchmark_bounds`, `derivSupNorm_floryHuggins_benchmark_le`.
-  *  (lines 2040–2056): `benchmarkInit`,
+  * Section 4.1 initial datum and benchmarks (lines 2040–2056): `benchmarkInit`,
     `doubleWell_section4_benchmark`, `floryHuggins_section4_benchmark`.
 
 ## Formalization Notes
@@ -113,7 +113,7 @@ None (uses the repaired 2D `sESAV2` time-step threshold `sESAV2TimeStepBound`
 from `Papers/arxiv_2203_06829/SecondOrderScheme.lean`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -124,6 +124,7 @@ namespace Papers.arxiv_2203_06829
 section DoubleWell
 
 /-- Quartic double-well free-energy density $F(u) = \frac{1}{4}(u^2 - 1)^2$. -/
+@[expose]
 noncomputable def doubleWellPotential (u : ℝ) : ℝ := (1 / 4) * (u ^ 2 - 1) ^ 2
 
 /-- Definitional unfolding of `doubleWellPotential`. -/
@@ -150,6 +151,7 @@ theorem doubleWellPotential_nonneg (u : ℝ) : 0 ≤ doubleWellPotential u := by
 
 /-- Cubic Allen–Cahn reaction term $f(u) = -F'(u) = u - u^3$ associated with
 `doubleWellPotential`. -/
+@[expose]
 noncomputable def doubleWellReaction (u : ℝ) : ℝ := u - u ^ 3
 
 /-- Definitional unfolding of `doubleWellReaction`. -/
@@ -226,6 +228,7 @@ theorem potentialLowerBound_doubleWellPotential (L : ℝ) :
 
 /-- Stabilized split-potential lower-bound constant
 $C_0(\kappa) = \frac{\kappa^2 + 2\kappa}{4}$ for `doubleWellPotential`. -/
+@[expose]
 noncomputable def doubleWellSplitBound (κ : ℝ) : ℝ := (κ ^ 2 + 2 * κ) / 4
 
 /-- Definitional unfolding of `doubleWellSplitBound`. -/
@@ -334,6 +337,7 @@ section FloryHuggins
 /-- Flory–Huggins logarithmic free-energy density
 $$F(u) = \frac{\theta}{2}\bigl[(1 + u)\ln(1 + u) + (1 - u)\ln(1 - u)\bigr]
   - \frac{\theta_c}{2} u^2.$$ -/
+@[expose]
 noncomputable def floryHugginsPotential (θ θc u : ℝ) : ℝ :=
   (θ / 2) * ((1 + u) * Real.log (1 + u) + (1 - u) * Real.log (1 - u)) - (θc / 2) * u ^ 2
 
@@ -362,6 +366,7 @@ theorem floryHugginsPotential_sub_quad (θ θc κ u : ℝ) :
 
 /-- Flory–Huggins logarithmic reaction term
 $$f(u) = -F'(u) = \frac{\theta}{2}\ln\frac{1 - u}{1 + u} + \theta_c u.$$ -/
+@[expose]
 noncomputable def floryHugginsReaction (θ θc u : ℝ) : ℝ :=
   (θ / 2) * Real.log ((1 - u) / (1 + u)) + θc * u
 
@@ -548,6 +553,7 @@ theorem existsUnique_floryHuggins_pos_root {θ θc : ℝ} (hθ : 0 < θ) (hθc :
 
 /-- Positive equilibrium root $\beta(\theta, \theta_c) \in (0, 1)$ of
 $f_{\theta, \theta_c}(\beta) = 0$ when $0 < \theta < \theta_c$, and $0$ otherwise. -/
+@[expose]
 noncomputable def floryHugginsBeta (θ θc : ℝ) : ℝ :=
   if h : 0 < θ ∧ θ < θc then (existsUnique_floryHuggins_pos_root h.1 h.2).choose else 0
 
@@ -769,6 +775,7 @@ theorem potentialLowerBound_floryHugginsPotential (L : ℝ) {θ θc : ℝ}
 $$C_0(\theta, \theta_c, \kappa) = -F_{\theta, \theta_c}(\alpha) + \frac{\kappa}{2} \alpha^2,$$
 where $\alpha = \mathrm{floryHugginsBeta}(\theta, \theta_c + \kappa)$ solves
 $f_{\theta, \theta_c}(\alpha) + \kappa \alpha = 0$. -/
+@[expose]
 noncomputable def floryHugginsSplitBound (θ θc κ : ℝ) : ℝ :=
   -floryHugginsPotential θ θc (floryHugginsBeta θ (θc + κ)) +
     (κ / 2) * (floryHugginsBeta θ (θc + κ)) ^ 2
@@ -983,6 +990,7 @@ section BenchmarkInstantiations
 
 /-- Smooth $1$-periodic two-dimensional benchmark initial datum
 $u_{\mathrm{init}}(x, y) = \frac{1}{10} \sin(2\pi x) \sin(2\pi y)$. -/
+@[expose]
 noncomputable def benchmarkInit (p : ℝ × ℝ) : ℝ :=
   (1 / 10) * Real.sin (2 * Real.pi * p.1) * Real.sin (2 * Real.pi * p.2)
 

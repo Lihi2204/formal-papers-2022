@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2210_12982.TSingularities
 public import Papers.arxiv_2210_12982.TSingularityBranches
 
 import Mathlib.Tactic.IntervalCases
@@ -29,7 +30,7 @@ Markoff equation and T-Singularities* (`arXiv:2210.12982v1`), under standard Lea
   `length_tSingCF_eq_two_mul_length_tSingLE`, `one_le_length_tSingLE`, `isLengthEncoding_tSingLE`,
   `eq_tSingLE_iff`, `leToHJ_tSingLE_eq_hjExpand`,
   `isNegativeDefinite_tSingResolutionPlumbing_tSingLE`, `tSingLE_rootTriple`.
-- Recovery from continued fractions (`\label{LEProposition}`, Theorem 7.8):
+- Recovery from continued fractions (Theorem 7.8):
   `tSingLE_of_tSingCF_even`, `tSingLE_of_tSingCF_odd`, `tSingLE_of_tSingCF_odd_three_le`,
   `tSingLE_of_tSingCF_odd_one`, `tSingCF_eq_pali_tSingLE`,
   `leProposition_even_paper_counterexample`.
@@ -39,7 +40,7 @@ Markoff equation and T-Singularities* (`arXiv:2210.12982v1`), under standard Lea
   `tSingLE_zipWith_add_flip`.
 
 ## Formalization Notes
-- Theorem 7.8 (`\label{LEProposition}`, `arXiv:2210.12982v1`, lines 2096–2099):
+- Theorem 7.8 (`arXiv:2210.12982v1`, lines 2096–2099):
   - When `s` is even (`a = [a_1, ..., a_{2s}]`), the printed entry `a_{s+1} + 2` has the wrong
     sign and should be `a_{s+1} - 2` (`leProposition_even_paper_counterexample` at `(1, 13, 5)`
     with `a = [6, 1, 3, 6]`, `s = 2`: `a_3 + 2 = 5` gives `[5, 5] ≠ [1, 5]`).
@@ -155,6 +156,7 @@ private lemma invLeToCF_leToCF {c : List ℕ} (hc : c ≠ []) : invLeToCF (leToC
   · set t := (d :: ds).dropLast.reverse ++ [c₁ + 1]
     have ht : t ≠ [] := by simp [t]
     obtain ⟨b₁, bs, hbs⟩ := exists_cons_of_ne_nil ht
+    rw [leToCF_cons_ne_nil c₁ (cons_ne_nil d ds), cons_append]
     change invLeToCF (((d :: ds).getLast! + 1) :: t) = c₁ :: d :: ds
     rw [hbs, invLeToCF, ← hbs, last!_snoc', show c₁ + 1 - 1 = c₁ by omega, show t.dropLast.reverse =
       (d :: ds).dropLast by simp [t], show (d :: ds).getLast! + 1 - 1 = (d :: ds).getLast! by
@@ -279,7 +281,7 @@ private lemma tSingCF_pali_and_invLeToCF (T : RegularMarkoffTriple) :
       · rcases b with _ | ⟨x, _ | ⟨_, _⟩⟩
         · simp at h1
         · have hx3 : 3 ≤ x := by simpa using hone h1.symm
-          have hp_eq : paliOdd [x] = [x + 1, x - 1] := rfl
+          have hp_eq : paliOdd [x] = [x + 1, x - 1] := by rw [paliOdd_def]; rfl
           rw [hp_eq]
           refine can_of_last' (by simp) (fun z hz ↦ ?_)
             (by rw [show ([x + 1, x - 1] : List ℕ).getLast! = x - 1 from rfl]; omega)
@@ -623,7 +625,7 @@ theorem tSingCF_eq_pali_tSingLE (T : RegularMarkoffTriple) :
   have h := tSingCF_pali_and_invLeToCF T
   rw [leToCF_tSingLE, h.2.2.2.2.2.2.2.2.1, invLeToCF_length, h.2.2.2.2.2.2.2.1]
 
-/-- Source-errata counterexample (`Theorem 7.8`, even `s`): at `T = markoffAt [.L]` (`(1, 13, 5)`),
+/-- Counterexample (`Theorem 7.8`, even `s`): at `T = markoffAt [.L]` (`(1, 13, 5)`),
 `tSingCF T = [6, 1, 3, 6]` has `s = 2` (even) and `tSingLE T = [1, 5]`, whereas the printed
 even-case RHS `a_{s+1} + 2, ..., a_{2s} - 1` evaluates to `[5, 5] ≠ [1, 5]`. -/
 theorem leProposition_even_paper_counterexample :
@@ -781,7 +783,7 @@ theorem tSingLE_pell_branch {n : ℕ} (hn : 2 ≤ n) :
   rw [hq_eq] at hleQ
   exact ⟨hw.2.2.2.1, hw.2.2.2.2.1, hw.2.2.2.2.2.1, hle_eq, hleS, hleQ⟩
 
-/-- Source-errata counterexample (`Lemma 7.9(ii)`): at `n = 2` (`T = markoffAt [.R] = (5, 29, 2)`),
+/-- Counterexample (`Lemma 7.9(ii)`): at `n = 2` (`T = markoffAt [.R] = (5, 29, 2)`),
 the actual T-weights are `(1, 7, 1) = (S_1, S_3, 1)` rather than `(Q_1, Q_3, 1) = (4, 22, 1)`,
 and `tSingLE T = [6, 3]` satisfies `cfNat (leToCF [6, 3]) = 29 / 7 ≠ 29 / 22`, although
 `IsLengthEncoding [6, 3] 29 22` still holds by `k ↔ n - k` symmetry (`29 - 7 = 22`). -/

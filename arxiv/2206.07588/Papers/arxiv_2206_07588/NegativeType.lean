@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Metric Spaces of Negative Type and Strong Negative Type
 
-This module formalizes the second half of Section 4.1 (`\label{sec:Banach}`, Theorem 4.2) of
+This module formalizes the second half of Section 4.1 (Theorem 4.2) of
 Ziegel, Ginsbourger, and Dümbgen (arXiv:2206.07588v1):
 
 - **Metrics of negative type**: `IsNegativeTypeMetric` and Berg–Christensen–Ressel Lemma 3.2.1
@@ -28,10 +28,10 @@ Ziegel, Ginsbourger, and Dümbgen (arXiv:2206.07588v1):
   `IntegrableMetricMeasures`, `IsStrongNegativeTypeMetric`,
   `strongNegativeTypeKernel_posSemidef`, and `strongNegativeTypeKernel_isCharacteristic`, proving
   that $k(x, y) = \varphi(\rho(x, y))$ is characteristic on $(X, \rho)$ whenever $(X, \rho)$ is a
-  nonempty separable metric space of strong negative type and $\varphi \in \Phi_\infty^+$.
+  separable Borel metric space of strong negative type and $\varphi \in \Phi_\infty^+$.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 open scoped ComplexOrder ENNReal NNReal Topology
@@ -42,6 +42,7 @@ namespace Papers.arxiv_2206_07588
 
 /-- A metric space $(X, \rho)$ is of **negative type** (Berg–Christensen–Ressel Definition 3.1.1)
 if $\rho$ is conditionally negative definite. -/
+@[expose, nolint defsWithUnderscore]
 def IsNegativeTypeMetric (X : Type*) [MetricSpace X] : Prop :=
   TauCeti.IsConditionallyNegDef (dist : X → X → ℝ)
 
@@ -51,6 +52,7 @@ variable {X : Type*} [MetricSpace X]
 
 /-- Distance kernel $k_{z_0}(x, y) = \rho(x, z_0) + \rho(y, z_0) - \rho(x, y)$ anchored at
 $z_0 \in X$. -/
+@[expose, nolint defsWithUnderscore]
 def distanceKernel (z₀ x y : X) : ℝ :=
   dist x z₀ + dist y z₀ - dist x y
 
@@ -104,10 +106,82 @@ theorem distanceKernel_posSemidef (hX : IsNegativeTypeMetric X) (z₀ : X) :
     rw [hreindex]
     linarith
 
+/-- Positive semidefiniteness of $k(x, y) = \varphi(\rho(x, y))$ for any metric space of negative
+type and $\varphi \in \Phi_\infty$. -/
+theorem strongNegativeTypeKernel_posSemidef (hX : IsNegativeTypeMetric X)
+    {φ : ℝ → ℝ} (hφ : IsLaplaceKernelProfile φ) :
+    Matrix.PosSemidef (fun x y : X ↦ φ (dist x y)) := by
+  rcases hφ with ⟨ν, hfin, heq⟩
+  refine TauCeti.posSemidef_iff_finite_sum.mpr ⟨fun x y ↦ ?_, fun {ι : Type} _ v c ↦ ?_⟩
+  · simp only [star_trivial, dist_comm]
+  · simp only [star_trivial]
+    have hexp_int (x y : X) :
+        Integrable (fun θ : ℝ≥0 ↦ Real.exp (-(θ : ℝ) * dist x y)) ν :=
+      Integrable.of_bound
+        (by fun_prop :
+          Continuous (fun θ : ℝ≥0 ↦ Real.exp (-(θ : ℝ) * dist x y))).aestronglyMeasurable
+        1 (ae_of_all _ fun θ ↦ by
+          rw [Real.norm_of_nonneg (Real.exp_nonneg _)]
+          exact Real.exp_le_one_iff.mpr
+            (by nlinarith [θ.coe_nonneg, dist_nonneg (x := x) (y := y)]))
+    have hterm_int (i j : ι) :
+        Integrable (fun θ : ℝ≥0 ↦ c i * Real.exp (-(θ : ℝ) * dist (v i) (v j)) * c j) ν := by
+      have h := (hexp_int (v i) (v j)).const_mul (c i * c j)
+      simpa [mul_assoc, mul_left_comm, mul_comm] using h
+    have hsum_int {α : Type} (s : Finset α) (f : α → ℝ≥0 → ℝ)
+        (hf : ∀ a ∈ s, Integrable (f a) ν) :
+        Integrable (fun θ ↦ ∑ a ∈ s, f a θ) ν ∧
+          (∑ a ∈ s, ∫ θ, f a θ ∂ν) = ∫ θ, ∑ a ∈ s, f a θ ∂ν := by
+      classical
+      induction s using Finset.induction_on with
+      | empty => exact ⟨integrable_zero _ _ _, by simp⟩
+      | insert a s ha ih =>
+        have hfs : ∀ b ∈ s, Integrable (f b) ν := fun b hb ↦ hf b (Finset.mem_insert_of_mem hb)
+        have hfa := hf a (Finset.mem_insert_self a s)
+        have hih := ih hfs
+        simp_rw [Finset.sum_insert ha]
+        exact ⟨hfa.add hih.1, by rw [hih.2, integral_add hfa hih.1]⟩
+    have hrewrite :
+        (∑ i : ι, ∑ j : ι, c i * φ (dist (v i) (v j)) * c j) =
+          ∫ θ : ℝ≥0,
+            (∑ i : ι, ∑ j : ι, c i * Real.exp (-(θ : ℝ) * dist (v i) (v j)) * c j) ∂ν := by
+      have h1 : (∑ i : ι, ∑ j : ι, c i * φ (dist (v i) (v j)) * c j) =
+          ∑ i : ι, ∑ j : ι,
+            ∫ θ : ℝ≥0, c i * Real.exp (-(θ : ℝ) * dist (v i) (v j)) * c j ∂ν := by
+        refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+        rw [heq (dist (v i) (v j)) dist_nonneg, TauCeti.laplaceTransform_apply]
+        have hcm := (integral_const_mul (c i * c j)
+          (fun θ : ℝ≥0 ↦ Real.exp (-((θ : ℝ) * dist (v i) (v j)))) (μ := ν)).symm
+        calc c i * (∫ x : ℝ≥0, Real.exp (-(dist (v i) (v j) * ↑x)) ∂ν) * c j
+          _ = (c i * c j) * ∫ x : ℝ≥0, Real.exp (-((x : ℝ) * dist (v i) (v j))) ∂ν := by
+            simp_rw [mul_comm (dist (v i) (v j)) _]; ring
+          _ = ∫ θ : ℝ≥0, (c i * c j) * Real.exp (-((θ : ℝ) * dist (v i) (v j))) ∂ν := hcm
+          _ = ∫ θ : ℝ≥0, c i * Real.exp (-(θ : ℝ) * dist (v i) (v j)) * c j ∂ν := by
+            refine integral_congr_ae (ae_of_all _ fun θ ↦ ?_)
+            dsimp only
+            rw [neg_mul]
+            ring
+      rw [h1]
+      have h_inner (i : ι) :
+          (∑ j : ι, ∫ θ : ℝ≥0, c i * Real.exp (-(θ : ℝ) * dist (v i) (v j)) * c j ∂ν) =
+            ∫ θ : ℝ≥0, ∑ j : ι, c i * Real.exp (-(θ : ℝ) * dist (v i) (v j)) * c j ∂ν :=
+        (hsum_int Finset.univ _ fun j _ ↦ hterm_int i j).2
+      simp_rw [h_inner]
+      exact (hsum_int Finset.univ _ fun i _ ↦
+        (hsum_int Finset.univ _ fun j _ ↦ hterm_int i j).1).2
+    rw [hrewrite]
+    refine integral_nonneg fun θ ↦ ?_
+    have hpsd_θ : Matrix.PosSemidef (fun x y : X ↦ Real.exp (-(θ : ℝ) * dist x y)) := by
+      have h := (TauCeti.isConditionallyNegDef_iff_posSemidef_real_exp_nonneg.mp hX)
+        (θ : ℝ) θ.coe_nonneg
+      simpa [neg_mul] using h
+    simpa [star_trivial] using (TauCeti.posSemidef_iff_finite_sum.mp hpsd_θ).2 v c
+
 end DistanceKernel
 
 /-- $\mathcal{M}_\rho(X)$: finite signed measures $\mu$ with
 $\int_X \rho(x, z_0)\,d|\mu|(x) < \infty$ for some $z_0 \in X$. -/
+@[expose, nolint defsWithUnderscore]
 def IntegrableMetricMeasures {X : Type*} [MetricSpace X] [MeasurableSpace X]
     (μ : SignedMeasure X) : Prop :=
   ∃ z₀ : X, Integrable (fun x : X ↦ dist x z₀) (totalVarMeasure μ)
@@ -115,6 +189,7 @@ def IntegrableMetricMeasures {X : Type*} [MetricSpace X] [MeasurableSpace X]
 /-- A metric space $(X, \rho)$ is of **strong negative type** (Lyons 2013, Section 3) if it is of
 negative type and $\int_X \int_X \rho(x, y)\,d\mu(x)\,d\mu(y) = 0$ implies $\mu = 0$ for all
 $\mu \in \mathcal{M}_0(X) \cap \mathcal{M}_\rho(X)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsStrongNegativeTypeMetric (X : Type*) [MetricSpace X] [MeasurableSpace X] : Prop :=
   IsNegativeTypeMetric X ∧
     ∀ μ : SignedMeasure X, isZeroTotalMass μ → IntegrableMetricMeasures μ →
@@ -123,17 +198,6 @@ def IsStrongNegativeTypeMetric (X : Type*) [MetricSpace X] [MeasurableSpace X] :
 section StrongNegativeType
 
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X]
-
-/-- Positive semidefiniteness of $k(x, y) = \varphi(\rho(x, y))$ for any metric space of negative
-type and $\varphi \in \Phi_\infty$. -/
-theorem strongNegativeTypeKernel_posSemidef [OpensMeasurableSpace X]
-    [TopologicalSpace.SeparableSpace X]
-    (hX : IsNegativeTypeMetric X) {φ : ℝ → ℝ} (hφ : IsLaplaceKernelProfile φ) :
-    Matrix.PosSemidef (fun x y : X ↦ φ (dist x y)) := by
-  have : SecondCountableTopology X := UniformSpace.secondCountable_of_separable X
-  exact hφ.posSemidef_comp
-    (by fun_prop : Continuous (Function.uncurry (dist : X → X → ℝ))).measurable
-    (fun _ _ ↦ dist_nonneg) hX
 
 private lemma posSemidef_mul_of_posSemidef {Y : Type*} {K₁ K₂ : Y → Y → ℝ}
     (h₁ : Matrix.PosSemidef K₁) (h₂ : Matrix.PosSemidef K₂) :
@@ -628,104 +692,111 @@ private lemma laplaceMetricKernel_isCharacteristic [Nonempty X] [OpensMeasurable
     exact congrArg (fun m : Measure X ↦ m.withDensity invW) hPQtilde_eq
   exact (eq_zero_iff_posPart_eq_negPart μ).mpr hparts_eq
 
-/-- **Theorem 4.2**: Let $(X, \rho)$ be a nonempty metric space of
+/-- **Theorem 4.2**: Let $(X, \rho)$ be a separable Borel metric space of
 strong negative type and $\varphi \in \Phi_\infty^+$. Then $k(x, y) := \varphi(\rho(x, y))$ is
 a characteristic kernel on $X$, that is, integrally strictly positive definite with respect to
 $\mathcal{M}_0(X)$. -/
-theorem strongNegativeTypeKernel_isCharacteristic [Nonempty X] [OpensMeasurableSpace X]
+theorem strongNegativeTypeKernel_isCharacteristic [OpensMeasurableSpace X]
     [TopologicalSpace.SeparableSpace X]
     (hX : IsStrongNegativeTypeMetric X) {φ : ℝ → ℝ} (hφ : IsStrictLaplaceKernelProfile φ) :
     IsCharacteristicKernel (strongNegativeTypeKernel_posSemidef hX.1
       (IsStrictLaplaceKernelProfile.toIsLaplaceKernelProfile hφ)) := by
-  have : SecondCountableTopology X := UniformSpace.secondCountable_of_separable X
-  rcases hφ with ⟨ν, hfin, hne, heq⟩
-  have hφ_prof : IsLaplaceKernelProfile φ := ⟨ν, hfin, heq⟩
-  have hpos_Ioi : 0 < ν (Set.Ioi 0) := pos_iff_ne_zero.mpr hne
-  let νℝ : Measure ℝ := ν.map (fun θ : ℝ≥0 ↦ (θ : ℝ))
-  have : IsFiniteMeasure νℝ := Measure.isFiniteMeasure_map ν (fun θ : ℝ≥0 ↦ (θ : ℝ))
-  have hνℝ_pos : 0 < νℝ (Set.Ioi (0 : ℝ)) := by
-    rw [Measure.map_apply (by fun_prop) measurableSet_Ioi]
-    convert hpos_Ioi using 1
-    congr 1
-  have hcongr : (fun x y : X ↦ φ (dist x y)) =
-      fun x y : X ↦ ∫ θ : ℝ, (if 0 ≤ θ then Real.exp (-(θ * dist x y)) else 0) ∂νℝ := by
-    ext x y
-    rw [heq (dist x y) dist_nonneg, TauCeti.laplaceTransform_apply,
-      integral_map (by fun_prop)
-        ((Measurable.ite measurableSet_Ici (by fun_prop) measurable_const).aestronglyMeasurable)]
-    refine integral_congr_ae (ae_of_all _ fun θ ↦ ?_)
-    simp [θ.coe_nonneg, mul_comm]
-  have hk_psd := strongNegativeTypeKernel_posSemidef hX.1 hφ_prof
-  have hk_cont : Continuous (Function.uncurry fun x y : X ↦ φ (dist x y)) :=
-    hφ_prof.continuousOn.comp_continuous continuous_dist fun _ ↦ dist_nonneg
-  have hbd0 : ∀ x y : X, |φ (dist x y)| ≤ φ 0 := by
-    intro x y
-    have h := hφ_prof.nonneg_and_le_zero (dist_nonneg (x := x) (y := y))
-    rw [abs_of_nonneg h.1]
-    exact h.2
-  have h0_nonneg : 0 ≤ φ 0 := (hφ_prof.nonneg_and_le_zero le_rfl).1
-  rw [isCharacteristicKernel_iff_ispd_zeroMass hk_psd hk_cont.measurable h0_nonneg hbd0
-    (fun m _ ↦ integrable_kolmogorovFeature_of_cont_bound hk_psd hk_cont
-      (C := Real.sqrt (φ 0)) (Real.sqrt_nonneg _)
-      (fun x ↦ by simp [Real.sq_sqrt h0_nonneg]) m)]
-  rw [hcongr]
-  refine isIntegrallyStrictlyPosDef_integralKernel νℝ
-    (k := fun (θ : ℝ) (x y : X) ↦ if 0 ≤ θ then Real.exp (-(θ * dist x y)) else 0)
-    (by
-      have hm : Measurable (fun p : ℝ × X × X ↦ Real.exp (-(p.1 * dist p.2.1 p.2.2))) := by
-        fun_prop
-      exact Measurable.ite (measurableSet_Ici.preimage measurable_fst) hm measurable_const)
-    (C := 1)
-    (fun θ x y ↦ by
-      split_ifs with hθ
-      · rw [abs_of_nonneg (Real.exp_nonneg _)]
-        exact Real.exp_le_one_iff.mpr (by nlinarith [dist_nonneg (x := x) (y := y)])
-      · simp)
-    (fun θ μ ↦ by
-      by_cases hθ : 0 ≤ θ
-      · have hpsd : Matrix.PosSemidef
-            (fun x y : X ↦ if 0 ≤ θ then Real.exp (-(θ * dist x y)) else 0) := by
-          have h := (TauCeti.isConditionallyNegDef_iff_posSemidef_real_exp_nonneg.mp hX.1) θ hθ
-          convert h using 2
-          simp [hθ]
-        have hkc : Continuous (Function.uncurry
-            (fun x y : X ↦ if 0 ≤ θ then Real.exp (-(θ * dist x y)) else 0)) := by
-          simp only [hθ, ↓reduceIte]
-          unfold Function.uncurry
+  by_cases hne_X : Nonempty X
+  · have : SecondCountableTopology X := UniformSpace.secondCountable_of_separable X
+    rcases hφ with ⟨ν, hfin, hne, heq⟩
+    have hφ_prof : IsLaplaceKernelProfile φ := ⟨ν, hfin, heq⟩
+    have hpos_Ioi : 0 < ν (Set.Ioi 0) := pos_iff_ne_zero.mpr hne
+    let νℝ : Measure ℝ := ν.map (fun θ : ℝ≥0 ↦ (θ : ℝ))
+    have : IsFiniteMeasure νℝ := Measure.isFiniteMeasure_map ν (fun θ : ℝ≥0 ↦ (θ : ℝ))
+    have hνℝ_pos : 0 < νℝ (Set.Ioi (0 : ℝ)) := by
+      rw [Measure.map_apply (by fun_prop) measurableSet_Ioi]
+      convert hpos_Ioi using 1
+      congr 1
+    have hcongr : (fun x y : X ↦ φ (dist x y)) =
+        fun x y : X ↦ ∫ θ : ℝ, (if 0 ≤ θ then Real.exp (-(θ * dist x y)) else 0) ∂νℝ := by
+      ext x y
+      rw [heq (dist x y) dist_nonneg, TauCeti.laplaceTransform_apply,
+        integral_map (by fun_prop)
+          ((Measurable.ite measurableSet_Ici (by fun_prop) measurable_const).aestronglyMeasurable)]
+      refine integral_congr_ae (ae_of_all _ fun θ ↦ ?_)
+      simp [θ.coe_nonneg, mul_comm]
+    have hk_psd := strongNegativeTypeKernel_posSemidef hX.1 hφ_prof
+    have hk_cont : Continuous (Function.uncurry fun x y : X ↦ φ (dist x y)) :=
+      hφ_prof.continuousOn.comp_continuous continuous_dist fun _ ↦ dist_nonneg
+    have hbd0 : ∀ x y : X, |φ (dist x y)| ≤ φ 0 := by
+      intro x y
+      have h := hφ_prof.nonneg_and_le_zero (dist_nonneg (x := x) (y := y))
+      rw [abs_of_nonneg h.1]
+      exact h.2
+    have h0_nonneg : 0 ≤ φ 0 := (hφ_prof.nonneg_and_le_zero le_rfl).1
+    rw [isCharacteristicKernel_iff_ispd_zeroMass hk_psd hk_cont.measurable h0_nonneg hbd0
+      (fun m _ ↦ integrable_kolmogorovFeature_of_cont_bound hk_psd hk_cont
+        (C := Real.sqrt (φ 0)) (Real.sqrt_nonneg _)
+        (fun x ↦ by simp [Real.sq_sqrt h0_nonneg]) m)]
+    rw [hcongr]
+    refine isIntegrallyStrictlyPosDef_integralKernel νℝ
+      (k := fun (θ : ℝ) (x y : X) ↦ if 0 ≤ θ then Real.exp (-(θ * dist x y)) else 0)
+      (by
+        have hm : Measurable (fun p : ℝ × X × X ↦ Real.exp (-(p.1 * dist p.2.1 p.2.2))) := by
           fun_prop
-        have hInt : Integrable hpsd.kolmogorovFeature (totalVarMeasure μ) :=
-          integrable_kolmogorovFeature_of_cont_bound hpsd hkc zero_le_one
-            (fun x ↦ by simp [hθ]) (totalVarMeasure μ)
-        rw [← norm_signedKernelMeanEmbedding_sq hpsd hInt]
-        exact sq_nonneg _
-      · have hzero_k :
-            (fun x y : X ↦ if 0 ≤ θ then Real.exp (-(θ * dist x y)) else 0) = 0 := by
-          ext x y
-          simp [hθ]
-        rw [hzero_k]
-        simp [signedDoubleIntegral_def, signedIntegral_def])
-    hνℝ_pos
-    (fun θ hθ μ hμ_zero hμ_ne ↦ ?_)
-  have hθ_pos : 0 < θ := hθ
-  have hchar := laplaceMetricKernel_isCharacteristic hX hθ_pos
-  have hpsd_t : Matrix.PosSemidef (fun x y : X ↦ Real.exp (-θ * dist x y)) := by
-    have h := (TauCeti.isConditionallyNegDef_iff_posSemidef_real_exp_nonneg.mp hX.1) θ hθ_pos.le
-    simpa [neg_mul] using h
-  have hkc_t : Continuous (Function.uncurry fun x y : X ↦ Real.exp (-θ * dist x y)) := by
-    unfold Function.uncurry
-    fun_prop
-  have hispd_t := (isCharacteristicKernel_iff_ispd_zeroMass hpsd_t hkc_t.measurable zero_le_one
-    (fun x y ↦ by
-      rw [abs_of_nonneg (Real.exp_nonneg _)]
-      exact Real.exp_le_one_iff.mpr (by nlinarith [dist_nonneg (x := x) (y := y)]))
-    (fun m _ ↦ integrable_kolmogorovFeature_of_cont_bound hpsd_t hkc_t zero_le_one
-      (fun x ↦ by simp) m)).mp hchar
-  have hkeq : (fun x y : X ↦ if 0 ≤ θ then Real.exp (-(θ * dist x y)) else 0) =
-      fun x y : X ↦ Real.exp (-θ * dist x y) := by
-    ext x y
-    simp [hθ_pos.le, neg_mul]
-  rw [hkeq]
-  exact hispd_t μ hμ_zero hμ_ne
+        exact Measurable.ite (measurableSet_Ici.preimage measurable_fst) hm measurable_const)
+      (C := 1)
+      (fun θ x y ↦ by
+        split_ifs with hθ
+        · rw [abs_of_nonneg (Real.exp_nonneg _)]
+          exact Real.exp_le_one_iff.mpr (by nlinarith [dist_nonneg (x := x) (y := y)])
+        · simp)
+      (fun θ μ ↦ by
+        by_cases hθ : 0 ≤ θ
+        · have hpsd : Matrix.PosSemidef
+              (fun x y : X ↦ if 0 ≤ θ then Real.exp (-(θ * dist x y)) else 0) := by
+            have h := (TauCeti.isConditionallyNegDef_iff_posSemidef_real_exp_nonneg.mp hX.1) θ hθ
+            convert h using 2
+            simp [hθ]
+          have hkc : Continuous (Function.uncurry
+              (fun x y : X ↦ if 0 ≤ θ then Real.exp (-(θ * dist x y)) else 0)) := by
+            simp only [hθ, ↓reduceIte]
+            unfold Function.uncurry
+            fun_prop
+          have hInt : Integrable hpsd.kolmogorovFeature (totalVarMeasure μ) :=
+            integrable_kolmogorovFeature_of_cont_bound hpsd hkc zero_le_one
+              (fun x ↦ by simp [hθ]) (totalVarMeasure μ)
+          rw [← norm_signedKernelMeanEmbedding_sq hpsd hInt]
+          exact sq_nonneg _
+        · have hzero_k :
+              (fun x y : X ↦ if 0 ≤ θ then Real.exp (-(θ * dist x y)) else 0) = 0 := by
+            ext x y
+            simp [hθ]
+          rw [hzero_k]
+          simp [signedDoubleIntegral_def, signedIntegral_def])
+      hνℝ_pos
+      (fun θ hθ μ hμ_zero hμ_ne ↦ ?_)
+    have hθ_pos : 0 < θ := hθ
+    have hchar := laplaceMetricKernel_isCharacteristic hX hθ_pos
+    have hpsd_t : Matrix.PosSemidef (fun x y : X ↦ Real.exp (-θ * dist x y)) := by
+      have h :=
+        (TauCeti.isConditionallyNegDef_iff_posSemidef_real_exp_nonneg.mp hX.1) θ hθ_pos.le
+      simpa [neg_mul] using h
+    have hkc_t : Continuous (Function.uncurry fun x y : X ↦ Real.exp (-θ * dist x y)) := by
+      unfold Function.uncurry
+      fun_prop
+    have hispd_t := (isCharacteristicKernel_iff_ispd_zeroMass hpsd_t hkc_t.measurable zero_le_one
+      (fun x y ↦ by
+        rw [abs_of_nonneg (Real.exp_nonneg _)]
+        exact Real.exp_le_one_iff.mpr (by nlinarith [dist_nonneg (x := x) (y := y)]))
+      (fun m _ ↦ integrable_kolmogorovFeature_of_cont_bound hpsd_t hkc_t zero_le_one
+        (fun x ↦ by simp) m)).mp hchar
+    have hkeq : (fun x y : X ↦ if 0 ≤ θ then Real.exp (-(θ * dist x y)) else 0) =
+        fun x y : X ↦ Real.exp (-θ * dist x y) := by
+      ext x y
+      simp [hθ_pos.le, neg_mul]
+    rw [hkeq]
+    exact hispd_t μ hμ_zero hμ_ne
+  · rw [not_nonempty_iff] at hne_X
+    intro P hP Q _ _
+    have h1 : P Set.univ = 1 := hP.1.measure_univ
+    have h0 : P Set.univ = 0 := by simp [Set.univ_eq_empty_iff.mpr hne_X]
+    exact False.elim (one_ne_zero (h1.symm.trans h0))
 
 end StrongNegativeType
 

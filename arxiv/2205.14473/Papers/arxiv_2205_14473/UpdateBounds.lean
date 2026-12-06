@@ -32,8 +32,7 @@ Liu, and Zhi-Quan Luo,
 
 ## Source correspondence
 
-- `texfiles/supplementary_proof.tex`: Appendix A Lemmas `\ref{sumdelta}`, `\ref{sumgv}`, and
-  `\ref{sumnormdelta}`.
+- `texfiles/supplementary_proof.tex`: Appendix A Lemmas 4, 5, and 6.
 
 ## Formalization Notes
 
@@ -41,7 +40,7 @@ None for Appendix A Lemmas 4--6; see `README.md#formalization-notes` for errata 
 parts of the paper.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14473
 
@@ -117,7 +116,7 @@ private lemma integrable_adamDelta_norm' {Ω : Type*} [MeasureSpace Ω]
 
 /-- Scaled stochastic gradient vector `√(1 - θ_t) * g_t^(i) / √v_t^(i)` at iteration `t` and
 worker `i`. -/
-noncomputable def adamScaledGradVec {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d))
+@[expose] noncomputable def adamScaledGradVec {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d))
     (α β θ eps : ℝ) (T : ℕ)
     (Q_s Q_w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (t : ℕ) (i : Fin N) :

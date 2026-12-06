@@ -12,30 +12,34 @@ module
 
 public import Papers.arxiv_2209_03811.Lyapunov
 
+import Papers.arxiv_2209_03811.Auxiliary
+import Papers.arxiv_2209_03811.Consensus
+
 /-!
 # Finite-Time Convergence of DSGD-GD (`arXiv:2209.03811v1`, Theorem 1 & Harmonic Rate)
 
-Finite-time iterate and consensus convergence (`Theorem 1`, `\label{thm1}`, `\eqref{eq:mainthm}`,
-`\eqref{eq:cseerror}`), the unit-step-size `(2, 3)` root corollary `dsgdGd_convergence_unit_ratio`,
-and the `O(1 / t)` / `O(1 / t^2)` harmonic step-size rate corollary `dsgdGd_convergence_harmonic`
-for `γ_t = a_0 / (a_1 + t)` (`L489`) from Qiang Li, Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent
+Finite-time iterate and consensus convergence (`Theorem 1`, `main.tex:460-483`, Eq. (16) and
+Eq. (17)), the unit-step-size `(2, 3)` root corollary `dsgdGd_convergence_unit_ratio`, and the
+`O(1 / t)` / `O(1 / t^2)` harmonic step-size rate corollary `dsgdGd_convergence_harmonic` for
+`γ_t = a_0 / (a_1 + t)` (`main.tex:489`) from Qiang Li, Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent
 Performative Prediction with Greedy Deployment and Consensus Seeking Agents* (`arXiv:2209.03811v1`,
 2022-09-08).
 
 ## Main declarations
 
-* `Papers.«arxiv-2209.03811».dsgdGd_convergence`: `Theorem 1` (`\label{thm1}`).
-* `Papers.«arxiv-2209.03811».dsgdGd_convergence_unit_ratio`: `Theorem 1` under the literal
-  `(2, 3)` root step-size ratios (`L467`) with `γ 1 ≤ 1`.
-* `Papers.«arxiv-2209.03811».dsgdGd_convergence_harmonic`: `O(1 / t)` / `O(1 / t^2)` corollary
-  for `γ_t = a_0 / (a_1 + t)` (`L489`).
+* `Papers.arxiv_2209_03811.dsgdGd_convergence`: `Theorem 1` (`main.tex:460-483`).
+* `Papers.arxiv_2209_03811.dsgdGd_convergence_unit_ratio`: `Theorem 1` under the literal
+  `(2, 3)` root step-size ratios (`main.tex:467`) with `γ 1 ≤ 1`.
+* `Papers.arxiv_2209_03811.dsgdGd_convergence_harmonic`: `O(1 / t)` / `O(1 / t^2)` corollary
+  for `γ_t = a_0 / (a_1 + t)` (`main.tex:489`).
 
 ## Source correspondence
 
-* Section 3.1 (`\label{thm1}`, `\eqref{eq:mainthm}`, `\eqref{eq:cseerror}`, `L489`).
+* Section 3.1 (`main.tex:460-489`): `Theorem 1`, Eq. (16) (`main.tex:477`), Eq. (17)
+  (`main.tex:480`), and the harmonic rate (`main.tex:489`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Matrix MeasureTheory ProbabilityTheory Set
 open scoped ENNReal InnerProductSpace Matrix.Norms.L2Operator MeasureTheory ProbabilityTheory
@@ -46,11 +50,12 @@ section ConvergenceTheorems
 
 variable {Ω Z : Type*} {d n : ℕ} [mΩ : MeasurableSpace Ω]
 
-/-- **Theorem 1 (`\label{thm1}`, `\eqref{eq:mainthm}` & `\eqref{eq:cseerror}`)**:
+/-- **Theorem 1 (`main.tex:460-483`, Eq. (16) & Eq. (17))**:
 under `HasExpectedGradient`, `A1`--`A6`, `avgSensitivity ε < μ / ((1 + δ) * L)`,
 uniformly mixing matrices `W s`, and non-increasing step sizes satisfying the step-size caps and
-growth ratio bounds, both the expected squared iterate distance `\eqref{eq:mainthm}` and the
-expected squared consensus error `\eqref{eq:cseerror}` hold for every `t : ℕ`. -/
+growth ratio bounds (including the literal third ratio branch `γ j / γ (j + 1) ≤
+1 + ρ / (4 - 2 * ρ)` at `main.tex:467`), both the expected squared iterate distance (`main.tex:477`)
+and the expected squared consensus error (`main.tex:480`) hold for every `t : ℕ`. -/
 theorem dsgdGd_convergence [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
     [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
@@ -85,7 +90,7 @@ theorem dsgdGd_convergence [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z
           ρ * lyapC2 L σ n (maxSensitivity ε)))
     (hratio_lya : ∀ j ≥ 1,
       γ j ^ 2 ≤ (1 + effStrongConvexity μ L δ (avgSensitivity ε) / 4 * γ (j + 1)) * γ (j + 1) ^ 2)
-    (hratio_cs : ∀ j ≥ 1, γ j ^ 2 ≤ (1 + ρ / (4 - 2 * ρ)) * γ (j + 1) ^ 2)
+    (hratio_cs : ∀ j ≥ 1, γ j ≤ (1 + ρ / (4 - 2 * ρ)) * γ (j + 1))
     (t : ℕ) :
     let D₀ := lyapSeq P γ θ θps L δ ε ρ 0
     let Δbar := D₀ + 3 / 2 + 8 * σ ^ 2 / (lyapC2 L σ n (maxSensitivity ε) * (n : ℝ))
@@ -182,49 +187,55 @@ theorem dsgdGd_convergence [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z
         exact hmul.trans_eq hid
       dsimp [Δbar]
       linarith only [hk, hprod_mul, hb1, hb2]
-  have hcons_step : ∀ k : ℕ,
-      (n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ (k + 1) i ω)‖ ^ 2 ∂P ≤
-        (1 - ρ / 2) * ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P) +
-          (9 / 2 + 6 * Δbar) * (σ ^ 2 + ς ^ 2) / ρ * γ (k + 1) ^ 2 := by
-    intro k
-    have hk_le1 : γ (k + 1) ≤ γ 1 := hγ_le_first (k + 1) (by omega)
-    have hct := consensus_lemma_tight_expectation hgrad hsmooth hsens hmom hhet htraj (hW k)
-      (hγ_nn (k + 1) (by omega)) (hk_le1.trans hγ1_c3)
-    have hcoeff_nn : 0 ≤ 6 * (σ ^ 2 + ς ^ 2) * (γ (k + 1) ^ 2 / ρ) := by positivity
-    have hΔk := mul_le_mul_of_nonneg_left (hΔ_all k) hcoeff_nn
-    have halg : (1 - ρ / 2) * ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P) +
-          6 * (σ ^ 2 + ς ^ 2) * (γ (k + 1) ^ 2 / ρ) * Δbar +
-          (9 / 2) * (σ ^ 2 + ς ^ 2) * (γ (k + 1) ^ 2 / ρ) =
-        (1 - ρ / 2) * ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P) +
-          (9 / 2 + 6 * Δbar) * (σ ^ 2 + ς ^ 2) / ρ * γ (k + 1) ^ 2 := by
-      ring
-    linarith only [hct, hΔk, halg]
-  have hunr := scalar_geom_unroll
-    (u := fun k ↦ (n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P)
-    (b := fun k ↦ (9 / 2 + 6 * Δbar) * (σ ^ 2 + ς ^ 2) / ρ * γ k ^ 2)
-    (by linarith only [hρ1]) hcons_step t
-  have hgeom := stepSizeGeomSum_le hρ0 hρ1 2 hγ_nn hratio_cs t
-  have hsum_rew : ∑ s ∈ Finset.Icc 1 (t + 1),
-        (1 - ρ / 2) ^ (t + 1 - s) * ((9 / 2 + 6 * Δbar) * (σ ^ 2 + ς ^ 2) / ρ * γ s ^ 2) =
-      ((9 / 2 + 6 * Δbar) * (σ ^ 2 + ς ^ 2) / ρ) *
-        ∑ s ∈ Finset.Icc 1 (t + 1), (1 - ρ / 2) ^ (t + 1 - s) * γ s ^ 2 := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun s _ ↦ by ring
+  let c₃ := lyapC3 L σ (maxSensitivity ε)
+  have hc₃_pos : 0 < c₃ := lyapC3_pos hsmooth.1 (maxSensitivity_pos fun i ↦ (hsens i).1).le
+  have hγ1_c3_sq : c₃ * γ 1 ^ 2 / ρ ≤ ρ / 2 := by
+    have hsq := pow_le_pow_left₀ (hγ_nn 1 le_rfl) hγ1_c3 2
+    rw [div_pow, Real.sq_sqrt (by positivity)] at hsq
+    have hmul := mul_le_mul_of_nonneg_right hsq hc₃_pos.le
+    have hle1 : γ 1 ^ 2 * c₃ ≤ ρ ^ 2 / 2 := by
+      calc γ 1 ^ 2 * c₃
+          ≤ ρ ^ 2 / (2 * c₃) * c₃ := hmul
+        _ = ρ ^ 2 / 2 := by field_simp [hc₃_pos.ne']
+    rw [div_le_div_iff₀ hρ0 zero_lt_two]
+    nlinarith only [hle1, hρ0]
   have hΔbar_nn : 0 ≤ Δbar := by
     have hint0 : 0 ≤ ∫ ω, ‖avgIterate (fun i ↦ θ 0 i ω) - θps‖ ^ 2 ∂P :=
       integral_nonneg fun _ ↦ sq_nonneg _
     exact hint0.trans (hΔ_all 0)
-  have hmult := mul_le_mul_of_nonneg_left hgeom
-    (by positivity : 0 ≤ (9 / 2 + 6 * Δbar) * (σ ^ 2 + ς ^ 2) / ρ)
-  have halg : ((9 / 2 + 6 * Δbar) * (σ ^ 2 + ς ^ 2) / ρ) * (4 / ρ * γ (t + 1) ^ 2) =
+  have hcons_step : ∀ k : ℕ,
+      (n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ (k + 1) i ω)‖ ^ 2 ∂P ≤
+        (1 - ρ + γ (k + 1) ^ 2 * c₃ / ρ) *
+            ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P) +
+          (9 / 2 + 6 * Δbar) * (σ ^ 2 + ς ^ 2) / ρ * γ (k + 1) ^ 2 := by
+    intro k
+    have hct := consensus_lemma_tight_expectation_exact hgrad hsmooth hsens hmom hhet htraj (hW k)
+    have hcoeff_nn : 0 ≤ 6 * (σ ^ 2 + ς ^ 2) * (γ (k + 1) ^ 2 / ρ) := by positivity
+    have hΔk := mul_le_mul_of_nonneg_left (hΔ_all k) hcoeff_nn
+    have halg : (1 - ρ + γ (k + 1) ^ 2 * c₃ / ρ) *
+            ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P) +
+          6 * (σ ^ 2 + ς ^ 2) * (γ (k + 1) ^ 2 / ρ) * Δbar +
+          (9 / 2) * (σ ^ 2 + ς ^ 2) * (γ (k + 1) ^ 2 / ρ) =
+        (1 - ρ + γ (k + 1) ^ 2 * c₃ / ρ) *
+            ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P) +
+          (9 / 2 + 6 * Δbar) * (σ ^ 2 + ς ^ 2) / ρ * γ (k + 1) ^ 2 := by
+      ring
+    linarith only [hct, hΔk, halg]
+  have hu0_nn : 0 ≤ (n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ 0 i ω)‖ ^ 2 ∂P :=
+    mul_nonneg (inv_nonneg.mpr hn_pos.le) (integral_nonneg fun _ ↦ sq_nonneg _)
+  have hgeom := stepSizeGeomSum_exact_le
+    (u := fun k ↦ (n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ k i ω)‖ ^ 2 ∂P) hρ0 hρ1
+    hc₃_pos.le (by positivity : 0 ≤ (9 / 2 + 6 * Δbar) * (σ ^ 2 + ς ^ 2) / ρ) hγ_nn hγ_anti
+    hγ1_c3_sq hratio_cs hu0_nn hcons_step t
+  have halg : (4 / ρ) * ((9 / 2 + 6 * Δbar) * (σ ^ 2 + ς ^ 2) / ρ) * γ (t + 1) ^ 2 =
       2 * (9 + 12 * Δbar) * (σ ^ 2 + ς ^ 2) / ρ ^ 2 * γ (t + 1) ^ 2 := by
     field_simp [hρ0.ne']
     ring
-  linarith only [hunr, hsum_rew, hmult, halg]
+  linarith only [hgeom, halg]
 
-/-- **Theorem 1 under literal `(2, 3)` root ratios (`L463--467`) with `γ 1 ≤ 1` and
-`0 < σ ^ 2 + ς ^ 2`**: when `γ 1 ≤ 1` and `0 < σ ^ 2 + ς ^ 2`, the paper's `L464, L467` step-size
-conditions imply `dsgdGd_convergence`. -/
+/-- **Theorem 1 under literal `(2, 3)` root ratios (`main.tex:463-467`) with `γ 1 ≤ 1` and
+`0 < σ ^ 2 + ς ^ 2`**: when `γ 1 ≤ 1` and `0 < σ ^ 2 + ς ^ 2`, the paper's `main.tex:464, 467`
+step-size conditions imply `dsgdGd_convergence`. -/
 theorem dsgdGd_convergence_unit_ratio [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
     [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
@@ -263,7 +274,7 @@ theorem dsgdGd_convergence_unit_ratio [NeZero n] [StandardBorelSpace Ω] [Measur
     (hcbrt : ∀ j ≥ 1,
       γ j ^ 3 ≤ (1 + effStrongConvexity μ L δ (avgSensitivity ε) / 4 * γ (j + 1) ^ 3) *
         γ (j + 1) ^ 3)
-    (hcs_ratio : ∀ j ≥ 1, γ j ^ 2 ≤ (1 + ρ / (4 - 2 * ρ)) * γ (j + 1) ^ 2)
+    (hcs_ratio : ∀ j ≥ 1, γ j ≤ (1 + ρ / (4 - 2 * ρ)) * γ (j + 1))
     (t : ℕ) :
     let D₀ := lyapSeq P γ θ θps L δ ε ρ 0
     let Δbar := D₀ + 3 / 2 + 8 * σ ^ 2 / (lyapC2 L σ n (maxSensitivity ε) * (n : ℝ))
@@ -386,7 +397,7 @@ theorem dsgdGd_convergence_harmonic [NeZero n] [StandardBorelSpace Ω] [Measurab
       rw [mul_div_assoc', add_le_add_iff_left]
       exact div_le_div_of_nonneg_right h3 hk1_pos.le
     exact hineq.trans (mul_le_mul_of_nonneg_right hcoef (by positivity))
-  have hratio_cs : ∀ j ≥ 1, γ j ^ 2 ≤ (1 + ρ / (4 - 2 * ρ)) * γ (j + 1) ^ 2 := by
+  have hratio_cs : ∀ j ≥ 1, γ j ≤ (1 + ρ / (4 - 2 * ρ)) * γ (j + 1) := by
     intro j hj
     let k : ℝ := a₁ + (j : ℝ)
     have hk4 : 4 ≤ k := by
@@ -398,19 +409,12 @@ theorem dsgdGd_convergence_harmonic [NeZero n] [StandardBorelSpace Ω] [Measurab
     have h42_pos : 0 < 4 - 2 * ρ := by linarith only [hρ1]
     have hrew1 : γ j = a₀ / k := by simp [γ, k]
     have hrew2 : γ (j + 1) = a₀ / (k + 1) := by simp [γ, k, Nat.cast_succ, add_assoc]
-    rw [hrew1, hrew2, div_pow, div_pow, one_add_div h42_pos.ne', div_mul_div_comm,
-      div_le_div_iff₀ (sq_pos_of_pos hk_pos) (by positivity)]
-    have h3 : (2 * k + 1) * (4 - 2 * ρ) ≤ ρ * k ^ 2 := by
-      have hk_a₁ : a₁ ≤ k := by dsimp [k]; linarith only [Nat.cast_nonneg (α := ℝ) j]
-      have h1 : 3 * k * (4 - 2 * ρ) ≤ ρ * k ^ 2 := by
-        have ha : 3 * (4 - 2 * ρ) ≤ ρ * k := by
-          nlinarith only [ha₁_cs, hk_a₁, h42_pos, hρ0]
-        nlinarith only [ha, hk_pos]
-      have h2 : (2 * k + 1) * (4 - 2 * ρ) ≤ 3 * k * (4 - 2 * ρ) :=
-        mul_le_mul_of_nonneg_right (by linarith only [hk4]) h42_pos.le
-      linarith only [h1, h2]
-    have h4 : (k + 1) ^ 2 * (4 - 2 * ρ) ≤ (4 - 2 * ρ + ρ) * k ^ 2 := by nlinarith only [h3]
-    nlinarith only [h4, sq_nonneg a₀]
+    rw [hrew1, hrew2, one_add_div h42_pos.ne', div_mul_div_comm,
+      div_le_div_iff₀ hk_pos (by positivity)]
+    have hk_a₁ : a₁ ≤ k := by dsimp [k]; linarith only [Nat.cast_nonneg (α := ℝ) j]
+    have h1 : 4 - 2 * ρ ≤ ρ * k := by nlinarith only [ha₁_cs, hk_a₁, h42_pos, hρ0]
+    have h2 : (k + 1) * (4 - 2 * ρ) ≤ (4 - 2 * ρ + ρ) * k := by nlinarith only [h1]
+    nlinarith only [h2, ha₀_pos]
   let D₀ := lyapSeq P γ θ θps L δ ε ρ 0
   let Δbar := D₀ + 3 / 2 + 8 * σ ^ 2 / (c₂ * (n : ℝ))
   have hD₀_nn : 0 ≤ D₀ :=

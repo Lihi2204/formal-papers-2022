@@ -10,8 +10,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_03811.ErrataConvergence
 public import Papers.arxiv_2209_03811.TimeVarying
+
+import Papers.arxiv_2209_03811.ErrataConvergence
+import Papers.arxiv_2209_03811.Examples
 
 /-!
 # Counterexamples for Appendix F Time-Varying Graph Bounds (`arXiv:2209.03811v1`)
@@ -22,26 +24,25 @@ and Consensus Seeking Agents* (`arXiv:2209.03811v1`, 2022-09-08).
 
 ## Main declarations
 
-* `Papers.«arxiv-2209.03811».erratum_appendixF_lemDescent2`: refutes the literal `Lemma 7`
-  (`\label{lem:descent2}`, `L1306`) bound missing a factor `B` in `2 B^2 σ^2 / n`.
-* `Papers.«arxiv-2209.03811».erratum_appendixF_stepBound_L1390`: refutes the unscaled `B`-term
-  norm-sum Cauchy--Schwarz step (`L1390`).
-* `Papers.«arxiv-2209.03811».erratum_appendixF_lemConsens2`: refutes the literal `Lemma 8`
-  (`\label{lem: consens2}`, `L1360--1362`) bound on a `2`-agent `100`-periodic `IsBConnectedMixing`
+* `Papers.arxiv_2209_03811.erratum_appendixF_lemDescent2`: refutes the literal `Lemma 8`
+  (`main.tex:1304-1306`) bound missing a factor `B` in `2 B^2 σ^2 / n`.
+* `Papers.arxiv_2209_03811.erratum_appendixF_stepBound_L1390`: refutes the unscaled `B`-term
+  norm-sum Cauchy--Schwarz step (`main.tex:1390`).
+* `Papers.arxiv_2209_03811.erratum_appendixF_lemConsens2`: refutes the literal `Lemma 9`
+  (`main.tex:1352-1362`) bound on a `2`-agent `100`-periodic `IsBConnectedMixing`
   trajectory at `t = 100`.
-* `Papers.«arxiv-2209.03811».erratum_appendixF_lhs_L1482`,
-  `Papers.«arxiv-2209.03811».erratum_appendixF_stepBound_L1489`,
-  `Papers.«arxiv-2209.03811».erratum_appendixF_contraction_L1523`: refute the literal Appendix F
-  block Lyapunov algebraic bounds (`L1482--1486`, `L1489--1491`, and `L1523` under both
+* `Papers.arxiv_2209_03811.erratum_appendixF_lhs_L1482`,
+  `Papers.arxiv_2209_03811.erratum_appendixF_stepBound_L1489`,
+  `Papers.arxiv_2209_03811.erratum_appendixF_contraction_L1523`: refute the literal Appendix F
+  block Lyapunov algebraic bounds (`main.tex:1482-1486`, `1489-1491`, and `1523` under both
   `repairedC1` and `paperC1`).
 
 ## Source correspondence
 
-* Appendix F (`L1304--1525`): `\label{lem:descent2}`, `\label{lem: consens2}`, `L1390`,
-  `L1482--1525`.
+* Appendix F (`main.tex:1304-1525`): `Lemma 8`, `Lemma 9`, and `main.tex:1390`, `1482-1525`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function Matrix MeasureTheory Metric ProbabilityTheory Set
 open scoped ENNReal InnerProductSpace Matrix.Norms.L2Operator MeasureTheory NNReal

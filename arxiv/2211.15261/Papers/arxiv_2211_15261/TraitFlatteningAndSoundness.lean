@@ -11,10 +11,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Data.List.Dedup
-public import Mathlib.Data.List.Forall2
-public import Mathlib.Data.List.Nodup
+import Mathlib.Data.List.Dedup
+import Mathlib.Data.List.Forall2
+import Mathlib.Data.List.Nodup
+import Papers.arxiv_2211_15261.TraitRenamingLemmas
+public import Mathlib.Data.List.Defs
 public import Papers.arxiv_2211_15261.TraitSyntaxAndTyping
+public import Papers.arxiv_2211_15261.TraitTypingRefinement
 
 /-!
 # TraitCbC Flattening Semantics and Soundness Proofs
@@ -46,7 +49,7 @@ LMCS 19(2:16), 2023).
   process (`theorem:cbcsound`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_15261
 
@@ -56,7 +59,7 @@ section FlatteningDefinitions
 
 /-- Collects all abstract declarations of method `m` from a list of bodies `bodies`
 (`def:allmeth`: `allMeth(m, Bodys) = {MH; | Body ∈ Bodys, Body(m) = MH;}`). -/
-def allMeth {Formula : Type u} (m : MethodName) (bodies : List (TraitBody Formula)) :
+@[expose] def allMeth {Formula : Type u} (m : MethodName) (bodies : List (TraitBody Formula)) :
     List (MethodDecl Formula) :=
   bodies.filterMap (fun b ↦
     match b.lookupMethod? m with
@@ -65,7 +68,7 @@ def allMeth {Formula : Type u} (m : MethodName) (bodies : List (TraitBody Formul
 
 /-- Makes method `m` abstract inside `b` (`def:bodyabs`: `Body[makeAbstract m]`), returning
 `none` if `m` is not declared in `b`. -/
-def makeBodyAbstract {Formula : Type u} (b : TraitBody Formula) (m : MethodName) :
+@[expose] def makeBodyAbstract {Formula : Type u} (b : TraitBody Formula) (m : MethodName) :
     Option (TraitBody Formula) :=
   if b.methods.any (fun d ↦ d.header.name == m) then
     some
@@ -81,7 +84,7 @@ def makeBodyAbstract {Formula : Type u} (b : TraitBody Formula) (m : MethodName)
 - Two abstract methods compose to whichever has the stronger specification, breaking ties in favor
   of the left operand.
 - Two concrete methods have no composition (conflict). -/
-inductive ComposeMethod {Formula : Type u} [AssertionEntails Formula]
+inductive ComposeMethod {Formula : Type u} [AssertionSyntax Formula] [AssertionEntails Formula]
     (Ds : DeclTable Formula) :
     MethodDecl Formula → MethodDecl Formula → MethodDecl Formula → Prop where
   /-- Concrete left + abstract right: keeps left when left refines right. -/
@@ -107,7 +110,7 @@ inductive ComposeMethod {Formula : Type u} [AssertionEntails Formula]
         { header := mh₂, body := none }
 
 /-- Methods-list symmetric composition `Ms₁ + Ms₂ = Ms` (`def:msplus`). -/
-inductive ComposeMethods {Formula : Type u} [AssertionEntails Formula]
+inductive ComposeMethods {Formula : Type u} [AssertionSyntax Formula] [AssertionEntails Formula]
     (Ds : DeclTable Formula) :
     List (MethodDecl Formula) → List (MethodDecl Formula) → List (MethodDecl Formula) →
     Prop where
@@ -129,7 +132,7 @@ inductive ComposeMethods {Formula : Type u} [AssertionEntails Formula]
 /-- Body-level symmetric composition `Body₁ + Body₂ = Body` (`def:bodyplus`): unites implemented
 interfaces and composes method declarations via `ComposeMethods`. -/
 @[ext]
-structure ComposeBody {Formula : Type u} [AssertionEntails Formula]
+structure ComposeBody {Formula : Type u} [AssertionSyntax Formula] [AssertionEntails Formula]
     (Ds : DeclTable Formula) (b₁ b₂ b : TraitBody Formula) : Prop where
   /-- Interface flags match across composed bodies. -/
   ifaceFlag_eq : b.isInterface = b₁.isInterface ∧ b₁.isInterface = b₂.isInterface
@@ -140,7 +143,7 @@ structure ComposeBody {Formula : Type u} [AssertionEntails Formula]
 
 /-- Folds a non-empty list of abstract interface method declarations via `ComposeMethod`
 (`Σ allMeth(Ds, Cs, m)` in `BFlat`). -/
-inductive ComposeMethodList {Formula : Type u} [AssertionEntails Formula]
+inductive ComposeMethodList {Formula : Type u} [AssertionSyntax Formula] [AssertionEntails Formula]
     (Ds : DeclTable Formula) :
     List (MethodDecl Formula) → MethodDecl Formula → Prop where
   /-- Single interface method declaration reduces to itself. -/
@@ -156,7 +159,7 @@ inductive ComposeMethodList {Formula : Type u} [AssertionEntails Formula]
 implemented interface bodies `ifaceBodies` for `b.interfaces`, imports all missing interface
 methods via `ComposeMethodList Ds (allMeth m ifaceBodies) imp`, and checks that every method
 already declared in `b` refines every corresponding interface method in `ifaceBodies`. -/
-structure ImportsInterfaces {Formula : Type u} [AssertionEntails Formula]
+structure ImportsInterfaces {Formula : Type u} [AssertionSyntax Formula] [AssertionEntails Formula]
     (Ds : DeclTable Formula) (b : TraitBody Formula) (imported : List (MethodDecl Formula)) :
     Type u where
   /-- Looked-up bodies for `b.interfaces` in `Ds`. -/
@@ -221,7 +224,7 @@ structure FlattensDecl {Formula : Type u} [AssertionEntails Formula] [AssertionS
     d.name = Sum.inr C → d'.body.isInterface = false → d'.body.allAbsAreGetters
 
 /-- Program-level flattening judgment `D₁ ... Dₙ ⇓ D'₁ ... D'ₙ` (`FlatTop` in `f:flattening`). -/
-def FlattensProg {Formula : Type u} [AssertionEntails Formula] [AssertionSyntax Formula]
+@[expose] def FlattensProg {Formula : Type u} [AssertionEntails Formula] [AssertionSyntax Formula]
     (decls : List (DeclItem Formula)) (Ds' : DeclTable Formula) : Prop :=
   List.Forall₂ (FlattensDecl Ds') decls Ds'
 
@@ -241,8 +244,8 @@ private theorem forall₂_det {α β : Type*} {R : α → β → Prop}
 
 /-- `ComposeMethod` is deterministic: `ComposeMethod Ds m₁ m₂ m` and `ComposeMethod Ds m₁ m₂ m'`
 imply `m = m'`. -/
-theorem composeMethod_det [AssertionEntails Formula] (Ds : DeclTable Formula)
-    {m₁ m₂ m m' : MethodDecl Formula}
+theorem composeMethod_det [AssertionSyntax Formula] [AssertionEntails Formula]
+    (Ds : DeclTable Formula) {m₁ m₂ m m' : MethodDecl Formula}
     (h₁ : ComposeMethod Ds m₁ m₂ m) (h₂ : ComposeMethod Ds m₁ m₂ m') : m = m' := by
   cases h₁ <;> cases h₂
   · rfl
@@ -252,35 +255,8 @@ theorem composeMethod_det [AssertionEntails Formula] (Ds : DeclTable Formula)
   · contradiction
   · rfl
 
-private theorem find?_pred_true {α : Type*} (p : α → Bool) :
-    ∀ {l : List α} {a : α}, l.find? p = some a → p a = true
-  | [], _, h => by simp at h
-  | x :: xs, a, h => by
-      simp only [List.find?] at h
-      cases hpx : p x with
-      | true =>
-          simp only [hpx] at h
-          cases h
-          exact hpx
-      | false =>
-          simp only [hpx] at h
-          exact find?_pred_true p h
-
-private theorem mem_of_find?_some {α : Type*} (p : α → Bool) :
-    ∀ {l : List α} {a : α}, l.find? p = some a → a ∈ l
-  | [], _, h => by simp at h
-  | x :: xs, a, h => by
-      simp only [List.find?] at h
-      cases hpx : p x with
-      | true =>
-          simp only [hpx] at h
-          cases h
-          exact List.mem_cons_self
-      | false =>
-          simp only [hpx] at h
-          exact List.mem_cons_of_mem _ (mem_of_find?_some p h)
-
-private theorem composeMethods_det [AssertionEntails Formula] (Ds : DeclTable Formula) :
+private theorem composeMethods_det [AssertionSyntax Formula] [AssertionEntails Formula]
+    (Ds : DeclTable Formula) :
     ∀ {ms₁ ms₂ ms ms' : List (MethodDecl Formula)},
       ComposeMethods Ds ms₁ ms₂ ms → ComposeMethods Ds ms₁ ms₂ ms' → ms = ms'
   | [], _, _, _, .nil _, .nil _ => rfl
@@ -304,8 +280,8 @@ private theorem composeMethods_det [AssertionEntails Formula] (Ds : DeclTable Fo
 
 /-- `ComposeBody` is deterministic: `ComposeBody Ds b₁ b₂ b` and `ComposeBody Ds b₁ b₂ b'` imply
 `b = b'`. -/
-theorem composeBody_det [AssertionEntails Formula] (Ds : DeclTable Formula)
-    {b₁ b₂ b b' : TraitBody Formula}
+theorem composeBody_det [AssertionSyntax Formula] [AssertionEntails Formula]
+    (Ds : DeclTable Formula) {b₁ b₂ b b' : TraitBody Formula}
     (h₁ : ComposeBody Ds b₁ b₂ b) (h₂ : ComposeBody Ds b₁ b₂ b') : b = b' := by
   rcases b with ⟨i₁, if₁, m₁⟩
   rcases b' with ⟨i₂, if₂, m₂⟩
@@ -315,7 +291,8 @@ theorem composeBody_det [AssertionEntails Formula] (Ds : DeclTable Formula)
   subst hi hif hm
   rfl
 
-private theorem composeMethodList_det [AssertionEntails Formula] (Ds : DeclTable Formula) :
+private theorem composeMethodList_det [AssertionSyntax Formula] [AssertionEntails Formula]
+    (Ds : DeclTable Formula) :
     ∀ {ds : List (MethodDecl Formula)} {d d' : MethodDecl Formula},
       ComposeMethodList Ds ds d → ComposeMethodList Ds ds d' → d = d'
   | [_], _, _, .singleton _, .singleton _ => rfl
@@ -324,8 +301,8 @@ private theorem composeMethodList_det [AssertionEntails Formula] (Ds : DeclTable
       subst hd
       exact composeMethod_det Ds hc₁ hc₂
 
-private theorem importsInterfaces_det [AssertionEntails Formula] (Ds : DeclTable Formula)
-    {b : TraitBody Formula} {imp₁ imp₂ : List (MethodDecl Formula)}
+private theorem importsInterfaces_det [AssertionSyntax Formula] [AssertionEntails Formula]
+    (Ds : DeclTable Formula) {b : TraitBody Formula} {imp₁ imp₂ : List (MethodDecl Formula)}
     (h₁ : ImportsInterfaces Ds b imp₁) (h₂ : ImportsInterfaces Ds b imp₂) : imp₁ = imp₂ := by
   have hib : h₁.ifaceBodies = h₂.ifaceBodies :=
     forall₂_det (fun C ib₁ ib₂ ha hb ↦ Option.some.inj (ha.1.symm.trans hb.1))
@@ -385,39 +362,8 @@ theorem flattensProg_det [AssertionEntails Formula] [AssertionSyntax Formula]
   fun h₁ h₂ ↦ @forall₂_det (DeclItem Formula) (FlatDeclItem Formula) (FlattensDecl Ds)
     (fun _ _ _ ha hb ↦ flattensDecl_det Ds ha hb) _ _ _ h₁ h₂
 
-private theorem refinesSpec_refl [AssertionLogic Formula] (Ds : DeclTable Formula)
-    (S : MethodSpecPair Formula) : RefinesSpec Ds S S :=
-  ⟨AssertionLogic.entails_refl Ds S.pre, AssertionLogic.entails_refl Ds S.post⟩
-
-private theorem refinesSpec_trans [AssertionLogic Formula] (Ds : DeclTable Formula)
-    {S₁ S₂ S₃ : MethodSpecPair Formula}
-    (h₁₂ : RefinesSpec Ds S₁ S₂) (h₂₃ : RefinesSpec Ds S₂ S₃) : RefinesSpec Ds S₁ S₃ :=
-  ⟨AssertionLogic.entails_trans h₁₂.1 h₂₃.1, AssertionLogic.entails_trans h₂₃.2 h₁₂.2⟩
-
-private theorem refinesMethod_refl [AssertionLogic Formula] (Ds : DeclTable Formula)
-    (m : MethodDecl Formula) : RefinesMethod Ds m m :=
-  ⟨rfl, rfl, rfl, refinesSpec_refl Ds m.header.spec⟩
-
-private theorem refinesMethod_trans [AssertionLogic Formula] (Ds : DeclTable Formula)
-    {m₁ m₂ m₃ : MethodDecl Formula}
-    (h₁₂ : RefinesMethod Ds m₁ m₂) (h₂₃ : RefinesMethod Ds m₂ m₃) : RefinesMethod Ds m₁ m₃ :=
-  ⟨h₁₂.1.trans h₂₃.1, h₁₂.2.1.trans h₂₃.2.1, h₁₂.2.2.1.trans h₂₃.2.2.1,
-    refinesSpec_trans Ds h₁₂.2.2.2 h₂₃.2.2.2⟩
-
-private theorem refinesBody_refl [AssertionLogic Formula] (Ds : DeclTable Formula)
-    (b : TraitBody Formula) : RefinesBody Ds b b :=
-  ⟨fun _ hc ↦ hc, fun m hm ↦ ⟨m, hm, refinesMethod_refl Ds m⟩⟩
-
-private theorem refinesBody_trans [AssertionLogic Formula] (Ds : DeclTable Formula)
-    {b₃ b₂ b₁ : TraitBody Formula}
-    (h₃₂ : RefinesBody Ds b₃ b₂) (h₂₁ : RefinesBody Ds b₂ b₁) : RefinesBody Ds b₃ b₁ :=
-  ⟨fun c hc ↦ h₃₂.1 c (h₂₁.1 c hc), fun m₁ hm₁ ↦ by
-    obtain ⟨m₂, hm₂, hr₁₂⟩ := h₂₁.2 m₁ hm₁
-    obtain ⟨m₃, hm₃, hr₂₃⟩ := h₃₂.2 m₂ hm₂
-    exact ⟨m₃, hm₃, refinesMethod_trans Ds hr₁₂ hr₂₃⟩⟩
-
-private theorem composeMethod_header_name [AssertionEntails Formula] {Ds : DeclTable Formula}
-    {m₁ m₂ m : MethodDecl Formula} (h : ComposeMethod Ds m₁ m₂ m) :
+private theorem composeMethod_header_name [AssertionSyntax Formula] [AssertionEntails Formula]
+    {Ds : DeclTable Formula} {m₁ m₂ m : MethodDecl Formula} (h : ComposeMethod Ds m₁ m₂ m) :
     m.header.name = m₁.header.name ∧ m₁.header.name = m₂.header.name := by
   cases h with
   | concreteLeft _ _ _ hr => exact ⟨rfl, hr.1.symm⟩
@@ -443,8 +389,9 @@ private theorem composeMethod_refines_right [AssertionLogic Formula] (Ds : DeclT
   | absLeft _ _ href => exact href
   | absRight => exact refinesMethod_refl Ds _
 
-private theorem composeMethod_concrete_mem [AssertionEntails Formula] {Ds : DeclTable Formula}
-    {m₁ m₂ m : MethodDecl Formula} (h : ComposeMethod Ds m₁ m₂ m) (hconc : m.body.isSome = true) :
+private theorem composeMethod_concrete_mem [AssertionSyntax Formula] [AssertionEntails Formula]
+    {Ds : DeclTable Formula} {m₁ m₂ m : MethodDecl Formula}
+    (h : ComposeMethod Ds m₁ m₂ m) (hconc : m.body.isSome = true) :
     m = m₁ ∨ m = m₂ := by
   cases h with
   | concreteLeft => exact Or.inl rfl
@@ -529,7 +476,8 @@ private theorem composeMethods_refines_right [AssertionLogic Formula] (Ds : Decl
         obtain ⟨m, hm, hr⟩ := composeMethods_refines_right Ds hnodup' ht m₂ hfilt
         exact ⟨m, List.mem_cons_of_mem _ hm, hr⟩
 
-private theorem composeMethods_concrete_mem [AssertionEntails Formula] (Ds : DeclTable Formula) :
+private theorem composeMethods_concrete_mem [AssertionSyntax Formula] [AssertionEntails Formula]
+    (Ds : DeclTable Formula) :
     ∀ {ms₁ ms₂ ms : List (MethodDecl Formula)},
       ComposeMethods Ds ms₁ ms₂ ms →
       ∀ m ∈ ms, m.body.isSome = true → m ∈ ms₁ ∨ m ∈ ms₂
@@ -550,7 +498,8 @@ private theorem composeMethods_concrete_mem [AssertionEntails Formula] (Ds : Dec
         · exact Or.inl (List.mem_cons_of_mem _ h₁)
         · exact Or.inr (List.mem_filter.1 h₂).1
 
-private theorem composeMethods_dom_subset [AssertionEntails Formula] (Ds : DeclTable Formula) :
+private theorem composeMethods_dom_subset [AssertionSyntax Formula] [AssertionEntails Formula]
+    (Ds : DeclTable Formula) :
     ∀ {ms₁ ms₂ ms : List (MethodDecl Formula)},
       ComposeMethods Ds ms₁ ms₂ ms →
       ∀ x ∈ ms.map (fun d ↦ d.header.name),
@@ -571,7 +520,8 @@ private theorem composeMethods_dom_subset [AssertionEntails Formula] (Ds : DeclT
         · rcases List.mem_map.1 h₂ with ⟨d, hd, rfl⟩
           exact Or.inr (List.mem_map.2 ⟨d, (List.mem_filter.1 hd).1, rfl⟩)
 
-private theorem composeMethods_dom_nodup [AssertionEntails Formula] (Ds : DeclTable Formula) :
+private theorem composeMethods_dom_nodup [AssertionSyntax Formula] [AssertionEntails Formula]
+    (Ds : DeclTable Formula) :
     ∀ {ms₁ ms₂ ms : List (MethodDecl Formula)},
       (ms₁.map (fun d ↦ d.header.name)).Nodup →
       (ms₂.map (fun d ↦ d.header.name)).Nodup →
@@ -615,19 +565,21 @@ private theorem composeBody_refines_right [AssertionLogic Formula] (Ds : DeclTab
     · exact List.mem_append_right _ (List.mem_filter.2 ⟨hc, decide_eq_true hc₁⟩),
     composeMethods_refines_right Ds hnodup h.methods_comp⟩
 
-private theorem composeBody_concrete_mem [AssertionEntails Formula] (Ds : DeclTable Formula)
+private theorem composeBody_concrete_mem [AssertionSyntax Formula] [AssertionEntails Formula]
+    (Ds : DeclTable Formula)
     {b₁ b₂ b : TraitBody Formula} (h : ComposeBody Ds b₁ b₂ b)
     {m : MethodDecl Formula} (hm : m ∈ b.methods) (hconc : m.body.isSome = true) :
     m ∈ b₁.methods ∨ m ∈ b₂.methods :=
   composeMethods_concrete_mem Ds h.methods_comp m hm hconc
 
-private theorem composeBody_dom_nodup [AssertionEntails Formula] (Ds : DeclTable Formula)
+private theorem composeBody_dom_nodup [AssertionSyntax Formula] [AssertionEntails Formula]
+    (Ds : DeclTable Formula)
     {b₁ b₂ b : TraitBody Formula} (hn₁ : b₁.dom.Nodup) (hn₂ : b₂.dom.Nodup)
     (h : ComposeBody Ds b₁ b₂ b) : b.dom.Nodup :=
   composeMethods_dom_nodup Ds hn₁ hn₂ h.methods_comp
 
-private theorem composeMethodList_header_name [AssertionEntails Formula] (Ds : DeclTable Formula)
-    (m : MethodName) :
+private theorem composeMethodList_header_name [AssertionSyntax Formula] [AssertionEntails Formula]
+    (Ds : DeclTable Formula) (m : MethodName) :
     ∀ {ds : List (MethodDecl Formula)} {d : MethodDecl Formula},
       (∀ x ∈ ds, x.header.name = m) → ComposeMethodList Ds ds d → d.header.name = m
   | [_], _, hds, .singleton _ => hds _ List.mem_cons_self
@@ -656,7 +608,8 @@ private theorem forall₂_map_right_eq_left {α β : Type*} {R : α → β → P
   | _ :: _, _ :: _, .cons hab hrest =>
       congrArg₂ List.cons (hg _ _ hab) (forall₂_map_right_eq_left hg hrest)
 
-private theorem importsInterfaces_dom_nodup [AssertionEntails Formula] (Ds : DeclTable Formula)
+private theorem importsInterfaces_dom_nodup [AssertionSyntax Formula] [AssertionEntails Formula]
+    (Ds : DeclTable Formula)
     {b : TraitBody Formula} {imported : List (MethodDecl Formula)}
     (hnodup : b.dom.Nodup) (himp : ImportsInterfaces Ds b imported) :
     ((b.methods ++ imported).map (fun d ↦ d.header.name)).Nodup := by
@@ -666,11 +619,12 @@ private theorem importsInterfaces_dom_nodup [AssertionEntails Formula] (Ds : Dec
       himp.imported_spec
   have hmiss_nodup : himp.missingNames.Nodup := by
     rw [himp.missingNames_eq]
-    exact (List.nodup_dedup _).filter _
+    exact (List.nodup_dedup (himp.ifaceBodies.flatMap TraitBody.dom)).filter _
   have hdisj : List.Disjoint b.dom (imported.map (fun d ↦ d.header.name)) := by
     intro x hxb hxi
     rw [hmap, himp.missingNames_eq] at hxi
-    exact (decide_eq_true_iff.1 (List.mem_filter.1 hxi).2) hxb
+    have hnot : x ∉ b.dom := by simpa using (List.mem_filter.1 hxi).2
+    exact hnot hxb
   rw [List.map_append]
   exact List.Nodup.append hnodup (hmap ▸ hmiss_nodup) hdisj
 
@@ -710,260 +664,216 @@ private theorem makeBodyAbstract_dom {b b' : TraitBody Formula} {m : MethodName}
       rw [ih]
       split_ifs <;> rfl
 
+private theorem find?_filter_ne {α : Type*} (key : α → MethodName) (m₁ k : MethodName)
+    (hne : m₁ ≠ k) :
+    ∀ xs : List α,
+      (xs.filter (fun d ↦ key d != m₁)).find? (fun d ↦ key d == k) =
+        xs.find? (fun d ↦ key d == k)
+  | [] => rfl
+  | x :: xs => by
+      simp only [List.filter]
+      by_cases hx₁ : (key x != m₁)
+      · simp only [hx₁, List.find?]
+        by_cases hxk : (key x == k)
+        · simp [hxk]
+        · simp [hxk, find?_filter_ne key m₁ k hne xs]
+      · simp only [bne_iff_ne, not_not] at hx₁
+        have hne_mk : (m₁ == k) = false := beq_false_of_ne hne
+        simp [hx₁, List.find?, hne_mk, find?_filter_ne key m₁ k hne xs]
+
+private theorem composeMethods_lookup_left [AssertionLogic Formula] (Ds : DeclTable Formula) :
+    ∀ {ms₁ ms₂ ms : List (MethodDecl Formula)},
+      ComposeMethods Ds ms₁ ms₂ ms →
+      ∀ {k : MethodName} {d₁ : MethodDecl Formula},
+        ms₁.find? (fun d ↦ d.header.name == k) = some d₁ →
+        ∃ d : MethodDecl Formula,
+          ms.find? (fun d ↦ d.header.name == k) = some d ∧ RefinesMethod Ds d₁ d
+  | [], _, _, .nil _, _, _, hfind => by simp at hfind
+  | m₁ :: ms₁, ms₂, _, .consOnly _ _ _ _ _ ht, k, d₁, hfind => by
+      simp only [List.find?] at hfind ⊢
+      cases hcmp : (m₁.header.name == k) with
+      | true =>
+          simp only [hcmp] at hfind ⊢
+          cases hfind
+          exact ⟨m₁, rfl, refinesMethod_refl Ds m₁⟩
+      | false =>
+          simp only [hcmp] at hfind ⊢
+          exact composeMethods_lookup_left Ds ht hfind
+  | m₁ :: ms₁, ms₂, _, .consShared _ m₂ m _ _ _ _ hc ht, k, d₁, hfind => by
+      simp only [List.find?] at hfind ⊢
+      have hname := (composeMethod_header_name hc).1
+      cases hcmp : (m₁.header.name == k) with
+      | true =>
+          simp only [hcmp] at hfind
+          cases hfind
+          have hcmp' : (m.header.name == k) = true := hname ▸ hcmp
+          simp only [hcmp']
+          exact ⟨m, rfl, composeMethod_refines_left Ds hc⟩
+      | false =>
+          simp only [hcmp] at hfind
+          have hcmp' : (m.header.name == k) = false := hname ▸ hcmp
+          simp only [hcmp']
+          exact composeMethods_lookup_left Ds ht hfind
+
+private theorem composeMethods_lookup_right [AssertionLogic Formula] (Ds : DeclTable Formula) :
+    ∀ {ms₁ ms₂ ms : List (MethodDecl Formula)},
+      ComposeMethods Ds ms₁ ms₂ ms →
+      ∀ {k : MethodName} {d₂ : MethodDecl Formula},
+        ms₂.find? (fun d ↦ d.header.name == k) = some d₂ →
+        ∃ d : MethodDecl Formula,
+          ms.find? (fun d ↦ d.header.name == k) = some d ∧ RefinesMethod Ds d₂ d
+  | [], ms₂, _, .nil _, _, d₂, hfind => ⟨d₂, hfind, refinesMethod_refl Ds d₂⟩
+  | m₁ :: ms₁, ms₂, _, .consOnly _ _ _ _ hnotin ht, k, d₂, hfind => by
+      have hk : k = d₂.header.name :=
+        (beq_iff_eq.1
+          (find?_pred_true (fun d : MethodDecl Formula ↦ d.header.name == k) hfind)).symm
+      have hne : m₁.header.name ≠ k := by
+        intro heq
+        apply hnotin
+        rw [heq, hk]
+        exact List.mem_map.2
+          ⟨d₂, mem_of_find?_some (fun d : MethodDecl Formula ↦ d.header.name == k) hfind, rfl⟩
+      have hcmp : (m₁.header.name == k) = false := beq_false_of_ne hne
+      simp only [List.find?, hcmp]
+      exact composeMethods_lookup_right Ds ht hfind
+  | m₁ :: ms₁, ms₂, _, .consShared _ m₂ m _ _ _ hfind₂ hc ht, k, d₂, hfind => by
+      have hname := (composeMethod_header_name hc).1
+      by_cases heq : m₁.header.name = k
+      · have hcmp : (m.header.name == k) = true := beq_iff_eq.2 (hname.trans heq)
+        have hm₂ : m₂ = d₂ := Option.some.inj (hfind₂.symm.trans (heq ▸ hfind))
+        subst hm₂
+        simp only [List.find?, hcmp]
+        exact ⟨m, rfl, composeMethod_refines_right Ds hc⟩
+      · have hcmp : (m.header.name == k) = false := beq_false_of_ne (hname.symm ▸ heq)
+        simp only [List.find?, hcmp]
+        have hfilt : (ms₂.filter (fun d ↦ d.header.name != m₁.header.name)).find?
+            (fun d ↦ d.header.name == k) = some d₂ := by
+          rw [find?_filter_ne (fun d : MethodDecl Formula ↦ d.header.name) m₁.header.name k heq]
+          exact hfind
+        exact composeMethods_lookup_right Ds ht hfilt
+
+private theorem makeBodyAbstract_lookupMethod? [AssertionLogic Formula] (Ds : DeclTable Formula)
+    {b b' : TraitBody Formula} {m : MethodName} (h : makeBodyAbstract b m = some b')
+    {k : MethodName} {d₁ : MethodDecl Formula} (hlook : b.lookupMethod? k = some d₁) :
+    ∃ d₂ : MethodDecl Formula, b'.lookupMethod? k = some d₂ ∧ RefinesMethod Ds d₁ d₂ := by
+  simp only [makeBodyAbstract] at h
+  split_ifs at h
+  cases h
+  simp only [TraitBody.lookupMethod?_def] at hlook ⊢
+  suffices ∀ ms : List (MethodDecl Formula),
+      ms.find? (fun d ↦ d.header.name == k) = some d₁ →
+      (ms.map (fun d ↦ if d.header.name == m then d.toAbstract else d)).find?
+        (fun d ↦ d.header.name == k) =
+        some (if d₁.header.name == m then d₁.toAbstract else d₁) by
+    refine ⟨_, this b.methods hlook, ?_⟩
+    split_ifs <;> exact refinesMethod_refl Ds _
+  intro ms hms
+  induction ms with
+  | nil => simp at hms
+  | cons x xs ih =>
+      simp only [List.map_cons, List.find?] at hms ⊢
+      have hhdr : (if x.header.name == m then x.toAbstract else x).header.name = x.header.name := by
+        split_ifs <;> rfl
+      rw [hhdr]
+      cases hcmp : (x.header.name == k) with
+      | true =>
+          simp only [hcmp] at hms ⊢
+          cases hms
+          rfl
+      | false =>
+          simp only [hcmp] at hms ⊢
+          exact ih hms
+
+private theorem lookupMethod?_eq_some_of_mem_of_nodup {b : TraitBody Formula}
+    (hnodup : b.dom.Nodup) {k : MethodName} {d : MethodDecl Formula}
+    (hm : d ∈ b.methods) (hname : d.header.name = k) :
+    b.lookupMethod? k = some d := by
+  simp only [TraitBody.lookupMethod?_def]
+  rw [TraitBody.dom_def] at hnodup
+  suffices ∀ ms : List (MethodDecl Formula),
+      (ms.map (fun m ↦ m.header.name)).Nodup → d ∈ ms →
+      ms.find? (fun m ↦ m.header.name == k) = some d from
+    this b.methods hnodup hm
+  intro ms hnd hmem
+  induction ms with
+  | nil => exact False.elim (List.not_mem_nil hmem)
+  | cons x xs ih =>
+      simp only [List.map_cons, List.nodup_cons] at hnd
+      simp only [List.find?]
+      rcases List.mem_cons.1 hmem with rfl | htail
+      · simp [hname]
+      · have hne : x.header.name ≠ k := fun h ↦
+          hnd.1 (h ▸ hname ▸ List.mem_map.2 ⟨d, htail, rfl⟩)
+        have hcmp : (x.header.name == k) = false := beq_false_of_ne hne
+        simpa [hcmp] using ih hnd.2 htail
+
 end DeterminismAndRefinementLemmas
 
 section TypingMonotonicityAndSoundness
 
 variable {Formula : Type u} [AssertionLogic Formula]
 
-/-- Subtyping preorder on typing environments: `Γ₂` has the same declared variable names as `Γ₁`
-and assigns each variable in `Γ₁` a subtype `T₂ instanceof T₁`. -/
-def SubTypeEnv (Ds : DeclTable Formula) (Γ₂ Γ₁ : TypeEnv) : Prop :=
-  Γ₂.vars = Γ₁.vars ∧
-  ∀ x T₁, Γ₁.lookup? x = some T₁ → ∃ T₂, Γ₂.lookup? x = some T₂ ∧ InstanceOf Ds T₂ T₁
+private theorem refinesLookup_of_composeBody_left {Ds : DeclTable Formula}
+    {t₁ : TraitName} {name : DeclName} {b₁ b₂ b : TraitBody Formula}
+    (ht₁ : Ds.lookupBody? (Sum.inl t₁) = some b₁)
+    (hname : Ds.lookupBody? name = some b)
+    (hcomp : ComposeBody Ds b₁ b₂ b) :
+    RefinesLookup Ds name (Sum.inl t₁) := by
+  have hifaces : ∀ c ∈ b₁.interfaces, c ∈ b.interfaces :=
+    fun c hc ↦ by rw [hcomp.interfaces_eq]; exact List.mem_append_left _ hc
+  refine ⟨fun C hsub ↦ instanceOf_inl_inr ht₁ hname hifaces hsub, fun k d₁ hlook ↦ ?_,
+    ⟨b₁, b, ht₁, hname, composeBody_refines_left Ds hcomp⟩⟩
+  simp only [DeclTable.lookupMethod?_def, ht₁, Option.bind_some] at hlook
+  obtain ⟨d₂, hlook₂, href⟩ := composeMethods_lookup_left Ds hcomp.methods_comp hlook
+  exact ⟨d₂, by simp [DeclTable.lookupMethod?_def, hname, TraitBody.lookupMethod?_def, hlook₂],
+    href⟩
 
-private theorem subTypeEnv_methodTypeEnv (Ds : DeclTable Formula)
-    {name₁ name₂ : DeclName} (hsub : InstanceOf Ds name₂ name₁)
-    (mh : MethodHeader Formula) :
-    SubTypeEnv Ds (methodTypeEnv name₂ mh) (methodTypeEnv name₁ mh) := by
-  refine ⟨rfl, fun x T₁ hx ↦ ?_⟩
-  rw [methodTypeEnv_def, TypeEnv.lookup?_def] at hx ⊢
-  simp only [List.find?] at hx ⊢
-  cases hcmp : (thisVar == x) <;> simp only [hcmp] at hx ⊢
-  · exact ⟨T₁, hx, InstanceOf.refl T₁⟩
-  · cases hx
-    exact ⟨name₂, rfl, hsub⟩
+private theorem refinesLookup_of_composeBody_right {Ds : DeclTable Formula}
+    {t₂ : TraitName} {name : DeclName} {b₁ b₂ b : TraitBody Formula}
+    (ht₂ : Ds.lookupBody? (Sum.inl t₂) = some b₂)
+    (hname : Ds.lookupBody? name = some b)
+    (hwf₂ : b₂.dom.Nodup)
+    (hcomp : ComposeBody Ds b₁ b₂ b) :
+    RefinesLookup Ds name (Sum.inl t₂) := by
+  have href_body := composeBody_refines_right Ds hwf₂ hcomp
+  refine ⟨fun C hsub ↦ instanceOf_inl_inr ht₂ hname href_body.1 hsub, fun k d₂ hlook ↦ ?_,
+    ⟨b₂, b, ht₂, hname, href_body⟩⟩
+  simp only [DeclTable.lookupMethod?_def, ht₂, Option.bind_some] at hlook
+  obtain ⟨d, hlook', href⟩ := composeMethods_lookup_right Ds hcomp.methods_comp hlook
+  exact ⟨d, by simp [DeclTable.lookupMethod?_def, hname, TraitBody.lookupMethod?_def, hlook'],
+    href⟩
 
-private theorem methodTypeEnv_toFormula_entails (Ds : DeclTable Formula)
-    {name₁ name₂ : DeclName} (hsub : InstanceOf Ds name₂ name₁)
-    (mh : MethodHeader Formula) :
-    AssertionEntails.entails Ds (methodTypeEnv name₂ mh).toFormula
-      (methodTypeEnv name₁ mh).toFormula := by
-  rw [TypeEnv.toFormula_def, TypeEnv.toFormula_def, methodTypeEnv_def, methodTypeEnv_def]
-  simp only [List.map_cons, foldAnd_cons]
-  exact entails_and_mono (AssertionLogic.entails_hasType_of_instanceOf hsub)
-    (AssertionLogic.entails_refl Ds _)
+private theorem refinesLookup_of_makeBodyAbstract {Ds : DeclTable Formula}
+    {t : TraitName} {name : DeclName} {m : MethodName} {b b' : TraitBody Formula}
+    (ht : Ds.lookupBody? (Sum.inl t) = some b)
+    (hname : Ds.lookupBody? name = some b')
+    (habs : makeBodyAbstract b m = some b') :
+    RefinesLookup Ds name (Sum.inl t) := by
+  have href_body := makeBodyAbstract_refines Ds habs
+  refine ⟨fun C hsub ↦ instanceOf_inl_inr ht hname href_body.1 hsub, fun k d₁ hlook ↦ ?_,
+    ⟨b, b', ht, hname, href_body⟩⟩
+  simp only [DeclTable.lookupMethod?_def, ht, Option.bind_some] at hlook
+  obtain ⟨d₂, hlook₂, href⟩ := makeBodyAbstract_lookupMethod? Ds habs hlook
+  exact ⟨d₂, by simp [DeclTable.lookupMethod?_def, hname, hlook₂], href⟩
 
-private theorem pointwiseEntails_renameArgKnowledge {Ds : DeclTable Formula} :
-    ∀ {Ps Qs : List Formula} (xs : List VarName),
-      PointwiseEntails Ds Ps Qs →
-      PointwiseEntails Ds (renameArgKnowledge Ps xs) (renameArgKnowledge Qs xs)
-  | [], _, _, .nil => by rw [renameArgKnowledge]; exact .nil
-  | _ :: _, _ :: _, [], .cons _ _ => by rw [renameArgKnowledge]; exact .nil
-  | P :: Ps, Q :: Qs, x :: xs, .cons hp hps => by
-      simp only [renameArgKnowledge, List.zipWith_cons_cons]
-      exact .cons (AssertionLogic.entails_rename _ hp) (pointwiseEntails_renameArgKnowledge xs hps)
-
-private theorem pointwiseEntails_newConstructorKnowledge {Ds : DeclTable Formula} :
-    ∀ (getters : List (MethodHeader Formula)) {Ps Qs : List Formula} (xs : List VarName),
-      PointwiseEntails Ds Ps Qs →
-      PointwiseEntails Ds (newConstructorKnowledge getters Ps xs)
-        (newConstructorKnowledge getters Qs xs)
-  | [], _, _, _, _ => .nil
-  | _ :: _, _, _, _, .nil => .nil
-  | _ :: _, _, _, [], .cons _ _ => .nil
-  | g :: gs, P :: Ps, Q :: Qs, x :: xs, .cons hp hps => by
-      simp only [newConstructorKnowledge]
-      exact .cons
-        (entails_and_mono (AssertionLogic.entails_rename _ hp) (AssertionLogic.entails_refl Ds _))
-        (pointwiseEntails_newConstructorKnowledge gs xs hps)
-
-mutual
-  /-- Fresh-variable-preserving monotonicity of expression typing (`ExprHasTypeWith`) under
-  context narrowing (`SubTypeEnv Ds Γ₂ Γ₁`). -/
-  theorem exprHasTypeWith_mono_env (Ds : DeclTable Formula)
-      {Γ₁ Γ₂ : TypeEnv} (hΓ : SubTypeEnv Ds Γ₂ Γ₁) :
-      ∀ {e : TraitExprSyntax} {C : DeclName} {P₁ P'₁ : Formula} {fresh : List VarName},
-        ExprHasTypeWith Ds Γ₁ e C P₁ P'₁ fresh →
-        ∃ P₂ P'₂ : Formula,
-          ExprHasTypeWith Ds Γ₂ e C P₂ P'₂ fresh ∧
-          AssertionEntails.entails Ds P₂ P₁ ∧
-          AssertionEntails.entails Ds P'₁ P'₂ ∧
-          (∀ w, w ∈ AssertionSyntax.vars P₂ ↔ w ∈ AssertionSyntax.vars P₁) ∧
-          (∀ w, w ∈ AssertionSyntax.vars P'₂ ↔ w ∈ AssertionSyntax.vars P'₁)
-    | _, _, _, _, _, .var _ x T hlook => by
-        obtain ⟨T₂, hlook₂, hsub⟩ := hΓ.2 x T hlook
-        refine ⟨_, _, ExprHasTypeWith.sub Γ₂ (.var x) T₂ T _ _ []
-          (ExprHasTypeWith.var Γ₂ x T₂ hlook₂) hsub, ?_, AssertionLogic.entails_refl Ds _,
-          ?_, fun _ ↦ Iff.rfl⟩
-        · exact entails_and_mono (AssertionLogic.entails_hasType_of_instanceOf hsub)
-            (AssertionLogic.entails_refl Ds _)
-        · intro w
-          simp only [AssertionLogic.vars_and, AssertionLogic.vars_hasType,
-            AssertionLogic.vars_varEq]
-    | _, _, _, _, _, .method _ e₀ C₀ m args decl P₀ P'₀ Ps P's x'₀ xs' f₀ fargs
-        hlook he₀ heargs hlen hnodup hfresh hf₀ hfargs => by
-        obtain ⟨Q₀, Q'₀, hq₀, hkp₀, hkop₀, hv₀, hv'₀⟩ := exprHasTypeWith_mono_env Ds hΓ he₀
-        obtain ⟨Qs, Q's, hqs, hkps, hkops, hvs, hv's⟩ :=
-          exprHasTypeListWith_mono_env Ds hΓ heargs
-        have hfresh₂ : ∀ v ∈ x'₀ :: xs',
-            v ≠ thisVar ∧ v ≠ resultVar ∧ v ∉ Γ₂.vars ∧
-            v ∉ f₀ ∧ v ∉ fargs ∧
-            v ∉ AssertionSyntax.vars Q₀ ∧ v ∉ AssertionSyntax.vars Q'₀ ∧
-            (∀ Q ∈ Qs, v ∉ AssertionSyntax.vars Q) ∧
-            (∀ Q' ∈ Q's, v ∉ AssertionSyntax.vars Q') ∧
-            v ∉ AssertionSyntax.vars decl.header.spec.pre ∧
-            v ∉ AssertionSyntax.vars decl.header.spec.post := by
-          intro v hv
-          have hv₁ := hfresh v hv
-          refine ⟨hv₁.1, hv₁.2.1, ?_, hv₁.2.2.2.1, hv₁.2.2.2.2.1, ?_, ?_, ?_, ?_,
-            hv₁.2.2.2.2.2.2.2.2.2.1, hv₁.2.2.2.2.2.2.2.2.2.2⟩
-          · rw [hΓ.1]; exact hv₁.2.2.1
-          · exact fun h ↦ hv₁.2.2.2.2.2.1 ((hv₀ v).1 h)
-          · exact fun h ↦ hv₁.2.2.2.2.2.2.1 ((hv'₀ v).1 h)
-          · exact not_mem_vars_forall_of_forall₂ hvs hv₁.2.2.2.2.2.2.2.1
-          · exact not_mem_vars_forall_of_forall₂ hv's hv₁.2.2.2.2.2.2.2.2.1
-        have hf₀₂ : ∀ v ∈ f₀, v ∉ fargs ∧
-            (∀ Q ∈ Qs, v ∉ AssertionSyntax.vars Q) ∧
-            (∀ Q' ∈ Q's, v ∉ AssertionSyntax.vars Q') := by
-          intro v hv
-          have hv₁ := hf₀ v hv
-          exact ⟨hv₁.1, not_mem_vars_forall_of_forall₂ hvs hv₁.2.1,
-            not_mem_vars_forall_of_forall₂ hv's hv₁.2.2⟩
-        have hfargs₂ : ∀ v ∈ fargs,
-            v ∉ AssertionSyntax.vars Q₀ ∧ v ∉ AssertionSyntax.vars Q'₀ := by
-          intro v hv
-          have hv₁ := hfargs v hv
-          exact ⟨fun h ↦ hv₁.1 ((hv₀ v).1 h), fun h ↦ hv₁.2 ((hv'₀ v).1 h)⟩
-        refine ⟨methodCallKnowledge decl Q₀ Qs x'₀ xs',
-          methodCallObligation decl Q'₀ Q's x'₀ xs',
-          ExprHasTypeWith.method Γ₂ e₀ C₀ m args decl Q₀ Q'₀ Qs Q's x'₀ xs' f₀ fargs
-            hlook hq₀ hqs hlen hnodup hfresh₂ hf₀₂ hfargs₂, ?_, ?_,
-          vars_methodCallKnowledge_congr decl x'₀ xs' hv₀ hvs,
-          vars_methodCallObligation_congr decl x'₀ xs' hv'₀ hv's⟩
-        · simp only [methodCallKnowledge]
-          exact entails_and_mono (AssertionLogic.entails_refl Ds _)
-            (entails_and_mono (AssertionLogic.entails_rename _ hkp₀)
-              (entails_and_mono
-                (entails_foldAnd_of_pointwise (pointwiseEntails_renameArgKnowledge xs' hkps))
-                (AssertionLogic.entails_refl Ds _)))
-        · simp only [methodCallObligation]
-          exact entails_and_mono hkop₀
-            (entails_and_mono (entails_foldAnd_of_pointwise hkops)
-              (AssertionLogic.entails_refl Ds _))
-    | _, _, _, _, _, .new _ C body args Ps P's xs' fargs
-        hlook heargs hlen hnodup hfresh => by
-        obtain ⟨Qs, Q's, hqs, hkps, hkops, hvs, hv's⟩ :=
-          exprHasTypeListWith_mono_env Ds hΓ heargs
-        have hfresh₂ : ∀ v ∈ xs',
-            v ≠ thisVar ∧ v ≠ resultVar ∧ v ∉ Γ₂.vars ∧
-            v ∉ fargs ∧
-            (∀ Q ∈ Qs, v ∉ AssertionSyntax.vars Q) ∧
-            (∀ Q' ∈ Q's, v ∉ AssertionSyntax.vars Q') ∧
-            (∀ g ∈ body.getters,
-              v ∉ AssertionSyntax.vars g.spec.pre ∧
-              v ∉ AssertionSyntax.vars g.spec.post) := by
-          intro v hv
-          have hv₁ := hfresh v hv
-          refine ⟨hv₁.1, hv₁.2.1, ?_, hv₁.2.2.2.1, ?_, ?_, hv₁.2.2.2.2.2.2⟩
-          · rw [hΓ.1]; exact hv₁.2.2.1
-          · exact not_mem_vars_forall_of_forall₂ hvs hv₁.2.2.2.2.1
-          · exact not_mem_vars_forall_of_forall₂ hv's hv₁.2.2.2.2.2.1
-        refine ⟨newObjKnowledge C body.getters Qs xs', newObjObligation body.getters Q's,
-          ExprHasTypeWith.new Γ₂ C body args Qs Q's xs' fargs
-            hlook hqs hlen hnodup hfresh₂, ?_, ?_,
-          vars_newObjKnowledge_congr C body.getters xs' hvs,
-          vars_newObjObligation_congr body.getters hv's⟩
-        · simp only [newObjKnowledge]
-          exact entails_and_mono (AssertionLogic.entails_refl Ds _)
-            (entails_foldAnd_of_pointwise
-              (pointwiseEntails_newConstructorKnowledge body.getters xs' hkps))
-        · simp only [newObjObligation]
-          exact entails_and_mono (entails_foldAnd_of_pointwise hkops)
-            (AssertionLogic.entails_refl Ds _)
-    | _, _, _, _, _, .sub _ e C' C P₁ P'₁ fresh he hsub => by
-        obtain ⟨P₂, P'₂, he₂, hkp, hkop, hv, hv'⟩ := exprHasTypeWith_mono_env Ds hΓ he
-        exact ⟨P₂, P'₂, ExprHasTypeWith.sub Γ₂ e C' C P₂ P'₂ fresh he₂ hsub,
-          hkp, hkop, hv, hv'⟩
-
-  /-- List-valued fresh-variable-preserving monotonicity of `ExprHasTypeListWith` under context
-  narrowing (`SubTypeEnv Ds Γ₂ Γ₁`). -/
-  theorem exprHasTypeListWith_mono_env (Ds : DeclTable Formula)
-      {Γ₁ Γ₂ : TypeEnv} (hΓ : SubTypeEnv Ds Γ₂ Γ₁) :
-      ∀ {es : List TraitExprSyntax} {Ts : List DeclName} {Ps₁ P's₁ : List Formula}
-        {fresh : List VarName},
-        ExprHasTypeListWith Ds Γ₁ es Ts Ps₁ P's₁ fresh →
-        ∃ Ps₂ P's₂ : List Formula,
-          ExprHasTypeListWith Ds Γ₂ es Ts Ps₂ P's₂ fresh ∧
-          PointwiseEntails Ds Ps₂ Ps₁ ∧
-          PointwiseEntails Ds P's₁ P's₂ ∧
-          List.Forall₂
-            (fun Q P ↦ ∀ w, w ∈ AssertionSyntax.vars Q ↔ w ∈ AssertionSyntax.vars P)
-            Ps₂ Ps₁ ∧
-          List.Forall₂
-            (fun Q' P' ↦ ∀ w, w ∈ AssertionSyntax.vars Q' ↔ w ∈ AssertionSyntax.vars P')
-            P's₂ P's₁
-    | _, _, _, _, _, .nil _ =>
-        ⟨[], [], ExprHasTypeListWith.nil Γ₂, .nil, .nil, .nil, .nil⟩
-    | _, _, _, _, _, .cons he hes hf₀ hfrest => by
-        obtain ⟨P₂, P'₂, he₂, hkp, hkop, hv, hv'⟩ := exprHasTypeWith_mono_env Ds hΓ he
-        obtain ⟨Ps₂, P's₂, hes₂, hkps, hkops, hvs, hv's⟩ :=
-          exprHasTypeListWith_mono_env Ds hΓ hes
-        have hf₀₂ : ∀ v ∈ _, v ∉ _ ∧
-            (∀ Q ∈ Ps₂, v ∉ AssertionSyntax.vars Q) ∧
-            (∀ Q' ∈ P's₂, v ∉ AssertionSyntax.vars Q') := fun v hvmem ↦
-          ⟨(hf₀ v hvmem).1, not_mem_vars_forall_of_forall₂ hvs (hf₀ v hvmem).2.1,
-            not_mem_vars_forall_of_forall₂ hv's (hf₀ v hvmem).2.2⟩
-        have hfrest₂ : ∀ v ∈ _,
-            v ∉ AssertionSyntax.vars P₂ ∧ v ∉ AssertionSyntax.vars P'₂ := fun v hvmem ↦
-          ⟨fun h ↦ (hfrest v hvmem).1 ((hv v).1 h), fun h ↦ (hfrest v hvmem).2 ((hv' v).1 h)⟩
-        exact ⟨P₂ :: Ps₂, P'₂ :: P's₂,
-          ExprHasTypeListWith.cons he₂ hes₂ hf₀₂ hfrest₂,
-          .cons hkp hkps, .cons hkop hkops, .cons hv hvs, .cons hv' hv's⟩
-end
-
-/-- Monotonicity of expression typing and verification (`ExprHasType`) under context narrowing
-(`SubTypeEnv Ds Γ₂ Γ₁`). -/
-theorem exprHasType_mono_env (Ds : DeclTable Formula)
-    {Γ₁ Γ₂ : TypeEnv} (hΓ : SubTypeEnv Ds Γ₂ Γ₁)
-    {e : TraitExprSyntax} {C : DeclName} {P₁ P'₁ : Formula}
-    (h : ExprHasType Ds Γ₁ e C P₁ P'₁) :
-    ∃ P₂ P'₂ : Formula,
-      ExprHasType Ds Γ₂ e C P₂ P'₂ ∧
-      AssertionEntails.entails Ds P₂ P₁ ∧
-      AssertionEntails.entails Ds P'₁ P'₂ :=
-  let ⟨fresh, hf⟩ := h
-  let ⟨P₂, P'₂, hf₂, hkp, hkop, _, _⟩ := exprHasTypeWith_mono_env Ds hΓ hf
-  ⟨P₂, P'₂, ⟨fresh, hf₂⟩, hkp, hkop⟩
-
-/-- List-valued monotonicity of expression typing and verification (`ExprHasTypeList`) under
-context narrowing (`SubTypeEnv Ds Γ₂ Γ₁`). -/
-theorem exprHasTypeList_mono_env (Ds : DeclTable Formula)
-    {Γ₁ Γ₂ : TypeEnv} (hΓ : SubTypeEnv Ds Γ₂ Γ₁)
-    {es : List TraitExprSyntax} {Ts : List DeclName} {Ps₁ P's₁ : List Formula}
-    (h : ExprHasTypeList Ds Γ₁ es Ts Ps₁ P's₁) :
-    ∃ Ps₂ P's₂ : List Formula,
-      ExprHasTypeList Ds Γ₂ es Ts Ps₂ P's₂ ∧
-      PointwiseEntails Ds Ps₂ Ps₁ ∧
-      PointwiseEntails Ds P's₁ P's₂ :=
-  let ⟨fresh, hf⟩ := h
-  let ⟨Ps₂, P's₂, hf₂, hkps, hkops, _, _⟩ := exprHasTypeListWith_mono_env Ds hΓ hf
-  ⟨Ps₂, P's₂, ⟨fresh, hf₂⟩, hkps, hkops⟩
-
-/-- Upgrading receiver declaration type along `InstanceOf Ds name₂ name₁` preserves
-`MethodOK`. -/
-theorem methodOK_of_instanceOf (Ds : DeclTable Formula)
-    {name₁ name₂ : DeclName} (hsub : InstanceOf Ds name₂ name₁)
-    {m : MethodDecl Formula} (hm : MethodOK Ds name₁ m) :
-    MethodOK Ds name₂ m := by
-  cases hm with
-  | abstract mh => exact MethodOK.abstract mh
-  | concrete mh e P₁ P'₁ he hent =>
-      obtain ⟨P₂, P'₂, he₂, hkp, hkop⟩ :=
-        exprHasType_mono_env Ds (subTypeEnv_methodTypeEnv Ds hsub mh) he
-      refine MethodOK.concrete mh e P₂ P'₂ he₂ ?_
-      exact AssertionLogic.entails_trans
-        (entails_and_mono (methodTypeEnv_toFormula_entails Ds hsub mh)
-          (entails_and_mono (AssertionLogic.entails_refl Ds _) hkp))
-        (AssertionLogic.entails_trans hent
-          (entails_and_mono hkop (AssertionLogic.entails_refl Ds _)))
-
-/-- Upgrading declaration type along `InstanceOf Ds name₂ name₁` preserves `BodyOK`. -/
-theorem bodyOK_of_instanceOf (Ds : DeclTable Formula)
-    {name₁ name₂ : DeclName} (hsub : InstanceOf Ds name₂ name₁)
-    {b : TraitBody Formula} (hb : BodyOK Ds name₁ b) :
-    BodyOK Ds name₂ b :=
-  fun m hm ↦ methodOK_of_instanceOf Ds hsub (hb m hm)
+private theorem refinesLookup_of_refinesBody_nodup {Ds : DeclTable Formula}
+    {t : TraitName} {name : DeclName} {b_t b : TraitBody Formula}
+    (hlt : Ds.lookupBody? (Sum.inl t) = some b_t)
+    (hlname : Ds.lookupBody? name = some b)
+    (hnd : b.dom.Nodup)
+    (href : RefinesBody Ds b b_t) :
+    RefinesLookup Ds name (Sum.inl t) := by
+  refine ⟨fun C hsub ↦ instanceOf_inl_inr hlt hlname href.1 hsub, fun k d₁ hlook ↦ ?_,
+    ⟨b_t, b, hlt, hlname, href⟩⟩
+  simp only [DeclTable.lookupMethod?_def, hlt, Option.bind_some] at hlook
+  have hd₁_mem : d₁ ∈ b_t.methods :=
+    mem_of_find?_some (fun d : MethodDecl Formula ↦ d.header.name == k) hlook
+  have hd₁_name : d₁.header.name = k :=
+    beq_iff_eq.1 (find?_pred_true (fun d : MethodDecl Formula ↦ d.header.name == k) hlook)
+  obtain ⟨d₂, hd₂_mem, hd_ref⟩ := href.2 d₁ hd₁_mem
+  have hd₂_look := lookupMethod?_eq_some_of_mem_of_nodup hnd hd₂_mem
+    (hd_ref.1.symm.trans hd₁_name)
+  exact ⟨d₂, by simp [DeclTable.lookupMethod?_def, hlname, hd₂_look], hd_ref⟩
 
 /-- **Composition correctness (`lemma:flattening`)**: if `Ds(t₁) = Body₁`, `Ds(t₂) = Body₂`,
 `Ds(Name) = Body`, `Ds; t₁ ⊢ Body₁ : OK`, `Ds; t₂ ⊢ Body₂ : OK`, and `Body₁ + Body₂ = Body`, then
@@ -979,10 +889,10 @@ theorem composition_correct (Ds : DeclTable Formula)
     (hwf₂ : b₂.dom.Nodup)
     (hcomp : ComposeBody Ds b₁ b₂ b) :
     BodyOK Ds name b := by
-  have hsub₁ : InstanceOf Ds name (Sum.inl t₁) :=
-    InstanceOf.refine hname ht₁ (composeBody_refines_left Ds hcomp)
-  have hsub₂ : InstanceOf Ds name (Sum.inl t₂) :=
-    InstanceOf.refine hname ht₂ (composeBody_refines_right Ds hwf₂ hcomp)
+  have href₁ : RefinesLookup Ds name (Sum.inl t₁) :=
+    refinesLookup_of_composeBody_left ht₁ hname hcomp
+  have href₂ : RefinesLookup Ds name (Sum.inl t₂) :=
+    refinesLookup_of_composeBody_right ht₂ hname hwf₂ hcomp
   intro m hm
   cases hbody : m.body with
   | none =>
@@ -992,8 +902,8 @@ theorem composition_correct (Ds : DeclTable Formula)
   | some _ =>
       have hconc : m.body.isSome = true := by simp [hbody]
       rcases composeBody_concrete_mem Ds hcomp hm hconc with hm₁ | hm₂
-      · exact methodOK_of_instanceOf Ds hsub₁ (hok₁ m hm₁)
-      · exact methodOK_of_instanceOf Ds hsub₂ (hok₂ m hm₂)
+      · exact methodOK_of_refinesLookup Ds href₁ (hok₁ m hm₁)
+      · exact methodOK_of_refinesLookup Ds href₂ (hok₂ m hm₂)
 
 /-- **`makeAbstract` correctness (`lemma:makeAbstract`)**: if `Ds(t) = Body`, `Ds(Name) = Body'`,
 `Ds; t ⊢ Body : OK`, and `Body[makeAbstract m] = Body'`, then `Ds; Name ⊢ Body' : OK`. -/
@@ -1005,8 +915,8 @@ theorem makeAbstract_correct (Ds : DeclTable Formula)
     (hok : BodyOK Ds (Sum.inl t) b)
     (habs : makeBodyAbstract b m = some b') :
     BodyOK Ds name b' := by
-  have hsub : InstanceOf Ds name (Sum.inl t) :=
-    InstanceOf.refine hname ht (makeBodyAbstract_refines Ds habs)
+  have href : RefinesLookup Ds name (Sum.inl t) :=
+    refinesLookup_of_makeBodyAbstract ht hname habs
   intro d hd
   cases hbody : d.body with
   | none =>
@@ -1016,7 +926,7 @@ theorem makeAbstract_correct (Ds : DeclTable Formula)
   | some _ =>
       have hd_orig : d ∈ b.methods :=
         makeBodyAbstract_concrete_mem habs hd (by simp [hbody])
-      exact methodOK_of_instanceOf Ds hsub (hok d hd_orig)
+      exact methodOK_of_refinesLookup Ds href (hok d hd_orig)
 
 private theorem flattensExpr_referencedTraits_lookup (Ds : DeclTable Formula) (name : DeclName) :
     ∀ {E : TraitExpr Formula} {b : TraitBody Formula},
@@ -1169,7 +1079,8 @@ private theorem flattensDecl_bodyOK_and_nodup_of_traits
       rcases flattensExpr_concrete_origins Ds' d'.name hhf hwf htraits m hm hconc with
         hloc | ⟨t, b_t, hlt, hok_t, href⟩
       · exact hloc
-      · exact methodOK_of_instanceOf Ds' (InstanceOf.refine hlook_self hlt href) hok_t
+      · exact methodOK_of_refinesLookup Ds'
+          (refinesLookup_of_refinesBody_nodup hlt hlook_self hdom href) hok_t
 
 omit [AssertionLogic Formula] in
 private theorem forall₂_mem_pair {α β : Type*} {R : α → β → Prop} :
@@ -1252,7 +1163,7 @@ theorem general_soundness {decls : List (DeclItem Formula)} {Ds' : DeclTable For
   exact (flattensDecl_bodyOK_and_nodup_of_traits hnodup_Ds' hd'_mem hfd hwfE htraits).1
 
 /-- Left-associative trait-sum expression `e₀ + t₁ + ... + tₙ` (`theorem:cbcsound`). -/
-def traitSumExpr (e₀ : TraitExpr Formula) : List TraitName → TraitExpr Formula
+@[expose] def traitSumExpr (e₀ : TraitExpr Formula) : List TraitName → TraitExpr Formula
   | [] => e₀
   | t :: ts => traitSumExpr (.comp e₀ (.traitRef t)) ts
 
@@ -1266,7 +1177,7 @@ private theorem traitSumExpr_wellFormedBodies :
 /-- Program declarations for an incremental `TraitCbC` construction process starting from an
 initial abstract trait `t₀ = { MH; }`, followed by concrete/helper traits `t₁ = { Ms₁ }, ...,
 tₙ = { Msₙ }`, composed into target class `C = t₀ + t₁ + ... + tₙ` (`theorem:cbcsound`). -/
-def cbcProcessDecls (t₀ : TraitName) (mh : MethodHeader Formula)
+@[expose] def cbcProcessDecls (t₀ : TraitName) (mh : MethodHeader Formula)
     (steps : List (TraitName × TraitBody Formula)) (C : ClassName) :
     List (DeclItem Formula) :=
   { name := Sum.inl t₀

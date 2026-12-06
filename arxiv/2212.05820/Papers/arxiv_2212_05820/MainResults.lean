@@ -26,7 +26,7 @@ Distributions"* (`arXiv:2212.05820v2`):
    explicit 2-point and 3-point attaining distributions, and `inf TV(P, Q) = 0` when `m_P = m_Q`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -41,6 +41,7 @@ open scoped BigOperators ENNReal NNReal ProbabilityTheory Topology
 `m ± √((σ_P² - σ_Q²) k + σ_Q²)` for `σ_P > σ_Q ≥ 0` and `k ≥ 2` (lines 507–523 of
 `arXiv:2212.05820v2`), satisfying `(P_k, Q_k) ∈ momentPairSet m σ_P m σ_Q` and
 `probTvDist P_k Q_k = 1 / k`. -/
+@[nolint defsWithUnderscore]
 def fourPointEqualMeanSeq (m σP σQ : ℝ) (k : ℕ) : Measure ℝ × Measure ℝ :=
   let r : ℝ := Real.sqrt ((σP ^ 2 - σQ ^ 2) * (k : ℝ) + σQ ^ 2)
   let x : Fin 4 → ℝ := ![m - σQ, m + σQ, m - r, m + r]
@@ -48,6 +49,17 @@ def fourPointEqualMeanSeq (m σP σQ : ℝ) (k : ℕ) : Measure ℝ × Measure �
     1 / (2 * (k : ℝ)), 1 / (2 * (k : ℝ))]
   let q : Fin 4 → ℝ := ![1 / 2, 1 / 2, 0, 0]
   (finiteAtomicMeasure p x, finiteAtomicMeasure q x)
+
+/-- Definitional unfolding of `fourPointEqualMeanSeq`. -/
+lemma fourPointEqualMeanSeq_def (m σP σQ : ℝ) (k : ℕ) :
+    fourPointEqualMeanSeq m σP σQ k =
+      (let r : ℝ := Real.sqrt ((σP ^ 2 - σQ ^ 2) * (k : ℝ) + σQ ^ 2)
+       let x : Fin 4 → ℝ := ![m - σQ, m + σQ, m - r, m + r]
+       let p : Fin 4 → ℝ := ![1 / 2 - 1 / (2 * (k : ℝ)), 1 / 2 - 1 / (2 * (k : ℝ)),
+         1 / (2 * (k : ℝ)), 1 / (2 * (k : ℝ))]
+       let q : Fin 4 → ℝ := ![1 / 2, 1 / 2, 0, 0]
+       (finiteAtomicMeasure p x, finiteAtomicMeasure q x)) := by
+  rfl
 
 /-- For `0 ≤ σQ < σP` and `2 ≤ k`, `fourPointEqualMeanSeq m σP σQ k` belongs to
 `momentPairSet m σP m σQ` and has total variation distance `1 / k` (lines 507–523). -/
@@ -125,8 +137,9 @@ theorem fourPointEqualMeanSeq_mem_and_tv {m σP σQ : ℝ} (hσQ : 0 ≤ σQ) (h
     rw [variance_finiteAtomicMeasure x hq_nn hq_sum, Fin.sum_univ_four, Fin.sum_univ_four,
       hq0, hq1, hq2, hq3, hx0, hx1, hx2, hx3]
     ring
-  refine ⟨⟨hP_prob, hQ_prob, memLp_finiteAtomicMeasure _ x id 2, memLp_finiteAtomicMeasure _ x id 2,
-    hmP, hmQ, hσQ.trans hlt.le, hσQ, hvP, hvQ⟩, ?_⟩
+  refine ⟨mem_momentPairSet_iff.mpr
+      ⟨hP_prob, hQ_prob, memLp_finiteAtomicMeasure _ x id 2, memLp_finiteAtomicMeasure _ x id 2,
+        hmP, hmQ, hσQ.trans hlt.le, hσQ, hvP, hvQ⟩, ?_⟩
   dsimp [fourPointEqualMeanSeq]
   have hle_tv := probTvDist_finiteAtomicMeasure_le x hp_nn hq_nn
   have hsum_abs : 1 / 2 * ∑ i : Fin 4, |p i - q i| = 1 / (k : ℝ) := by
@@ -180,6 +193,7 @@ approximation (`dyadicGridProbDiscretization_tendsto`) and the finite discrete b
 theorem theorem_1_a {mP σP mQ σQ : ℝ} (hm_ne : mP ≠ mQ) {P Q : Measure ℝ}
     (hmem : (P, Q) ∈ momentPairSet mP σP mQ σQ) :
     (mP - mQ) ^ 2 / ((σP + σQ) ^ 2 + (mP - mQ) ^ 2) ≤ probTvDist P Q := by
+  rw [mem_momentPairSet_iff] at hmem
   rcases hmem with ⟨hPp, hQp, hPlp, hQlp, hmP, hmQ, hσP, hσQ, hvP, hvQ⟩
   obtain ⟨hdisc, htv_lim, hmP_lim, hmQ_lim, hσP_lim, hσQ_lim⟩ :=
     dyadicGridProbDiscretization_tendsto hPlp hQlp
@@ -206,23 +220,23 @@ theorem theorem_1_a {mP σP mQ σQ : ℝ} (hm_ne : mP ≠ mQ) {P Q : Measure ℝ
     filter_upwards [Filter.eventually_ge_atTop 1, hne_ev] with M hM1 hneM
     obtain ⟨n, hmem_disc⟩ := hdisc M hM1
     have hP_prob : IsProbabilityMeasure (approx M).1 := by
-      rcases hmem_disc with ⟨xs, wp, _, hwp_nn, hwp_sum, _, _, happ1, _⟩
+      rcases mem_discretePairSet_iff.mp hmem_disc with ⟨xs, wp, _, hwp_nn, hwp_sum, _, _, happ1, _⟩
       rw [happ1]; exact isProbabilityMeasure_finiteAtomicMeasure xs hwp_nn hwp_sum
     have hQ_prob : IsProbabilityMeasure (approx M).2 := by
-      rcases hmem_disc with ⟨xs, _, wq, _, _, hwq_nn, hwq_sum, _, happ2⟩
+      rcases mem_discretePairSet_iff.mp hmem_disc with ⟨xs, _, wq, _, _, hwq_nn, hwq_sum, _, happ2⟩
       rw [happ2]; exact isProbabilityMeasure_finiteAtomicMeasure xs hwq_nn hwq_sum
     have hP_lp : MemLp id 2 (approx M).1 := by
-      rcases hmem_disc with ⟨xs, wp, _, _, _, _, _, happ1, _⟩
+      rcases mem_discretePairSet_iff.mp hmem_disc with ⟨xs, wp, _, _, _, _, _, happ1, _⟩
       rw [happ1]; exact memLp_finiteAtomicMeasure wp xs id 2
     have hQ_lp : MemLp id 2 (approx M).2 := by
-      rcases hmem_disc with ⟨xs, _, wq, _, _, _, _, _, happ2⟩
+      rcases mem_discretePairSet_iff.mp hmem_disc with ⟨xs, _, wq, _, _, _, _, _, happ2⟩
       rw [happ2]; exact memLp_finiteAtomicMeasure wq xs id 2
     have hmom_M : (approx M) ∈ discretePairSet n ∩
         momentPairSet (mPM M) (σPM M) (mQM M) (σQM M) :=
-      ⟨hmem_disc, hP_prob, hQ_prob, hP_lp, hQ_lp, rfl, rfl,
+      ⟨hmem_disc, mem_momentPairSet_iff.mpr ⟨hP_prob, hQ_prob, hP_lp, hQ_lp, rfl, rfl,
         Real.sqrt_nonneg _, Real.sqrt_nonneg _,
         (Real.sq_sqrt (variance_nonneg id (approx M).1)).symm,
-        (Real.sq_sqrt (variance_nonneg id (approx M).2)).symm⟩
+        (Real.sq_sqrt (variance_nonneg id (approx M).2)).symm⟩⟩
     exact discretePairSet_probTvDist_ge hneM hmom_M
   have hlhs_lim : Tendsto
       (fun M ↦ (mPM M - mQM M) ^ 2 / ((σPM M + σQM M) ^ 2 + (mPM M - mQM M) ^ 2))
@@ -328,10 +342,11 @@ theorem theorem_1_b {mP σP mQ σQ : ℝ} (hσP : 0 ≤ σP) (hσQ : 0 ≤ σQ) 
     have hwQ0 : (![1 - p, 0, p] : Fin 3 → ℝ) 0 = 1 - p := rfl
     have hwQ1 : (![1 - p, 0, p] : Fin 3 → ℝ) 1 = 0 := rfl
     have hwQ2 : (![1 - p, 0, p] : Fin 3 → ℝ) 2 = p := rfl
-    refine ⟨x, hx_inj, ⟨isProbabilityMeasure_finiteAtomicMeasure x hwP_nn hwP_sum,
-      isProbabilityMeasure_finiteAtomicMeasure x hwQ_nn hwQ_sum,
-      memLp_finiteAtomicMeasure _ x id 2, memLp_finiteAtomicMeasure _ x id 2,
-      ?_, ?_, hσP_pos.le, hσQ_pos.le, ?_, ?_⟩, ?_⟩
+    refine ⟨x, hx_inj, mem_momentPairSet_iff.mpr
+        ⟨isProbabilityMeasure_finiteAtomicMeasure x hwP_nn hwP_sum,
+          isProbabilityMeasure_finiteAtomicMeasure x hwQ_nn hwQ_sum,
+          memLp_finiteAtomicMeasure _ x id 2, memLp_finiteAtomicMeasure _ x id 2,
+          ?_, ?_, hσP_pos.le, hσQ_pos.le, ?_, ?_⟩, ?_⟩
     · rw [integral_finiteAtomicMeasure_real x hwP_nn, Fin.sum_univ_three,
         hwP0, hwP1, hwP2, hx0, hx1, hx2]
       dsimp [x1, x2, x3, p, a, s]
@@ -388,10 +403,11 @@ theorem theorem_1_b {mP σP mQ σQ : ℝ} (hσP : 0 ≤ σP) (hσQ : 0 ≤ σQ) 
       fin_cases i <;> norm_num
     have hwP_sum : ∑ i : Fin 2, (![1 - p, p] : Fin 2 → ℝ) i = 1 := by simp [Fin.sum_univ_two]
     have hwQ_sum : ∑ i : Fin 2, (![1, 0] : Fin 2 → ℝ) i = 1 := by simp [Fin.sum_univ_two]
-    refine ⟨x, hx_inj, ⟨isProbabilityMeasure_finiteAtomicMeasure x hwP_nn hwP_sum,
-      isProbabilityMeasure_finiteAtomicMeasure x hwQ_nn hwQ_sum,
-      memLp_finiteAtomicMeasure _ x id 2, memLp_finiteAtomicMeasure _ x id 2,
-      ?_, ?_, hσP_pos.le, le_rfl, ?_, ?_⟩, ?_⟩
+    refine ⟨x, hx_inj, mem_momentPairSet_iff.mpr
+        ⟨isProbabilityMeasure_finiteAtomicMeasure x hwP_nn hwP_sum,
+          isProbabilityMeasure_finiteAtomicMeasure x hwQ_nn hwQ_sum,
+          memLp_finiteAtomicMeasure _ x id 2, memLp_finiteAtomicMeasure _ x id 2,
+          ?_, ?_, hσP_pos.le, le_rfl, ?_, ?_⟩, ?_⟩
     · rw [integral_finiteAtomicMeasure_real x hwP_nn]
       simp only [Fin.sum_univ_two, x, p, a, Matrix.cons_val_zero, Matrix.cons_val_one]
       field_simp [ha_ne, hd_pos.ne']
@@ -443,10 +459,11 @@ theorem theorem_1_b {mP σP mQ σQ : ℝ} (hσP : 0 ≤ σP) (hσQ : 0 ≤ σQ) 
       fin_cases i <;> simp <;> linarith
     have hwP_sum : ∑ i : Fin 2, (![1, 0] : Fin 2 → ℝ) i = 1 := by simp [Fin.sum_univ_two]
     have hwQ_sum : ∑ i : Fin 2, (![1 - p, p] : Fin 2 → ℝ) i = 1 := by simp [Fin.sum_univ_two]
-    refine ⟨x, hx_inj, ⟨isProbabilityMeasure_finiteAtomicMeasure x hwP_nn hwP_sum,
-      isProbabilityMeasure_finiteAtomicMeasure x hwQ_nn hwQ_sum,
-      memLp_finiteAtomicMeasure _ x id 2, memLp_finiteAtomicMeasure _ x id 2,
-      ?_, ?_, le_rfl, hσQ, ?_, ?_⟩, ?_⟩
+    refine ⟨x, hx_inj, mem_momentPairSet_iff.mpr
+        ⟨isProbabilityMeasure_finiteAtomicMeasure x hwP_nn hwP_sum,
+          isProbabilityMeasure_finiteAtomicMeasure x hwQ_nn hwQ_sum,
+          memLp_finiteAtomicMeasure _ x id 2, memLp_finiteAtomicMeasure _ x id 2,
+          ?_, ?_, le_rfl, hσQ, ?_, ?_⟩, ?_⟩
     · rw [integral_finiteAtomicMeasure_real x hwP_nn]
       simp [Fin.sum_univ_two, x]
     · rw [integral_finiteAtomicMeasure_real x hwQ_nn]
@@ -510,8 +527,9 @@ theorem theorem_1_c {mP σP mQ σQ : ℝ} (hσP : 0 ≤ σP) (hσQ : 0 ≤ σQ) 
     exact (csInf_le hS_bdd ⟨_, _, hmem, htv.symm⟩).trans hle_ε
   · subst heq
     obtain ⟨⟨P, _⟩, hmemP⟩ := nonempty_momentPairSet (mP := mP) (mQ := mP) hσP hσP
+    rw [mem_momentPairSet_iff] at hmemP
     have hPP : (P, P) ∈ momentPairSet mP σP mP σP :=
-      ⟨hmemP.1, hmemP.1, hmemP.2.2.1, hmemP.2.2.1,
+      mem_momentPairSet_iff.mpr ⟨hmemP.1, hmemP.1, hmemP.2.2.1, hmemP.2.2.1,
         hmemP.2.2.2.2.1, hmemP.2.2.2.2.1, hσP, hσP,
         hmemP.2.2.2.2.2.2.2.2.1, hmemP.2.2.2.2.2.2.2.2.1⟩
     have h0 : (0 : ℝ) ∈ S := ⟨P, P, hPP, (probTvDist_self P).symm⟩

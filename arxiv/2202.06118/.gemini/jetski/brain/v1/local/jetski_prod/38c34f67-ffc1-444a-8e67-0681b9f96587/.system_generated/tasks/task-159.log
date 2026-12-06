@@ -1,0 +1,4 @@
+✔ [7904/7906] Built Papers.arxiv_2202_06118.UniversalTrace (3.2s)
+Build completed successfully (7906 jobs).
+[«arxiv-2202-06118»/Papers_arxiv_2202_06118:default] Axiom audit: 2374 declarations checked; axioms used: [Quot.sound, _private.PaperLib.KnotTheory.Braid.AlexanderMarkov.0.PaperLib.SimplePolygon.combinatoriallyEquivalent_iff_reidemeisterEquiv.megatheoremAx, Classical.choice, _private.PaperLib.KnotTheory.Reidemeister.ReidemeisterTheorem.0.KnotTheory.reidemeisterEquiv_toOrientedPDCode_iff.megatheoremAx, propext, _private.PaperLib.KnotTheory.Braid.AlexanderMarkov.0.PaperLib.MarkovEquiv.of_reidemeisterEquiv_closure.megatheoremAx]
+-- Linting passed for «arxiv-2202-06118»/Papers_arxiv_2202_06118:default.

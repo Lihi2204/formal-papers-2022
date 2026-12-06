@@ -57,26 +57,26 @@ standard Lean axioms.
 
 Source file: `mlc_ranking_credal.tex`:
 
-- Section `\label{sec:prel}`: `LabelVec`, `Ranking`, `Prefers`, `reverseRanking`,
-  `disagreementSet`, `agreementSet`, `expectedLoss`, `IsBayesOptimal`, `PrecisePref`,
-  `precisePref_refl`, `precisePref_trans`, `precisePref_total`, `IsProbSet`, `IsCredalSet`,
-  `lowerProb`, `upperProb`, `lowerExp`, `upperExp`, `lowerProb_eq_one_sub_upperProb_compl`,
-  `lowerExp_eq_neg_upperExp_neg`, `eAdmissibleSet_subset_maximalSet`, `eAdmissibleSet_nonempty`,
-  `maximalSet_nonempty`.
-- Example `\label{exa:setdisagreements}`: `exaSigma1`, `exaSigma2`,
+- Section 2 (`mlc_ranking_credal.tex:139-232`): `LabelVec`, `Ranking`, `Prefers`,
+  `reverseRanking`, `disagreementSet`, `agreementSet`, `expectedLoss`, `IsBayesOptimal`,
+  `PrecisePref`, `precisePref_refl`, `precisePref_trans`, `precisePref_total`, `IsProbSet`,
+  `IsCredalSet`, `lowerProb`, `upperProb`, `lowerExp`, `upperExp`,
+  `lowerProb_eq_one_sub_upperProb_compl`, `lowerExp_eq_neg_upperExp_neg`,
+  `eAdmissibleSet_subset_maximalSet`, `eAdmissibleSet_nonempty`, `maximalSet_nonempty`.
+- Example 1 (`mlc_ranking_credal.tex:165-185`): `exaSigma1`, `exaSigma2`,
   `exaSetDisagreements_disagreement`, `exaSetDisagreements_agreement`.
-- Definition `\label{def:E-adm}`: `eAdmissibleSet`, `eAdmissibleSet_def`,
-  `mem_eAdmissibleSet_iff`.
-- Definition `\label{def:maxi}`: `MaximalPref`, `maximalPref_def`, `maximalPref_iff`,
-  `maximalPref_irrefl`, `maximalPref_asymm`, `maximalPref_trans`, `maximalSet`, `maximalSet_def`,
-  `mem_maximalSet_iff`.
+- Definition 1 (`mlc_ranking_credal.tex:208-212`, Eq. (4)): `eAdmissibleSet`,
+  `eAdmissibleSet_def`, `mem_eAdmissibleSet_iff`.
+- Definition 2 (`mlc_ranking_credal.tex:214-222`, Eq. (5)–(6)): `MaximalPref`, `maximalPref_def`,
+  `maximalPref_iff`, `maximalPref_irrefl`, `maximalPref_asymm`, `maximalPref_trans`,
+  `maximalSet`, `maximalSet_def`, `mem_maximalSet_iff`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_08576
 
@@ -93,7 +93,7 @@ abbrev Ranking (m : ℕ) : Type := Equiv.Perm (Fin m)
 
 /-- Label $i$ is preferred to label $j$ under ranking $\sigma$ ($\lambda_i \succ_\sigma \lambda_j$)
 when $i$ appears at a strictly smaller position than $j$: $\sigma^{-1}(i) < \sigma^{-1}(j)$. -/
-def Prefers {m : ℕ} (σ : Ranking m) (i j : Fin m) : Prop :=
+@[expose] def Prefers {m : ℕ} (σ : Ranking m) (i j : Fin m) : Prop :=
   σ.symm i < σ.symm j
 
 /-- Unfolding formula for `Prefers`. -/
@@ -128,7 +128,7 @@ lemma prefers_total {m : ℕ} (σ : Ranking m) {i j : Fin m} (hij : i ≠ j) :
 
 /-- The reversed ranking $\overline{\sigma}$ obtained by reversing the order of positions in
 $\sigma$. -/
-def reverseRanking {m : ℕ} (σ : Ranking m) : Ranking m :=
+@[expose] def reverseRanking {m : ℕ} (σ : Ranking m) : Ranking m :=
   Fin.revPerm.trans σ
 
 /-- Unfolding formula for `reverseRanking`. -/
@@ -158,13 +158,13 @@ lemma prefers_reverseRanking_iff {m : ℕ} (σ : Ranking m) (i j : Fin m) :
 /-- Set $\mathscr{I}_{\sigma_1 \neq \sigma_2}$ of ordered label pairs $(i, j)$ on which
 $\sigma_1$ and $\sigma_2$ disagree, i.e. $\lambda_i \succ_{\sigma_1} \lambda_j$ and
 $\lambda_j \succ_{\sigma_2} \lambda_i$. -/
-def disagreementSet {m : ℕ} (σ₁ σ₂ : Ranking m) : Finset (Fin m × Fin m) :=
+@[expose] def disagreementSet {m : ℕ} (σ₁ σ₂ : Ranking m) : Finset (Fin m × Fin m) :=
   Finset.univ.filter (fun p ↦ σ₁.symm p.1 < σ₁.symm p.2 ∧ σ₂.symm p.2 < σ₂.symm p.1)
 
 /-- Set $\mathscr{I}_{\sigma_1 = \sigma_2}$ of ordered label pairs $(i, j)$ on which
 $\sigma_1$ and $\sigma_2$ agree, i.e. $\lambda_i \succ_{\sigma_1} \lambda_j$ and
 $\lambda_i \succ_{\sigma_2} \lambda_j$. -/
-def agreementSet {m : ℕ} (σ₁ σ₂ : Ranking m) : Finset (Fin m × Fin m) :=
+@[expose] def agreementSet {m : ℕ} (σ₁ σ₂ : Ranking m) : Finset (Fin m × Fin m) :=
   Finset.univ.filter (fun p ↦ σ₁.symm p.1 < σ₁.symm p.2 ∧ σ₂.symm p.1 < σ₂.symm p.2)
 
 /-- Unfolding formula for `disagreementSet`. -/
@@ -226,13 +226,13 @@ lemma mem_disagreementSet_swap {m : ℕ} (σ₁ σ₂ : Ranking m) (p : Fin m ×
 /-- First ranking in the four-label disagreement example: $0 \succ 2 \succ 3 \succ 1$
 (corresponding to $\lambda_1 \succ \lambda_3 \succ \lambda_4 \succ \lambda_2$ in $1$-based
 indexing). -/
-def exaSigma1 : Ranking 4 :=
+@[expose] def exaSigma1 : Ranking 4 :=
   (Equiv.swap (2 : Fin 4) 3).trans (Equiv.swap (1 : Fin 4) 2)
 
 /-- Second ranking in the four-label disagreement example: $1 \succ 0 \succ 2 \succ 3$
 (corresponding to $\lambda_2 \succ \lambda_1 \succ \lambda_3 \succ \lambda_4$ in $1$-based
 indexing). -/
-def exaSigma2 : Ranking 4 :=
+@[expose] def exaSigma2 : Ranking 4 :=
   Equiv.swap (0 : Fin 4) 1
 
 /-- Explicit disagreement set $\{(0, 1), (2, 1), (3, 1)\}$ for `exaSigma1` and `exaSigma2`. -/
@@ -250,7 +250,7 @@ theorem exaSetDisagreements_agreement :
 /-- Expected loss $\mathbb{E}_P[\ell(\sigma, \cdot)] =
 \sum_{y \in \mathscr{Y}} P(y)\,\ell(\sigma, y)$ of ranking $\sigma$ under distribution $P$ and
 loss function $\ell$. -/
-def expectedLoss {m : ℕ} (P : LabelVec m → ℝ) (ℓ : Ranking m → LabelVec m → ℝ)
+@[expose] def expectedLoss {m : ℕ} (P : LabelVec m → ℝ) (ℓ : Ranking m → LabelVec m → ℝ)
     (σ : Ranking m) : ℝ :=
   ∑ y : LabelVec m, P y * ℓ σ y
 
@@ -262,7 +262,7 @@ lemma expectedLoss_def {m : ℕ} (P : LabelVec m → ℝ) (ℓ : Ranking m → L
 
 /-- A ranking $\sigma$ is Bayes-optimal for distribution $P$ and loss $\ell$ when it minimizes
 `expectedLoss P ℓ` over all complete rankings. -/
-def IsBayesOptimal {m : ℕ} (P : LabelVec m → ℝ) (ℓ : Ranking m → LabelVec m → ℝ)
+@[expose] def IsBayesOptimal {m : ℕ} (P : LabelVec m → ℝ) (ℓ : Ranking m → LabelVec m → ℝ)
     (σ : Ranking m) : Prop :=
   ∀ σ' : Ranking m, expectedLoss P ℓ σ ≤ expectedLoss P ℓ σ'
 
@@ -273,7 +273,7 @@ lemma isBayesOptimal_def {m : ℕ} (P : LabelVec m → ℝ) (ℓ : Ranking m →
   rfl
 
 /-- Characterization of `IsBayesOptimal` via pointwise expected-loss comparison. -/
-@[simp, grind =]
+@[grind =]
 lemma isBayesOptimal_iff {m : ℕ} (P : LabelVec m → ℝ) (ℓ : Ranking m → LabelVec m → ℝ)
     (σ : Ranking m) :
     IsBayesOptimal P ℓ σ ↔ ∀ σ' : Ranking m, expectedLoss P ℓ σ ≤ expectedLoss P ℓ σ' :=
@@ -281,7 +281,7 @@ lemma isBayesOptimal_iff {m : ℕ} (P : LabelVec m → ℝ) (ℓ : Ranking m →
 
 /-- Precise preference relation $\sigma_2 \sqsupseteq_\ell^P \sigma_1$ defined by
 $0 \le \mathbb{E}_P[\ell(\sigma_1, \cdot)] - \mathbb{E}_P[\ell(\sigma_2, \cdot)]$. -/
-def PrecisePref {m : ℕ} (P : LabelVec m → ℝ) (ℓ : Ranking m → LabelVec m → ℝ)
+@[expose] def PrecisePref {m : ℕ} (P : LabelVec m → ℝ) (ℓ : Ranking m → LabelVec m → ℝ)
     (σ₂ σ₁ : Ranking m) : Prop :=
   0 ≤ expectedLoss P ℓ σ₁ - expectedLoss P ℓ σ₂
 
@@ -303,7 +303,7 @@ lemma precisePref_iff {m : ℕ} (P : LabelVec m → ℝ) (ℓ : Ranking m → La
 lemma isBayesOptimal_iff_forall_precisePref {m : ℕ} (P : LabelVec m → ℝ)
     (ℓ : Ranking m → LabelVec m → ℝ) (σ : Ranking m) :
     IsBayesOptimal P ℓ σ ↔ ∀ σ' : Ranking m, PrecisePref P ℓ σ σ' := by
-  simp [sub_nonneg]
+  simp [isBayesOptimal_iff, sub_nonneg]
 
 /-- Precise preference `PrecisePref P ℓ` is reflexive. -/
 theorem precisePref_refl {m : ℕ} (P : LabelVec m → ℝ) (ℓ : Ranking m → LabelVec m → ℝ)
@@ -330,7 +330,7 @@ theorem precisePref_total {m : ℕ} (P : LabelVec m → ℝ) (ℓ : Ranking m �
 /-- A set $\mathscr{P}$ of functions $\mathscr{Y} \to \mathbb{R}$ is a probability set when it
 is nonempty and every member is a finite probability distribution (`ProbabilityTheory.IsProbDist`).
 -/
-def IsProbSet {m : ℕ} (Pset : Set (LabelVec m → ℝ)) : Prop :=
+@[expose] def IsProbSet {m : ℕ} (Pset : Set (LabelVec m → ℝ)) : Prop :=
   Pset.Nonempty ∧ ∀ P ∈ Pset, ProbabilityTheory.IsProbDist P
 
 /-- Unfolding formula for `IsProbSet`. -/
@@ -339,13 +339,13 @@ lemma isProbSet_def {m : ℕ} (Pset : Set (LabelVec m → ℝ)) :
   rfl
 
 /-- Characterization of `IsProbSet`. -/
-@[simp, grind =]
+@[grind =]
 lemma isProbSet_iff {m : ℕ} (Pset : Set (LabelVec m → ℝ)) :
     IsProbSet Pset ↔ Pset.Nonempty ∧ ∀ P ∈ Pset, ProbabilityTheory.IsProbDist P :=
   Iff.rfl
 
 /-- A credal set $\mathscr{P}$ is a convex probability set over $\mathscr{Y}$. -/
-def IsCredalSet {m : ℕ} (Pset : Set (LabelVec m → ℝ)) : Prop :=
+@[expose] def IsCredalSet {m : ℕ} (Pset : Set (LabelVec m → ℝ)) : Prop :=
   IsProbSet Pset ∧ Convex ℝ Pset
 
 /-- Unfolding formula for `IsCredalSet`. -/
@@ -360,7 +360,7 @@ lemma isCredalSet_iff {m : ℕ} (Pset : Set (LabelVec m → ℝ)) :
 
 /-- Lower probability $\underline{P}(A) = \inf_{P \in \mathscr{P}} P(A)$ of event
 $A \subseteq \mathscr{Y}$ relative to $\mathscr{P}$. -/
-noncomputable def lowerProb {m : ℕ} (Pset : Set (LabelVec m → ℝ)) (A : Set (LabelVec m))
+@[expose] noncomputable def lowerProb {m : ℕ} (Pset : Set (LabelVec m → ℝ)) (A : Set (LabelVec m))
     [DecidablePred (· ∈ A)] : ℝ :=
   sInf ((fun P ↦ ∑ y : LabelVec m, if y ∈ A then P y else 0) '' Pset)
 
@@ -372,7 +372,7 @@ lemma lowerProb_def {m : ℕ} (Pset : Set (LabelVec m → ℝ)) (A : Set (LabelV
 
 /-- Upper probability $\overline{P}(A) = \sup_{P \in \mathscr{P}} P(A)$ of event
 $A \subseteq \mathscr{Y}$ relative to $\mathscr{P}$. -/
-noncomputable def upperProb {m : ℕ} (Pset : Set (LabelVec m → ℝ)) (A : Set (LabelVec m))
+@[expose] noncomputable def upperProb {m : ℕ} (Pset : Set (LabelVec m → ℝ)) (A : Set (LabelVec m))
     [DecidablePred (· ∈ A)] : ℝ :=
   sSup ((fun P ↦ ∑ y : LabelVec m, if y ∈ A then P y else 0) '' Pset)
 
@@ -437,7 +437,8 @@ theorem lowerProb_eq_one_sub_upperProb_compl {m : ℕ} {Pset : Set (LabelVec m �
 
 /-- Lower expectation $\underline{\mathbb{E}}[f] = \inf_{P \in \mathscr{P}} \mathbb{E}_P[f]$
 of a real-valued function $f : \mathscr{Y} \to \mathbb{R}$. -/
-noncomputable def lowerExp {m : ℕ} (Pset : Set (LabelVec m → ℝ)) (f : LabelVec m → ℝ) : ℝ :=
+@[expose] noncomputable def lowerExp {m : ℕ} (Pset : Set (LabelVec m → ℝ))
+    (f : LabelVec m → ℝ) : ℝ :=
   sInf ((fun P ↦ ∑ y : LabelVec m, P y * f y) '' Pset)
 
 /-- Unfolding formula for `lowerExp`. -/
@@ -447,7 +448,8 @@ lemma lowerExp_def {m : ℕ} (Pset : Set (LabelVec m → ℝ)) (f : LabelVec m �
 
 /-- Upper expectation $\overline{\mathbb{E}}[f] = \sup_{P \in \mathscr{P}} \mathbb{E}_P[f]$
 of a real-valued function $f : \mathscr{Y} \to \mathbb{R}$. -/
-noncomputable def upperExp {m : ℕ} (Pset : Set (LabelVec m → ℝ)) (f : LabelVec m → ℝ) : ℝ :=
+@[expose] noncomputable def upperExp {m : ℕ} (Pset : Set (LabelVec m → ℝ))
+    (f : LabelVec m → ℝ) : ℝ :=
   sSup ((fun P ↦ ∑ y : LabelVec m, P y * f y) '' Pset)
 
 /-- Unfolding formula for `upperExp`. -/
@@ -506,7 +508,7 @@ theorem lowerExp_eq_neg_upperExp_neg {m : ℕ} {Pset : Set (LabelVec m → ℝ)}
 
 /-- E-admissibility prediction set $\hat{\mathbb{R}}^E_{\ell, \mathscr{P}}$: rankings that are
 Bayes-optimal for at least one distribution $P \in \mathscr{P}$. -/
-def eAdmissibleSet {m : ℕ} (ℓ : Ranking m → LabelVec m → ℝ)
+@[expose] def eAdmissibleSet {m : ℕ} (ℓ : Ranking m → LabelVec m → ℝ)
     (Pset : Set (LabelVec m → ℝ)) : Set (Ranking m) :=
   {σ | ∃ P ∈ Pset, IsBayesOptimal P ℓ σ}
 
@@ -525,7 +527,7 @@ lemma mem_eAdmissibleSet_iff {m : ℕ} (ℓ : Ranking m → LabelVec m → ℝ)
 
 /-- Strict partial order $\sigma_1 \sqsupset_{\ell, \mathscr{P}} \sigma_2$ of Maximality:
 $\underline{\mathbb{E}}[\ell(\sigma_2, \cdot) - \ell(\sigma_1, \cdot)] > 0$. -/
-def MaximalPref {m : ℕ} (ℓ : Ranking m → LabelVec m → ℝ)
+@[expose] def MaximalPref {m : ℕ} (ℓ : Ranking m → LabelVec m → ℝ)
     (Pset : Set (LabelVec m → ℝ)) (σ₁ σ₂ : Ranking m) : Prop :=
   0 < lowerExp Pset (fun y ↦ ℓ σ₂ y - ℓ σ₁ y)
 
@@ -601,7 +603,7 @@ theorem maximalPref_trans {m : ℕ} {Pset : Set (LabelVec m → ℝ)} (hPset : I
 
 /-- Maximality prediction set $\hat{\mathbb{R}}^M_{\ell, \mathscr{P}}$: rankings $\sigma$ not
 strictly dominated by any $\sigma'$ under `MaximalPref`. -/
-def maximalSet {m : ℕ} (ℓ : Ranking m → LabelVec m → ℝ)
+@[expose] def maximalSet {m : ℕ} (ℓ : Ranking m → LabelVec m → ℝ)
     (Pset : Set (LabelVec m → ℝ)) : Set (Ranking m) :=
   {σ | ∀ σ' : Ranking m, ¬ MaximalPref ℓ Pset σ' σ}
 
@@ -696,5 +698,9 @@ theorem exists_isCredalSet_fin_two :
     have hy : y₀ ≠ y₁ := fun h ↦ Bool.false_ne_true (congrFun h 0)
     have hval := congrFun heq y₀
     simp [P₀, P₁, hy] at hval
+
+attribute [nolint defsWithUnderscore] LabelVec Ranking Prefers reverseRanking disagreementSet
+  agreementSet exaSigma1 exaSigma2 expectedLoss IsBayesOptimal PrecisePref IsProbSet IsCredalSet
+  lowerProb upperProb lowerExp upperExp eAdmissibleSet MaximalPref maximalSet
 
 end Papers.arxiv_2210_08576

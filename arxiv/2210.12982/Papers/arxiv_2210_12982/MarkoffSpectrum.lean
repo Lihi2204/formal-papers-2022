@@ -39,7 +39,7 @@ and T-Singularities* (`arXiv:2210.12982v1`), in `namespace Papers.arxiv_2210_129
   `pathLimit_bounds`, `pathLimit_strictAnti_lex`, `quadraticspectrum1`, `quadPeriod_zipWith_add`.
 
 ## Formalization Notes
-- `arXiv:2210.12982v1`, Proposition 4.4(ii) (`\label{firstoffprop}`, line 1013): for `p = R^n\bar L`
+- `arXiv:2210.12982v1`, Proposition 4.4(ii) (line 1013): for `p = R^n\bar L`
   (`n ≥ 1`), the odd-indexed formula uses `(P_{2n+1}, P_{2n-1}, P_{2n-3})`, whereas `(P_{2n-1},
   P_{2n+1}, 2)` has `r_g = P_{2n}, s_g = P_{2n-1}` (`firstoffprop_ii`); at `n = 2`, `pathLimit p =
   (111 + √7565) / 82 ≠ (97 + √7565) / 32` (`firstoffprop_ii_paper_counterexample`).
@@ -69,7 +69,8 @@ theorem prepend_ge {p : TreePath} {q : InfPath} {k : ℕ} (hk : p.length ≤ k) 
     prepend p (const d) = repeatTail p d := by
   ext k; by_cases hk : k < p.length; · rw [prepend_lt hk, repeatTail_lt hk]
   rw [prepend_ge (Nat.le_of_not_lt hk), const_apply, repeatTail_ge (Nat.le_of_not_lt hk)]
-private lemma prefixPath_eq_map (p : InfPath) (k : ℕ) : p.prefixPath k = (List.range k).map p := rfl
+private lemma prefixPath_eq_map (p : InfPath) (k : ℕ) :
+    p.prefixPath k = (List.range k).map p := InfPath.prefixPath_def p k
 @[simp] theorem prefixPath_length (p : InfPath) (k : ℕ) : (p.prefixPath k).length = k := by
   simp [prefixPath_eq_map]
 /-- Entry `(p.prefixPath k)[i]` equals `p i` for `i < k`. -/
@@ -99,8 +100,7 @@ theorem prefixPath_repeatTail_add (p : TreePath) (d : TreeDir) (m : ℕ) :
 /-- Explicit surjection from nonempty finite tree paths onto eventually constant infinite paths. -/
 theorem eventuallyConstOfNonempty_surjective : Function.Surjective eventuallyConstOfNonempty :=
   fun ⟨_, q, d, h⟩ ↦ ⟨⟨q ++ [d], List.append_ne_nil_of_right_ne_nil q (List.cons_ne_nil d [])⟩,
-    Subtype.ext (by subst h; change repeatTail (q ++ [d]).dropLast ((q ++ [d]).getLast _) = _
-                    simp)⟩
+    Subtype.ext (by subst h; simp)⟩
 /-- Strict lexicographic order on infinite binary tree paths (`L < R` at first divergence). -/
 def LexLt (p q : InfPath) : Prop := ∃ k : ℕ, p.prefixPath k = q.prefixPath k ∧ p k < q k
 /-- Explicit divergence characterization of `LexLt`. -/
@@ -739,7 +739,7 @@ theorem quadPeriod_zipWith_add (p : TreePath) :
   rw [(quadPeriod_map_flip p).1, zipWith_add_map_sub fun _ hx ↦ (quadPeriodLeft_bounds p hx).2]
   simp [quadPeriodLeft, frobeniusSAt, frobeniusS_length hμ hν hcop]; omega
 
-/-! ### 5. First-Off-Branch Periodic Limits and Source-Errata Counterexample -/
+/-! ### 5. First-Off-Branch Periodic Limits and Source-Discrepancy Counterexample -/
 
 /-- First-off-Fibonacci-branch limit and radical formula for `p = L^n \bar{R}` (`n ≥ 1`). -/
 theorem firstoffprop_i {n : ℕ} (hn : 1 ≤ n) :

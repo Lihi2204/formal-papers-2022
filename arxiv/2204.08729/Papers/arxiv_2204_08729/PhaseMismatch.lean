@@ -29,9 +29,8 @@ first order scalar differential-difference equation with complex coefficients*, 
 
 ## Main declarations
 
-* Boundary curves `gammaPlus` and `gammaMinus` (`\label{eq:stability_of_complex_poly_gamma+_path}`,
-  `\label{eq:stability_of_complex_poly_gamma-_path}`), their norms, conjugation symmetry, polar
-  representations, and imaginary-axis characteristic roots.
+* Boundary curves `gammaPlus` and `gammaMinus` (Eqs. (19) and (20)), their norms, conjugation
+  symmetry, polar representations, and imaginary-axis characteristic roots.
 * Level-modulus vertical amplitude `yAmp` and monotone phase-mismatch function `thetaPlus`,
   together with `hasDerivAt_thetaPlus`, `strictAntiOn_thetaPlus`, `x = 0` evaluations, and polar
   characteristic-root equivalences.
@@ -43,8 +42,7 @@ first order scalar differential-difference equation with complex coefficients*, 
 ## Source correspondence
 
 * `Kapica_Zawiski_roots_2022.10.24_arxiv.tex` (`arXiv:2204.08729`):
-  - `\label{eq:stability_of_complex_poly_gamma+_path}`,
-    `\label{eq:stability_of_complex_poly_gamma-_path}` (L376-382): `gammaPlus`, `gammaMinus`.
+  - Eqs. (19) and (20) (L376-382): `gammaPlus`, `gammaMinus`.
 -/
 
 public section
@@ -66,14 +64,16 @@ section BoundaryCurves
 
 /-- Upper boundary spiral curve
 $\gamma_+(w) = \exp(i \sqrt{w^2 - a^2} \tau)(-a + i \sqrt{w^2 - a^2})$
-(`\label{eq:stability_of_complex_poly_gamma+_path}`). -/
+(Eq. (19)). -/
+@[nolint defsWithUnderscore]
 noncomputable def gammaPlus (τ a w : ℝ) : ℂ :=
   Complex.exp (Complex.I * Real.sqrt (w ^ 2 - a ^ 2) * τ) *
     ((-a : ℂ) + Complex.I * Real.sqrt (w ^ 2 - a ^ 2))
 
 /-- Lower boundary spiral curve
 $\gamma_-(w) = \exp(-i \sqrt{w^2 - a^2} \tau)(-a - i \sqrt{w^2 - a^2})$
-(`\label{eq:stability_of_complex_poly_gamma-_path}`). -/
+(Eq. (20)). -/
+@[nolint defsWithUnderscore]
 noncomputable def gammaMinus (τ a w : ℝ) : ℂ :=
   Complex.exp (-Complex.I * Real.sqrt (w ^ 2 - a ^ 2) * τ) *
     ((-a : ℂ) - Complex.I * Real.sqrt (w ^ 2 - a ^ 2))
@@ -285,12 +285,14 @@ section PhaseMismatch
 
 /-- Vertical amplitude $y(x) = \sqrt{\|\eta\|^2 e^{-2x\tau} - (x - a)^2}$ along the
 level-modulus curve $|s - a| = \|\eta\| e^{-x\tau}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def yAmp (τ a ηNorm x : ℝ) : ℝ :=
   Real.sqrt (ηNorm ^ 2 * Real.exp (-2 * x * τ) - (x - a) ^ 2)
 
 /-- Phase mismatch function
 $\theta_+(x) = \tau y(x) + \frac{\pi}{2} - \arctan\!\left(\frac{x - a}{y(x)}\right)$
 along the level-modulus curve. -/
+@[nolint defsWithUnderscore]
 noncomputable def thetaPlus (τ a ηNorm x : ℝ) : ℝ :=
   τ * yAmp τ a ηNorm x + Real.pi / 2 - Real.arctan ((x - a) / yAmp τ a ηNorm x)
 

@@ -80,23 +80,23 @@ Functions Invariant Under a Group Action* (`arXiv:2206.01303v1`), Sections 3, 4,
 
 ## Source correspondence
 
-- Theorem 3.3 `\label{weak* cont}` (`main.tex:299-309`):
+- Theorem 3.3 (`main.tex:299-309`):
   `LpSpace.continuous_precompWeakStar`, `LpSpace.precompWeakStarCLE`,
   `LpSpace.precompWeakStarHomeomorph`, `LpSpace.precompWeakDualCLE`.
-- Corollary 3.4 `\label{Linf G-inv closure}` (`main.tex:311-313`):
+- Corollary 3.4 (`main.tex:311-313`):
   `LpSpace.image_precompSMul_weakStarClosure`,
   `LpSpace.IsActionInvariantSet.weakStarClosure`,
   `LpSpace.IsActionInvariant.weakStarClosureSubmodule`.
-- Lemma 4.3 `\label{main lemma}` (`main.tex:356-358`, proof `main.tex:392-403`):
+- Lemma 4.3 (`main.tex:356-358`, proof `main.tex:392-403`):
   `LpSpace.notMem_closure_inftyToLp_two_of_notMem_weakStarClosure`,
   `LpSpace.inftyToLp_two_notMem_topologicalClosure_of_notMem_weakStarClosureSubmodule`.
-- Remark 4.4 `\label{main remark}` (`main.tex:360-362`):
+- Remark 4.4 (`main.tex:360-362`):
   `LpSpace.weakStarClosure_eq_preimage_closure_inftyToLp_two`,
   `LpSpace.weakStarClosureSubmodule_eq_comap_topologicalClosure_two`,
   `LpSpace.IsActionInvariant.isWeakStarClosed_iff_eq_comap_topologicalClosure_two`,
   `LpSpace.mem_weakStarClosure_iff_inftyToLp_two_mem_closure`,
   `LpSpace.weakStarClosureSubmodule_map_toLp_eq_comap_topologicalClosure_two`.
-- Lemma 5.1 `\label{cont map}` (`main.tex:382-390`):
+- Lemma 5.1 (`main.tex:382-390`):
   `LpSpace.continuous_toWeakStarLp_precompSMul`,
   `LpSpace.continuous_integral_precompSMul_infty_mul`.
 
@@ -138,7 +138,8 @@ theorem continuous_precompWeakStar {μ : Measure X} [SMulInvariantMeasure G X μ
 
 /-- Precomposition `f ↦ f ∘ (α • ·)` as a continuous `ℂ`-linear equivalence on `WeakStarLp ℂ μ`
 with inverse given by `α⁻¹`. -/
-@[expose] noncomputable def precompWeakStarCLE (μ : Measure X) [SMulInvariantMeasure G X μ]
+@[expose, nolint defsWithUnderscore]
+noncomputable def precompWeakStarCLE (μ : Measure X) [SMulInvariantMeasure G X μ]
     (α : G) : WeakStarLp ℂ μ ≃L[ℂ] WeakStarLp ℂ μ where
   toFun f := toWeakStarLp ℂ μ (precompSMul (𝕜 := ℂ) ∞ μ α ((toWeakStarLp ℂ μ).symm f))
   invFun f := toWeakStarLp ℂ μ (precompSMul (𝕜 := ℂ) ∞ μ α⁻¹ ((toWeakStarLp ℂ μ).symm f))
@@ -199,7 +200,8 @@ theorem precompWeakStarCLE_mul_apply {μ : Measure X} [SMulInvariantMeasure G X 
 
 /-- Precomposition `L_α (f) = f ∘ (α • ·)` as a homeomorphism of `L^∞(μ)` equipped with the
 weak*-topology (`WeakStarLp ℂ μ`). -/
-@[expose] noncomputable def precompWeakStarHomeomorph (μ : Measure X) [SMulInvariantMeasure G X μ]
+@[expose, nolint defsWithUnderscore]
+noncomputable def precompWeakStarHomeomorph (μ : Measure X) [SMulInvariantMeasure G X μ]
     (α : G) : WeakStarLp ℂ μ ≃ₜ WeakStarLp ℂ μ :=
   (precompWeakStarCLE μ α).toHomeomorph
 
@@ -229,7 +231,8 @@ theorem precompWeakStarHomeomorph_one (μ : Measure X) [SMulInvariantMeasure G X
 /-- On a finite `G`-invariant measure space, the continuous `ℂ`-linear automorphism of
 `WeakDual ℂ (Lp ℂ 1 μ)` obtained by conjugating `precompWeakStarCLE μ α` along the
 Riesz–Radon–Nikodym isomorphism `weakStarLpEquivWeakDual ℂ μ`. -/
-@[expose] noncomputable def precompWeakDualCLE (μ : Measure X) [IsFiniteMeasure μ]
+@[expose, nolint defsWithUnderscore]
+noncomputable def precompWeakDualCLE (μ : Measure X) [IsFiniteMeasure μ]
     [SMulInvariantMeasure G X μ] (α : G) :
     WeakDual ℂ (Lp ℂ 1 μ) ≃L[ℂ] WeakDual ℂ (Lp ℂ 1 μ) :=
   (weakStarLpEquivWeakDual ℂ μ).symm.trans

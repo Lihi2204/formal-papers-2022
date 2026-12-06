@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Error Estimates for the Second-Order Stabilized Exponential-SAV Scheme (`sESAV2`)
 
-Global $O(\tau^2 + h^2)$ fully discrete convergence (Theorem 6) and joint intended-domain
+Global $O(\tau^2 + h^2)$ fully discrete convergence (Theorem 3.6) and joint intended-domain
 non-vacuity witnesses for the second-order predictor–corrector stabilized exponential scalar
 auxiliary variable (`sESAV2`) scheme for the two-dimensional periodic Allen–Cahn equation on
 $\Omega = (0, L)^2$, following Section 3.2.2 of Ju–Li–Qiao (`arXiv:2203.06829v2`). Fixed-mesh
@@ -34,7 +34,7 @@ threshold `sESAV2TimeStepBound`.
 
 ## Main declarations
 
-* **Fully discrete `sESAV2` global $O(\tau^2 + h^2)$ convergence (Theorem 6)**:
+* **Fully discrete `sESAV2` global $O(\tau^2 + h^2)$ convergence (Theorem 3.6)**:
   `sESAV2_error_estimate_on_open`,
   `sESAV2_error_estimate`.
 * **Non-degenerate intended-domain joint witnesses**:
@@ -44,15 +44,19 @@ threshold `sESAV2TimeStepBound`.
 ## Source correspondence
 
 * `sESAV_MBP_rev1.tex`:
-  *  (lines 1724–1973): `sESAV2_error_estimate_on_open`,
+  * Theorem 3.6 (lines 1724–1973): `sESAV2_error_estimate_on_open`,
     `sESAV2_error_estimate`.
 
 ## Formalization Notes
 
-Theorem 6 (, line 1729) invokes the 2D MBP time-step condition
-`\eqref{sav2_mbp_dt}` (, line 1402); accordingly, the formalization uses the
-sharp 2D periodic threshold `sESAV2TimeStepBound` (`(κ G^* / 2 + 2 ε^2 / h^2)⁻¹`) from
-`Papers/arxiv_2203_06829/SecondOrderScheme.lean` (see `README.md#formalization-notes`).
+* Theorem 3.6 (`sESAV_MBP_rev1.tex:1729`) invokes the 2D MBP time-step condition Eq. (3.36)
+  (`sESAV_MBP_rev1.tex:1402`); accordingly, the formalization uses the sharp 2D periodic threshold
+  `sESAV2TimeStepBound` (`(κ G^* / 2 + 2 ε^2 / h^2)⁻¹`) from
+  `Papers/arxiv_2203_06829/SecondOrderScheme.lean` (see `README.md#formalization-notes`).
+* Theorem 3.6 (`sESAV_MBP_rev1.tex:1727`) assumes qualitatively that $u_e$ is *"smooth enough on
+  $[0, T] \times \overline{\Omega}$"*; `sESAV2_error_estimate_on_open` and `sESAV2_error_estimate`
+  instantiate this explicitly as `ContDiff ℝ 4 uInit`, `ContDiff ℝ 4 (Function.uncurry uExact)`,
+  and `ContDiffOn ℝ 2 f U` on convex open `U ⊇ [-β, β]` (or global `ContDiff ℝ 2 f`).
 -/
 
 public section
@@ -61,7 +65,7 @@ open scoped BigOperators
 
 namespace Papers.arxiv_2203_06829
 
-/-! ### 1. Fully Discrete $O(\tau^2 + h^2)$ Error Estimate (Theorem 6) -/
+/-! ### 1. Fully Discrete $O(\tau^2 + h^2)$ Error Estimate (Theorem 3.6) -/
 
 section TheoremSix
 
@@ -126,7 +130,7 @@ private lemma exists_exact_timeDiff_l2_bound {L T : ℝ} {uExact : ℝ → ℝ �
   rw [add_sub_cancel_left] at hd_sub
   rw [abs_div, abs_of_pos hτ]; exact (div_le_iff₀ hτ).mpr hd_sub
 
-/-- **Global $O(\tau^2 + h^2)$ error estimate for `sESAV2` (Theorem 6, convex open-domain
+/-- **Global $O(\tau^2 + h^2)$ error estimate for `sESAV2` (Theorem 3.6, convex open-domain
 version)**: given fixed $0 < T$, $0 < L$, $0 < \varepsilon$, convex open $U \subseteq \mathbb{R}$
 with $[-\beta, \beta] \subseteq U$, $f \in C^2(U)$ with $F' = -f$ on $U$,
 $f(\beta) \le 0 \le f(-\beta)$, $\kappa \ge \|f'\|_{C[-\beta, \beta]}$, smooth $L$-periodic initial
@@ -300,7 +304,7 @@ theorem sESAV2_error_estimate_on_open
     · have hex := secondOrderStep_exact_eqS L κ M F f uExact tk τ
       rw [← htk1_eq] at hex; exact hex
 
-/-- **Global $O(\tau^2 + h^2)$ error estimate for `sESAV2` (Theorem 6)** for globally $C^2$
+/-- **Global $O(\tau^2 + h^2)$ error estimate for `sESAV2` (Theorem 3.6)** for globally $C^2$
 reactions $f$ with $F' = -f$ on $\mathbb{R}$. -/
 theorem sESAV2_error_estimate
     {L T ε β κ : ℝ} {F f : ℝ → ℝ}

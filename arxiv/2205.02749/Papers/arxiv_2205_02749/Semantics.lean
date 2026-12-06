@@ -48,21 +48,20 @@ concrete four-precisification colour knowledge-integration model and valid entai
 
 ## Source correspondence
 
-- `stpoint-logic.tex`:
+- `stpoint-logic.tex` (Definition 3, lines 117--119):
   `StandpointModel` and `StandpointModel.nonempty_precisification`.
-- `stpoint-logic.tex`:
+- `stpoint-logic.tex` (Definition 4, lines 121--154):
   `Formula.Satisfies`, `Sharpening.Satisfies`, `StandpointImplication.Valid`, `standpointLogic`.
 - `stpoint-logic.tex` (line 87):
   `validUniv_iff_filter_rhs_ne_star`, `validUniv_iff_collapse_star_le`, `ReachInGamma`,
   `validUniv_iff_collapse_cycle`.
-- `introduction.tex` (, lines
-  61--65) and `ExampleFigure.tex`: `colourFigureModel`,
-  `colourFigureModel_satisfies_spec`, `colourFigureModel_not_box_C_green`,
+- `introduction.tex` (Example 1, lines 61--65) and `ExampleFigure.tex` (Figure 1, lines 1--99):
+  `colourFigureModel`, `colourFigureModel_satisfies_spec`, `colourFigureModel_not_box_C_green`,
   `colour_example_entailment`.
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_02749
 
@@ -113,13 +112,13 @@ def comap {P : Type u} {S : Type v} {S' : Type*} {star : S} {star' : S'} {Ω : T
 lemma comap_standpoints {P : Type u} {S : Type v} {S' : Type*} {star : S} {star' : S'}
     {Ω : Type w} (M : StandpointModel P S' star' Ω) (f : S → S')
     (hf : M.standpoints (f star) = Set.univ) (s : S) :
-    (M.comap f hf).standpoints s = M.standpoints (f s) := rfl
+    (M.comap f hf).standpoints s = M.standpoints (f s) := by rfl
 
 @[simp, grind =]
 lemma comap_val {P : Type u} {S : Type v} {S' : Type*} {star : S} {star' : S'}
     {Ω : Type w} (M : StandpointModel P S' star' Ω) (f : S → S')
     (hf : M.standpoints (f star) = Set.univ) (p : P) :
-    (M.comap f hf).val p = M.val p := rfl
+    (M.comap f hf).val p = M.val p := by rfl
 
 end StandpointModel
 
@@ -132,7 +131,7 @@ variable {P : Type u} {S : Type v} {star : S} {Ω : Type w}
 
 /-- Semantic satisfaction $\mathcal{M}, \pi \models \varphi$ of a formula `φ` in model `M` at
 precisification `π`. -/
-def Satisfies : Formula P S → StandpointModel P S star Ω → Ω → Prop
+@[expose] def Satisfies : Formula P S → StandpointModel P S star Ω → Ω → Prop
   | atom p, M, π => π ∈ M.val p
   | negAtom p, M, π => π ∉ M.val p
   | or φ ψ, M, π => φ.Satisfies M π ∨ ψ.Satisfies M π
@@ -148,38 +147,38 @@ lemma satisfies_def (φ : Formula P S) (M : StandpointModel P S star Ω) (π : �
       | and a b => a.Satisfies M π ∧ b.Satisfies M π
       | box s a => ∀ π' ∈ M.standpoints s, a.Satisfies M π'
       | dia s a => ∃ π' ∈ M.standpoints s, a.Satisfies M π' := by
-  cases φ <;> rfl
+  cases M; cases φ <;> rfl
 
 @[simp, grind =]
 lemma satisfies_atom (p : P) (M : StandpointModel P S star Ω) (π : Ω) :
-    (atom p : Formula P S).Satisfies M π ↔ π ∈ M.val p := Iff.rfl
+    (atom p : Formula P S).Satisfies M π ↔ π ∈ M.val p := by rfl
 
 @[simp, grind =]
 lemma satisfies_negAtom (p : P) (M : StandpointModel P S star Ω) (π : Ω) :
-    (negAtom p : Formula P S).Satisfies M π ↔ π ∉ M.val p := Iff.rfl
+    (negAtom p : Formula P S).Satisfies M π ↔ π ∉ M.val p := by rfl
 
 @[simp, grind =]
 lemma satisfies_or (φ ψ : Formula P S) (M : StandpointModel P S star Ω) (π : Ω) :
-    (or φ ψ).Satisfies M π ↔ φ.Satisfies M π ∨ ψ.Satisfies M π := Iff.rfl
+    (or φ ψ).Satisfies M π ↔ φ.Satisfies M π ∨ ψ.Satisfies M π := by rfl
 
 @[simp, grind =]
 lemma satisfies_and (φ ψ : Formula P S) (M : StandpointModel P S star Ω) (π : Ω) :
-    (and φ ψ).Satisfies M π ↔ φ.Satisfies M π ∧ ψ.Satisfies M π := Iff.rfl
+    (and φ ψ).Satisfies M π ↔ φ.Satisfies M π ∧ ψ.Satisfies M π := by rfl
 
 @[simp, grind =]
 lemma satisfies_box (s : S) (φ : Formula P S) (M : StandpointModel P S star Ω) (π : Ω) :
-    (box s φ).Satisfies M π ↔ ∀ π' ∈ M.standpoints s, φ.Satisfies M π' := Iff.rfl
+    (box s φ).Satisfies M π ↔ ∀ π' ∈ M.standpoints s, φ.Satisfies M π' := by rfl
 
 @[simp, grind =]
 lemma satisfies_dia (s : S) (φ : Formula P S) (M : StandpointModel P S star Ω) (π : Ω) :
-    (dia s φ).Satisfies M π ↔ ∃ π' ∈ M.standpoints s, φ.Satisfies M π' := Iff.rfl
+    (dia s φ).Satisfies M π ↔ ∃ π' ∈ M.standpoints s, φ.Satisfies M π' := by rfl
 
 @[simp, grind =]
 lemma satisfies_neg (φ : Formula P S) (M : StandpointModel P S star Ω) (π : Ω) :
     φ.neg.Satisfies M π ↔ ¬ φ.Satisfies M π := by
   induction φ generalizing π with
-  | atom p => simp
-  | negAtom p => simp
+  | atom p => simp [satisfies_atom p M]
+  | negAtom p => simp [satisfies_negAtom p M]
   | or a b iha ihb => simp [iha, ihb, not_or]
   | and a b iha ihb =>
     simp only [neg_and, satisfies_or, satisfies_and, iha, ihb, not_and_or]
@@ -189,48 +188,48 @@ lemma satisfies_neg (φ : Formula P S) (M : StandpointModel P S star Ω) (π : �
 @[simp, grind =]
 lemma satisfies_imp (φ ψ : Formula P S) (M : StandpointModel P S star Ω) (π : Ω) :
     (φ.imp ψ).Satisfies M π ↔ (φ.Satisfies M π → ψ.Satisfies M π) := by
-  rw [imp_def, satisfies_or, satisfies_neg, imp_iff_not_or]
+  rw [imp_def, satisfies_or _ _ M, satisfies_neg _ M, imp_iff_not_or]
 
 @[simp, grind =]
 lemma satisfies_topOf (p : P) (M : StandpointModel P S star Ω) (π : Ω) :
     (topOf p : Formula P S).Satisfies M π ↔ True := by
-  simp [topOf_def, Classical.em]
+  simp [topOf_def, satisfies_or _ _ M, Classical.em]
 
 @[simp, grind =]
 lemma satisfies_botOf (p : P) (M : StandpointModel P S star Ω) (π : Ω) :
     (botOf p : Formula P S).Satisfies M π ↔ False := by
-  simp [botOf_def]
+  simp [botOf_def, satisfies_and _ _ M]
 
 @[simp, grind =]
 lemma satisfies_top [Nonempty P] (M : StandpointModel P S star Ω) (π : Ω) :
     (top : Formula P S).Satisfies M π ↔ True := by
-  rw [top_def, satisfies_topOf]
+  rw [top_def, satisfies_topOf _ M]
 
 @[simp, grind =]
 lemma satisfies_bot [Nonempty P] (M : StandpointModel P S star Ω) (π : Ω) :
     (bot : Formula P S).Satisfies M π ↔ False := by
-  rw [bot_def, satisfies_botOf]
+  rw [bot_def, satisfies_botOf _ M]
 
 @[simp, grind =]
 lemma satisfies_indet (s : S) (φ : Formula P S) (M : StandpointModel P S star Ω) (π : Ω) :
     (indet s φ).Satisfies M π ↔
       (∃ π' ∈ M.standpoints s, φ.Satisfies M π') ∧
       (∃ π' ∈ M.standpoints s, ¬ φ.Satisfies M π') := by
-  simp [indet_def]
+  simp [indet_def, satisfies_and _ _ M]
 
 @[simp, grind =]
 lemma satisfies_det (s : S) (φ : Formula P S) (M : StandpointModel P S star Ω) (π : Ω) :
     (det s φ).Satisfies M π ↔
       (∀ π' ∈ M.standpoints s, φ.Satisfies M π') ∨
       (∀ π' ∈ M.standpoints s, ¬ φ.Satisfies M π') := by
-  simp [det_def]
+  simp [det_def, satisfies_or _ _ M]
 
 @[simp, grind =]
 lemma satisfies_disjListOf (p₀ : P) (L : List (Formula P S))
     (M : StandpointModel P S star Ω) (π : Ω) :
     (disjListOf p₀ L).Satisfies M π ↔ ∃ φ ∈ L, φ.Satisfies M π := by
   induction L with
-  | nil => simp
+  | nil => simp [satisfies_botOf p₀ M]
   | cons φ rest ih =>
     cases rest with
     | nil => simp
@@ -242,14 +241,14 @@ lemma satisfies_disjListOf (p₀ : P) (L : List (Formula P S))
 lemma satisfies_disjList [Nonempty P] (L : List (Formula P S))
     (M : StandpointModel P S star Ω) (π : Ω) :
     (disjList L).Satisfies M π ↔ ∃ φ ∈ L, φ.Satisfies M π := by
-  rw [disjList_def, satisfies_disjListOf]
+  rw [disjList_def, satisfies_disjListOf _ _ M]
 
 @[simp, grind =]
 lemma satisfies_conjListOf (p₀ : P) (L : List (Formula P S))
     (M : StandpointModel P S star Ω) (π : Ω) :
     (conjListOf p₀ L).Satisfies M π ↔ ∀ φ ∈ L, φ.Satisfies M π := by
   induction L with
-  | nil => simp
+  | nil => simp [satisfies_topOf p₀ M]
   | cons φ rest ih =>
     cases rest with
     | nil => simp
@@ -262,8 +261,12 @@ lemma satisfies_mapStandpoints_comap {S' : Type*} {star' : S'}
     (hf : M.standpoints (f star) = Set.univ) (π : Ω) :
     (φ.mapStandpoints f).Satisfies M π ↔ φ.Satisfies (M.comap f hf) π := by
   induction φ generalizing π with
-  | atom p => rfl
-  | negAtom p => rfl
+  | atom p =>
+    simp only [Formula.mapStandpoints_atom, satisfies_atom _ M, satisfies_atom _ (M.comap f hf),
+      StandpointModel.comap_val]
+  | negAtom p =>
+    simp only [Formula.mapStandpoints_negAtom, satisfies_negAtom _ M,
+      satisfies_negAtom _ (M.comap f hf), StandpointModel.comap_val]
   | or a b iha ihb => simp [iha, ihb]
   | and a b iha ihb => simp [iha, ihb]
   | box s a ih => simp [ih]
@@ -283,41 +286,43 @@ namespace Sharpening
 
 /-- Satisfaction of a sharpening statement $s \preceq s'$ in `M`, asserting
 $\sigma(s) \subseteq \sigma(s')$. -/
-def Satisfies {P : Type u} {S : Type v} {star : S} {Ω : Type w}
+@[expose] def Satisfies {P : Type u} {S : Type v} {star : S} {Ω : Type w}
     (γ : Sharpening S) (M : StandpointModel P S star Ω) : Prop :=
   M.standpoints γ.lhs ⊆ M.standpoints γ.rhs
 
 lemma satisfies_def {P : Type u} {S : Type v} {star : S} {Ω : Type w}
     (γ : Sharpening S) (M : StandpointModel P S star Ω) :
-    γ.Satisfies M = (M.standpoints γ.lhs ⊆ M.standpoints γ.rhs) := rfl
+    γ.Satisfies M = (M.standpoints γ.lhs ⊆ M.standpoints γ.rhs) := by rfl
 
 @[simp, grind =]
 lemma satisfies_iff {P : Type u} {S : Type v} {star : S} {Ω : Type w}
     (γ : Sharpening S) (M : StandpointModel P S star Ω) :
-    γ.Satisfies M ↔ M.standpoints γ.lhs ⊆ M.standpoints γ.rhs := Iff.rfl
+    γ.Satisfies M ↔ M.standpoints γ.lhs ⊆ M.standpoints γ.rhs := by rfl
 
 lemma satisfies_map_comap {P : Type u} {S : Type v} {S' : Type*} {star : S} {star' : S'}
     {Ω : Type w} (γ : Sharpening S) (f : S → S') (M : StandpointModel P S' star' Ω)
     (hf : M.standpoints (f star) = Set.univ) :
-    (γ.map f).Satisfies M ↔ γ.Satisfies (M.comap f hf) := Iff.rfl
+    (γ.map f).Satisfies M ↔ γ.Satisfies (M.comap f hf) := by
+  simp only [satisfies_iff _ M, satisfies_iff _ (M.comap f hf), Sharpening.map_lhs,
+    Sharpening.map_rhs, StandpointModel.comap_standpoints]
 
 end Sharpening
 
 namespace StandpointModel
 
 /-- Satisfaction of a finite antecedent set $\Gamma \subseteq \mathcal{L}_{\preceq}$ in `M`. -/
-def SatisfiesAntecedent {P : Type u} {S : Type v} {star : S} {Ω : Type w}
+@[expose] def SatisfiesAntecedent {P : Type u} {S : Type v} {star : S} {Ω : Type w}
     (M : StandpointModel P S star Ω) (Γ : Finset (Sharpening S)) : Prop :=
   ∀ γ ∈ Γ, γ.Satisfies M
 
 lemma satisfiesAntecedent_def {P : Type u} {S : Type v} {star : S} {Ω : Type w}
     (M : StandpointModel P S star Ω) (Γ : Finset (Sharpening S)) :
-    M.SatisfiesAntecedent Γ = ∀ γ ∈ Γ, γ.Satisfies M := rfl
+    M.SatisfiesAntecedent Γ = ∀ γ ∈ Γ, γ.Satisfies M := by rfl
 
 @[simp, grind =]
 lemma satisfiesAntecedent_iff {P : Type u} {S : Type v} {star : S} {Ω : Type w}
     (M : StandpointModel P S star Ω) (Γ : Finset (Sharpening S)) :
-    M.SatisfiesAntecedent Γ ↔ ∀ γ ∈ Γ, γ.Satisfies M := Iff.rfl
+    M.SatisfiesAntecedent Γ ↔ ∀ γ ∈ Γ, γ.Satisfies M := by rfl
 
 end StandpointModel
 
@@ -325,64 +330,64 @@ namespace StandpointImplication
 
 /-- Local satisfaction $\mathcal{M}, \pi \models \bigwedge \Gamma \to \varphi$ of a standpoint
 implication at precisification `π` in model `M`. -/
-def SatisfiesAt {P : Type u} {S : Type v} {star : S} {Ω : Type w}
+@[expose] def SatisfiesAt {P : Type u} {S : Type v} {star : S} {Ω : Type w}
     (I : StandpointImplication P S) (M : StandpointModel P S star Ω) (π : Ω) : Prop :=
   M.SatisfiesAntecedent I.antecedent → I.succedent.Satisfies M π
 
 lemma satisfiesAt_def {P : Type u} {S : Type v} {star : S} {Ω : Type w}
     (I : StandpointImplication P S) (M : StandpointModel P S star Ω) (π : Ω) :
     I.SatisfiesAt M π =
-      (M.SatisfiesAntecedent I.antecedent → I.succedent.Satisfies M π) := rfl
+      (M.SatisfiesAntecedent I.antecedent → I.succedent.Satisfies M π) := by rfl
 
 @[simp, grind =]
 lemma satisfiesAt_iff {P : Type u} {S : Type v} {star : S} {Ω : Type w}
     (I : StandpointImplication P S) (M : StandpointModel P S star Ω) (π : Ω) :
     I.SatisfiesAt M π ↔
-      (M.SatisfiesAntecedent I.antecedent → I.succedent.Satisfies M π) := Iff.rfl
+      (M.SatisfiesAntecedent I.antecedent → I.succedent.Satisfies M π) := by rfl
 
 /-- Validity $\mathcal{M} \models \bigwedge \Gamma \to \varphi$ in a model `M`. -/
-def ValidInModel {P : Type u} {S : Type v} {star : S} {Ω : Type w}
+@[expose] def ValidInModel {P : Type u} {S : Type v} {star : S} {Ω : Type w}
     (I : StandpointImplication P S) (M : StandpointModel P S star Ω) : Prop :=
   ∀ π : Ω, I.SatisfiesAt M π
 
 lemma validInModel_def {P : Type u} {S : Type v} {star : S} {Ω : Type w}
     (I : StandpointImplication P S) (M : StandpointModel P S star Ω) :
-    I.ValidInModel M = ∀ π : Ω, I.SatisfiesAt M π := rfl
+    I.ValidInModel M = ∀ π : Ω, I.SatisfiesAt M π := by rfl
 
 @[simp, grind =]
 lemma validInModel_iff {P : Type u} {S : Type v} {star : S} {Ω : Type w}
     (I : StandpointImplication P S) (M : StandpointModel P S star Ω) :
-    I.ValidInModel M ↔ ∀ π : Ω, I.SatisfiesAt M π := Iff.rfl
+    I.ValidInModel M ↔ ∀ π : Ω, I.SatisfiesAt M π := by rfl
 
 /-- Universal validity across all standpoint models with precisifications in `Type w`. -/
-def ValidUniv {P : Type u} {S : Type v} (star : S)
+@[expose] def ValidUniv {P : Type u} {S : Type v} (star : S)
     (I : StandpointImplication P S) : Prop :=
   ∀ (Ω : Type w) (M : StandpointModel P S star Ω), I.ValidInModel M
 
 lemma validUniv_def {P : Type u} {S : Type v} (star : S)
     (I : StandpointImplication P S) :
     I.ValidUniv.{u, v, w} star =
-      ∀ (Ω : Type w) (M : StandpointModel P S star Ω), I.ValidInModel M := rfl
+      ∀ (Ω : Type w) (M : StandpointModel P S star Ω), I.ValidInModel M := by rfl
 
 @[simp, grind =]
 lemma validUniv_iff {P : Type u} {S : Type v} (star : S)
     (I : StandpointImplication P S) :
     I.ValidUniv.{u, v, w} star ↔
-      ∀ (Ω : Type w) (M : StandpointModel P S star Ω), I.ValidInModel M := Iff.rfl
+      ∀ (Ω : Type w) (M : StandpointModel P S star Ω), I.ValidInModel M := by rfl
 
 /-- Validity of a standpoint implication over small precisification sets (`Type 0`). -/
-def Valid {P : Type u} {S : Type v} (star : S)
+@[expose] def Valid {P : Type u} {S : Type v} (star : S)
     (I : StandpointImplication P S) : Prop :=
   I.ValidUniv.{u, v, 0} star
 
 lemma valid_def {P : Type u} {S : Type v} (star : S)
     (I : StandpointImplication P S) :
-    I.Valid star = I.ValidUniv.{u, v, 0} star := rfl
+    I.Valid star = I.ValidUniv.{u, v, 0} star := by rfl
 
 @[simp, grind =]
 lemma valid_iff {P : Type u} {S : Type v} (star : S)
     (I : StandpointImplication P S) :
-    I.Valid star ↔ I.ValidUniv.{u, v, 0} star := Iff.rfl
+    I.Valid star ↔ I.ValidUniv.{u, v, 0} star := by rfl
 
 end StandpointImplication
 
@@ -392,12 +397,12 @@ def standpointLogic (P : Type u) {S : Type v} (star : S) : Set (StandpointImplic
   {I | I.Valid star}
 
 lemma standpointLogic_def (P : Type u) {S : Type v} (star : S) :
-    standpointLogic P star = {I | I.Valid star} := rfl
+    standpointLogic P star = {I | I.Valid star} := by rfl
 
 @[simp, grind =]
 lemma mem_standpointLogic_iff {P : Type u} {S : Type v} (star : S)
     (I : StandpointImplication P S) :
-    I ∈ standpointLogic P star ↔ I.Valid star := Iff.rfl
+    I ∈ standpointLogic P star ↔ I.Valid star := by rfl
 
 /-! ### Equivalence Transport and Universe Restriction -/
 
@@ -418,12 +423,12 @@ def ofEquiv {P : Type u} {S : Type v} {star : S} {Ω₁ : Type w₁} {Ω₂ : Ty
 @[simp, grind =]
 lemma ofEquiv_standpoints {P : Type u} {S : Type v} {star : S} {Ω₁ : Type w₁} {Ω₂ : Type w₂}
     (e : Ω₁ ≃ Ω₂) (M : StandpointModel P S star Ω₁) (s : S) :
-    (M.ofEquiv e).standpoints s = e.symm ⁻¹' M.standpoints s := rfl
+    (M.ofEquiv e).standpoints s = e.symm ⁻¹' M.standpoints s := by rfl
 
 @[simp, grind =]
 lemma ofEquiv_val {P : Type u} {S : Type v} {star : S} {Ω₁ : Type w₁} {Ω₂ : Type w₂}
     (e : Ω₁ ≃ Ω₂) (M : StandpointModel P S star Ω₁) (p : P) :
-    (M.ofEquiv e).val p = e.symm ⁻¹' M.val p := rfl
+    (M.ofEquiv e).val p = e.symm ⁻¹' M.val p := by rfl
 
 end StandpointModel
 
@@ -478,7 +483,8 @@ theorem satisfiesAntecedent_ofEquiv {P : Type u} {S : Type v} {star : S}
     {Ω₁ : Type w₁} {Ω₂ : Type w₂}
     (e : Ω₁ ≃ Ω₂) (M : StandpointModel P S star Ω₁) (Γ : Finset (Sharpening S)) :
     (M.ofEquiv e).SatisfiesAntecedent Γ ↔ M.SatisfiesAntecedent Γ := by
-  simp [satisfiesAntecedent_iff]
+  simp only [satisfiesAntecedent_iff (M.ofEquiv e), satisfiesAntecedent_iff M,
+    Sharpening.satisfies_ofEquiv]
 
 end StandpointModel
 
@@ -488,7 +494,7 @@ namespace StandpointImplication
 theorem validInModel_ofEquiv {P : Type u} {S : Type v} {star : S} {Ω₁ : Type w₁} {Ω₂ : Type w₂}
     (I : StandpointImplication P S) (e : Ω₁ ≃ Ω₂) (M : StandpointModel P S star Ω₁) :
     I.ValidInModel (M.ofEquiv e) ↔ I.ValidInModel M := by
-  simp only [validInModel_iff, satisfiesAt_iff, StandpointModel.satisfiesAntecedent_ofEquiv,
+  simp only [validInModel_iff I, satisfiesAt_iff I, StandpointModel.satisfiesAntecedent_ofEquiv,
     Formula.satisfies_ofEquiv]
   constructor
   · intro h π₁ hAnt
@@ -528,7 +534,7 @@ lemma ReachInGamma.sound {P : Type u} {S : Type v} {star : S} {Ω : Type w}
     (h : ReachInGamma Γ a b) : M.standpoints a ⊆ M.standpoints b := by
   induction h with
   | refl _ => exact Set.Subset.rfl
-  | step hγ => exact hAnt _ hγ
+  | step hγ => exact (Sharpening.satisfies_iff _ M).mp (hAnt _ hγ)
   | trans _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
 namespace StandpointImplication
@@ -552,7 +558,7 @@ theorem validUniv_iff_filter_rhs_ne_star {P : Type u} {S : Type v} [DecidableEq 
       by_cases hrhs : γ.rhs = star
       · intro π _
         rw [hrhs, M.universal_eq_univ]
-        exact Set.mem_univ π
+        exact Set.mem_univ _
       · exact h γ (Finset.mem_filter.mpr ⟨hγ, hrhs⟩)
   constructor <;> intro h Ω M π hAnt
   · exact h Ω M π ((hAntIff M).mpr hAnt)
@@ -567,7 +573,10 @@ private lemma validUniv_mapStandpoints_of_fix_star {P : Type u} {S : Type v}
   let M' : StandpointModel P S star Ω := M.comap f hstar
   have hAnt' : M'.SatisfiesAntecedent I.antecedent := by
     intro γ hγ
-    exact hAnt (γ.map f) (Finset.mem_image_of_mem _ hγ)
+    rw [← Sharpening.satisfies_map_comap]
+    exact hAnt (γ.map f)
+      (by rw [StandpointImplication.mapStandpoints_antecedent]; exact Finset.mem_image_of_mem _ hγ)
+  rw [StandpointImplication.mapStandpoints_succedent]
   exact (Formula.satisfies_mapStandpoints I.succedent f M hstar π).mpr (hI Ω M' π hAnt')
 
 private lemma validUniv_of_mapStandpoints_of_pointwise {P : Type u} {S : Type v}
@@ -647,7 +656,7 @@ theorem validUniv_iff_collapse_cycle {P : Type u} {S : Type v} [DecidableEq S]
 
 /-- Eliminate all occurrences of `star` from `I.antecedent` by collapsing every standpoint
 reachable from `star` in `I.antecedent` to `star` and deleting trivial `s ⪯ star` edges. -/
-noncomputable def normalizeStar {P : Type u} {S : Type v}
+@[expose] noncomputable def normalizeStar {P : Type u} {S : Type v}
     (star : S) (I : StandpointImplication P S) : StandpointImplication P S := by
   classical
   let f : S → S := fun x ↦ if ReachInGamma I.antecedent star x then star else x
@@ -660,7 +669,7 @@ lemma normalizeStar_def {P : Type u} {S : Type v}
       classical
       let f : S → S := fun x ↦ if ReachInGamma I.antecedent star x then star else x
       exact ⟨(I.antecedent.image (Sharpening.map f)).filter (fun γ ↦ γ.rhs ≠ star),
-        I.succedent.mapStandpoints f⟩ := rfl
+        I.succedent.mapStandpoints f⟩ := by rfl
 
 /-- No sharpening statement in `(I.normalizeStar star).antecedent` mentions `star`. -/
 theorem mem_normalizeStar_antecedent_ne_star {P : Type u} {S : Type v}
@@ -668,22 +677,21 @@ theorem mem_normalizeStar_antecedent_ne_star {P : Type u} {S : Type v}
     (hγ : γ ∈ (I.normalizeStar star).antecedent) :
     γ.lhs ≠ star ∧ γ.rhs ≠ star := by
   classical
-  let f : S → S := fun x ↦ if ReachInGamma I.antecedent star x then star else x
-  change γ ∈ ((I.antecedent.image (Sharpening.map f)).filter (fun δ ↦ δ.rhs ≠ star)) at hγ
+  rw [normalizeStar_def] at hγ
+  dsimp only at hγ
   obtain ⟨himg, hrhs⟩ := Finset.mem_filter.mp hγ
   obtain ⟨γ₀, hγ₀, rfl⟩ := Finset.mem_image.mp himg
   refine ⟨?_, hrhs⟩
   intro hlhs
   apply hrhs
-  change f γ₀.lhs = star at hlhs
+  rw [Sharpening.map_lhs] at hlhs
   have hreach_lhs : ReachInGamma I.antecedent star γ₀.lhs := by
-    dsimp only [f] at hlhs
     split_ifs at hlhs with h
     · exact h
     · rw [← hlhs]; exact ReachInGamma.refl _
   have hreach_rhs : ReachInGamma I.antecedent star γ₀.rhs :=
     hreach_lhs.trans (.step hγ₀)
-  change (if ReachInGamma I.antecedent star γ₀.rhs then star else γ₀.rhs) = star
+  rw [Sharpening.map_rhs]
   split_ifs
   rfl
 
@@ -700,10 +708,10 @@ theorem validUniv_normalizeStar_iff {P : Type u} {S : Type v}
     · exact absurd (ReachInGamma.refl star) h
   have hfilter :=
     (validUniv_iff_filter_rhs_ne_star.{u, v, w} star (I.mapStandpoints f)).symm
-  change (⟨(I.mapStandpoints f).antecedent.filter (fun γ ↦ γ.rhs ≠ star),
-      (I.mapStandpoints f).succedent⟩ : StandpointImplication P S).ValidUniv.{u, v, w} star ↔
-    I.ValidUniv.{u, v, w} star
-  rw [hfilter]
+  rw [normalizeStar_def]
+  dsimp only
+  rw [← StandpointImplication.mapStandpoints_antecedent f I,
+    ← StandpointImplication.mapStandpoints_succedent f I, hfilter]
   constructor
   · intro hMap
     refine validUniv_of_mapStandpoints_of_pointwise star I f hf hMap ?_
@@ -719,7 +727,7 @@ theorem validUniv_normalizeStar_iff {P : Type u} {S : Type v}
 theorem valid_normalizeStar_iff {P : Type u} {S : Type v}
     (star : S) (I : StandpointImplication P S) :
     (I.normalizeStar star).Valid star ↔ I.Valid star := by
-  rw [valid_def, valid_def, validUniv_normalizeStar_iff]
+  rw [valid_def _ (I.normalizeStar star), valid_def _ I, validUniv_normalizeStar_iff star I]
 
 /-- `normalizeStar` preserves `astSize` of the succedent. -/
 @[simp, grind =]
@@ -835,7 +843,7 @@ lemma colourExampleImplication_def :
           (.and (.box .C (.atom .green))
             (.and (.box .H (.atom .green))
               (.and (.box .R (.atom .green))
-                (.indet .star (.atom .blue)))))⟩ := rfl
+                (.indet .star (.atom .blue)))))⟩ := by rfl
 
 /-- Universal validity of the colour knowledge-integration entailment across all models. -/
 theorem colour_example_entailment :

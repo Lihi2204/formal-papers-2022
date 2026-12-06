@@ -23,8 +23,7 @@ import TauCeti.Analysis.ODE.Gronwall.Interior
 Uniqueness, maximal leftward domain, blow-up alternative, continuous parameter dependence,
 and right-half-line positivity for the decaying generalized-Airy family $y_k(x)$ of
 $\mathrm{P}_{\mathrm{II}}(\mu)$, for Holroyd and Joshi (`arXiv:2209.01523v1`), under standard
-Lean axioms (`arXiv:2209.01523` , ;
-errata: None).
+Lean axioms (Lemma 4.4, Eq. (4.1), `main.tex:325-334`).
 -/
 
 public section
@@ -402,6 +401,7 @@ theorem eqOn_Ioi_of_isRealPainleveIIMuOn_tendsto {μ : ℕ} {a k : ℝ} {y₁ y�
 
 /-- Leftward blow-up / singularity endpoint in `[-∞, +∞]` of the unique real solution of
 $\mathrm{P}_{\mathrm{II}}(\mu)$ asymptotic to $k f_\mu(x)$ as $x \to +\infty$. -/
+@[nolint defsWithUnderscore]
 noncomputable def decayingSingPoint (μ : ℕ) (k : ℝ) : EReal :=
   sInf {a : EReal | ∃ a₀ : ℝ, a = (a₀ : EReal) ∧ ∃ y : ℝ → ℝ,
     IsRealPainleveIIMuOn μ y (Set.Ioi a₀) ∧
@@ -415,6 +415,7 @@ theorem decayingSingPoint_def :
 
 /-- Maximal open right half-line on which the real solution $y_k(x)$ of
 $\mathrm{P}_{\mathrm{II}}(\mu)$ asymptotic to $k f_\mu(x)$ continues to exist leftward. -/
+@[nolint defsWithUnderscore]
 def decayingDomain (μ : ℕ) (k : ℝ) : Set ℝ :=
   {x : ℝ | decayingSingPoint μ k < (x : EReal)}
 
@@ -426,6 +427,7 @@ theorem decayingDomain_def :
 
 /-- Maximal leftward real solution $y_k(x)$ of $\mathrm{P}_{\mathrm{II}}(\mu)$ asymptotic to
 $k f_\mu(x)$ as $x \to +\infty$, extended by $0$ outside `decayingDomain μ k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def decayingSol (μ : ℕ) (k : ℝ) (x : ℝ) : ℝ :=
   @dite _ (∃ a₀ < x, ∃ y : ℝ → ℝ, IsRealPainleveIIMuOn μ y (Set.Ioi a₀) ∧
       Tendsto (fun t ↦ y t / genAiryF μ t) atTop (𝓝 k)) (Classical.propDecidable _)

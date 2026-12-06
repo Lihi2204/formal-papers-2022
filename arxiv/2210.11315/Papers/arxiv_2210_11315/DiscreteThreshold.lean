@@ -12,7 +12,6 @@ module
    Modifications: AI-generated Lean 4 formalization adapted from the source preprint.
    Non-endorsement: The original authors do not endorse this adapted work. -/
 
-public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Papers.arxiv_2210_11315.DiscountKernel
 public import TauCeti.Probability.Finance.BlackScholes.Basic
@@ -76,7 +75,7 @@ factor $q$ in the denominator (`p + Q_t(gamma_s)` instead of `p + q Q_t(gamma_s)
 `(put)`, and `(r-n val)`, and `printed_cond_eq_counterexample` exhibits the discrepancy.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -101,7 +100,7 @@ def nonDisclosureVal (μ : Measure ℝ) (q pi γt γ : ℝ) : ℝ :=
 theorem nonDisclosureVal_def (μ : Measure ℝ) (q pi γt γ : ℝ) :
     nonDisclosureVal μ q pi γt γ =
       ((1 - q) * γt + pi * q * ∫ x in Icc 0 γ, x ∂μ) /
-        ((1 - q) + pi * q * μ.real (Icc 0 γ)) :=
+        ((1 - q) + pi * q * μ.real (Icc 0 γ)) := by
   rfl
 
 /-- At $\pi = 0$ (candid reporting), `nonDisclosureVal` equals $\gamma_t$ whenever $q < 1$

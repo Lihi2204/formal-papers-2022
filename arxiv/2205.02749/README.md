@@ -2,18 +2,18 @@
 
 Lean 4 formalization of Tim S. Lyon and Lucía Gómez Álvarez, *"Automating Reasoning with Standpoint Logic via Nested Sequents"* (`arXiv:2205.02749v1`, KR 2022 / arXiv `cs.LO`, `CC BY 4.0`).
 
-All definitions, syntactic normalizations, nested sequent derivations, soundness and general completeness theorems, constructive thread-zipping proof reconstruction, finite counter-model extraction, polynomial-time verification, $\mathrm{coNP}$-completeness, worst-case complexity optimality, and Case-1 formalization notes counterexamples and repairs are proved in `Papers.arxiv_2205_02749` (building on `PaperLib.Computability.Complexity.CoNP`) strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All definitions, syntactic normalizations, nested sequent derivations, soundness and general completeness theorems, constructive thread-zipping proof reconstruction, finite counter-model extraction, polynomial-time verification, $\mathrm{coNP}$-completeness, worst-case complexity optimality, and statement-discrepancy counterexamples and repairs are proved in `Papers.arxiv_2205_02749` (building on `PaperLib.Computability.Complexity.CoNP`) strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All findings below refer strictly to the compiled source of Tim S. Lyon and Lucía Gómez Álvarez, *"Automating Reasoning with Standpoint Logic via Nested Sequents"* (`arXiv:2205.02749v1`). Both discrepancies are repairable (Case 1): compiling counterexamples on genuine carriers under standard Lean axioms are proved in `Papers/arxiv_2205_02749/Errata.lean`, adjusted formulations are formalized in `ColoredSearch.lean`, `SearchSequent.lean`, and `ProofSearch.lean`, and all downstream theorems (Lemma 2, Theorems 2–4, and Corollary 1(1)–(4)) hold unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All findings below refer strictly to the compiled source of Tim S. Lyon and Lucía Gómez Álvarez, *"Automating Reasoning with Standpoint Logic via Nested Sequents"* (`arXiv:2205.02749v1`). Both discrepancies admit local repairs: compiling counterexamples on genuine carriers under standard Lean axioms are proved in `Papers/arxiv_2205_02749/Errata.lean`, adjusted formulations are formalized in `ColoredSearch.lean`, `SearchSequent.lean`, and `ProofSearch.lean`, and all downstream theorems (Lemma 2, Theorems 2–4, and Corollary 1(1)–(4)) hold unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
 ### 1. Incompleteness of Syntax-Tree Colorings Across Independent Standpoint Nestings
 
 ### Source Location
-- `proof-search.tex:12-38`, `alg1.tex:3-11`, `alg2.tex:3-41`, `proof-search.tex:67-71`, `proof-search.tex:233-241` (, item 1).
+- `proof-search.tex:12-38` (Definition 7), `alg1.tex:3-11` (Algorithm 1), `alg2.tex:3-41` (Algorithm 2 Part I), `alg3.tex:4-36` (Algorithm 2 Part II), `proof-search.tex:67-71` (Lemma 2), `proof-search.tex:233-241` (Theorem 3, item 1).
 
 ### Note
 Definition 7 (`def:colored-formula`) associates each proper coloring $\widetilde{\varphi} \in \mathrm{pcs}(\varphi)$ directly with syntactic nodes of the input formula $\varphi$, committing each conjunction $\psi_1 \land \psi_2$ occurring inside $\varphi$ to either its left branch (inactivating $\psi_2$) or its right branch (inactivating $\psi_1$) once and for all. When bottom-up proof search expands a universal possibility modality $\Diamond_\star(\psi_1 \land \psi_2)$ or copies a formula into multiple standpoint nestings $(s_1)[\Sigma_1]_{\pi_1}$ and $(s_2)[\Sigma_2]_{\pi_2}$, every nesting inherits the *same* syntax-tree coloring of $\psi_1 \land \psi_2$. In $\mathsf{NS}(\mathcal{V})$, however, the $\land_{\mathsf{r}}$ rule may split the left conjunct in one nesting and the right conjunct in another; a single syntax-tree coloring cannot capture distinct conjunctive choices per nesting, causing literal `coloredProve` to fail to saturate any open branch and falsely accept invalid sequents.
@@ -30,14 +30,14 @@ $$\varphi_{\mathrm{err1}} := (\Box_{s_1} \neg p \lor \Box_{s_2} q) \lor \Diamond
 ### Formalization
 Replace global syntax-tree colorings `Formula.pcs` with component-indexed conjunctive choices `ComponentColoring P S := ℕ → Formula P S → Bool` (finitely quantified over `FiniteColoring (1 + Fintype.card S + φ.sufoCard) φ.subformulas` in `SearchSequent.lean` and `ProofSearch.lean`). Each component index $i$ independently selects left or right on any conjunction `a ∧ b` expanded in component $i$, matching the branching structure of $\mathsf{NS}(\mathcal{V})$ derivations. Under this repair:
 - `err1_prove_eq_false` proves `prove .star err1Implication = false`.
-- `buildProof` and `derivable_of_proofSearch_all_true` establish Lemma 2 (`lem:build-proof`), `prove_eq_true_iff_valid` and `prove_normalizeStar_eq_true_iff_valid` establish Theorem 3 (`thm:correctness`), and `NestedSequent.complete` establishes Theorem 2 (`thm:completeness`).
+- `buildProof` and `derivable_of_proofSearch_all_true` establish Lemma 2 (`lem:build-proof`), `prove_eq_true_iff_valid` and `prove_normalizeStar_eq_true_iff_valid` establish Theorem 3 (`thm:correctness`), and `NestedSequent.complete` establishes Theorem 2.
 
 ---
 
 ### 2. Subformula-Cardinality Size $|\Phi| = |\mathcal{S}| + |\mathrm{sufo}(\varphi)|$ vs. AST Size Under Literal `pcs` Coloring
 
 ### Source Location
-- `stpoint-logic.tex:100-113`, `proof-search.tex:318-330`, `proof-search.tex:365-366` ( proof).
+- `stpoint-logic.tex:100-113` (Definition 2), `proof-search.tex:318-351` (Theorem 4 and proof), `proof-search.tex:365-366` (Corollary 1(3) proof).
 
 ### Note
 Definition 2 (`DEF:subformulas`) defines $|\varphi| := |\mathrm{sufo}(\varphi)|$ (`Formula.sufoCard`) as the cardinality of the *set* of distinct subformulae, and Section 4 defines $|\Phi| := |\mathcal{S}| + |\varphi|$ (`StandpointImplication.size`). Meanwhile, `proof-search.tex:333-342` counts distinct occurrences of connectives / boxes when bounding components and steps, and `proof-search.tex:365` states $|\mathrm{sufo}(\varphi)| = |\varphi|$. When a formula $\varphi$ reuses shared subformulae multiple times in its AST, `Formula.pcs` assigns active/inactive labels independently to *every* syntactic occurrence of the shared subformula. Thus a single proper coloring $\widetilde{\varphi} \in \mathrm{pcs}(\varphi)$ can generate exponentially many *distinct colored* $\Box_s$-subformulae relative to $|\mathrm{sufo}(\varphi)|$, forcing literal `coloredProofSearch` to spawn exponentially many nestings and take exponentially many recursive steps relative to $|\Phi| = |\mathcal{S}| + |\mathrm{sufo}(\varphi)|$.
@@ -71,7 +71,7 @@ Both perspectives on the bound are formalized and proved unconditionally under s
 - **Standard Lean axioms**: All declarations in `Papers.arxiv_2205_02749` use only the standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`).
 - **Statement discrepancies and repairs (see [Formalization Notes](#formalization-notes))**: Two subtle discrepancies arise when Algorithms 1–3 (`alg1.tex`–`alg3.tex`) and Theorems 3–4 (`proof-search.tex`) are interpreted literally over input syntax-tree colorings `Formula.pcs` (`def:colored-formula`) and distinct-subformula cardinality `StandpointImplication.size` (`DEF:subformulas`). Both are verified by compiling counterexamples in `Errata.lean` (`err1Implication`, `err2Formula`) and cleanly repaired:
   1. **Component-indexed conjunctive choices (`ProofSearch.lean`, `SearchSequent.lean`)**: Indexing conjunctive branch choices by `(component, subformula)` (`ComponentColoring`) restores full soundness, completeness, and Lemma 2 thread-zipping proof reconstruction (`prove_true_derivable_and_valid`, `prove_eq_true_iff_valid`) while preserving exact quadratic $O(|I|^2)$ termination in distinct-subformula size (`proofSearch_steps_le_size_quadratic`) and $O(|I|^4)$ thread bit-size (`standpointLogic_inCoNP`).
-  2. **AST complexity bound for literal coloring (`ColoredSearch.lean`)**: For the literal syntax-tree coloring execution `coloredProofSearch` over `Formula.pcs`, `coloredProofSearch_steps_le_astComplexity` restores a quadratic $O(|\mathcal{S}| + |\varphi|_{\mathrm{AST}})^2$ bound in structural AST size `astSize` alongside counter-model soundness (`not_valid_of_coloredProofSearch_false`).
+  2. **AST complexity bound for literal coloring (`ColoredSearch.lean`)**: For the literal syntax-tree coloring execution `coloredProofSearch` over `Formula.pcs`, `coloredProofSearch_steps_le_astComplexity` restores a quadratic $O((|\mathcal{S}| + |\varphi|_{\mathrm{AST}})^2)$ bound in structural AST size `astSize` alongside counter-model soundness (`not_valid_of_coloredProofSearch_false`).
 
 ## Module Map
 
@@ -81,7 +81,6 @@ Both perspectives on the bound are formalized and proved unconditionally under s
 
 ### Paper Modules (`Papers.arxiv_2205_02749`)
 
-- `Papers/arxiv_2205_02749.lean`: Root export re-exporting all 15 modules below.
 - `Papers/arxiv_2205_02749/Syntax.lean`: Sharpening statements `Sharpening`, NNF formulae `Formula`, standpoint implications `StandpointImplication`, derived connectives ($\neg, \to, \top, \bot, \mathcal{I}_s, \mathcal{D}_s$), subformula set `Formula.subformulas`, `Formula.sufoCard`, `Formula.astSize`, `StandpointImplication.size`, `StandpointImplication.astComplexity`, and the colour example `(F1)`–`(F5)`.
 - `Papers/arxiv_2205_02749/Semantics.lean`: Standpoint models `StandpointModel`, satisfaction `Formula.Satisfies` and `Sharpening.Satisfies`, validity `ValidUniv` and `Valid`, `standpointLogic`, universe transport, WLOG antecedent simplifications and `StandpointImplication.normalizeStar`, and the 4-precisification colour model `colourFigureModel` + `colour_example_entailment`.
 - `Papers/arxiv_2205_02749/Calculus.lean`: Labeled nestings `Nesting`, nested sequents `NestedSequent`, sharpening closure `SharpeningClosure` ($\preceq^*_\Gamma$), formula interpretation `formulaInterpretation`, the 8-rule calculus `NSDeriv` ($\mathsf{NS}(\mathcal{V})$), `example2Deriv`, `sharpeningClosure_implies_satisfies` (Lemma 1), `NSDeriv.soundUniv` (Theorem 1), and `NSDeriv.analytic`.
@@ -115,7 +114,7 @@ Both perspectives on the bound are formalized and proved unconditionally under s
 | Example 2 derivation | `calculus.tex:74-90` | `example2Implication`, `example2Sequent`, `example2Deriv`, `example2_validUniv` |
 | Lemma 1 (`lem:sprel-implies-sharpening`) | `calculus.tex:96-98` | `sharpeningClosure_implies_satisfies` |
 | Theorem 1 (`thm:soundness`) | `calculus.tex:109-111` | `NSDeriv.soundUniv`, `NSDeriv.sound`, `NestedSequent.Derivable.validUniv`, `NestedSequent.Derivable.valid` |
-| Theorem 2 (`thm:completeness`) | `calculus.tex:142-144` | `NestedSequent.complete`, `NestedSequent.complete_of_ne_star`, `StandpointImplication.complete_normalizeStar`, `Implication.complete_normalizeStar` |
+| Theorem 2 | `calculus.tex:142-144` | `NestedSequent.complete`, `NestedSequent.complete_of_ne_star`, `StandpointImplication.complete_normalizeStar`, `Implication.complete_normalizeStar` |
 | Def. 7 (`def:colored-formula`) | `proof-search.tex:12-38` | `Color`, `ColoredFormula`, `ColoredFormula.IsProperColoring`, `Formula.pcs`, `ColoredSequent` (and `ComponentColoring` repair) |
 | Def. 8 (`def:saturation-conditions`) | `proof-search.tex:43-56` | `ColoredSequent.IsSaturated`, `SearchSequent.IsSaturated` |
 | Algs. 1–2 (`alg:Prove`, `alg:Proof-search`) | `alg1.tex:3-11`, `alg2.tex:3-41`, `alg3.tex:4-36` | `coloredProofSearch`, `coloredProve` (literal) and `proofSearch`, `prove`, `proveNormalized` (repaired) |

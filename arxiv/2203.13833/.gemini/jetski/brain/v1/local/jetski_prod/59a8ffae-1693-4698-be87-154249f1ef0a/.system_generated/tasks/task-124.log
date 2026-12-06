@@ -1,0 +1,16 @@
+✔ [4384/4400] Built Papers.arxiv_2203_13833.CycleFiveBlowup (5.3s)
+✔ [4386/4400] Built Papers.arxiv_2203_13833.LowerBoundConstruction (7.7s)
+✔ [4388/4400] Built Papers.arxiv_2203_13833.SatIndepGraph (7.0s)
+✖ [4390/4400] Building Papers.arxiv_2203_13833.CriticalSubgraphs (8.6s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2203_13833/CriticalSubgraphs.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2203_13833/CriticalSubgraphs.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2203_13833/CriticalSubgraphs.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2203_13833/CriticalSubgraphs.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2203_13833/CriticalSubgraphs.setup.json --json
+error: Papers/arxiv_2203_13833/CriticalSubgraphs.lean:68:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2203_13833/CriticalSubgraphs.lean:91:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✔ [4394/4400] Built Papers.arxiv_2203_13833.CliqueStability (10s)
+✔ [4398/4400] Built Papers.arxiv_2203_13833.SatConstruction (5.7s)
+Some required targets logged failures:
+- Papers.arxiv_2203_13833.CriticalSubgraphs
+error: build failed

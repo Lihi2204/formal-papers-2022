@@ -17,7 +17,6 @@ public import Papers.arxiv_2208_06934.Preliminaries
 public import Papers.arxiv_2208_06934.SchwarzianBounds
 public import Papers.arxiv_2208_06934.SchwarzianNorm
 
-import all Papers.arxiv_2208_06934.Preliminaries
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Pi
@@ -61,7 +60,7 @@ and gradient bounds in dimension `n = 2` for *Families of Homomorphic Mappings i
 
 ## Source correspondence
 
-* Section 3, Lemma 3.3 (, , line 547):
+* Section 3, Lemma 3.3 (line 547):
   `lemma33GammaPrinted` and dimension-two case `lemma33_pde_solution_bounds_printed_two`,
   plus slice-comparison machinery shared with the higher-dimensional proof in
   `PrintedGrowthBounds.lean`.
@@ -87,6 +86,7 @@ namespace Papers.arxiv_2208_06934
 
 /-- Literal printed Lemma 3.3 exponent `γ(n, α) = (√(1 + b + a^2) - 1) / 2` from `main.tex`
 line 547. -/
+@[nolint defsWithUnderscore]
 def lemma33GammaPrinted (n : ℕ) (α : ℝ) : ℝ :=
   (Real.sqrt (1 + lemma33B n α + lemma33A n α ^ 2) - 1) / 2
 

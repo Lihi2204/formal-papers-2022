@@ -34,7 +34,7 @@ accepts `I.normalizeStar star` under `coloringOfBits S star I w`.
 
 ## Source correspondence
 
-- `proof-search.tex` (, item 3):
+- `proof-search.tex` (Corollary 1, item 3, lines 354--366):
   lockstep simulation of bottom-up proof search by the polynomial-time verifier.
 
 ## Formalization Notes

@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Frobenius Words, Lattice Basis Splits, Complement Symmetry, and Prefix Extensions
 
 Formalization of Section 3.2 (extended Frobenius indexing on `ℚ≥0 ∪ {1/0}`, primitive lattice
-basis splits, Frobenius sequences `κ(i)`, `S(μ, ν)`, and `[2, S(μ, ν), 2]`, Subsection 3.8
+basis splits, Frobenius sequences `κ(i)`, `S(μ, ν)`, and `[2, S(μ, ν), 2]`, Item 3.9
 complement symmetry, palindromicity, concatenation, and prefix extensions) of Markus Perling,
 *Unfocused notes on the Markoff equation and T-Singularities* (`arXiv:2210.12982v1`).
 
@@ -33,7 +33,7 @@ complement symmetry, palindromicity, concatenation, and prefix extensions) of Ma
   `sbPairToExtRat`, `frobeniusMarkoff`, `frobeniusMarkoff_sbAt`, `mem_range_frobeniusMarkoff_iff`,
   `injective_frobeniusMarkoff_iff`, `sbAt_mid_eq_add`, `sbAt_pathOfPair_mid`,
   `sbAt_lattice_basis_unique`, `sbAt_replicate_L`, `sbAt_replicate_R`.
-- **Frobenius words & Subsection 3.8**: `frobeniusKappa`, `frobeniusS`,
+- **Frobenius words & Item 3.9**: `frobeniusKappa`, `frobeniusS`,
   `frobeniusCF`, `frobeniusKappa_add_right`, `frobeniusCF_mem`, `coprime_div_symm`,
   `frobeniusS_swap`, `frobeniusS_length`, `frobeniusCF_length`, `frobeniusS_zipWith_add`,
   `frobeniusS_reverse`, `frobeniusCF_reverse`, `frobeniusS_one_right`, `frobeniusS_one_left`,
@@ -45,7 +45,7 @@ complement symmetry, palindromicity, concatenation, and prefix extensions) of Ma
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_12982
 
@@ -62,11 +62,11 @@ namespace Papers.arxiv_2210_12982
     (sbRight S).mid = (S.mid.1 + S.right.1, S.mid.2 + S.right.2) := rfl
 @[simp] private lemma sbRight_right (S : SBTriple) : (sbRight S).right = S.right := rfl
 @[simp] private lemma sbMap_L_left (S : SBTriple) :
-    (sbMap .L S).left = (S.left.1 + S.left.2, S.left.2) := rfl
+    (sbMap .L S).left = (S.left.1 + S.left.2, S.left.2) := by rw [sbMap_L S]
 @[simp] private lemma sbMap_L_mid (S : SBTriple) :
-    (sbMap .L S).mid = (S.mid.1 + S.mid.2, S.mid.2) := rfl
+    (sbMap .L S).mid = (S.mid.1 + S.mid.2, S.mid.2) := by rw [sbMap_L S]
 @[simp] private lemma sbMap_L_right (S : SBTriple) :
-    (sbMap .L S).right = (S.right.1 + S.right.2, S.right.2) := rfl
+    (sbMap .L S).right = (S.right.1 + S.right.2, S.right.2) := by rw [sbMap_L S]
 /-- Map a Stern-Brocot pair `(a, b)` to `ℚ≥0 ∪ {1/0}` (`none` for `b = 0`). -/
 def sbPairToExtRat (v : ℕ × ℕ) : Option {q : ℚ // 0 ≤ q} :=
   if v.2 = 0 then none
@@ -75,9 +75,9 @@ def sbPairToExtRat (v : ℕ × ℕ) : Option {q : ℚ // 0 ≤ q} :=
 def frobeniusMarkoff : Option {q : ℚ // 0 ≤ q} → ℤ
   | none => 1 | some q => if h : 0 < q.1 then (markoffAt (sbEquiv.symm ⟨q.1, h⟩)).g else 2
 /-- Root value `m_{1/0} = 1`. -/
-@[simp] theorem frobeniusMarkoff_none : frobeniusMarkoff none = 1 := rfl
+@[simp] theorem frobeniusMarkoff_none : frobeniusMarkoff none = 1 := by rfl
 /-- Root value `m_{0/1} = 2`. -/
-@[simp] theorem frobeniusMarkoff_zero : frobeniusMarkoff (some 0) = 2 := rfl
+@[simp] theorem frobeniusMarkoff_zero : frobeniusMarkoff (some 0) = 2 := by rfl
 /-- Positive rational indexing `m_q = (markoffAt (sbEquiv.symm q)).g` for `0 < q`. -/
 theorem frobeniusMarkoff_pos {q : ℚ} (hq : 0 < q) :
     frobeniusMarkoff (some ⟨q, hq.le⟩) = (markoffAt (sbEquiv.symm ⟨q, hq⟩)).g := by
@@ -103,7 +103,7 @@ theorem frobeniusMarkoff_sbAt (p : TreePath) :
       have hq : 0 < ((sbAt q).mid.1 : ℚ) / (sbAt q).mid.2 := div_pos (by positivity) (by positivity)
       rw [sbPairToExtRat, ite_eq_right h2.ne', frobeniusMarkoff_pos hq]
       have heq : (⟨((sbAt q).mid.1 : ℚ) / (sbAt q).mid.2, hq⟩ : {r : ℚ // 0 < r}) = sbEquiv q :=
-        Subtype.ext rfl
+        Subtype.ext (sbEquiv_apply q).symm
       rw [heq, sbEquiv.symm_apply_apply]
   induction p using List.reverseRecOn with
   | nil =>
@@ -121,7 +121,8 @@ theorem mem_range_frobeniusMarkoff_iff (m : ℤ) :
   constructor
   · rintro ⟨x, rfl⟩; cases x with | none => exact TauCeti.isMarkoffNumber_one | some q =>
       dsimp [frobeniusMarkoff]; split_ifs with hq
-      · exact TauCeti.isMarkoffNumber_of_mem_positiveMarkoffTriples
+      · rw [← RegularMarkoffTriple.toFin3_one]
+        exact TauCeti.isMarkoffNumber_of_mem_positiveMarkoffTriples
           (markoffAt _).mem_positiveMarkoffTriples 1
       · exact TauCeti.isMarkoffNumber_two
   · intro hm; have h1 := hm.one_le
@@ -157,7 +158,8 @@ theorem injective_frobeniusMarkoff_iff :
       rw [frobeniusMarkoff_pos q₂.2, sbEquiv.symm_apply_apply, markoffAt_pathOfTriple]
     have hsome : (⟨q₁.1, q₁.2.le⟩ : {q : ℚ // 0 ≤ q}) = ⟨q₂.1, q₂.2.le⟩ :=
       Option.some.inj (hinj (h1.trans (hg.trans h2.symm)))
-    exact markoffEquiv.symm.injective (sbEquiv.injective (Subtype.ext (Subtype.mk.inj hsome)))
+    have hp := sbEquiv.injective (Subtype.ext (Subtype.mk.inj hsome))
+    exact markoffEquiv.symm.injective (by simpa [markoffEquiv_symm_apply] using hp)
   · intro hinj x₁ x₂ hx
     have h5 : ∀ r : {q : ℚ // 0 < q}, 5 ≤ (markoffAt (sbEquiv.symm r)).g :=
       fun r ↦ (markoffAt _).five_le_g
@@ -205,7 +207,7 @@ theorem sbAt_pathOfPair_mid {μ ν : ℕ} (hμ : 0 < μ) (hν : 0 < ν) (hcop : 
     (q.1.reduced.dvd_of_dvd_mul_right ⟨ν, hnat⟩) (hcop.dvd_of_dvd_mul_right ⟨q.1.den, hnat.symm⟩)
   have hν_eq : q.1.den = ν := mul_left_cancel₀ hμ.ne' (hnat.trans (hμ_eq ▸ rfl))
   have hp : sbEquiv.symm q = pathOfPair μ ν := by
-    change pathOfPair q.1.num.natAbs q.1.den = pathOfPair μ ν; rw [hμ_eq, hν_eq]
+    rw [sbEquiv_symm_apply, hμ_eq, hν_eq]
   have hrat :
       ((sbAt (pathOfPair μ ν)).mid.1 : ℚ) / (sbAt (pathOfPair μ ν)).mid.2 = (μ : ℚ) / ν := by
     have h := congrArg Subtype.val (sbEquiv.apply_symm_apply q); rwa [hp, sbEquiv_apply] at h
@@ -291,12 +293,12 @@ theorem sbAt_lattice_basis_unique {μ ν : ℕ} (hμ : 0 < μ) (hν : 0 < ν) (h
 
 /-! ### 2. Frobenius Sequences, Complement Symmetry, and Prefix Extensions -/
 /-- Step difference `κ(i) = ⌊i μ / ν⌋ - ⌊(i - 1) μ / ν⌋`. -/
-def frobeniusKappa (μ ν i : ℕ) : ℕ := (i * μ) / ν - ((i - 1) * μ) / ν
+@[expose] def frobeniusKappa (μ ν i : ℕ) : ℕ := (i * μ) / ν - ((i - 1) * μ) / ν
 /-- Definitional unfolding of `frobeniusKappa`. -/
 theorem frobeniusKappa_def (μ ν i : ℕ) : frobeniusKappa μ ν i = (i * μ) / ν - ((i - 1) * μ) / ν :=
   rfl
 /-- Interior Frobenius sequence `S(μ, ν)` of even runs of `1`s and `2`s. -/
-def frobeniusS (μ ν : ℕ) : List ℕ :=
+@[expose] def frobeniusS (μ ν : ℕ) : List ℕ :=
   if ν ≤ 1 then List.replicate (2 * (μ - 1)) 1
   else ((List.range (ν - 1)).flatMap fun j ↦
     List.replicate (2 * frobeniusKappa μ ν (j + 1)) 1 ++ [2, 2]) ++
@@ -308,7 +310,7 @@ theorem frobeniusS_def (μ ν : ℕ) : frobeniusS μ ν =
       List.replicate (2 * frobeniusKappa μ ν (j + 1)) 1 ++ [2, 2]) ++
       List.replicate (2 * frobeniusKappa μ ν 1) 1 := rfl
 /-- Full Frobenius continued-fraction word `[2, S(μ, ν), 2]`. -/
-def frobeniusCF (μ ν : ℕ) : List ℕ := [2] ++ frobeniusS μ ν ++ [2]
+@[expose] def frobeniusCF (μ ν : ℕ) : List ℕ := [2] ++ frobeniusS μ ν ++ [2]
 /-- Definitional unfolding of `frobeniusCF`. -/
 theorem frobeniusCF_def (μ ν : ℕ) : frobeniusCF μ ν = [2] ++ frobeniusS μ ν ++ [2] := rfl
 /-- Shift identity `frobeniusKappa (μ + ν) ν i = frobeniusKappa μ ν i + 1` for `0 < ν, 1 ≤ i`. -/

@@ -29,12 +29,11 @@ import TauCeti.Probability.Distributions.Stable.Operations
 /-!
 # Covariance-Induced Kernels and $L^p$-Norm Conditional Negative Definiteness
 
-This module formalizes Section 4.2 (`\label{cor:Lpkernel}` and the conditional negative
-definiteness step of `\label{cor:LpLaplace}`) of Ziegel, Ginsbourger, and Dümbgen
-(arXiv:2206.07588v1):
+This module formalizes Section 4.2 (Corollary 4.3 and the conditional negative definiteness step of
+Corollary 4.4) of Ziegel, Ginsbourger, and Dümbgen (arXiv:2206.07588v1):
 
 - **Covariance-induced integrally strictly positive definite kernels on separable $L^p(\lambda)$**
-  (`\label{cor:Lpkernel}`, Corollary 4.3): `lpIntegralKernel` and
+  (Corollary 4.3): `lpIntegralKernel` and
   `lpIntegralKernel_isIntegrallyStrictlyPosDef`, showing that for $1 < p < \infty$,
   $1/p + 1/q = 1$, a measurable symmetric positive semidefinite kernel $k_1$ satisfying
   $\int_X k_1(x, x)^{q/2}\,d\lambda(x) < \infty$ and
@@ -44,14 +43,14 @@ definiteness step of `\label{cor:LpLaplace}`) of Ziegel, Ginsbourger, and Dümbg
   $$k_2(f, g) := \varphi\Big(\int_X \int_X k_1(x, y)(f(x) - g(x))(f(y) - g(y))\,d\lambda(y)\,
   d\lambda(x)\Big)$$
   is integrally strictly positive definite with respect to $\mathcal{M}(L^p(\lambda))$.
-- **Conditional negative definiteness of $\|f - g\|_{L^p}^p$** (`\label{cor:LpLaplace}`,
-  Corollary 4.4): `lp_rpow_isConditionallyNegDef`, proving $(f, g) \mapsto \|f - g\|_{L^p}^p$ is
+- **Conditional negative definiteness of $\|f - g\|_{L^p}^p$** (Corollary 4.4):
+  `lp_rpow_isConditionallyNegDef`, proving $(f, g) \mapsto \|f - g\|_{L^p}^p$ is
   conditionally negative definite for $1 \le p \le 2$ via symmetric $p$-stable laws and
   simple-function density. See `Papers.arxiv_2206_07588.LpLaplace` for negative type, strong
   negative type, and radial Laplace kernels on $L^p(\lambda)$.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 open scoped ComplexOrder ENNReal NNReal Topology RealInnerProductSpace
@@ -64,6 +63,7 @@ section LpIntegralKernel
 
 /-- Kernel $k_2(f, g) := \varphi\big(\int_X \int_X k_1(x, y)(f(x) - g(x))(f(y) - g(y))\,
 d\lambda(y)\,d\lambda(x)\big)$ on $L^p(\lambda)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lpIntegralKernel {X : Type*} [MeasurableSpace X]
     (k₁ : X → X → ℝ) (lam : Measure X) (p : ℝ) (φ : ℝ → ℝ)
     (f g : Lp ℝ (ENNReal.ofReal p) lam) : ℝ :=

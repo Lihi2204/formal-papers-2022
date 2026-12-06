@@ -473,26 +473,23 @@ theorem lemma_tech {n : ℕ} {ι : Type*} {A : Set (PolySpace n)}
     (hA : Set.IsAddPiecewiseSyndeticSet A) {I : Finset ι} {C : ι → Set (PolySpace n)}
     (hcov : A ⊆ ⋃ i ∈ I, C i) :
     ∃ i ∈ I, Set.IsAddPiecewiseSyndeticSet (A ∩ C i) :=
-  hA.exists_mem_inter_isAddPiecewiseSyndeticSet hcov
+  PaperLib.Set.IsAddPiecewiseSyndeticSet.exists_mem_inter_isAddPiecewiseSyndeticSet hA hcov
 
-/-- Generalized Theorem 2.4 (`pvd_ambient`): for finite `P ⊂ PolyAmbient (n + 1)`, additively
-piecewise syndetic `A ⊆ PolySpace n`, and finite `Avoid ⊂ PolySpace n`, there exist
-`d ∈ PolySpace n` outside `Avoid` and evaluated offsets `w p : PolyAmbient n` (`IsPosPoly (w p)`
-whenever `IsPosPoly p`) such that `evalFrac · d` is injective on `P`,
-`evalFrac p d = ambientToFrac n (w p)`, and
-`A ∩ ⋂ p ∈ P, {a | ∃ b ∈ A, b.1 = a.1 + w p}` is additively piecewise syndetic. -/
-theorem pvd_ambient {n : ℕ} (P : Finset (PolyAmbient (n + 1)))
+/-- Generalized Theorem 2.4 (`pvd_ambient_ne_one`): like `pvd_ambient`, and additionally ensures
+`ambientToFrac n (w p) ≠ 1` for every `p ∈ P`. -/
+theorem pvd_ambient_ne_one {n : ℕ} (P : Finset (PolyAmbient (n + 1)))
     {A : Set (PolySpace n)} (hA : Set.IsAddPiecewiseSyndeticSet A)
     (Avoid : Finset (PolySpace n)) :
     ∃ (d : PolySpace n) (w : PolyAmbient (n + 1) → PolyAmbient n),
       d ∉ Avoid ∧
       Set.InjOn (fun p ↦ evalFrac p d.1) (P : Set (PolyAmbient (n + 1))) ∧
       (∀ p ∈ P, evalFrac p d.1 = ambientToFrac n (w p) ∧ (IsPosPoly p → IsPosPoly (w p))) ∧
+      (∀ p ∈ P, ambientToFrac n (w p) ≠ 1) ∧
       Set.IsAddPiecewiseSyndeticSet
         (A ∩ ⋂ p ∈ P, {a : PolySpace n | ∃ b ∈ A, b.1 = a.1 + w p}) := by
   classical
   obtain ⟨v₀, w₀, _, hclear⟩ := exists_clearEval_finset n P
-  obtain ⟨R₀, hR₀⟩ := exists_scale_avoid_evalFrac_inj n P (Avoid.image Subtype.val) v₀
+  obtain ⟨R₀, hR₀⟩ := exists_scale_avoid_evalFrac_inj_ne_one n P (Avoid.image Subtype.val) v₀
   let D : ℕ := (P.biUnion fun p ↦ (toPoly p).support).sup id
   let ι : Type := {p : PolyAmbient (n + 1) // p ∈ P} × Fin (D + 1)
   let vec : PolyAmbient (n + 1) → ι → Polynomial ℤ := fun p i ↦
@@ -517,7 +514,7 @@ theorem pvd_ambient {n : ℕ} (P : Finset (PolyAmbient (n + 1)))
     change (R₀ : ℕ) ≤ k
     by_contra hlt
     exact hk_avoid (Finset.mem_Iio.mpr (by omega))
-  obtain ⟨hd_avoid, hinj⟩ := hR₀ kP hk_ge
+  obtain ⟨hd_avoid, hinj, hne_one⟩ := hR₀ kP hk_ge
   let d : PolySpace n := smulPos kP v₀
   let w : PolyAmbient (n + 1) → PolyAmbient n := fun p ↦
     ∑ j ∈ (toPoly p).support, ((k : ℕ) ^ j) • w₀ p j
@@ -592,12 +589,35 @@ theorem pvd_ambient {n : ℕ} (P : Finset (PolyAmbient (n + 1)))
       (A ∩ ⋂ p ∈ P, {a : PolySpace n | ∃ b ∈ A, b.1 = a.1 + w p}) := by
     rw [← isAddPiecewiseSyndeticSet_addEquiv_iff (polySpaceAddEquiv n), heq_set]
     exact hk_PS
-  refine ⟨d, w, hd_notMem, ?_, fun p hp ↦ ?_, hPS_out⟩
-  · simpa only [d, smulPos_coe] using hinj
-  · have hcl := hclear p hp kP
+  have hclear' : ∀ p ∈ P,
+      evalFrac p d.1 = ambientToFrac n (w p) ∧ (IsPosPoly p → IsPosPoly (w p)) := by
+    intro p hp
+    have hcl := hclear p hp kP
     have hkP : (kP : ℕ) = k := rfl
     rw [← smulPos_coe kP v₀, hkP] at hcl
     exact hcl
+  refine ⟨d, w, hd_notMem, ?_, hclear', fun p hp ↦ ?_, hPS_out⟩
+  · simpa only [d, smulPos_coe] using hinj
+  · rw [← (hclear' p hp).1]
+    simpa only [d, smulPos_coe] using hne_one p hp
+
+/-- Generalized Theorem 2.4 (`pvd_ambient`): for finite `P ⊂ PolyAmbient (n + 1)`, additively
+piecewise syndetic `A ⊆ PolySpace n`, and finite `Avoid ⊂ PolySpace n`, there exist
+`d ∈ PolySpace n` outside `Avoid` and evaluated offsets `w p : PolyAmbient n` (`IsPosPoly (w p)`
+whenever `IsPosPoly p`) such that `evalFrac · d` is injective on `P`,
+`evalFrac p d = ambientToFrac n (w p)`, and
+`A ∩ ⋂ p ∈ P, {a | ∃ b ∈ A, b.1 = a.1 + w p}` is additively piecewise syndetic. -/
+theorem pvd_ambient {n : ℕ} (P : Finset (PolyAmbient (n + 1)))
+    {A : Set (PolySpace n)} (hA : Set.IsAddPiecewiseSyndeticSet A)
+    (Avoid : Finset (PolySpace n)) :
+    ∃ (d : PolySpace n) (w : PolyAmbient (n + 1) → PolyAmbient n),
+      d ∉ Avoid ∧
+      Set.InjOn (fun p ↦ evalFrac p d.1) (P : Set (PolyAmbient (n + 1))) ∧
+      (∀ p ∈ P, evalFrac p d.1 = ambientToFrac n (w p) ∧ (IsPosPoly p → IsPosPoly (w p))) ∧
+      Set.IsAddPiecewiseSyndeticSet
+        (A ∩ ⋂ p ∈ P, {a : PolySpace n | ∃ b ∈ A, b.1 = a.1 + w p}) := by
+  obtain ⟨d, w, hd, hinj, hclear, _, hPS⟩ := pvd_ambient_ne_one P hA Avoid
+  exact ⟨d, w, hd, hinj, hclear, hPS⟩
 
 /-- **Theorem 2.4 (`pvd`)**: piecewise-syndetic polynomial van der Waerden theorem in `ℙ_n`. -/
 theorem pvd {n : ℕ} (P : Finset (PolySpace (n + 1))) {A : Set (PolySpace n)}
@@ -624,79 +644,7 @@ theorem pvd {n : ℕ} (P : Finset (PolySpace (n + 1))) {A : Set (PolySpace n)}
       rw [add_comm, ← hbeq])
     exact hsub ▸ hbA
 
-/-! ### 3. Evaluation injectivity on polynomials over `PolyFrac n` -/
-
-private lemma eval₂_embedFrac_injective (n : ℕ) :
-    Function.Injective (Polynomial.eval₂ (embedFrac n)
-      (algebraMap (PolyBase (n + 1)) (PolyFrac (n + 1)) (MvPolynomial.X 0))) := by
-  classical
-  intro p q hpq
-  rw [← sub_eq_zero] at hpq ⊢
-  rw [← Polynomial.eval₂_sub] at hpq
-  set r := p - q
-  have hrep : ∀ j : ℕ, ∃ a b : PolyBase n, b ∈ nonZeroDivisors (PolyBase n) ∧
-      r.coeff j = algebraMap (PolyBase n) (PolyFrac n) a /
-        algebraMap (PolyBase n) (PolyFrac n) b := fun j ↦ by
-    obtain ⟨a, b, hb, heq⟩ := IsFractionRing.div_surjective (PolyBase n) (r.coeff j)
-    exact ⟨a, b, hb, heq.symm⟩
-  choose a b hb_nz hab using hrep
-  let D : PolyBase n := ∏ j ∈ r.support, b j
-  have hD_nz : D ∈ nonZeroDivisors (PolyBase n) := prod_mem fun j _ ↦ hb_nz j
-  let f : Polynomial (PolyBase n) :=
-    ∑ j ∈ r.support, Polynomial.monomial j (a j * ∏ i ∈ r.support.erase j, b i)
-  have hDr : Polynomial.C (algebraMap (PolyBase n) (PolyFrac n) D) * r =
-      f.map (algebraMap (PolyBase n) (PolyFrac n)) := by
-    ext m
-    rw [Polynomial.coeff_C_mul, Polynomial.coeff_map]
-    change algebraMap (PolyBase n) (PolyFrac n) D * r.coeff m =
-      algebraMap (PolyBase n) (PolyFrac n) ((Polynomial.lcoeff _ m) f)
-    simp only [f, map_sum, Polynomial.lcoeff_apply]
-    by_cases hm : m ∈ r.support
-    · rw [Finset.sum_eq_single m]
-      · simp only [Polynomial.coeff_monomial, Finsupp.single_eq_same, map_mul]
-        have hD : D = b m * ∏ i ∈ r.support.erase m, b i :=
-          (Finset.mul_prod_erase r.support b hm).symm
-        have hbm_ne : algebraMap (PolyBase n) (PolyFrac n) (b m) ≠ 0 :=
-          IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors (hb_nz m)
-        rw [hD, map_mul, hab m, map_prod]
-        set B := algebraMap (PolyBase n) (PolyFrac n) (b m)
-        set P := ∏ x ∈ r.support.erase m, algebraMap (PolyBase n) (PolyFrac n) (b x)
-        set A := algebraMap (PolyBase n) (PolyFrac n) (a m)
-        calc (B * P) * (A / B) = P * (B * (A / B)) := by ring
-          _ = P * A := by rw [mul_div_cancel₀ _ hbm_ne]
-          _ = A * P := mul_comm P A
-      · intro j _ hjm
-        rw [Polynomial.coeff_monomial, Finsupp.single_apply]
-        split_ifs with heq
-        · exact absurd heq hjm
-        · exact map_zero _
-      · intro hnot; exact absurd hm hnot
-    · have hm0 : r.coeff m = 0 := Polynomial.notMem_support_iff.mp hm
-      rw [hm0, mul_zero]
-      symm
-      rw [← map_sum (algebraMap (PolyBase n) (PolyFrac n)),
-        ← map_zero (algebraMap (PolyBase n) (PolyFrac n))]
-      congr 1
-      refine Finset.sum_eq_zero fun j hj ↦ ?_
-      have hjm : j ≠ m := fun h ↦ hm (h ▸ hj)
-      rw [Polynomial.coeff_monomial, Finsupp.single_apply]
-      split_ifs with heq
-      · exact absurd heq hjm
-      · rfl
-  have heval := congrArg (Polynomial.eval₂ (embedFrac n)
-    (algebraMap (PolyBase (n + 1)) (PolyFrac (n + 1)) (MvPolynomial.X 0))) hDr
-  rw [Polynomial.eval₂_mul, Polynomial.eval₂_C, hpq, mul_zero, eval₂_embedFrac_map] at heval
-  have hf0 : (MvPolynomial.finSuccEquiv ℚ n).symm f = 0 :=
-    IsFractionRing.injective (PolyBase (n + 1)) (PolyFrac (n + 1))
-      (heval.symm.trans (map_zero _).symm)
-  have hf : f = 0 := by simpa using congrArg (MvPolynomial.finSuccEquiv ℚ n) hf0
-  rw [hf, Polynomial.map_zero, mul_eq_zero] at hDr
-  rcases hDr with hD0 | hr0
-  · exact absurd (Polynomial.C_eq_zero.mp hD0)
-      (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hD_nz)
-  · exact hr0
-
-/-! ### 4. Linear and geometric Rado systems, abstract Ramsey systems, and `InTreeClass` -/
+/-! ### 3. Linear and geometric Rado systems, abstract Ramsey systems, and `InTreeClass` -/
 
 section RadoAndTree
 
@@ -722,7 +670,7 @@ def linearNatSet (S : RadoSystem) : Set (Finset ℕ+) :=
 
 lemma mem_linearNatSet_iff (S : RadoSystem) {B : Finset ℕ+} :
     B ∈ S.linearNatSet ↔ ∃ x : Fin S.cols → ℕ+,
-      S.mat.mulVec (fun j ↦ (x j : ℤ)) = 0 ∧ B = Finset.univ.image x := Iff.rfl
+      S.mat.mulVec (fun j ↦ (x j : ℤ)) = 0 ∧ B = Finset.univ.image x := by rfl
 
 /-- Linear Rado configurations in `PolySpace n` generated by a `RadoSystem`. -/
 def linearPolySet (S : RadoSystem) (n : ℕ) : Set (Finset (PolySpace n)) :=
@@ -733,11 +681,49 @@ def linearPolySet (S : RadoSystem) (n : ℕ) : Set (Finset (PolySpace n)) :=
 lemma mem_linearPolySet_iff (S : RadoSystem) {n : ℕ} {B : Finset (PolySpace n)} :
     B ∈ S.linearPolySet n ↔ ∃ y : Fin S.cols → PolySpace n,
       (∀ i : Fin S.rows, ∑ j : Fin S.cols, S.mat i j • (y j).1 = 0) ∧
-      (B : Set (PolySpace n)) = Set.range y := Iff.rfl
+      (B : Set (PolySpace n)) = Set.range y := by rfl
 
-/-- Geometric (multiplicative) Rado configurations in `ℕ+` generated by a `RadoSystem`. -/
+/-- Every element of `PolySpace (n + 1)` has `ambientToFrac (n + 1) p.1 ≠ 1`. -/
+lemma ambientToFrac_succ_ne_one {n : ℕ} (p : PolySpace (n + 1)) :
+    ambientToFrac (n + 1) p.1 ≠ 1 := by
+  intro h1
+  let ev₂ : Polynomial (PolyFrac n) →+* PolyFrac (n + 1) :=
+    Polynomial.eval₂RingHom (embedFrac n)
+      (algebraMap (PolyBase (n + 1)) (PolyFrac (n + 1)) (MvPolynomial.X 0))
+  have hpoly : toPoly p.1 = 1 := by
+    apply eval₂_embedFrac_injective n
+    change ev₂ (toPoly p.1) = ev₂ 1
+    rw [map_one]
+    exact (ambientToFrac_succ n p.1).symm.trans h1
+  have hc := congrArg (fun r : Polynomial (PolyFrac n) ↦ r.coeff 0) hpoly
+  simp [coeff_zero_toPoly] at hc
+
+/-- At level `0`, `ambientToFrac 0 z.1 ≠ 1` iff `1 < polySpaceZeroEquiv.symm z`. -/
+lemma ambientToFrac_zero_ne_one_iff (z : PolySpace 0) :
+    ambientToFrac 0 z.1 ≠ 1 ↔ 1 < polySpaceZeroEquiv.symm z := by
+  have hz : z = polySpaceZeroEquiv (polySpaceZeroEquiv.symm z) :=
+    (polySpaceZeroEquiv.apply_symm_apply z).symm
+  conv_lhs => rw [hz, polySpaceZeroEquiv_ambientToFrac]
+  constructor
+  · intro hne
+    by_contra hle
+    have h1 : (polySpaceZeroEquiv.symm z : ℕ) = 1 := by
+      have hp : 1 ≤ (polySpaceZeroEquiv.symm z : ℕ) := (polySpaceZeroEquiv.symm z).pos
+      have hle' : ¬ 1 < (polySpaceZeroEquiv.symm z : ℕ) := hle
+      omega
+    exact hne (by simp [h1])
+  · intro hlt heq
+    have h1 : ((polySpaceZeroEquiv.symm z : ℕ) : PolyFrac 0) = ((1 : ℕ) : PolyFrac 0) := by
+      simpa using heq
+    have hnat : (polySpaceZeroEquiv.symm z : ℕ) = 1 := polyFrac_natCast_injective 0 h1
+    have hlt' : 1 < (polySpaceZeroEquiv.symm z : ℕ) := hlt
+    omega
+
+/-- Geometric (multiplicative) Rado configurations in `ℕ+` generated by a `RadoSystem`,
+excluding the multiplicative identity `1` (matching `n ↦ 2^n` for `n ∈ ℕ+`). -/
 def geomNatSet (S : RadoSystem) : Set (Finset ℕ+) :=
   {B : Finset ℕ+ | ∃ x : Fin S.cols → ℕ+,
+    (∀ j : Fin S.cols, 1 < x j) ∧
     (∀ i : Fin S.rows,
       ∏ j ∈ Finset.univ.filter (fun j ↦ 0 < S.mat i j), x j ^ (S.mat i j).natAbs =
         ∏ j ∈ Finset.univ.filter (fun j ↦ S.mat i j < 0), x j ^ (S.mat i j).natAbs) ∧
@@ -745,18 +731,22 @@ def geomNatSet (S : RadoSystem) : Set (Finset ℕ+) :=
 
 lemma mem_geomNatSet_iff (S : RadoSystem) {B : Finset ℕ+} :
     B ∈ S.geomNatSet ↔ ∃ x : Fin S.cols → ℕ+,
+      (∀ j : Fin S.cols, 1 < x j) ∧
       (∀ i : Fin S.rows,
         ∏ j ∈ Finset.univ.filter (fun j ↦ 0 < S.mat i j), x j ^ (S.mat i j).natAbs =
           ∏ j ∈ Finset.univ.filter (fun j ↦ S.mat i j < 0), x j ^ (S.mat i j).natAbs) ∧
-      B = Finset.univ.image x := Iff.rfl
+      B = Finset.univ.image x := by rfl
 
-/-- Geometric (multiplicative) Rado tuple predicate in `PolySpace n` generated by a `RadoSystem`. -/
+/-- Geometric (multiplicative) Rado tuple predicate in `PolySpace n` generated by a `RadoSystem`,
+excluding the multiplicative identity `1`. -/
 def geomTuplePred (S : RadoSystem) (n : ℕ) (t : Fin S.cols → PolySpace n) : Prop :=
+  (∀ j : Fin S.cols, ambientToFrac n (t j).1 ≠ 1) ∧
   ∀ i : Fin S.rows, ∏ j : Fin S.cols, (ambientToFrac n (t j).1) ^ S.mat i j = 1
 
 lemma geomTuplePred_iff (S : RadoSystem) {n : ℕ} {t : Fin S.cols → PolySpace n} :
     S.geomTuplePred n t ↔
-      ∀ i : Fin S.rows, ∏ j : Fin S.cols, (ambientToFrac n (t j).1) ^ S.mat i j = 1 := Iff.rfl
+      (∀ j : Fin S.cols, ambientToFrac n (t j).1 ≠ 1) ∧
+      ∀ i : Fin S.rows, ∏ j : Fin S.cols, (ambientToFrac n (t j).1) ^ S.mat i j = 1 := by rfl
 
 /-- Geometric Rado configurations in `PolySpace n` as finite subsets. -/
 def geomPolySet (S : RadoSystem) (n : ℕ) : Set (Finset (PolySpace n)) :=
@@ -765,7 +755,7 @@ def geomPolySet (S : RadoSystem) (n : ℕ) : Set (Finset (PolySpace n)) :=
 
 lemma mem_geomPolySet_iff (S : RadoSystem) {n : ℕ} {B : Finset (PolySpace n)} :
     B ∈ S.geomPolySet n ↔ ∃ t : Fin S.cols → PolySpace n,
-      S.geomTuplePred n t ∧ (B : Set (PolySpace n)) = Set.range t := Iff.rfl
+      S.geomTuplePred n t ∧ (B : Set (PolySpace n)) = Set.range t := by rfl
 
 theorem linearPolySet_zero_iff (S : RadoSystem) (B : Finset (PolySpace 0)) :
     B ∈ S.linearPolySet 0 ↔ B.image polySpaceZeroEquiv.symm ∈ S.linearNatSet := by
@@ -869,8 +859,9 @@ theorem geomPolySet_zero_iff (S : RadoSystem) (B : Finset (PolySpace 0)) :
     B ∈ S.geomPolySet 0 ↔ B.image polySpaceZeroEquiv.symm ∈ S.geomNatSet := by
   classical
   constructor
-  · rintro ⟨y, hy, hyB⟩
-    refine ⟨fun j ↦ polySpaceZeroEquiv.symm (y j), fun i ↦ ?_, ?_⟩
+  · rintro ⟨y, ⟨hy_ne, hy⟩, hyB⟩
+    refine ⟨fun j ↦ polySpaceZeroEquiv.symm (y j),
+      fun j ↦ (ambientToFrac_zero_ne_one_iff (y j)).mp (hy_ne j), fun i ↦ ?_, ?_⟩
     · have hi := (prod_zpow_eq_one_iff_natAbs S y i).mp (hy i)
       have hcast : ∀ U : Finset (Fin S.cols),
           (∏ j ∈ U, (ambientToFrac 0 (y j).1) ^ (S.mat i j).natAbs) =
@@ -897,8 +888,10 @@ theorem geomPolySet_zero_iff (S : RadoSystem) (B : Finset (PolySpace 0)) :
         exact ⟨j, congrArg polySpaceZeroEquiv.symm hj⟩
       · rintro ⟨j, rfl⟩
         exact ⟨y j, Finset.mem_coe.mp (hyB ▸ Set.mem_range_self j), rfl⟩
-  · rintro ⟨x, hx, hxEq⟩
-    refine ⟨fun j ↦ polySpaceZeroEquiv (x j), fun i ↦ ?_, ?_⟩
+  · rintro ⟨x, hx_gt, hx, hxEq⟩
+    refine ⟨fun j ↦ polySpaceZeroEquiv (x j), ⟨fun j ↦ ?_, fun i ↦ ?_⟩, ?_⟩
+    · rw [ambientToFrac_zero_ne_one_iff, polySpaceZeroEquiv.symm_apply_apply]
+      exact hx_gt j
     · rw [prod_zpow_eq_one_iff_natAbs]
       have hcast : ∀ U : Finset (Fin S.cols),
           (∏ j ∈ U, (ambientToFrac 0 (polySpaceZeroEquiv (x j)).1) ^ (S.mat i j).natAbs) =
@@ -1022,7 +1015,8 @@ theorem geomTuplePred_ramsey_succ (S : RadoSystem) (n : ℕ) {r : ℕ} (hr : 1 �
     Matrix.IsPartitionRegular.of_satisfiesColumnsCondition S.colsCond
   let g : PolySpace (n + 1) := varXPos n
   obtain ⟨col, x, hx_col, hx_sol⟩ := hpr.exists_mono_mulVec_eq_zero (fun k : ℕ+ ↦ c (powPos g k))
-  refine ⟨fun j ↦ powPos g (x j), fun i ↦ ?_, col, hx_col⟩
+  refine ⟨fun j ↦ powPos g (x j), ⟨fun j ↦ ambientToFrac_succ_ne_one (powPos g (x j)),
+    fun i ↦ ?_⟩, col, hx_col⟩
   have hpow_frac : ∀ k : ℕ+,
       ambientToFrac (n + 1) (powPos g k).1 = (ambientToFrac (n + 1) g.1) ^ (k : ℕ) := by
     intro k
@@ -1053,23 +1047,38 @@ private lemma field_mul_zpow {K : Type*} [Field K] (a b : K) (k : ℤ) :
 theorem geomTuplePred_mul (S : RadoSystem) {n : ℕ} {t₁ t₂ : Fin S.cols → PolySpace n}
     (ht₁ : S.geomTuplePred n t₁) (ht₂ : S.geomTuplePred n t₂) :
     S.geomTuplePred n (fun j ↦ t₁ j * t₂ j) := by
-  intro i
-  have hEq : (∏ j : Fin S.cols, (ambientToFrac n (t₁ j * t₂ j).1) ^ S.mat i j) =
-      (∏ j : Fin S.cols, (ambientToFrac n (t₁ j).1) ^ S.mat i j) *
-        (∏ j : Fin S.cols, (ambientToFrac n (t₂ j).1) ^ S.mat i j) := by
-    rw [← Finset.prod_mul_distrib]
-    refine Finset.prod_congr rfl fun j _ ↦ ?_
-    rw [polySpace_coe_mul, map_mul, field_mul_zpow]
-  rw [hEq, ht₁ i, ht₂ i, mul_one]
+  refine ⟨fun j ↦ ?_, fun i ↦ ?_⟩
+  · cases n with
+    | zero =>
+      rw [ambientToFrac_zero_ne_one_iff]
+      have h1 : 1 < (polySpaceZeroEquiv.symm (t₁ j) : ℕ) :=
+        (ambientToFrac_zero_ne_one_iff (t₁ j)).mp (ht₁.1 j)
+      have h2 : 1 < (polySpaceZeroEquiv.symm (t₂ j) : ℕ) :=
+        (ambientToFrac_zero_ne_one_iff (t₂ j)).mp (ht₂.1 j)
+      have hmul : polySpaceZeroEquiv.symm (t₁ j * t₂ j) =
+          polySpaceZeroEquiv.symm (t₁ j) * polySpaceZeroEquiv.symm (t₂ j) := by
+        apply polySpaceZeroEquiv.injective; simp [polySpaceZeroEquiv_mul]
+      rw [hmul]
+      change 1 < (polySpaceZeroEquiv.symm (t₁ j) : ℕ) * (polySpaceZeroEquiv.symm (t₂ j) : ℕ)
+      nlinarith
+    | succ m => exact ambientToFrac_succ_ne_one (t₁ j * t₂ j)
+  · have hEq : (∏ j : Fin S.cols, (ambientToFrac n (t₁ j * t₂ j).1) ^ S.mat i j) =
+        (∏ j : Fin S.cols, (ambientToFrac n (t₁ j).1) ^ S.mat i j) *
+          (∏ j : Fin S.cols, (ambientToFrac n (t₂ j).1) ^ S.mat i j) := by
+      rw [← Finset.prod_mul_distrib]
+      refine Finset.prod_congr rfl fun j _ ↦ ?_
+      rw [polySpace_coe_mul, map_mul, field_mul_zpow]
+    rw [hEq, ht₁.2 i, ht₂.2 i, mul_one]
 
-/-- `S.geomTuplePred` is preserved by evaluation at `d : PolySpace n`. -/
+/-- `S.geomTuplePred` is preserved by evaluation at `d : PolySpace n` avoiding `1`. -/
 theorem geomTuplePred_eval (S : RadoSystem) {n : ℕ} {t : Fin S.cols → PolySpace (n + 1)}
     (ht : S.geomTuplePred (n + 1) t) {d : PolySpace n} {t' : Fin S.cols → PolySpace n}
-    (hf : ∀ j : Fin S.cols, evalFrac (t j).1 d.1 = ambientToFrac n (t' j).1) :
+    (hf : ∀ j : Fin S.cols, evalFrac (t j).1 d.1 = ambientToFrac n (t' j).1)
+    (ht'_ne : ∀ j : Fin S.cols, ambientToFrac n (t' j).1 ≠ 1) :
     S.geomTuplePred n t' := by
-  intro i
+  refine ⟨ht'_ne, fun i ↦ ?_⟩
   rw [prod_zpow_eq_one_iff_natAbs]
-  have hi := (prod_zpow_eq_one_iff_natAbs S t i).mp (ht i)
+  have hi := (prod_zpow_eq_one_iff_natAbs S t i).mp (ht.2 i)
   let ev₂ : Polynomial (PolyFrac n) →+* PolyFrac (n + 1) :=
     Polynomial.eval₂RingHom (embedFrac n)
       (algebraMap (PolyBase (n + 1)) (PolyFrac (n + 1)) (MvPolynomial.X 0))
@@ -1110,7 +1119,8 @@ structure IsGeomRamseySystem (ι : Type*) (ℬ : ∀ n : ℕ, Set (ι → PolySp
     ∃ b ∈ ℬ (n + 1), ∃ col : Fin r, ∀ i : ι, c (b i) = col
   mul_mem : ∀ n {b c : ι → PolySpace n}, b ∈ ℬ n → c ∈ ℬ n → (fun i ↦ b i * c i) ∈ ℬ n
   eval_mem : ∀ n {b : ι → PolySpace (n + 1)} {d : PolySpace n} {b' : ι → PolySpace n},
-    b ∈ ℬ (n + 1) → (∀ i : ι, evalFrac (b i).1 d.1 = ambientToFrac n (b' i).1) → b' ∈ ℬ n
+    b ∈ ℬ (n + 1) → (∀ i : ι, evalFrac (b i).1 d.1 = ambientToFrac n (b' i).1) →
+    (∀ i : ι, ambientToFrac n (b' i).1 ≠ 1) → b' ∈ ℬ n
 
 /-- Abstract linear Ramsey system across levels `n : ℕ` (Section 2.3 `def ramsey`). -/
 structure IsLinearRamseySystem (ℬ : ∀ n : ℕ, Set (Finset (PolySpace n))) : Prop where
@@ -1127,7 +1137,7 @@ theorem RadoSystem.isGeomRamseySystem (S : RadoSystem) :
     IsGeomRamseySystem (Fin S.cols) (fun n ↦ {t | S.geomTuplePred n t}) where
   ramsey_succ := fun n _ hr c ↦ S.geomTuplePred_ramsey_succ n hr c
   mul_mem := fun _ _ _ hb hc ↦ S.geomTuplePred_mul hb hc
-  eval_mem := fun _ _ _ _ hb hf ↦ S.geomTuplePred_eval hb hf
+  eval_mem := fun _ _ _ _ hb hf hne ↦ S.geomTuplePred_eval hb hf hne
 
 /-- Every `RadoSystem` induces an `IsLinearRamseySystem`. -/
 theorem RadoSystem.isLinearRamseySystem (S : RadoSystem) :

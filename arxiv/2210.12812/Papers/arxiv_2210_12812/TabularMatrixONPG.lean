@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2210_12812.TabularMatrixMWU
 
 Formalization of Section 3.2 and Appendix B.2 of Pattathil, Zhang, and Ozdaglar, *Symmetric
 (Optimistic) Natural Policy Gradient for Multi-agent Learning with Parameter Convergence*
-(`arXiv:2210.12812`).
+(`arXiv:2210.12812v1`).
 
 ## Main declarations
 
@@ -30,17 +30,17 @@ Formalization of Section 3.2 and Appendix B.2 of Pattathil, Zhang, and Ozdaglar,
 * `mirror_step_three_point_kl`: exact three-point KL identity for entropy-regularized softmax
   mirror updates.
 * `lemma_distribution_con_cen_bound`, `lemma_distribution_con_cen`: self-contained proof of last-
-  iterate KL convergence of Algorithm 1 (Cen et al. 2021, Theorem 1; Lemma 3.2 / Appendix B.2).
+  iterate KL convergence of Algorithm 1 (Cen et al. 2021, Theorem 1; Lemma B.7 / Appendix B.2).
 * `onpg_single_player_contraction`: warm-up exact linear parameter contraction when the opponent
   plays the equilibrium strategy.
 * `thm_param_con_frob`, `thm_param_con_dim`, `thm_param_con_linf`: last-iterate parameter
-  convergence of Algorithm 1 (Theorem 3.3), both the Frobenius/dimension-corrected `ℓ²` bounds and
+  convergence of Algorithm 1 (Theorem 3.4), both the Frobenius/dimension-corrected `ℓ²` bounds and
   the exact dimension-free `ℓ∞` bound.
 * `IsEpsMatrixNE`, `isEpsMatrixNE_of_regSaddle`, `cor_tab_matrix_connect_unreg`,
   `cor_tab_matrix_connect_unreg_log`, `cor_tab_matrix_connect_unreg_mwu`,
   `cor_tab_matrix_connect_unreg_mwu_log`: reduction from both regularized ONPG and non-optimistic
   regularized NPG/MWU to an `ε`-Nash equilibrium of the unregularized zero-sum matrix game
-  (Corollary 3.4).
+  (Corollary 3.5).
 
 ## Source correspondence
 
@@ -50,14 +50,14 @@ Formalization of Section 3.2 and Appendix B.2 of Pattathil, Zhang, and Ozdaglar,
 
 ## Formalization Notes
 
-In the proof of Theorem 3.3 (`Appendix.tex` line 414), the `ℓ²` norm of `Q (h* - h̄_{t+1})` is
+In the proof of Theorem 3.4 (`Appendix.tex` line 414), the `ℓ²` norm of `Q (h* - h̄_{t+1})` is
 bounded by `‖Q‖_∞ · ‖h* - h̄_{t+1}‖₁`, which omits a factor of `√|A|` (or replacing `‖Q‖_∞` by the
 Frobenius norm `‖Q‖_F`). We prove both the repaired `ℓ²` bounds (`thm_param_con_frob`,
 `thm_param_con_dim`) and the exact `ℓ∞` bound (`thm_param_con_linf`) where `‖Q‖_∞` holds without
 any dimension factor. See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology ProbabilityTheory MeasureTheory InformationTheory GameTheory
 open scoped BigOperators ENNReal Matrix Matrix.Norms.Elementwise
@@ -85,6 +85,7 @@ structure ONPGState (A B : Type*) where
 θ̄_{t+1} = (1 - η τ) θ_t - η Q h_{ν̄_t},       ν̄_{t+1} = (1 - η τ) ν_t + η Qᵀ g_{θ̄_t},
 θ_{t+1} = (1 - η τ) θ_t - η Q h_{ν̄_{t+1}},   ν_{t+1} = (1 - η τ) ν_t + η Qᵀ g_{θ̄_{t+1}}.
 ``` -/
+@[expose]
 noncomputable def onpgStep (Q : Matrix A B ℝ) (η τ : ℝ) (s : ONPGState A B) : ONPGState A B :=
   let θBar' : A → ℝ := (1 - η * τ) • s.θ - η • (Q *ᵥ softmax s.νBar)
   let νBar' : B → ℝ := (1 - η * τ) • s.ν + η • (Qᵀ *ᵥ softmax s.θBar)
@@ -94,17 +95,17 @@ noncomputable def onpgStep (Q : Matrix A B ℝ) (η τ : ℝ) (s : ONPGState A B
 
 /-- Iterates of Algorithm 1 initialized with `θ̄₀ = θ₀` and `ν̄₀ = ν₀`
 (`Tabular_Matrix.tex` Section 3.2; Algorithm 1 uses `θ₀ = 0, ν₀ = 0`). -/
-noncomputable def onpgIter (Q : Matrix A B ℝ) (η τ : ℝ) (θ₀ : A → ℝ) (ν₀ : B → ℝ) :
+@[expose] noncomputable def onpgIter (Q : Matrix A B ℝ) (η τ : ℝ) (θ₀ : A → ℝ) (ν₀ : B → ℝ) :
     ℕ → ONPGState A B
   | 0 => ⟨θ₀, θ₀, ν₀, ν₀⟩
   | t + 1 => onpgStep Q η τ (onpgIter Q η τ θ₀ ν₀ t)
 
 /-- Main softmax policy pair `z_t = (g_{θ_t}, h_{ν_t})` associated with an `ONPGState`. -/
-noncomputable def onpgPolicy (s : ONPGState A B) : (A → ℝ) × (B → ℝ) :=
+@[expose] noncomputable def onpgPolicy (s : ONPGState A B) : (A → ℝ) × (B → ℝ) :=
   (softmax s.θ, softmax s.ν)
 
 /-- Optimistic softmax policy pair `z̄_t = (g_{θ̄_t}, h_{ν̄_t})` associated with an `ONPGState`. -/
-noncomputable def onpgBarPolicy (s : ONPGState A B) : (A → ℝ) × (B → ℝ) :=
+@[expose] noncomputable def onpgBarPolicy (s : ONPGState A B) : (A → ℝ) × (B → ℝ) :=
   (softmax s.θBar, softmax s.νBar)
 
 /-- Initial state of `onpgIter` satisfies `θ̄₀ = θ₀` and `ν̄₀ = ν₀`. -/
@@ -296,7 +297,7 @@ theorem discreteKLDiv_softmax_sub_eq [Nonempty A] (θ₁ θ₂ : A → ℝ) {q :
 
 end OMWUAndThreePoint
 
-/-! ### 3. Last-iterate policy KL convergence (Cen et al. 2021, Theorem 1 / Lemma 3.2) -/
+/-! ### 3. Last-iterate policy KL convergence (Cen et al. 2021, Theorem 1 / Lemma B.7) -/
 
 section PolicyConvergence
 variable {A B : Type*} [Fintype A] [Fintype B]
@@ -433,7 +434,7 @@ private lemma cross_term_young_kl (Q : Matrix A B ℝ)
   have h3 : (y + z) ^ 2 ≤ 2 * (y ^ 2 + z ^ 2) := by nlinarith [sq_nonneg (y - z)]
   nlinarith [sq_nonneg (η * M)]
 
-/-- **Parameterized policy KL convergence (Cen et al. 2021, Theorem 1 / Lemma 3.2)**:
+/-- **Parameterized policy KL convergence (Cen et al. 2021, Theorem 1 / Lemma B.7)**:
 for any constant `M ≥ 0` bounding `Q` and `Qᵀ` on probability-distribution differences (covering
 both `M = ‖Q‖` and any shifted matrix `M = ‖Q - c 1 1ᵀ‖`), if `0 < η`, `0 < τ`,
 `2 * η * (τ + M) ≤ 1`, and `4 * η * M ≤ 1`, then Algorithm 1 satisfies:
@@ -677,7 +678,7 @@ theorem lemma_distribution_con_cen [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ
   exact max_le h.2.1 h.2.2
 
 /-- Exact `min` stepsize form of `lemma_distribution_con_cen` when `0 < ‖Q‖`
-(`Tabular_Matrix.tex` Theorem 3.3, `Appendix.tex` eq. (313)). -/
+(`Tabular_Matrix.tex` Theorem 3.4, `Appendix.tex` eq. (313)). -/
 theorem lemma_distribution_con_cen_of_le_min [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ)
     {τ η : ℝ} (hτ : 0 < τ) (hη : 0 < η) (hQ : 0 < ‖Q‖)
     (hstep : η ≤ min (1 / (2 * τ + 2 * ‖Q‖)) (1 / (4 * ‖Q‖)))
@@ -702,17 +703,17 @@ theorem lemma_distribution_con_cen_of_le_min [Nonempty A] [Nonempty B] (Q : Matr
 
 end PolicyConvergence
 
-/-! ### 4. Parameter convergence: Theorem 3.3 (`thm:param_con`) -/
+/-! ### 4. Parameter convergence: Theorem 3.4 (`thm:param_con`) -/
 
 section ParameterConvergence
 variable {A B : Type*} [Fintype A] [Fintype B]
 
-/-- Canonical limit parameter `θ* = -(1 / τ) • (Q *ᵥ h*)` of Player 1 in Theorem 3.3. -/
-noncomputable def onpgLimitTheta (Q : Matrix A B ℝ) (τ : ℝ) (hStar : B → ℝ) : A → ℝ :=
+/-- Canonical limit parameter `θ* = -(1 / τ) • (Q *ᵥ h*)` of Player 1 in Theorem 3.4. -/
+@[expose] noncomputable def onpgLimitTheta (Q : Matrix A B ℝ) (τ : ℝ) (hStar : B → ℝ) : A → ℝ :=
   fun a ↦ -(Q *ᵥ hStar) a / τ
 
-/-- Canonical limit parameter `ν* = (1 / τ) • (Qᵀ *ᵥ g*)` of Player 2 in Theorem 3.3. -/
-noncomputable def onpgLimitNu (Q : Matrix A B ℝ) (τ : ℝ) (gStar : A → ℝ) : B → ℝ :=
+/-- Canonical limit parameter `ν* = (1 / τ) • (Qᵀ *ᵥ g*)` of Player 2 in Theorem 3.4. -/
+@[expose] noncomputable def onpgLimitNu (Q : Matrix A B ℝ) (τ : ℝ) (gStar : A → ℝ) : B → ℝ :=
   fun b ↦ (Qᵀ *ᵥ gStar) b / τ
 
 /-- The canonical limit parameters `(θ*, ν*)` realize the unique regularized saddle point
@@ -869,7 +870,7 @@ private lemma thm_param_con_l2_aux [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ
   rw [hV0_eq] at hdec
   exact hdec
 
-/-- **Theorem 3.3 (`thm:param_con`, repaired `ℓ²` Frobenius form)**:
+/-- **Theorem 3.4 (`thm:param_con`, repaired `ℓ²` Frobenius form)**:
 under stepsize `0 < η`, `2 * η * (τ + ‖Q‖) ≤ 1`, and `4 * η * ‖Q‖ ≤ 1`, Algorithm 1 converges
 linearly in last-iterate `ℓ²` parameter distance to `(θ*, ν*)`:
 ```
@@ -899,7 +900,7 @@ theorem thm_param_con_frob [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ)
     (fun u ↦ by simpa [matrixFrobSq_transpose] using l2NormSq_mulVec_le_frobSq_mul_l1 Qᵀ u)
     θ₀ ν₀ hgStar hhStar hs t
 
-/-- **Theorem 3.3 (`thm:param_con`, repaired `ℓ²` dimension-factor form)**:
+/-- **Theorem 3.4 (`thm:param_con`, repaired `ℓ²` dimension-factor form)**:
 bounding `‖Q *ᵥ v‖₂² ≤ |A| ‖Q‖² ‖v‖₁²` and `‖Qᵀ *ᵥ u‖₂² ≤ |B| ‖Q‖² ‖u‖₁²` gives the `ℓ²` bound
 with `max(|A|, |B|) * ‖Q‖²`. -/
 theorem thm_param_con_dim [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ)
@@ -929,7 +930,7 @@ theorem thm_param_con_dim [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ)
     θ₀ ν₀ hgStar hhStar hs t
   simpa only [mul_assoc] using h
 
-/-- **Theorem 3.3 (`thm:param_con`, exact dimension-free `ℓ∞` form)**:
+/-- **Theorem 3.4 (`thm:param_con`, exact dimension-free `ℓ∞` form)**:
 measuring parameter error in the sup norm `‖·‖` yields the exact constant
 `C = (1 + (1 - η τ)² / (η τ)) * 4 η² ‖Q‖² KL(z* ‖ z₀)` of `Tabular_Matrix.tex` eq. (3.7) with no
 action-space dimension factor. -/
@@ -1044,7 +1045,7 @@ theorem thm_param_con_linf [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ)
 
 end ParameterConvergence
 
-/-! ### 5. Connection to unregularized matrix games: Corollary 3.4 -/
+/-! ### 5. Connection to unregularized matrix games: Corollary 3.5 -/
 
 section UnregularizedConnection
 variable {A B : Type*} [Fintype A] [Fintype B]
@@ -1052,15 +1053,15 @@ variable {A B : Type*} [Fintype A] [Fintype B]
 /-- Policy-space `ε`-Nash equilibrium of the unregularized zero-sum matrix game `matrixPayoff Q`:
 for all `g' ∈ Δ(A)` and `h' ∈ Δ(B)`,
 `gᵀ Q h' - ε ≤ gᵀ Q h ≤ (g')ᵀ Q h + ε`. -/
-def IsEpsMatrixNE (Q : Matrix A B ℝ) (ε : ℝ) (g : A → ℝ) (h : B → ℝ) : Prop :=
+@[expose] def IsEpsMatrixNE (Q : Matrix A B ℝ) (ε : ℝ) (g : A → ℝ) (h : B → ℝ) : Prop :=
   IsProbDist g ∧ IsProbDist h ∧
     ∀ g' : A → ℝ, IsProbDist g' → ∀ h' : B → ℝ, IsProbDist h' →
       matrixPayoff Q g h' - ε ≤ matrixPayoff Q g h ∧
         matrixPayoff Q g h ≤ matrixPayoff Q g' h + ε
 
 /-- Parameter-space `ε`-Nash equilibrium of the unregularized tabular zero-sum matrix game
-(`Formulation.tex` eq. `\eqref{eq:hidden_bilinear_problem_og}`, Corollary 3.4). -/
-def IsEpsParamMatrixNE (Q : Matrix A B ℝ) (ε : ℝ) (θ : A → ℝ) (ν : B → ℝ) : Prop :=
+(`Formulation.tex`, Eq. (2.3); `Tabular_Matrix.tex`, Corollary 3.5). -/
+@[expose] def IsEpsParamMatrixNE (Q : Matrix A B ℝ) (ε : ℝ) (θ : A → ℝ) (ν : B → ℝ) : Prop :=
   ∀ (θ' : A → ℝ) (ν' : B → ℝ),
     matrixPayoff Q (softmax θ) (softmax ν') - ε ≤ matrixPayoff Q (softmax θ) (softmax ν) ∧
       matrixPayoff Q (softmax θ) (softmax ν) ≤ matrixPayoff Q (softmax θ') (softmax ν) + ε
@@ -1302,7 +1303,7 @@ private lemma two_mul_tau_le_of_lip_card [Nonempty A] [Nonempty B] (Q : Matrix A
     exact two_mul_tau_le_of_isRegGameOperatorLip (-Qᵀ) hτ (regNPGDelta_pos _ _ _ _)
       (regNPGDelta_lt_inv_card_fst _ _ _ _) (regNPGDelta_lt_inv_card_snd _ _ _ _).le hL'
 
-/-- **Corollary 3.4 (`cor:tab_matrix_connect_unreg`, ONPG branch)**: setting `τ = ε / (8 * log n)`
+/-- **Corollary 3.5 (`cor:tab_matrix_connect_unreg`, ONPG branch)**: setting `τ = ε / (8 * log n)`
 (where `n = max(|A|, |B|) ≥ 2`), running Algorithm 1 with stepsize `0 < η`,
 `2 * η * (τ + ‖Q‖) ≤ 1`, `4 * η * ‖Q‖ ≤ 1` for `T` iterations satisfying
 `2 * ‖Q‖ * √((1 - η τ)^T * pairKL z* z₀) ≤ ε / 2` produces an `ε`-Nash equilibrium `(θ_T, ν_T)`
@@ -1343,7 +1344,7 @@ theorem cor_tab_matrix_connect_unreg [Nonempty A] [Nonempty B] (Q : Matrix A B �
         (fun b hb ↦ absurd hb (softmax_pos _ b).ne'))
   exact unreg_ne_of_pairKL_bound Q hε hBnd hcard sT.θ sT.ν hkl_T hT
 
-/-- **Corollary 3.4 (`cor:tab_matrix_connect_unreg`, explicit ONPG iteration complexity)**:
+/-- **Corollary 3.5 (`cor:tab_matrix_connect_unreg`, explicit ONPG iteration complexity)**:
 for `T₀ ≤ (8 * log n / (η * ε)) * log (max 1 (16 * ‖Q‖² * pairKL z* z₀ / ε²)) + 1`, every
 `T ≥ T₀` iterations of Algorithm 1 with `τ = ε / (8 * log n)` yields an unregularized `ε`-Nash
 equilibrium. -/
@@ -1384,7 +1385,7 @@ theorem cor_tab_matrix_connect_unreg_log [Nonempty A] [Nonempty B] (Q : Matrix A
   exact cor_tab_matrix_connect_unreg Q hε hη hcard θ₀ ν₀ hstep1 hstep2
     (cor_tab_matrix_iter_bound (norm_nonneg Q) hkl0_nn hε hητ0 hητ1 hxT)
 
-/-- **Corollary 3.4 (`cor:tab_matrix_connect_unreg`, non-optimistic MWU branch)**: setting
+/-- **Corollary 3.5 (`cor:tab_matrix_connect_unreg`, non-optimistic MWU branch)**: setting
 `τ = ε / (8 * log n)` (`n = max(|A|, |B|) ≥ 2`), running non-optimistic regularized NPG/MWU
 (`regNPGSeq`) with `0 < η ≤ τ / L²` for `T` iterations satisfying
 `2 * ‖Q‖ * √((1 - η τ / 2)^T * pairKL z* z₀) ≤ ε / 2` produces an `ε`-Nash equilibrium of the
@@ -1429,7 +1430,7 @@ theorem cor_tab_matrix_connect_unreg_mwu [Nonempty A] [Nonempty B] (Q : Matrix A
   exact unreg_ne_of_pairKL_bound Q hε hBnd hcard (regNPGSeq Q τ η θ₀ ν₀ T).1
     (regNPGSeq Q τ η θ₀ ν₀ T).2 hkl_T hT
 
-/-- **Corollary 3.4 (`cor:tab_matrix_connect_unreg`, explicit MWU iteration complexity)**:
+/-- **Corollary 3.5 (`cor:tab_matrix_connect_unreg`, explicit MWU iteration complexity)**:
 for `T₀ ≤ (16 * log n / (η * ε)) * log (max 1 (16 * ‖Q‖² * pairKL z* z₀ / ε²)) + 1`, every
 `T ≥ T₀` iterations of non-optimistic regularized NPG/MWU with `τ = ε / (8 * log n)` yields an
 unregularized `ε`-Nash equilibrium. -/

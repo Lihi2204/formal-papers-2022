@@ -32,9 +32,9 @@ Formalizes Section 2 of Bellavia, Fabrizi, and Morini (`arXiv:2205.06710`):
 - Loewner spectral bounds `lam1 • I ⪯ H ⪯ lamN • I` (`HasLoewnerBounds`, `hasLoewnerBounds_iff_le`,
   `hasLoewnerBounds_of_eigenvalues_mem`), operator norm bounds, and quadratic form inequalities;
 - Inexact Newton residual condition via `Matrix.toEuclideanCLM` and uniform
-  **Lemma 2.1** (`\label{Lemma3a}`, eqs. (3)–(8)) for Conjugate Gradient steps initialized at zero;
+  **Lemma 2.1** (eqs. (3)–(8)) for Conjugate Gradient steps initialized at zero;
 - **Assumption 2.2** on $C^2$ smoothness and strong convexity with canonical
-  `gradient` / `TauCeti.hessianOperator` bridges and Nesterov's consequences (eqs. (9)–(11));
+  `gradient` / `TauCeti.hessianOperator` bridges and Nesterov's consequences (eqs. (13)–(15));
 - **Assumptions 2.3–2.6** on
   bounded/controllable objective noise, probabilistically accurate gradients
   under canonical start-of-iteration filtration indexing `ℱ k`, and uniformly bounded SPD models;
@@ -228,7 +228,7 @@ section InexactNewtonCG
 
 variable {n : ℕ}
 
-/-- Inexact Newton step condition (eq. (2) `\label{inexact1}`):
+/-- Inexact Newton step condition (eq. (2)):
 `Matrix.toEuclideanCLM (𝕜 := ℝ) H s = -g + r` with `‖r‖ ≤ η * ‖g‖`. -/
 def IsInexactNewtonStep (H : Matrix (Fin n) (Fin n) ℝ)
     (g s r : EuclideanSpace ℝ (Fin n)) (η : ℝ) : Prop :=
@@ -241,7 +241,7 @@ theorem isInexactNewtonStep_def {H : Matrix (Fin n) (Fin n) ℝ}
       Matrix.toEuclideanCLM (𝕜 := ℝ) H s = -g + r ∧ ‖r‖ ≤ η * ‖g‖ :=
   Iff.rfl
 
-/-- Conjugate Gradient orthogonality identity (eq. (7) `\label{shs7}`, Fountoulakis–Gondzio
+/-- Conjugate Gradient orthogonality identity (eq. (9), Fountoulakis–Gondzio
 Lemma 7): any CG iterate `s = H.cgIterate (-g) 0 m` initialized at `0` satisfies
 `⟪s, H.toEuclideanLin s⟫_ℝ = -⟪s, g⟫_ℝ`. -/
 theorem cgIterate_zero_inner_self {H : Matrix (Fin n) (Fin n) ℝ} (hH : H.PosDef)
@@ -276,7 +276,7 @@ theorem cgKappaTwo_apply (lam1 : ℝ) : cgKappaTwo lam1 = lam1⁻¹ := one_div l
 @[simp]
 theorem cgBeta_apply (lam1 : ℝ) : cgBeta lam1 = lam1 := rfl
 
-/-- **Lemma 2.1** (`\label{Lemma3a}`, eqs. (3)–(8)): uniformly over all `H` with
+/-- **Lemma 2.1** (`main.tex:220-235`, eqs. (3)–(8)): uniformly over all `H` with
 `lam1 • I ⪯ H ⪯ lamN • I` (`0 < lam1 ≤ lamN`) and all forcing terms `η < η_bar`
 (`0 < η_bar < 1`), there exist uniform constants `κ₁, κ₂, β > 0` satisfying eqs. (3)–(8)
 for every CG step `s = H.cgIterate (-g) 0 m` satisfying `IsInexactNewtonStep H g s r η`. -/
@@ -410,7 +410,7 @@ theorem SmoothStronglyConvexObjective.hessianOperator_eq
   rw [← TauCeti.fderiv_gradient, hf.gradient_eq]
   exact (hf.hasFDerivAt_grad x).fderiv
 
-/-- Lipschitz continuity of `grad` with constant `lamN` (eq. (9), line 290):
+/-- Lipschitz continuity of `grad` with constant `lamN` (`main.tex:290`):
 `‖grad x - grad y‖ ≤ lamN * ‖x - y‖`. -/
 theorem SmoothStronglyConvexObjective.lipschitz_grad
     {f : EuclideanSpace ℝ (Fin n) → ℝ}
@@ -552,7 +552,7 @@ theorem SmoothStronglyConvexObjective.grad_eq_zero_of_isMinOn
     grad xstar = 0 :=
   hf.hasLipschitzGrad.grad_eq_zero_of_isMin hxstar
 
-/-- Gradient-norm sandwich around `xstar` (eq. (10) `\label{Lemma2}`). -/
+/-- Gradient-norm sandwich around `xstar` (eq. (14), `main.tex:295`). -/
 theorem SmoothStronglyConvexObjective.grad_norm_bounds
     {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {grad : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
@@ -565,7 +565,7 @@ theorem SmoothStronglyConvexObjective.grad_norm_bounds
     hf.strongConvexOn hf.hasGradientAt hxstar x, ?_⟩
   simpa [hf.grad_eq_zero_of_isMinOn hxstar] using hf.lipschitz_grad x xstar
 
-/-- Optimality-gap bounds around `xstar` (eq. (11) `\label{conv1}`). -/
+/-- Optimality-gap bounds around `xstar` (eq. (15), `main.tex:297`). -/
 theorem SmoothStronglyConvexObjective.suboptimality_bounds
     {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {grad : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
@@ -588,7 +588,7 @@ theorem SmoothStronglyConvexObjective.suboptimality_bounds
   have hpos2 : 0 ≤ (lam1 * ‖x - xstar‖ - ‖grad x‖) ^ 2 / (2 * lam1) := by positivity
   linarith
 
-/-- **Assumption 2.3** (`\label{ass1f}`, eq. (12)): bounded deterministic noise `εf > 0`. -/
+/-- **Assumption 2.3** (eq. (16), `main.tex:305-309`): bounded deterministic noise `εf > 0`. -/
 def HasBoundedFunctionNoise (f ftilde : EuclideanSpace ℝ (Fin n) → ℝ) (εf : ℝ) : Prop :=
   0 < εf ∧ ∀ x : EuclideanSpace ℝ (Fin n), |f x - ftilde x| ≤ εf
 
@@ -597,7 +597,7 @@ theorem hasBoundedFunctionNoise_def {f ftilde : EuclideanSpace ℝ (Fin n) → �
     HasBoundedFunctionNoise f ftilde εf ↔
       0 < εf ∧ ∀ x : EuclideanSpace ℝ (Fin n), |f x - ftilde x| ≤ εf := Iff.rfl
 
-/-- **Assumption 2.4** (`\label{ass2f}`, eq. (13)): controllable function evaluation noise. -/
+/-- **Assumption 2.4** (eq. (17), `main.tex:313-319`): controllable function evaluation noise. -/
 def HasControllableFunctionNoise (f ftilde : EuclideanSpace ℝ (Fin n) → ℝ)
     (x g s : EuclideanSpace ℝ (Fin n)) (t θ : ℝ) : Prop :=
   0 < θ ∧ |f x - ftilde x| ≤ -θ * t * ⟪s, g⟫_ℝ ∧
@@ -610,7 +610,7 @@ theorem hasControllableFunctionNoise_def {f ftilde : EuclideanSpace ℝ (Fin n) 
       0 < θ ∧ |f x - ftilde x| ≤ -θ * t * ⟪s, g⟫_ℝ ∧
         |f (x + t • s) - ftilde (x + t • s)| ≤ -θ * t * ⟪s, g⟫_ℝ := Iff.rfl
 
-/-- Realization-level true gradient accuracy event (eq. (14) `\label{gacc}`). -/
+/-- Realization-level true gradient accuracy event (eq. (18), `main.tex:332-340`). -/
 def IsTrueGradientStep (grad : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x g : EuclideanSpace ℝ (Fin n)) (t η : ℝ) : Prop :=
   ‖g - grad x‖ ≤ t * η * ‖g‖
@@ -620,7 +620,7 @@ theorem isTrueGradientStep_def {grad : EuclideanSpace ℝ (Fin n) → EuclideanS
     {x g : EuclideanSpace ℝ (Fin n)} {t η : ℝ} :
     IsTrueGradientStep grad x g t η ↔ ‖g - grad x‖ ≤ t * η * ‖g‖ := Iff.rfl
 
-/-- Triangle inequality consequence on true iterations (eq. (15) `\label{truecons}`):
+/-- Triangle inequality consequence on true iterations (eq. (19), `main.tex:344-346`):
 `‖grad x‖ ≤ (1 + t * η) * ‖g‖`. -/
 theorem IsTrueGradientStep.norm_grad_le
     {grad : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
@@ -632,7 +632,7 @@ theorem IsTrueGradientStep.norm_grad_le
     simpa [sub_add_cancel] using norm_add_le (grad x - g) g
   rw [norm_sub_rev] at htri; linarith
 
-/-- **Assumption 2.5** (`\label{gacc}`, eq. (14)): using canonical filtration indexing where
+/-- **Assumption 2.5** (eq. (18), `main.tex:332-341`): using canonical filtration indexing where
 `ℱ k` is the history at the start of iteration `k` (so `I k` is `ℱ (k + 1)`-measurable),
 `P(I k = 1 | ℱ k) ≥ 1 - δ_g` almost surely for all `k : ℕ`, with `δ_g ∈ (0, 1)`. -/
 def IsProbAccurateGradient {Ω : Type*} [mΩ : MeasurableSpace Ω]
@@ -648,7 +648,8 @@ theorem isProbAccurateGradient_def {Ω : Type*} [mΩ : MeasurableSpace Ω]
         ∀ k : ℕ, ∀ᵐ ω ∂P, 1 - δ_g ≤ P[Set.indicator {ω' | I k ω'} (fun _ ↦ (1 : ℝ)) | ℱ k] ω :=
   Iff.rfl
 
-/-- **Assumption 2.6** (`\label{assH}`, eq. (16)): for all `k ≥ 0`, `lam1 • I ⪯ H k ⪯ lamN • I`. -/
+/-- **Assumption 2.6** (eq. (20), `main.tex:353-358`): for all `k ≥ 0`,
+`lam1 • I ⪯ H k ⪯ lamN • I`. -/
 def HasUniformlyBoundedSPDModel (H : ℕ → Matrix (Fin n) (Fin n) ℝ) (lam1 lamN : ℝ) : Prop :=
   0 < lam1 ∧ lam1 ≤ lamN ∧ ∀ k : ℕ, HasLoewnerBounds (H k) lam1 lamN
 

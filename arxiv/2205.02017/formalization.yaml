@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2205.02017"
+  description: "Lean 4 formalization of \"So (2, 1) algebra, local Fermi velocity, and position-dependent mass Dirac equation\" (arXiv:2205.02017)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "So (2, 1) algebra, local Fermi velocity, and position-dependent mass Dirac equation"
+    authors:
+      - "Bijan Bagchi"
+      - "Rahul Ghosh"
+      - "Christiane Quesne"
+    id: "https://arxiv.org/abs/2205.02017"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2205.02017"
+    source_category: "arxiv"
+    arxiv: "2205.02017"
+    arxiv_version: "v1"
+    submitted_date: "2022-05-04"
+    updated_date: "2022-07-31"
+    doi: "10.1088/1751-8121/ac8588"
+    venue: "J. Phys. A55 (Math. Theor.) 375204 (2022)"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms (no megatheorems used)."

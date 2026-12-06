@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,26 +51,24 @@ weights updates (MWU) in policy space, and the parameter non-convergence pitfall
 
 ## Source correspondence
 
-`Formulation.tex` (`\eqref{equ:policy_para_matrix}`,
-`\eqref{eq:hidden_bilinear_problem_og}`, `\eqref{prob:entr_reg_matrix}`,
-`\eqref{equ:vanilla_NPG_1}`, `\eqref{equ:vanilla_NPG_2}`) and
+`Formulation.tex` (Eqs. (2.2), (2.3), (2.4), (2.5), and (2.6)) and
 `NPG_background.tex`.
 
 ## Formalization Notes
 
-* In `NPG_background.tex` (proof of `\label{lemma:ncnc}`), the midpoint softmax of
+* In `NPG_background.tex` (proof of Lemma 2.2), the midpoint softmax of
   $\theta_1 = (0, 0)$ and $\theta_2 = (\log 4, \log 9)$ is stated as $(1/3, 2/3)$ rather than the
   actual value $(2/5, 3/5)$; the unregularized ($\tau = 0$) nonconvexity/nonconcavity inequalities
   still hold at those points, whereas the regularized ($\tau > 0$) entropy nonconvexity is
   established here using the valid witness $\theta_1 = (0, \log 4)$, $\theta_2 = (0, \log 16)$.
-* In `Formulation.tex` eq. `\eqref{equ:vanilla_NPG_2}`, the last term in the $\nu$ update is
+* In `Formulation.tex` Eq. (2.6), the last term in the $\nu$ update is
   written with a minus sign ($-\eta \tau (\log \sum_{b'} e^{\nu_t(b')} - 1)$), whereas substituting
   $\log h_{\nu_t}(b) = \nu_t(b) - \log \sum_{b'} e^{\nu_t(b')}$ into
   $\nu_t + \eta (Q^\top g_{\theta_t} - \tau (\mathbf{1} + \log h_{\nu_t}))$ yields a plus sign
   ($+\eta \tau (\log \sum_{b'} e^{\nu_t(b')} - 1)$); `vanillaNPGStepNu` uses the derived plus sign.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology ProbabilityTheory InformationTheory GameTheory
 open scoped BigOperators Matrix
@@ -84,7 +82,8 @@ variable {A B : Type*} [Fintype A] [Fintype B]
 
 /-- Parameterized entropy-regularized zero-sum matrix game payoff
 `f_τ(θ, ν) = g_θᵀ Q h_ν - τ H(g_θ) + τ H(h_ν)` under tabular softmax parameterization
-(`Formulation.tex` eq. `\eqref{prob:entr_reg_matrix}`). -/
+(`Formulation.tex`, Eq. (2.4)). -/
+@[expose]
 noncomputable def paramMatrixPayoff (Q : Matrix A B ℝ) (τ : ℝ) (θ : A → ℝ) (ν : B → ℝ) : ℝ :=
   entrRegMatrixPayoff Q τ (softmax θ) (softmax ν)
 
@@ -93,7 +92,7 @@ theorem paramMatrixPayoff_def (Q : Matrix A B ℝ) (τ : ℝ) (θ : A → ℝ) (
     paramMatrixPayoff Q τ θ ν = entrRegMatrixPayoff Q τ (softmax θ) (softmax ν) := rfl
 
 /-- At `τ = 0`, `paramMatrixPayoff` reduces to the unregularized hidden bilinear payoff
-`g_θᵀ Q h_ν` (`Formulation.tex` eq. `\eqref{eq:hidden_bilinear_problem_og}`). -/
+`g_θᵀ Q h_ν` (`Formulation.tex`, Eq. (2.3)). -/
 theorem paramMatrixPayoff_zero_tau (Q : Matrix A B ℝ) (θ : A → ℝ) (ν : B → ℝ) :
     paramMatrixPayoff Q 0 θ ν = matrixPayoff Q (softmax θ) (softmax ν) := by
   simp [paramMatrixPayoff_def, entrRegMatrixPayoff_def]
@@ -112,7 +111,7 @@ theorem paramMatrixPayoff_add_const_right (Q : Matrix A B ℝ) (τ : ℝ) (θ : 
 
 /-- An `ε`-Nash equilibrium in tabular softmax parameter space for the unregularized zero-sum
 matrix game `min_θ max_ν g_θᵀ Q h_ν`. -/
-def IsParamEpsNashMatrix (Q : Matrix A B ℝ) (ε : ℝ) (θ : A → ℝ) (ν : B → ℝ) : Prop :=
+@[expose] def IsParamEpsNashMatrix (Q : Matrix A B ℝ) (ε : ℝ) (θ : A → ℝ) (ν : B → ℝ) : Prop :=
   ∀ (θ' : A → ℝ) (ν' : B → ℝ),
     matrixPayoff Q (softmax θ) (softmax ν') - ε ≤ matrixPayoff Q (softmax θ) (softmax ν) ∧
     matrixPayoff Q (softmax θ) (softmax ν) ≤ matrixPayoff Q (softmax θ') (softmax ν) + ε
@@ -137,7 +136,7 @@ theorem isParamEpsNashMatrix_of_policy_eps_saddle [Nonempty A] [Nonempty B]
   fun θ' ν' ↦ ⟨h1 (softmax ν') (isProbDist_softmax ν'), h2 (softmax θ') (isProbDist_softmax θ')⟩
 
 /-- Exact saddle point in parameter space for the entropy-regularized game `paramMatrixPayoff`. -/
-def IsParamRegSaddleMatrix (Q : Matrix A B ℝ) (τ : ℝ) (θ : A → ℝ) (ν : B → ℝ) : Prop :=
+@[expose] def IsParamRegSaddleMatrix (Q : Matrix A B ℝ) (τ : ℝ) (θ : A → ℝ) (ν : B → ℝ) : Prop :=
   IsSaddlePointOn Set.univ Set.univ (paramMatrixPayoff Q τ) θ ν
 
 /-- For `τ > 0`, a parameter pair `(θ, ν)` is a saddle point of `paramMatrixPayoff Q τ` over all
@@ -219,7 +218,7 @@ private lemma shannonEntropy_fin2 (p : Fin 2 → ℝ) :
 
 /-- **Lemma `lemma:ncnc` (unregularized, nonconvexity in `θ`)**: with `Q = I₂` and
 `ν = (0, log 2)` (so `h_ν = (1/3, 2/3)`), the unregularized parameterized cost
-`θ ↦ g_θᵀ Q h_ν` is not convex on `ℝ²` (`NPG_background.tex`, proof of `\label{lemma:ncnc}`). -/
+`θ ↦ g_θᵀ Q h_ν` is not convex on `ℝ²` (`NPG_background.tex`, proof of Lemma 2.2). -/
 theorem not_convexOn_paramMatrixPayoff_zero :
     ¬ ConvexOn ℝ Set.univ
       (fun θ : Fin 2 → ℝ ↦
@@ -269,7 +268,7 @@ theorem not_convexOn_paramMatrixPayoff_zero :
 
 /-- **Lemma `lemma:ncnc` (unregularized, nonconcavity in `ν`)**: with `Q = I₂` and
 `θ = (log 2, 0)` (so `g_θ = (2/3, 1/3)`), the unregularized parameterized cost
-`ν ↦ g_θᵀ Q h_ν` is not concave on `ℝ²` (`NPG_background.tex`, proof of `\label{lemma:ncnc}`). -/
+`ν ↦ g_θᵀ Q h_ν` is not concave on `ℝ²` (`NPG_background.tex`, proof of Lemma 2.2). -/
 theorem not_concaveOn_paramMatrixPayoff_zero :
     ¬ ConcaveOn ℝ Set.univ
       (fun ν : Fin 2 → ℝ ↦
@@ -420,7 +419,7 @@ theorem not_concaveOn_paramMatrixPayoff_pos {τ : ℝ} (hτ : 0 < τ) (θ : Fin 
 
 /-- **Lemma `lemma:ncnc`**: for every regularization parameter `τ ≥ 0`, there exists a `2 × 2`
 zero-sum matrix game whose tabular softmax-parameterized objective `paramMatrixPayoff Q τ` is
-neither convex in `θ` nor concave in `ν` (`Formulation.tex` `\label{lemma:ncnc}`). -/
+neither convex in `θ` nor concave in `ν` (`Formulation.tex`, Lemma 2.2). -/
 theorem lemma_ncnc {τ : ℝ} (hτ : 0 ≤ τ) :
     ∃ Q : Matrix (Fin 2) (Fin 2) ℝ,
       (∃ ν : Fin 2 → ℝ, ¬ ConvexOn ℝ Set.univ (fun θ ↦ paramMatrixPayoff Q τ θ ν)) ∧
@@ -823,27 +822,27 @@ theorem fisher_minNorm_npgDir [DecidableEq A] [Nonempty A] (θ w : A → ℝ) :
   rw [horth, mul_zero, add_zero]
   linarith [l2NormSq_nonneg (fun _ : A ↦ c)]
 
-/-- Vanilla NPG update for player 1 (`Formulation.tex` eq. `\eqref{equ:vanilla_NPG_1}`). -/
-noncomputable def vanillaNPGStepTheta (Q : Matrix A B ℝ) (τ η : ℝ)
+/-- Vanilla NPG update for player 1 (`Formulation.tex`, Eq. (2.5)). -/
+@[expose] noncomputable def vanillaNPGStepTheta (Q : Matrix A B ℝ) (τ η : ℝ)
     (θ : A → ℝ) (ν : B → ℝ) : A → ℝ :=
   fun a ↦ (1 - η * τ) * θ a - η * (Q *ᵥ softmax ν) a +
     η * τ * (Real.log (∑ a' : A, Real.exp (θ a')) - 1)
 
 /-- Vanilla NPG update for player 2, derived from
-`ν + η (Qᵀ g_θ - τ (1 + log h_ν))` (`NPG_background.tex` eq. (92); note that
-`Formulation.tex` eq. `\eqref{equ:vanilla_NPG_2}` writes the last term with the opposite sign). -/
-noncomputable def vanillaNPGStepNu (Q : Matrix A B ℝ) (τ η : ℝ)
+`ν + η (Qᵀ g_θ - τ (1 + log h_ν))` (`NPG_background.tex` lines 89–92; note that
+`Formulation.tex` Eq. (2.6) writes the last term with the opposite sign). -/
+@[expose] noncomputable def vanillaNPGStepNu (Q : Matrix A B ℝ) (τ η : ℝ)
     (θ : A → ℝ) (ν : B → ℝ) : B → ℝ :=
   fun b ↦ (1 - η * τ) * ν b + η * (Qᵀ *ᵥ softmax θ) b +
     η * τ * (Real.log (∑ b' : B, Real.exp (ν b')) - 1)
 
 /-- Joint one-step vanilla NPG operator on `(θ, ν)`. -/
-noncomputable def vanillaNPGStep (Q : Matrix A B ℝ) (τ η : ℝ)
+@[expose] noncomputable def vanillaNPGStep (Q : Matrix A B ℝ) (τ η : ℝ)
     (θν : (A → ℝ) × (B → ℝ)) : (A → ℝ) × (B → ℝ) :=
   (vanillaNPGStepTheta Q τ η θν.1 θν.2, vanillaNPGStepNu Q τ η θν.1 θν.2)
 
 /-- Vanilla NPG iterate sequence initialized at `(θ₀, ν₀)`. -/
-noncomputable def vanillaNPGSeq (Q : Matrix A B ℝ) (τ η : ℝ)
+@[expose] noncomputable def vanillaNPGSeq (Q : Matrix A B ℝ) (τ η : ℝ)
     (θ₀ : A → ℝ) (ν₀ : B → ℝ) : ℕ → (A → ℝ) × (B → ℝ)
   | 0 => (θ₀, ν₀)
   | t + 1 => vanillaNPGStep Q τ η (vanillaNPGSeq Q τ η θ₀ ν₀ t)
@@ -1008,8 +1007,7 @@ theorem not_tendsto_vanillaNPG_zero_tau {η : ℝ} (hη : 0 < η)
 
 /-- **Lemma `lemma:pitfall_NPG` (`τ > 0`)**: for every `τ > 0`, on `Q = [-2τ, -2τ]ᵀ` with
 `|B| = 1`, the vanilla NPG parameter iterates have no fixed point and therefore do not converge
-for any stepsize `η > 0` and any initialization (`NPG_background.tex`, proof of
-`\label{lemma:pitfall_NPG}`). -/
+for any stepsize `η > 0` and any initialization (`NPG_background.tex`, proof of Lemma 2.3). -/
 theorem not_tendsto_vanillaNPG_pos_tau {τ η : ℝ} (hτ : 0 < τ) (hη : 0 < η)
     (θ₀ : Fin 2 → ℝ) (ν₀ : Fin 1 → ℝ) (θStar : Fin 2 → ℝ) :
     ¬ Tendsto (fun t ↦ (vanillaNPGSeq (Matrix.of fun (_ : Fin 2) (_ : Fin 1) ↦ -2 * τ)
@@ -1064,7 +1062,7 @@ theorem not_tendsto_vanillaNPG_pos_tau {τ η : ℝ} (hτ : 0 < τ) (hη : 0 < �
 /-- **Lemma `lemma:pitfall_NPG` (Pitfall of vanilla NPG)**: for every regularization parameter
 `τ ≥ 0`, there exists a zero-sum matrix game with dummy player 2 (`|B| = 1`) such that the
 vanilla NPG parameter sequence `(θ_t, ν_t)` does not converge for any stepsize `η > 0` and any
-initialization (`Formulation.tex` `\label{lemma:pitfall_NPG}`). -/
+initialization (`Formulation.tex`, Lemma 2.3). -/
 theorem lemma_pitfall_NPG {τ : ℝ} (hτ : 0 ≤ τ) :
     ∃ Q : Matrix (Fin 2) (Fin 1) ℝ,
       ∀ {η : ℝ}, 0 < η → ∀ (θ₀ : Fin 2 → ℝ) (ν₀ : Fin 1 → ℝ)

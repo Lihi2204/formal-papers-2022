@@ -34,6 +34,7 @@ and single-object-move neighborhood descent live in
   total classification proximity $\mathcal{P}(\mathcal{C}) = \sum_{s=1}^S \mathcal{P}^s$.
 - `Papers.arxiv_2209_01052.robustEfficiency_subUncertainty_one_eq`,
   `Papers.arxiv_2209_01052.partProximity_identity_eq`,
+  `Papers.arxiv_2209_01052.classificationProximity_identity_eq`,
   `Papers.arxiv_2209_01052.rank_subUncertainty_eq_card`,
   `Papers.arxiv_2209_01052.exists_isFeasibleForClassification_subUncertainty_of_rank_eq_card`:
   invariance of robust efficiency and category proximity between restricted global identity
@@ -56,11 +57,11 @@ and single-object-move neighborhood descent live in
 
 ## Source correspondence
 
-- Section 2 (`\label{sec-eqEff}`, lines 296–304, 603–617) and Section 5 (`\label{sec-examples}`,
-  lines 904–909): `subInputs`, `subOutputs`, `subUncertainty`, `partProximity`,
-  `robustEfficiency_subUncertainty_one_eq`, `partProximity_identity_eq`,
-  `rank_subUncertainty_eq_card`, `classificationProximity`.
-- Section 4 (`\label{sec-classification}`, Eq. `\eqref{eq-classificationProb}`, lines 760–779):
+- Section 2 (lines 296–304, 603–617) and Section 5 (lines 904–909): `subInputs`, `subOutputs`,
+  `subUncertainty`, `partProximity`, `robustEfficiency_subUncertainty_one_eq`,
+  `partProximity_identity_eq`, `rank_subUncertainty_eq_card`, `classificationProximity`,
+  `classificationProximity_identity_eq`.
+- Section 4 (Eq. (9), `Classifying_with_Uncertain_Data_Envelopment.tex:759–779`):
   `classificationsOfSize`, `card_classificationsOfSize`, `nonempty_classificationsOfSize_iff`,
   `exists_isLeast_classificationProximity`, `stirling_stock_search_space`,
   `stirling_prostate_search_space`.
@@ -71,7 +72,7 @@ and single-object-move neighborhood descent live in
 
 ## Formalization Notes
 
-- In `arXiv:2209.01052v1`, Section 4 (`\label{sec-classification}`, lines 846–848), excluding
+- In `arXiv:2209.01052v1`, Section 4 (lines 846–848), excluding
   singletons in the initialization is motivated by stating that any set with one or two elements
   has proximity zero. While every singleton with positive inputs has proximity zero
   (`partProximity_singleton_eq_zero`), a strictly dominated two-element category has positive
@@ -94,6 +95,7 @@ open scoped Matrix
 
 /-- Restriction of a global input matrix `X : Matrix (Fin N) Obj ℝ` to a subset category
 `Cs : Finset Obj`. -/
+@[nolint defsWithUnderscore]
 def subInputs {N : ℕ} {Obj : Type*} (X : Matrix (Fin N) Obj ℝ) (Cs : Finset Obj) :
     Matrix (Fin N) ↥Cs ℝ :=
   X.submatrix id Subtype.val
@@ -109,6 +111,7 @@ theorem subInputs_def {N : ℕ} {Obj : Type*} (X : Matrix (Fin N) Obj ℝ) (Cs :
 
 /-- Restriction of a global output matrix `Y : Matrix (Fin M) Obj ℝ` to a subset category
 `Cs : Finset Obj`. -/
+@[nolint defsWithUnderscore]
 def subOutputs {M : ℕ} {Obj : Type*} (Y : Matrix (Fin M) Obj ℝ) (Cs : Finset Obj) :
     Matrix (Fin M) ↥Cs ℝ :=
   Y.submatrix id Subtype.val
@@ -124,6 +127,7 @@ theorem subOutputs_def {M : ℕ} {Obj : Type*} (Y : Matrix (Fin M) Obj ℝ) (Cs 
 
 /-- Restriction of global row-uncertainty generator matrices
 `G : ∀ i : Fin M ⊕ Fin N, Matrix (ρ i) Obj ℝ` to the columns indexed by `Cs : Finset Obj`. -/
+@[nolint defsWithUnderscore]
 def subUncertainty {M N : ℕ} {Obj : Type*} {ρ : Fin M ⊕ Fin N → Type*}
     (G : ∀ i : Fin M ⊕ Fin N, Matrix (ρ i) Obj ℝ) (Cs : Finset Obj) :
     ∀ i : Fin M ⊕ Fin N, Matrix (ρ i) ↥Cs ℝ :=
@@ -142,6 +146,7 @@ theorem subUncertainty_def {M N : ℕ} {Obj : Type*} {ρ : Fin M ⊕ Fin N → T
 
 /-- Intra-category proximity $\mathcal{P}^s$ of a subset `Cs : Finset Obj` induced by global DEA
 data `(X, Y, G)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def partProximity {M N : ℕ} {Obj : Type*}
     (X : Matrix (Fin N) Obj ℝ) (Y : Matrix (Fin M) Obj ℝ)
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
@@ -354,6 +359,7 @@ theorem exists_isFeasibleForClassification_subUncertainty_of_rank_eq_card
 /-- Total classification proximity $\mathcal{P}(\mathcal{C}) = \sum_{C^s \in \mathcal{C}}
 \mathcal{P}^s$ summing the intra-category proximities across the parts of a partition
 `C : Finpartition O`. -/
+@[nolint defsWithUnderscore]
 noncomputable def classificationProximity {M N : ℕ} {Obj : Type*} [DecidableEq Obj]
     (X : Matrix (Fin N) Obj ℝ) (Y : Matrix (Fin M) Obj ℝ)
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
@@ -378,10 +384,24 @@ theorem classificationProximity_nonneg {M N : ℕ} {Obj : Type*} [DecidableEq Ob
     0 ≤ classificationProximity X Y G C :=
   Finset.sum_nonneg fun Cs _ ↦ partProximity_nonneg X Y G Cs
 
+/-- **Identity uncertainty restriction invariance (total classification proximity)**: under
+global identity concomitant uncertainty `G i = 1`, `classificationProximity` equals the sum of
+category-local identity-uncertainty proximities across `C.parts`. -/
+theorem classificationProximity_identity_eq {M N : ℕ} {Obj : Type*}
+    [Fintype Obj] [DecidableEq Obj]
+    (X : Matrix (Fin N) Obj ℝ) (Y : Matrix (Fin M) Obj ℝ)
+    {O : Finset Obj} (C : Finpartition O) :
+    classificationProximity X Y (fun _ : Fin M ⊕ Fin N ↦ (1 : Matrix Obj Obj ℝ)) C =
+      ∑ Cs ∈ C.parts, categoryProximity (subInputs X Cs) (subOutputs Y Cs)
+        (fun _ : Fin M ⊕ Fin N ↦ (1 : Matrix ↥Cs ↥Cs ℝ)) := by
+  rw [classificationProximity_def]
+  exact Finset.sum_congr rfl fun Cs _ ↦ partProximity_identity_eq X Y Cs
+
 /-! ### Search space enumeration via Stirling numbers and global attainment -/
 
 /-- Finite collection $\{ \mathcal{C} \in \mathrm{Finpartition}(O) \mid |\mathcal{C}| = S \}$ of
 all partitions of `O` into `S` nonempty disjoint categories. -/
+@[nolint defsWithUnderscore]
 def classificationsOfSize {Obj : Type*} [DecidableEq Obj] (O : Finset Obj) (S : ℕ) :
     Finset (Finpartition O) :=
   Finset.univ.filter fun C : Finpartition O ↦ C.parts.card = S

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruigang Wang, Armaghan Zafar, Ian R.
    Manchester, "Model Predictive Control of Spreading Processes via Sparse Resource Allocation",
-   arXiv:2210.15798, https://arxiv.org/abs/2210.15798. Original paper copyright (c) 2022 the
+   arXiv:2210.15798v1, https://arxiv.org/abs/2210.15798. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.MonotoneConvergence
 # Dynamic Programming Risk Bounds and Optimal Policy Properties
 
 This module formalizes Propositions 1--4 of Section III-A and III-B (`theory.tex:8-60`,
-`proof.tex:5-159`) of Wang, Zafar, and Manchester (`arXiv:2210.15798`):
+`proof.tex:5-159`) of Wang, Zafar, and Manchester (`arXiv:2210.15798v1`):
 
 ## Main declarations
 - `prop1_risk_le_riskBound`: Bellman superharmonic priority vectors yield an upper bound on the
@@ -43,7 +43,11 @@ This module formalizes Propositions 1--4 of Section III-A and III-B (`theory.tex
 - `proof.tex`.
 
 ## Formalization Notes
-- None.
+- In `prop3_strict_monotone`, the `\ell = 0` priority-vector inequality replaces the undefined
+  symbol `p^*(-1|k)` in `theory.tex:50` with `C + \alpha p^*(0|k) A(k-1)`.
+- Both `prop3_strict_monotone` and `prop4_all_in_policy` assume only nonnegative resource
+  weights `0 ≤ W i j` on `{i = j} ∪ E` (matching convexity of `\Gamma(\overline{A}, \cdot)`
+  in Remark 10, `theory.tex:94`).
 -/
 
 public section
@@ -150,7 +154,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- **Proposition 1** (`theory.tex:8-17`, `proof.tex:5-29`): if `(β_seq, δ_seq)` is an
 admissible rate sequence that is monotonically non-increasing in the tail (`A(\ell) \le A(L-1)`
-for `\ell \ge L - 1`), and `p` satisfies the Bellman superharmonicity inequalities `eq:cond-p-k`,
+for `\ell \ge L - 1`), and `p` satisfies the Bellman superharmonicity inequalities Eq. (10),
 then `riskBound p x0 = p(0) x0` upper-bounds the infinite-horizon nonlinear outbreak risk `R(x0)`.
 -/
 theorem prop1_risk_le_riskBound {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠ e.2)
@@ -641,20 +645,24 @@ lemma exists_smaller_regRiskBound_of_entrywiseLt {E : Finset (ι × ι)} {h : �
   refine ⟨p_tilde, ⟨htilde_feas, hp_tilde_bell⟩, ?_⟩
   simp only [regRiskBound_def]; exact vecLt_sum_mul_lt hp0_lt (fun i ↦ by linarith [hx i])
 
-/-- Perturbation multiplier `η = max (exp (-γ / w)) (b / a) ∈ (0, 1)`. -/
+/-- Perturbation multiplier `η ∈ (0, 1)` satisfying `b ≤ η * a` and `w * (-Real.log η) ≤ γ` for
+`0 ≤ w`. -/
 private lemma exists_perturbation_factor {a b γ w : ℝ}
-    (hb : 0 < b) (hba : b < a) (hγ : 0 < γ) (hw : 0 < w) :
+    (hb : 0 < b) (hba : b < a) (hγ : 0 < γ) (hw : 0 ≤ w) :
     ∃ η : ℝ, 0 < η ∧ η < 1 ∧ b ≤ η * a ∧ w * (-Real.log η) ≤ γ := by
   have ha : 0 < a := lt_trans hb hba
-  let η : ℝ := max (Real.exp (-γ / w)) (b / a)
-  refine ⟨η, lt_of_lt_of_le (Real.exp_pos _) (le_max_left _ _),
-    max_lt (Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (neg_lt_zero.mpr hγ) hw))
-      ((div_lt_one ha).mpr hba),
-    (div_le_iff₀ ha).mp (le_max_right _ _), ?_⟩
-  have hη_pos : 0 < η := lt_of_lt_of_le (Real.exp_pos _) (le_max_left _ _)
-  have hmul : -γ ≤ Real.log η * w :=
-    (div_le_iff₀ hw).mp ((Real.le_log_iff_exp_le hη_pos).mpr (le_max_left _ _))
-  linarith
+  rcases eq_or_lt_of_le hw with rfl | hw_pos
+  · exact ⟨b / a, div_pos hb ha, (div_lt_one ha).mpr hba,
+      by rw [div_mul_cancel₀ _ ha.ne'], by simpa using hγ.le⟩
+  · let η : ℝ := max (Real.exp (-γ / w)) (b / a)
+    refine ⟨η, lt_of_lt_of_le (Real.exp_pos _) (le_max_left _ _),
+      max_lt (Real.exp_lt_one_iff.mpr (div_neg_of_neg_of_pos (neg_lt_zero.mpr hγ) hw_pos))
+        ((div_lt_one ha).mpr hba),
+      (div_le_iff₀ ha).mp (le_max_right _ _), ?_⟩
+    have hη_pos : 0 < η := lt_of_lt_of_le (Real.exp_pos _) (le_max_left _ _)
+    have hmul : -γ ≤ Real.log η * w :=
+      (div_le_iff₀ hw_pos).mp ((Real.le_log_iff_exp_le hη_pos).mpr (le_max_left _ _))
+    linarith
 
 /-- If two transitions have identical `resourceAlloc` off `(i₀, j₀)` and differ by `c` at
 `(i₀, j₀)`, their total `resourceCost` differs by `c`. -/
@@ -762,7 +770,7 @@ private lemma scalar_perturbation_props {u_low u_prev η : ℝ} {L L_under s : �
 /-- Perturbing a single strictly slack edge or node rate at step `s < L_under` using available
 budget `γ > 0` yields a strictly smaller `IsOcpFeasible` transition schedule. -/
 private lemma exists_strictly_better_schedule {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠ e.2)
-    {h : ℝ} {W : ι → ι → ℝ} (hW : ∀ i j : ι, (i = j ∨ (i, j) ∈ E) → 0 < W i j)
+    {h : ℝ} {W : ι → ι → ℝ} (hW : ∀ i j : ι, (i = j ∨ (i, j) ∈ E) → 0 ≤ W i j)
     {β_low β_high : ι → ι → ℝ} {δ_low δ_high Δ_bar : ι → ℝ}
     (hb : IsValidRateBounds E h β_low β_high δ_low δ_high Δ_bar)
     {Γ_bar : ℝ} {L L_under : ℕ}
@@ -878,7 +886,7 @@ private lemma exists_strictly_better_schedule {E : Finset (ι × ι)} (hE : ∀ 
             · subst hij; by_cases hi : i = i₀
               · subst hi; have hl := hu_log ℓ hℓ heq_s; simp only [h0, ↓reduceIte] at hl
                 simp only [δ_tilde, ↓reduceIte, sub_sub_cancel]
-                exact mul_le_mul_of_nonneg_left hl (hW i i (Or.inl rfl)).le
+                exact mul_le_mul_of_nonneg_left hl (hW i i (Or.inl rfl))
               · dsimp only [δ_tilde]; simp [hi]
             · exact le_rfl
             · exact le_rfl
@@ -976,7 +984,7 @@ private lemma exists_strictly_better_schedule {E : Finset (ι × ι)} (hE : ∀ 
               · rcases heq with ⟨rfl, rfl⟩; have hl := hu_log ℓ hℓ heq_s
                 simp only [h0, ↓reduceIte] at hl
                 simp only [β_tilde, and_self, ↓reduceIte]
-                exact mul_le_mul_of_nonneg_left hl (hW i j (Or.inr hmem)).le
+                exact mul_le_mul_of_nonneg_left hl (hW i j (Or.inr hmem))
               · dsimp only [β_tilde]; simp [heq]
             · exact le_rfl
     · simp only [sysMatrix_apply, hij_eq, ↓reduceIte, hmem_edge, β_tilde, le_rfl, hs, and_self]
@@ -994,7 +1002,7 @@ variable {ι : Type*} [Fintype ι]
 bound `\underline{A}` at step `\underline{L}`, both the optimal transition matrices `A^*(\ell)`
 and optimal priority vectors `p^*(\ell)` decrease strictly elementwise at every step. -/
 theorem prop3_strict_monotone {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠ e.2)
-    {h : ℝ} {W : ι → ι → ℝ} (hW : ∀ i j : ι, (i = j ∨ (i, j) ∈ E) → 0 < W i j)
+    {h : ℝ} {W : ι → ι → ℝ} (hW : ∀ i j : ι, (i = j ∨ (i, j) ∈ E) → 0 ≤ W i j)
     {β_low β_high : ι → ι → ℝ} {δ_low δ_high Δ_bar : ι → ℝ}
     (hb : IsValidRateBounds E h β_low β_high δ_low δ_high Δ_bar)
     {c : ι → ℝ} (hc : ∀ i, 0 < c i) {α ε Γ_bar : ℝ}
@@ -1151,7 +1159,7 @@ theorem prop3_strict_monotone {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠
 `A(k-1)` to `\underline{A}`, then the optimal relaxed OCP controller is an all-in policy at the
 first step (`\Gamma(A(k-1), A^*(0|k)) = \overline{\Gamma}`). -/
 theorem prop4_all_in_policy {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠ e.2)
-    {h : ℝ} {W : ι → ι → ℝ} (hW : ∀ i j : ι, (i = j ∨ (i, j) ∈ E) → 0 < W i j)
+    {h : ℝ} {W : ι → ι → ℝ} (hW : ∀ i j : ι, (i = j ∨ (i, j) ∈ E) → 0 ≤ W i j)
     {β_low β_high : ι → ι → ℝ} {δ_low δ_high Δ_bar : ι → ℝ}
     (hb : IsValidRateBounds E h β_low β_high δ_low δ_high Δ_bar)
     {c : ι → ℝ} (hc : ∀ i, 0 < c i) {α ε Γ_bar : ℝ}

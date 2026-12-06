@@ -16,10 +16,10 @@ public import PaperLib.Analysis.ReproducingKernel.MeanEmbedding
 public import Mathlib.Analysis.Matrix.PosDef
 
 /-!
-# RKHS Projection Operator, Assumption 3, and $L^1$ Stability
+# RKHS Projection Operator, Assumption 3.4, and $L^1$ Stability
 
 This module formalizes the RKHS kernel mean embeddings $\mathbb{K}$ (`embedK`, `embedKMeasure`),
-the basis Gram matrix $G$ (`gramG`), Assumption 3 (`HasRKHSKernel`), the projection operator
+the basis Gram matrix $G$ (`gramG`), Assumption 3.4 (`HasRKHSKernel`), the projection operator
 $\mathbb{S}$ (`projS`), projected density $\hat{\rho}$ (`projWeights`, `projDensity`), the
 projection conjugate and optimality lemma (`lemma_proj_conjugate`), and the $L^1$-to-RKHS
 stability bound (`l1_projDensity_sub_le`) from Cai, Yang, and Wang (`arXiv:2204.09787v1`), under
@@ -31,7 +31,7 @@ standard Lean axioms.
   `Papers.arxiv_2204_09787.EpisodicPOMDP.embedKMeasure`,
   `Papers.arxiv_2204_09787.EpisodicPOMDP.gramG`: RKHS mean embeddings for densities and
   measures on $\mathcal{O}^3$, and the finite-basis Gram matrix $G$.
-* `Papers.arxiv_2204_09787.EpisodicPOMDP.HasRKHSKernel`: Assumption 3 on
+* `Papers.arxiv_2204_09787.EpisodicPOMDP.HasRKHSKernel`: Assumption 3.4 on
   the bounded continuous PSD kernel $\mathcal{K}$ and minimum eigenvalue
   $\alpha \le \lambda_{\min}(G)$.
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.projS`,
@@ -41,17 +41,15 @@ standard Lean axioms.
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_proj_conjugate`,
   `Papers.arxiv_2204_09787.EpisodicPOMDP.norm_embedK_projDensity_sub_le`,
   `Papers.arxiv_2204_09787.EpisodicPOMDP.eq_projWeights_of_norm_sub_eq`: duality, RKHS
-  projection optimality, and weight uniqueness (`Lemma \ref{proj-conjugate}`).
+  projection optimality, and weight uniqueness (Lemma E.1).
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.l1_projDensity_sub_le_of_weights`,
   `Papers.arxiv_2204_09787.EpisodicPOMDP.l1_projDensity_sub_le`: $L^1$-to-RKHS stability bound
   $\|\hat{\rho} - \rho\|_1 \le (d_{\rm o}^{3/2}/\alpha)\|\mathbb{K}P - \mathbb{K}\rho\|_{\cH}$.
 
 ## Source correspondence
 
-* `body.tex` §3.2 (`\eqref{rkhsembedding}`, `\eqref{gmatdef}`, Assumption `\ref{asmp3}`,
-  `\eqref{sopdef}`, `\eqref{distance-def}`).
-* `appendix.tex` §E.2 (`Lemma \ref{proj-conjugate}`, `\eqref{pdagger-def}`), §F.2, and §F.3 (,
-  `\eqref{22511241}`–`\eqref{22511259}`).
+* `body.tex` §3.2 (`(3.16)`, `(3.17)`, Assumption 3.4, `(3.18)`, `(3.19)`).
+* `appendix.tex` §E.2 (Lemma E.1, `(E.4)`), §F.1, and §F.2 (`(F.7)`–`(F.16)`).
 
 ## Formalization Notes
 
@@ -69,7 +67,7 @@ namespace Papers.arxiv_2204_09787
 
 namespace EpisodicPOMDP
 
-/-! ### RKHS Mean Embeddings and Gram Matrix (`\eqref{rkhsembedding}`, `\eqref{gmatdef}`) -/
+/-! ### RKHS Mean Embeddings and Gram Matrix (`(3.16)`, `(3.17)`) -/
 
 section RKHSEmbedding
 
@@ -140,13 +138,13 @@ theorem posSemidef_gramG {ds do_ : ℕ} (A1 : M.HasLinearApprox ds do_)
 
 end RKHSEmbedding
 
-/-! ### Assumption 3 and Spectral / Inverse Gram Bounds -/
+/-! ### Assumption 3.4 and Spectral / Inverse Gram Bounds -/
 
 section Assumption3
 
 variable {S O A Θ : Type*} [MeasurableSpace S] [MeasurableSpace O] [MeasurableSpace A]
 
-/-- **Assumption 3** (, `body.tex:358-360`): regularity of the reproducing kernel
+/-- **Assumption 3.4** (`body.tex:358-360`): regularity of the reproducing kernel
 $\mathcal{K} : \mathcal{O}^3 \times \mathcal{O}^3 \to \mathbb{R}$ and uniform lower bound
 $\alpha \le \lambda_{\min}(G)$ on the eigenvalues of the basis Gram matrix $G$. -/
 structure HasRKHSKernel {ds do_ : ℕ} (M : EpisodicPOMDP S O A Θ)
@@ -180,7 +178,7 @@ end Assumption3
 
 end EpisodicPOMDP
 
-/-- Scoped `Fact` instance for `RKHS.toOpKernel A3.k` from Assumption 3, active throughout
+/-- Scoped `Fact` instance for `RKHS.toOpKernel A3.k` from Assumption 3.4, active throughout
 `namespace Papers.arxiv_2204_09787`. -/
 scoped instance instFactPosSemidefHasRKHSKernel {S O A Θ : Type*}
     [MeasurableSpace S] [MeasurableSpace O] [MeasurableSpace A]
@@ -196,7 +194,7 @@ section Assumption3Spectral
 
 variable {S O A Θ : Type*} [MeasurableSpace S] [MeasurableSpace O] [MeasurableSpace A]
 
-/-- Under Assumption 3, the basis Gram matrix $G$ is strictly positive definite. -/
+/-- Under Assumption 3.4, the basis Gram matrix $G$ is strictly positive definite. -/
 theorem HasRKHSKernel.posDef_gramG {ds do_ : ℕ} {M : EpisodicPOMDP S O A Θ}
     {A1 : M.HasLinearApprox ds do_} [TopologicalSpace O] [OpensMeasurableSpace O]
     [TopologicalSpace.SeparableSpace O] [OpensMeasurableSpace (O × O × O)]
@@ -206,7 +204,7 @@ theorem HasRKHSKernel.posDef_gramG {ds do_ : ℕ} {M : EpisodicPOMDP S O A Θ}
   intro i
   exact lt_of_lt_of_le A3.α_pos (A3.eigenvalues_ge i)
 
-/-- Under Assumption 3, the quadratic form of $G$ satisfies
+/-- Under Assumption 3.4, the quadratic form of $G$ satisfies
 $\alpha \|v\|_2^2 \le v^\top G v$ for all $v \in \mathbb{R}^{d_{\rm o}}$. -/
 theorem HasRKHSKernel.eigenvalue_lower_bound {ds do_ : ℕ} {M : EpisodicPOMDP S O A Θ}
     {A1 : M.HasLinearApprox ds do_} [TopologicalSpace O] [OpensMeasurableSpace O]
@@ -235,7 +233,7 @@ theorem HasRKHSKernel.eigenvalue_lower_bound {ds do_ : ℕ} {M : EpisodicPOMDP S
     dotProduct_smul, smul_eq_mul, sub_nonneg] at hquad
   exact hquad
 
-/-- Operator-norm bound on $G^{-1}$ under Assumption 3:
+/-- Operator-norm bound on $G^{-1}$ under Assumption 3.4:
 $\|G^{-1} v\|_2 \le \frac{1}{\alpha} \|v\|_2$ for all $v \in \mathbb{R}^{d_{\rm o}}$. -/
 theorem HasRKHSKernel.norm_inv_gramG_mulVec_le {ds do_ : ℕ} {M : EpisodicPOMDP S O A Θ}
     {A1 : M.HasLinearApprox ds do_} [TopologicalSpace O] [OpensMeasurableSpace O]
@@ -277,7 +275,7 @@ theorem HasRKHSKernel.norm_inv_gramG_mulVec_le {ds do_ : ℕ} {M : EpisodicPOMDP
 
 end Assumption3Spectral
 
-/-! ### Projection Operator $\mathbb{S}$ and `Lemma \ref{proj-conjugate}` -/
+/-! ### Projection Operator $\mathbb{S}$ and Lemma E.1 -/
 
 section ProjectionOperator
 
@@ -285,7 +283,7 @@ variable {S O A Θ : Type*} [MeasurableSpace S] [MeasurableSpace O] [MeasurableS
   (M : EpisodicPOMDP S O A Θ)
 
 /-- RKHS projection operator $\mathbb{S}$ mapping $f : \mathcal{O}^3 \to \mathbb{R}$ to a
-linear combination of basis kernel embeddings (`\eqref{sopdef}`). -/
+linear combination of basis kernel embeddings (`(3.18)`). -/
 def projS {ds do_ : ℕ} (A1 : M.HasLinearApprox ds do_)
     [TopologicalSpace O] [OpensMeasurableSpace O] [TopologicalSpace.SeparableSpace O]
     [OpensMeasurableSpace (O × O × O)] (A3 : M.HasRKHSKernel A1)
@@ -339,7 +337,7 @@ theorem projWeights_apply {ds do_ : ℕ} (A1 : M.HasLinearApprox ds do_)
   rw [projWeights_def, gramG_def, RKHS.kernelProjWeights_apply]
 
 /-- Projected density $\hat{\rho} = \sum_{j=1}^{d_{\rm o}} \hat{w}_j \phi_j$ of a measure $P$
-onto $\mathrm{span}(\{\phi_j\}_{j=1}^{d_{\rm o}})$ (`\eqref{pdagger-def}`). -/
+onto $\mathrm{span}(\{\phi_j\}_{j=1}^{d_{\rm o}})$ (`(E.4)`). -/
 def projDensity {ds do_ : ℕ} (A1 : M.HasLinearApprox ds do_)
     [TopologicalSpace O] [OpensMeasurableSpace O] [TopologicalSpace.SeparableSpace O]
     [OpensMeasurableSpace (O × O × O)] (A3 : M.HasRKHSKernel A1)
@@ -418,7 +416,7 @@ lemma integrable_phi_smul_kerFun {ds do_ : ℕ} (A1 : M.HasLinearApprox ds do_)
   RKHS.integrable_smul_kerFun_one_of_abs_le A3.cont_k
     (integrable_of_integral_eq_one (A1.φ_integral i)) A3.abs_k_le_one
 
-/-- **Duality identity** (`Lemma \ref{proj-conjugate}`, part 1; `appendix.tex:912-927`): for any
+/-- **Duality identity** (Lemma E.1, part 1; `appendix.tex:912-927`): for any
 finite measure $P$ (in particular any probability measure $P$) and any bounded measurable
 $f : \mathcal{O}^3 \to \mathbb{R}$,
 $\mathbb{E}_{X \sim P}[(\mathbb{S}f)(X)] =
@@ -440,7 +438,7 @@ theorem lemma_proj_conjugate {ds do_ : ℕ} (A1 : M.HasLinearApprox ds do_)
   rw [Real.norm_eq_abs, abs_mul]
   exact mul_le_mul_of_nonneg_right ((hf_bdd x).trans (le_abs_self B)) (abs_nonneg _)
 
-/-- **Projection optimality** (`Lemma \ref{proj-conjugate}`, part 2; `appendix.tex:1184-1211`):
+/-- **Projection optimality** (Lemma E.1, part 2; `appendix.tex:1184-1211`):
 for any weight vector $w' \in \mathbb{R}^{d_{\rm o}}$, the projected density $\hat{\rho}$
 achieves the minimum RKHS distance $\|\mathbb{K}\rho' - \mathbb{K}P\|_{\mathcal{H}}$ over
 $\rho' = \sum_j w'_j \phi_j$. -/
@@ -479,7 +477,7 @@ theorem isMinOn_projWeights {ds do_ : ℕ} (A1 : M.HasLinearApprox ds do_)
   exact RKHS.isMin_kernelProjDensity A3.posDef_gramG
     (M.integrable_phi_smul_kerFun A1 A3) (M.integrable_kerFun_one_of_prob A3 P)
 
-/-- Uniqueness of the optimal projection weights `M.projWeights A1 A3 P` under Assumption 3. -/
+/-- Uniqueness of the optimal projection weights `M.projWeights A1 A3 P` under Assumption 3.4. -/
 theorem eq_projWeights_of_norm_sub_eq {ds do_ : ℕ} (A1 : M.HasLinearApprox ds do_)
     [TopologicalSpace O] [OpensMeasurableSpace O] [TopologicalSpace.SeparableSpace O]
     [OpensMeasurableSpace (O × O × O)] (A3 : M.HasRKHSKernel A1)
@@ -531,7 +529,7 @@ private lemma gramG_mulVec_projWeights_sub {ds do_ : ℕ} (A1 : M.HasLinearAppro
   rw [Matrix.mulVec_sub, Pi.sub_apply, h1, h2, inner_sub_right]
 
 /-- Helper: unit RKHS norm bound `‖M.embedK A3.k (A1.φ i)‖ ≤ 1` for each basis density
-$\phi_i$ (`\eqref{9121122}`). -/
+$\phi_i$ (`(F.13)`). -/
 private lemma norm_embedK_phi_le_one {ds do_ : ℕ} (A1 : M.HasLinearApprox ds do_)
     [TopologicalSpace O] [OpensMeasurableSpace O] [TopologicalSpace.SeparableSpace O]
     [OpensMeasurableSpace (O × O × O)] (A3 : M.HasRKHSKernel A1) (i : Fin do_) :
@@ -545,7 +543,7 @@ private lemma norm_embedK_phi_le_one {ds do_ : ℕ} (A1 : M.HasLinearApprox ds d
     rw [heq, A1.φ_integral i]
   simpa [hint_abs] using hnorm
 
-/-- Euclidean weight-error bound `\eqref{22511259}`: for any finite measure $P$ and weight
+/-- Euclidean weight-error bound `(F.16)`: for any finite measure $P$ and weight
 vector $w \in \mathbb{R}^{d_{\rm o}}$ representing $\rho = \sum_j w_j \phi_j$,
 $\|\hat{w} - w\|_2 \le
 \frac{\sqrt{d_{\rm o}}}{\alpha} \|\mathbb{K} P - \mathbb{K} \rho\|_{\mathcal{H}}$. -/

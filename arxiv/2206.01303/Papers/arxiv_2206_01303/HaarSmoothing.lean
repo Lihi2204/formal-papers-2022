@@ -96,7 +96,8 @@ variable {G X : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [Co
 
 /-- Bochner Haar-convolution smoothing `u ↦ ∫ α : G, (ψ α : ℂ) • precompSMul α u ∂haarProb G` on
 `C(X, ℂ)`. -/
-@[expose] noncomputable def haarConvSmooth (ψ : C(G, ℝ)) (u : C(X, ℂ)) : C(X, ℂ) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def haarConvSmooth (ψ : C(G, ℝ)) (u : C(X, ℂ)) : C(X, ℂ) :=
   ∫ α : G, (ψ α : ℂ) • precompSMul (𝕜 := ℂ) α u ∂TauCeti.haarProb G
 
 /-- Unfolding equation for `haarConvSmooth`. -/
@@ -136,7 +137,8 @@ theorem haarConvSmooth_smul (ψ : C(G, ℝ)) (c : ℂ) (u : C(X, ℂ)) :
   exact integral_congr_ae (Eventually.of_forall fun α ↦ by dsimp only; rw [map_smul, smul_comm])
 
 /-- `haarConvSmooth ψ` bundled as a `ℂ`-linear map on `C(X, ℂ)`. -/
-@[expose] noncomputable def haarConvSmoothLinear (ψ : C(G, ℝ)) : C(X, ℂ) →ₗ[ℂ] C(X, ℂ) where
+@[expose, nolint defsWithUnderscore]
+noncomputable def haarConvSmoothLinear (ψ : C(G, ℝ)) : C(X, ℂ) →ₗ[ℂ] C(X, ℂ) where
   toFun := haarConvSmooth ψ
   map_add' := haarConvSmooth_add ψ
   map_smul' := haarConvSmooth_smul ψ
@@ -337,7 +339,8 @@ variable {G X : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [Co
 
 /-- Continuous linear extension `Lp ℂ 2 μ →L[ℂ] C(X, ℂ)` of `haarConvSmooth ψ` from the dense
 subspace `ContinuousMap.toLp 2 μ ℂ '' C(X, ℂ) ⊆ Lp ℂ 2 μ`. -/
-@[expose] noncomputable def haarConvSmoothL2 (μ : Measure X) [IsFiniteMeasure μ] (ψ : C(G, ℝ)) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def haarConvSmoothL2 (μ : Measure X) [IsFiniteMeasure μ] (ψ : C(G, ℝ)) :
     Lp ℂ 2 μ →L[ℂ] C(X, ℂ) :=
   LinearMap.extendOfNorm (haarConvSmoothLinear ψ) (ContinuousMap.toLp 2 μ ℂ).toLinearMap
 

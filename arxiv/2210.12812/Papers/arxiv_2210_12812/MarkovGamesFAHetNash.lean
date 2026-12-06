@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -215,7 +215,7 @@ variable [∀ s, Fintype (D₂ s)] [∀ s, Fintype (R₂ s)] [∀ s, DecidableEq
 
 omit [∀ s, DecidableEq (D₁ s)] [∀ s, DecidableEq (D₂ s)] in
 /-- Characterization of `IsFAHetPolicyEpsNashMG`. -/
-@[simp] theorem isFAHetPolicyEpsNashMG_iff (e₁ : ∀ s, A ≃ D₁ s ⊕ R₁ s)
+theorem isFAHetPolicyEpsNashMG_iff (e₁ : ∀ s, A ≃ D₁ s ⊕ R₁ s)
     (e₂ : ∀ s, B ≃ D₂ s ⊕ R₂ s) (G : ZeroSumMarkovGame S A B) (τ ε : ℝ)
     (gTilde : S → A → ℝ) (hTilde : S → B → ℝ) :
     IsFAHetPolicyEpsNashMG e₁ e₂ G τ ε gTilde hTilde ↔
@@ -223,7 +223,8 @@ omit [∀ s, DecidableEq (D₁ s)] [∀ s, DecidableEq (D₂ s)] in
         (∀ h : S → B → ℝ, IsFAHetMGPolicy e₂ h →
           mgValue G τ gTilde h s - ε ≤ mgValue G τ gTilde hTilde s) ∧
         (∀ g : S → A → ℝ, IsFAHetMGPolicy e₁ g →
-          mgValue G τ gTilde hTilde s ≤ mgValue G τ g hTilde s + ε) := Iff.rfl
+          mgValue G τ gTilde hTilde s ≤ mgValue G τ g hTilde s + ε) := by
+  exact (Iff.rfl : IsFAHetPolicyEpsNashMG e₁ e₂ G τ ε gTilde hTilde ↔ _)
 
 /-- Exact (`ε = 0`) policy-space in-class NE over `tildeDeltaHet (e₁ s) × tildeDeltaHet (e₂ s)`. -/
 abbrev IsFAHetPolicyNashMG (e₁ : ∀ s, A ≃ D₁ s ⊕ R₁ s) (e₂ : ∀ s, B ≃ D₂ s ⊕ R₂ s)
@@ -231,7 +232,7 @@ abbrev IsFAHetPolicyNashMG (e₁ : ∀ s, A ≃ D₁ s ⊕ R₁ s) (e₂ : ∀ s
   IsFAHetPolicyEpsNashMG e₁ e₂ G τ 0
 
 /-- Parameterized `ε`-in-class NE under state-varying active-action log-linear FA
-(`Appendix.tex` lines 1528–1538, `def:para_eps_NE`). -/
+(`Appendix.tex` lines 1528–1538, Definition 6.1). -/
 @[expose] def IsFAHetInClassEpsNashMG (e₁ : ∀ s, A ≃ D₁ s ⊕ R₁ s)
     (e₂ : ∀ s, B ≃ D₂ s ⊕ R₂ s)
     (M₁ : ∀ s, Matrix (D₁ s) (D₁ s) ℝ) (M₂ : ∀ s, Matrix (D₂ s) (D₂ s) ℝ)
@@ -247,7 +248,7 @@ abbrev IsFAHetPolicyNashMG (e₁ : ∀ s, A ≃ D₁ s ⊕ R₁ s) (e₂ : ∀ s
 
 omit [∀ s, DecidableEq (D₁ s)] [∀ s, DecidableEq (D₂ s)] in
 /-- Characterization of `IsFAHetInClassEpsNashMG`. -/
-@[simp] theorem isFAHetInClassEpsNashMG_iff (e₁ : ∀ s, A ≃ D₁ s ⊕ R₁ s)
+theorem isFAHetInClassEpsNashMG_iff (e₁ : ∀ s, A ≃ D₁ s ⊕ R₁ s)
     (e₂ : ∀ s, B ≃ D₂ s ⊕ R₂ s)
     (M₁ : ∀ s, Matrix (D₁ s) (D₁ s) ℝ) (M₂ : ∀ s, Matrix (D₂ s) (D₂ s) ℝ)
     (G : ZeroSumMarkovGame S A B) (τ ε : ℝ)
@@ -259,7 +260,8 @@ omit [∀ s, DecidableEq (D₁ s)] [∀ s, DecidableEq (D₂ s)] in
             mgValue G τ (hetPolicyG e₁ M₁ θTilde) (hetPolicyH e₂ M₂ νTilde) s) ∧
         (∀ θ : ∀ s', D₁ s' → ℝ,
           mgValue G τ (hetPolicyG e₁ M₁ θTilde) (hetPolicyH e₂ M₂ νTilde) s ≤
-            mgValue G τ (hetPolicyG e₁ M₁ θ) (hetPolicyH e₂ M₂ νTilde) s + ε) := Iff.rfl
+            mgValue G τ (hetPolicyG e₁ M₁ θ) (hetPolicyH e₂ M₂ νTilde) s + ε) := by
+  exact (Iff.rfl : IsFAHetInClassEpsNashMG e₁ e₂ M₁ M₂ G τ ε θTilde νTilde ↔ _)
 
 /-- Exact (`ε = 0`) parameterized in-class NE under state-varying linear FA. -/
 abbrev IsFAHetInClassNashMG (e₁ : ∀ s, A ≃ D₁ s ⊕ R₁ s) (e₂ : ∀ s, B ≃ D₂ s ⊕ R₂ s)

@@ -1004,4 +1004,7 @@ theorem SymbolicBuchi.alg2_withActions_correct {I O Q : Type*} (A : SymbolicBuch
   rw [hacc (p, q)]
   simp only [List.append_nil, List.mem_reverse, htr]
 
+attribute [nolint defsWithUnderscore]
+  refinePartition refinePartitionStep refineWithTransStep refineWithTransitions
+
 end Papers.arxiv_2204_06079

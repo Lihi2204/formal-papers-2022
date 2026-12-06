@@ -39,7 +39,7 @@ Truncation-error and quadrature bounds on `ZMod M × ZMod M` over `Ω = (0, L) �
   discrete gradient `∇_h`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 

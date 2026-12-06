@@ -25,42 +25,40 @@ equation of Rabinowitz action functional in a symplectization"* (`arXiv:2202.002
 and 568–643):
 
 1. **Right inverse (`Section 5, Step 1`)**: `psi_comp_phi` proving `Ψ(Φ(v)) = v` on `ℳ₂` via the
-   normalizing constraint `∫₀¹ H(χ_* v) dt = 0` and `Lemma 4.1`.
+   normalizing constraint `∫₀¹ H(χ_* v) dt = 0` and `Lemma 5`.
 2. **Left inverse (`Section 5, Step 2`)**: `phi_comp_psi` proving `Φ(Ψ(u, τ)) = (u, τ)` on `ℳ₁`
    by showing `χ = σ_u - ρ_v` satisfies `∂_s^2 χ = (e^χ - 1)(∫₀¹ H(u) dt + 1)` with
    `lim_{s → ±∞} χ(s) = 0`, forcing `χ = 0` by the maximum/minimum principle.
-3. **Bijection (`Theorem A`)**: `theorem_A_equiv` and `theorem_A_bijection`.
+3. **Bijection (`Theorem A`)**: `theoremAEquiv` and `theorem_A_bijection`.
 
 ## Main declarations
 
 * `Papers.arxiv_2202_00281.psi_comp_phi`
 * `Papers.arxiv_2202_00281.phi_comp_psi`
-* `Papers.arxiv_2202_00281.theorem_A_equiv`, `Papers.arxiv_2202_00281.theorem_A_bijection`
+* `Papers.arxiv_2202_00281.theoremAEquiv`, `Papers.arxiv_2202_00281.theorem_A_bijection`
 
 ## Source correspondence
 
-* Section 1 (`arXiv:2202.00281`, lines 142–149, `Theorem A`): `theorem_A_equiv`,
+* Section 1 (`arXiv:2202.00281`, lines 142–149, `Theorem A`): `theoremAEquiv`,
   `theorem_A_bijection`.
-* Section 5 (`arXiv:2202.00281`, lines 568–643, , `Theorem 5.1`):
+* Section 5 (`arXiv:2202.00281`, lines 568–643, `Theorem 2`):
   `psi_comp_phi`, `phi_comp_psi`.
 
 ## Formalization Notes
 
 * Section 5 (line 597) repeats the sign slip `-ln (∫₀¹ H(u) dt - 1)` for `σ_u(s)`, which is
-  corrected to `-ln (∫₀¹ H(u) dt + 1)` in `shiftAngle`; and `MemLp (areaSlope I α v.v) 2 volume`
-  is stated explicitly on the domain of `Φ` (see `README.md#formalization-notes`).
+  corrected to `-ln (∫₀¹ H(u) dt + 1)` in `shiftAngle`; `Theorem 2` and `Theorem A` hold
+  unconditionally on all of `ℳ₁ ↔ ℳ₂` (see `README.md#formalization-notes`).
 -/
 
 public section
 
 noncomputable section
 
-open Filter Manifold MeasureTheory RealLineElliptic Set TauCeti
-open scoped ContDiff ENNReal Manifold NNReal Topology
+open Filter Manifold MeasureTheory Set TauCeti
+open scoped ContDiff Manifold Topology
 
 namespace Papers.arxiv_2202_00281
-
-local instance instFactOneLeTwoMain : Fact (1 ≤ ((2 : ℝ≥0) : ℝ≥0∞)) := ⟨by norm_num⟩
 
 /-! ### Helper cylinder shift and extremum lemmas -/
 
@@ -183,13 +181,13 @@ theorem psi_comp_phi
     {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) :
-    psiMap I hα hJ (phiMap I α hα hJ v hb2) = v := by
-  let x := phiMap I α hα hJ v hb2
-  let ρ := phiRadius I α hα hJ v hb2
+    (v : ModuliSpace2 I α J) :
+    psiMap I hα hJ (phiMap I α hα hJ v) = v := by
+  let x := phiMap I α hα hJ v
+  let ρ := phiRadius I α hα hJ v
   let χ : ℝ → ℝ := fun s ↦ shiftAngle I x.u s + (-ρ s)
   have hχ_cd : ContDiff ℝ ∞ χ :=
-    (contDiff_shiftAngle x.u).add (contDiff_phiRadius I α hα hJ v hb2).neg
+    (contDiff_shiftAngle x.u).add (contDiff_phiRadius I α hα hJ v).neg
   have hpsi_cyl : psiCylinder I x.u = rShiftCylinder I χ hχ_cd v.v :=
     SmoothCylinder.ext (funext fun q ↦ by
       rw [psiCylinder_def, rShiftCylinder_apply, rShiftCylinder_apply]
@@ -227,15 +225,14 @@ theorem phi_comp_psi
     {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (x : ModuliSpace1 I α J)
-    (hv_b2 : MemLp (areaSlope I α (psiMap I hα hJ x).v) 2 volume) :
-    phiMap I α hα hJ (psiMap I hα hJ x) hv_b2 = x := by
+    (x : ModuliSpace1 I α J) :
+    phiMap I α hα hJ (psiMap I hα hJ x) = x := by
   let v := psiMap I hα hJ x
-  let ρ := phiRadius I α hα hJ v hv_b2
-  let y := phiMap I α hα hJ v hv_b2
+  let ρ := phiRadius I α hα hJ v
+  let y := phiMap I α hα hJ v
   let χ : ℝ → ℝ := fun s ↦ shiftAngle I x.u s - ρ s
   have hσ_cd : ContDiff ℝ ∞ (shiftAngle I x.u) := contDiff_shiftAngle x.u
-  have hρ_cd : ContDiff ℝ ∞ ρ := contDiff_phiRadius I α hα hJ v hv_b2
+  have hρ_cd : ContDiff ℝ ∞ ρ := contDiff_phiRadius I α hα hJ v
   have hχ_cd : ContDiff ℝ ∞ χ := hσ_cd.sub hρ_cd
   have hy_u : y.u = rShiftCylinder I χ hχ_cd x.u :=
     SmoothCylinder.ext (funext fun q ↦ by
@@ -284,10 +281,10 @@ theorem phi_comp_psi
   -- Asymptotic decay `lim_{s → ±∞} χ(s) = 0`
   have hχ_top : Tendsto χ atTop (𝓝 0) := by
     simpa [χ] using (tendsto_shiftAngle_atTop hα hJ x.isSol x.finiteEnergy).sub
-      (tendsto_phiRadius_atTop hα hJ v hv_b2)
+      (tendsto_phiRadius_atTop hα hJ v)
   have hχ_bot : Tendsto χ atBot (𝓝 0) := by
     simpa [χ] using (tendsto_shiftAngle_atBot hα hJ x.isSol x.finiteEnergy).sub
-      (tendsto_phiRadius_atBot hα hJ v hv_b2)
+      (tendsto_phiRadius_atBot hα hJ v)
   have hχ_c2 : ContDiff ℝ 2 χ := hχ_cd.of_le (by norm_num : (2 : ℕ∞ω) ≤ (∞ : ℕ∞ω))
   have hχ_zero : ∀ s : ℝ, χ s = 0 := by
     intro s
@@ -322,32 +319,71 @@ theorem phi_comp_psi
     rw [h0fun, deriv_const, sub_zero]
   exact ModuliSpace1.ext hy_u_eq hy_τ_eq
 
-/-- **Theorem A (`arXiv:2202.00281`, equivalence)**: `Ψ` and `Φ` restrict to mutually inverse
-bijections between `{x ∈ ℳ₁ : b_{Ψ(x)} ∈ L²(ℝ)}` and `{v ∈ ℳ₂ : b_v ∈ L²(ℝ)}`. -/
-def theorem_A_equiv
+/-- **Theorem A (`arXiv:2202.00281`, equivalence)**: `Ψ : ℳ₁ → ℳ₂` and `Φ : ℳ₂ → ℳ₁` are
+mutually inverse bijections between `ModuliSpace1 I α J` and `ModuliSpace2 I α J`. -/
+def theoremAEquiv
     {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J) :
-    {x : ModuliSpace1 I α J // MemLp (areaSlope I α (psiMap I hα hJ x).v) 2 volume} ≃
-      {v : ModuliSpace2 I α J // MemLp (areaSlope I α v.v) 2 volume} where
-  toFun x := ⟨psiMap I hα hJ x.1, x.2⟩
-  invFun v := ⟨phiMap I α hα hJ v.1 v.2, by
-    have h := psi_comp_phi hα hJ v.1 v.2
-    change MemLp (areaSlope I α (psiMap I hα hJ (phiMap I α hα hJ v.1 v.2)).v) 2 volume
-    rw [h]
-    exact v.2⟩
-  left_inv x := Subtype.ext (phi_comp_psi hα hJ x.1 x.2)
-  right_inv v := Subtype.ext (psi_comp_phi hα hJ v.1 v.2)
+    ModuliSpace1 I α J ≃ ModuliSpace2 I α J where
+  toFun := psiMap I hα hJ
+  invFun := phiMap I α hα hJ
+  left_inv := phi_comp_psi hα hJ
+  right_inv := psi_comp_phi hα hJ
 
-/-- **Theorem A (`arXiv:2202.00281`, bijectivity)**: `Ψ` induces a bijection from
-`{x ∈ ℳ₁ : b_{Ψ(x)} ∈ L²(ℝ)}` onto `{v ∈ ℳ₂ : b_v ∈ L²(ℝ)}`. -/
+/-- **Theorem A (`arXiv:2202.00281`, bijectivity)**: `Ψ : ℳ₁ → ℳ₂` is a bijection from
+`ModuliSpace1 I α J` onto `ModuliSpace2 I α J`. -/
 theorem theorem_A_bijection
     {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J) :
-    Function.Bijective (theorem_A_equiv hα hJ) :=
-  (theorem_A_equiv hα hJ).bijective
+    Function.Bijective (psiMap I hα hJ) :=
+  (theoremAEquiv hα hJ).bijective
 
 end MainProof
+
+/-- Unconditional non-vacuity witness showing that `ModuliSpace1`, `ModuliSpace2`, and the
+`Theorem A` equivalence `theoremAEquiv` are nonempty on `(ℝ³, α_std, stdSFTLikeFamily)`. -/
+private example :
+    Nonempty (ModuliSpace1 𝓘(ℝ, ℝ × ℝ × ℝ) standardContactForm stdSFTLikeFamily) ∧
+      Nonempty (ModuliSpace2 𝓘(ℝ, ℝ × ℝ × ℝ) standardContactForm stdSFTLikeFamily) := by
+  let u₀ : SmoothCylinder (𝓘(ℝ).prod 𝓘(ℝ, ℝ × ℝ × ℝ)) (ℝ × (ℝ × ℝ × ℝ)) :=
+    { toFun := fun _ ↦ (0, (0, 0, 0))
+      smooth := contMDiff_const
+      periodic := fun _ _ ↦ rfl }
+  have hds : ∀ p, u₀.ds p = 0 := fun p ↦ by
+    rw [SmoothCylinder.ds_def]
+    change (mfderiv (𝓘(ℝ).prod 𝓘(ℝ)) (𝓘(ℝ).prod 𝓘(ℝ, ℝ × ℝ × ℝ))
+      (fun _ ↦ ((0, (0, 0, 0)) : ℝ × (ℝ × ℝ × ℝ))) p) (1, 0) = 0
+    rw [mfderiv_const]
+    rfl
+  have hdt : ∀ p, u₀.dt p = 0 := fun p ↦ by
+    rw [SmoothCylinder.dt_def]
+    change (mfderiv (𝓘(ℝ).prod 𝓘(ℝ)) (𝓘(ℝ).prod 𝓘(ℝ, ℝ × ℝ × ℝ))
+      (fun _ ↦ ((0, (0, 0, 0)) : ℝ × (ℝ × ℝ × ℝ))) p) (0, 1) = 0
+    rw [mfderiv_const]
+    rfl
+  have hmean : ∀ s : ℝ, (u₀.slice s).meanValue symplectizationHam = 0 := fun s ↦ by
+    rw [SmoothLoop.meanValue_def]
+    simp [u₀, SmoothCylinder.slice_apply, symplectizationHam_def]
+  have hpde : ∀ s t : ℝ, u₀.ds (s, t) + stdSFTLikeFamily t (u₀ (s, t))
+      (u₀.dt (s, t) - (0 : ℝ) • symplectizationHamField 𝓘(ℝ, ℝ × ℝ × ℝ)
+        standardContactForm (u₀ (s, t))) = 0 := fun s t ↦ by
+    rw [hds, hdt, zero_smul, sub_zero]
+    simp
+  have henergy : Integrable (symplectizationSliceEnergy 𝓘(ℝ, ℝ × ℝ × ℝ)
+      standardContactForm stdSFTLikeFamily u₀) volume := by
+    have hzero : symplectizationSliceEnergy 𝓘(ℝ, ℝ × ℝ × ℝ)
+        standardContactForm stdSFTLikeFamily u₀ = fun _ ↦ 0 := funext fun s ↦ by
+      rw [symplectizationSliceEnergy_def]
+      simp [hds]
+    rw [hzero]
+    exact integrable_zero ℝ ℝ volume
+  refine ⟨⟨⟨u₀, fun _ ↦ 0, ⟨contDiff_const, hpde, fun s ↦ by simp [hmean s]⟩,
+    ⟨henergy, ?_⟩⟩⟩, ⟨⟨u₀, fun _ ↦ 0, ⟨contDiff_const, hpde, hmean⟩, ⟨henergy⟩⟩⟩⟩
+  simp
+
+attribute [nolint defsWithUnderscore]
+  theoremAEquiv
 
 end Papers.arxiv_2202_00281

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Brissette, Andy Huang, George
-   Slota, "Parallel coarsening of graph data with spectral guarantees", arXiv:2204.11757,
+   Slota, "Parallel coarsening of graph data with spectral guarantees", arXiv:2204.11757 (v1),
    https://arxiv.org/abs/2204.11757. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2204_11757.Defs
-public import Papers.arxiv_2204_11757.SpectralLift
+import Papers.arxiv_2204_11757.SpectralLift
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Polynomial.Basic
@@ -23,13 +23,13 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Adjacent-Pair Counterexample to Literal Theorem 1 (`arXiv:2204.11757`)
+# Adjacent-Pair Counterexample to Literal Theorem 1 (`arXiv:2204.11757v1`)
 
 This module constructs a 5-vertex loopless, connected, positive integer-weighted graph
 `adjCounterexampleGraph` whose merged vertices `0` and `1` are adjacent (`w(0, 1) = 1 > 0`) and
 have equal degrees `d_0 = d_1 = 16`, with `‖w_0/d_0 - w_1/d_1‖_1 = 1/4` and exact spectral shift
-`‖Λ - Λ̂‖_∞ ≥ (1 + √65) / 32 > 1/4`, disproving literal Theorem 1 (`thm:approx1`,
-`main.tex:113-116`) even when restricted to edge merges.
+`‖Λ - Λ̂‖_∞ ≥ (1 + √65) / 32 > 1/4`, disproving literal Theorem 1 (`main.tex:113-116`) even when
+restricted to edge merges.
 -/
 
 public section
@@ -45,6 +45,7 @@ section AdjacentCounterexample
 /-- A 5-vertex loopless, symmetric, positive integer-weighted connected graph with adjacent hubs
 `0` and `1`: `w(0, 1) = 1`, `w(0, 2) = w(1, 2) = 14`, `w(0, 3) = w(1, 4) = 1`, equal hub degrees
 `d_0 = d_1 = 16`, `‖w_0/d_0 - w_1/d_1‖_1 = 1/4`, and `‖Λ - Λ̂‖_∞ = (1 + √65)/32 > 1/4`. -/
+@[nolint defsWithUnderscore]
 def adjCounterexampleGraph : SymmetricWeightGraph (Fin 5) where
   weight u v :=
     match u.val, v.val with
@@ -54,6 +55,16 @@ def adjCounterexampleGraph : SymmetricWeightGraph (Fin 5) where
     | _, _ => 0
   weight_nonneg u v := by fin_cases u <;> fin_cases v <;> norm_num
   weight_symm u v := by fin_cases u <;> fin_cases v <;> rfl
+
+/-- Edge-weight evaluation formula for `adjCounterexampleGraph`. -/
+theorem adjCounterexampleGraph_weight (u v : Fin 5) :
+    adjCounterexampleGraph.weight u v =
+      match u.val, v.val with
+      | 0, 1 | 1, 0 => 1
+      | 0, 2 | 2, 0 | 1, 2 | 2, 1 => 14
+      | 0, 3 | 3, 0 | 1, 4 | 4, 1 => 1
+      | _, _ => 0 := by
+  fin_cases u <;> fin_cases v <;> rfl
 
 /-- `adjCounterexampleGraph` is connected. -/
 theorem adjCounterexampleGraph_connected : adjCounterexampleGraph.Connected := by
@@ -311,7 +322,7 @@ private lemma adjCounterexampleGraph_liftPair_normAdjMatrix_eq :
     simp [hsq2, hsq7] <;>
     norm_num
 
-/-- **Adjacent-pair disproof of literal Theorem 1 (`thm:approx1`, `main.tex:113-116`)**:
+/-- **Adjacent-pair disproof of literal Theorem 1 (`main.tex:113-116`)**:
 even when the merged vertices `0` and `1` are **adjacent** (`w(0, 1) = 1 > 0`) in a 5-vertex
 loopless connected integer-weighted graph with equal hub degrees `d_0 = d_1 = 16`, we have
 `‖w_0/d_0 - w_1/d_1‖_1 = 1/4`, yet `‖Λ - Λ̂‖_∞ ≥ (1 + √65) / 32 > 1/4`. -/

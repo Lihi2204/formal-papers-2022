@@ -14,15 +14,14 @@ public import Papers.arxiv_2205_02749.Coloring
 public import Mathlib.Logic.Relation
 
 /-!
-# Syntax-Colored Proof Search, AST Polynomial Termination, and Errata Counterexamples
+# Syntax-Colored Proof Search, AST Polynomial Termination, and Discrepancy Analysis
 
 Formalizes the syntax-colored proof-search step relation `ColoredProofStep` and total algorithms
-`coloredProofSearch` and `coloredProve` corresponding literally to Algorithms 1–3 on `Formula.pcs`,
+`coloredProofSearch` and `coloredProve` corresponding literally to Algorithms 1–2 on `Formula.pcs`,
 proves polynomial termination in structural AST complexity
 (`coloredProofSearch_steps_le_astComplexity`) and counter-model soundness of failed colored proof
-search (`not_valid_of_coloredProofSearch_false`), and establishes genuine-carrier counterexamples
-documenting the two statement discrepancies in the syntax-tree coloring formulation when read
-literally with `Formula.pcs` and `Formula.sufoCard`.
+search (`not_valid_of_coloredProofSearch_false`), supporting the genuine-carrier counterexamples
+in `Errata.lean` for the literal `Formula.pcs` and `Formula.sufoCard` discrepancies.
 
 ## Main declarations
 
@@ -36,13 +35,12 @@ literally with `Formula.pcs` and `Formula.sufoCard`.
 
 ## Source correspondence
 
-- `alg1.tex`,
-  `alg2.tex`, and
-  `alg3.tex`: `ColoredProofStep`, `coloredProofSearch`,
+- `alg1.tex` (Algorithm 1, lines 3--11), `alg2.tex` (Algorithm 2 Part I, lines 3--41), and
+  `alg3.tex` (Algorithm 2 Part II, lines 4--36): `ColoredProofStep`, `coloredProofSearch`,
   `coloredProve`.
-- `proof-search.tex` ( item 2, lines
-  239--282): `not_valid_of_coloredProofSearch_false`.
-- `proof-search.tex`:
+- `proof-search.tex` (Theorem 3, item 2, lines 239--282):
+  `not_valid_of_coloredProofSearch_false`.
+- `proof-search.tex` (Theorem 4, lines 322--330):
   `coloredProofSearch_steps_le_astComplexity`.
 
 ## Formalization Notes
@@ -881,7 +879,7 @@ theorem coloredProve_eq_true_iff [Fintype S] [DecidableEq P] [DecidableEq S]
       ∀ φc ∈ I.succedent.pcs,
         (coloredProofSearch star (ColoredSequent.initial I.antecedent φc)).1 = true := by
   classical
-  rw [coloredProve_def, decide_eq_true_eq]
+  rw [coloredProve_def star I, decide_eq_true_eq]
 
 @[simp]
 theorem coloredProve_eq_false_iff [Fintype S] [DecidableEq P] [DecidableEq S]
@@ -889,7 +887,7 @@ theorem coloredProve_eq_false_iff [Fintype S] [DecidableEq P] [DecidableEq S]
     coloredProve star I = false ↔
       ∃ φc ∈ I.succedent.pcs,
         (coloredProofSearch star (ColoredSequent.initial I.antecedent φc)).1 = false := by
-  rw [← Bool.not_eq_true, coloredProve_eq_true_iff]; push Not; simp
+  rw [← Bool.not_eq_true, coloredProve_eq_true_iff star I]; push Not; simp
 
 theorem coloredProofSearch_reaches [Fintype S] [DecidableEq P] [DecidableEq S]
     (star : S) (Φ : ColoredSequent P S) :

@@ -38,8 +38,8 @@ exact correspondence specifications with `I.normalizeStar star` and `ReachInGamm
 
 ## Source correspondence
 
-- `proof-search.tex` ( and
-   item 3): polynomial-time representation of normalized
+- `proof-search.tex` (Theorem 4, lines 318--351, and
+  Corollary 1, item 3, lines 354--366): polynomial-time representation of normalized
   sharpening reachability and succedent subformula structure.
 
 ## Formalization Notes
@@ -1134,7 +1134,7 @@ private lemma getD_antAdjMat_iff (S : Type) [Fintype S] (I : StandpointImplicati
 
 lemma length_normReach (S : Type) [Fintype S] (star : S) (I : StandpointImplication ℕ S) :
     (simTables S star I).normReach.length = Fintype.card S := by
-  rw [simTables_def, simTablesOfBits_def]; dsimp only [normReachOf]; simp
+  rw [simTables_def S star I, simTablesOfBits_def]; dsimp only [normReachOf]; simp
 
 theorem normReach_getD_iff (S : Type) [Fintype S] (star : S) (I : StandpointImplication ℕ S)
     {s : ℕ} (hs : s < Fintype.card S) :
@@ -1152,7 +1152,7 @@ theorem normReach_getD_iff (S : Type) [Fintype S] (star : S) (I : StandpointImpl
 
 lemma length_reachMat (S : Type) [Fintype S] (star : S) (I : StandpointImplication ℕ S) :
     (simTables S star I).reachMat.length = Fintype.card S * Fintype.card S := by
-  rw [simTables_def, simTablesOfBits_def]; exact length_transClosureMat _ _
+  rw [simTables_def S star I, simTablesOfBits_def]; exact length_transClosureMat _ _
 
 theorem reachMat_getD_iff (S : Type) [Fintype S] (star : S) (I : StandpointImplication ℕ S)
     {a b : ℕ} (ha : a < Fintype.card S) (hb : b < Fintype.card S) :
@@ -1227,7 +1227,7 @@ theorem reachMat_getD_iff (S : Type) [Fintype S] (star : S) (I : StandpointImpli
 theorem astLen_encodeStandpointImplication (S : Type) [Fintype S]
     (I : StandpointImplication ℕ S) :
     astLen (Fintype.card S) (encodeStandpointImplication S I) = I.succedent.astSize := by
-  rw [astLen_def, nthUnaryToken_encodeStandpointImplication,
+  rw [astLen_def, nthUnaryToken_encodeStandpointImplication S I,
     StandpointImplication.encodingTokens_def, List.append_assoc, List.getD_eq_getElem?_getD,
     List.getElem?_append_right (by simp)]
   simp
@@ -1403,7 +1403,7 @@ theorem isEndMat_getD_iff (S : Type) [Fintype S] (star : S) (I : StandpointImpli
 
 lemma length_eqMat (S : Type) [Fintype S] (star : S) (I : StandpointImplication ℕ S) :
     (simTables S star I).eqMat.length = I.succedent.astSize * I.succedent.astSize := by
-  rw [simTables_def, simTablesOfBits_def]; dsimp only [eqMatOf]
+  rw [simTables_def S star I, simTablesOfBits_def]; dsimp only [eqMatOf]
   simp [astLen_encodeStandpointImplication]
 
 theorem eqMat_getD_iff (S : Type) [Fintype S] (star : S) (I : StandpointImplication ℕ S)

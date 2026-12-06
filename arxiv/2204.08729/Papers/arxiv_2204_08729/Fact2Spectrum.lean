@@ -27,7 +27,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 # Linearization, Resolvent Estimates, Spectral Gaps, and Eigenmodes for Delay Systems
 
 Supporting finite-dimensional linear and nonlinear delay-differential-equation machinery for
-Fact 2 (`\label{eq:characteristic_equation_general_linearized}`) of Kapica and Zawiski,
+Fact 2 (Eq. (5)) of Kapica and Zawiski,
 *Conditions for asymptotic stability of first order scalar differential-difference equation with
 complex coefficients*, `arXiv:2204.08729` (2022-10-24).
 
@@ -53,7 +53,7 @@ complex coefficients*, `arXiv:2204.08729` (2022-10-24).
 * `Kapica_Zawiski_roots_2022.10.24_arxiv.tex` (`arXiv:2204.08729`):
   - L127-134: partial Jacobians `A = J_1 f(x_0, x_0)`, `B = J_2 f(x_0, x_0)`, and linearization
     remainder.
-  - `\label{eq:characteristic_equation_general_linearized}` (L142-152): characteristic equation
+  - Eq. (5) (L142-152): characteristic equation
     $\det[sI - A - B e^{-s\tau}] = 0$ and spectral/resolvent tools for stability and instability.
 -/
 
@@ -69,6 +69,7 @@ namespace Papers.arxiv_2204_08729
 section PartialJacobians
 
 /-- Embed a real `n × n` matrix into `Matrix (Fin n) (Fin n) ℂ` entrywise. -/
+@[nolint defsWithUnderscore]
 def toComplexMatrix {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℂ :=
   M.map Complex.ofReal
 
@@ -84,6 +85,7 @@ theorem toComplexMatrix_apply {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (i j : 
   unfold toComplexMatrix; rfl
 
 /-- First partial Jacobian matrix $A = J_1 f(x_0, x_0)$ of $f$ at $(x_0, x_0)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def jacobianFst {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x₀ : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
@@ -108,6 +110,7 @@ theorem toEuclideanLin_jacobianFst {n : ℕ}
   exact Matrix.toLin_toMatrix _ _ _
 
 /-- Second partial Jacobian matrix $B = J_2 f(x_0, x_0)$ of $f$ at $(x_0, x_0)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def jacobianSnd {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x₀ : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℝ :=
@@ -132,6 +135,7 @@ theorem toEuclideanLin_jacobianSnd {n : ℕ}
   exact Matrix.toLin_toMatrix _ _ _
 
 /-- Complexification of the first partial Jacobian matrix `jacobianFst`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jacobianFstC {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x₀ : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℂ :=
@@ -153,6 +157,7 @@ theorem jacobianFstC_apply {n : ℕ}
   rw [jacobianFstC_def, toComplexMatrix_apply]
 
 /-- Complexification of the second partial Jacobian matrix `jacobianSnd`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jacobianSndC {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x₀ : EuclideanSpace ℝ (Fin n)) : Matrix (Fin n) (Fin n) ℂ :=
@@ -175,6 +180,7 @@ theorem jacobianSndC_apply {n : ℕ}
 
 /-- Nonlinear linearization remainder $g(u, v) = f(x_0 + u, x_0 + v) - A u - B v$ around an
 equilibrium $x_0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonlinearRemainder {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (x₀ u v : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
@@ -1383,6 +1389,22 @@ theorem exists_real_linear_mode {n : ℕ} (hn : 0 < n) {τ : ℝ}
           gcongr
           dsimp [Mφ]
           linarith
+
+/-- Every nonempty real linear delay system (`[NeZero n]`, `0 ≤ τ`) admits a nontrivial global
+solution `IsDDESolution` with `x (-1) ≠ 0`. -/
+theorem exists_nontrivial_linear_DDESolution {n : ℕ} [NeZero n]
+    (Aℝ Bℝ : Matrix (Fin n) (Fin n) ℝ) {τ : ℝ} (hτ : 0 ≤ τ) :
+    ∃ x : ℝ → EuclideanSpace ℝ (Fin n),
+      x (-1) ≠ 0 ∧
+      IsDDESolution (fun u v ↦ Matrix.toEuclideanLin Aℝ u + Matrix.toEuclideanLin Bℝ v) τ x := by
+  obtain ⟨s₀, hs₀⟩ :=
+    exists_characteristicDet_eq_zero (toComplexMatrix Aℝ) (toComplexMatrix Bℝ) hτ
+  obtain ⟨φ, hφ_ne, hφ_deriv, _⟩ :=
+    exists_real_linear_mode (Nat.pos_of_ne_zero (NeZero.ne n)) Aℝ Bℝ hs₀
+  refine ⟨φ, hφ_ne, ?_⟩
+  rw [isDDESolution_iff]
+  exact ⟨(continuous_iff_continuousAt.mpr fun t ↦ (hφ_deriv t).continuousAt).continuousOn,
+    fun t _ ↦ (hφ_deriv t).hasDerivWithinAt⟩
 
 end RootAndMode
 

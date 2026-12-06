@@ -94,7 +94,7 @@ counterexamples, are documented in [Formalization Notes](#formalization-notes) a
   unregularized parameterized in-class Nash equilibrium definitions (`IsFAHetInClassEpsNashMG`),
   existence and policy-space uniqueness (`lemma_exist_para_NE_FA_het`), and canonical bridge to
   `ProbabilityTheory.mgOptimalValue` (`mgFAHetOptValue_eq_mgOptimalValue_of_const`).
-- [`MarkovGamesFAHetAlgo.lean`](Papers/arxiv_2210_12812/MarkovGamesFAHetAlgo.lean): Appendix E.2 — Algorithm 4
+- [`MarkovGamesFAHetAlgo.lean`](Papers/arxiv_2210_12812/MarkovGamesFAHetAlgo.lean): Appendix E.2 — Algorithm 7
   (`alg:markov_game_func`, `faHetMGONPGIter`) restricting inner FA ONPG updates to active states
   (`faHetActiveCount`), inductive $Q$-box contraction (`faHetMGONPG_Q_bound_and_err`), and
   state-varying parameter error decomposition (`faHetMGONPG_param_decomp`).
@@ -129,7 +129,7 @@ location and links to a compiling machine-checked witness in
    $\tau \ge 0$ using $\theta_1 = (0, \log 4)$ and $\theta_2 = (0, \log 16)$ for the regularized
    case.
 
-2. **Sign of the partition-function term in the vanilla NPG $\nu$-update (Eq. (4),
+2. **Sign of the partition-function term in the vanilla NPG $\nu$-update (Eq. (2.6),
    `Formulation.tex` line 74, `arXiv:2210.12812v1`)**:
    Substituting $\log h_{\nu_t}(b) = \nu_t(b) - \log \sum_{b'} e^{\nu_t(b')}$ into the ascent step
    $\nu_{t+1} = \nu_t + \eta F_\nu^\dagger(\nu_t) \nabla_\nu f_\tau(\theta_t, \nu_t)
@@ -154,7 +154,7 @@ location and links to a compiling machine-checked witness in
 4. **Matrix norm in the $\ell^2$ parameter bounds of Theorem B.6 and Theorem 3.4
    (`Appendix.tex` lines 239 and 414, `arXiv:2210.12812v1`)**:
    With $\|Q\|_\infty = \max_{a,b} |Q_{a,b}|$ (per the paper's notation paragraph,
-   `Introduction.tex` line 79), the inequality
+   `Introduction.tex` line 74), the inequality
    $\|Q (h^\star - h)\|_2^2 \le \|Q\|_\infty^2 \|h^\star - h\|_1^2$ omits an action-space
    dimension factor (`erratum_l2_maxNorm_missing_dim`). In `TabularMatrixMWU.lean` and
    `TabularMatrixONPG.lean`, we formalize both the repaired $\ell^2$ bounds using $\|Q\|_F^2$ or
@@ -217,3 +217,39 @@ location and links to a compiling machine-checked witness in
    `l2NormSq_onpgFALimit_sub_le`, `thm_Markov_game_convergence`,
    `thm_Markov_game_convergence_func_uniform`, and `thm_Markov_game_convergence_func` establish
    the repaired $1/\tau^2$ sensitivity and resulting logarithmic outer-loop complexity.
+
+10. **Lipschitzness step in Corollary 5.5 and Corollary D.9 (`Appendix.tex` lines 992–994 and
+    1272–1282, `arXiv:2210.12812v1`)**:
+    In `Appendix.tex` lines 992–994, the proof states that $f_i^\tau(g) = f_i(g) - \tau \mathcal{H}(g_i)$
+    is Lipschitz on $\Delta^N$ because it is continuous on a compact domain. However, Shannon
+    entropy is not globally Lipschitz near the boundary of $\Delta$, and Assumption 5.1
+    (`General_Monotone.tex` lines 16–24) only constrains the partial gradients
+    $F_i = \nabla_{g_i} f_i$ (`IsPseudoGradientOn`), which does not imply Lipschitzness of $f_i$
+    (`erratum_monotone_entropy_not_lipschitz`). `MonotoneGamesCore.lean`
+    (`unilateral_gap_le_of_regNE_of_smooth`) and `MonotoneGamesExt.lean` (`cor_small_tau_N_player`,
+    `cor_fa_small_tau_N_player`) bypass both gaps via a cross-player difference and mean-value
+    decomposition using solely Assumption 5.1 (yielding the explicit pseudo-gradient bound
+    `monotoneGradBound F L` in place of any unstated cost-Lipschitz hypothesis, while
+    `unilateral_gap_le_of_regNE` in `MonotoneGamesExt.lean` also records the bound under an
+    explicit `IsLipschitzCosts` assumption).
+
+11. **Cost/reward and entropy sign normalization in Markov games (`Markov.tex` lines 24, 52, 173,
+    182, 189, 249 and `Appendix.tex` lines 1602, 1684, 1727, 1741–1767, `arXiv:2210.12812v1`)**:
+    Section 6 and Appendix E mix opposite sign conventions across equations: `Markov.tex` line 24
+    describes $r$ as a reward of Player 1 while stating that Player 1 minimizes and Player 2
+    maximizes ($V_\tau^\star = \min_\theta \max_\nu V_\tau^{\theta,\nu}$, `Markov.tex` line 182),
+    `Markov.tex` line 52 prints the reversed inequality $V^{g, h^\star}(s) \le V^{g^\star, h^\star}(s) \le V^{g^\star, h}(s)$,
+    Eq. (6.4) (`Markov.tex` line 173) writes $r_t - \tau \log g_\theta + \tau \log h_\nu$ (whose
+    expectation $g^\top r h + \tau \mathcal{H}(g) - \tau \mathcal{H}(h)$ flips the entropy signs
+    relative to $x^\top Q y - \tau \mathcal{H}(x) + \tau \mathcal{H}(y)$ in Eq. (2.4) and
+    `Appendix.tex` line 1334), Eq. (6.6) (`Markov.tex` line 189) sets
+    $f_\tau := -g^\top Q h - \tau \mathcal{H}(g) + \tau \mathcal{H}(h)$ while `Markov.tex` line 249
+    updates $Q_{t+1} = r + \gamma \mathbb{E}[f_\tau]$ vs. $r + \gamma \mathbb{E}[-f_\tau]$ in
+    `Appendix.tex` lines 1602 and 1684, and `Appendix.tex` lines 1727 and 1741–1767 switch to
+    $\max_{\theta_s}\min_{\nu_s}$ with $V^{\theta^\star, \nu} \ge V^\star \ge V^{\theta, \nu^\star}$
+    (`erratum_markov_sign_inconsistency`). Consistent with Eq. (2.4), `Markov.tex` lines 24 and 182,
+    and `Appendix.tex` lines 1321, 1334, 1454–1455, and 1657, `MarkovGamesCore.lean`
+    (`ZeroSumMarkovGame`, `mgValue`, `mgBellmanOp`, `mgOptPolicy_saddle`, `IsParamEpsNashMG`) and
+    all downstream Markov-game modules adopt the uniform min–max cost convention ($r$ as stage
+    cost paid by Player 1 to Player 2, $f_\tau(Q; g, h) = g^\top Q h - \tau \mathcal{H}(g) + \tau \mathcal{H}(h)$,
+    and $V_\tau^{g, h}$ with stage integrand $r_t + \tau \log g - \tau \log h$).

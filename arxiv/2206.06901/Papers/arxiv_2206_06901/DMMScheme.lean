@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Geoffrey McGregor, Andy T. S. Wan,
    "Improving sampling efficacy on high dimensional distributions with thin high density regions
-   using Conservative Hamiltonian Monte Carlo", arXiv:2206.06901,
+   using Conservative Hamiltonian Monte Carlo", arXiv:2206.06901v2,
    https://arxiv.org/abs/2206.06901, DOI: https://doi.org/10.1093/pnasnexus/pgag178. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -50,49 +50,42 @@ implicit solver, and global existence-uniqueness for the quartic generalized Gau
 
 ## Source correspondence
 
-* `main.tex`:
-  * Section 1.1 (`\label{Background}`, `\eqref{Hamiltonian}`, `\eqref{Hamil}`, `\eqref{Leapfrog}`):
-    reuses `ProbabilityTheory.hmcKineticEnergy`, `ProbabilityTheory.separableHamiltonian`,
-    `ProbabilityTheory.IsHamiltonianTrajectory`, `ProbabilityTheory.momentumFlip`, and
-    `ProbabilityTheory.leapfrogTrajectory` from
+* `CHMC-main.tex` (Section 1, lines 94–99 and 128–131) and `SI.pdf`:
+  * Separable Hamiltonian background: reuses `ProbabilityTheory.hmcKineticEnergy`,
+    `ProbabilityTheory.separableHamiltonian`, `ProbabilityTheory.IsHamiltonianTrajectory`,
+    `ProbabilityTheory.momentumFlip`, and `ProbabilityTheory.leapfrogTrajectory` from
     `PaperLib.Probability.MonteCarlo.Leapfrog.Basic`.
-  * Section 2.1 (`\eqref{hat}`): `dmmUpperSplice`, `dmmUpperSplice_def`, `dmmUpperSplice_apply`,
-    `dmmUpperSplice_zero`, `dmmUpperSplice_last`, `dmmLowerSplice`, `dmmLowerSplice_def`,
-    `dmmLowerSplice_apply`, `dmmLowerSplice_zero`, `dmmLowerSplice_last`,
+  * `SI.pdf` Section E.1 (Eq. (19), p. 5): `dmmUpperSplice`, `dmmUpperSplice_def`,
+    `dmmUpperSplice_apply`, `dmmUpperSplice_zero`, `dmmUpperSplice_last`, `dmmLowerSplice`,
+    `dmmLowerSplice_def`, `dmmLowerSplice_apply`, `dmmLowerSplice_zero`, `dmmLowerSplice_last`,
     `dmmLowerSplice_eq_dmmUpperSplice_swap`, `dmmUpperSplice_succ_sub_castSucc`,
     `dmmLowerSplice_castSucc_sub_succ`, `dmmUpperSplice_add_dmmLowerSplice`,
-    `dmmUpperSplice_succ_add_castSucc_add_dmmLowerSplice`.
-  * Section 2.2 (`\eqref{F}`) & Appendix A.1 (`\label{app:calc DMM Scheme}`,
-    `\eqref{GenCHMCScheme}`): `dmmUpperSlice`, `dmmLowerSlice`, `dmmForce`, `dmmForce_def`,
-    `dmmForce_apply`, `dmmUpperSlice_apply_left`, `dmmUpperSlice_apply_right`,
-    `dmmLowerSlice_apply_left`, `dmmLowerSlice_apply_right`,
+    `dmmUpperSplice_succ_add_castSucc_add_dmmLowerSplice`, `dmmUpperSlice`, `dmmLowerSlice`,
+    `dmmForce`, `dmmForce_def`, `dmmForce_apply`, `dmmUpperSlice_apply_left`,
+    `dmmUpperSlice_apply_right`, `dmmLowerSlice_apply_left`, `dmmLowerSlice_apply_right`,
     `dmmLowerSlice_eq_dmmUpperSlice_swap`, `dmmForce_apply_of_ne`, `sub_mul_dmmForce_apply`,
     `inner_sub_dmmForce`, `dmmForce_swap`, `dmmForce_self`, `dmmForce_self_of_differentiableAt`,
     `dmmForce_hmcKineticEnergy`, `dmmForce_hmcKineticEnergy_apply`.
-  * Section 2.1 (`\eqref{CHMCScheme}`), Lemma 2.1 (`\label{ep proof}`), Appendix A.2
-    (`\label{app:ep proof}`): `IsDMMStep`, `isDMMStep_def`, `isDMMStep_iff_forall_coord`,
-    `separableHamiltonian_eq_of_isDMMStep`, `separableHamiltonian_dmmMap`,
-    `separableHamiltonian_iterate_dmmMap`.
-  * Lemma 2.2 (`\label{Rrev}`), Appendix A.3 (`\label{app:Rrev}`, `\eqref{PsiInv}`,
-    `\eqref{Rev}`): `isDMMStep_momentumFlip_iff`, `isDMMStep_neg_step_iff`,
-    `momentumFlip_comp_of_forall_isDMMStep_iff`,
+  * `SI.pdf` Section F (Lemma 2, p. 5): `IsDMMStep`, `isDMMStep_def`,
+    `isDMMStep_iff_forall_coord`, `separableHamiltonian_eq_of_isDMMStep`,
+    `separableHamiltonian_dmmMap`, `separableHamiltonian_iterate_dmmMap`.
+  * `SI.pdf` Section G (Lemma 4, p. 6): `isDMMStep_momentumFlip_iff`,
+    `isDMMStep_neg_step_iff`, `momentumFlip_comp_of_forall_isDMMStep_iff`,
     `leftInverse_momentumFlip_comp_of_forall_isDMMStep_iff`,
     `rightInverse_momentumFlip_comp_of_forall_isDMMStep_iff`,
     `bijective_of_forall_isDMMStep_iff`, `dmmMap`, `dmmMap_def`, `isDMMStep_dmmMap_of_exists`,
-    `dmmMap_eq_iff_isDMMStep`,
-    `momentumFlip_comp_dmmMap_comp_momentumFlip_comp_dmmMap`.
-  * Corollary 2.3 (`\label{Rrev comp}`), Appendix A.4 (`\label{app:Rrev comp}`):
-    `comp_iterate_comp_eq_id_of_involutive`, `bijective_of_comp_involutive`,
+    `dmmMap_eq_iff_isDMMStep`, `momentumFlip_comp_dmmMap_comp_momentumFlip_comp_dmmMap`.
+  * `SI.pdf` Section H (Corollary 1, p. 6): `comp_iterate_comp_eq_id_of_involutive`,
+    `bijective_of_comp_involutive`,
     `momentumFlip_comp_iterate_dmmMap_comp_momentumFlip_comp_iterate`.
-  * Section 3.1 (`\eqref{FPI}`): `dmmFixedPointStep`, `dmmFixedPointStep_def`,
+  * `SI.pdf` Section J (p. 8): `dmmFixedPointStep`, `dmmFixedPointStep_def`,
     `isFixedPt_dmmFixedPointStep_iff`, `lipschitzWith_dmmFixedPointStep`,
     `contractingWith_dmmFixedPointStep`, `existsUnique_isDMMStep_of_contractingWith`,
     `existsUnique_isDMMStep_of_lipschitzWith`,
-    `tendsto_iterate_dmmFixedPointStep_of_contractingWith`,
-    `tendsto_iterate_dmmFixedPointStep`,
+    `tendsto_iterate_dmmFixedPointStep_of_contractingWith`, `tendsto_iterate_dmmFixedPointStep`,
     `dist_iterate_dmmFixedPointStep_dmmMap_le_of_contractingWith`,
     `dist_iterate_dmmFixedPointStep_dmmMap_le`.
-  * Section 4.1 (`\label{sec:numerics}`, `\eqref{eq:CHMCQuad}`): `quarticPotential`,
+  * `CHMC-main.tex` (line 169) and `SI.pdf` Section L (Eq. (36), p. 10): `quarticPotential`,
     `quarticPotential_def`, `dmmForce_quarticPotential`, `dmmForce_quarticPotential_apply`,
     `isDMMStep_one_quarticPotential_iff`, `existsUnique_isDMMStep_one_quarticPotential`,
     `isDMMStep_dmmMap_one_quarticPotential`, `dmmMap_one_quarticPotential_eq_iff`,
@@ -100,7 +93,7 @@ implicit solver, and global existence-uniqueness for the quartic generalized Gau
 
 -/
 
-@[expose] public section
+public section
 
 open Filter InnerProductSpace NNReal ProbabilityTheory
 open scoped RealInnerProductSpace Topology
@@ -113,15 +106,16 @@ section OrderedSplices
 
 /-- Upper coordinate splice $\hat{\boldsymbol{Q}}^k \in \ell^2(\mathrm{Fin}\, d)$ taking $Q_j$ on
 the first $k$ coordinates (`j.val < k.val`) and $q_j$ on the remaining coordinates. -/
+@[expose, nolint defsWithUnderscore]
 def dmmUpperSplice {d : ℕ} (q Q : EuclideanSpace ℝ (Fin d)) (k : Fin (d + 1)) :
     EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun j ↦ if j.val < k.val then Q j else q j
 
-/-- Definitional unfolding of `ProbabilityTheory.dmmUpperSplice`. -/
+/-- Definitional unfolding of `dmmUpperSplice`. -/
 theorem dmmUpperSplice_def {d : ℕ} (q Q : EuclideanSpace ℝ (Fin d)) (k : Fin (d + 1)) :
     dmmUpperSplice q Q k = WithLp.toLp 2 fun j ↦ if j.val < k.val then Q j else q j := rfl
 
-/-- Coordinate evaluation of `ProbabilityTheory.dmmUpperSplice`. -/
+/-- Coordinate evaluation of `dmmUpperSplice`. -/
 @[simp, grind =]
 theorem dmmUpperSplice_apply {d : ℕ} (q Q : EuclideanSpace ℝ (Fin d)) (k : Fin (d + 1))
     (j : Fin d) :
@@ -129,15 +123,16 @@ theorem dmmUpperSplice_apply {d : ℕ} (q Q : EuclideanSpace ℝ (Fin d)) (k : F
 
 /-- Lower coordinate splice $\hat{\boldsymbol{q}}^k \in \ell^2(\mathrm{Fin}\, d)$ taking $q_j$ on
 the first $k$ coordinates (`j.val < k.val`) and $Q_j$ on the remaining coordinates. -/
+@[expose, nolint defsWithUnderscore]
 def dmmLowerSplice {d : ℕ} (q Q : EuclideanSpace ℝ (Fin d)) (k : Fin (d + 1)) :
     EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun j ↦ if j.val < k.val then q j else Q j
 
-/-- Definitional unfolding of `ProbabilityTheory.dmmLowerSplice`. -/
+/-- Definitional unfolding of `dmmLowerSplice`. -/
 theorem dmmLowerSplice_def {d : ℕ} (q Q : EuclideanSpace ℝ (Fin d)) (k : Fin (d + 1)) :
     dmmLowerSplice q Q k = WithLp.toLp 2 fun j ↦ if j.val < k.val then q j else Q j := rfl
 
-/-- Coordinate evaluation of `ProbabilityTheory.dmmLowerSplice`. -/
+/-- Coordinate evaluation of `dmmLowerSplice`. -/
 @[simp, grind =]
 theorem dmmLowerSplice_apply {d : ℕ} (q Q : EuclideanSpace ℝ (Fin d)) (k : Fin (d + 1))
     (j : Fin d) :
@@ -171,14 +166,14 @@ theorem dmmLowerSplice_last {d : ℕ} (q Q : EuclideanSpace ℝ (Fin d)) :
   ext j
   simp [Fin.val_last, j.isLt]
 
-/-- Self-splice identity for `ProbabilityTheory.dmmUpperSplice`. -/
+/-- Self-splice identity for `dmmUpperSplice`. -/
 @[simp, grind =]
 theorem dmmUpperSplice_self {d : ℕ} (q : EuclideanSpace ℝ (Fin d)) (k : Fin (d + 1)) :
     dmmUpperSplice q q k = q := by
   ext j
   simp
 
-/-- Self-splice identity for `ProbabilityTheory.dmmLowerSplice`. -/
+/-- Self-splice identity for `dmmLowerSplice`. -/
 @[simp, grind =]
 theorem dmmLowerSplice_self {d : ℕ} (q : EuclideanSpace ℝ (Fin d)) (k : Fin (d + 1)) :
     dmmLowerSplice q q k = q := by
@@ -286,11 +281,12 @@ private lemma update_ofLp_eq_add_smul_single {d : ℕ} (u : EuclideanSpace ℝ (
 
 /-- One-dimensional upper coordinate slice
 $t \mapsto U(Q_0, \dots, Q_{i-1}, t, q_{i+1}, \dots, q_{d-1})$ along coordinate $i$. -/
+@[expose, nolint defsWithUnderscore]
 def dmmUpperSlice {d : ℕ} (U : EuclideanSpace ℝ (Fin d) → ℝ)
     (q Q : EuclideanSpace ℝ (Fin d)) (i : Fin d) (t : ℝ) : ℝ :=
   U (WithLp.toLp 2 (Function.update (dmmUpperSplice q Q i.castSucc).ofLp i t))
 
-/-- Definitional unfolding of `ProbabilityTheory.dmmUpperSlice`. -/
+/-- Definitional unfolding of `dmmUpperSlice`. -/
 theorem dmmUpperSlice_def {d : ℕ} (U : EuclideanSpace ℝ (Fin d) → ℝ)
     (q Q : EuclideanSpace ℝ (Fin d)) (i : Fin d) (t : ℝ) :
     dmmUpperSlice U q Q i t =
@@ -298,11 +294,12 @@ theorem dmmUpperSlice_def {d : ℕ} (U : EuclideanSpace ℝ (Fin d) → ℝ)
 
 /-- One-dimensional lower coordinate slice
 $t \mapsto U(q_0, \dots, q_{i-1}, t, Q_{i+1}, \dots, Q_{d-1})$ along coordinate $i$. -/
+@[expose, nolint defsWithUnderscore]
 def dmmLowerSlice {d : ℕ} (U : EuclideanSpace ℝ (Fin d) → ℝ)
     (q Q : EuclideanSpace ℝ (Fin d)) (i : Fin d) (t : ℝ) : ℝ :=
   U (WithLp.toLp 2 (Function.update (dmmLowerSplice q Q i.succ).ofLp i t))
 
-/-- Definitional unfolding of `ProbabilityTheory.dmmLowerSlice`. -/
+/-- Definitional unfolding of `dmmLowerSlice`. -/
 theorem dmmLowerSlice_def {d : ℕ} (U : EuclideanSpace ℝ (Fin d) → ℝ)
     (q Q : EuclideanSpace ℝ (Fin d)) (i : Fin d) (t : ℝ) :
     dmmLowerSlice U q Q i t =
@@ -310,19 +307,20 @@ theorem dmmLowerSlice_def {d : ℕ} (U : EuclideanSpace ℝ (Fin d) → ℝ)
 
 /-- Symmetrized DMM divided-difference force $\boldsymbol{F}(\boldsymbol{Q}, \boldsymbol{q}) \in
 \ell^2(\mathrm{Fin}\, d)$, guarded on each coordinate diagonal $Q_i = q_i$ via `dslope`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dmmForce {d : ℕ} (U : EuclideanSpace ℝ (Fin d) → ℝ)
     (Q q : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun i ↦
     dslope (dmmUpperSlice U q Q i) (q i) (Q i) + dslope (dmmLowerSlice U q Q i) (q i) (Q i)
 
-/-- Definitional unfolding of `ProbabilityTheory.dmmForce`. -/
+/-- Definitional unfolding of `dmmForce`. -/
 theorem dmmForce_def {d : ℕ} (U : EuclideanSpace ℝ (Fin d) → ℝ)
     (Q q : EuclideanSpace ℝ (Fin d)) :
     dmmForce U Q q = WithLp.toLp 2 fun i ↦
       dslope (dmmUpperSlice U q Q i) (q i) (Q i) +
         dslope (dmmLowerSlice U q Q i) (q i) (Q i) := rfl
 
-/-- Coordinate evaluation of `ProbabilityTheory.dmmForce`. -/
+/-- Coordinate evaluation of `dmmForce`. -/
 @[simp, grind =]
 theorem dmmForce_apply {d : ℕ} (U : EuclideanSpace ℝ (Fin d) → ℝ)
     (Q q : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
@@ -385,7 +383,7 @@ theorem dmmLowerSlice_apply_right {d : ℕ} (U : EuclideanSpace ℝ (Fin d) → 
   rw [dmmLowerSlice_eq_dmmUpperSlice_swap, dmmUpperSlice_apply_left,
     dmmLowerSplice_eq_dmmUpperSplice_swap]
 
-/-- Off-diagonal quotient formula for `ProbabilityTheory.dmmForce` when $Q_i \neq q_i$. -/
+/-- Off-diagonal quotient formula for `dmmForce` when $Q_i \neq q_i$. -/
 theorem dmmForce_apply_of_ne {d : ℕ} (U : EuclideanSpace ℝ (Fin d) → ℝ)
     {Q q : EuclideanSpace ℝ (Fin d)} {i : Fin d} (h : Q i ≠ q i) :
     dmmForce U Q q i =
@@ -395,7 +393,7 @@ theorem dmmForce_apply_of_ne {d : ℕ} (U : EuclideanSpace ℝ (Fin d) → ℝ)
     dmmUpperSlice_apply_right, dmmUpperSlice_apply_left, dmmLowerSlice_apply_right,
     dmmLowerSlice_apply_left]
 
-/-- Exact coordinatewise discrete chain-rule identity for `ProbabilityTheory.dmmForce`, valid for
+/-- Exact coordinatewise discrete chain-rule identity for `dmmForce`, valid for
 all $Q, q$ (including $Q_i = q_i$) with no regularity assumptions on $U$. -/
 theorem sub_mul_dmmForce_apply {d : ℕ} (U : EuclideanSpace ℝ (Fin d) → ℝ)
     (Q q : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
@@ -442,7 +440,7 @@ theorem dmmForce_swap {d : ℕ} (U : EuclideanSpace ℝ (Fin d) → ℝ)
     ← dmmLowerSlice_eq_dmmUpperSlice_swap U q Q i, dslope_comm (dmmLowerSlice U q Q i) (Q i) (q i),
     dslope_comm (dmmUpperSlice U q Q i) (Q i) (q i), add_comm]
 
-/-- Diagonal evaluation of `ProbabilityTheory.dmmForce` at $\boldsymbol{Q} = \boldsymbol{q}$ in
+/-- Diagonal evaluation of `dmmForce` at $\boldsymbol{Q} = \boldsymbol{q}$ in
 terms of coordinatewise partial derivatives. -/
 theorem dmmForce_self {d : ℕ} (U : EuclideanSpace ℝ (Fin d) → ℝ)
     (q : EuclideanSpace ℝ (Fin d)) :
@@ -608,25 +606,26 @@ section DMMScheme
 $Z = (\boldsymbol{Q}, \boldsymbol{P})$ with step size $\tau \in \mathbb{R}$:
 $\boldsymbol{Q} = \boldsymbol{q} + \frac{\tau}{2} M^{-1}(\boldsymbol{P} + \boldsymbol{p})$ and
 $\boldsymbol{P} = \boldsymbol{p} - \frac{\tau}{2}\boldsymbol{F}(\boldsymbol{Q}, \boldsymbol{q})$. -/
+@[expose, nolint defsWithUnderscore]
 def IsDMMStep {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) (U : EuclideanSpace ℝ (Fin d) → ℝ)
     (τ : ℝ) (z Z : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) : Prop :=
   Z.1 = z.1 + (τ / 2) • M⁻¹.toEuclideanLin (Z.2 + z.2) ∧
     Z.2 = z.2 - (τ / 2) • dmmForce U Z.1 z.1
 
-/-- Definitional unfolding of `ProbabilityTheory.IsDMMStep`. -/
+/-- Definitional unfolding of `IsDMMStep`. -/
 theorem isDMMStep_def {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) (U : EuclideanSpace ℝ (Fin d) → ℝ)
     (τ : ℝ) (z Z : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) :
     IsDMMStep M U τ z Z =
       (Z.1 = z.1 + (τ / 2) • M⁻¹.toEuclideanLin (Z.2 + z.2) ∧
         Z.2 = z.2 - (τ / 2) • dmmForce U Z.1 z.1) := rfl
 
-/-- Position equation of `ProbabilityTheory.IsDMMStep`. -/
+/-- Position equation of `IsDMMStep`. -/
 theorem IsDMMStep.fst_eq {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ}
     {U : EuclideanSpace ℝ (Fin d) → ℝ} {τ : ℝ}
     {z Z : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)} (h : IsDMMStep M U τ z Z) :
     Z.1 = z.1 + (τ / 2) • M⁻¹.toEuclideanLin (Z.2 + z.2) := h.1
 
-/-- Momentum equation of `ProbabilityTheory.IsDMMStep`. -/
+/-- Momentum equation of `IsDMMStep`. -/
 theorem IsDMMStep.snd_eq {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ}
     {U : EuclideanSpace ℝ (Fin d) → ℝ} {τ : ℝ}
     {z Z : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)} (h : IsDMMStep M U τ z Z) :
@@ -641,7 +640,7 @@ theorem isDMMStep_zero_iff {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
   rw [isDMMStep_def, Prod.ext_iff]
   simp
 
-/-- Coordinatewise characterization of `ProbabilityTheory.IsDMMStep` for symmetric $M$:
+/-- Coordinatewise characterization of `IsDMMStep` for symmetric $M$:
 $Q_i = q_i + \frac{\tau}{2}\langle \boldsymbol{P} + \boldsymbol{p}, M^{-1}\boldsymbol{e}_i \rangle$
 and $P_i = p_i - \frac{\tau}{2} F_i(\boldsymbol{Q}, \boldsymbol{q})$ for all $i$. -/
 theorem isDMMStep_iff_forall_coord {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ} (hM : M.IsSymm)
@@ -692,7 +691,7 @@ theorem separableHamiltonian_eq_of_isDMMStep {d : ℕ} {M : Matrix (Fin d) (Fin 
   rw [separableHamiltonian_def, separableHamiltonian_def]
   linarith
 
-/-- Step-negation symmetry of `ProbabilityTheory.IsDMMStep`: $(Z, z)$ is a step of size $-\tau$ if
+/-- Step-negation symmetry of `IsDMMStep`: $(Z, z)$ is a step of size $-\tau$ if
 and only if $(z, Z)$ is a step of size $\tau$. -/
 theorem isDMMStep_neg_step_iff {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (U : EuclideanSpace ℝ (Fin d) → ℝ) (τ : ℝ)
@@ -798,6 +797,7 @@ theorem bijective_of_forall_isDMMStep_iff {d : ℕ} {M : Matrix (Fin d) (Fin d) 
 
 /-- Canonical one-step DMM map $\Psi_D$ selecting a solution of `IsDMMStep M U τ z Z` when one
 exists and fixing $z$ otherwise. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dmmMap {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (U : EuclideanSpace ℝ (Fin d) → ℝ) (τ : ℝ)
     (z : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) :
@@ -805,7 +805,7 @@ noncomputable def dmmMap {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
   @dite _ (∃ Z, IsDMMStep M U τ z Z) (Classical.propDecidable _)
     (fun h ↦ Classical.choose h) (fun _ ↦ z)
 
-/-- Definitional unfolding of `ProbabilityTheory.dmmMap`. -/
+/-- Definitional unfolding of `dmmMap`. -/
 theorem dmmMap_def {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (U : EuclideanSpace ℝ (Fin d) → ℝ) (τ : ℝ)
     (z : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) :
@@ -859,7 +859,7 @@ theorem dmmMap_zero {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
   refine (dmmMap_eq_iff_isDMMStep_of_existsUnique ?_).mpr (by simp)
   exact ⟨z, by simp, fun W hW ↦ (isDMMStep_zero_iff M U z W).mp hW⟩
 
-/-- Unconditional energy preservation of `ProbabilityTheory.dmmMap` for symmetric $M$: holds for
+/-- Unconditional energy preservation of `dmmMap` for symmetric $M$: holds for
 every $\tau \in \mathbb{R}$, every $U$, and every $z$ without existence or uniqueness assumptions.
 -/
 @[simp, grind =]
@@ -956,6 +956,7 @@ section FixedPointIteration
 $(\boldsymbol{Q}, \boldsymbol{P}) \mapsto (\boldsymbol{q} + \frac{\tau}{2}M^{-1}(\boldsymbol{P} +
 \boldsymbol{p}),\, \boldsymbol{p} - \frac{\tau}{2}\boldsymbol{F}(\boldsymbol{Q}, \boldsymbol{q}))$.
 -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dmmFixedPointStep {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (U : EuclideanSpace ℝ (Fin d) → ℝ) (τ : ℝ)
     (z QP : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) :
@@ -963,7 +964,7 @@ noncomputable def dmmFixedPointStep {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
   (z.1 + (τ / 2) • M⁻¹.toEuclideanLin (QP.2 + z.2),
     z.2 - (τ / 2) • dmmForce U QP.1 z.1)
 
-/-- Definitional unfolding of `ProbabilityTheory.dmmFixedPointStep`. -/
+/-- Definitional unfolding of `dmmFixedPointStep`. -/
 theorem dmmFixedPointStep_def {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (U : EuclideanSpace ℝ (Fin d) → ℝ) (τ : ℝ)
     (z QP : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) :
@@ -971,22 +972,21 @@ theorem dmmFixedPointStep_def {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
       (z.1 + (τ / 2) • M⁻¹.toEuclideanLin (QP.2 + z.2),
         z.2 - (τ / 2) • dmmForce U QP.1 z.1) := rfl
 
-/-- First (position) component of `ProbabilityTheory.dmmFixedPointStep`. -/
+/-- First (position) component of `dmmFixedPointStep`. -/
 @[simp, grind =]
 theorem dmmFixedPointStep_fst {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (U : EuclideanSpace ℝ (Fin d) → ℝ) (τ : ℝ)
     (z QP : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) :
     (dmmFixedPointStep M U τ z QP).1 = z.1 + (τ / 2) • M⁻¹.toEuclideanLin (QP.2 + z.2) := rfl
 
-/-- Second (momentum) component of `ProbabilityTheory.dmmFixedPointStep`. -/
+/-- Second (momentum) component of `dmmFixedPointStep`. -/
 @[simp, grind =]
 theorem dmmFixedPointStep_snd {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (U : EuclideanSpace ℝ (Fin d) → ℝ) (τ : ℝ)
     (z QP : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) :
     (dmmFixedPointStep M U τ z QP).2 = z.2 - (τ / 2) • dmmForce U QP.1 z.1 := rfl
 
-/-- Fixed points of `ProbabilityTheory.dmmFixedPointStep` coincide with solutions of
-`ProbabilityTheory.IsDMMStep`. -/
+/-- Fixed points of `dmmFixedPointStep` coincide with solutions of `IsDMMStep`. -/
 @[simp, grind =]
 theorem isFixedPt_dmmFixedPointStep_iff {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (U : EuclideanSpace ℝ (Fin d) → ℝ) (τ : ℝ)
@@ -995,7 +995,7 @@ theorem isFixedPt_dmmFixedPointStep_iff {d : ℕ} (M : Matrix (Fin d) (Fin d) �
   rw [Function.IsFixedPt, dmmFixedPointStep_def, Prod.ext_iff, isDMMStep_def]
   exact and_congr eq_comm eq_comm
 
-/-- Explicit Lipschitz bound on `ProbabilityTheory.dmmFixedPointStep` in the product metric on
+/-- Explicit Lipschitz bound on `dmmFixedPointStep` in the product metric on
 `EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)` when $\boldsymbol{Q} \mapsto
 \boldsymbol{F}(\boldsymbol{Q}, \boldsymbol{q})$ is $L$-Lipschitz. -/
 theorem lipschitzWith_dmmFixedPointStep {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
@@ -1172,90 +1172,98 @@ end FixedPointIteration
 
 section QuarticGeneralizedGaussian
 
-/-- Separable quartic potential $U(\boldsymbol{q}) = \sum_{i=0}^{d-1} q_i^4$ of the centered
-generalized Gaussian distribution ($\alpha = 1$, $\beta = 4$) on $\ell^2(\mathrm{Fin}\, d)$. -/
-def quarticPotential (d : ℕ) (q : EuclideanSpace ℝ (Fin d)) : ℝ :=
-  ∑ i : Fin d, (q i) ^ 4
+/-- Separable quartic potential $U(\boldsymbol{q}) = \frac{1}{4}\sum_{i=0}^{d-1} q_i^4$ of the
+centered $4$-generalized Gaussian distribution (`CHMC-main.tex`, line 169; `SI.pdf`, Section L)
+on $\ell^2(\mathrm{Fin}\, d)$. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def quarticPotential (d : ℕ) (q : EuclideanSpace ℝ (Fin d)) : ℝ :=
+  (1 / 4 : ℝ) * ∑ i : Fin d, (q i) ^ 4
 
-/-- Definitional unfolding of `ProbabilityTheory.quarticPotential`. -/
+/-- Definitional unfolding of `quarticPotential`. -/
 theorem quarticPotential_def (d : ℕ) (q : EuclideanSpace ℝ (Fin d)) :
-    quarticPotential d q = ∑ i : Fin d, (q i) ^ 4 := rfl
+    quarticPotential d q = (1 / 4 : ℝ) * ∑ i : Fin d, (q i) ^ 4 := rfl
 
-/-- `ProbabilityTheory.quarticPotential` vanishes at the origin. -/
+/-- `quarticPotential` vanishes at the origin. -/
 @[simp, grind =]
 theorem quarticPotential_zero (d : ℕ) : quarticPotential d 0 = 0 := by
   simp [quarticPotential_def]
 
-/-- `ProbabilityTheory.quarticPotential` is even: $U(-\boldsymbol{q}) = U(\boldsymbol{q})$. -/
+/-- `quarticPotential` is even: $U(-\boldsymbol{q}) = U(\boldsymbol{q})$. -/
 @[simp, grind =]
 theorem quarticPotential_neg (d : ℕ) (q : EuclideanSpace ℝ (Fin d)) :
     quarticPotential d (-q) = quarticPotential d q := by
   rw [quarticPotential_def, quarticPotential_def]
+  congr 1
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [PiLp.neg_apply]
   ring
 
-/-- `ProbabilityTheory.quarticPotential` is nonnegative everywhere. -/
+/-- `quarticPotential` is nonnegative everywhere. -/
 theorem quarticPotential_nonneg (d : ℕ) (q : EuclideanSpace ℝ (Fin d)) :
     0 ≤ quarticPotential d q :=
-  Finset.sum_nonneg fun i _ ↦ by positivity
+  mul_nonneg (by norm_num) (Finset.sum_nonneg fun i _ ↦ by positivity)
 
 private lemma dslope_quartic_add_const (C a b : ℝ) :
-    dslope (fun t : ℝ ↦ t ^ 4 + C) a b = (b ^ 2 + a ^ 2) * (b + a) := by
+    dslope (fun t : ℝ ↦ (1 / 4 : ℝ) * (t ^ 4 + C)) a b =
+      (1 / 4 : ℝ) * ((b ^ 2 + a ^ 2) * (b + a)) := by
   rcases eq_or_ne b a with rfl | hne
   · rw [dslope_same]
-    have hd : HasDerivAt (fun t : ℝ ↦ t ^ 4 + C) ((4 : ℕ) * b ^ (4 - 1)) b := by
-      simpa using (hasDerivAt_pow 4 b).add_const C
+    have hd : HasDerivAt (fun t : ℝ ↦ (1 / 4 : ℝ) * (t ^ 4 + C))
+        ((1 / 4 : ℝ) * ((4 : ℕ) * b ^ (4 - 1))) b := by
+      simpa using ((hasDerivAt_pow 4 b).add_const C).const_mul (1 / 4 : ℝ)
     rw [hd.deriv]
     push_cast
     ring
   · rw [dslope_of_ne _ hne, slope_def_field]
     have hsub : b - a ≠ 0 := sub_ne_zero.mpr hne
-    have hnum : (b ^ 4 + C) - (a ^ 4 + C) = (b - a) * ((b ^ 2 + a ^ 2) * (b + a)) := by ring
+    have hnum : (1 / 4 : ℝ) * (b ^ 4 + C) - (1 / 4 : ℝ) * (a ^ 4 + C) =
+        (b - a) * ((1 / 4 : ℝ) * ((b ^ 2 + a ^ 2) * (b + a))) := by ring
     rw [hnum, mul_div_cancel_left₀ _ hsub]
 
 private lemma quarticPotential_update (d : ℕ) (u : EuclideanSpace ℝ (Fin d)) (i : Fin d) (t : ℝ) :
     quarticPotential d (WithLp.toLp 2 (Function.update u.ofLp i t)) =
-      t ^ 4 + ∑ j ∈ Finset.univ.erase i, (u j) ^ 4 := by
+      (1 / 4 : ℝ) * (t ^ 4 + ∑ j ∈ Finset.univ.erase i, (u j) ^ 4) := by
   rw [quarticPotential_def, ← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-  congr 1
+  congr 2
   · simp
   · refine Finset.sum_congr rfl fun j hj ↦ ?_
     have hne : j ≠ i := Finset.ne_of_mem_erase hj
     simp [hne]
 
-/-- Exact coordinatewise divided-difference force for `ProbabilityTheory.quarticPotential`:
-$F_i(\boldsymbol{Q}, \boldsymbol{q}) = 2(Q_i^2 + q_i^2)(Q_i + q_i)$ for all $\boldsymbol{Q},
-\boldsymbol{q}$ (including $Q_i = q_i$). -/
+/-- Exact coordinatewise divided-difference force for `quarticPotential`:
+$F_i(\boldsymbol{Q}, \boldsymbol{q}) = \frac{1}{2}(Q_i^2 + q_i^2)(Q_i + q_i)$ for all
+$\boldsymbol{Q}, \boldsymbol{q}$ (including $Q_i = q_i$). -/
 @[grind =]
 theorem dmmForce_quarticPotential_apply {d : ℕ} (Q q : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
-    dmmForce (quarticPotential d) Q q i = 2 * ((Q i) ^ 2 + (q i) ^ 2) * (Q i + q i) := by
+    dmmForce (quarticPotential d) Q q i =
+      (1 / 2 : ℝ) * ((Q i) ^ 2 + (q i) ^ 2) * (Q i + q i) := by
   have hU : dmmUpperSlice (quarticPotential d) q Q i =
-      fun t ↦ t ^ 4 + ∑ j ∈ Finset.univ.erase i, (dmmUpperSplice q Q i.castSucc j) ^ 4 :=
+      fun t ↦ (1 / 4 : ℝ) * (t ^ 4 +
+        ∑ j ∈ Finset.univ.erase i, (dmmUpperSplice q Q i.castSucc j) ^ 4) :=
     funext fun t ↦ quarticPotential_update d (dmmUpperSplice q Q i.castSucc) i t
   have hL : dmmLowerSlice (quarticPotential d) q Q i =
-      fun t ↦ t ^ 4 + ∑ j ∈ Finset.univ.erase i, (dmmLowerSplice q Q i.succ j) ^ 4 :=
+      fun t ↦ (1 / 4 : ℝ) * (t ^ 4 +
+        ∑ j ∈ Finset.univ.erase i, (dmmLowerSplice q Q i.succ j) ^ 4) :=
     funext fun t ↦ quarticPotential_update d (dmmLowerSplice q Q i.succ) i t
   rw [dmmForce_apply, hU, hL, dslope_quartic_add_const, dslope_quartic_add_const]
   ring
 
-/-- Vector-form divided-difference force for `ProbabilityTheory.quarticPotential`. -/
+/-- Vector-form divided-difference force for `quarticPotential`. -/
 theorem dmmForce_quarticPotential {d : ℕ} (Q q : EuclideanSpace ℝ (Fin d)) :
     dmmForce (quarticPotential d) Q q =
-      WithLp.toLp 2 fun i ↦ 2 * ((Q i) ^ 2 + (q i) ^ 2) * (Q i + q i) := by
+      WithLp.toLp 2 fun i ↦ (1 / 2 : ℝ) * ((Q i) ^ 2 + (q i) ^ 2) * (Q i + q i) := by
   ext i
   exact dmmForce_quarticPotential_apply Q q i
 
-/-- Specialization of `ProbabilityTheory.IsDMMStep` to $M = I$ and
-`ProbabilityTheory.quarticPotential`:
-$Q_i = q_i + \frac{\tau}{2}(P_i + p_i)$ and $P_i = p_i - \tau(Q_i^2 + q_i^2)(Q_i + q_i)$ for all
-$i$. -/
+/-- Specialization of `IsDMMStep` to $M = I$ and `quarticPotential` (`SI.pdf`, Section L, Eq. (36)):
+$Q_i = q_i + \frac{\tau}{2}(P_i + p_i)$ and
+$P_i = p_i - \frac{\tau}{4}(Q_i^2 + q_i^2)(Q_i + q_i)$ for all $i$. -/
 theorem isDMMStep_one_quarticPotential_iff {d : ℕ} {τ : ℝ}
     {z Z : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)} :
     IsDMMStep (1 : Matrix (Fin d) (Fin d) ℝ) (quarticPotential d) τ z Z ↔
       ∀ i : Fin d,
         Z.1 i = z.1 i + (τ / 2) * (Z.2 i + z.2 i) ∧
-          Z.2 i = z.2 i - τ * ((Z.1 i) ^ 2 + (z.1 i) ^ 2) * (Z.1 i + z.1 i) := by
+          Z.2 i = z.2 i - (τ / 4) * ((Z.1 i) ^ 2 + (z.1 i) ^ 2) * (Z.1 i + z.1 i) := by
   rw [isDMMStep_iff_forall_coord Matrix.isSymm_one]
   refine forall_congr' fun i ↦ and_congr ?_ ?_
   · rw [inv_one, Matrix.toLpLin_one, LinearMap.id_apply, EuclideanSpace.inner_single_right,
@@ -1264,16 +1272,16 @@ theorem isDMMStep_one_quarticPotential_iff {d : ℕ} {τ : ℝ}
     exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 
 private lemma existsUnique_scalar_quartic_dmm (τ a b : ℝ) :
-    ∃! x : ℝ, x + (τ ^ 2 / 2) * (x ^ 2 + a ^ 2) * (x + a) = a + τ * b := by
-  let g : ℝ → ℝ := fun x ↦ x + (τ ^ 2 / 2) * (x ^ 2 + a ^ 2) * (x + a)
+    ∃! x : ℝ, x + (τ ^ 2 / 8) * (x ^ 2 + a ^ 2) * (x + a) = a + τ * b := by
+  let g : ℝ → ℝ := fun x ↦ x + (τ ^ 2 / 8) * (x ^ 2 + a ^ 2) * (x + a)
   let c : ℝ := a + τ * b
   have hdiff : ∀ x y : ℝ, g y - g x =
-      (y - x) * (1 + (τ ^ 2 / 4) * ((y + x) ^ 2 + (y + a) ^ 2 + (x + a) ^ 2)) := fun x y ↦ by
+      (y - x) * (1 + (τ ^ 2 / 16) * ((y + x) ^ 2 + (y + a) ^ 2 + (x + a) ^ 2)) := fun x y ↦ by
     dsimp only [g]
     ring
   have hcoerc : ∀ {x y : ℝ}, x ≤ y → y - x ≤ g y - g x := by
     intro x y hxy
-    have hnonneg : 0 ≤ (y - x) * ((τ ^ 2 / 4) * ((y + x) ^ 2 + (y + a) ^ 2 + (x + a) ^ 2)) :=
+    have hnonneg : 0 ≤ (y - x) * ((τ ^ 2 / 16) * ((y + x) ^ 2 + (y + a) ^ 2 + (x + a) ^ 2)) :=
       mul_nonneg (sub_nonneg.mpr hxy) (by positivity)
     rw [hdiff]
     linarith
@@ -1301,26 +1309,26 @@ private lemma existsUnique_scalar_quartic_dmm (τ a b : ℝ) :
   exact ⟨x₀, hx₀, fun y hy ↦ hstrict.injective (hy.trans hx₀.symm)⟩
 
 /-- Global existence and uniqueness of the symmetrized DMM step for $M = I$ and
-`ProbabilityTheory.quarticPotential` for every dimension $d \in \mathbb{N}$, every step size
+`quarticPotential` for every dimension $d \in \mathbb{N}$, every step size
 $\tau \in \mathbb{R}$, and every initial phase-space state $z$. -/
 theorem existsUnique_isDMMStep_one_quarticPotential (d : ℕ) (τ : ℝ)
     (z : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) :
     ∃! Z, IsDMMStep (1 : Matrix (Fin d) (Fin d) ℝ) (quarticPotential d) τ z Z := by
   have hcoord : ∀ i : Fin d, ∃! x : ℝ,
-      x + (τ ^ 2 / 2) * (x ^ 2 + (z.1 i) ^ 2) * (x + z.1 i) = z.1 i + τ * z.2 i :=
+      x + (τ ^ 2 / 8) * (x ^ 2 + (z.1 i) ^ 2) * (x + z.1 i) = z.1 i + τ * z.2 i :=
     fun i ↦ existsUnique_scalar_quartic_dmm τ (z.1 i) (z.2 i)
   let Q : EuclideanSpace ℝ (Fin d) := WithLp.toLp 2 fun i ↦ Classical.choose (hcoord i).exists
   let P : EuclideanSpace ℝ (Fin d) :=
-    WithLp.toLp 2 fun i ↦ z.2 i - τ * ((Q i) ^ 2 + (z.1 i) ^ 2) * (Q i + z.1 i)
+    WithLp.toLp 2 fun i ↦ z.2 i - (τ / 4) * ((Q i) ^ 2 + (z.1 i) ^ 2) * (Q i + z.1 i)
   have hQ_spec : ∀ i : Fin d,
-      Q i + (τ ^ 2 / 2) * ((Q i) ^ 2 + (z.1 i) ^ 2) * (Q i + z.1 i) = z.1 i + τ * z.2 i :=
+      Q i + (τ ^ 2 / 8) * ((Q i) ^ 2 + (z.1 i) ^ 2) * (Q i + z.1 i) = z.1 i + τ * z.2 i :=
     fun i ↦ Classical.choose_spec (hcoord i).exists
   refine ⟨(Q, P), ?_, ?_⟩
   · dsimp only
     rw [isDMMStep_one_quarticPotential_iff]
     intro i
     have hQi := hQ_spec i
-    have hPi : P i = z.2 i - τ * ((Q i) ^ 2 + (z.1 i) ^ 2) * (Q i + z.1 i) := rfl
+    have hPi : P i = z.2 i - (τ / 4) * ((Q i) ^ 2 + (z.1 i) ^ 2) * (Q i + z.1 i) := rfl
     refine ⟨?_, hPi⟩
     dsimp only
     rw [hPi]
@@ -1331,7 +1339,7 @@ theorem existsUnique_isDMMStep_one_quarticPotential (d : ℕ) (τ : ℝ)
       ext i
       obtain ⟨hZQi, hZPi⟩ := hZ i
       have hZ_cubic :
-          Z.1 i + (τ ^ 2 / 2) * ((Z.1 i) ^ 2 + (z.1 i) ^ 2) * (Z.1 i + z.1 i) =
+          Z.1 i + (τ ^ 2 / 8) * ((Z.1 i) ^ 2 + (z.1 i) ^ 2) * (Z.1 i + z.1 i) =
             z.1 i + τ * z.2 i := by
         rw [hZPi] at hZQi
         linarith
@@ -1342,7 +1350,7 @@ theorem existsUnique_isDMMStep_one_quarticPotential (d : ℕ) (τ : ℝ)
       rw [hZPi, hZ1]
     exact Prod.ext hZ1 hZ2
 
-/-- For $M = I$ and `ProbabilityTheory.quarticPotential`, `dmmMap` globally solves `IsDMMStep` at
+/-- For $M = I$ and `quarticPotential`, `dmmMap` globally solves `IsDMMStep` at
 every step size $\tau \in \mathbb{R}$ and state $z$. -/
 theorem isDMMStep_dmmMap_one_quarticPotential (d : ℕ) (τ : ℝ)
     (z : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) :
@@ -1350,7 +1358,7 @@ theorem isDMMStep_dmmMap_one_quarticPotential (d : ℕ) (τ : ℝ)
       (dmmMap (1 : Matrix (Fin d) (Fin d) ℝ) (quarticPotential d) τ z) :=
   isDMMStep_dmmMap_of_exists (existsUnique_isDMMStep_one_quarticPotential d τ z).exists
 
-/-- Graph characterization of `dmmMap` for $M = I$ and `ProbabilityTheory.quarticPotential` at
+/-- Graph characterization of `dmmMap` for $M = I$ and `quarticPotential` at
 arbitrary step size $\tau \in \mathbb{R}$. -/
 theorem dmmMap_one_quarticPotential_eq_iff {d : ℕ} (τ : ℝ)
     (z Z : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) :

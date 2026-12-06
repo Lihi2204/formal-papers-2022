@@ -100,6 +100,7 @@ theorem claim_iterated_full
           (∀ [DecidableEq (PolySpace n)] {d' : PolySpace n}
             {f : PolySpace (n + 1) → PolySpace n},
             (∀ w ∈ W_B, evalFrac w.1 d'.1 = ambientToFrac n (f w).1) →
+            (∀ w ∈ W_B, ambientToFrac n (f w).1 ≠ 1) →
             Set.InjOn f (W_B : Set (PolySpace (n + 1))) → B_r.image f ∈ ℬ n) ∧
           (∀ p' ∈ P', ∀ b ∈ B_r, compPolySpace p' b ∈ W_fin r) ∧
           (∀ p' ∈ P', ∀ b ∈ B_r, ∀ D ∈ iterDenomSet P_fin ev r,
@@ -112,7 +113,8 @@ theorem claim_iterated_full
                 ∃ q' ∈ iterShiftPolySet P' (iterDenomSet P_fin ev r), y = x + evQ q' b} ∧
           ∀ y ∈ S, g y = γ) ∧
       (∀ s ≤ R, P_fin s ⊆ W_fin s ∧
-        (∀ p ∈ W_fin s, evalFrac p.1 (d s).1 = ambientToFrac n (ev s p).1) ∧
+        (∀ p ∈ W_fin s, evalFrac p.1 (d s).1 = ambientToFrac n (ev s p).1 ∧
+          ambientToFrac n (ev s p).1 ≠ 1) ∧
         Set.InjOn (ev s) (W_fin s : Set (PolySpace (n + 1)))) ∧
       (∀ m : Fin (R + 2), ∀ t, (A_tree m t).Infinite) ∧
       (∀ m : Fin (R + 2), ∀ t, ∀ x ∈ A_tree m t, c x = color_of m t) ∧
@@ -148,7 +150,7 @@ theorem claim_iterated_full
   let P_ext : Finset (PolyAmbient (n + 1)) := P.image Subtype.val
   obtain ⟨col₀, P_f, W_f, d, ev, w, A, A', hPW, hA'_ps, hA'_col, hA'_sub, hA'_A, hev_eq, hev_inj,
     hw_eq, hA_shift, hA'_mono⟩ :=
-    buildFocusingTree hR (Nat.succ_pos R) P_ext c stepPair
+    buildFocusingTree_ne_one hR (Nat.succ_pos R) P_ext c stepPair
   have hPW_le : ∀ r ≤ R, (P_f r, W_f r) = stepPair (iterDenomSet P_f ev r) := fun r hr ↦
     hPW r (Nat.lt_succ_of_le hr)
   let A_empty : Set (PolySpace n) := A' R
@@ -173,6 +175,7 @@ theorem claim_iterated_full
         (∀ [DecidableEq (PolySpace n)] {d' : PolySpace n}
           {f : PolySpace (n + 1) → PolySpace n},
           (∀ w ∈ W_B, evalFrac w.1 d'.1 = ambientToFrac n (f w).1) →
+          (∀ w ∈ W_B, ambientToFrac n (f w).1 ≠ 1) →
           Set.InjOn f (W_B : Set (PolySpace (n + 1))) → B_r.image f ∈ ℬ n) ∧
         (∀ p' ∈ P', ∀ b ∈ B_r, compPolySpace p' b ∈ W_f r) ∧
         (∀ p' ∈ P', ∀ b ∈ B_r, ∀ D ∈ iterDenomSet P_f ev r,
@@ -279,7 +282,7 @@ theorem claim_iterated_full
       have hPair := hPW_le k' hkR
       have hsub := hPair_sub (iterDenomSet P_f ev k')
       rw [← hPair] at hsub
-      exact hev_eq k' hPR (q k') (hsub (hq k' hmk le_rfl))
+      exact (hev_eq k' hPR (q k') (hsub (hq k' hmk le_rfl))).1
     have hterm := evalFrac_iterClearedTerm ev hev_qk p.1 q_pre (a := m.1)
     have hprod_eq : (if m.1 < k' then prefixProd ev q_pre m.1 (k' - 1) * ev k' (q k')
         else ev k' (q k')) = intervalProd (fun s ↦ ev s (q s)) m.1 k' := by
@@ -399,20 +402,23 @@ theorem prop_iterated_full
   classical
   by_cases hEmpty : (∅ : Finset (PolySpace (n + 1))) ∈ ℬ (n + 1)
   · obtain ⟨W, _, hWB⟩ := (isEvalClosedFamily_iff ℬ).mp hℬ_eval n ∅ hEmpty
-    obtain ⟨d, w, _, hinj, hclear, _⟩ :=
-      pvd_ambient (W.image Subtype.val) (isAddPiecewiseSyndeticSet_univ_polySpace n) ∅
+    obtain ⟨d, w, _, hinj, hclear, hne, _⟩ :=
+      pvd_ambient_ne_one (W.image Subtype.val) (isAddPiecewiseSyndeticSet_univ_polySpace n) ∅
     let f : PolySpace (n + 1) → PolySpace n := fun p ↦
       if hp : p ∈ W then ⟨w p.1, (hclear p.1 (Finset.mem_image_of_mem _ hp)).2 p.2⟩
       else polySpaceDefault n
     have hf_eval : ∀ u ∈ W, evalFrac u.1 d.1 = ambientToFrac n (f u).1 := fun u hu ↦ by
       simp only [f, hu, ↓reduceDIte]
       exact (hclear u.1 (Finset.mem_image_of_mem _ hu)).1
+    have hf_ne : ∀ u ∈ W, ambientToFrac n (f u).1 ≠ 1 := fun u hu ↦ by
+      simp only [f, hu, ↓reduceDIte]
+      exact hne u.1 (Finset.mem_image_of_mem _ hu)
     have hf_inj : Set.InjOn f (W : Set (PolySpace (n + 1))) := fun u₁ hu₁ u₂ hu₂ heq ↦
       Subtype.ext (hinj (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hu₁))
         (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hu₂))
         (by dsimp only; rw [hf_eval u₁ hu₁, hf_eval u₂ hu₂, heq]))
     have hEmpty_n : (∅ : Finset (PolySpace n)) ∈ ℬ n := by
-      simpa using hWB hf_eval hf_inj
+      simpa using hWB hf_eval hf_ne hf_inj
     have hcov : (Set.univ : Set (PolySpace n)) ⊆
         ⋃ i ∈ (Finset.univ : Finset (Fin r)), {a : PolySpace n | c a = i} := fun a _ ↦
       Set.mem_iUnion₂.mpr ⟨c a, Finset.mem_univ _, rfl⟩
@@ -446,6 +452,7 @@ theorem prop_iterated_full
     X_s ⊆ W_f s ∧ B_s ⊆ W_B ∧ W_B ⊆ W_f s ∧
     (∀ [DecidableEq (PolySpace n)] {d' : PolySpace n} {f : PolySpace (n + 1) → PolySpace n},
       (∀ w ∈ W_B, evalFrac w.1 d'.1 = ambientToFrac n (f w).1) →
+      (∀ w ∈ W_B, ambientToFrac n (f w).1 ≠ 1) →
       Set.InjOn f (W_B : Set (PolySpace (n + 1))) → B_s.image f ∈ ℬ n) ∧
     (∀ p' ∈ P', ∀ b ∈ B_s, compPolySpace p' b ∈ W_f s) ∧
     (∀ p' ∈ P', ∀ b ∈ B_s, ∀ D ∈ iterDenomSet P_f ev s, divCompPolySpace p' b D ∈ W_f s) ∧
@@ -599,7 +606,8 @@ theorem prop_iterated_full
     intro x₁ hx₁ x₂ hx₂ heq
     exact hev_inj (hXj_W hx₁) (hXj_W hx₂) (hscale_inj heq)
   have hB_out : B_out ∈ ℬ n :=
-    hWB_eval (fun w hw ↦ hev_eq w (hWB_W hw)) (hev_inj.mono (Finset.coe_subset.mpr hWB_W))
+    hWB_eval (fun w hw ↦ (hev_eq w (hWB_W hw)).1) (fun w hw ↦ (hev_eq w (hWB_W hw)).2)
+      (hev_inj.mono (Finset.coe_subset.mpr hWB_W))
   have hM_mem : i < j' → M ∈ iterDenomSet P_f ev j' := fun hij' ↦ by
     rw [mem_iterDenomSet_iff]
     refine ⟨i, hij', q_sp, fun s hs ↦ ?_, rfl⟩
@@ -618,15 +626,15 @@ theorem prop_iterated_full
     have hch : hz.choose = b :=
       hev_inj (hWB_W (hBW hz.choose_spec.1)) (hWB_W (hBW hb)) hz.choose_spec.2
     have hcomp_eval : evalFrac (compAmbient p'.1 b.1) (d j').1 = evalFrac p'.1 (ev j' b).1 := by
-      rw [evalFrac_compAmbient, hev_eq b (hWB_W (hBW hb)), ← evalFrac_def]
+      rw [evalFrac_compAmbient, (hev_eq b (hWB_W (hBW hb))).1, ← evalFrac_def]
     by_cases hij' : i < j'
-    · have hud_ev := hev_eq _ (hDiv p' hp' b hb M (hM_mem hij'))
+    · have hud_ev := (hev_eq _ (hDiv p' hp' b hb M (hM_mem hij'))).1
       have hev_eq' : evP' p' (ev j' b) = M * ev j' (divCompPolySpace p' b M) := by
         simp only [evP', hz, ↓reduceDIte, hij', ↓reduceIte, hch]
       rw [hev_eq', polySpace_coe_mul, map_mul, ← hud_ev, divCompPolySpace_coe,
         evalFrac_smulPosDenom, ← mul_assoc,
         mul_inv_cancel₀ M.2.isPosFrac_ambientToFrac.ne_zero, one_mul, hcomp_eval]
-    · have hub_ev := hev_eq _ (hComp p' hp' b hb)
+    · have hub_ev := (hev_eq _ (hComp p' hp' b hb)).1
       have hev_eq' : evP' p' (ev j' b) = ev j' (compPolySpace p' b) := by
         simp only [evP', hz, ↓reduceDIte, hij', ↓reduceIte, hch]
       rw [hev_eq', ← hub_ev, compPolySpace_coe, hcomp_eval]
@@ -651,9 +659,10 @@ theorem prop_iterated_full
         Finset.mem_coe.mp (hSj'_eq ▸ Set.mem_union_right _ ⟨x, hx, b, hb, q', hq', rfl⟩)
       have hev_s : ev j' s = ev j' x + ev j' (divCompPolySpace p' b M) := by
         apply Subtype.ext; apply ambientToFrac_injective n
-        rw [← hev_eq s (hPW_j' (hSP hsS))]
+        rw [← (hev_eq s (hPW_j' (hSP hsS))).1]
         change evalFrac (x.1 + (evQ q' b).1) (d j').1 = _
-        rw [evalFrac_add, hevQ_u, hev_eq x hxW, hev_eq _ (hDiv p' hp' b hb M hM), ← map_add]
+        rw [evalFrac_add, hevQ_u, (hev_eq x hxW).1, (hev_eq _ (hDiv p' hp' b hb M hM)).1,
+          ← map_add]
         rfl
       refine ⟨s, hsS, ?_⟩
       have hevP_b : evP' p' (ev j' b) = M * ev j' (divCompPolySpace p' b M) := by
@@ -672,9 +681,9 @@ theorem prop_iterated_full
         Finset.mem_coe.mp (hSj'_eq ▸ Set.mem_union_right _ ⟨x, hx, b, hb, q', hq', rfl⟩)
       have hev_s : ev j' s = ev j' x + ev j' (compPolySpace p' b) := by
         apply Subtype.ext; apply ambientToFrac_injective n
-        rw [← hev_eq s (hPW_j' (hSP hsS))]
+        rw [← (hev_eq s (hPW_j' (hSP hsS))).1]
         change evalFrac (x.1 + (evQ q' b).1) (d j').1 = _
-        rw [evalFrac_add, hevQ_u, hev_eq x hxW, hev_eq _ (hComp p' hp' b hb), ← map_add]
+        rw [evalFrac_add, hevQ_u, (hev_eq x hxW).1, (hev_eq _ (hComp p' hp' b hb)).1, ← map_add]
         rfl
       have hevP_b : evP' p' (ev j' b) = ev j' (compPolySpace p' b) := by
         simp only [evP', hz, ↓reduceDIte, hij', ↓reduceIte, hch]
@@ -707,8 +716,8 @@ theorem prop_iterated_full
       have hxbS : x * b ∈ S_sp j' :=
         Finset.mem_coe.mp (hSj'_eq ▸ Set.mem_union_left _ ⟨x, hx, b, hb, rfl⟩)
       have hev_xb : ev j' (x * b) = ev j' x * ev j' b :=
-        eval_mul_cancel rfl (hev_eq x (hXj_W hx)) (hev_eq b (hWB_W (hBW hb)))
-          (hev_eq (x * b) (hPW_j' (hSP hxbS)))
+        eval_mul_cancel rfl (hev_eq x (hXj_W hx)).1 (hev_eq b (hWB_W (hBW hb))).1
+          (hev_eq (x * b) (hPW_j' (hSP hxbS))).1
       refine ⟨x * b, hxbS, ?_⟩
       rw [hev_xb]
       by_cases hij' : i < j'

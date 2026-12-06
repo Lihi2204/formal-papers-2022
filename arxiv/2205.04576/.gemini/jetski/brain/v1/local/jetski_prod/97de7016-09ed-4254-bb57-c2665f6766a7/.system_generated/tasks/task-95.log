@@ -1,0 +1,16 @@
+ℹ [9267/9345] Replayed PaperLib.NumberTheory.LFunctions.DirichletPerron
+info: PaperLib/NumberTheory/LFunctions/DirichletPerron.lean:625:0: Error in Linarith.normalizeDenominatorsLHS: Expr.rewrite may not produce subgoals.
+✔ [9600/9626] Built PaperLib.Meta.Megatheorem (1.9s)
+✔ [9602/9626] Built TauCeti.NumberTheory.DirichletCharacter.Primitive (2.1s)
+✔ [9604/9626] Built Papers.arxiv_2205_04576.FresnelTail (4.8s)
+✔ [9606/9626] Built PaperLib.NumberTheory.LSeries.RiemannHypothesis (3.9s)
+✔ [9608/9626] Built PaperLib.NumberTheory.LSeries.GeneralizedRiemannHypothesis (4.3s)
+✔ [9610/9626] Built Papers.arxiv_2205_04576.ExplicitFormulaAux (10s)
+✔ [9612/9626] Built Papers.arxiv_2205_04576.CharacterSumsAux (12s)
+✔ [9614/9626] Built Papers.arxiv_2205_04576.ExplicitFormula (12s)
+✔ [9616/9626] Built Papers.arxiv_2205_04576.CharacterSums (11s)
+✔ [9618/9626] Built Papers.arxiv_2205_04576.StationaryPhase (28s)
+✔ [9620/9626] Built Papers.arxiv_2205_04576.VonMangoldtTwist (6.1s)
+✔ [9622/9626] Built Papers.arxiv_2205_04576.MainTheorems (5.9s)
+✔ [9624/9626] Built Papers.arxiv_2205_04576.Unconditional (2.2s)
+Build completed successfully (9626 jobs).

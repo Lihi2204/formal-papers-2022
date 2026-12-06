@@ -1,0 +1,73 @@
+✔ [5209/5275] Built TauCeti.Topology.Order.OrderClosed (2.1s)
+✔ [5217/5277] Built TauCeti.RingTheory.Ideal.Quotient.Defs (2.2s)
+✔ [5227/5307] Built TauCeti.Algebra.Ring.Submonoid (2.2s)
+✔ [5263/5349] Built TauCeti.Topology.Algebra.Module.Spaces.WeakDual (2.7s)
+✔ [5304/5377] Built TauCeti.Topology.Discrete (2.9s)
+✔ [5308/5377] Built TauCeti.RingTheory.Ideal.Maps (3.2s)
+✔ [5310/5377] Built TauCeti.Topology.Algebra.Module.Bounded (3.1s)
+✔ [5316/5377] Built TauCeti.Algebra.Module.LinearMap.FiniteRank (3.7s)
+✔ [5319/5379] Built TauCeti.Analysis.Normed.Group.Basic (3.8s)
+✔ [5334/5417] Built TauCeti.Analysis.Normed.Module.Dual.Basic (4.2s)
+✔ [5421/5525] Built TauCeti.Analysis.Normed.Group.NullFamily (3.7s)
+✔ [5423/5525] Built TauCeti.Analysis.Normed.Module.DualitySet (4.8s)
+✔ [5428/5525] Built TauCeti.Analysis.Normed.Module.Annihilator (4.9s)
+✔ [5431/5549] Built TauCeti.Analysis.Normed.Module.DoubleDual (5.3s)
+✔ [5440/5549] Built TauCeti.Data.Nat.Carry (4.0s)
+✔ [5442/5549] Built TauCeti.Topology.Algebra.Group.FirstCountable (3.8s)
+✖ [5445/5549] Running PaperLib.Analysis.L1Predual.Lindenstrauss
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/Analysis/L1Predual/Lindenstrauss.lean
+✖ [5447/5549] Running Papers.arxiv_2207_09623.CompactAndLindenstrauss
+error: Papers/arxiv_2207_09623/CompactAndLindenstrauss.lean: bad import 'PaperLib.Analysis.L1Predual.Lindenstrauss'
+✔ [5455/5551] Built Papers.arxiv_2207_09623.Defs (8.6s)
+✔ [5457/5551] Built TauCeti.RingTheory.Subsemiring.SpanSingleton (4.1s)
+✔ [5495/5617] Built TauCeti.Topology.Algebra.ZeroSequenceOfUnits (2.4s)
+✔ [5511/5641] Built TauCeti.Analysis.LocallyConvex.WeakDual.Basic (5.0s)
+✔ [5534/5677] Built TauCeti.Topology.Algebra.TopologicallyNilpotent.Basic (4.7s)
+✔ [5605/5827] Built TauCeti.Topology.Algebra.Nonarchimedean.AdicTopology.Basic (5.1s)
+✔ [5639/5881] Built TauCeti.Analysis.Normed.Ring.Basic (3.7s)
+✔ [5641/5881] Built TauCeti.Analysis.Normed.Group.CompatibleNorm (3.1s)
+✔ [5656/5928] Built TauCeti.RingTheory.Huber.Bounded (5.2s)
+✖ [5686/5928] Running Papers.arxiv_2207_09623.ContinuousFunctions
+error: Papers/arxiv_2207_09623/ContinuousFunctions.lean: bad import 'Papers.arxiv_2207_09623.CompactAndLindenstrauss'
+✖ [5688/5928] Running Papers.arxiv_2207_09623.LpInftyExamples
+error: Papers/arxiv_2207_09623/LpInftyExamples.lean: bad import 'Papers.arxiv_2207_09623.CompactAndLindenstrauss'
+✖ [5690/5928] Running Papers.arxiv_2207_09623.ErrataCounterexamples
+error: Papers/arxiv_2207_09623/ErrataCounterexamples.lean: bad import 'Papers.arxiv_2207_09623.LpInftyExamples'
+✔ [5703/5928] Built TauCeti.Analysis.Normed.Operator.Basic (8.2s)
+✔ [5705/5928] Built TauCeti.Analysis.Normed.Monoid.MulUnit (3.5s)
+✔ [5842/5928] Built TauCeti.RingTheory.Polynomial.Pochhammer (3.9s)
+✔ [5864/5928] Built TauCeti.Algebra.Group.Pow (2.6s)
+✔ [5876/5928] Built TauCeti.Analysis.Normed.Operator.NormedAddGroupHom (3.6s)
+✔ [5878/5928] Built TauCeti.Analysis.SpecialFunctions.Log.Base (3.5s)
+✔ [5880/5928] Built TauCeti.Algebra.Group.ForwardDiff (2.1s)
+✔ [5882/5928] Built TauCeti.RingTheory.Huber.PowerBounded (3.6s)
+✔ [5884/5928] Built TauCeti.Analysis.Normed.Group.Rounding (2.9s)
+✔ [5886/5928] Built TauCeti.Topology.ContinuousMap.ZeroAtInfty.Basic (4.0s)
+✔ [5888/5928] Built TauCeti.Analysis.Normed.Ring.Ultra (3.5s)
+✔ [5890/5928] Built TauCeti.RingTheory.Huber.Basic (4.4s)
+✔ [5892/5928] Built TauCeti.Analysis.Normed.Module.Dual.Goldstine (9.6s)
+✔ [5894/5928] Built TauCeti.RingTheory.Huber.ZeroSequenceOfUnits (1.0s)
+✔ [5896/5928] Built TauCeti.RingTheory.Huber.RingOfDefinition (3.0s)
+✔ [5898/5928] Built Papers.arxiv_2207_09623.LocallyConstrained (11s)
+✔ [5900/5928] Built TauCeti.Topology.ContinuousMap.ZeroAtInfty.Discrete (6.2s)
+✔ [5902/5928] Built TauCeti.Analysis.Normed.Module.Dual.Reflexive.WeakCompact (2.9s)
+✔ [5904/5928] Built Papers.arxiv_2207_09623.DirectSumsL1AndBidual (11s)
+✔ [5906/5928] Built TauCeti.RingTheory.Huber.Uniform (1.9s)
+✔ [5908/5928] Built TauCeti.RingTheory.Huber.Normed (2.3s)
+✔ [5910/5928] Built TauCeti.Analysis.Normed.Ring.PseudoUniformizer (3.1s)
+✔ [5912/5928] Built TauCeti.Topology.ContinuousMap.ZeroAtInfty.Dual (8.3s)
+✔ [5914/5928] Built TauCeti.Analysis.Normed.Operator.RingOpNorm (3.6s)
+✔ [5916/5928] Built PaperLib.Topology.Connected.Pelczynski (31s)
+✔ [5918/5928] Built PaperLib.Analysis.Normed.BestApproximation (4.1s)
+✔ [5920/5928] Built TauCeti.Analysis.Normed.Module.Quotient (2.7s)
+✔ [5922/5928] Built PaperLib.Analysis.C0DirectSum.Defs (7.5s)
+✔ [5924/5928] Built Papers.arxiv_2207_09623.DirectSumsSup (4.3s)
+✔ [5926/5928] Built Papers.arxiv_2207_09623.C0ProximinalDecomp (6.0s)
+Some required targets logged failures:
+- PaperLib.Analysis.L1Predual.Lindenstrauss
+- Papers.arxiv_2207_09623.CompactAndLindenstrauss
+- Papers.arxiv_2207_09623.ContinuousFunctions
+- Papers.arxiv_2207_09623.LpInftyExamples
+- Papers.arxiv_2207_09623.ErrataCounterexamples
+error: build failed

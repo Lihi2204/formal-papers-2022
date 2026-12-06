@@ -20,10 +20,11 @@ public import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 Formalization of Section 3 (combined clipped PQ-SPAD nonlinearity, Bussgang decomposition,
 Proposition 1 `spadGainClosed`, and Proposition 2 `spadMeanClosed`, Eqs. (20)–(37)) of
 *Performance Analysis of SPAD-Based Optical Wireless Communication with OFDM*
-(`arXiv:2206.02062v1`) under standard Lean axioms (`SPAD_OFDM.tex`, `\label{theore}`–`\label{M1}`).
+(`arXiv:2206.02062v1`) under standard Lean axioms
+(`SPAD_OFDM.tex`, Section 3, lines 158–257, Propositions 1–2, Eqs. (20)–(37)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -37,34 +38,37 @@ namespace Papers.arxiv_2206_02062
 section BussgangModel
 
 /-- Linear photon-rate slope parameter $\psi_1 = \mathcal{C}_{\mathrm{s}} \delta$. -/
+@[nolint defsWithUnderscore]
 def spadCoeffPsi1 (cs δ : ℝ) : ℝ := cs * δ
 
 /-- Definitional formula for `spadCoeffPsi1`. -/
-theorem spadCoeffPsi1_def (cs δ : ℝ) : spadCoeffPsi1 cs δ = cs * δ := rfl
+theorem spadCoeffPsi1_def (cs δ : ℝ) : spadCoeffPsi1 cs δ = cs * δ := by rfl
 
 /-- Constant photon-rate offset $\psi_2 = \mathcal{C}_{\mathrm{s}} P_{\mathrm{bias}} +
 \mathcal{C}_{\mathrm{n}}$. -/
+@[nolint defsWithUnderscore]
 def spadCoeffPsi2 (cs pBias cn : ℝ) : ℝ := cs * pBias + cn
 
 /-- Definitional formula for `spadCoeffPsi2`. -/
-theorem spadCoeffPsi2_def (cs pBias cn : ℝ) : spadCoeffPsi2 cs pBias cn = cs * pBias + cn := rfl
+theorem spadCoeffPsi2_def (cs pBias cn : ℝ) : spadCoeffPsi2 cs pBias cn = cs * pBias + cn := by rfl
 
 /-- Unclipped PQ-SPAD response kernel
 $x \mapsto (\psi_1 x + \psi_2) T_{\mathrm{s}} \exp[-(\psi_1 x + \psi_2)\tau_{\mathrm{d}} /
 N_{\mathrm{a}}]$. -/
+@[nolint defsWithUnderscore]
 def spadDistortCore (ψ₁ ψ₂ Ts τd : ℝ) (Na : ℕ) (x : ℝ) : ℝ :=
   (ψ₁ * x + ψ₂) * Ts * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na))
 
 /-- Function-level definitional formula for `spadDistortCore`. -/
 theorem spadDistortCore_def (ψ₁ ψ₂ Ts τd : ℝ) (Na : ℕ) :
     spadDistortCore ψ₁ ψ₂ Ts τd Na =
-      fun x ↦ (ψ₁ * x + ψ₂) * Ts * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na)) := rfl
+      fun x ↦ (ψ₁ * x + ψ₂) * Ts * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na)) := by rfl
 
 /-- Pointwise evaluation formula for `spadDistortCore`. -/
 @[simp, grind =]
 theorem spadDistortCore_apply (ψ₁ ψ₂ Ts τd : ℝ) (Na : ℕ) (x : ℝ) :
     spadDistortCore ψ₁ ψ₂ Ts τd Na x =
-      (ψ₁ * x + ψ₂) * Ts * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na)) := rfl
+      (ψ₁ * x + ψ₂) * Ts * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na)) := by rfl
 
 /-- Continuity of the unclipped PQ-SPAD response kernel `spadDistortCore`. -/
 @[fun_prop]
@@ -72,19 +76,20 @@ theorem continuous_spadDistortCore (ψ₁ ψ₂ Ts τd : ℝ) (Na : ℕ) :
     Continuous (spadDistortCore ψ₁ ψ₂ Ts τd Na) := by rw [spadDistortCore_def]; fun_prop
 
 /-- Combined transmitter-clipped and PQ-SPAD nonlinear distortion $\mu_{\mathrm{a}}(x)$. -/
+@[nolint defsWithUnderscore]
 def spadDistort (ψ₁ ψ₂ κb κt : ℝ) (hκ : κb ≤ κt) (Ts τd : ℝ) (Na : ℕ) (x : ℝ) : ℝ :=
   spadDistortCore ψ₁ ψ₂ Ts τd Na (ofdmClip κb κt hκ x)
 
 /-- Function-level definitional formula for `spadDistort`. -/
 theorem spadDistort_def (ψ₁ ψ₂ κb κt : ℝ) (hκ : κb ≤ κt) (Ts τd : ℝ) (Na : ℕ) :
     spadDistort ψ₁ ψ₂ κb κt hκ Ts τd Na =
-      fun x ↦ spadDistortCore ψ₁ ψ₂ Ts τd Na (ofdmClip κb κt hκ x) := rfl
+      fun x ↦ spadDistortCore ψ₁ ψ₂ Ts τd Na (ofdmClip κb κt hκ x) := by rfl
 
 /-- Pointwise evaluation formula for `spadDistort`. -/
 @[simp, grind =]
 theorem spadDistort_apply (ψ₁ ψ₂ κb κt : ℝ) (hκ : κb ≤ κt) (Ts τd : ℝ) (Na : ℕ) (x : ℝ) :
     spadDistort ψ₁ ψ₂ κb κt hκ Ts τd Na x =
-      spadDistortCore ψ₁ ψ₂ Ts τd Na (ofdmClip κb κt hκ x) := rfl
+      spadDistortCore ψ₁ ψ₂ Ts τd Na (ofdmClip κb κt hκ x) := by rfl
 
 /-- Continuity of the combined nonlinear distortion `spadDistort`. -/
 @[fun_prop]
@@ -140,28 +145,30 @@ theorem integrable_sq_spadDistort (ψ₁ ψ₂ κb κt : ℝ) (hκ : κb ≤ κt
   (memLp_two_spadDistort ψ₁ ψ₂ κb κt hκ Ts τd Na).integrable_sq
 
 /-- Bussgang linear gain factor $\alpha$ for the combined clipped PQ-SPAD nonlinearity. -/
+@[nolint defsWithUnderscore]
 def spadBussgangGain (ψ₁ ψ₂ κb κt : ℝ) (hκ : κb ≤ κt) (Ts τd : ℝ) (Na : ℕ) : ℝ :=
   bussgangGain (spadDistort ψ₁ ψ₂ κb κt hκ Ts τd Na)
 
 /-- Definitional formula for `spadBussgangGain`. -/
 theorem spadBussgangGain_def (ψ₁ ψ₂ κb κt : ℝ) (hκ : κb ≤ κt) (Ts τd : ℝ) (Na : ℕ) :
     spadBussgangGain ψ₁ ψ₂ κb κt hκ Ts τd Na =
-      bussgangGain (spadDistort ψ₁ ψ₂ κb κt hκ Ts τd Na) := rfl
+      bussgangGain (spadDistort ψ₁ ψ₂ κb κt hκ Ts τd Na) := by rfl
 
 /-- Bussgang distortion-induced noise $w_{\mathrm{d}}(x) = \mu_{\mathrm{a}}(x) - \alpha x$. -/
+@[nolint defsWithUnderscore]
 def spadDistortNoise (ψ₁ ψ₂ κb κt : ℝ) (hκ : κb ≤ κt) (Ts τd : ℝ) (Na : ℕ) (x : ℝ) : ℝ :=
   bussgangNoise (spadDistort ψ₁ ψ₂ κb κt hκ Ts τd Na) x
 
 /-- Function-level definitional formula for `spadDistortNoise`. -/
 theorem spadDistortNoise_def (ψ₁ ψ₂ κb κt : ℝ) (hκ : κb ≤ κt) (Ts τd : ℝ) (Na : ℕ) :
     spadDistortNoise ψ₁ ψ₂ κb κt hκ Ts τd Na =
-      bussgangNoise (spadDistort ψ₁ ψ₂ κb κt hκ Ts τd Na) := rfl
+      bussgangNoise (spadDistort ψ₁ ψ₂ κb κt hκ Ts τd Na) := by rfl
 
 /-- Pointwise evaluation formula for `spadDistortNoise`. -/
 @[simp, grind =]
 theorem spadDistortNoise_apply (ψ₁ ψ₂ κb κt : ℝ) (hκ : κb ≤ κt) (Ts τd : ℝ) (Na : ℕ) (x : ℝ) :
     spadDistortNoise ψ₁ ψ₂ κb κt hκ Ts τd Na x =
-      bussgangNoise (spadDistort ψ₁ ψ₂ κb κt hκ Ts τd Na) x := rfl
+      bussgangNoise (spadDistort ψ₁ ψ₂ κb κt hκ Ts τd Na) x := by rfl
 
 /-- Continuity of the Bussgang distortion noise `spadDistortNoise`. -/
 @[fun_prop]
@@ -275,13 +282,14 @@ section Proposition1
 
 /-- Boundary auxiliary function $g(\kappa) = \sqrt{2\pi}(\kappa - \frac{\psi_1\tau_{\mathrm{d}}}
 {N_{\mathrm{a}}}) f(\kappa + \frac{\psi_1\tau_{\mathrm{d}}}{N_{\mathrm{a}}})$. -/
+@[nolint defsWithUnderscore]
 def spadG (ψ₁ τd : ℝ) (Na : ℕ) (κ : ℝ) : ℝ :=
   Real.sqrt (2 * Real.pi) * (κ - ψ₁ * τd / Na) * stdGaussPDF (κ + ψ₁ * τd / Na)
 
 /-- Definitional formula for `spadG`. -/
 theorem spadG_def (ψ₁ τd : ℝ) (Na : ℕ) (κ : ℝ) :
     spadG ψ₁ τd Na κ =
-      Real.sqrt (2 * Real.pi) * (κ - ψ₁ * τd / Na) * stdGaussPDF (κ + ψ₁ * τd / Na) := rfl
+      Real.sqrt (2 * Real.pi) * (κ - ψ₁ * τd / Na) * stdGaussPDF (κ + ψ₁ * τd / Na) := by rfl
 
 /-- Exponential evaluation of `spadG`. -/
 theorem spadG_eq_exp (ψ₁ τd : ℝ) (Na : ℕ) (κ : ℝ) :
@@ -290,13 +298,14 @@ theorem spadG_eq_exp (ψ₁ τd : ℝ) (Na : ℕ) (κ : ℝ) :
     mul_comm]; congr 2; ring
 
 /-- Inner second-order tilted integral $\mathcal{W}_1$. -/
+@[nolint defsWithUnderscore]
 def spadW1 (ψ₁ ψ₂ κb κt τd : ℝ) (Na : ℕ) : ℝ :=
   ∫ x in κb..κt, x ^ 2 * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na) - x ^ 2 / 2)
 
 /-- Definitional formula for `spadW1`. -/
 theorem spadW1_def (ψ₁ ψ₂ κb κt τd : ℝ) (Na : ℕ) :
     spadW1 ψ₁ ψ₂ κb κt τd Na =
-      ∫ x in κb..κt, x ^ 2 * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na) - x ^ 2 / 2) := rfl
+      ∫ x in κb..κt, x ^ 2 * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na) - x ^ 2 / 2) := by rfl
 
 /-- Reduction of `spadW1` to `expTiltedTwo`. -/
 theorem spadW1_eq_expTiltedTwo (ψ₁ ψ₂ κb κt τd : ℝ) (Na : ℕ) :
@@ -336,13 +345,14 @@ theorem spadW1_eq (ψ₁ ψ₂ κb κt τd : ℝ) (Na : ℕ) :
   ring
 
 /-- Inner first-order tilted integral $\mathcal{W}_2$. -/
+@[nolint defsWithUnderscore]
 def spadW2 (ψ₁ ψ₂ κb κt τd : ℝ) (Na : ℕ) : ℝ :=
   ∫ x in κb..κt, x * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na) - x ^ 2 / 2)
 
 /-- Definitional formula for `spadW2`. -/
 theorem spadW2_def (ψ₁ ψ₂ κb κt τd : ℝ) (Na : ℕ) :
     spadW2 ψ₁ ψ₂ κb κt τd Na =
-      ∫ x in κb..κt, x * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na) - x ^ 2 / 2) := rfl
+      ∫ x in κb..κt, x * Real.exp (-((ψ₁ * x + ψ₂) * τd / Na) - x ^ 2 / 2) := by rfl
 
 /-- Reduction of `spadW2` to `expTiltedOne`. -/
 theorem spadW2_eq_expTiltedOne (ψ₁ ψ₂ κb κt τd : ℝ) (Na : ℕ) :
@@ -388,13 +398,14 @@ theorem spadW2_eq (ψ₁ ψ₂ κb κt τd : ℝ) (Na : ℕ) :
 
 /-- Interior first-moment integral $\mathcal{W} = \int_{\kappa_{\mathrm{b}}}^{\kappa_{\mathrm{t}}}
 x \mu_{\mathrm{a}}(x) f(x)\,\mathrm{d}x$. -/
+@[nolint defsWithUnderscore]
 def spadW (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : ℝ :=
   ∫ x in κb..κt, x * spadDistortCore ψ₁ ψ₂ Ts τd Na x * stdGaussPDF x
 
 /-- Definitional formula for `spadW`. -/
 theorem spadW_def (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) :
     spadW ψ₁ ψ₂ κb κt Ts τd Na =
-      ∫ x in κb..κt, x * spadDistortCore ψ₁ ψ₂ Ts τd Na x * stdGaussPDF x := rfl
+      ∫ x in κb..κt, x * spadDistortCore ψ₁ ψ₂ Ts τd Na x * stdGaussPDF x := by rfl
 
 /-- Decomposition of $\mathcal{W}$ into $\mathcal{W}_1$ and $\mathcal{W}_2$. -/
 theorem spadW_eq (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) :
@@ -408,6 +419,7 @@ theorem spadW_eq (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) :
   rw [mul_assoc x, exp_neg_tilted_mul_stdGaussPDF]; ring
 
 /-- Closed-form Bussgang linear gain factor $\alpha$ of the clipped PQ-SPAD nonlinearity. -/
+@[nolint defsWithUnderscore]
 def spadGainClosed (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : ℝ :=
   (ψ₁ ^ 2 * τd * Ts / (Real.sqrt (2 * Real.pi) * Na)) *
       (Real.exp (-(κt ^ 2 / 2) - τd / Na * (ψ₁ * κt + ψ₂)) -
@@ -424,7 +436,7 @@ theorem spadGainClosed_def (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) :
             Real.exp (-(κb ^ 2 / 2) - τd / Na * (ψ₁ * κb + ψ₂))) +
         ψ₁ * Ts * Real.exp (-(ψ₂ * τd / Na) + (ψ₁ ^ 2 * τd ^ 2) / (2 * Na ^ 2)) *
           (1 + (ψ₁ ^ 2 * τd ^ 2) / Na ^ 2 - ψ₂ * τd / Na) *
-          (gaussianQ (κb + ψ₁ * τd / Na) - gaussianQ (κt + ψ₁ * τd / Na)) := rfl
+          (gaussianQ (κb + ψ₁ * τd / Na) - gaussianQ (κt + ψ₁ * τd / Na)) := by rfl
 
 /-- Intermediate reduction expressing `spadBussgangGain` in terms of boundary terms and `spadW`. -/
 theorem spadBussgangGain_eq_add_spadW (ψ₁ ψ₂ : ℝ) {κb κt : ℝ} (hκ : κb ≤ κt)
@@ -486,11 +498,12 @@ theorem spadBussgangGain_eq_spadGainClosed (ψ₁ ψ₂ : ℝ) {κb κt : ℝ} (
 
 /-- Closed-form Bussgang gain factor $\alpha_{\mathrm{id}}$ for an ideal linear receiver
 ($\tau_{\mathrm{d}} = 0$). -/
+@[nolint defsWithUnderscore]
 def spadGainIdeal (ψ₁ Ts κb κt : ℝ) : ℝ := ψ₁ * Ts * (gaussianQ κb - gaussianQ κt)
 
 /-- Definitional formula for `spadGainIdeal`. -/
 theorem spadGainIdeal_def (ψ₁ Ts κb κt : ℝ) :
-    spadGainIdeal ψ₁ Ts κb κt = ψ₁ * Ts * (gaussianQ κb - gaussianQ κt) := rfl
+    spadGainIdeal ψ₁ Ts κb κt = ψ₁ * Ts * (gaussianQ κb - gaussianQ κt) := by rfl
 
 /-- Specialization of `spadGainClosed` to $\tau_{\mathrm{d}} = 0$, recovering `spadGainIdeal`. -/
 theorem spadGainClosed_ideal (ψ₁ ψ₂ κb κt Ts : ℝ) (Na : ℕ) :
@@ -505,12 +518,13 @@ section Proposition2
 
 /-- Inner integral $\mathcal{M}_1 = \int_{\kappa_{\mathrm{b}}}^{\kappa_{\mathrm{t}}}
 e^{-\frac{1}{2}x^2 - \frac{\psi_1\tau_{\mathrm{d}}}{N_{\mathrm{a}}}x}\,\mathrm{d}x$. -/
+@[nolint defsWithUnderscore]
 def spadM1 (ψ₁ κb κt τd : ℝ) (Na : ℕ) : ℝ :=
   ∫ x in κb..κt, Real.exp (-(1 / 2 * x ^ 2) - ψ₁ * τd / Na * x)
 
 /-- Definitional formula for `spadM1`. -/
 theorem spadM1_def (ψ₁ κb κt τd : ℝ) (Na : ℕ) :
-    spadM1 ψ₁ κb κt τd Na = ∫ x in κb..κt, Real.exp (-(1 / 2 * x ^ 2) - ψ₁ * τd / Na * x) := rfl
+    spadM1 ψ₁ κb κt τd Na = ∫ x in κb..κt, Real.exp (-(1 / 2 * x ^ 2) - ψ₁ * τd / Na * x) := by rfl
 
 /-- Reduction of `spadM1` to `expTiltedZero`. -/
 theorem spadM1_eq_expTiltedZero (ψ₁ κb κt τd : ℝ) (Na : ℕ) :
@@ -541,13 +555,14 @@ theorem spadM1_eq (ψ₁ κb κt τd : ℝ) (Na : ℕ) :
 
 /-- Interior first-moment integral $\mathcal{M} = \int_{\kappa_{\mathrm{b}}}^{\kappa_{\mathrm{t}}}
 \mu_{\mathrm{a}}(x) f(x)\,\mathrm{d}x$. -/
+@[nolint defsWithUnderscore]
 def spadM (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : ℝ :=
   ∫ x in κb..κt, spadDistortCore ψ₁ ψ₂ Ts τd Na x * stdGaussPDF x
 
 /-- Definitional formula for `spadM`. -/
 theorem spadM_def (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) :
     spadM ψ₁ ψ₂ κb κt Ts τd Na =
-      ∫ x in κb..κt, spadDistortCore ψ₁ ψ₂ Ts τd Na x * stdGaussPDF x := rfl
+      ∫ x in κb..κt, spadDistortCore ψ₁ ψ₂ Ts τd Na x * stdGaussPDF x := by rfl
 
 /-- Decomposition of $\mathcal{M}$ in terms of `spadW2` and `spadM1`. -/
 theorem spadM_eq (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) :
@@ -569,6 +584,7 @@ theorem spadM_eq (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) :
   rw [hexp]
 
 /-- Closed-form first moment $\mathbb{E}[\mu_{\mathrm{a}}(x)]$ of the clipped PQ-SPAD output. -/
+@[nolint defsWithUnderscore]
 def spadMeanClosed (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) : ℝ :=
   (ψ₁ * κb + ψ₂) * Ts * Real.exp (-((ψ₁ * κb + ψ₂) * τd / Na)) * gaussianQ (-κb) +
     (ψ₁ * κt + ψ₂) * Ts * Real.exp (-((ψ₁ * κt + ψ₂) * τd / Na)) * gaussianQ κt +
@@ -589,7 +605,7 @@ theorem spadMeanClosed_def (ψ₁ ψ₂ κb κt Ts τd : ℝ) (Na : ℕ) :
             Real.exp (-(1 / 2 * κt ^ 2) - ψ₁ * τd * κt / Na)) +
         Ts * (τd * ψ₁ ^ 2 / Na - ψ₂) *
           Real.exp (-(ψ₂ * τd / Na) + ψ₁ ^ 2 * τd ^ 2 / (2 * Na ^ 2)) *
-          (gaussianQ (κt + ψ₁ * τd / Na) - gaussianQ (κb + ψ₁ * τd / Na)) := rfl
+          (gaussianQ (κt + ψ₁ * τd / Na) - gaussianQ (κb + ψ₁ * τd / Na)) := by rfl
 
 /-- Boundary plus interior decomposition of $\mathbb{E}[\mu_{\mathrm{a}}(x)]$ via `spadM`. -/
 theorem integral_spadDistort_eq_add_spadM (ψ₁ ψ₂ : ℝ) {κb κt : ℝ} (hκ : κb ≤ κt)

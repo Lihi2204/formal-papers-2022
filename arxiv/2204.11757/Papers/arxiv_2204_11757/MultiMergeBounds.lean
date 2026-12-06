@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Brissette, Andy Huang, George
-   Slota, "Parallel coarsening of graph data with spectral guarantees", arXiv:2204.11757,
+   Slota, "Parallel coarsening of graph data with spectral guarantees", arXiv:2204.11757 (v1),
    https://arxiv.org/abs/2204.11757. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2204_11757.Defs
-public import Papers.arxiv_2204_11757.SpectralLift
-public import Papers.arxiv_2204_11757.SingleMergeBounds
+import Papers.arxiv_2204_11757.SpectralLift
+import Papers.arxiv_2204_11757.SingleMergeBounds
 
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -25,21 +25,23 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Multi-Merge Discrepancy Analysis, Repaired Theorem 2, and Algorithm 1 (`arXiv:2204.11757`)
+# Multi-Merge Discrepancy Analysis, Repaired Theorem 2, and Algorithm 1 (`arXiv:2204.11757v1`)
 
-This module formalizes Section 2 of `arXiv:2204.11757` (`main.tex:122-158`):
+This module formalizes Section 2 of `arXiv:2204.11757v1` (`main.tex:122-158`):
 
 - **Theorem 2 Proof Parts 1 & 2** (`main.tex:127-134`):
   - `merge_normalized_adj_diff_eq` and `merge_normalized_adj_diff_le`:
     `‖w_a/d_a - (w_a + w_b)/(d_a + d_b)‖_1 ≤ ε / (d_a/d_b + 1) ≤ ε`.
   - `sequential_merge_l1_discrepancy_le`: at merge step `k`, the intermediate supernodes have
     `ℓ_1` discrepancy at most `k ε` in the coarsened graph.
-- **Repaired Theorem 2** (`thm:approx2`, `main.tex:122-125`):
+- **Repaired Theorem 2** (Theorem 2, `main.tex:122-125`):
   - `theorem2_repaired_sqrt`: `‖Λ(G) - Λ(Ĝ_s)‖_∞ ≤ ∑_{k=0}^{s-1} √(2 (k + 1) ε / 3)`.
   - `theorem2_repaired_sqrt_closed_form`: `‖Λ(G) - Λ(Ĝ_s)‖_∞ ≤ s * √(2 s ε / 3)`.
   - `theorem2_exact_twins`: exact spectral preservation for twin merges (`ε = 0`).
-- **Algorithm 1 (`alg:approxgreedy`, `main.tex:139-158`)**: formal edge-fitness ordering and
-  spectral guarantee `approxGreedy_spectral_bound`.
+  - `theorem2_regular_disjoint_linear`: literal linear bound `‖Λ(G) - Λ(Ĝ_s)‖_∞ ≤ s * ε`
+    for pairwise vertex-disjoint merges on any `d`-regular graph (`d > 0`).
+- **Algorithm 1** (`main.tex:139-158`): formal edge-fitness ordering and spectral guarantee
+  `approxGreedy_spectral_bound`.
 -/
 
 public section
@@ -102,8 +104,14 @@ theorem merge_normalized_adj_diff_le {G : SymmetricWeightGraph V} {a b : V} {ε 
 
 /-- Uncoarsened-column normalized adjacency vector of supernode `c` under partition `π`:
 `x ↦ (∑_{u ∈ fiber π c} w(u, x)) / d_c(c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def superNormAdjVec (G : SymmetricWeightGraph V) (π : V → Vc) (c : Vc) : V → ℝ :=
   fun x ↦ (∑ u ∈ fiber π c, G.weight u x) / (∑ u ∈ fiber π c, G.weightedDegree u)
+
+/-- Evaluation formula for `superNormAdjVec`. -/
+theorem superNormAdjVec_apply (G : SymmetricWeightGraph V) (π : V → Vc) (c : Vc) (x : V) :
+    superNormAdjVec G π c x =
+      (∑ u ∈ fiber π c, G.weight u x) / (∑ u ∈ fiber π c, G.weightedDegree u) := by rfl
 
 /-- Column coarsening contracts `ℓ_1` discrepancy: for any partition `π : V → Vc`,
 `‖w^c_{c₁}/d^c_{c₁} - w^c_{c₂}/d^c_{c₂}‖_1 ≤
@@ -469,15 +477,24 @@ theorem sequential_merge_l1_discrepancy_le {G : SymmetricWeightGraph V} {L : Lis
           ring
     _ ≤ ((L.length + 1 : ℕ) : ℝ) * ε := mul_le_mul_of_nonneg_right hpair_cast hε
 
-/-! ### 5. Repaired Theorem 2 (`thm:approx2`, `main.tex:122-125`) -/
+/-! ### 5. Repaired Theorem 2 (`main.tex:122-125`) -/
 
-/-- One-step lifted spectral shift when adding a single merge `(a, b)` to an existing merge list
-`L`: `‖Λ(Ĝ_L) - Λ(Ĝ_{(a,b)::L})‖_∞ ≤ √(2 * (|L| + 1) * ε / 3)`. -/
-private lemma spectralInfDist_liftMerges_cons_le {G : SymmetricWeightGraph V} {L : List (V × V)}
-    {a b : V} {ε : ℝ} (hpos : G.HasPosDegrees)
-    (hL : ∀ p ∈ L, G.normAdjL1Dist p.1 p.2 ≤ ε) (hab : G.normAdjL1Dist a b ≤ ε) :
-    spectralInfDist (G.liftMerges L) (G.liftMerges ((a, b) :: L)) ≤
-      Real.sqrt (2 * ((L.length + 1 : ℕ) : ℝ) * ε / 3) := by
+/-- General one-step lifted spectral shift from a quadratic-form bound `C` on the coarsened
+rank-at-most-2 perturbation `M(G_L) - Π_+ M(G_L) Π_+`. -/
+private lemma spectralInfDist_liftMerges_cons_le_of_quad_bound {G : SymmetricWeightGraph V}
+    {L : List (V × V)} {a b : V} {C : ℝ} (hpos : G.HasPosDegrees) (hC : 0 ≤ C)
+    (hquad :
+      ∀ [Fintype (Quotient (mergeSetoid L))] [DecidableEq (Quotient (mergeSetoid L))],
+      mergeProj L a ≠ mergeProj L b →
+      ∀ y : Quotient (mergeSetoid L) → ℝ,
+        |y ⬝ᵥ (((G.coarsenMerges L).normAdjMatrix -
+          (1 - Matrix.vecMulVec (eMinus (G.coarsenMerges L) (mergeProj L a) (mergeProj L b))
+            (eMinus (G.coarsenMerges L) (mergeProj L a) (mergeProj L b))) *
+          (G.coarsenMerges L).normAdjMatrix *
+          (1 - Matrix.vecMulVec (eMinus (G.coarsenMerges L) (mergeProj L a) (mergeProj L b))
+            (eMinus (G.coarsenMerges L) (mergeProj L a) (mergeProj L b)))) *ᵥ y)| ≤
+          C * (y ⬝ᵥ y)) :
+    spectralInfDist (G.liftMerges L) (G.liftMerges ((a, b) :: L)) ≤ C := by
   classical
   let q₁ := mergeProj L
   let q₂ := mergeProj ((a, b) :: L)
@@ -515,7 +532,7 @@ private lemma spectralInfDist_liftMerges_cons_le {G : SymmetricWeightGraph V} {L
       rw [liftMerges_eq, liftMerges_eq]
       exact G.lift_eq_of_kernel_eq hker
     rw [hlift_eq, spectralInfDist_self]
-    exact Real.sqrt_nonneg _
+    exact hC
   · let σ := pairMergeProj (q₁ a) (q₁ b)
     have hker : ∀ x y : V, q₂ x = q₂ y ↔ (σ ∘ q₁) x = (σ ∘ q₁) y := by
       intro x y
@@ -560,7 +577,7 @@ private lemma spectralInfDist_liftMerges_cons_le {G : SymmetricWeightGraph V} {L
     have hlift_eq : G.liftMerges ((a, b) :: L) = G.lift (σ ∘ q₁) := by
       rw [liftMerges_eq]
       exact G.lift_eq_of_kernel_eq hker
-    rw [hlift_eq, spectralInfDist_le_iff (Real.sqrt_nonneg _)]
+    rw [hlift_eq, spectralInfDist_le_iff hC]
     intro i
     let Q₁ := liftIsometry q₁
     let Q_deg := degIsometry G₁ σ
@@ -616,39 +633,56 @@ private lemma spectralInfDist_liftMerges_cons_le {G : SymmetricWeightGraph V} {L
       congr 2
       rw [hG₂_eq, hconj_eq]
     rw [heig₁, heig₂]
-    let epsStep : ℝ := ((L.length + 1 : ℕ) : ℝ) * ε
-    have hε : 0 ≤ ε := (G.normAdjL1Dist_nonneg a b).trans hab
-    have hstep_dist : G₁.normAdjL1Dist (q₁ a) (q₁ b) ≤ epsStep :=
-      sequential_merge_l1_discrepancy_le hpos hL hab heq_ab
-    have hepsStep_nn : 0 ≤ epsStep := by positivity
-    have hr_le : Real.sqrt ((G₁.normAdjMatrix *ᵥ eMinus G₁ (q₁ a) (q₁ b)) ⬝ᵥ
-        (G₁.normAdjMatrix *ᵥ eMinus G₁ (q₁ a) (q₁ b))) ≤ Real.sqrt (epsStep / 2) :=
-      Real.sqrt_le_sqrt (by linarith [dotProduct_normAdjMatrix_mulVec_eMinus_le hpos₁ heq_ab])
-    have hC_eq : (2 / Real.sqrt 3) * Real.sqrt (epsStep / 2) =
-        Real.sqrt (2 * ((L.length + 1 : ℕ) : ℝ) * ε / 3) := by
-      have hnn1 : 0 ≤ (2 / Real.sqrt 3) * Real.sqrt (epsStep / 2) := by positivity
-      have hnn2 : 0 ≤ Real.sqrt (2 * ((L.length + 1 : ℕ) : ℝ) * ε / 3) := Real.sqrt_nonneg _
-      have hsq : ((2 / Real.sqrt 3) * Real.sqrt (epsStep / 2)) ^ 2 =
-          (Real.sqrt (2 * ((L.length + 1 : ℕ) : ℝ) * ε / 3)) ^ 2 := by
-        rw [mul_pow, div_pow, Real.sq_sqrt (by norm_num), Real.sq_sqrt (by linarith),
-          Real.sq_sqrt (by positivity)]
-        dsimp only [epsStep]
-        ring
-      nlinarith
     refine abs_eigenvalues₀_sub_le_of_quad_bound hH_1 hH_2_proj (fun x ↦ ?_) i.rev
     have hsub : (1 - Q₁ * G₁.normAdjMatrix * Q₁ᵀ) - (1 - Q₁ * M₁_proj * Q₁ᵀ) =
         -(Q₁ * (G₁.normAdjMatrix - M₁_proj) * Q₁ᵀ) := by
       simp only [Matrix.mul_sub, Matrix.sub_mul]
       abel
     rw [hsub, Matrix.neg_mulVec, dotProduct_neg, abs_neg]
-    refine quad_bound_conj_isometry hQ₁ (Real.sqrt_nonneg _) (fun y ↦ ?_) x
-    have hy_nn : 0 ≤ y ⬝ᵥ y := Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
-    rw [← hC_eq]
-    exact (abs_quad_sub_proj_le G₁.isSymm_normAdjMatrix
-      (eMinus_dotProduct_self hpos₁ heq_ab) y).trans
-      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hr_le (by positivity)) hy_nn)
+    exact quad_bound_conj_isometry hQ₁ hC (fun y ↦ hquad heq_ab y) x
 
-/-- **Repaired Theorem 2 (universal multi-merge square-root bound)** (`thm:approx2`,
+/-- One-step lifted spectral shift when adding a single merge `(a, b)` to an existing merge list
+`L`: `‖Λ(Ĝ_L) - Λ(Ĝ_{(a,b)::L})‖_∞ ≤ √(2 * (|L| + 1) * ε / 3)`. -/
+private lemma spectralInfDist_liftMerges_cons_le {G : SymmetricWeightGraph V} {L : List (V × V)}
+    {a b : V} {ε : ℝ} (hpos : G.HasPosDegrees)
+    (hL : ∀ p ∈ L, G.normAdjL1Dist p.1 p.2 ≤ ε) (hab : G.normAdjL1Dist a b ≤ ε) :
+    spectralInfDist (G.liftMerges L) (G.liftMerges ((a, b) :: L)) ≤
+      Real.sqrt (2 * ((L.length + 1 : ℕ) : ℝ) * ε / 3) := by
+  classical
+  refine spectralInfDist_liftMerges_cons_le_of_quad_bound hpos (Real.sqrt_nonneg _) ?_
+  intro _ _ heq_ab y
+  let G₁ := G.coarsenMerges L
+  let q₁ := mergeProj L
+  have hpos₁ : G₁.HasPosDegrees := by
+    dsimp only [G₁]
+    rw [coarsenMerges_eq]
+    exact coarsen_hasPosDegrees hpos (mergeProj_surjective L)
+  let epsStep : ℝ := ((L.length + 1 : ℕ) : ℝ) * ε
+  have hε : 0 ≤ ε := (G.normAdjL1Dist_nonneg a b).trans hab
+  have hstep_dist : G₁.normAdjL1Dist (q₁ a) (q₁ b) ≤ epsStep :=
+    sequential_merge_l1_discrepancy_le hpos hL hab heq_ab
+  have hepsStep_nn : 0 ≤ epsStep := by positivity
+  have hr_le : Real.sqrt ((G₁.normAdjMatrix *ᵥ eMinus G₁ (q₁ a) (q₁ b)) ⬝ᵥ
+      (G₁.normAdjMatrix *ᵥ eMinus G₁ (q₁ a) (q₁ b))) ≤ Real.sqrt (epsStep / 2) :=
+    Real.sqrt_le_sqrt (by linarith [dotProduct_normAdjMatrix_mulVec_eMinus_le hpos₁ heq_ab])
+  have hC_eq : (2 / Real.sqrt 3) * Real.sqrt (epsStep / 2) =
+      Real.sqrt (2 * ((L.length + 1 : ℕ) : ℝ) * ε / 3) := by
+    have hnn1 : 0 ≤ (2 / Real.sqrt 3) * Real.sqrt (epsStep / 2) := by positivity
+    have hnn2 : 0 ≤ Real.sqrt (2 * ((L.length + 1 : ℕ) : ℝ) * ε / 3) := Real.sqrt_nonneg _
+    have hsq : ((2 / Real.sqrt 3) * Real.sqrt (epsStep / 2)) ^ 2 =
+        (Real.sqrt (2 * ((L.length + 1 : ℕ) : ℝ) * ε / 3)) ^ 2 := by
+      rw [mul_pow, div_pow, Real.sq_sqrt (by norm_num), Real.sq_sqrt (by linarith),
+        Real.sq_sqrt (by positivity)]
+      dsimp only [epsStep]
+      ring
+    nlinarith
+  have hy_nn : 0 ≤ y ⬝ᵥ y := Finset.sum_nonneg fun i _ ↦ mul_self_nonneg (y i)
+  rw [← hC_eq]
+  exact (abs_quad_sub_proj_le G₁.isSymm_normAdjMatrix
+    (eMinus_dotProduct_self hpos₁ heq_ab) y).trans
+    (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hr_le (by positivity)) hy_nn)
+
+/-- **Repaired Theorem 2 (universal multi-merge square-root bound)** (Theorem 2,
 `main.tex:122-125`): given any list `merges` of `s = merges.length` pairwise merges where
 `‖w_{a_i}/d_{a_i} - w_{b_i}/d_{b_i}‖_1 ≤ ε` for every merge `(a_i, b_i) ∈ merges`, the lifted
 normalized Laplacian spectrum satisfies
@@ -700,13 +734,144 @@ theorem theorem2_exact_twins {G : SymmetricWeightGraph V} {merges : List (V × V
     le_antisymm hle (spectralInfDist_nonneg _ _)
   exact ((spectralInfDist_eq_zero_iff G (G.liftMerges merges)).mp h0).symm
 
-/-! ### 6. Algorithm 1 (`alg:approxgreedy`, `main.tex:139-158`) Formal Specification -/
+/-- If vertex `a` does not appear in any pair of `L`, its equivalence class under `mergeProj L`
+is the singleton `{a}`. -/
+private lemma fiber_mergeProj_eq_singleton_of_not_mem {L : List (V × V)} {a : V}
+    (ha : ∀ q ∈ L, a ≠ q.1 ∧ a ≠ q.2) :
+    fiber (mergeProj L) (mergeProj L a) = {a} := by
+  classical
+  have hinv : ∀ x y : V, Relation.EqvGen (fun u v ↦ (u, v) ∈ L) x y → (x = a ↔ y = a) := by
+    intro x y h
+    induction h with
+    | rel u v huv =>
+        obtain ⟨h1, h2⟩ := ha (u, v) huv
+        simp [h1.symm, h2.symm]
+    | refl _ => rfl
+    | symm _ _ _ ih => exact ih.symm
+    | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+  ext x
+  simp only [mem_fiber, Finset.mem_singleton, mergeProj_eq_iff]
+  exact ⟨fun h ↦ (hinv x a h).mpr rfl, fun h ↦ by subst h; exact Relation.EqvGen.refl _⟩
+
+/-- **Regular-graph disjoint-merge specialization of Theorem 2** (Theorem 2, `main.tex:122-125,
+129`): on any `d`-regular weighted graph (`d > 0`), for any list `merges` of pairwise
+vertex-disjoint merges with `‖w_{a_i}/d_{a_i} - w_{b_i}/d_{b_i}‖_1 ≤ ε`, the literal linear bound
+`‖Λ(G) - Λ(Ĝ)‖_∞ ≤ s * ε` (hence `≤ (s (s + 1) / 2) * ε`) holds unconditionally. -/
+theorem theorem2_regular_disjoint_linear {G : SymmetricWeightGraph V} {merges : List (V × V)}
+    {d ε : ℝ} (hd_pos : 0 < d) (hreg : ∀ x : V, G.weightedDegree x = d)
+    (hdisj : merges.Pairwise fun p q ↦ p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2)
+    (hmerges : ∀ p ∈ merges, G.normAdjL1Dist p.1 p.2 ≤ ε) :
+    spectralInfDist G (G.liftMerges merges) ≤ (merges.length : ℝ) * ε := by
+  classical
+  have hpos : G.HasPosDegrees := (hasPosDegrees_iff G).mpr fun x ↦ by rw [hreg x]; exact hd_pos
+  induction merges with
+  | nil => simp
+  | cons p L ih =>
+      rcases p with ⟨a, b⟩
+      rw [List.pairwise_cons] at hdisj
+      rcases hdisj with ⟨hpL, hL_disj⟩
+      have hab : G.normAdjL1Dist a b ≤ ε := hmerges (a, b) List.mem_cons_self
+      have hL : ∀ q ∈ L, G.normAdjL1Dist q.1 q.2 ≤ ε := fun q hq ↦
+        hmerges q (List.mem_cons_of_mem _ hq)
+      have hε : 0 ≤ ε := (G.normAdjL1Dist_nonneg a b).trans hab
+      have h1 := ih hL_disj hL
+      have haL : ∀ q ∈ L, a ≠ q.1 ∧ a ≠ q.2 := fun q hq ↦ ⟨(hpL q hq).1, (hpL q hq).2.1⟩
+      have hbL : ∀ q ∈ L, b ≠ q.1 ∧ b ≠ q.2 := fun q hq ↦ ⟨(hpL q hq).2.2.1, (hpL q hq).2.2.2⟩
+      have hfib_a : fiber (mergeProj L) (mergeProj L a) = {a} :=
+        fiber_mergeProj_eq_singleton_of_not_mem haL
+      have hfib_b : fiber (mergeProj L) (mergeProj L b) = {b} :=
+        fiber_mergeProj_eq_singleton_of_not_mem hbL
+      have hstep : spectralInfDist (G.liftMerges L) (G.liftMerges ((a, b) :: L)) ≤ ε := by
+        refine spectralInfDist_liftMerges_cons_le_of_quad_bound hpos hε ?_
+        intro _ _ hne y
+        let G₁ := G.coarsenMerges L
+        let q₁ := mergeProj L
+        have hpos₁ : G₁.HasPosDegrees := by
+          dsimp only [G₁]
+          rw [coarsenMerges_eq]
+          exact coarsen_hasPosDegrees hpos (mergeProj_surjective L)
+        have hdMin : ∀ c : Quotient (mergeSetoid L), d ≤ G₁.weightedDegree c := by
+          intro c
+          dsimp only [G₁]
+          rw [coarsenMerges_eq, coarsen_weightedDegree]
+          have hcard : 1 ≤ (fiber q₁ c).card :=
+            Finset.card_pos.mpr (fiber_nonempty_of_surjective (mergeProj_surjective L) c)
+          have hsum_d : ∑ x ∈ fiber q₁ c, G.weightedDegree x = ((fiber q₁ c).card : ℝ) * d := by
+            rw [Finset.sum_congr rfl fun x _ ↦ hreg x, Finset.sum_const, nsmul_eq_mul]
+          rw [hsum_d]
+          have h1d : (1 : ℝ) ≤ ((fiber q₁ c).card : ℝ) := by exact_mod_cast hcard
+          nlinarith
+        have hda : G₁.weightedDegree (q₁ a) = d := by
+          dsimp only [G₁, q₁]
+          rw [coarsenMerges_eq, coarsen_weightedDegree, hfib_a, Finset.sum_singleton, hreg a]
+        have hdb : G₁.weightedDegree (q₁ b) = d := by
+          dsimp only [G₁, q₁]
+          rw [coarsenMerges_eq, coarsen_weightedDegree, hfib_b, Finset.sum_singleton, hreg b]
+        have hdist₁ : G₁.normAdjL1Dist (q₁ a) (q₁ b) ≤ ε := by
+          have hsup_a : ∀ x : V, superNormAdjVec G q₁ (q₁ a) x = G.normAdjVec a x := fun x ↦ by
+            simp only [superNormAdjVec, q₁, hfib_a, Finset.sum_singleton, normAdjVec_apply]
+          have hsup_b : ∀ x : V, superNormAdjVec G q₁ (q₁ b) x = G.normAdjVec b x := fun x ↦ by
+            simp only [superNormAdjVec, q₁, hfib_b, Finset.sum_singleton, normAdjVec_apply]
+          have hle := coarsen_normAdjL1Dist_le G q₁ (q₁ a) (q₁ b)
+          simp_rw [hsup_a, hsup_b] at hle
+          rw [← normAdjL1Dist_eq_sum] at hle
+          dsimp only [G₁]
+          rw [coarsenMerges_eq]
+          exact hle.trans hab
+        have hratio : G₁.weightedDegree (q₁ a) * G₁.weightedDegree (q₁ b) ≤
+            (3 / 4 : ℝ) * (G₁.weightedDegree (q₁ a) + G₁.weightedDegree (q₁ b)) * d := by
+          rw [hda, hdb]
+          nlinarith
+        let r : ℝ := (Real.sqrt 3 / 2) * ε
+        have hr_nn : 0 ≤ r := by positivity
+        have hr_sq : (G₁.normAdjMatrix *ᵥ eMinus G₁ (q₁ a) (q₁ b)) ⬝ᵥ
+            (G₁.normAdjMatrix *ᵥ eMinus G₁ (q₁ a) (q₁ b)) ≤ r ^ 2 := by
+          have hdeg := dotProduct_normAdjMatrix_mulVec_eMinus_le_degRatio hpos₁ hne hd_pos hdMin
+          have hsum : 0 < G₁.weightedDegree (q₁ a) + G₁.weightedDegree (q₁ b) :=
+            add_pos (hpos₁.pos (q₁ a)) (hpos₁.pos (q₁ b))
+          have hratio_div : G₁.weightedDegree (q₁ a) * G₁.weightedDegree (q₁ b) /
+              ((G₁.weightedDegree (q₁ a) + G₁.weightedDegree (q₁ b)) * d) ≤ 3 / 4 :=
+            (div_le_iff₀ (mul_pos hsum hd_pos)).mpr (by linarith)
+          have hdist_sq : (G₁.normAdjL1Dist (q₁ a) (q₁ b)) ^ 2 ≤ ε ^ 2 :=
+            pow_le_pow_left₀ (G₁.normAdjL1Dist_nonneg (q₁ a) (q₁ b)) hdist₁ 2
+          have h2 : (G₁.weightedDegree (q₁ a) * G₁.weightedDegree (q₁ b) /
+              ((G₁.weightedDegree (q₁ a) + G₁.weightedDegree (q₁ b)) * d)) *
+              (G₁.normAdjL1Dist (q₁ a) (q₁ b)) ^ 2 ≤ (3 / 4 : ℝ) * ε ^ 2 :=
+            mul_le_mul hratio_div hdist_sq (sq_nonneg _) (by norm_num)
+          have h3 : r ^ 2 = (3 / 4 : ℝ) * ε ^ 2 := by
+            dsimp only [r]
+            rw [mul_pow, div_pow, Real.sq_sqrt (by norm_num)]
+            ring
+          linarith
+        have hr_le : Real.sqrt ((G₁.normAdjMatrix *ᵥ eMinus G₁ (q₁ a) (q₁ b)) ⬝ᵥ
+            (G₁.normAdjMatrix *ᵥ eMinus G₁ (q₁ a) (q₁ b))) ≤ r := by
+          rw [Real.sqrt_le_iff]
+          exact ⟨hr_nn, hr_sq⟩
+        have hy_nn : 0 ≤ y ⬝ᵥ y := Finset.sum_nonneg fun i _ ↦ mul_self_nonneg (y i)
+        have hC_eq : (2 / Real.sqrt 3) * r = ε := by
+          dsimp only [r]
+          have hs3 : Real.sqrt 3 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+          field_simp [hs3]
+        rw [← hC_eq]
+        exact (abs_quad_sub_proj_le G₁.isSymm_normAdjMatrix
+          (eMinus_dotProduct_self hpos₁ hne) y).trans
+          (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hr_le (by positivity)) hy_nn)
+      have htri := spectralInfDist_triangle G (G.liftMerges L) (G.liftMerges ((a, b) :: L))
+      rw [List.length_cons, Nat.cast_add, Nat.cast_one]
+      linarith
+
+/-! ### 6. Algorithm 1 (`main.tex:139-158`) Formal Specification -/
 
 /-- Edge fitness `‖w_a/d_a - w_b/d_b‖_1` evaluated in parallel by Algorithm 1 (`main.tex:147`). -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeFitness (G : SymmetricWeightGraph V) (e : V × V) : ℝ :=
   G.normAdjL1Dist e.1 e.2
 
-/-- **Algorithm 1 spectral guarantee** (`alg:approxgreedy`, `main.tex:139-158`):
+/-- Definitional formula for `edgeFitness`. -/
+theorem edgeFitness_eq (G : SymmetricWeightGraph V) (e : V × V) :
+    G.edgeFitness e = G.normAdjL1Dist e.1 e.2 := by rfl
+
+/-- **Algorithm 1 spectral guarantee** (`main.tex:139-158`):
 given a list of candidate edges sorted in nondecreasing order of `edgeFitness G`, selecting the
 first `s` edges (`s ≤ sortedEdges.length`, `0 < s`) and applying them as merges guarantees
 `‖Λ(G) - Λ(Ĝ)‖_∞ ≤ ∑_{k=0}^{s-1} √(2 (k + 1) ε_s / 3)` where `ε_s` is the fitness of the

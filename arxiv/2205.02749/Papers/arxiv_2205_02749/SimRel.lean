@@ -37,7 +37,7 @@ clash, child-indexing, and lexicographic `firstLT` selection bridges.
 
 ## Source correspondence
 
-- `proof-search.tex` (, item 3):
+- `proof-search.tex` (Corollary 1, item 3, lines 354--366):
   data-structure representation and invariant lemmas for the polynomial-time verifier.
 
 ## Formalization Notes
@@ -87,13 +87,13 @@ private lemma getD_map_range {α : Type*} (n i : ℕ) (f : ℕ → α) (d : α) 
 lemma simK_enc (S : Type) [Fintype S] (I : StandpointImplication ℕ S) :
     simK (Fintype.card S) (encodeStandpointImplication S I) =
       1 + Fintype.card S + I.succedent.astSize := by
-  rw [simK_def, astLen_encodeStandpointImplication]
+  rw [simK_def, astLen_encodeStandpointImplication S I]
 
 lemma simStateLen_enc (S : Type) [Fintype S] (I : StandpointImplication ℕ S) :
     simStateLen (Fintype.card S) (encodeStandpointImplication S I) =
       2 + (1 + Fintype.card S + I.succedent.astSize) *
         (1 + Fintype.card S + I.succedent.astSize) := by
-  rw [simStateLen_def, simK_enc]
+  rw [simStateLen_def, simK_enc S I]
 
 private lemma idx_act_lt {k m i : ℕ} (hi : i < 1 + k + m) :
     2 + i < 2 + (1 + k + m) * (1 + k + m) := by

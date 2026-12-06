@@ -80,40 +80,42 @@ axioms.
 
 Source file: `mlc_ranking_credal.tex`:
 
-- Section `The case of label independence` (Eq. (21)–(23)): `MarginalIntervals`, `indepJointDist`,
-  `isProbDist_indepJointDist`, `marginalProb_indepJointDist`, `indepCredalSet`,
+- Section 3.3 (`mlc_ranking_credal.tex:627-649`, Eq. (21)–(23)): `MarginalIntervals`,
+  `indepJointDist`, `isProbDist_indepJointDist`, `marginalProb_indepJointDist`, `indepCredalSet`,
   `isProbSet_indepCredalSet`, `lowerProb_indepCredalSet`, `upperProb_indepCredalSet`,
   `exists_not_convex_indepCredalSet`.
-- Lemma `\label{lem:pairwise_difference}` (Eq. (24)–(25)): `posDiffSet`,
+- Lemma 2 (`mlc_ranking_credal.tex:650-680`, Eq. (24)–(25)): `posDiffSet`,
   `sum_disagreement_eq_sum_pos_sub`, `sum_disagreement_eq_sum_posDiffSet`,
   `expected_rankLoss_sub_eq_sum_pos_sub`, `expected_rankLoss_sub_reverseRanking`,
   `rankLoss_add_reverseRanking`, `worstCaseMarginal`, `maximalPref_rankLoss_iff_posDiffSet`,
   `maximalPref_indepCredalSet_iff`, `maximalPref_indepCredalSet_iff_worstCase`,
   `exists_counterexample_lemma2_middle_expr`.
-- Proposition `\label{prop:imprecise_ranks}` (Eq. (26)–(28)): `zetaMatrix`, `lowerImpreciseRank`,
-  `upperImpreciseRank`, `zetaMatrix_eq_one_iff_intervalLE`, `lowerImpreciseRank_eq_minRank`,
-  `upperImpreciseRank_eq_maxRank`, `lowerImpreciseRank_le_upperImpreciseRank`,
-  `rank_mem_impreciseRank_of_mem_eAdmissibleSet`, `exists_mem_eAdmissibleSet_rank_eq`.
-- Example `\label{exa:example_imprecise_rank}` (Tables 1–3): `exaIntervals`, `exaZetaMatrix_eq`,
+- Proposition 3 (`mlc_ranking_credal.tex:685-700`, Eq. (26)–(28)): `zetaMatrix`,
+  `lowerImpreciseRank`, `upperImpreciseRank`, `zetaMatrix_eq_one_iff_intervalLE`,
+  `lowerImpreciseRank_eq_minRank`, `upperImpreciseRank_eq_maxRank`,
+  `lowerImpreciseRank_le_upperImpreciseRank`, `rank_mem_impreciseRank_of_mem_eAdmissibleSet`,
+  `exists_mem_eAdmissibleSet_rank_eq`.
+- Example 5 (`mlc_ranking_credal.tex:704-753`, Tables 1–3): `exaIntervals`, `exaZetaMatrix_eq`,
   `exaLowerImpreciseRank_eq`, `exaUpperImpreciseRank_eq`.
-- Proposition `\label{prop:equality_relation_IE}` and Algorithm `\label{alg:ranking2distribution}`
-  (Eq. (29)–(31)): `linearExtensionSet`, `boxRankSet`, `alg2Dist`, `alg2Dist_mem_indepCredalSet`,
-  `alg2Dist_mem_and_isBayesOptimal`, `linearExtensionSet_eq_eAdmissibleSet`,
-  `eAdmissibleSet_subset_boxRankSet`, `exists_boxRankSet_not_mem_eAdmissibleSet`.
-- Proposition `\label{prop:equality_relation}` (Eq. (32)):
+- Proposition 4 (`mlc_ranking_credal.tex:757-774`, Eq. (29)–(31)) and Algorithm 2
+  (`mlc_ranking_credal.tex:1196-1225`): `linearExtensionSet`, `boxRankSet`, `alg2Dist`,
+  `alg2Dist_mem_indepCredalSet`, `alg2Dist_mem_and_isBayesOptimal`,
+  `linearExtensionSet_eq_eAdmissibleSet`, `eAdmissibleSet_subset_boxRankSet`,
+  `exists_boxRankSet_not_mem_eAdmissibleSet`.
+- Proposition 5 (`mlc_ranking_credal.tex:789-794`, Eq. (32)):
   `eAdmissibleSet_indepCredalSet_eq_maximalSet`, `isCredalSet_convexHull_indepCredalSet`,
   `maximalSet_convexHull_indepCredalSet_eq`, `eAdmissibleSet_convexHull_indepCredalSet_eq`.
 
 ## Formalization Notes
 
-1. In Lemma `\label{lem:pairwise_difference}` (Eq. (24)), the middle display places the factor
+1. In Lemma 2 (`mlc_ranking_credal.tex:661-664`, Eq. (24)), the middle display places the factor
    $(\sigma_2^{-1}(i) - \sigma_1^{-1}(i))$ outside the infimum over $P(Y_i = 1) \in \mathcal{P}_i$.
    When $\sigma_2^{-1}(i) < \sigma_1^{-1}(i)$, the factor is negative and the infimum of the
    product is attained at $\overline{P}(Y_i = 1)$ rather than $\underline{P}(Y_i = 1)$ (as written
    in Eq. (25)); `exists_counterexample_lemma2_middle_expr` gives a two-label counterexample where
    the middle expression equals $1/20 > 0$ while
    $\sigma_1 \not\sqsupset_{\ell_R, \mathfrak{P}} \sigma_2$.
-2. In Proposition `\label{prop:equality_relation_IE}` (Eq. (29)), the informal display defines
+2. In Proposition 4 (`mlc_ranking_credal.tex:757-774`, Eq. (29)), the informal display defines
    $\hat{\mathbb{R}}^{LE}_{\ell, \mathfrak{P}}$ via the coordinatewise rank-interval membership
    $\sigma^{-1}(i) \in [\underline{\sigma}_i, \overline{\sigma}_i]$ rather than linear extensions
    of the interval partial order. While every E-admissible ranking lies in `boxRankSet M`
@@ -121,16 +123,16 @@ Source file: `mlc_ranking_credal.tex`:
    four-label instance and ranking satisfying the coordinatewise bounds that violates the strict
    interval precedence and is not E-admissible; equality holds for `linearExtensionSet M`
    (`linearExtensionSet_eq_eAdmissibleSet`).
-3. In Algorithm `\label{alg:ranking2distribution}`, the interval update writes
+3. In Algorithm 2 (`mlc_ranking_credal.tex:1209`), the interval update writes
    $\setminus [+\infty, \overline{P}_{\mathbf{x}}(y_{\sigma(i)} = 1))$ (an empty interval with
    left endpoint $+\infty$) instead of $\setminus (\overline{P}_{\mathbf{x}}(y_{\sigma(i)} = 1),
    +\infty)$; `alg2Dist` formalizes the intended cumulative prefix-minimum update via
    `Order.intervalSelector`.
-4. In the second case of the proof of Proposition `\label{prop:equality_relation}`, the displayed
-   inequality writes $\pi$ in place of $\tau$.
+4. In Case (ii) of the proof of Proposition 5 (`mlc_ranking_credal.tex:1296,1305-1307`), the
+   displayed inequality writes $\pi$ in place of $\tau$ (and $\tau(k)$ in place of $\tau^{-1}(k)$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_08576
 
@@ -168,7 +170,7 @@ lemma MarginalIntervals.mem_Icc_unit {m : ℕ} (M : MarginalIntervals m) {q : Fi
 
 /-- Independent joint distribution $P(\bm{y}) = \prod_{i=1}^m P(Y_i = y_i)$ induced by marginal
 relevance probabilities $q_i = P(Y_i = 1)$. -/
-def indepJointDist {m : ℕ} (q : Fin m → ℝ) : LabelVec m → ℝ :=
+@[expose] def indepJointDist {m : ℕ} (q : Fin m → ℝ) : LabelVec m → ℝ :=
   ProbabilityTheory.prodTypeDist (fun i b ↦ ProbabilityTheory.binaryPrior (q i) (cond b 0 1))
 
 /-- Unfolding formula for `indepJointDist`. -/
@@ -230,7 +232,7 @@ theorem marginalProb_indepJointDist {m : ℕ} (q : Fin m → ℝ) (i : Fin m) :
 /-- Probability set $\mathfrak{P}$ of independent joint distributions whose marginal relevance
 probabilities lie in the prescribed intervals $[\underline{P}(Y_i = 1), \overline{P}(Y_i = 1)]$.
 -/
-def indepCredalSet {m : ℕ} (M : MarginalIntervals m) : Set (LabelVec m → ℝ) :=
+@[expose] def indepCredalSet {m : ℕ} (M : MarginalIntervals m) : Set (LabelVec m → ℝ) :=
   {P | ∃ q : Fin m → ℝ, (∀ i, q i ∈ Set.Icc (M.lo i) (M.hi i)) ∧ P = indepJointDist q}
 
 /-- Unfolding formula for `indepCredalSet`. -/
@@ -243,8 +245,9 @@ lemma indepCredalSet_def {m : ℕ} (M : MarginalIntervals m) :
 @[simp, grind =]
 lemma mem_indepCredalSet_iff {m : ℕ} (M : MarginalIntervals m) (P : LabelVec m → ℝ) :
     P ∈ indepCredalSet M ↔
-      ∃ q : Fin m → ℝ, (∀ i, q i ∈ Set.Icc (M.lo i) (M.hi i)) ∧ P = indepJointDist q :=
-  Iff.rfl
+      ∃ q : Fin m → ℝ, (∀ i, q i ∈ Set.Icc (M.lo i) (M.hi i)) ∧ P = indepJointDist q := by
+  rw [indepCredalSet_def M]
+  exact Iff.rfl
 
 /-- Any marginal vector $q$ in the interval box yields a distribution in `indepCredalSet M`. -/
 lemma indepJointDist_mem_indepCredalSet {m : ℕ} (M : MarginalIntervals m) {q : Fin m → ℝ}
@@ -360,7 +363,7 @@ theorem exists_not_convex_indepCredalSet :
 
 /-- Set $\mathscr{J}^{\sigma_2 \neq \sigma_1} = \{i \mid \sigma_2^{-1}(i) \neq \sigma_1^{-1}(i)\}$
 of labels whose positions differ between $\sigma_1$ and $\sigma_2$. -/
-def posDiffSet {m : ℕ} (σ₁ σ₂ : Ranking m) : Finset (Fin m) :=
+@[expose] def posDiffSet {m : ℕ} (σ₁ σ₂ : Ranking m) : Finset (Fin m) :=
   Finset.univ.filter (fun i ↦ σ₂.symm i ≠ σ₁.symm i)
 
 /-- Unfolding formula for `posDiffSet`. -/
@@ -587,7 +590,7 @@ theorem rankLoss_add_reverseRanking {m : ℕ} (σ : Ranking m) (y : LabelVec m) 
 $P(Y_i = 1)\,(\sigma_2^{-1}(i) - \sigma_1^{-1}(i))$ over $P(Y_i = 1) \in [M.\mathrm{lo}\, i,
 M.\mathrm{hi}\, i]$: equals $M.\mathrm{lo}\, i$ if $\sigma_1^{-1}(i) < \sigma_2^{-1}(i)$ and
 $M.\mathrm{hi}\, i$ otherwise. -/
-def worstCaseMarginal {m : ℕ} (M : MarginalIntervals m) (σ₁ σ₂ : Ranking m)
+@[expose] def worstCaseMarginal {m : ℕ} (M : MarginalIntervals m) (σ₁ σ₂ : Ranking m)
     (i : Fin m) : ℝ :=
   if σ₁.symm i < σ₂.symm i then M.lo i else M.hi i
 
@@ -711,8 +714,8 @@ theorem maximalPref_indepCredalSet_iff_worstCase {m : ℕ} (M : MarginalInterval
     MaximalPref rankLoss (indepCredalSet M) σ₁ σ₂ ↔
       0 < ∑ i ∈ posDiffSet σ₁ σ₂,
         worstCaseMarginal M σ₁ σ₂ i * ((σ₂.symm i : ℝ) - (σ₁.symm i : ℝ)) := by
-  rw [maximalPref_indepCredalSet_iff]
-  simp_rw [sInf_mul_pos_sub_Icc]
+  rw [maximalPref_indepCredalSet_iff M]
+  simp_rw [sInf_mul_pos_sub_Icc M]
 
 /-- Counterexample showing that pulling $(\sigma_2^{-1}(i) - \sigma_1^{-1}(i))$ outside the
 infimum over $P(Y_i = 1) \in [M.\mathrm{lo}\, i, M.\mathrm{hi}\, i]$ is invalid: for intervals
@@ -759,7 +762,7 @@ theorem exists_counterexample_lemma2_middle_expr :
 
 /-- Precedence matrix $\zeta_{i,j}$ of the interval order induced by `M`: equals $1$ if
 $M.\mathrm{hi}\, j < M.\mathrm{lo}\, i$ with $i \neq j$, or if $i = j$, and $0$ otherwise. -/
-noncomputable def zetaMatrix {m : ℕ} (M : MarginalIntervals m) (i j : Fin m) : ℕ :=
+@[expose] noncomputable def zetaMatrix {m : ℕ} (M : MarginalIntervals m) (i j : Fin m) : ℕ :=
   if M.hi j < M.lo i ∧ i ≠ j then 1 else if i = j then 1 else 0
 
 /-- Unfolding formula for `zetaMatrix`. -/
@@ -770,7 +773,7 @@ lemma zetaMatrix_def {m : ℕ} (M : MarginalIntervals m) (i j : Fin m) :
 
 /-- Lower one-based imprecise rank $\underline{\sigma}_i = \sum_{j=1}^m \zeta_{j,i}$ of label $i$.
 -/
-noncomputable def lowerImpreciseRank {m : ℕ} (M : MarginalIntervals m) (i : Fin m) : ℕ :=
+@[expose] noncomputable def lowerImpreciseRank {m : ℕ} (M : MarginalIntervals m) (i : Fin m) : ℕ :=
   ∑ j : Fin m, zetaMatrix M j i
 
 /-- Unfolding formula for `lowerImpreciseRank`. -/
@@ -780,7 +783,7 @@ lemma lowerImpreciseRank_def {m : ℕ} (M : MarginalIntervals m) (i : Fin m) :
 
 /-- Upper one-based imprecise rank $\overline{\sigma}_i = m + 1 - \sum_{j=1}^m \zeta_{i,j}$ of
 label $i$. -/
-noncomputable def upperImpreciseRank {m : ℕ} (M : MarginalIntervals m) (i : Fin m) : ℕ :=
+@[expose] noncomputable def upperImpreciseRank {m : ℕ} (M : MarginalIntervals m) (i : Fin m) : ℕ :=
   m + 1 - ∑ j : Fin m, zetaMatrix M i j
 
 /-- Unfolding formula for `upperImpreciseRank`. -/
@@ -862,7 +865,7 @@ theorem lowerImpreciseRank_le_upperImpreciseRank {m : ℕ} (M : MarginalInterval
 
 /-- Set $\hat{\mathbb{R}}^{LE}_{\ell_R, \mathfrak{P}}$ of linear extensions of the interval partial
 order induced by `M`. -/
-def linearExtensionSet {m : ℕ} (M : MarginalIntervals m) : Set (Ranking m) :=
+@[expose] def linearExtensionSet {m : ℕ} (M : MarginalIntervals m) : Set (Ranking m) :=
   {σ | Order.IsIntervalLinearExt M.lo M.hi
     ((Fin.castOrderIso (Fintype.card_fin m)).toEquiv.trans σ)}
 
@@ -878,8 +881,9 @@ lemma linearExtensionSet_def {m : ℕ} (M : MarginalIntervals m) :
 lemma mem_linearExtensionSet_iff {m : ℕ} (M : MarginalIntervals m) (σ : Ranking m) :
     σ ∈ linearExtensionSet M ↔
       Order.IsIntervalLinearExt M.lo M.hi
-        ((Fin.castOrderIso (Fintype.card_fin m)).toEquiv.trans σ) :=
-  Iff.rfl
+        ((Fin.castOrderIso (Fintype.card_fin m)).toEquiv.trans σ) := by
+  rw [linearExtensionSet_def M]
+  exact Iff.rfl
 
 /-- Position-level characterization for `linearExtensionSet`. -/
 lemma mem_linearExtensionSet_iff_forall {m : ℕ} (M : MarginalIntervals m) (σ : Ranking m) :
@@ -894,7 +898,7 @@ lemma mem_linearExtensionSet_iff_forall {m : ℕ} (M : MarginalIntervals m) (σ 
 
 /-- Set of complete rankings whose one-based label ranks lie in the coordinatewise imprecise rank
 box $[M.\mathrm{lowerImpreciseRank}\, i, M.\mathrm{upperImpreciseRank}\, i]$ for every $i$. -/
-def boxRankSet {m : ℕ} (M : MarginalIntervals m) : Set (Ranking m) :=
+@[expose] def boxRankSet {m : ℕ} (M : MarginalIntervals m) : Set (Ranking m) :=
   {σ | ∀ i, lowerImpreciseRank M i ≤ (σ.symm i : ℕ) + 1 ∧
     (σ.symm i : ℕ) + 1 ≤ upperImpreciseRank M i}
 
@@ -910,13 +914,14 @@ lemma boxRankSet_def {m : ℕ} (M : MarginalIntervals m) :
 lemma mem_boxRankSet_iff {m : ℕ} (M : MarginalIntervals m) (σ : Ranking m) :
     σ ∈ boxRankSet M ↔
       ∀ i, lowerImpreciseRank M i ≤ (σ.symm i : ℕ) + 1 ∧
-        (σ.symm i : ℕ) + 1 ≤ upperImpreciseRank M i :=
-  Iff.rfl
+        (σ.symm i : ℕ) + 1 ≤ upperImpreciseRank M i := by
+  rw [boxRankSet_def M]
+  exact Iff.rfl
 
 /-- Independent joint distribution constructed from a ranking $\sigma$ by assigning each label
 $\sigma(k)$ the cumulative prefix minimum $\min_{a \le k} M.\mathrm{hi}\,(\sigma(a))$ of upper
 marginal bounds. -/
-noncomputable def alg2Dist {m : ℕ} (M : MarginalIntervals m) (σ : Ranking m) :
+@[expose] noncomputable def alg2Dist {m : ℕ} (M : MarginalIntervals m) (σ : Ranking m) :
     LabelVec m → ℝ :=
   indepJointDist
     (Order.intervalSelector M.hi ((Fin.castOrderIso (Fintype.card_fin m)).toEquiv.trans σ))
@@ -933,7 +938,7 @@ lemma alg2Dist_def {m : ℕ} (M : MarginalIntervals m) (σ : Ranking m) :
 lemma alg2Dist_marginal {m : ℕ} (M : MarginalIntervals m) (σ : Ranking m) (i : Fin m) :
     marginalProb (alg2Dist M σ) i =
       Order.intervalSelector M.hi ((Fin.castOrderIso (Fintype.card_fin m)).toEquiv.trans σ) i := by
-  rw [alg2Dist_def, marginalProb_indepJointDist]
+  rw [alg2Dist_def M, marginalProb_indepJointDist]
 
 /-- For any interval linear extension $\sigma \in \mathrm{linearExtensionSet}\, M$, the distribution
 `alg2Dist M σ` belongs to `indepCredalSet M`. -/
@@ -1046,7 +1051,7 @@ theorem exists_mem_eAdmissibleSet_rank_eq {m : ℕ} (M : MarginalIntervals m) (i
 
 /-- Five-label marginal interval instance with intervals $[0.3, 0.5]$, $[0.1, 0.2]$,
 $[0.15, 0.45]$, $[0.4, 0.65]$, $[0.8, 0.9]$. -/
-noncomputable def exaIntervals : MarginalIntervals 5 where
+@[expose] noncomputable def exaIntervals : MarginalIntervals 5 where
   lo := ![3 / 10, 1 / 10, 15 / 100, 4 / 10, 8 / 10]
   hi := ![5 / 10, 2 / 10, 45 / 100, 65 / 100, 9 / 10]
   nonneg_lo := fun i ↦ by fin_cases i <;> norm_num
@@ -1221,5 +1226,9 @@ theorem eAdmissibleSet_convexHull_indepCredalSet_eq {m : ℕ} (M : MarginalInter
           (eAdmissibleSet_indepCredalSet_eq_maximalSet M).symm
   · intro σ ⟨P, hP, hopt⟩
     exact ⟨P, subset_convexHull ℝ (indepCredalSet M) hP, hopt⟩
+
+attribute [nolint defsWithUnderscore] MarginalIntervals.lo MarginalIntervals.hi indepJointDist
+  indepCredalSet posDiffSet worstCaseMarginal zetaMatrix lowerImpreciseRank upperImpreciseRank
+  linearExtensionSet boxRankSet alg2Dist exaIntervals
 
 end Papers.arxiv_2210_08576

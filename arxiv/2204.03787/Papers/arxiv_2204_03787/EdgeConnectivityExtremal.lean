@@ -57,6 +57,7 @@ namespace Papers.arxiv_2204_03787
 section EdgeCutMinDegree
 
 /-- The cardinality $|[S, \overline{S}]|$ of the edge cut between `S` and `Sᶜ` in `G`. -/
+@[nolint defsWithUnderscore]
 def edgeCutCard {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (S : Finset V) : ℕ :=
   (G.edgeFinset.filter fun e ↦ ∃ u ∈ S, ∃ v ∉ S, e = s(u, v)).card

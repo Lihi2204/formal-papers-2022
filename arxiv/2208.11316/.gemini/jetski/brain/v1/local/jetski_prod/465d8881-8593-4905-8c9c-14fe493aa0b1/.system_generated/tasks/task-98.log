@@ -1,0 +1,50 @@
+ℹ [8871/9127] Replayed PaperLib.NumberTheory.ExplicitPrimeAbundancy.WeylExpSums
+info: PaperLib/NumberTheory/ExplicitPrimeAbundancy/WeylExpSums.lean:91:19: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [8873/9127] Replayed PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaZeroFree
+info: PaperLib/NumberTheory/ExplicitPrimeAbundancy/ZetaZeroFree.lean:84:15: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/ExplicitPrimeAbundancy/ZetaZeroFree.lean:101:54: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/ExplicitPrimeAbundancy/ZetaZeroFree.lean:242:49: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✖ [10508/10516] Building Papers.arxiv_2208_11316.ShiftedPrimeCounts (7.0s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2208_11316/ShiftedPrimeCounts.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2208_11316/ShiftedPrimeCounts.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2208_11316/ShiftedPrimeCounts.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2208_11316/ShiftedPrimeCounts.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2208_11316/ShiftedPrimeCounts.setup.json --json
+error: Papers/arxiv_2208_11316/ShiftedPrimeCounts.lean:751:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2208_11316/ShiftedPrimeCounts.lean:768:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2208_11316/ShiftedPrimeCounts.lean:771:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2208_11316/ShiftedPrimeCounts.lean:815:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2208_11316/ShiftedPrimeCounts.lean:864:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2208_11316/ShiftedPrimeCounts.lean:879:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✔ [10512/10516] Built Papers.arxiv_2208_11316.GoldfeldSums (12s)
+Some required targets logged failures:
+- Papers.arxiv_2208_11316.ShiftedPrimeCounts
+error: build failed

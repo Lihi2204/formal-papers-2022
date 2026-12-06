@@ -45,10 +45,11 @@ T-Singularities* (`arXiv:2210.12982v1`), built on `GenContFract.continuant`,
 - **Concatenation**: `continuant_concatenation`, `concatenationlaw`,
   `concatenationlaw_of_pos`.
 
-## Source correspondence & errata
+## Source correspondence
 
 - `markov_notes.tex` (`arXiv:2210.12982v1`), Appendix A
-  (lines 2247–2340): `\label{continuantfactorization}`, `\label{concatenationlaw}`.
+  (lines 2247–2340): Eq. (A.1) (`continuant_factorization`), Eqs. (A.2)–(A.4), Lemma A.1, and
+  Proposition A.2 (`concatenationlaw`).
 - Statement discrepancy (`arXiv:2210.12982v1`, line 2310): `q > q - p` swaps `q > p - q`
   (`(5, 2)` satisfies `2 > 2 - 5` with `5 / 3 = [1, 1, 2]`; see
   `exists_negativecontfrac_forward_literal_counterexample`).
@@ -57,7 +58,7 @@ T-Singularities* (`arXiv:2210.12982v1`), built on `GenContFract.continuant`,
   `2 ≤ a₁ ∨ rest ≠ []` or `1 < q`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_12982
 
@@ -123,13 +124,15 @@ def cfNat (l : List ℕ) : ℚ :=
   ((GenContFract.continuant l : ℕ) : ℚ) / ((GenContFract.continuant l.tail : ℕ) : ℚ)
 /-- Definitional quotient formula for `cfRat`. -/
 theorem cfRat_def (l : List ℤ) : cfRat l =
-    ((GenContFract.continuant l : ℤ) : ℚ) / ((GenContFract.continuant l.tail : ℤ) : ℚ) := rfl
+    ((GenContFract.continuant l : ℤ) : ℚ) / ((GenContFract.continuant l.tail : ℤ) : ℚ) := by
+  rfl
 /-- Definitional quotient formula for `cfReal`. -/
 theorem cfReal_def (l : List ℝ) :
-    cfReal l = GenContFract.continuant l / GenContFract.continuant l.tail := rfl
+    cfReal l = GenContFract.continuant l / GenContFract.continuant l.tail := by rfl
 /-- Definitional quotient formula for `cfNat`. -/
 theorem cfNat_def (l : List ℕ) : cfNat l =
-    ((GenContFract.continuant l : ℕ) : ℚ) / ((GenContFract.continuant l.tail : ℕ) : ℚ) := rfl
+    ((GenContFract.continuant l : ℕ) : ℚ) / ((GenContFract.continuant l.tail : ℕ) : ℚ) := by
+  rfl
 /-- Evaluation of `cfRat` on a singleton list `[a]`. -/
 @[simp] theorem cfRat_singleton (a : ℤ) : cfRat [a] = (a : ℚ) := by simp [cfRat_def]
 /-- Evaluation of `cfReal` on a singleton list `[a]`. -/
@@ -307,7 +310,7 @@ theorem cfNat_eq_evalCF {l : List ℕ} (hl : l ≠ []) (h : ∀ x ∈ l.tail, 0 
 
 /-- Canonical finite continued fraction expansions on `List ℕ`: nonempty, positive, and avoiding a
 trailing `1` on lists of length at least `2`. -/
-def IsCanonicalCF (l : List ℕ) : Prop :=
+@[expose] def IsCanonicalCF (l : List ℕ) : Prop :=
   l ≠ [] ∧ (∀ x ∈ l, 0 < x) ∧ (l.length = 1 ∨ ∀ h : l ≠ [], 2 ≤ l.getLast h)
 /-- Definitional characterization of `IsCanonicalCF`. -/
 theorem isCanonicalCF_def (l : List ℕ) : IsCanonicalCF l ↔

@@ -15,6 +15,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Order.Interval.Finset.Nat
+public import PaperLib.Computability.QueryComplexity.StepCountedOracle
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Linarith
@@ -25,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Core Definitions for Ghaffari's Local Computation Algorithm for MIS
 
 Core definitions for the formalization of Mohsen Ghaffari,
-*"Local Computation of Maximal Independent Set"* (`arXiv:2210.01104`).
+*"Local Computation of Maximal Independent Set"* (`arXiv:2210.01104v1`).
 
 This module defines:
 1. `LocalConfig` and `RandTape`: the parameters `(Δ, K, T)` and finite-precision (`Θ(log Δ)`-bit)
@@ -38,9 +39,11 @@ This module defines:
    output independent set `localIndepSet`, effective marking probabilities `effProb`, neighborhood
    probability sums `degSum`, and strict temporal causality lemmas.
 3. `AdjListOracle` and `LCAQueryTree`: the operational Local Computation Algorithm (LCA) query
-   model (`main.tex:171`), with explicit graph-adjacency queries `(v, i) ↦ Option V` and
-   random-tape queries `(v, t) ↦ Fin (2 ^ B)`, evaluation `eval`, query counters `graphQueries`,
-   `randQueries`, `totalQueries`, and monadic composition `bind`.
+   and computation-step model (`main.tex:171,354,556,564`), with explicit graph-adjacency queries
+   `(v, i) ↦ Option V`, random-tape queries `(v, t) ↦ Fin (2 ^ B)`, local computation charges
+   `step`, evaluation `eval`, query counters `graphQueries`, `randQueries`, `totalQueries`, step
+   counters `localSteps`, `totalSteps`, monadic composition `bind`, and an exact embedding
+   `toOracleAlg` into `QueryComplexity.OracleAlg`.
 -/
 
 public section
@@ -76,16 +79,14 @@ def precBits (cfg : LocalConfig) : ℕ :=
   cfg.initShift + cfg.rounds
 
 theorem one_le_initShift (cfg : LocalConfig) : 1 ≤ cfg.initShift :=
-  Nat.le_add_left 1 _
+  Nat.le_add_left 1 (Nat.clog 2 cfg.maxDeg)
 
 theorem initShift_le_precBits (cfg : LocalConfig) : cfg.initShift ≤ cfg.precBits :=
-  Nat.le_add_right _ _
+  Nat.le_add_right cfg.initShift cfg.rounds
 
-theorem precBits_eq (cfg : LocalConfig) : cfg.precBits = cfg.initShift + cfg.rounds := by
-  rfl
+theorem precBits_eq (cfg : LocalConfig) : cfg.precBits = cfg.initShift + cfg.rounds := by rfl
 
-theorem initShift_eq (cfg : LocalConfig) : cfg.initShift = Nat.clog 2 cfg.maxDeg + 1 := by
-  rfl
+theorem initShift_eq (cfg : LocalConfig) : cfg.initShift = Nat.clog 2 cfg.maxDeg + 1 := by rfl
 
 /-- The initial marking probability satisfies `Δ * 2 ^ (-initShift) ≤ 1 / 2` for every `Δ : ℕ`. -/
 theorem maxDeg_mul_inv_two_pow_initShift_le (cfg : LocalConfig) :
@@ -136,7 +137,8 @@ def belowDyadic (cfg : LocalConfig) (val e delta : ℕ) : Bool :=
 
 theorem belowDyadic_eq_true_iff (cfg : LocalConfig) (val e delta : ℕ) :
     belowDyadic cfg val e delta = true ↔ val < 2 ^ (cfg.precBits - e + delta) := by
-  simp [belowDyadic]
+  unfold belowDyadic
+  exact @decide_eq_true_iff (val < 2 ^ (cfg.precBits - e + delta)) _
 
 /-- Exact marking probability `2 ^ (-e)` represented by shift exponent `e`. -/
 noncomputable def dyadicProb (e : ℕ) : ℝ :=
@@ -311,7 +313,8 @@ def activeInRound {V : Type*} (prev : ℕ → V → NodeState V) (t : ℕ) (v : 
 /-- Whether vertex `v` is marked in round `t` (`main.tex:304,306`): alive at the start of round
 `t` (not dead at the end of round `t - 1`) and `ρ_t(v) ≤ p_t(v)`. Using the start-of-round `dead`
 flag keeps round-`t` marking mutually independent across vertices given rounds `< t` and lets
-Step 4 of `lem:LCA` evaluate marks using only `Q(t - 1)` (`main.tex:399`). -/
+Step 4 of `lem:LCA` evaluate marks using only `Q(t - 1)` (`main.tex:399`); checking Step 1 death
+before marking breaks Claim 2.7 (`claim_2_7_counterexample_literal_markedInRound`). -/
 def markedInRound {V : Type*} (cfg : LocalConfig) (ρ : RandTape V cfg)
     (prev : ℕ → V → NodeState V) (t : ℕ) (v : V) : Bool :=
   !(prev (t - 1) v).dead &&
@@ -437,8 +440,7 @@ noncomputable def degSum {V : Type*} [Fintype V] (G : SimpleGraph V)
 
 theorem localState_zero {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) :
-    localState G cfg ρ 0 v = initNodeState G cfg ρ v := by
-  rfl
+    localState G cfg ρ 0 v = initNodeState G cfg ρ v := by rfl
 
 theorem mem_initRelNbrs {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (v u : V) (t'' : ℕ) :
@@ -482,40 +484,33 @@ theorem initSleeping_eq_true_iff {V : Type*} [Fintype V] (G : SimpleGraph V)
 
 theorem localState_zero_relNbrs {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) :
-    (localState G cfg ρ 0 v).relNbrs = initRelNbrs G cfg ρ v := by
-  rfl
+    (localState G cfg ρ 0 v).relNbrs = initRelNbrs G cfg ρ v := by rfl
 
 theorem localState_zero_stopped {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) :
-    (localState G cfg ρ 0 v).stopped = initStopped G cfg ρ v := by
-  rfl
+    (localState G cfg ρ 0 v).stopped = initStopped G cfg ρ v := by rfl
 
 theorem localState_zero_sleeping {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) :
-    (localState G cfg ρ 0 v).sleeping = initSleeping G cfg ρ v := by
-  rfl
+    (localState G cfg ρ 0 v).sleeping = initSleeping G cfg ρ v := by rfl
 
 theorem localState_zero_dead {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) :
-    (localState G cfg ρ 0 v).dead = false := by
-  rfl
+    (localState G cfg ρ 0 v).dead = false := by rfl
 
 theorem localState_zero_joinedAt {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) (r : ℕ) :
-    (localState G cfg ρ 0 v).joinedAt r = false := by
-  rfl
+    (localState G cfg ρ 0 v).joinedAt r = false := by rfl
 
 theorem localState_zero_pShift {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) :
-    (localState G cfg ρ 0 v).pShift = cfg.initShift := by
-  rfl
+    (localState G cfg ρ 0 v).pShift = cfg.initShift := by rfl
 
 theorem refineStep2ForRound_nil {V : Type*} (cfg : LocalConfig) (ρ : RandTape V cfg)
     (deadAt : ℕ → V → Bool) (pShiftAt : ℕ → V → ℕ) (t'' : ℕ) (curSet : Finset V)
     (curStopped : Bool) :
     refineStep2ForRound cfg ρ deadAt pShiftAt t'' [] (curSet, curStopped) =
-      (curSet, curStopped, none) := by
-  rfl
+      (curSet, curStopped, none) := by rfl
 
 theorem refineStep2ForRound_cons {V : Type*} (cfg : LocalConfig) (ρ : RandTape V cfg)
     (deadAt : ℕ → V → Bool) (pShiftAt : ℕ → V → ℕ) (t'' r : ℕ) (rs : List ℕ)
@@ -537,8 +532,7 @@ theorem step2ForTarget_eq {V : Type*} (cfg : LocalConfig) (ρ : RandTape V cfg)
     step2ForTarget cfg ρ deadAt pShiftAt t t'' curSet curStopped =
       if t ≤ t'' ∧ t'' ≤ cfg.rounds then
         refineStep2ForRound cfg ρ deadAt pShiftAt t'' (step2Range t t'') (curSet, curStopped)
-      else (curSet, curStopped, none) := by
-  rfl
+      else (curSet, curStopped, none) := by rfl
 
 theorem step2NewSleep_eq_true_iff {V : Type*} (cfg : LocalConfig) (ρ : RandTape V cfg)
     (deadAt : ℕ → V → Bool) (pShiftAt : ℕ → V → ℕ) (t : ℕ)
@@ -567,36 +561,39 @@ theorem isDeadAfterStep1_eq_true_iff {V : Type*} [Fintype V] (G : SimpleGraph V)
           ∃ r ∈ Finset.Icc 1 (t - 1),
             ∃ w ∈ (localState G cfg ρ (t - 1) v).relNbrs r,
               joinedInRound G cfg ρ r w = true) := by
-  unfold isDeadAfterStep1 deadAfterStep1 joinedInRound
+  change deadAfterStep1 (localState G cfg ρ) t v = true ↔ _
+  unfold deadAfterStep1 joinedInRound
   simp [Finset.filter_nonempty_iff]
 
 theorem isActive_eq_true_iff {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) :
     isActive G cfg ρ t v = true ↔ isDeadAfterStep1 G cfg ρ t v = false := by
-  simp [isActive]
+  change (!isDeadAfterStep1 G cfg ρ t v) = true ↔ _
+  simp
 
 theorem isMarked_eq_true_iff {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) :
     isMarked G cfg ρ t v = true ↔
       (localState G cfg ρ (t - 1) v).dead = false ∧
         randVal ρ v t < 2 ^ (cfg.precBits - (localState G cfg ρ (t - 1) v).pShift) := by
-  simp [isMarked, belowDyadic_eq_true_iff]
+  change (!(localState G cfg ρ (t - 1) v).dead &&
+    belowDyadic cfg (randVal ρ v t) (localState G cfg ρ (t - 1) v).pShift 0) = true ↔ _
+  simp [belowDyadic_eq_true_iff]
 
 theorem isSleeping_eq {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) :
-    isSleeping G cfg ρ t v = (localState G cfg ρ (t - 1) v).sleeping t := by
-  rfl
+    isSleeping G cfg ρ t v = (localState G cfg ρ (t - 1) v).sleeping t := by rfl
 
 theorem joinedInRound_eq {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) :
-    joinedInRound G cfg ρ t v = (localState G cfg ρ t v).joinedAt t := by
-  rfl
+    joinedInRound G cfg ρ t v = (localState G cfg ρ t v).joinedAt t := by rfl
 
 theorem mem_localIndepSet {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) :
     v ∈ localIndepSet G cfg ρ ↔
       ∃ t ∈ Finset.Icc 1 cfg.rounds, joinedInRound G cfg ρ t v = true := by
-  simp [localIndepSet, Finset.filter_nonempty_iff]
+  unfold localIndepSet
+  simp [Finset.filter_nonempty_iff (s := Finset.Icc 1 cfg.rounds)]
 
 theorem mem_graphNbrhd {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (I : Finset V) (v : V) :
@@ -607,20 +604,20 @@ theorem mem_uncoveredSet {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGrap
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) :
     v ∈ uncoveredSet G cfg ρ ↔
       v ∉ localIndepSet G cfg ρ ∧ v ∉ graphNbrhd G (localIndepSet G cfg ρ) := by
-  simp [uncoveredSet]
+  change v ∈ Finset.univ.filter (fun u =>
+    u ∉ localIndepSet G cfg ρ ∧ u ∉ graphNbrhd G (localIndepSet G cfg ρ)) ↔ _
+  simp
 
 theorem effProb_eq_ite {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) :
     effProb G cfg ρ t v =
       if !(localState G cfg ρ (t - 1) v).dead then
         dyadicProb (localState G cfg ρ (t - 1) v).pShift
-      else 0 := by
-  rfl
+      else 0 := by rfl
 
 theorem degSum_eq_sum {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) :
-    degSum G cfg ρ t v = ∑ u ∈ G.neighborFinset v, effProb G cfg ρ t u := by
-  rfl
+    degSum G cfg ρ t v = ∑ u ∈ G.neighborFinset v, effProb G cfg ρ t u := by rfl
 
 theorem deadAfterStep1_localHist_eq {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) :
@@ -693,7 +690,7 @@ theorem step2NewSleep_localHist_eq {V : Type*} [Fintype V] (G : SimpleGraph V)
     step2NewSleep cfg ρ (fun r u => (localState G cfg ρ r u).dead)
       (fun r u => (localState G cfg ρ (r - 1) u).pShift) (t + 1) relNbrs stopped s := by
   unfold step2NewSleep
-  simp only [step2ForTarget_localHist_eq]
+  simp only [step2ForTarget_localHist_eq G cfg ρ t]
 
 /-- Step equation expressing `localState G cfg ρ (t + 1) v` cleanly in terms of `localState` at
 earlier rounds `≤ t`. -/
@@ -753,14 +750,14 @@ theorem pShift_bounds {V : Type*} [Fintype V] (G : SimpleGraph V)
 theorem pShift_succ_le_add_one {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) :
     (localState G cfg ρ (t + 1) v).pShift ≤ (localState G cfg ρ t v).pShift + 1 := by
-  rw [localState_succ]
+  rw [localState_succ G cfg ρ t v]
   dsimp only
   split_ifs <;> omega
 
 theorem pShift_le_succ_add_one {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) :
     (localState G cfg ρ t v).pShift ≤ (localState G cfg ρ (t + 1) v).pShift + 1 := by
-  rw [localState_succ]
+  rw [localState_succ G cfg ρ t v]
   dsimp only
   split_ifs <;> omega
 
@@ -832,7 +829,7 @@ theorem joinedAt_eq_of_le {V : Type*} [Fintype V] (G : SimpleGraph V)
 theorem effProb_nonneg {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) :
     0 ≤ effProb G cfg ρ t v := by
-  unfold effProb
+  rw [effProb_eq_ite G cfg ρ t v]
   split_ifs
   · exact dyadicProb_nonneg _
   · exact le_rfl
@@ -974,13 +971,16 @@ noncomputable def AdjListOracle.ofSimpleGraph {V : Type*} [Fintype V]
         exact Fin.ext (Fin.mk.inj hfin)
 
 /-- Adaptive query tree for a Local Computation Algorithm with graph adjacency-list queries
-`(v, i) : V × Fin Δ` and random-tape queries `(v, t) : V × Fin T` (`main.tex:171`).
+`(v, i) : V × Fin Δ`, random-tape queries `(v, t) : V × Fin T`, and explicit local computation
+step charges `step cost` (`main.tex:171,354,556,564`).
 
 Crucially, an `LCAQueryTree` does not receive the graph `G` or the random tape `ρ` as arguments;
 it can only inspect them through explicit `queryAdj` and `queryRand` nodes. -/
 inductive LCAQueryTree (V : Type*) (Δ T B : ℕ) (O : Type*) where
   /-- Terminate and return output `o`. -/
   | ret : O → LCAQueryTree V Δ T B O
+  /-- Charge `cost : ℕ` non-query local computation steps and continue as `k`. -/
+  | step : ℕ → LCAQueryTree V Δ T B O → LCAQueryTree V Δ T B O
   /-- Query the `i`-th neighbor of vertex `v` in the adjacency-list oracle. -/
   | queryAdj : V → Fin Δ → (Option V → LCAQueryTree V Δ T B O) → LCAQueryTree V Δ T B O
   /-- Query the random value `ρ_t(v) ∈ Fin (2 ^ B)` from the random tape. -/
@@ -993,6 +993,7 @@ variable {V O O₁ O₂ : Type*} {Δ T B : ℕ}
 /-- Monadic bind composing two adaptive query trees. -/
 def bind : LCAQueryTree V Δ T B O₁ → (O₁ → LCAQueryTree V Δ T B O₂) → LCAQueryTree V Δ T B O₂
   | ret o, f => f o
+  | step c k, f => step c (k.bind f)
   | queryAdj v i k, f => queryAdj v i fun ans => (k ans).bind f
   | queryRand v t k, f => queryRand v t fun ans => (k ans).bind f
 
@@ -1000,6 +1001,7 @@ def bind : LCAQueryTree V Δ T B O₁ → (O₁ → LCAQueryTree V Δ T B O₂) 
 def eval (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B)) :
     LCAQueryTree V Δ T B O → O
   | ret o => o
+  | step _ k => k.eval adj ρ
   | queryAdj v i k => (k (adj v i)).eval adj ρ
   | queryRand v t k => (k (ρ v t)).eval adj ρ
 
@@ -1007,6 +1009,7 @@ def eval (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B)) :
 def graphQueries (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B)) :
     LCAQueryTree V Δ T B O → ℕ
   | ret _ => 0
+  | step _ k => k.graphQueries adj ρ
   | queryAdj v i k => 1 + (k (adj v i)).graphQueries adj ρ
   | queryRand v t k => (k (ρ v t)).graphQueries adj ρ
 
@@ -1014,6 +1017,7 @@ def graphQueries (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 
 def randQueries (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B)) :
     LCAQueryTree V Δ T B O → ℕ
   | ret _ => 0
+  | step _ k => k.randQueries adj ρ
   | queryAdj v i k => (k (adj v i)).randQueries adj ρ
   | queryRand v t k => 1 + (k (ρ v t)).randQueries adj ρ
 
@@ -1022,9 +1026,28 @@ def totalQueries (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 
     (tree : LCAQueryTree V Δ T B O) : ℕ :=
   tree.graphQueries adj ρ + tree.randQueries adj ρ
 
+/-- Number of non-query local computation steps (`step` charges) performed during evaluation. -/
+def localSteps (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B)) :
+    LCAQueryTree V Δ T B O → ℕ
+  | ret _ => 0
+  | step c k => c + k.localSteps adj ρ
+  | queryAdj v i k => (k (adj v i)).localSteps adj ρ
+  | queryRand v t k => (k (ρ v t)).localSteps adj ρ
+
+/-- Total computation steps (oracle queries plus non-query local computation steps). -/
+def totalSteps (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (tree : LCAQueryTree V Δ T B O) : ℕ :=
+  tree.totalQueries adj ρ + tree.localSteps adj ρ
+
 @[simp]
 theorem eval_ret (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B)) (o : O) :
     (ret o : LCAQueryTree V Δ T B O).eval adj ρ = o := by
+  rfl
+
+@[simp]
+theorem eval_step (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (c : ℕ) (k : LCAQueryTree V Δ T B O) :
+    (step c k).eval adj ρ = k.eval adj ρ := by
   rfl
 
 @[simp]
@@ -1033,14 +1056,55 @@ theorem graphQueries_ret (adj : V → Fin Δ → Option V) (ρ : V → Fin T →
   rfl
 
 @[simp]
+theorem graphQueries_step (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (c : ℕ) (k : LCAQueryTree V Δ T B O) :
+    (step c k).graphQueries adj ρ = k.graphQueries adj ρ := by
+  rfl
+
+@[simp]
 theorem randQueries_ret (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B)) (o : O) :
     (ret o : LCAQueryTree V Δ T B O).randQueries adj ρ = 0 := by
+  rfl
+
+@[simp]
+theorem randQueries_step (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (c : ℕ) (k : LCAQueryTree V Δ T B O) :
+    (step c k).randQueries adj ρ = k.randQueries adj ρ := by
   rfl
 
 @[simp]
 theorem totalQueries_ret (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B)) (o : O) :
     (ret o : LCAQueryTree V Δ T B O).totalQueries adj ρ = 0 := by
   rfl
+
+@[simp]
+theorem totalQueries_step (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (c : ℕ) (k : LCAQueryTree V Δ T B O) :
+    (step c k).totalQueries adj ρ = k.totalQueries adj ρ := by
+  rfl
+
+@[simp]
+theorem localSteps_ret (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B)) (o : O) :
+    (ret o : LCAQueryTree V Δ T B O).localSteps adj ρ = 0 := by
+  rfl
+
+@[simp]
+theorem localSteps_step (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (c : ℕ) (k : LCAQueryTree V Δ T B O) :
+    (step c k).localSteps adj ρ = c + k.localSteps adj ρ := by
+  rfl
+
+@[simp]
+theorem totalSteps_ret (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B)) (o : O) :
+    (ret o : LCAQueryTree V Δ T B O).totalSteps adj ρ = 0 := by
+  rfl
+
+@[simp]
+theorem totalSteps_step (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (c : ℕ) (k : LCAQueryTree V Δ T B O) :
+    (step c k).totalSteps adj ρ = c + k.totalSteps adj ρ := by
+  simp only [totalSteps, totalQueries_step, localSteps_step]
+  omega
 
 @[simp]
 theorem eval_queryAdj (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
@@ -1078,10 +1142,32 @@ theorem randQueries_queryRand (adj : V → Fin Δ → Option V) (ρ : V → Fin 
     (queryRand v t k).randQueries adj ρ = 1 + (k (ρ v t)).randQueries adj ρ := by
   rfl
 
+@[simp]
+theorem localSteps_queryAdj (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (v : V) (i : Fin Δ) (k : Option V → LCAQueryTree V Δ T B O) :
+    (queryAdj v i k).localSteps adj ρ = (k (adj v i)).localSteps adj ρ := by
+  rfl
+
+@[simp]
+theorem localSteps_queryRand (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (v : V) (t : Fin T) (k : Fin (2 ^ B) → LCAQueryTree V Δ T B O) :
+    (queryRand v t k).localSteps adj ρ = (k (ρ v t)).localSteps adj ρ := by
+  rfl
+
 theorem totalQueries_eq (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
     (tree : LCAQueryTree V Δ T B O) :
     tree.totalQueries adj ρ = tree.graphQueries adj ρ + tree.randQueries adj ρ := by
   rfl
+
+theorem totalSteps_eq (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (tree : LCAQueryTree V Δ T B O) :
+    tree.totalSteps adj ρ = tree.totalQueries adj ρ + tree.localSteps adj ρ := by
+  rfl
+
+theorem totalQueries_le_totalSteps (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (tree : LCAQueryTree V Δ T B O) :
+    tree.totalQueries adj ρ ≤ tree.totalSteps adj ρ :=
+  Nat.le_add_right _ _
 
 @[simp]
 theorem eval_bind (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
@@ -1089,6 +1175,7 @@ theorem eval_bind (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2
     (t.bind f).eval adj ρ = (f (t.eval adj ρ)).eval adj ρ := by
   induction t with
   | ret o => rfl
+  | step _ _ ih => exact ih
   | queryAdj v i k ih => exact ih (adj v i)
   | queryRand v s k ih => exact ih (ρ v s)
 
@@ -1099,6 +1186,7 @@ theorem graphQueries_bind (adj : V → Fin Δ → Option V) (ρ : V → Fin T �
       t.graphQueries adj ρ + (f (t.eval adj ρ)).graphQueries adj ρ := by
   induction t with
   | ret o => simp [bind]
+  | step _ _ ih => exact ih
   | queryAdj v i k ih =>
     simp only [bind, graphQueries, eval, ih (adj v i)]
     omega
@@ -1111,6 +1199,7 @@ theorem randQueries_bind (adj : V → Fin Δ → Option V) (ρ : V → Fin T →
       t.randQueries adj ρ + (f (t.eval adj ρ)).randQueries adj ρ := by
   induction t with
   | ret o => simp [bind]
+  | step _ _ ih => exact ih
   | queryAdj v i k ih => exact ih (adj v i)
   | queryRand v s k ih =>
     simp only [bind, randQueries, eval, ih (ρ v s)]
@@ -1123,7 +1212,87 @@ theorem totalQueries_bind (adj : V → Fin Δ → Option V) (ρ : V → Fin T �
   simp only [totalQueries, graphQueries_bind, randQueries_bind]
   omega
 
-/-- Query all `Δ` adjacency-list slots of `v` and collect the resulting neighbor list. -/
+@[simp]
+theorem localSteps_bind (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (t : LCAQueryTree V Δ T B O₁) (f : O₁ → LCAQueryTree V Δ T B O₂) :
+    (t.bind f).localSteps adj ρ =
+      t.localSteps adj ρ + (f (t.eval adj ρ)).localSteps adj ρ := by
+  induction t with
+  | ret o => simp [bind]
+  | step c k ih =>
+    simp only [bind, localSteps, eval, ih]
+    omega
+  | queryAdj v i k ih => exact ih (adj v i)
+  | queryRand v s k ih => exact ih (ρ v s)
+
+theorem totalSteps_bind (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (t : LCAQueryTree V Δ T B O₁) (f : O₁ → LCAQueryTree V Δ T B O₂) :
+    (t.bind f).totalSteps adj ρ =
+      t.totalSteps adj ρ + (f (t.eval adj ρ)).totalSteps adj ρ := by
+  simp only [totalSteps, totalQueries_bind, localSteps_bind]
+  omega
+
+/-- Canonical embedding into `PaperLib`'s step-counted oracle algorithm `QueryComplexity.OracleAlg`,
+identifying `totalQueries` with `OracleAlg.queries` and `totalSteps` with `OracleAlg.steps`. -/
+def toOracleAlg :
+    LCAQueryTree V Δ T B O →
+      QueryComplexity.OracleAlg (V × Fin Δ ⊕ V × Fin T)
+        (Sum.elim (fun _ => Option V) (fun _ => ULift (Fin (2 ^ B)))) O
+  | ret o => .pure o
+  | step c k => .step c k.toOracleAlg
+  | queryAdj v i k => .query (Sum.inl (v, i)) fun ans => (k ans).toOracleAlg
+  | queryRand v t k => .query (Sum.inr (v, t)) fun ans => (k ans.down).toOracleAlg
+
+/-- Combined dependent oracle for `toOracleAlg`. -/
+def toOracle {V : Type*} {Δ T B : ℕ} (adj : V → Fin Δ → Option V)
+    (ρ : V → Fin T → Fin (2 ^ B)) :
+    ∀ q : V × Fin Δ ⊕ V × Fin T,
+      Sum.elim (fun _ => Option V) (fun _ => ULift (Fin (2 ^ B))) q
+  | .inl (v, i) => adj v i
+  | .inr (v, t) => ULift.up (ρ v t)
+
+theorem run_toOracleAlg (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (t : LCAQueryTree V Δ T B O) :
+    t.toOracleAlg.run (toOracle adj ρ) = t.eval adj ρ := by
+  induction t with
+  | ret _ => rfl
+  | step _ _ ih => exact ih
+  | queryAdj _ _ _ ih => exact ih _
+  | queryRand _ _ _ ih => exact ih _
+
+theorem queries_toOracleAlg (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (t : LCAQueryTree V Δ T B O) :
+    t.toOracleAlg.queries (toOracle adj ρ) = t.totalQueries adj ρ := by
+  induction t with
+  | ret _ => rfl
+  | step _ _ ih => exact ih
+  | queryAdj v i k ih =>
+    simp only [toOracleAlg, QueryComplexity.OracleAlg.queries_query, toOracle,
+      totalQueries, graphQueries, randQueries, ih (adj v i)]
+    omega
+  | queryRand v s k ih =>
+    simp only [toOracleAlg, QueryComplexity.OracleAlg.queries_query, toOracle,
+      totalQueries, graphQueries, randQueries, ih (ρ v s)]
+    omega
+
+theorem steps_toOracleAlg (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (t : LCAQueryTree V Δ T B O) :
+    t.toOracleAlg.steps (toOracle adj ρ) = t.totalSteps adj ρ := by
+  induction t with
+  | ret _ => rfl
+  | step c k ih =>
+    simp only [toOracleAlg, QueryComplexity.OracleAlg.steps_step, totalSteps_step, ih]
+  | queryAdj v i k ih =>
+    simp only [toOracleAlg, QueryComplexity.OracleAlg.steps_query, toOracle,
+      totalSteps, totalQueries, graphQueries, randQueries, localSteps, ih (adj v i)]
+    omega
+  | queryRand v s k ih =>
+    simp only [toOracleAlg, QueryComplexity.OracleAlg.steps_query, toOracle,
+      totalSteps, totalQueries, graphQueries, randQueries, localSteps, ih (ρ v s)]
+    omega
+
+/-- Query all `Δ` adjacency-list slots of `v` and collect the resulting neighbor list, charging `1`
+local bookkeeping step per slot for list accumulation. -/
 def queryAllAdj (v : V) : LCAQueryTree V Δ T B (List V) :=
   go Δ (le_rfl) []
 where
@@ -1131,8 +1300,8 @@ where
     | 0, _, acc => ret acc
     | k + 1, hk, acc =>
       queryAdj v ⟨k, hk⟩ fun
-        | none => go k (Nat.le_of_succ_le hk) acc
-        | some u => go k (Nat.le_of_succ_le hk) (u :: acc)
+        | none => step 1 (go k (Nat.le_of_succ_le hk) acc)
+        | some u => step 1 (go k (Nat.le_of_succ_le hk) (u :: acc))
 
 private theorem eval_queryAllAdj_go (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
     (v : V) (k : ℕ) (hk : k ≤ Δ) (acc : List V) :
@@ -1147,6 +1316,7 @@ private theorem eval_queryAllAdj_go (adj : V → Fin Δ → Option V) (ρ : V �
     simp only [queryAllAdj.go, eval]
     cases h : adj v ⟨k, hk⟩ with
     | none =>
+      simp only [eval_step]
       rw [ih (Nat.le_of_succ_le hk) acc u]
       constructor
       · rintro (hu | ⟨i, hik, hi⟩)
@@ -1160,6 +1330,7 @@ private theorem eval_queryAllAdj_go (adj : V → Fin Δ → Option V) (ρ : V �
             cases hi
           · exact Or.inr ⟨i, by omega, hi⟩
     | some w =>
+      simp only [eval_step]
       rw [ih (Nat.le_of_succ_le hk) (w :: acc) u]
       simp only [List.mem_cons]
       constructor
@@ -1199,7 +1370,16 @@ private theorem randQueries_queryAllAdj_go (adj : V → Fin Δ → Option V)
   | zero => rfl
   | succ k ih =>
     simp only [queryAllAdj.go, randQueries]
-    cases adj v ⟨k, hk⟩ <;> exact ih _ _
+    cases adj v ⟨k, hk⟩ <;> simp [ih]
+
+private theorem localSteps_queryAllAdj_go (adj : V → Fin Δ → Option V)
+    (ρ : V → Fin T → Fin (2 ^ B)) (v : V) (k : ℕ) (hk : k ≤ Δ) (acc : List V) :
+    (queryAllAdj.go v k hk acc).localSteps adj ρ = k := by
+  induction k generalizing acc with
+  | zero => rfl
+  | succ k ih =>
+    simp only [queryAllAdj.go, localSteps]
+    cases adj v ⟨k, hk⟩ <;> simp [ih] <;> omega
 
 theorem graphQueries_queryAllAdj (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
     (v : V) :
@@ -1210,6 +1390,18 @@ theorem randQueries_queryAllAdj (adj : V → Fin Δ → Option V) (ρ : V → Fi
     (v : V) :
     (queryAllAdj (Δ := Δ) (T := T) (B := B) v).randQueries adj ρ = 0 :=
   randQueries_queryAllAdj_go adj ρ v Δ le_rfl []
+
+theorem localSteps_queryAllAdj (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (v : V) :
+    (queryAllAdj (Δ := Δ) (T := T) (B := B) v).localSteps adj ρ = Δ :=
+  localSteps_queryAllAdj_go adj ρ v Δ le_rfl []
+
+theorem totalSteps_queryAllAdj (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (v : V) :
+    (queryAllAdj (Δ := Δ) (T := T) (B := B) v).totalSteps adj ρ = 2 * Δ := by
+  simp only [totalSteps, totalQueries, graphQueries_queryAllAdj, randQueries_queryAllAdj,
+    localSteps_queryAllAdj]
+  omega
 
 /-- Sequence a list of query trees, collecting their outputs in order. -/
 def sequence : List (LCAQueryTree V Δ T B O) → LCAQueryTree V Δ T B (List O)
@@ -1246,6 +1438,22 @@ theorem totalQueries_sequence (adj : V → Fin Δ → Option V) (ρ : V → Fin 
     simp only [sequence, totalQueries_bind, totalQueries_ret, add_zero, ih, List.map_cons,
       List.sum_cons]
 
+theorem localSteps_sequence (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (ts : List (LCAQueryTree V Δ T B O)) :
+    (sequence ts).localSteps adj ρ = (ts.map (fun t => t.localSteps adj ρ)).sum := by
+  induction ts with
+  | nil => rfl
+  | cons t ts ih => simp [sequence, ih]
+
+theorem totalSteps_sequence (adj : V → Fin Δ → Option V) (ρ : V → Fin T → Fin (2 ^ B))
+    (ts : List (LCAQueryTree V Δ T B O)) :
+    (sequence ts).totalSteps adj ρ = (ts.map (fun t => t.totalSteps adj ρ)).sum := by
+  induction ts with
+  | nil => rfl
+  | cons t ts ih =>
+    simp only [sequence, totalSteps_bind, totalSteps_ret, add_zero, ih, List.map_cons,
+      List.sum_cons]
+
 /-- Three-way status returned by the near-MIS LCA (`main.tex:354,556`). -/
 inductive NearMISStatus where
   /-- `v ∈ I`. -/
@@ -1257,5 +1465,18 @@ inductive NearMISStatus where
   deriving DecidableEq
 
 end LCAQueryTree
+
+attribute [nolint defsWithUnderscore]
+  LocalConfig.maxDeg LocalConfig.threshK LocalConfig.rounds instDecidableEqLocalConfig
+  instDecidableEqLocalConfig.decEq LocalConfig.initShift LocalConfig.precBits RandTape randVal
+  belowDyadic dyadicProb NodeState.relNbrs NodeState.stopped NodeState.sleeping NodeState.dead
+  NodeState.joinedAt NodeState.pShift initRelNbrs initStopped initSleeping initNodeState step2Range
+  refineStep2ForRound step2ForTarget step2NewSleep deadAfterStep1 activeInRound markedInRound
+  localHist localState isDeadAfterStep1 isActive isMarked isSleeping joinedInRound localIndepSet
+  graphNbrhd uncoveredSet effProb degSum AdjListOracle.lookup AdjListOracle.ofSimpleGraph
+  LCAQueryTree.bind LCAQueryTree.eval LCAQueryTree.graphQueries LCAQueryTree.randQueries
+  LCAQueryTree.totalQueries LCAQueryTree.localSteps LCAQueryTree.totalSteps
+  LCAQueryTree.toOracleAlg LCAQueryTree.toOracle LCAQueryTree.queryAllAdj LCAQueryTree.sequence
+  LCAQueryTree.instDecidableEqNearMISStatus
 
 end Papers.arxiv_2210_01104

@@ -36,7 +36,7 @@ following Simon-Gabriel et al. (2020, Theorem 7):
   of Radon probability measures into $H_{k_1}$ (`kernelMeanEmbedding_prob_isEmbedding_lch`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 open scoped ENNReal NNReal Topology RealInnerProductSpace ZeroAtInfty CompactlySupported

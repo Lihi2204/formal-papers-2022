@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Expected Time, Extra Space, WordRAM, and Worst-Case Matrix Complexity of `FastCover`
 
-Formalizes the complexity claims of Theorem 1 (`\label{thm:GHS}`, `main.tex:386-388, 424`) and
+Formalizes the complexity claims of Theorem 1 (`main.tex:386-388, 424`) and
 the known-bounding-box worst-case matrix remark (`main.tex:441`) from Friederich, Graham, Ghosh,
 Hicks, and Shevchenko (`arXiv:2205.01716`).
 
@@ -37,8 +37,9 @@ Hicks, and Shevchenko (`arXiv:2205.01716`).
   knowledge of the cover size `s`.
 - `fastCoverDictOps`: Algorithm 6's deterministic oblivious operation trace over
   `Cslib.DataStructure.Dictionary.spec`.
-- `fastCoverMatrixRun`: Algorithm 6 executed on a 2D Boolean grid matrix when the bounding box is
-  known in advance (`main.tex:441`).
+- `MatrixState`, `fastCoverMatrixRun`: Algorithm 6 executed on a `width × height` grid matrix
+  from arbitrary uninitialized memory via Aho–Hopcroft–Ullman constant-time tracking when the
+  bounding box is known in advance (`main.tex:441`).
 
 ## Main results
 
@@ -50,8 +51,9 @@ Hicks, and Shevchenko (`arXiv:2205.01716`).
 - `fastCover_wordRAM_expected_time_space`: direct WordRAM instantiation via
   `Cslib.DataStructure.Dictionary.WordRAM.ChainedHash.seq_expected_amortized`, achieving
   `≤ 16 + 73 * (n + s) ≤ 16 + 146 * n` expected WordRAM instructions in `≤ 5 * s + 8` words.
-- `fastCoverMatrixRun_correct_and_time`: with a known cell bounding box, `FastCover` runs in
-  `n + s ≤ 2 * n = O(n)` worst-case deterministic time (`main.tex:441`).
+- `fastCoverMatrixRun_correct_and_time`: with a known cell bounding box and arbitrary
+  uninitialized matrix/back-pointer memory, `FastCover` runs in `≤ 1 + 2 * n + 2 * s ≤ 1 + 4 * n`
+  worst-case deterministic time (`main.tex:441`).
 -/
 
 public section
@@ -71,6 +73,12 @@ open Cslib.WordRAM
 def hashBucket {w₀ M : ℕ} (hM : M ≤ w₀) (b : Fin (2 ^ (w₀ - 1))) (k : Fin (2 ^ w₀)) :
     Fin (2 ^ M) :=
   ⟨multiplyShift w₀ M b k, ChainedHash.multiplyShift_lt_two_pow hM b k⟩
+
+/-- Equality of `hashBucket` indices is equivalent to equality of `multiplyShift` outputs. -/
+theorem hashBucket_eq_iff {w₀ M : ℕ} (hM : M ≤ w₀) (b : Fin (2 ^ (w₀ - 1)))
+    (x k : Fin (2 ^ w₀)) :
+    hashBucket hM b x = hashBucket hM b k ↔ multiplyShift w₀ M b x = multiplyShift w₀ M b k := by
+  simp [hashBucket]
 
 /-- A dynamically resizing chained hash table storing distinct keys from `Fin (2 ^ w₀)` across
 `2 ^ logCap` linked-list buckets. -/
@@ -165,11 +173,13 @@ def dynDelete {w₀ : ℕ} (b : Fin (2 ^ (w₀ - 1))) (tbl : DynHashTable w₀) 
 def logCapOfPeak (peak : ℕ) : ℕ :=
   Nat.clog 2 peak
 
-private lemma pow_logCapOfPeak_ge (peak : ℕ) : peak ≤ 2 ^ logCapOfPeak peak := by
+/-- Capacity `2 ^ logCapOfPeak peak` is at least `peak`. -/
+theorem pow_logCapOfPeak_ge (peak : ℕ) : peak ≤ 2 ^ logCapOfPeak peak := by
   dsimp only [logCapOfPeak]
   exact Nat.le_pow_clog (by norm_num) peak
 
-private lemma pow_logCapOfPeak_le_two_mul (peak : ℕ) (hp : 1 ≤ peak) :
+/-- Capacity `2 ^ logCapOfPeak peak` is strictly less than `2 * peak` for `peak ≥ 1`. -/
+theorem pow_logCapOfPeak_le_two_mul (peak : ℕ) (hp : 1 ≤ peak) :
     2 ^ logCapOfPeak peak < 2 * peak := by
   dsimp only [logCapOfPeak]
   by_cases h1 : peak = 1
@@ -183,10 +193,12 @@ private lemma pow_logCapOfPeak_le_two_mul (peak : ℕ) (hp : 1 ≤ peak) :
       conv_lhs => rw [← Nat.sub_add_cancel hpos, pow_succ, mul_comm]
     omega
 
-private lemma logCapOfPeak_zero : logCapOfPeak 0 = 0 := by
+/-- Base case: `logCapOfPeak 0 = 0`. -/
+theorem logCapOfPeak_zero : logCapOfPeak 0 = 0 := by
   simp [logCapOfPeak]
 
-private lemma logCapOfPeak_succ_eq {peak M : ℕ} (hM : logCapOfPeak peak = M) :
+/-- Recurrence for `logCapOfPeak (peak + 1)`. -/
+theorem logCapOfPeak_succ_eq {peak M : ℕ} (hM : logCapOfPeak peak = M) :
     logCapOfPeak (peak + 1) = if peak = 2 ^ M then M + 1 else M := by
   split_ifs with heq
   · dsimp only [logCapOfPeak] at hM ⊢
@@ -469,6 +481,14 @@ private lemma dynRehash_spec {w₀ : ℕ} {b : Fin (2 ^ (w₀ - 1))} {S : Finset
 /-- Exact rehash potential `3 * (2 ^ logCap - 1)` accounting for every table doubling. -/
 def rehashPotential (logCap : ℕ) : ℕ :=
   3 * (2 ^ logCap - 1)
+
+/-- Step identity for `rehashPotential` upon doubling bucket capacity. -/
+theorem rehashPotential_succ (logCap : ℕ) :
+    rehashPotential (logCap + 1) = rehashPotential logCap + 3 * 2 ^ logCap := by
+  dsimp only [rehashPotential]
+  have hpos : 1 ≤ 2 ^ logCap := Nat.one_le_two_pow
+  have hpow : 2 ^ (logCap + 1) = 2 * 2 ^ logCap := by rw [pow_succ, mul_comm]
+  omega
 
 /-- The initial rehash potential at peak size `0` is `0`. -/
 @[simp]
@@ -1204,46 +1224,76 @@ def cellToMatrixIdx {P : List Point2} (box : CellBox P) (c : ℤ × ℤ) :
     some (⟨(c.1 - box.iMin).toNat, by omega⟩, ⟨(c.2 - box.jMin).toNat, by omega⟩)
   else none
 
-/-- Single deterministic step of matrix-backed `FastCover` (`main.tex:441`), costing `1` matrix
-lookup plus `1` matrix write if newly occupied. -/
+/-- State of matrix-backed `FastCover` using Aho–Hopcroft–Ullman constant-time tracking over
+arbitrary uninitialized `width × height` matrix memory (`main.tex:441`). -/
+structure MatrixState {P : List Point2} (box : CellBox P) where
+  /-- `width × height` stamp matrix mapping cell coordinates to indices in `back`. -/
+  stamp : Fin box.width × Fin box.height → ℕ
+  /-- Auxiliary back-pointer array verifying whether `stamp idx` is valid (not stale garbage). -/
+  back : ℕ → Fin box.width × Fin box.height
+  /-- Number of initialized entries (distinct occupied cells) recorded so far. -/
+  count : ℕ
+  /-- Accumulated list of placed grid-disk centers. -/
+  centers : List Point2
+
+/-- Single deterministic step of matrix-backed `FastCover` (`main.tex:441`), costing `1` read of
+`stamp idx`, `+ 1` read of `back k` when `k < st.count`, and `+ 2` writes (`stamp` and `back`)
+when inserting a newly occupied cell. -/
 noncomputable def fastCoverMatrixStep {P : List Point2} (box : CellBox P)
-    (st : (Fin box.width × Fin box.height → Bool) × List Point2) (p : Point2) :
-    TimeM ℕ ((Fin box.width × Fin box.height → Bool) × List Point2) :=
+    (st : MatrixState box) (p : Point2) : TimeM ℕ (MatrixState box) :=
   let c := gridCell p
   match cellToMatrixIdx box c with
   | none => ⟨st, 1⟩
   | some idx =>
-    if st.1 idx then
-      ⟨st, 1⟩
+    let k := st.stamp idx
+    if k < st.count then
+      if st.back k == idx then
+        ⟨st, 2⟩
+      else
+        let st' : MatrixState box :=
+          { stamp := Function.update st.stamp idx st.count
+            back := Function.update st.back st.count idx
+            count := st.count + 1
+            centers := gridDiskCenter c :: st.centers }
+        ⟨st', 4⟩
     else
-      ⟨(Function.update st.1 idx true, gridDiskCenter c :: st.2), 2⟩
+      let st' : MatrixState box :=
+        { stamp := Function.update st.stamp idx st.count
+          back := Function.update st.back st.count idx
+          count := st.count + 1
+          centers := gridDiskCenter c :: st.centers }
+      ⟨st', 3⟩
 
-/-- Matrix-backed deterministic `FastCover` (`main.tex:441`) running in worst-case `O(n)` time. -/
-noncomputable def fastCoverMatrixRun {P : List Point2} (box : CellBox P) :
-    TimeM ℕ ((Fin box.width × Fin box.height → Bool) × List Point2) :=
-  P.foldl (fun m p ↦ m >>= fun st ↦ fastCoverMatrixStep box st p) (pure (fun _ ↦ false, []))
+/-- Matrix-backed deterministic `FastCover` (`main.tex:441`) starting from arbitrary uninitialized
+`width × height` matrix `initStamp` and back-pointer array `initBack`, paying `1` step to
+initialize `count := 0` and running in worst-case `O(n)` deterministic time. -/
+noncomputable def fastCoverMatrixRun {P : List Point2} (box : CellBox P)
+    (initStamp : Fin box.width × Fin box.height → ℕ)
+    (initBack : ℕ → Fin box.width × Fin box.height) :
+    TimeM ℕ (MatrixState box) :=
+  P.foldl (fun m p ↦ m >>= fun st ↦ fastCoverMatrixStep box st p)
+    ⟨{ stamp := initStamp, back := initBack, count := 0, centers := [] }, 1⟩
 
 /-- **Remark (`main.tex:441`, Worst-Case `O(n)` Matrix Implementation)**: when a grid bounding box
-is known in advance, `FastCover` runs deterministically in exact worst-case time
-`P.length + (fastCover P.toFinset).card ≤ 2 * P.length` and produces the exact duplicate-free
-cover `fastCover P.toFinset`. -/
-theorem fastCoverMatrixRun_correct_and_time {P : List Point2} (box : CellBox P) :
-    let res := fastCoverMatrixRun box
-    res.ret.2.Nodup ∧
-    res.ret.2.toFinset = fastCover P.toFinset ∧
-    res.time = P.length + (fastCover P.toFinset).card ∧
-    res.time ≤ 2 * P.length := by
+is known in advance, `FastCover` runs deterministically from arbitrary uninitialized
+`width × height` matrix memory in worst-case time
+`≤ 1 + 2 * P.length + 2 * (fastCover P.toFinset).card ≤ 1 + 4 * P.length`, producing the exact
+duplicate-free cover `fastCover P.toFinset`. -/
+theorem fastCoverMatrixRun_correct_and_time {P : List Point2} (box : CellBox P)
+    (initStamp : Fin box.width × Fin box.height → ℕ)
+    (initBack : ℕ → Fin box.width × Fin box.height) :
+    let res := fastCoverMatrixRun box initStamp initBack
+    res.ret.centers.Nodup ∧
+    res.ret.centers.toFinset = fastCover P.toFinset ∧
+    res.ret.count = (fastCover P.toFinset).card ∧
+    res.time ≤ 1 + 2 * P.length + 2 * (fastCover P.toFinset).card ∧
+    res.time ≤ 1 + 4 * P.length := by
   have hidx_some : ∀ p ∈ P, ∃ idx, cellToMatrixIdx box (gridCell p) = some idx := fun p hp ↦ by
     have hx := box.hx p hp
     have hy := box.hy p hp
-    have hcond : box.iMin ≤ (gridCell p).1 ∧ (gridCell p).1 < box.iMin + box.width ∧
-        box.jMin ≤ (gridCell p).2 ∧ (gridCell p).2 < box.jMin + box.height :=
-      ⟨hx.1, hx.2, hy.1, hy.2⟩
     refine ⟨(⟨((gridCell p).1 - box.iMin).toNat, by omega⟩,
       ⟨((gridCell p).2 - box.jMin).toNat, by omega⟩), ?_⟩
-    dsimp only [cellToMatrixIdx]
-    split_ifs
-    rfl
+    simp only [cellToMatrixIdx, hx.1, hx.2, hy.1, hy.2, and_self, ↓reduceDIte]
   have hidx_inj : ∀ c₁ c₂ idx,
       cellToMatrixIdx box c₁ = some idx → cellToMatrixIdx box c₂ = some idx → c₁ = c₂ := by
     intro c₁ c₂ idx h1 h2
@@ -1253,140 +1303,176 @@ theorem fastCoverMatrixRun_correct_and_time {P : List Point2} (box : CellBox P) 
     have hpair := Option.some.inj (h1.trans h2.symm)
     simp only [Prod.mk.injEq, Fin.mk.injEq] at hpair
     exact Prod.ext (by omega) (by omega)
-  suffices hgen : ∀ (L : List Point2) (S0 : Finset (ℤ × ℤ))
-      (mat : Fin box.width × Fin box.height → Bool) (L0 : List Point2),
+  have hshift : ∀ (L : List Point2) (m : TimeM ℕ (MatrixState box)),
+      L.foldl (fun acc q ↦ acc >>= fun s ↦ fastCoverMatrixStep box s q) m =
+      let rest := L.foldl (fun acc q ↦ acc >>= fun s ↦ fastCoverMatrixStep box s q)
+        (pure m.ret)
+      ⟨rest.ret, m.time + rest.time⟩ := by
+    intro L
+    induction L with
+    | nil => intro m; cases m; simp
+    | cons q qs ihL =>
+      intro m
+      simp only [List.foldl_cons]
+      rw [ihL (m >>= fun s ↦ fastCoverMatrixStep box s q),
+        ihL ((pure m.ret : TimeM ℕ _) >>= fun s ↦ fastCoverMatrixStep box s q)]
+      simp only [TimeM.ret_bind, TimeM.time_bind, TimeM.ret_pure, TimeM.time_pure, zero_add]
+      ext <;> simp [Nat.add_assoc]
+  suffices hgen : ∀ (L : List Point2) (S0 : Finset (ℤ × ℤ)) (st : MatrixState box),
       (∀ p ∈ L, p ∈ P) →
       (∀ c ∈ S0, ∃ idx, cellToMatrixIdx box c = some idx) →
-      (∀ idx, mat idx = true ↔ ∃ c ∈ S0, cellToMatrixIdx box c = some idx) →
-      L0.Nodup →
-      L0.toFinset = S0.image gridDiskCenter →
-      let res := L.foldl (fun m p ↦ m >>= fun st ↦ fastCoverMatrixStep box st p) (pure (mat, L0))
+      st.count = S0.card →
+      (∀ k < st.count, ∃ c ∈ S0, cellToMatrixIdx box c = some (st.back k) ∧
+        st.stamp (st.back k) = k) →
+      (∀ c ∈ S0, ∃ idx, cellToMatrixIdx box c = some idx ∧
+        st.stamp idx < st.count ∧ st.back (st.stamp idx) = idx) →
+      st.centers.Nodup →
+      st.centers.toFinset = S0.image gridDiskCenter →
+      let res := L.foldl (fun m p ↦ m >>= fun s ↦ fastCoverMatrixStep box s p) (pure st)
       let Sf := S0 ∪ fastCoverCells L.toFinset
-      res.ret.2.Nodup ∧
-      res.ret.2.toFinset = Sf.image gridDiskCenter ∧
-      res.time = L.length + (Sf.card - S0.card) by
-    have h0 := hgen P ∅ (fun _ ↦ false) [] (fun _ h ↦ h)
+      res.ret.centers.Nodup ∧
+      res.ret.centers.toFinset = Sf.image gridDiskCenter ∧
+      res.ret.count = Sf.card ∧
+      res.time ≤ 2 * L.length + 2 * (Sf.card - S0.card) by
+    let st0 : MatrixState box :=
+      { stamp := initStamp, back := initBack, count := 0, centers := [] }
+    have h0 := hgen P ∅ st0 (fun _ h ↦ h)
       (fun _ h ↦ absurd h (Finset.notMem_empty _))
-      (fun _ ↦ by simp) List.nodup_nil (by simp)
+      rfl (fun _ hk ↦ absurd hk (Nat.not_lt_zero _))
+      (fun _ h ↦ absurd h (Finset.notMem_empty _))
+      List.nodup_nil (by simp [st0])
     simp only [Finset.empty_union, Finset.card_empty, Nat.sub_zero] at h0
+    have hsplit := hshift P ⟨st0, 1⟩
+    change fastCoverMatrixRun box initStamp initBack =
+      ⟨(P.foldl (fun acc q ↦ acc >>= fun s ↦ fastCoverMatrixStep box s q) (pure st0)).ret,
+       1 + (P.foldl (fun acc q ↦ acc >>= fun s ↦ fastCoverMatrixStep box s q) (pure st0)).time⟩
+      at hsplit
     have hs_le : (fastCoverCells P.toFinset).card ≤ P.length :=
       (fastCoverCells_card_le_card P.toFinset).trans (List.toFinset_card_le P)
-    refine ⟨h0.1, ?_, ?_, ?_⟩
-    · ext q
-      rw [mem_fastCover_iff]
-      simpa [fastCoverMatrixRun] using congrArg (fun S ↦ q ∈ S) h0.2.1
-    · rw [fastCover_card_eq_cells_card]
-      exact h0.2.2
-    · change (P.foldl (fun m p ↦ m >>= fun st ↦ fastCoverMatrixStep box st p)
-        (pure (fun _ ↦ false, []))).time ≤ 2 * P.length
-      rw [h0.2.2]
-      omega
+    rw [hsplit]
+    refine ⟨h0.1, ?_, ?_, ?_, ?_⟩
+    · ext q; rw [mem_fastCover_iff]; simpa using congrArg (fun S ↦ q ∈ S) h0.2.1
+    · rw [fastCover_card_eq_cells_card]; exact h0.2.2.1
+    · rw [fastCover_card_eq_cells_card]; dsimp only; omega
+    · dsimp only; omega
   intro L
   induction L with
-  | nil =>
-    intro S0 mat L0 _ _ _ hnd hL0
-    simp [hnd, hL0]
+  | nil => intro S0 st _ _ hcnt _ _ hnd hL0; simp [hnd, hL0, hcnt]
   | cons p ps ih =>
-    intro S0 mat L0 hsub hS0box hmat hnd hL0
+    intro S0 st hsub hS0box hcnt hback hmem hnd hL0
     have hpP : p ∈ P := hsub p List.mem_cons_self
     obtain ⟨idx, hidx⟩ := hidx_some p hpP
-    have hshift : ∀ (m : TimeM ℕ ((Fin box.width × Fin box.height → Bool) × List Point2)),
-        ps.foldl (fun acc q ↦ acc >>= fun st ↦ fastCoverMatrixStep box st q) m =
-        let rest := ps.foldl (fun acc q ↦ acc >>= fun st ↦ fastCoverMatrixStep box st q)
-          (pure m.ret)
-        ⟨rest.ret, m.time + rest.time⟩ := by
-      clear hsub hS0box hmat hnd hL0 hpP idx hidx ih
-      induction ps with
-      | nil =>
-        intro m
-        cases m
-        simp
-      | cons q qs ihL =>
-        intro m
-        simp only [List.foldl_cons]
-        rw [ihL (m >>= fun st ↦ fastCoverMatrixStep box st q),
-          ihL ((pure m.ret : TimeM ℕ _) >>= fun st ↦ fastCoverMatrixStep box st q)]
-        simp only [TimeM.ret_bind, TimeM.time_bind, TimeM.ret_pure, TimeM.time_pure, zero_add]
-        ext <;> simp [Nat.add_assoc]
-    have hfold : (p :: ps).foldl (fun m q ↦ m >>= fun st ↦ fastCoverMatrixStep box st q)
-        (pure (mat, L0)) =
-        let st1 := fastCoverMatrixStep box (mat, L0) p
-        let rest := ps.foldl (fun m q ↦ m >>= fun st ↦ fastCoverMatrixStep box st q) (pure st1.ret)
+    have hfold : (p :: ps).foldl (fun m q ↦ m >>= fun s ↦ fastCoverMatrixStep box s q)
+        (pure st) =
+        let st1 := fastCoverMatrixStep box st p
+        let rest := ps.foldl (fun m q ↦ m >>= fun s ↦ fastCoverMatrixStep box s q)
+          (pure st1.ret)
         ⟨rest.ret, st1.time + rest.time⟩ := by
       simp only [List.foldl_cons, pure_bind]
-      exact hshift (fastCoverMatrixStep box (mat, L0) p)
+      exact hshift ps (fastCoverMatrixStep box st p)
     have hunion : S0 ∪ fastCoverCells (p :: ps).toFinset =
         insert (gridCell p) S0 ∪ fastCoverCells ps.toFinset := by
       rw [List.toFinset_cons, fastCoverCells_insert]
-      ext c
-      simp only [Finset.mem_union, Finset.mem_insert]
-      tauto
-    have hmat_iff : mat idx = true ↔ gridCell p ∈ S0 := by
-      rw [hmat idx]
+      ext c; simp only [Finset.mem_union, Finset.mem_insert]; tauto
+    have hmat_iff : (st.stamp idx < st.count ∧ st.back (st.stamp idx) = idx) ↔
+        gridCell p ∈ S0 := by
       constructor
-      · rintro ⟨c, hcS0, hceq⟩
-        rwa [hidx_inj c (gridCell p) idx hceq hidx] at hcS0
+      · rintro ⟨hk, hbk⟩
+        obtain ⟨c, hcS0, hcidx, _⟩ := hback (st.stamp idx) hk
+        rw [hbk] at hcidx
+        rwa [hidx_inj c (gridCell p) idx hcidx hidx] at hcS0
       · intro hpS0
-        exact ⟨gridCell p, hpS0, hidx⟩
+        obtain ⟨idx', hidx', hlt, hbk⟩ := hmem (gridCell p) hpS0
+        have heq : idx' = idx := Option.some.inj (hidx'.symm.trans hidx)
+        rw [heq] at hlt hbk; exact ⟨hlt, hbk⟩
     by_cases hpS0 : gridCell p ∈ S0
-    · have htrue : mat idx = true := hmat_iff.mpr hpS0
-      have hstep : fastCoverMatrixStep box (mat, L0) p = ⟨(mat, L0), 1⟩ := by
-        simp [fastCoverMatrixStep, hidx, htrue]
-      have hrec := ih S0 mat L0 (fun q hq ↦ hsub q (List.mem_cons_of_mem _ hq)) hS0box hmat hnd hL0
+    · obtain ⟨hlt, hbk⟩ := hmat_iff.mpr hpS0
+      have hstep : fastCoverMatrixStep box st p = ⟨st, 2⟩ := by
+        simp [fastCoverMatrixStep, hidx, hlt, hbk]
+      have hrec := ih S0 st (fun q hq ↦ hsub q (List.mem_cons_of_mem _ hq))
+        hS0box hcnt hback hmem hnd hL0
       rw [hfold, hstep, hunion, Finset.insert_eq_of_mem hpS0]
-      refine ⟨hrec.1, hrec.2.1, ?_⟩
-      dsimp only
-      rw [hrec.2.2, List.length_cons]
-      omega
-    · have hfalse : mat idx = false := Bool.eq_false_iff.mpr (fun h ↦ hpS0 (hmat_iff.mp h))
-      have hstep : fastCoverMatrixStep box (mat, L0) p =
-          ⟨(Function.update mat idx true, gridDiskCenter (gridCell p) :: L0), 2⟩ := by
-        simp [fastCoverMatrixStep, hidx, hfalse]
+      refine ⟨hrec.1, hrec.2.1, hrec.2.2.1, ?_⟩
+      dsimp only; have htime_rec := hrec.2.2.2; rw [List.length_cons]; omega
+    · have hnot : ¬ (st.stamp idx < st.count ∧ st.back (st.stamp idx) = idx) :=
+        fun h ↦ hpS0 (hmat_iff.mp h)
+      let st1 : MatrixState box :=
+        { stamp := Function.update st.stamp idx st.count
+          back := Function.update st.back st.count idx
+          count := st.count + 1
+          centers := gridDiskCenter (gridCell p) :: st.centers }
+      have hstep_ret : (fastCoverMatrixStep box st p).ret = st1 ∧
+          (fastCoverMatrixStep box st p).time ≤ 4 := by
+        dsimp only [fastCoverMatrixStep]; rw [hidx]; dsimp only
+        by_cases hk : st.stamp idx < st.count
+        · have hbeq : (st.back (st.stamp idx) == idx) = false :=
+            beq_false_of_ne (fun h ↦ hnot ⟨hk, h⟩)
+          simp [hk, hbeq, st1]
+        · simp [hk, st1]
       let S1 := insert (gridCell p) S0
       have hS1box : ∀ c ∈ S1, ∃ idx', cellToMatrixIdx box c = some idx' := by
-        intro c hc
-        rcases Finset.mem_insert.mp hc with rfl | hc'
+        intro c hc; rcases Finset.mem_insert.mp hc with rfl | hc'
         · exact ⟨idx, hidx⟩
         · exact hS0box c hc'
-      have hmat1 : ∀ idx', Function.update mat idx true idx' = true ↔
-          ∃ c ∈ S1, cellToMatrixIdx box c = some idx' := by
-        intro idx'
-        by_cases hi : idx' = idx
-        · subst hi
-          rw [Function.update_self]
-          exact ⟨fun _ ↦ ⟨gridCell p, Finset.mem_insert_self _ _, hidx⟩, fun _ ↦ rfl⟩
-        · rw [Function.update_of_ne hi, hmat idx']
-          constructor
-          · rintro ⟨c, hcS0, hcidx⟩
-            exact ⟨c, Finset.mem_insert_of_mem hcS0, hcidx⟩
-          · rintro ⟨c, hcS1, hcidx⟩
-            rcases Finset.mem_insert.mp hcS1 with rfl | hcS0
-            · exact absurd (Option.some.inj (hcidx.symm.trans hidx)) hi
-            · exact ⟨c, hcS0, hcidx⟩
-      have hnd1 : (gridDiskCenter (gridCell p) :: L0).Nodup := by
-        rw [List.nodup_cons]
+      have hcnt1 : st1.count = S1.card := by
+        dsimp only [st1, S1]; rw [Finset.card_insert_of_notMem hpS0, hcnt]
+      have hback1 : ∀ k < st1.count, ∃ c ∈ S1, cellToMatrixIdx box c = some (st1.back k) ∧
+          st1.stamp (st1.back k) = k := by
+        intro k hk; dsimp only [st1] at hk ⊢
+        rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hk_lt | rfl
+        · obtain ⟨c, hcS0, hcidx, hcstamp⟩ := hback k hk_lt
+          have hne_idx : st.back k ≠ idx := fun heq ↦ by
+            rw [heq] at hcstamp; exact hnot ⟨hcstamp.symm ▸ hk_lt, hcstamp.symm ▸ heq⟩
+          refine ⟨c, Finset.mem_insert_of_mem hcS0, ?_, ?_⟩
+          · rw [Function.update_of_ne (Nat.ne_of_lt hk_lt)]; exact hcidx
+          · rw [Function.update_of_ne (Nat.ne_of_lt hk_lt), Function.update_of_ne hne_idx]
+            exact hcstamp
+        · refine ⟨gridCell p, Finset.mem_insert_self _ _, ?_, ?_⟩
+          · rw [Function.update_self]; exact hidx
+          · rw [Function.update_self, Function.update_self]
+      have hmem1 : ∀ c ∈ S1, ∃ idx', cellToMatrixIdx box c = some idx' ∧
+          st1.stamp idx' < st1.count ∧ st1.back (st1.stamp idx') = idx' := by
+        intro c hc; rcases Finset.mem_insert.mp hc with rfl | hcS0
+        · refine ⟨idx, hidx, ?_⟩
+          dsimp only [st1]; rw [Function.update_self, Function.update_self]
+          exact ⟨Nat.lt_succ_self _, rfl⟩
+        · obtain ⟨idx', hidx', hlt', hbk'⟩ := hmem c hcS0
+          have hne_idx : idx' ≠ idx := fun heq ↦ by
+            subst heq; exact hpS0 (by rwa [hidx_inj (gridCell p) c idx' hidx hidx'])
+          refine ⟨idx', hidx', ?_⟩
+          dsimp only [st1]
+          rw [Function.update_of_ne hne_idx, Function.update_of_ne (Nat.ne_of_lt hlt')]
+          exact ⟨Nat.lt_succ_of_lt hlt', hbk'⟩
+      have hnd1 : st1.centers.Nodup := by
+        dsimp only [st1]; rw [List.nodup_cons]
         refine ⟨fun hcontra ↦ hpS0 ?_, hnd⟩
-        have hmemL : gridDiskCenter (gridCell p) ∈ L0.toFinset := List.mem_toFinset.mpr hcontra
+        have hmemL : gridDiskCenter (gridCell p) ∈ st.centers.toFinset :=
+          List.mem_toFinset.mpr hcontra
         rw [hL0] at hmemL
         rcases Finset.mem_image.mp hmemL with ⟨c, hc, hceq⟩
         rwa [gridDiskCenter_injective hceq] at hc
-      have hL1 : (gridDiskCenter (gridCell p) :: L0).toFinset = S1.image gridDiskCenter := by
-        rw [List.toFinset_cons, hL0, Finset.image_insert]
-      have hrec := ih S1 (Function.update mat idx true) (gridDiskCenter (gridCell p) :: L0)
-        (fun q hq ↦ hsub q (List.mem_cons_of_mem _ hq)) hS1box hmat1 hnd1 hL1
-      rw [hfold, hstep, hunion]
-      refine ⟨hrec.1, hrec.2.1, ?_⟩
-      dsimp only
+      have hL1 : st1.centers.toFinset = S1.image gridDiskCenter := by
+        dsimp only [st1, S1]; rw [List.toFinset_cons, hL0, Finset.image_insert]
+      have hrec := ih S1 st1 (fun q hq ↦ hsub q (List.mem_cons_of_mem _ hq))
+        hS1box hcnt1 hback1 hmem1 hnd1 hL1
+      rw [hfold]; dsimp only; rw [hstep_ret.1, hunion]
+      refine ⟨hrec.1, hrec.2.1, hrec.2.2.1, ?_⟩
       have hcardS1 : (insert (gridCell p) S0).card = S0.card + 1 :=
         Finset.card_insert_of_notMem hpS0
       have hcard_le : (insert (gridCell p) S0).card ≤
           (insert (gridCell p) S0 ∪ fastCoverCells ps.toFinset).card :=
         Finset.card_le_card Finset.subset_union_left
-      have htime_rec : (ps.foldl (fun m q ↦ m >>= fun st ↦ fastCoverMatrixStep box st q)
-          (pure (Function.update mat idx true, gridDiskCenter (gridCell p) :: L0))).time =
-          ps.length + ((insert (gridCell p) S0 ∪ fastCoverCells ps.toFinset).card -
-            (insert (gridCell p) S0).card) := hrec.2.2
-      rw [htime_rec, List.length_cons]
-      omega
+      have htime_rec := hrec.2.2.2; dsimp only [S1] at htime_rec
+      have hstep_le : (fastCoverMatrixStep box st p).time ≤ 4 := hstep_ret.2
+      rw [List.length_cons]; omega
+
+attribute [nolint defsWithUnderscore]
+  hashBucket DynHashTable.logCap DynHashTable.size DynHashTable.peakSize
+  DynHashTable.buckets dynSpace dynEmpty dynQuery dynRehash dynInsertNew
+  dynDelete logCapOfPeak rehashPotential fastCoverDynStep fastCoverDynRun
+  fastCoverDictOpsStep fastCoverDictOps CellBox.iMin CellBox.jMin
+  CellBox.width CellBox.height cellToMatrixIdx MatrixState.stamp
+  MatrixState.back MatrixState.count MatrixState.centers fastCoverMatrixStep
+  fastCoverMatrixRun
 
 end Papers.arxiv_2205_01716

@@ -1,0 +1,397 @@
+✖ [7904/7906] Building Papers.arxiv_2202_06118.LoopedCoxeter (5.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2202_06118/LoopedCoxeter.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2202_06118/LoopedCoxeter.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2202_06118/LoopedCoxeter.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2202_06118/LoopedCoxeter.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2202_06118/LoopedCoxeter.setup.json --json
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1075:4: Unknown identifier `strandReflect`
+
+Note: It is not possible to treat `strandReflect` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1075:65: Unknown identifier `strandReflect`
+
+Note: It is not possible to treat `strandReflect` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1077:11: Unknown identifier `strandReflect`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1078:31: Unknown identifier `strandReflect`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1087:29: Unknown identifier `strandReflect`
+
+Note: It is not possible to treat `strandReflect` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1089:45: Unknown identifier `strandReflect`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1089:78: unsolved goals
+K : Type u_1
+inst✝ : Field K
+q a : Kˣ
+hq : 1 - ↑q ^ 2 ≠ 0
+ha : 1 - ↑a ^ 2 ≠ 0
+n : ℕ
+x : HeckeAlg K q n
+⊢ (jonesOcneanuTrace q a 0) ((?m.79 0) 1) = 1
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1090:15: unsolved goals
+K : Type u_1
+inst✝ : Field K
+q a : Kˣ
+hq : 1 - ↑q ^ 2 ≠ 0
+ha : 1 - ↑a ^ 2 ≠ 0
+n : ℕ
+x : HeckeAlg K q n
+m : ℕ
+y : TypeAHeckeAlgebra K q m
+⊢ (jonesOcneanuTrace q a (m + 1)) ((?m.79 (m + 1)) ((strandIncl K q m) y)) =
+    joLoopFactor q a * (jonesOcneanuTrace q a m) (?m.76 y)
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1092:17: unsolved goals
+K : Type u_1
+inst✝ : Field K
+q a : Kˣ
+hq : 1 - ↑q ^ 2 ≠ 0
+ha : 1 - ↑a ^ 2 ≠ 0
+n : ℕ
+x : HeckeAlg K q n
+m : ℕ
+y z : HeckeAlg K q m
+⊢ (jonesOcneanuTrace q a m) (?m.76 (y * z)) = (jonesOcneanuTrace q a m) (?m.76 (z * y))
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1096:34: Unknown identifier `strandReflect_T`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1097:27: Type mismatch
+  jonesOcneanuTrace_T_zero_mul_tailIncl q a hq ha m ?m.107
+has type
+  (jonesOcneanuTrace q a (m + 2)) (heckeGen q 0 * (tailIncl q (m + 1)) ?m.107) =
+    -↑q⁻¹ * (jonesOcneanuTrace q a (m + 1)) ?m.107
+but is expected to have type
+  (jonesOcneanuTrace q a (m + 2)) ((?m.79 (m + 2)) ((strandIncl K q (m + 1)) y * heckeGen q (Fin.last m))) =
+    -↑q⁻¹ * (jonesOcneanuTrace q a (m + 1)) ((?m.79 (m + 1)) y)
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  jonesOcneanuTrace ↦ 8
+  RingQuot.instMul ↦ 18
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1090:51: This simp argument is unused:
+  AlgEquiv.toLinearMap_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearMap.comp_apply, strandReflect_strandIncl, jonesOcneanuTrace_tailIncl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1091:6: This simp argument is unused:
+  strandReflect_strandIncl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, jonesOcneanuTrace_tailIncl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1091:32: This simp argument is unused:
+  jonesOcneanuTrace_tailIncl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, strandReflect_strandIncl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1092:53: This simp argument is unused:
+  AlgEquiv.toLinearMap_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearMap.comp_apply, map_mul, jonesOcneanuTrace_mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1092:81: This simp argument is unused:
+  map_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, jonesOcneanuTrace_mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1093:6: This simp argument is unused:
+  jonesOcneanuTrace_mul_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, map_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1095:39: This simp argument is unused:
+  AlgEquiv.toLinearMap_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearMap.comp_apply, heckeGen_def, map_mul, strandReflect_strandIncl, strandReflect_T,
+    Fin.rev_last, jonesOcneanuTrace_mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1095:81: This simp argument is unused:
+  map_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, heckeGen_def, strandReflect_strandIncl,
+    strandReflect_T, Fin.rev_last, jonesOcneanuTrace_mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1096:8: This simp argument is unused:
+  strandReflect_strandIncl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, heckeGen_def, map_mul, strandReflect_T,
+    Fin.rev_last, jonesOcneanuTrace_mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1096:51: This simp argument is unused:
+  Fin.rev_last
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, heckeGen_def, map_mul, strandReflect_strandIncl,
+    strandReflect_T, jonesOcneanuTrace_mul_comm]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1096:65: This simp argument is unused:
+  jonesOcneanuTrace_mul_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearMap.comp_apply, AlgEquiv.toLinearMap_apply, heckeGen_def, map_mul, strandReflect_strandIncl,
+    strandReflect_T, Fin.rev_last]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1101:4: Unknown identifier `reverse`
+
+Note: It is not possible to treat `reverse` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1101:63: Unknown identifier `reverse`
+
+Note: It is not possible to treat `reverse` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1106:48: Unknown identifier `reverse_algebraMap`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1108:45: Unknown identifier `reverse_mul`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1107:36: This simp argument is unused:
+  map_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ha, hb]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1107:49: This simp argument is unused:
+  hb
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_add, ha]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1108:36: This simp argument is unused:
+  map_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [reverse_mul, ha, hb]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1108:62: This simp argument is unused:
+  hb
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_mul, reverse_mul, ha]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1112:29: Unknown identifier `reverse`
+
+Note: It is not possible to treat `reverse` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1114:45: Unknown identifier `reverse`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1114:60: unsolved goals
+K : Type u_1
+inst✝ : Field K
+q a : Kˣ
+hq : 1 - ↑q ^ 2 ≠ 0
+ha : 1 - ↑a ^ 2 ≠ 0
+n : ℕ
+x : HeckeAlg K q n
+⊢ (jonesOcneanuTrace q a 0) ((sorry ()) 1) = 1
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1115:15: unsolved goals
+K : Type u_1
+inst✝ : Field K
+q a : Kˣ
+hq : 1 - ↑q ^ 2 ≠ 0
+ha : 1 - ↑a ^ 2 ≠ 0
+n : ℕ
+x : HeckeAlg K q n
+m : ℕ
+y : TypeAHeckeAlgebra K q m
+⊢ (jonesOcneanuTrace q a (m + 1)) (sorry ((strandIncl K q m) y)) =
+    joLoopFactor q a * (jonesOcneanuTrace q a m) (sorry y)
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1117:53: Unknown identifier `reverse_mul`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1117:17: unsolved goals
+K : Type u_1
+inst✝ : Field K
+q a : Kˣ
+hq : 1 - ↑q ^ 2 ≠ 0
+ha : 1 - ↑a ^ 2 ≠ 0
+n : ℕ
+x : HeckeAlg K q n
+m : ℕ
+y z : HeckeAlg K q m
+⊢ (jonesOcneanuTrace q a m) (sorry (y * z)) = (jonesOcneanuTrace q a m) (sorry (z * y))
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1119:53: Unknown identifier `reverse_mul`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1119:66: Unknown identifier `reverse_T`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1115:51: This simp argument is unused:
+  reverse_strandIncl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearMap.comp_apply, jonesOcneanuTrace_strandIncl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1116:6: This simp argument is unused:
+  jonesOcneanuTrace_strandIncl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearMap.comp_apply, reverse_strandIncl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1117:66: This simp argument is unused:
+  jonesOcneanuTrace_mul_comm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearMap.comp_apply, reverse_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1119:77: This simp argument is unused:
+  reverse_strandIncl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [LinearMap.comp_apply, heckeGen_def, reverse_mul, reverse_T]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1125:2: Unknown identifier `reverse`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1128:87: Unknown identifier `reverse_mul`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1128:56: unsolved goals
+R : Type u_1
+inst✝ : CommRing R
+q : Rˣ
+n : ℕ
+x y : HeckeAlg R q n
+⊢ sorry = sorry * sorry
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1128:70: declaration uses `sorry`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1128:78: This simp argument is unused:
+  map_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rot180, reverse_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1132:35: Unknown identifier `strandReflect_T`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1132:52: Unknown identifier `reverse_T`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1131:52: unsolved goals
+R : Type u_1
+inst✝ : CommRing R
+q : Rˣ
+n : ℕ
+i : Fin (n - 1)
+⊢ sorry = T q i.rev
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1132:13: declaration uses `sorry`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1141:12: Unknown identifier `reverse`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1143:57: Unknown identifier `reverse_one`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1136:41: unsolved goals
+R : Type u_1
+inst✝ : CommRing R
+q : Rˣ
+n : ℕ
+i : Fin (n - 1)
+h : ↑(heckeUnit q i)⁻¹ = heckeGen q i - (↑q - ↑q⁻¹) • 1
+hrev : ↑(heckeUnit q i.rev)⁻¹ = heckeGen q i.rev - (↑q - ↑q⁻¹) • 1
+h1 : sorry = heckeGen q i.rev
+⊢ heckeGen q i.rev = ↑(heckeUnit q i.rev)⁻¹
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1143:21: declaration uses `sorry`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1143:29: This simp argument is unused:
+  map_sub
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rot180, map_smul, map_one, reverse_one, h1, ← hrev]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1143:38: This simp argument is unused:
+  map_smul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rot180, map_sub, map_one, reverse_one, h1, ← hrev]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1143:48: This simp argument is unused:
+  map_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rot180, map_sub, map_smul, reverse_one, h1, ← hrev]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1143:74: This simp argument is unused:
+  ← hrev
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rot180, map_sub, map_smul, map_one, reverse_one, h1]
+
+Note: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1155:39: Unknown identifier `strandReflect_T`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1155:56: Unknown identifier `reverse_T`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1156:40: `simp` made no progress
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1157:75: Unknown identifier `reverse_algebraMap`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1157:17: unsolved goals
+case algebraMap
+R : Type u_1
+inst✝ : CommRing R
+q : Rˣ
+n : ℕ
+x : HeckeAlg R q n
+r : R
+⊢ sorry = (tailIncl q n) sorry
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1155:17: declaration uses `sorry`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1155:25: This simp argument is unused:
+  strandIncl_T
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rot180, strandReflect_T, reverse_T, tailIncl_T]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1155:67: This simp argument is unused:
+  tailIncl_T
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rot180, strandIncl_T, strandReflect_T, reverse_T]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1157:39: This simp argument is unused:
+  AlgEquiv.commutes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rot180, AlgHom.commutes, reverse_algebraMap]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1157:58: This simp argument is unused:
+  AlgHom.commutes
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rot180, AlgEquiv.commutes, reverse_algebraMap]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1158:44: This simp argument is unused:
+  map_add
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rot180] at ha hb ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1164:23: Unknown identifier `strandReflect_reverse`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1164:46: Unknown identifier `reverse_reverse`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1164:63: Unknown identifier `strandReflect_strandReflect`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1163:76: unsolved goals
+R : Type u_1
+inst✝ : CommRing R
+q : Rˣ
+n : ℕ
+x : HeckeAlg R q n
+m : ℕ
+y : HeckeAlg R q m
+⊢ sorry = y
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1164:15: declaration uses `sorry`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1263:6: Failed to rewrite using equation theorems for `rot180`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1262:13: declaration uses `sorry`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1262:21: This simp argument is unused:
+  map_smul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rot180, map_sub] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1262:31: This simp argument is unused:
+  map_sub
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [rot180, map_smul] at h
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1269:6: declaration uses `sorry`
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1266:16: declaration uses `sorry`
+Some required targets logged failures:
+- Papers.arxiv_2202_06118.LoopedCoxeter
+error: build failed

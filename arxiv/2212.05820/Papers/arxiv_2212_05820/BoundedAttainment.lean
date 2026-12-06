@@ -28,7 +28,7 @@ Distance Given Means and Variances of Distributions"* (`arXiv:2212.05820v2`):
   its global minimum on `feasibleTupleSet n R mP σP mQ σQ`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -41,6 +41,7 @@ open scoped BigOperators ENNReal NNReal ProbabilityTheory Topology
 
 /-- Parameter-space feasible set of tuples `(x, p, q)` with `|x_i| ≤ R`, `p, q ∈ Δ_n`, and
 first and second moments matching `(m_P, σ_P)` and `(m_Q, σ_Q)`. -/
+@[nolint defsWithUnderscore]
 def feasibleTupleSet (n : ℕ) (R mP σP mQ σQ : ℝ) :
     Set ((Fin n → ℝ) × (Fin n → ℝ) × (Fin n → ℝ)) :=
   {t | (∀ i, |t.1 i| ≤ R) ∧
@@ -51,6 +52,19 @@ def feasibleTupleSet (n : ℕ) (R mP σP mQ σQ : ℝ) :
     ∑ i, t.2.2 i * t.1 i = mQ ∧
     ∑ i, t.2.2 i * t.1 i ^ 2 = mQ ^ 2 + σQ ^ 2}
 
+/-- Membership characterization for `feasibleTupleSet`. -/
+lemma mem_feasibleTupleSet_iff {n : ℕ} {R mP σP mQ σQ : ℝ}
+    {t : (Fin n → ℝ) × (Fin n → ℝ) × (Fin n → ℝ)} :
+    t ∈ feasibleTupleSet n R mP σP mQ σQ ↔
+      (∀ i, |t.1 i| ≤ R) ∧
+      (∀ i, 0 ≤ t.2.1 i) ∧ ∑ i, t.2.1 i = 1 ∧
+      (∀ i, 0 ≤ t.2.2 i) ∧ ∑ i, t.2.2 i = 1 ∧
+      ∑ i, t.2.1 i * t.1 i = mP ∧
+      ∑ i, t.2.1 i * t.1 i ^ 2 = mP ^ 2 + σP ^ 2 ∧
+      ∑ i, t.2.2 i * t.1 i = mQ ∧
+      ∑ i, t.2.2 i * t.1 i ^ 2 = mQ ^ 2 + σQ ^ 2 := by
+  exact Iff.rfl
+
 /-- Membership in `feasibleTupleSet n R mP σP mQ σQ` implies membership of the induced discrete
 measures in `boundedDiscretePairSet n R ∩ momentPairSet mP σP mQ σQ`. -/
 lemma mem_feasibleTupleSet_to_measures {n : ℕ} {R mP σP mQ σQ : ℝ}
@@ -60,11 +74,12 @@ lemma mem_feasibleTupleSet_to_measures {n : ℕ} {R mP σP mQ σQ : ℝ}
     (finiteAtomicMeasure t.2.1 t.1, finiteAtomicMeasure t.2.2 t.1) ∈
       boundedDiscretePairSet n R ∩ momentPairSet mP σP mQ σQ := by
   rcases ht with ⟨hxR, hp_nn, hp_sum, hq_nn, hq_sum, hmP, hsP, hmQ, hsQ⟩
-  refine ⟨⟨t.1, t.2.1, t.2.2, hxR, hp_nn, hp_sum, hq_nn, hq_sum, rfl, rfl⟩,
-    isProbabilityMeasure_finiteAtomicMeasure t.1 hp_nn hp_sum,
-    isProbabilityMeasure_finiteAtomicMeasure t.1 hq_nn hq_sum,
-    memLp_finiteAtomicMeasure _ t.1 id 2,
-    memLp_finiteAtomicMeasure _ t.1 id 2, ?_, ?_, hσP, hσQ, ?_, ?_⟩
+  refine ⟨mem_boundedDiscretePairSet_iff.mpr
+      ⟨t.1, t.2.1, t.2.2, hxR, hp_nn, hp_sum, hq_nn, hq_sum, rfl, rfl⟩,
+    mem_momentPairSet_iff.mpr ⟨isProbabilityMeasure_finiteAtomicMeasure t.1 hp_nn hp_sum,
+      isProbabilityMeasure_finiteAtomicMeasure t.1 hq_nn hq_sum,
+      memLp_finiteAtomicMeasure _ t.1 id 2,
+      memLp_finiteAtomicMeasure _ t.1 id 2, ?_, ?_, hσP, hσQ, ?_, ?_⟩⟩
   · rw [integral_finiteAtomicMeasure_real t.1 hp_nn]; exact hmP
   · rw [integral_finiteAtomicMeasure_real t.1 hq_nn]; exact hmQ
   · rw [variance_finiteAtomicMeasure t.1 hp_nn hp_sum, hmP, hsP]; ring

@@ -22,7 +22,8 @@ sources:
     year: 2022
     url: "https://arxiv.org/abs/2209.06986v1"
     source_category: "arxiv"
-    arxiv: "2209.06986v1"
+    arxiv: "2209.06986"
+    arxiv_version: "v1"
     doi: "10.1007/s00013-024-02085-8"
 
 related_formalizations:
@@ -39,9 +40,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

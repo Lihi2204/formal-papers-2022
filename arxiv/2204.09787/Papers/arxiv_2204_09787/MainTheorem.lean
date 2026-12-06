@@ -20,14 +20,13 @@ import Papers.arxiv_2204_09787.Telescope
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
-# Statistical Guarantee and Main Sample-Efficiency Theorem (`Lemma \ref{lemma-acc}`,
-`Theorem \ref{mainthm}`)
+# Statistical Guarantee and Main Sample-Efficiency Theorem (Lemma 4.3, Theorem 4.1)
 
 This module combines the high-probability $L^1$ concentration event (`Concentration.lean`),
 the value difference decomposition (`Bellman.lean`), the state-error bounds and tower property
 (`StateError.lean`), the regret transformation inequality (`RegretTransform.lean`), and the
-error-telescoping lemma (`Telescope.lean`) to prove `Lemma \ref{lemma-acc}` (`body.tex:590-600`,
-`appendix.tex:970-1067`) and `Theorem \ref{mainthm}` (`body.tex:539-550`,
+error-telescoping lemma (`Telescope.lean`) to prove Lemma 4.3 (`body.tex:590-600`,
+`appendix.tex:970-1067`) and Theorem 4.1 (`body.tex:539-550`,
 `appendix.tex:836-870`) from Cai, Yang, and Wang (`arXiv:2204.09787v1`), together with an
 unconditional non-degenerate joint-hypothesis witness, under standard Lean axioms.
 
@@ -35,20 +34,20 @@ unconditional non-degenerate joint-hypothesis witness, under standard Lean axiom
 
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.betaThreshold`: confidence-level threshold
   $d_{\rm o}^{3/2}(\gamma + 1) / \alpha \cdot \sqrt{8 \log(2 K H |\mathcal{A}|^2 / \delta)}$
-  (`\eqref{beta-cond}`).
+  (`(4.1)`).
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_acc`: Statistical Guarantee
-  (`Lemma \ref{lemma-acc}`, `body.tex:590-600`).
+  (Lemma 4.3, `body.tex:590-600`).
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.theorem_main`: Main Sample-Efficiency Theorem
-  (`Theorem \ref{mainthm}`, `body.tex:539-550`).
+  (Theorem 4.1, `body.tex:539-550`).
 * `Papers.arxiv_2204_09787.exists_nonvacuous_mainthm`: unconditional non-degenerate joint
-  witness inhabiting Assumptions 1–3, Algorithm 1 (`Algorithm1Run`), `0 < δ < 1`,
+  witness inhabiting Assumptions 2.1, 2.2, and 3.4, Algorithm 1 (`Algorithm1Run`), `0 < δ < 1`,
   `betaThreshold ≤ β`, and the conclusion of `theorem_main`.
 
 ## Source correspondence
 
-* `body.tex` §4.1 (`Theorem \ref{mainthm}`, `\eqref{beta-cond}`, `\eqref{929536}`), §4.2
-  (`Lemma \ref{lemma-acc}`), and `appendix.tex` §D (`Proof of Theorem \ref{mainthm}`), §E.2
-  (`Proof of Lemma \ref{lemma-acc}`).
+* `body.tex` §4.1 (Theorem 4.1, `(4.1)`, `(4.2)`), §4.2
+  (Lemma 4.3), and `appendix.tex` §D (`Proof of Theorem 4.1`), §E.2
+  (`Proof of Lemma 4.3`).
 
 ## Formalization notes
 
@@ -73,7 +72,7 @@ variable {S O A Θ : Type*} [MeasurableSpace S] [MeasurableSpace O] [MeasurableS
 
 /-! ### Confidence-Level Threshold and $L^1$ Lipschitz Property of $\mathbb{V}^\theta_{h, a'}$ -/
 
-/-- Confidence-level threshold (`\eqref{beta-cond}`, `body.tex:542`):
+/-- Confidence-level threshold (`(4.1)`, `body.tex:542`):
 $d_{\rm o}^{3/2} (\gamma + 1) / \alpha \cdot \sqrt{8 \log(2 K H |\mathcal{A}|^2 / \delta)}$. -/
 def betaThreshold [Fintype A] [TopologicalSpace O] [OpensMeasurableSpace O]
     [TopologicalSpace.SeparableSpace O] [OpensMeasurableSpace (O × O × O)]
@@ -195,10 +194,10 @@ variable {S O A Θ Ω : Type*} [MeasurableSpace S] [MeasurableSpace O] [Measurab
   [OpensMeasurableSpace (O × O × O)] [MeasurableSpace Ω]
   (M : EpisodicPOMDP S O A Θ) {ds do_ : ℕ}
 
-/-! ### Statistical Guarantee (`Lemma \ref{lemma-acc}`) -/
+/-! ### Statistical Guarantee (Lemma 4.3) -/
 
 /-- Pointwise consequence of the concentration event `goodEvent run δ`
-(`Lemma \ref{lemma-acc}`, `body.tex:590-600`, `appendix.tex:970-1067`):
+(Lemma 4.3, `body.tex:590-600`, `appendix.tex:970-1067`):
 for every $k \in [K]$ and $h \in [H]$, $\theta^* \in \Theta_k(\omega)$ and
 $\mathbb{E}_{\theta^*, \overline{\pi}_k}[e^k_h(\mathbf{s}_{h-1})] \le
 2 H |\mathcal{A}|^2 \gamma^2 \beta \cdot k^{-1/2}$. -/
@@ -334,10 +333,10 @@ theorem lemma_acc_on_goodEvent {A1 : M.HasLinearApprox ds do_}
             (k : ℝ) ^ (-(1 / 2 : ℝ)) := by
           simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; ring
 
-/-- **Statistical Guarantee (`Lemma \ref{lemma-acc}`, `body.tex:590-600`,
+/-- **Statistical Guarantee (Lemma 4.3, `body.tex:590-600`,
 `appendix.tex:970-1067`)**:
-under Assumptions 1–3, for any $\delta > 0$ and confidence level $\beta$ satisfying
-`\eqref{beta-cond}`, with probability at least $1 - \delta$, for all $(k, h) \in [K] \times [H]$,
+under Assumptions 2.1, 2.2, and 3.4, for any $\delta > 0$ and confidence level $\beta$ satisfying
+`(4.1)`, with probability at least $1 - \delta$, for all $(k, h) \in [K] \times [H]$,
 $\theta^* \in \Theta_k$ and
 $\mathbb{E}_{\theta^*, \overline{\pi}_k}[e^k_h(\mathbf{s}_{h-1})] \le
 2 H |\mathcal{A}|^2 \gamma^2 \beta \cdot k^{-1/2}$. -/
@@ -356,7 +355,7 @@ theorem lemma_acc {A1 : M.HasLinearApprox ds do_}
   (lemma_event run hδ).trans <|
     measureReal_mono (fun _ hω ↦ lemma_acc_on_goodEvent M run hβ hω) (measure_ne_top run.ℙ _)
 
-/-! ### Main Sample-Efficiency Theorem (`Theorem \ref{mainthm}`) -/
+/-! ### Main Sample-Efficiency Theorem (Theorem 4.1) -/
 
 omit [MeasurableSingletonClass A] in
 private lemma mixingPi_eq_prefixMix {A1 : M.HasLinearApprox ds do_}
@@ -366,7 +365,7 @@ private lemma mixingPi_eq_prefixMix {A1 : M.HasLinearApprox ds do_}
   rw [run.mixingPi_of_pos hk, prefixMix_of_pos _ hk]
 
 /-- Pointwise regret bound on the concentration event `goodEvent run δ`
-(`Theorem \ref{mainthm}`, `body.tex:539-550`, `appendix.tex:836-870`). -/
+(Theorem 4.1, `body.tex:539-550`, `appendix.tex:836-870`). -/
 theorem mainthm_on_goodEvent {A1 : M.HasLinearApprox ds do_}
     {A2 : M.HasInvertibleEmission A1} {A3 : M.HasRKHSKernel A1}
     (run : M.Algorithm1Run A1 A2 A3 Ω) {δ : ℝ}
@@ -484,11 +483,11 @@ theorem mainthm_on_goodEvent {A1 : M.HasLinearApprox ds do_}
         (4 * (ds : ℝ) * A2.γ * (M.H : ℝ) ^ 2) / (run.K : ℝ) := by
         rw [hK_half, mul_one_div]
 
-/-- **Main Sample-Efficiency Theorem (`Theorem \ref{mainthm}`, `body.tex:539-550`,
+/-- **Main Sample-Efficiency Theorem (Theorem 4.1, `body.tex:539-550`,
 `appendix.tex:836-870`)**:
-under Assumptions 1, 2, and 3 (`HasLinearApprox`, `HasInvertibleEmission`, `HasRKHSKernel`), for
-any $\delta > 0$, if the confidence level $\beta$ in Algorithm 1 (`Algorithm1Run`) satisfies
-`\eqref{beta-cond}` (`betaThreshold ≤ β`), then with probability at least $1 - \delta$, the
+under Assumptions 2.1, 2.2, and 3.4 (`HasLinearApprox`, `HasInvertibleEmission`, `HasRKHSKernel`),
+for any $\delta > 0$, if the confidence level $\beta$ in Algorithm 1 (`Algorithm1Run`) satisfies
+`(4.1)` (`betaThreshold ≤ β`), then with probability at least $1 - \delta$, the
 average suboptimality of $\{\pi_1, \dots, \pi_K\}$ against every deterministic policy $\pi^*$
 satisfies
 $$\frac{1}{K} \sum_{k=1}^K \bigl(J(\theta^*, \pi^*) - J(\theta^*, \pi_k)\bigr) \le
@@ -512,13 +511,14 @@ end MainResults
 
 end EpisodicPOMDP
 
-/-! ### Unconditional Non-Degenerate Joint-Hypothesis Witness for `Theorem \ref{mainthm}` -/
+/-! ### Unconditional Non-Degenerate Joint-Hypothesis Witness for Theorem 4.1 -/
 
 /-- Unconditional non-degenerate joint-hypothesis witness: the two-state, two-observation,
 two-action, horizon-two POMDP `concretePOMDP` (with non-uniform `3/4, 1/4` transitions and
-emissions) jointly satisfies Assumptions 1–3 (`concreteAsmp1`, `concreteAsmp2`, `concreteAsmp3`),
-admits a genuine stochastic `Algorithm1Run` with confidence level `β ≥ betaThreshold` at
-`δ = 1 / 2` (so `1 - δ = 1 / 2 > 0`), and satisfies the conclusion of `theorem_main`. -/
+emissions) jointly satisfies Assumptions 2.1, 2.2, and 3.4 (`concreteAsmp1`, `concreteAsmp2`,
+`concreteAsmp3`), admits a genuine stochastic `Algorithm1Run` with confidence level
+`β ≥ betaThreshold` at `δ = 1 / 2` (so `1 - δ = 1 / 2 > 0`), and satisfies the conclusion of
+`theorem_main`. -/
 theorem exists_nonvacuous_mainthm :
     concretePOMDP.emitDensity concretePOMDP.thetaStar 1 true true = 3 / 4 ∧
       concretePOMDP.transDensity concretePOMDP.thetaStar 1 true true true = 3 / 4 ∧

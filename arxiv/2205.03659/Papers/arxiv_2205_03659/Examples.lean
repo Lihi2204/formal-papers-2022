@@ -29,6 +29,9 @@ provability logic in HOL Light*, `arXiv:2205.03659v2`), under standard Lean axio
 - **Undecidability of Gödel's Formula** (`GLForm.gl_undecidability_of_godels_formula`):
   $\forall p,\ \mathbb{GL} \vdash \Box(p \leftrightarrow \neg \Box p) \land \neg \Box \Box \bot
   \to \neg \Box p \land \neg \Box \neg p$.
+- **Reflection and Iterated Consistency** (`GLForm.gl_reflection_and_iterated_consistency`):
+  $\forall p,\ \mathbb{GL} \vdash \Box((\Box p \to p) \to \Diamond \Diamond \top) \to
+  \Diamond \Diamond \top \to \Box p \to p$.
 - **Explicit 3-world countermodel** (`GLForm.reflectionPrincipleTree`,
   `GLForm.the_gl_countermodel_spec`, `GLForm.reflectionPrinciple_countermodel`,
   `GLForm.reflectionPrinciple_not_glProves`, `GLForm.not_forall_reflectionPrinciple_glProves`):
@@ -46,6 +49,7 @@ provability logic in HOL Light*, `arXiv:2205.03659v2`), under standard Lean axio
 - `Papers.arxiv_2205_03659.GLForm.gl_second_incompleteness_theorem`
 - `Papers.arxiv_2205_03659.GLForm.gl_pa_undecidability_of_consistency`
 - `Papers.arxiv_2205_03659.GLForm.gl_undecidability_of_godels_formula`
+- `Papers.arxiv_2205_03659.GLForm.gl_reflection_and_iterated_consistency`
 - `Papers.arxiv_2205_03659.GLForm.reflectionPrincipleTree`,
   `Papers.arxiv_2205_03659.GLForm.reflectionPrincipleTree_def`
 - `Papers.arxiv_2205_03659.GLForm.the_gl_countermodel_spec`
@@ -63,6 +67,7 @@ provability logic in HOL Light*, `arXiv:2205.03659v2`), under standard Lean axio
   `gl_second_incompleteness_theorem` (`GL_second_incompleteness_theorem`),
   `gl_pa_undecidability_of_consistency` (`GL_PA_undecidability_of_consistency`),
   `gl_undecidability_of_godels_formula` (`GL_undecidability_of_Godels_formula`),
+  `gl_reflection_and_iterated_consistency` (Reflection and iterated consistency),
   `the_gl_countermodel_spec` (`!the_gl_countermodel;;` and countermodel diagram),
   `reflectionPrincipleTree`, `reflectionPrinciple_countermodel`,
   `reflectionPrinciple_not_glProves`, `not_forall_reflectionPrinciple_glProves`.
@@ -167,6 +172,30 @@ theorem gl_undecidability_of_godels_formula (p : GLForm) :
       refine .boxL (x := 0) (y := y₂) (A := .not p) (by simp) (by simp) ?_
       refine .notL (x := y₂) (A := p) (by simp) ?_
       exact G3KGLDeriv.init (x := y₂) (A := p) (by simp) (by simp)
+
+/-- Formalized reflection and iterated consistency in provability logic: for every modal formula
+`p`, $\mathbb{GL} \vdash \Box((\Box p \to p) \to \Diamond\Diamond\top) \to \Diamond\Diamond\top
+\to \Box p \to p$. -/
+theorem gl_reflection_and_iterated_consistency (p : GLForm) :
+    GLProves (.imp (.box (.imp (.imp (.box p) p) (.diam (.diam .true))))
+      (.imp (.diam (.diam .true)) (.imp (.box p) p))) := by
+  refine glProves_of_g3kglDeriv ?_
+  refine .impR (x := 0) (A := .box (.imp (.imp (.box p) p) (.diam (.diam .true))))
+    (B := .imp (.diam (.diam .true)) (.imp (.box p) p)) (by simp) ?_
+  refine .impR (x := 0) (A := .diam (.diam .true)) (B := .imp (.box p) p) (by simp) ?_
+  refine .impR (x := 0) (A := .box p) (B := p) (by simp) ?_
+  rw [diam_def (p := .diam .true)]
+  refine .notL (x := 0) (A := .box (.not (.diam .true))) (by simp) ?_
+  refine boxRWith (x := 0) (A := .not (.diam .true)) (by simp) fun y₁ ↦ ?_
+  refine .boxL (x := 0) (y := y₁) (A := p) (by simp) (by simp) ?_
+  refine .boxL (x := 0) (y := y₁)
+    (A := .imp (.imp (.box p) p) (.not (.box (.not (.diam .true))))) (by simp) (by simp) ?_
+  refine .impL (x := y₁) (A := .imp (.box p) p)
+    (B := .not (.box (.not (.diam .true)))) (by simp) ?_ ?_
+  · refine .impR (x := y₁) (A := .box p) (B := p) (by simp) ?_
+    exact G3KGLDeriv.init (x := y₁) (A := p) (by simp) (by simp)
+  · refine .notL (x := y₁) (A := .box (.not (.diam .true))) (by simp) ?_
+    exact G3KGLDeriv.init (x := y₁) (A := .box (.not (.diam .true))) (by simp) (by simp)
 
 /-! ### Explicit Three-World Countermodel and Reflection Principle Refutation -/
 

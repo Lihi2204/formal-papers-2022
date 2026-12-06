@@ -54,7 +54,7 @@ Rodrigo Hernández, `arXiv:2208.06934`), proved in Lean under standard Lean axio
   `[0, 1)` for `c > 2 / (6.1 + √(6.1^2 - 1.6^2))`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -65,6 +65,7 @@ open scoped NNReal Topology intervalIntegral
 
 /-- Predicate asserting that `h : ℝ → ℝ` solves the Riccati ODE (3.10)
 `h' x = 1.6 * c / (1 - x^2) * h x + 4.5 * c / (1 - x^2)^2 + (h x)^2` on `S ⊆ ℝ`. -/
+@[nolint defsWithUnderscore]
 def IsRiccati310SolOn (c : ℝ) (h : ℝ → ℝ) (S : Set ℝ) : Prop :=
   ∀ x ∈ S, HasDerivWithinAt h
     (1.6 * c / (1 - x ^ 2) * h x + 4.5 * c / (1 - x ^ 2) ^ 2 + (h x) ^ 2) S x
@@ -792,6 +793,7 @@ theorem riccati310_existsUnique_and_bound {c : ℝ} (hc0 : 0 ≤ c) (hc : c ≤ 
     (hh₁.mono hsub) (hh_sol.mono hsub) (hh₁0.trans hh0.symm) hmem
 
 /-- Sharp critical constant `2 / (6.1 + √(6.1^2 - 1.6^2))` from Lemma 3.7. -/
+@[expose, nolint defsWithUnderscore]
 def riccatiCriticalC : ℝ := 2 / (6.1 + Real.sqrt (6.1 ^ 2 - 1.6 ^ 2))
 
 /-- Explicit defining formula for `riccatiCriticalC`. -/

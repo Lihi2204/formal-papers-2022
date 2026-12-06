@@ -29,7 +29,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `appendix.tex` §G.1 (`Lemma \ref{regret-transform}`, lines 1772–1833).
+* `appendix.tex` §F.6 (Lemma F.5, lines 1772–1833).
 
 ## Formalization notes
 

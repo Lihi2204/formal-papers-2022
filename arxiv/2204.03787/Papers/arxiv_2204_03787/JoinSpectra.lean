@@ -673,6 +673,7 @@ theorem genReciprocalDistSpectralRadius_completeBipartiteGraph {V₁ V₂ : Type
   rw [hrad]; dsimp [n]; ring
 
 /-- The *complete split graph* $CS_{a,b} = K_a \vee \overline{K_b}$ on `V₁ ⊕ V₂`. -/
+@[nolint defsWithUnderscore]
 def completeSplitGraph (V₁ V₂ : Type*) : SimpleGraph (V₁ ⊕ V₂) :=
   (⊤ : SimpleGraph V₁).join (⊥ : SimpleGraph V₂)
 
@@ -777,6 +778,7 @@ theorem genReciprocalDistSpectralRadius_bot_join_top {V₁ V₂ : Type*} [Fintyp
   rw [hrad]; ring
 
 /-- The *wheel join graph* $W(n) = K_1 \vee C_{n-1}$ on `Fin 1 ⊕ Fin (n - 1)`. -/
+@[nolint defsWithUnderscore]
 def wheelJoinGraph (n : ℕ) : SimpleGraph (Fin 1 ⊕ Fin (n - 1)) :=
   (⊤ : SimpleGraph (Fin 1)).join (SimpleGraph.cycleGraph (n - 1))
 
@@ -784,6 +786,7 @@ theorem wheelJoinGraph_def (n : ℕ) :
     wheelJoinGraph n = (⊤ : SimpleGraph (Fin 1)).join (SimpleGraph.cycleGraph (n - 1)) := by rfl
 
 /-- Canonical graph isomorphism between `wheelJoinGraph n` and `SimpleGraph.wheelGraph (n - 1)`. -/
+@[nolint defsWithUnderscore]
 def wheelJoinGraphIsoWheelGraph (n : ℕ) :
     wheelJoinGraph n ≃g SimpleGraph.wheelGraph (n - 1) where
   toFun

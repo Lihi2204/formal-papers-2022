@@ -37,7 +37,7 @@ import Mathlib.Topology.Constructions
 Formalization of the Bartlett identities, dominated parametric differentiation under `(R1)`–`(R2)`,
 Hellinger score-bias transfer, sample-average convergence in probability (both $L^2$ Chebyshev and
 truncated-$L^1$ under Hellinger convergence), second-order Taylor score expansion, and repaired
-local MLE consistency in probability (`\label{Thm:1}`) from Zhang, Chen, Feng, and Lu
+local MLE consistency in probability (`Theorem 1`) from Zhang, Chen, Feng, and Lu
 ("On a framework of data assimilation for neuronal networks", `arXiv:2206.02986v1`), proved under
 standard Lean axioms.
 
@@ -46,31 +46,31 @@ standard Lean axioms.
 - `integral_deriv_eq_zero_of_dominated`, `integral_secondDeriv_eq_zero_of_dominated`: Leibniz
   differentiation of $\int p(h, y)\,d\nu(y) = 1$ under `(R1)`–`(R2)` dominating envelopes.
 - `integral_score_mul_density_eq_zero`, `integral_secondDeriv_log_mul_density_eq_neg_fisherInfo`:
-  first- and second-order Bartlett identities (`\label{identical equation}`).
+  first- and second-order Bartlett identities (`Eq. (34)`).
 - `abs_integral_score_mul_true_density_le`, `abs_integral_secondDeriv_log_add_fisherInfo_le`:
   Hellinger score and Hessian bias bounds.
 - `tendsto_measureReal_abs_avg_ge_of_moment_bound`, `tendsto_withDensity_avg_sub_ge`,
   `tendsto_withDensity_nonneg_avg_sub_ge`: weak laws of large numbers in probability for $L^2$ and
   nonnegative $L^1$ functionals under Hellinger-convergent pushforward laws.
 - `abs_taylor_remainder_score_le`, `empiricalNegLogLik`, `mleHyperparam_tendstoInProbability`:
-  Lagrange Taylor remainder (`\label{Taylor expansion}`), empirical negative log-likelihood
-  (`\label{mle2}`), and repaired Theorem 1 consistency in probability (`\label{Thm:1}`).
+  Lagrange Taylor remainder (`Eq. (22)`), empirical negative log-likelihood
+  (`Eq. (20)`), and repaired Theorem 1 consistency in probability (`Theorem 1`).
 
 ## Source correspondence
 
 - `On_a_framework_of_data_assimilation_for_neuronal_networks.tex`:
-  `\label{mle1}`–`\label{mle3}`, `\label{Taylor expansion}`, conditions `(R1)`–`(R4)`,
-  `\label{Thm:1}`, `\label{S3_Appendix}`, and `\label{identical equation}`.
+  `Eq. (19)`–`Eq. (21)`, `Eq. (22)`, conditions `(R1)`–`(R4)`,
+  `Theorem 1`, `S3 Appendix`, and `Eq. (34)`.
 
 ## Formalization notes
 
-1. **Local root / identifiability condition (`\label{Thm:1}`, `\label{S3_Appendix}`)**: the source
+1. **Local root / identifiability condition (`Theorem 1`, `S3 Appendix`)**: the source
    theorem states global consistency for any root of $\partial_h L_{n,m}(h) = 0$ without a local
    neighborhood bound (`Counterexamples.theorem_1_unlocalized_counterexample`). Restricting to a
    root sequence satisfying $|\hat{h}_{n,m} - \tilde{h}| \le \delta$ with probability tending to
    $1$ for $\delta < \min(r_0, K_\infty / (\mathbb{E}[H] + 1))$ keeps the secant slope bounded away
    from zero.
-2. **Uniform $L^2$ bound on $\partial_h^2 \log p_m$ (`\label{S3_Appendix}`)**: transferring the
+2. **Uniform $L^2$ bound on $\partial_h^2 \log p_m$ (`S3 Appendix`)**: transferring the
    expected second log-derivative across Hellinger distance requires a uniform $L^2$ bound on
    $\partial_h^2 \log p_m(\tilde{h}, \cdot)$ in addition to `(R3)`'s fourth-moment bound on
    $\partial_h \log p_m(\tilde{h}, \cdot)$
@@ -218,7 +218,7 @@ private lemma integrable_density_of_int_one {Y : Type*} [MeasurableSpace Y] {ν 
     {f : Y → ℝ} (hf : ∫ y, f y ∂ν = 1) : Integrable f ν :=
   Integrable.of_integral_ne_zero (by rw [hf]; exact one_ne_zero)
 
-/-- **Dominated first-derivative integral identity (`\label{S3_Appendix}`, conditions R1–R2)**:
+/-- **Dominated first-derivative integral identity (`S3 Appendix`, conditions R1–R2)**:
 if `p t` integrates to `1` for every `t` in an open interval `(hTrue - r₀, hTrue + r₀)` and
 `|∂_h p(t, y)| ≤ fDom y` with `fDom` integrable, then `∂_h p(h, ·)` is integrable and integrates
 to `0` for every `h ∈ (hTrue - r₀, hTrue + r₀)`. -/
@@ -250,7 +250,7 @@ theorem integral_deriv_eq_zero_of_dominated {Y : Type*} [MeasurableSpace Y]
     Filter.mem_of_superset hs_nhds fun x hx ↦ hp_int_one x hx
   exact ⟨hint, hderiv.unique ((hasDerivAt_const h (1 : ℝ)).congr_of_eventuallyEq hconst)⟩
 
-/-- **Dominated second-derivative integral identity (`\label{S3_Appendix}`, conditions R1–R2)**:
+/-- **Dominated second-derivative integral identity (`S3 Appendix`, conditions R1–R2)**:
 if `p` is $C^2$ in `h` on `(hTrue - r₀, hTrue + r₀)`, integrates to `1`, and has first and second
 parameter derivatives dominated by integrable envelopes `fDom` and `gDom`, then
 `∂_h^2 p(h, ·)` is integrable and integrates to `0` for every `h ∈ (hTrue - r₀, hTrue + r₀)`. -/
@@ -324,7 +324,7 @@ theorem integral_score_mul_density_eq_zero {Y : Type*} [MeasurableSpace Y]
     ∫ y, deriv (fun t ↦ Real.log (p t y)) h * p h y ∂ν = 0 := by
   rw [funext fun y ↦ log_deriv_mul_eq (hp_diff y) (hp_ne y), hp_deriv_int]
 
-/-- **Second-order Bartlett / Fisher information identity (`\label{identical equation}`)**:
+/-- **Second-order Bartlett / Fisher information identity (`Eq. (34)`)**:
 for a twice-differentiable positive density family $p : \mathbb{R} \to Y \to \mathbb{R}$ with
 respect to $\nu$, if $\int \partial_h^2 p(h, y)\,d\nu(y) = 0$, then
 $\int \partial_h^2 \log p(h, y) \cdot p(h, y)\,d\nu(y) =
@@ -827,7 +827,7 @@ theorem tendsto_withDensity_nonneg_avg_sub_ge
   rw [Real.dist_eq, sub_zero, abs_of_nonneg measureReal_nonneg]
   exact hunion.trans_lt (add_lt_add hcheb hmarkov |>.trans_eq (add_halves δ))
 
-/-- **Second-order Taylor remainder bound for the empirical score (`\label{Taylor expansion}`)**:
+/-- **Second-order Taylor remainder bound for the empirical score (`Eq. (22)`)**:
 if $L$ is $C^3$ on $(a, b)$, $\tilde{h}, \hat{h} \in (a, b)$ with $L'(\hat{h}) = 0$, and
 $|L^{(3)}(x)| \le C$ on $(a, b)$, then
 $|L'(\tilde{h}) + (\hat{h} - \tilde{h}) L''(\tilde{h})| \le
@@ -880,7 +880,8 @@ section LocalMleConsistency
 
 /-- Empirical negative log-likelihood
 $L_{n,m}(\omega, h) = -\frac{1}{n} \sum_{i=0}^{n-1} \log p_m(h, Y_{n,m,i}(\omega))$
-(`\label{mle2}`). -/
+(`Eq. (20)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalNegLogLik {Y : Type*} (p : ℕ → ℝ → Y → ℝ)
     {Ω : ℕ → ℕ → Type*} (Yobs : (n m : ℕ) → Fin n → Ω n m → Y)
     (n m : ℕ) (ω : Ω n m) (h : ℝ) : ℝ :=
@@ -953,7 +954,7 @@ lemma empirical_score_taylor_bound {Y : Type*}
   have h2 := hL_deriv 2 (by norm_num) hTrue hhTrue_mem
   rwa [h1, h2] at htay
 
-/-- **Repaired Theorem 1 (Local MLE consistency in probability, `\label{Thm:1}`)**:
+/-- **Repaired Theorem 1 (Local MLE consistency in probability, `Theorem 1`)**:
 under regularity conditions `(R1)`–`(R4)` (deriving $\int \partial_h p_m(\tilde{h}, y)\,d\nu = 0$
 and $\int \partial_h^2 p_m(\tilde{h}, y)\,d\nu = 0$ from `(R2)`'s integrable dominating envelopes
 `fDom`, `gDom`, requiring only first-moment integrability of `H`, and deriving

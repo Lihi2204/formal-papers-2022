@@ -2,23 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of
-   mean field type control system with major agent", arXiv:2212.05736,
-   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 the author(s), licensed
+   mean field type control system with major agent", arXiv:2212.05736 (v1),
+   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of mean
-field type control system with major agent", arXiv:2212.05736 (v1),
-https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
-under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-statements and proofs translated and formalized in Lean 4; no endorsement by the original author
-is implied. See README.md.
+   (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2212_05736.Discrepancy
@@ -31,7 +20,7 @@ import TauCeti.Analysis.ODE.Gronwall
 This module formalizes Subsections 6.1–6.2 of Yurii Averboukh, *"Stability analysis of mean
 field type control system with major agent"* (`arXiv:2212.05736v1`):
 
-1. **Auxiliary discrepancy functionals `(28)`–`(33)`**:
+1. **Auxiliary discrepancy functionals `(18)`–`(23)`**:
    `psiMajor` ($\psi$), `tildeA` ($\tilde{a}$), `phiMinor` ($\varphi$), `hatA` ($\hat{a}$),
    `etaMajor` ($\eta$), `barA` ($\bar{a}$), and the unaveraged $(x_0, \xi)$-dependent
    major-control discrepancy `barAMinor`.
@@ -46,7 +35,7 @@ field type control system with major agent"* (`arXiv:2212.05736v1`):
 ## Main declarations
 
 * `psiMajor`, `tildeA`, `phiMinor`, `hatA`, `etaMajor`, `barA`, `barAMinor`: auxiliary
-  discrepancy functionals `(28)`–`(33)` and unaveraged minor-agent major-control discrepancy.
+  discrepancy functionals `(18)`–`(23)` and unaveraged minor-agent major-control discrepancy.
 * `norm_isMinorTraj_le`, `continuous_etaMajor`: Gronwall trajectory bound and joint continuity of
   `etaMajor`.
 * `key_estimate_isMotion`, `key_estimate_isMotion_indep_fII`: repaired key stability estimate
@@ -59,26 +48,25 @@ field type control system with major agent"* (`arXiv:2212.05736v1`):
 Source file: `averboukh-stability_DI_ab.tex` (`arXiv:2212.05736v1`).
 
 * Subsection 6.1:
-  * Equations `(28)`–`(33)`
-    (`\label{key_estimate:intro:tilde_a}`–`\label{key_estimate:intro:bar_a}`):
-    `tildeA`, `psiMajor`, `phiMinor`, `hatA`, `etaMajor`, `barA`.
-  * Lemma 6.1: `key_estimate_isMotion`,
-    `key_estimate_isMotion_indep_fII`.
-* Subsection 6.2 (`\label{th:existence}` uniqueness): `isMotion_unique`.
+  * Equations `(18)`–`(23)`: `tildeA`, `psiMajor`, `phiMinor`, `hatA`, `etaMajor`, `barA`.
+  * Lemma 6.1: `key_estimate_isMotion`, `key_estimate_isMotion_indep_fII`.
+* Subsection 6.2 (Theorem 4.1 uniqueness): `isMotion_unique`.
 
 ## Formalization Notes
 
-* In `arXiv:2212.05736v1`, Lemma 6.1 (`\label{lm:key_estimate}`, line 359) writes
+* In `arXiv:2212.05736v1`, Lemma 6.1 writes
   $C_2 \int \hat{a}(t, x_0, \xi, x_0', \xi') \, d\pi + C_3 \tilde{a}(t) + C_4 \bar{a}(t)$ with
   (i) $W_p(m_0, m_0')$ instead of $\|\|x_0 - x_0'\|\|_{L^p(\pi)}$ for an arbitrary coupling $\pi$,
   (ii) $L^1(\pi)$ instead of $L^p(\pi)$ for $p > 1$,
   (iii) point evaluations at $t$ instead of $\sup_{s \in [0, t]}$ when applying Gronwall's
   inequality to non-monotone discrepancy norms,
-  (iv) $\tilde{a}(t) \in \mathbb{R}^{d'}$ without norm bars, and
+  (iv) $\tilde{a}(t) \in \mathbb{R}^{d'}$ without norm bars,
   (v) the $\alpha$-averaged discrepancy $\bar{a}(t)$ in place of the $(x_0, \xi)$-dependent
   discrepancy `barAMinor` (which fails when $f_{II}$ depends on $x$, e.g. $f_{II}(t,x,m,y,v)=xv$
-  with $m_0 = \frac{1}{2}(\delta_{-1}+\delta_1)$).
-  `key_estimate_isMotion` incorporates all five repairs so the estimate holds unconditionally for
+  with $m_0 = \frac{1}{2}(\delta_{-1}+\delta_1)$), and
+  (vi) the growth bound stated only for the unprimed initial data (whereas $(m', y')$ also needs
+  to lie in the $c$-ball to apply $\mathrm{dist}_c$, and constants depend on $(f, g, c, T)$).
+  `key_estimate_isMotion` incorporates all six repairs so the estimate holds unconditionally for
   all $1 \le p < \infty$, while `key_estimate_isMotion_indep_fII` recovers $\bar{a}$ when $f_{II}$
   is independent of $x$.
 -/
@@ -111,8 +99,8 @@ private theorem aestronglyMeasurable_sup_hatA_pair {T : ℝ} {p : ℝ≥0∞} [F
       ENNReal.ofReal (⨆ s : subTimeInterval T t,
         hatA f m y (fun x₀ ξ ↦ T₀ (x₀, ξ)) s.1 z.1.1 z.1.2 z.2.1 z.2.2)) =
       fun z ↦ ENNReal.ofReal (⨆ s : subTimeInterval T t,
-        hatA f m y (fun x₀ ξ ↦ T₀ (x₀, ξ)) s.1 z.1.1 z.1.2 z.1.1 z.2.2) := by
-    funext z; congr 1; exact iSup_congr fun s ↦ by simp only [hatA_apply]
+        hatA f m y (fun x₀ ξ ↦ T₀ (x₀, ξ)) s.1 z.1.1 z.1.2 z.1.1 z.2.2) :=
+    rfl
   rw [hrew]
   exact aestronglyMeasurable_sup_hatA_on hT f m y hT₀_meas
     (measurable_fst.comp measurable_fst) (measurable_snd.comp measurable_fst)
@@ -1153,7 +1141,7 @@ theorem key_estimate_isMotion {T A c : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] (h
         dsimp only [C_tot]; ring
 
 /-- Specialization of `key_estimate_isMotion` when `f.fII` is independent of the minor state `x`,
-recovering the exact averaged discrepancy `barA` `(33)` of Lemma 6.1. -/
+recovering the exact averaged discrepancy `barA` `(23)` of Lemma 6.1. -/
 theorem key_estimate_isMotion_indep_fII {T A c : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp0 : p ≠ 0)
     (hp : p ≠ ∞) {d d' : ℕ} {U V : Type*}
     [MetricSpace U] [CompactSpace U] [MeasurableSpace U] [BorelSpace U]

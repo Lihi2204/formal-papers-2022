@@ -1,0 +1,18 @@
+✖ [8534/8536] Building Papers.arxiv_2205_08242.OutageAnalysis (2.9s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2205_08242/OutageAnalysis.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2205_08242/OutageAnalysis.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2205_08242/OutageAnalysis.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2205_08242/OutageAnalysis.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2205_08242/OutageAnalysis.setup.json --json
+error: Papers/arxiv_2205_08242/OutageAnalysis.lean:329:2: Type mismatch
+  propext
+    { mp := Real.lt_sqrt_of_sq_lt,
+      mpr := fun h ↦
+        Trans.trans
+          (sq_lt_sq.mpr
+            (Eq.mpr (id (congrArg (fun _a ↦ _a < |√Q|) (abs_of_nonneg hy)))
+              (Eq.mpr (id (congrArg (fun _a ↦ y < _a) (abs_of_nonneg (Real.sqrt_nonneg Q)))) h)))
+          (Real.sq_sqrt hQ) }
+has type
+  (y ^ 2 < Q) = (y < √Q)
+but is expected to have type
+  y ^ 2 < Q ↔ y < √Q
+Some required targets logged failures:
+- Papers.arxiv_2205_08242.OutageAnalysis
+error: build failed

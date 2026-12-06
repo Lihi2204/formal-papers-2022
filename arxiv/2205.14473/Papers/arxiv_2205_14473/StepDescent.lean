@@ -20,9 +20,8 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 /-!
 # Efficient-Adam: Conditional Step Sizes and One-Step Descent (`arXiv:2205.14473v1`)
 
-Filtration-adapted conditional second moments, effective step sizes, one-step $L$-smoothness
-virtual-iterate descent, repaired cumulative virtual-descent drift bounds, and uniform-pick
-expected squared gradient norm bounds for Congliang Chen, Li Shen, Wei Liu, and Zhi-Quan Luo,
+Filtration-adapted conditional second moments, effective step sizes, and one-step $L$-smoothness
+virtual-iterate descent for Congliang Chen, Li Shen, Wei Liu, and Zhi-Quan Luo,
 *"Efficient-Adam: Communication-Efficient Distributed Adam"* (`arXiv:2205.14473v1`).
 
 ## Main declarations
@@ -34,24 +33,20 @@ expected squared gradient norm bounds for Congliang Chen, Li Shen, Wei Liu, and 
   `adamCondEtaHat_nonneg`, `stronglyMeasurable_adamCondEtaHat`.
 - **One-step $L$-smoothness descent**: `virtualHat_descent_le_of_quant`,
   `expected_virtualHat_descent_le_of_quant`, `expected_virtualHat_descent_le`.
-- **Cumulative drift bound (Repaired Lemma 7)**: `sum_adamNotationMt_le_of_quant`,
-  `sum_adamNotationMt_le`.
-- **Uniform-pick expected squared gradient norm bound (Lemma 8)**:
-  `expected_grad_norm_sq_uniform_le`.
+- **Downstream drift & uniform-pick bounds**: see `Papers/arxiv_2205_14473/DescentBounds.lean`.
 
 ## Source correspondence
 
-- `texfiles/supplementary_proof.tex`: Appendix A Notation `\ref{notation-thm1}`,
-  Repaired Lemma `\ref{Mtmulbit}`, Lemma `\ref{multitau}`, and the one-step descent estimate
-  in the proof of Theorem `\ref{complexity-quantization}`.
+- `texfiles/supplementary_proof.tex`: Appendix A Notation 1 and the one-step descent estimate
+  in the proof of Theorem 1 (used by Repaired Lemma 7 and Lemma 8 in `DescentBounds.lean`).
 
 ## Formalization Notes
 
 See `Papers/arxiv_2205_14473/Errata.lean` regarding the repaired `(2 - δ_s)` factor on the
-quantizer bias term in Lemma `\ref{Mtmulbit}`.
+quantizer bias term in Lemma 7.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14473
 
@@ -61,13 +56,13 @@ open scoped InnerProductSpace Topology
 /-! ### Internal Truncation and Summation Helpers -/
 
 /-- Constant discrete-time filtration on a measurable space. -/
-def constFiltration {Ω : Type*} (mΩ : MeasurableSpace Ω) : Filtration ℕ mΩ where
+@[expose] def constFiltration {Ω : Type*} (mΩ : MeasurableSpace Ω) : Filtration ℕ mΩ where
   seq _ := mΩ
   mono' _ _ _ := le_rfl
   le' _ := le_rfl
 
 /-- Horizon-truncated stochastic gradient sequence zeroed out at step indices `k ≥ T`. -/
-def truncGrad {d N : ℕ} (T : ℕ)
+@[expose] def truncGrad {d N : ℕ} (T : ℕ)
     (g : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) :
     ℕ → Fin N → EuclideanSpace ℝ (Fin d) :=
   fun k i ↦ if k < T then g k i else 0
@@ -144,13 +139,12 @@ lemma measurable_adamDelta_lt {Ω : Type*} [MeasureSpace Ω]
 /-! ### Conditional Second Moment and Effective Step Size (`Notation 1`) -/
 
 /-- Nonnegative conditional second moment `σ_{t,i,j}^2 = max 0 (𝔼[(g_t^(i)_j)^2 | ℱ_t])`. -/
-noncomputable def adamCondSecondMoment {Ω : Type*} [mΩ : MeasureSpace Ω]
+@[expose] noncomputable def adamCondSecondMoment {Ω : Type*} [mΩ : MeasureSpace Ω]
     (ℱ : Filtration ℕ mΩ.toMeasurableSpace) {d N : ℕ}
     (g : ℕ → Fin N → Ω → EuclideanSpace ℝ (Fin d))
     (t : ℕ) (i : Fin N) (j : Fin d) (ω : Ω) : ℝ :=
   max 0 (volume[fun ω' ↦ (g t i ω' j) ^ 2 | ℱ t] ω)
 
-@[simp, grind =]
 theorem adamCondSecondMoment_def {Ω : Type*} [mΩ : MeasureSpace Ω]
     (ℱ : Filtration ℕ mΩ.toMeasurableSpace) {d N : ℕ}
     (g : ℕ → Fin N → Ω → EuclideanSpace ℝ (Fin d))
@@ -204,7 +198,7 @@ theorem stronglyMeasurable_adamCondSecondMoment {Ω : Type*} [mΩ : MeasureSpace
   (continuous_const.max continuous_id).comp_stronglyMeasurable stronglyMeasurable_condExp
 
 /-- Conditional second-moment proxy `v̂_{t,i,j} = θ_t v_{t-1,i,j} + (1 - θ_t) σ_{t,i,j}^2`. -/
-noncomputable def adamCondVHat {Ω : Type*} [mΩ : MeasureSpace Ω]
+@[expose] noncomputable def adamCondVHat {Ω : Type*} [mΩ : MeasureSpace Ω]
     (ℱ : Filtration ℕ mΩ.toMeasurableSpace) {d N : ℕ}
     (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
     (Q_s Q_w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
@@ -214,7 +208,6 @@ noncomputable def adamCondVHat {Ω : Type*} [mΩ : MeasureSpace Ω]
       (efficientAdamRun x₁ α β θ eps T Q_s Q_w (fun k i' ↦ g k i' ω) t).v i j +
     (1 - adamThetaStep θ T) * adamCondSecondMoment ℱ g t i j ω
 
-@[simp, grind =]
 theorem adamCondVHat_def {Ω : Type*} [mΩ : MeasureSpace Ω]
     (ℱ : Filtration ℕ mΩ.toMeasurableSpace) {d N : ℕ}
     (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
@@ -334,7 +327,7 @@ theorem sum_adamCondVHat_ae_le {Ω : Type*} [mΩ : MeasureSpace Ω]
   exact h_conv _ _ (hv_sum t le_rfl ω) hσ_sum
 
 /-- Conditional effective step size `η̂_{t,i,j} = α_t / √v̂_{t,i,j}`. -/
-noncomputable def adamCondEtaHat {Ω : Type*} [mΩ : MeasureSpace Ω]
+@[expose] noncomputable def adamCondEtaHat {Ω : Type*} [mΩ : MeasureSpace Ω]
     (ℱ : Filtration ℕ mΩ.toMeasurableSpace) {d N : ℕ}
     (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
     (Q_s Q_w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
@@ -342,7 +335,6 @@ noncomputable def adamCondEtaHat {Ω : Type*} [mΩ : MeasureSpace Ω]
     (t : ℕ) (i : Fin N) (j : Fin d) (ω : Ω) : ℝ :=
   adamAlphaStep α T / Real.sqrt (adamCondVHat ℱ x₁ α β θ eps T Q_s Q_w g t i j ω)
 
-@[simp, grind =]
 theorem adamCondEtaHat_def {Ω : Type*} [mΩ : MeasureSpace Ω]
     (ℱ : Filtration ℕ mΩ.toMeasurableSpace) {d N : ℕ}
     (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
@@ -498,7 +490,7 @@ private lemma sum_pow_mul_le {δ : ℝ} (hδ0 : 0 ≤ δ) (hδ1 : δ ≤ 1) (t :
     _ = (t : ℝ) * B := by simp only [one_mul, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
 
 /-- Pathwise integrand for the one-step virtual-descent drift quantity `M_t`. -/
-noncomputable def mtTerm {d N : ℕ} (F : EuclideanSpace ℝ (Fin d) → ℝ)
+@[expose] noncomputable def mtTerm {d N : ℕ} (F : EuclideanSpace ℝ (Fin d) → ℝ)
     (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps L δ_s δ_w : ℝ) (T : ℕ)
     (Q_s Q_w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (t : ℕ) : ℝ :=
@@ -512,7 +504,7 @@ noncomputable def mtTerm {d N : ℕ} (F : EuclideanSpace ℝ (Fin d) → ℝ)
       ∑ i : Fin N, ∑ j : Fin N,
         ‖st.eWorker i‖ * ‖adamDelta x₁ α β θ eps T Q_s Q_w g t j‖
 
-@[simp] theorem mtTerm_def {d N : ℕ} (F : EuclideanSpace ℝ (Fin d) → ℝ)
+theorem mtTerm_def {d N : ℕ} (F : EuclideanSpace ℝ (Fin d) → ℝ)
     (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps L δ_s δ_w : ℝ) (T : ℕ)
     (Q_s Q_w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (t : ℕ) :
@@ -530,7 +522,7 @@ noncomputable def mtTerm {d N : ℕ} (F : EuclideanSpace ℝ (Fin d) → ℝ)
               ‖adamDelta x₁ α β θ eps T Q_s Q_w g t j‖ := rfl
 
 /-- Server quantization contraction inequality evaluated at step `l`. -/
-def QsErrAt {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
+@[expose] def QsErrAt {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
     (Q_s Q_w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (δ_s δ_s' : ℝ) (l : ℕ) : Prop :=
   let st := efficientAdamRun x₁ α β θ eps T Q_s Q_w g l
@@ -538,7 +530,7 @@ def QsErrAt {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ)
       Q_s (adamServerAvg x₁ α β θ eps T Q_s Q_w g l + st.eServer)‖ ≤
     (1 - δ_s) * ‖adamServerAvg x₁ α β θ eps T Q_s Q_w g l + st.eServer‖ + δ_s'
 
-@[simp] theorem QsErrAt_def {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
+theorem QsErrAt_def {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
     (Q_s Q_w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (δ_s δ_s' : ℝ) (l : ℕ) :
     QsErrAt x₁ α β θ eps T Q_s Q_w g δ_s δ_s' l =
@@ -550,14 +542,14 @@ def QsErrAt {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ)
           (efficientAdamRun x₁ α β θ eps T Q_s Q_w g l).eServer‖ + δ_s') := rfl
 
 /-- Server quantization growth bound evaluated at step `l`. -/
-def QsNormAt {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
+@[expose] def QsNormAt {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
     (Q_s Q_w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (δ_s : ℝ) (l : ℕ) : Prop :=
   let st := efficientAdamRun x₁ α β θ eps T Q_s Q_w g l
   ‖Q_s (adamServerAvg x₁ α β θ eps T Q_s Q_w g l + st.eServer)‖ ≤
     (2 - δ_s) * ‖adamServerAvg x₁ α β θ eps T Q_s Q_w g l + st.eServer‖
 
-@[simp] theorem QsNormAt_def {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
+theorem QsNormAt_def {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
     (Q_s Q_w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (δ_s : ℝ) (l : ℕ) :
     QsNormAt x₁ α β θ eps T Q_s Q_w g δ_s l =
@@ -567,7 +559,7 @@ def QsNormAt {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ
           (efficientAdamRun x₁ α β θ eps T Q_s Q_w g l).eServer‖) := rfl
 
 /-- Worker `i` quantization contraction inequality evaluated at step `l`. -/
-def QwErrAt {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
+@[expose] def QwErrAt {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
     (Q_s Q_w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (δ_w δ_w' : ℝ) (l : ℕ) (i : Fin N) : Prop :=
   let st := efficientAdamRun x₁ α β θ eps T Q_s Q_w g l
@@ -575,7 +567,7 @@ def QwErrAt {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ)
       Q_w (-adamDelta x₁ α β θ eps T Q_s Q_w g l i + st.eWorker i)‖ ≤
     (1 - δ_w) * ‖-adamDelta x₁ α β θ eps T Q_s Q_w g l i + st.eWorker i‖ + δ_w'
 
-@[simp] theorem QwErrAt_def {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
+theorem QwErrAt_def {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
     (Q_s Q_w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (δ_w δ_w' : ℝ) (l : ℕ) (i : Fin N) :
     QwErrAt x₁ α β θ eps T Q_s Q_w g δ_w δ_w' l i =
@@ -587,14 +579,14 @@ def QwErrAt {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ)
           (efficientAdamRun x₁ α β θ eps T Q_s Q_w g l).eWorker i‖ + δ_w') := rfl
 
 /-- Worker `i` quantization growth bound evaluated at step `l`. -/
-def QwNormAt {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
+@[expose] def QwNormAt {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
     (Q_s Q_w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (δ_w : ℝ) (l : ℕ) (i : Fin N) : Prop :=
   let st := efficientAdamRun x₁ α β θ eps T Q_s Q_w g l
   ‖Q_w (-adamDelta x₁ α β θ eps T Q_s Q_w g l i + st.eWorker i)‖ ≤
     (2 - δ_w) * ‖-adamDelta x₁ α β θ eps T Q_s Q_w g l i + st.eWorker i‖
 
-@[simp] theorem QwNormAt_def {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
+theorem QwNormAt_def {d N : ℕ} (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps : ℝ) (T : ℕ)
     (Q_s Q_w : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (g : ℕ → Fin N → EuclideanSpace ℝ (Fin d)) (δ_w : ℝ) (l : ℕ) (i : Fin N) :
     QwNormAt x₁ α β θ eps T Q_s Q_w g δ_w l i =

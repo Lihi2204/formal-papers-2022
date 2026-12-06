@@ -11,10 +11,14 @@ module
 -/
 
 public import Papers.arxiv_2204_06079.DownsetsAndAlgo
+import Papers.arxiv_2204_06079.SafraDeterminization
+import PaperLib.Computability.Automata.ParityGame.Product
 import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Data.Fintype.Prod
+import Mathlib.Data.Fintype.Sum
 import Mathlib.Data.Nat.Find
 
 /-!
@@ -30,7 +34,12 @@ incompleteness / determinacy discussion of Section 5 (`main.tex:510-518`) of Cad
   (`backwardRealizability_iff_outputWinsKCoBuchi`).
 - Soundness of `BackwardRealizability` for Gale–Stewart realizability
   (`backwardRealizability_implies_outputWinsGame`), completeness for finite-memory strategies
-  (`finiteMemory_outputWinsGame_implies_backwardRealizability`), small-`k` incompleteness
+  (`finiteMemory_outputWinsGame_implies_backwardRealizability`), full unconditional
+  Büchi–Landweber completeness and equivalence for finite-state automata
+  (`outputWinsGame_implies_exists_finiteMemoryStrategy`,
+  `outputWinsGame_implies_exists_backwardRealizability`,
+  `exists_backwardRealizability_iff_outputWinsGame`,
+  `exists_forall_backwardRealizability_iff_outputWinsGame`), small-`k` incompleteness
   (`exists_outputWinsGame_and_not_backwardRealizability_one`), and safety-game determinacy of
   `k`-co-Büchi games (`not_outputWinsKCoBuchi_implies_inputWinsKCoBuchi`).
 
@@ -211,8 +220,7 @@ def SymbolicBuchi.OutputWinsKCoBuchi {I O Q : Type*} (A : SymbolicBuchi I O Q) (
 theorem SymbolicBuchi.outputWinsKCoBuchi_iff {I O Q : Type*} (A : SymbolicBuchi I O Q) {k : ℕ} :
     A.OutputWinsKCoBuchi k ↔
       ∃ σ : OutputStrategy I O, ∀ (αs : ωSequence (InputVal I)) (n : ℕ) (q : Q) (c : ℕ),
-        A.HasRunVisits A.init ((playOfOutputStrategy σ αs).take n) q c → c ≤ k :=
-  Iff.rfl
+        A.HasRunVisits A.init ((playOfOutputStrategy σ αs).take n) q c → c ≤ k := by rfl
 
 /-- The input player wins the `k`-co-Büchi reachability game on `A` iff he has a Moore strategy
 forcing a run from `A.init` that visits `A.buchi` strictly more than `k` times. -/
@@ -987,5 +995,439 @@ theorem SymbolicBuchi.not_outputWinsKCoBuchi_implies_inputWinsKCoBuchi {I O Q : 
     have hv_not := hrank N le_rfl v hN
     rw [Nat.sub_self, hW_zero, safeSet_eq_top] at hv_not
     exact (hv_not trivial).elim
+
+/-! ## Unconditional Büchi–Landweber Completeness (`main.tex:172-175`) -/
+
+private def FiniteMemoryStrategy.reindex {I O M M' : Type*} (S : FiniteMemoryStrategy I O M)
+    (e : M ≃ M') : FiniteMemoryStrategy I O M' where
+  init := e S.init
+  step m α := e (S.step (e.symm m) α)
+  out m α := S.out (e.symm m) α
+
+private theorem FiniteMemoryStrategy.runMem_reindex {I O M M' : Type*}
+    (S : FiniteMemoryStrategy I O M) (e : M ≃ M') (h : List (InputVal I)) :
+    (S.reindex e).runMem h = e (S.runMem h) := by
+  induction h using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton tl α ih =>
+    rw [FiniteMemoryStrategy.runMem, FiniteMemoryStrategy.runMem, List.foldl_append,
+      List.foldl_append, List.foldl_cons, List.foldl_nil, List.foldl_cons, List.foldl_nil]
+    change (S.reindex e).step ((S.reindex e).runMem tl) α = e (S.step (S.runMem tl) α)
+    rw [ih]
+    simp [FiniteMemoryStrategy.reindex]
+
+private theorem FiniteMemoryStrategy.toOutputStrategy_reindex {I O M M' : Type*}
+    (S : FiniteMemoryStrategy I O M) (e : M ≃ M') :
+    (S.reindex e).toOutputStrategy = S.toOutputStrategy := by
+  funext h α
+  dsimp only [FiniteMemoryStrategy.toOutputStrategy]
+  rw [FiniteMemoryStrategy.runMem_reindex]
+  simp [FiniteMemoryStrategy.reindex]
+
+private def gsArena (I O : Type*) : TurnArena (Option (OutputVal O) ⊕ InputVal I) where
+  owner
+    | Sum.inl _ => .adam
+    | Sum.inr _ => .eve
+  succs
+    | Sum.inl _ => Set.range Sum.inr
+    | Sum.inr _ => {u | ∃ β : OutputVal O, u = Sum.inl (some β)}
+
+private theorem gsArena_isSinkFree (I O : Type*) : (gsArena I O).IsSinkFree := by
+  rintro (o | _)
+  · exact ⟨Sum.inr (fun _ ↦ false), fun _ ↦ false, rfl⟩
+  · exact ⟨Sum.inl (some (fun _ ↦ false)), fun _ ↦ false, rfl⟩
+
+private def gsEdgeLabel {I O : Type*} :
+    (Option (OutputVal O) ⊕ InputVal I) → (Option (OutputVal O) ⊕ InputVal I) →
+      Option (IOVal I O)
+  | Sum.inr α, Sum.inl (some β) => some (α, β)
+  | _, _ => none
+
+private def stutterDPA {α S : Type*} (M₀ : DeterministicParityAutomaton α S) :
+    DeterministicParityAutomaton (Option α) S where
+  init := M₀.init
+  step s
+    | none => s
+    | some a => M₀.step s a
+  priority := M₀.priority
+
+private theorem stutterDPA_run_eq {α S : Type*} (M₀ : DeterministicParityAutomaton α S)
+    (v : ℕ → Option α) (w : ℕ → α)
+    (h0 : ∀ t, v (2 * t) = none) (h1 : ∀ t, v (2 * t + 1) = some (w t)) (n : ℕ) :
+    (stutterDPA M₀).run v n = M₀.run w (n / 2) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [DeterministicParityAutomaton.run_succ, ih]
+    rcases Nat.even_or_odd n with ⟨t, rfl⟩ | ⟨t, rfl⟩
+    · have h2 : t + t = 2 * t := by omega
+      rw [h2, h0 t]
+      have hdiv1 : (2 * t + 1) / 2 = t := by omega
+      have hdiv2 : (2 * t) / 2 = t := by omega
+      rw [hdiv1, hdiv2]
+      rfl
+    · have h2 : (2 * t + 1) / 2 = t := by omega
+      have h2s : (2 * t + 1 + 1) / 2 = t + 1 := by omega
+      rw [h1 t, h2, h2s]
+      rfl
+
+private theorem stutterDPA_accepts_iff {α S : Type*} (M₀ : DeterministicParityAutomaton α S)
+    (v : ℕ → Option α) (w : ℕ → α)
+    (h0 : ∀ t, v (2 * t) = none) (h1 : ∀ t, v (2 * t + 1) = some (w t)) :
+    (stutterDPA M₀).Accepts v ↔ M₀.Accepts w := by
+  have hinf : (stutterDPA M₀).toParityGame.infOftenPriorities ((stutterDPA M₀).run v) =
+      M₀.toParityGame.infOftenPriorities (M₀.run w) := by
+    ext c
+    simp only [ParityGame.mem_infOftenPriorities_iff,
+      DeterministicParityAutomaton.toParityGame_priority, Filter.frequently_atTop]
+    simp only [stutterDPA_run_eq M₀ v w h0 h1]
+    dsimp only [stutterDPA]
+    constructor
+    · intro h N
+      obtain ⟨n, hn, hc⟩ := h (2 * N)
+      exact ⟨n / 2, by omega, hc⟩
+    · intro h N
+      obtain ⟨t, ht, hc⟩ := h N
+      exact ⟨2 * t, by omega, by rwa [Nat.mul_div_cancel_left _ (by omega)]⟩
+  simp only [DeterministicParityAutomaton.accepts_iff_toParityGame_eveWinsPlay,
+    ParityGame.eveWinsPlay_iff, DeterministicParityAutomaton.minInfPriority_def,
+    DeterministicParityAutomaton.infOftenPriorities_def]
+  change ((stutterDPA M₀).toParityGame.infOftenPriorities ((stutterDPA M₀).run v)).Nonempty ∧
+      Even (sInf ((stutterDPA M₀).toParityGame.infOftenPriorities ((stutterDPA M₀).run v))) ↔
+    (M₀.toParityGame.infOftenPriorities (M₀.run w)).Nonempty ∧
+      Even (sInf (M₀.toParityGame.infOftenPriorities (M₀.run w)))
+  rw [hinf]
+
+private theorem syncHistory_append_singleton {V α Q : Type*}
+    (edgeLabel : V → V → α) (M : DeterministicParityAutomaton α Q) :
+    ∀ (hist : List V) (q : Q) (v v' : V),
+      TurnArena.syncHistory edgeLabel M q (hist ++ [v]) v' =
+        let res := TurnArena.syncHistory edgeLabel M q hist v
+        (res.1 ++ [(v, res.2)], M.step res.2 (edgeLabel v v')) := by
+  intro hist
+  induction hist with
+  | nil => intro q v v'; simp
+  | cons u rest ih =>
+    intro q v v'
+    cases rest with
+    | nil => simp
+    | cons w tl =>
+      rw [List.cons_append, List.cons_append, TurnArena.syncHistory_cons_cons,
+        TurnArena.syncHistory_cons_cons]
+      dsimp only
+      have hcons : w :: (tl ++ [v]) = (w :: tl) ++ [v] := rfl
+      rw [hcons, ih]
+      rfl
+
+private theorem syncHistory_map_range_snd {V α Q : Type*}
+    (edgeLabel : V → V → α) (M : DeterministicParityAutomaton α Q) (play : ℕ → V) (n : ℕ) :
+    (TurnArena.syncHistory edgeLabel M M.init ((List.range n).map play) (play n)).2 =
+      M.run (fun k ↦ edgeLabel (play k) (play (k + 1))) n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [List.range_succ, List.map_append, List.map_singleton, syncHistory_append_singleton]
+    dsimp only
+    rw [ih, DeterministicParityAutomaton.run_succ]
+
+private theorem gsArena_play_alt {I O : Type*}
+    {play : ℕ → Option (OutputVal O) ⊕ InputVal I}
+    (h0 : play 0 = Sum.inl none) (hplay : (gsArena I O).IsPlay play) :
+    ∀ t : ℕ, (∃ o, play (2 * t) = Sum.inl o) ∧ (∃ α, play (2 * t + 1) = Sum.inr α) := by
+  intro t
+  induction t with
+  | zero =>
+    refine ⟨⟨none, h0⟩, ?_⟩
+    have h1 := hplay 0
+    rw [h0] at h1
+    rcases h1 with ⟨α, hα⟩
+    exact ⟨α, hα.symm⟩
+  | succ t ih =>
+    rcases ih.2 with ⟨α, hα⟩
+    have h2 := hplay (2 * t + 1)
+    rw [hα] at h2
+    rcases h2 with ⟨β, hβ⟩
+    have h3 := hplay (2 * t + 2)
+    rw [hβ] at h3
+    rcases h3 with ⟨α', hα'⟩
+    exact ⟨⟨some β, hβ⟩, ⟨α', hα'.symm⟩⟩
+
+private theorem extractInputs_map_range {I O : Type*}
+    (play : ℕ → Option (OutputVal O) ⊕ InputVal I) (αs : ωSequence (InputVal I))
+    (heven : ∀ t, ∃ o, play (2 * t) = Sum.inl o)
+    (hodd : ∀ t, play (2 * t + 1) = Sum.inr (αs t)) :
+    ∀ t : ℕ,
+      (((List.range (2 * t + 1)).map play).filterMap fun v ↦
+          match v with | Sum.inr α => some α | Sum.inl _ => none) =
+        αs.take t := by
+  intro t
+  induction t with
+  | zero =>
+    rcases heven 0 with ⟨o, ho⟩
+    simp [ωSequence.take, ho]
+  | succ t ih =>
+    have hlen : 2 * (t + 1) + 1 = (2 * t + 1) + 1 + 1 := by omega
+    rcases heven (t + 1) with ⟨o, ho⟩
+    have hstep1 : (([Sum.inr (αs t)] : List (Option (OutputVal O) ⊕ InputVal I)).filterMap
+        fun v ↦ match v with | Sum.inr α => some α | Sum.inl _ => none) = [αs t] := rfl
+    have hstep2 : (([Sum.inl o] : List (Option (OutputVal O) ⊕ InputVal I)).filterMap
+        fun v ↦ match v with | Sum.inr α => some α | Sum.inl _ => none) = [] := rfl
+    rw [hlen, List.range_succ, List.range_succ, List.map_append, List.map_append,
+      List.map_singleton, List.map_singleton, List.filterMap_append, List.filterMap_append,
+      ih, show 2 * t + 1 + 1 = 2 * (t + 1) by omega, ho, hodd t, hstep1, hstep2,
+      List.append_nil, omega_take_succ]
+
+/-- **Büchi–Landweber Finite-Memory Completeness (`main.tex:172-175`)**: if the output player wins
+the Gale–Stewart game `(ωAcceptor.language A.toBuchi).toSetᶜ` via any (possibly infinite-memory)
+strategy on a finite symbolic Büchi automaton `A`, then she also has a winning finite-memory
+controller `S : FiniteMemoryStrategy I O M` for some finite memory type `M`. -/
+theorem SymbolicBuchi.outputWinsGame_implies_exists_finiteMemoryStrategy
+    {I O Q : Type*} [Finite I] [Finite O] [Finite Q]
+    (A : SymbolicBuchi I O Q)
+    (hwin : OutputWinsGame (ωAcceptor.language A.toBuchi).toSetᶜ) :
+    ∃ (M : Type) (_ : Fintype M) (S : FiniteMemoryStrategy I O M),
+      ∀ αs : ωSequence (InputVal I),
+        playOfOutputStrategy S.toOutputStrategy αs ∉ (ωAcceptor.language A.toBuchi).toSet := by
+  classical
+  have _ : Fintype I := Fintype.ofFinite I
+  have _ : Fintype O := Fintype.ofFinite O
+  have _ : Fintype Q := Fintype.ofFinite Q
+  let succ : IOVal I O → Q → Finset Q := fun w q ↦ Finset.univ.filter (fun q' ↦ A.toBuchi.Tr q w q')
+  let accept : Finset Q := Finset.univ.filter (fun q ↦ q ∈ A.buchi)
+  let M₀ := nbaComplementDPA succ {A.init} accept
+  let M := stutterDPA M₀
+  let Obj : (ℕ → Option (OutputVal O) ⊕ InputVal I) → Prop :=
+    fun play ↦ M.Accepts (fun n ↦ gsEdgeLabel (play n) (play (n + 1)))
+  have hacc_iff : ∀ w : ωSequence (IOVal I O),
+      M₀.Accepts (fun t ↦ w t) ↔ w ∉ (ωAcceptor.language A.toBuchi).toSet := by
+    intro w
+    rw [nbaComplementDPA_accepts_iff]
+    constructor
+    · rintro hno ⟨ss, hrun, hinf⟩
+      apply hno
+      refine ⟨ss, ?_, ?_, ?_⟩
+      · have hs := hrun.start
+        rw [A.toBuchi_start, Set.mem_singleton_iff] at hs
+        simp [hs]
+      · intro t
+        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hrun.trans t⟩
+      · rw [A.toBuchi_accept] at hinf
+        simpa [accept] using hinf
+    · rintro hnot ⟨ρ, h0, hstep, hinf⟩
+      apply hnot
+      refine ⟨⟨ρ⟩, ⟨?_, fun t ↦ ?_⟩, ?_⟩
+      · rw [A.toBuchi_start, Set.mem_singleton_iff]
+        simpa using h0
+      · exact (Finset.mem_filter.mp (hstep t)).2
+      · rw [A.toBuchi_accept]
+        simpa [accept] using hinf
+  have hWinsArena : (gsArena I O).WinsObjectiveFrom .eve Obj (Sum.inl none) := by
+    rcases hwin with ⟨σ, hσ⟩
+    let extractInputs : List (Option (OutputVal O) ⊕ InputVal I) → List (InputVal I) :=
+      fun h ↦ h.filterMap fun v ↦ match v with | Sum.inr α => some α | Sum.inl _ => none
+    let τ_eve : TurnArena.Strategy (Option (OutputVal O) ⊕ InputVal I) := fun hist u ↦
+      match u with
+      | Sum.inr α => Sum.inl (some (σ (extractInputs hist) α))
+      | Sum.inl _ => Sum.inl none
+    refine ⟨τ_eve, ?_, ?_⟩
+    · rintro pref (o | α) _ hown
+      · simp [gsArena] at hown
+      · exact ⟨σ (extractInputs pref) α, rfl⟩
+    · intro play h0 hplay hfol
+      have halt := gsArena_play_alt h0 hplay
+      let αs : ωSequence (InputVal I) := ⟨fun t ↦
+        match play (2 * t + 1) with | Sum.inr α => α | Sum.inl _ => fun _ ↦ false⟩
+      have hodd : ∀ t, play (2 * t + 1) = Sum.inr (αs t) := by
+        intro t
+        rcases (halt t).2 with ⟨α, hα⟩
+        simp [αs, hα]
+      have heven : ∀ t, ∃ o, play (2 * t) = Sum.inl o := fun t ↦ (halt t).1
+      have hsucc : ∀ t,
+          play (2 * t + 2) = Sum.inl (some (σ (αs.take t) (αs t))) := by
+        intro t
+        have hown : (gsArena I O).owner (play (2 * t + 1)) = .eve := by
+          rw [hodd t]; rfl
+        have hstep := hfol (2 * t + 1) hown
+        rw [hodd t] at hstep
+        simpa [τ_eve, extractInputs, extractInputs_map_range play αs heven hodd t] using hstep
+      have hlbl0 : ∀ t, gsEdgeLabel (play (2 * t)) (play (2 * t + 1)) = none := by
+        intro t
+        rcases heven t with ⟨o, ho⟩
+        rw [ho]
+        rfl
+      have hlbl1 : ∀ t,
+          gsEdgeLabel (play (2 * t + 1)) (play (2 * t + 2)) =
+            some (playOfOutputStrategy σ αs t) := by
+        intro t
+        rw [hodd t, hsucc t]
+        rfl
+      rw [show Obj play ↔ M.Accepts (fun n ↦ gsEdgeLabel (play n) (play (n + 1))) from Iff.rfl,
+        stutterDPA_accepts_iff M₀ _ _ hlbl0 hlbl1]
+      exact (hacc_iff (playOfOutputStrategy σ αs)).mpr (hσ αs)
+  obtain ⟨f, _, hprod⟩ :=
+    (TurnArena.winsObjectiveFrom_eve_iff_exists_positional_product
+      (gsArena_isSinkFree I O) gsEdgeLabel M (fun _ _ ↦ Iff.rfl) (Sum.inl none)).mp hWinsArena
+  let S_mem :
+      FiniteMemoryStrategy I O (IARState (Computability.SafraTree Q) (2 * Fintype.card Q)) :=
+    { init := M₀.init
+      out := fun s α ↦
+        match (f (Sum.inr α, s)).1 with
+        | Sum.inl (some β) => β
+        | _ => fun _ ↦ false
+      step := fun s α ↦ M₀.step s (α,
+        match (f (Sum.inr α, s)).1 with
+        | Sum.inl (some β) => β
+        | _ => fun _ ↦ false) }
+  let e := Fintype.equivFin (IARState (Computability.SafraTree Q) (2 * Fintype.card Q))
+  refine ⟨Fin (Fintype.card (IARState (Computability.SafraTree Q) (2 * Fintype.card Q))),
+    inferInstance, S_mem.reindex e, fun αs ↦ ?_⟩
+  rw [FiniteMemoryStrategy.toOutputStrategy_reindex]
+  let playOf : ℕ → Option (OutputVal O) ⊕ InputVal I
+    | 0 => Sum.inl none
+    | n + 1 =>
+      if n % 2 = 0 then Sum.inr (αs (n / 2))
+      else Sum.inl (some (S_mem.toOutputStrategy (αs.take (n / 2)) (αs (n / 2))))
+  have hplayOf0 : playOf 0 = Sum.inl none := rfl
+  have hplayOf_odd : ∀ t, playOf (2 * t + 1) = Sum.inr (αs t) := by
+    intro t
+    have hmod : (2 * t) % 2 = 0 := by omega
+    have hdiv : (2 * t) / 2 = t := by omega
+    simp [playOf, hmod, hdiv]
+  have hplayOf_succ_odd : ∀ t,
+      playOf (2 * t + 2) = Sum.inl (some (S_mem.toOutputStrategy (αs.take t) (αs t))) := by
+    intro t
+    have hdiv : (2 * t + 1) / 2 = t := by omega
+    change (if (2 * t + 1) % 2 = 0 then Sum.inr (αs ((2 * t + 1) / 2))
+      else Sum.inl (some (S_mem.toOutputStrategy (αs.take ((2 * t + 1) / 2))
+        (αs ((2 * t + 1) / 2))))) = _
+    simp [hdiv]
+  have hplayOf_legal : (gsArena I O).IsPlay playOf := by
+    intro n
+    rcases Nat.even_or_odd n with ⟨t, rfl⟩ | ⟨t, rfl⟩
+    · have h2 : t + t = 2 * t := by omega
+      rw [h2, hplayOf_odd t]
+      rcases t with _ | t
+      · exact ⟨αs 0, rfl⟩
+      · rw [show 2 * (t + 1) = 2 * t + 2 by omega, hplayOf_succ_odd t]
+        exact ⟨αs (t + 1), rfl⟩
+    · rw [show 2 * t + 1 + 1 = 2 * t + 2 by omega, hplayOf_odd t, hplayOf_succ_odd t]
+      exact ⟨_, rfl⟩
+  have hlbl0 : ∀ t, gsEdgeLabel (playOf (2 * t)) (playOf (2 * t + 1)) = none := by
+    intro t
+    rcases t with _ | t
+    · rfl
+    · rw [show 2 * (t + 1) = 2 * t + 2 by omega, hplayOf_succ_odd t]
+      rfl
+  have hlbl1 : ∀ t,
+      gsEdgeLabel (playOf (2 * t + 1)) (playOf (2 * t + 2)) =
+        some (playOfOutputStrategy S_mem.toOutputStrategy αs t) := by
+    intro t
+    rw [hplayOf_odd t, hplayOf_succ_odd t]
+    rfl
+  have hrun_mem : ∀ t : ℕ,
+      M₀.run (fun k ↦ playOfOutputStrategy S_mem.toOutputStrategy αs k) t =
+        S_mem.runMem (αs.take t) := by
+    intro t
+    induction t with
+    | zero => rfl
+    | succ t ih =>
+      rw [DeterministicParityAutomaton.run_succ, ih, omega_take_succ]
+      simp only [FiniteMemoryStrategy.runMem, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      rfl
+  have hfol : (gsArena I O).FollowsStrategy .eve
+      (TurnArena.projProductStrategy gsEdgeLabel M f.toStrategy) playOf := by
+    intro n hown
+    rcases Nat.even_or_odd n with ⟨t, rfl⟩ | ⟨t, rfl⟩
+    · exfalso
+      have h2 : t + t = 2 * t := by omega
+      rw [h2] at hown
+      rcases t with _ | t
+      · simp [playOf, gsArena] at hown
+      · rw [show 2 * (t + 1) = 2 * t + 2 by omega, hplayOf_succ_odd t] at hown
+        simp [gsArena] at hown
+    · have hhist : (gsArena I O).IsPlayHistory
+          (((List.range (2 * t + 1)).map playOf) ++ [playOf (2 * t + 1)]) := by
+        have hp := TurnArena.IsPlay.isPlayHistory_playPrefix hplayOf_legal (2 * t + 1)
+        simpa [TurnArena.playPrefix, List.range_succ] using hp
+      have hlegal_move := hprod.1 ((List.range (2 * t + 1)).map playOf) (playOf (2 * t + 1))
+        hhist hown
+      rw [hplayOf_odd t] at hlegal_move ⊢
+      rcases hlegal_move with ⟨β, hβ⟩
+      have hsync : (TurnArena.syncHistory gsEdgeLabel M M.init
+          ((List.range (2 * t + 1)).map playOf) (Sum.inr (αs t))).2 =
+          S_mem.runMem (αs.take t) := by
+        rw [← hplayOf_odd t, syncHistory_map_range_snd,
+          stutterDPA_run_eq M₀ _ (fun k ↦ playOfOutputStrategy S_mem.toOutputStrategy αs k)
+            hlbl0 hlbl1,
+          show (2 * t + 1) / 2 = t by omega, hrun_mem t]
+      have hproj_eq : TurnArena.projProductStrategy gsEdgeLabel M f.toStrategy
+          ((List.range (2 * t + 1)).map playOf) (Sum.inr (αs t)) =
+          (f (Sum.inr (αs t), S_mem.runMem (αs.take t))).1 := by
+        rw [TurnArena.projProductStrategy_apply, hsync]
+        rfl
+      rw [hproj_eq] at hβ
+      rw [show 2 * t + 1 + 1 = 2 * t + 2 by omega, hplayOf_succ_odd t, hproj_eq, hβ]
+      simp [FiniteMemoryStrategy.toOutputStrategy, S_mem, hβ]
+  have hwinPlay : Obj playOf := hprod.2 playOf hplayOf0 hplayOf_legal hfol
+  rw [show Obj playOf ↔ M.Accepts (fun n ↦ gsEdgeLabel (playOf n) (playOf (n + 1))) from Iff.rfl,
+    stutterDPA_accepts_iff M₀ _ _ hlbl0 hlbl1] at hwinPlay
+  exact (hacc_iff (playOfOutputStrategy S_mem.toOutputStrategy αs)).mp hwinPlay
+
+/-- **Full Unconditional Completeness (`main.tex:172-175`)**: for any finite symbolic Büchi
+automaton `A`, if the output player wins `(ωAcceptor.language A.toBuchi).toSetᶜ`, then
+`A.BackwardRealizability k` holds for some `k > 0`. -/
+theorem SymbolicBuchi.outputWinsGame_implies_exists_backwardRealizability
+    {I O Q : Type*} [Finite I] [Finite O] [Finite Q]
+    (A : SymbolicBuchi I O Q)
+    (hwin : OutputWinsGame (ωAcceptor.language A.toBuchi).toSetᶜ) :
+    ∃ k : ℕ, 0 < k ∧ A.BackwardRealizability k := by
+  have _ : Fintype Q := Fintype.ofFinite Q
+  rcases A.outputWinsGame_implies_exists_finiteMemoryStrategy hwin with ⟨M, _, S, hS⟩
+  exact ⟨max 1 (Fintype.card Q * Fintype.card M),
+    lt_of_lt_of_le Nat.zero_lt_one (le_max_left _ _),
+    A.finiteMemory_outputWinsGame_implies_backwardRealizability S hS⟩
+
+/-- Upward monotonicity of `BackwardRealizability` in the visit bound `k`. -/
+theorem SymbolicBuchi.backwardRealizability_mono {I O Q : Type*} (A : SymbolicBuchi I O Q)
+    {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) (h : A.BackwardRealizability k₁) :
+    A.BackwardRealizability k₂ := by
+  have hk₁ : 0 < k₁ := (A.backwardRealizability_iff.mp h).1
+  have hk₂ : 0 < k₂ := lt_of_lt_of_le hk₁ hk
+  rcases (A.backwardRealizability_iff_outputWinsKCoBuchi hk₁).mp h with ⟨σ, hσ⟩
+  exact (A.backwardRealizability_iff_outputWinsKCoBuchi hk₂).mpr
+    ⟨σ, fun αs n q c hrun ↦ le_trans (hσ αs n q c hrun) hk⟩
+
+/-- **Background Realizability Equivalence (`main.tex:172-176`)**: for any finite symbolic Büchi
+automaton `A`, `A.BackwardRealizability k` holds for some `k > 0` iff the output player wins the
+Gale–Stewart game with payoff set `(ωAcceptor.language A.toBuchi).toSetᶜ`. -/
+theorem SymbolicBuchi.exists_backwardRealizability_iff_outputWinsGame
+    {I O Q : Type*} [Finite I] [Finite O] [Finite Q]
+    (A : SymbolicBuchi I O Q) :
+    (∃ k : ℕ, 0 < k ∧ A.BackwardRealizability k) ↔
+      OutputWinsGame (ωAcceptor.language A.toBuchi).toSetᶜ :=
+  ⟨fun ⟨_, _, h⟩ ↦ A.backwardRealizability_implies_outputWinsGame h,
+    A.outputWinsGame_implies_exists_backwardRealizability⟩
+
+/-- **Threshold Realizability Equivalence (`main.tex:172-176`)**: for any finite symbolic Büchi
+automaton `A`, `A.BackwardRealizability k` holds for all sufficiently large `k` iff the output
+player wins `(ωAcceptor.language A.toBuchi).toSetᶜ`. -/
+theorem SymbolicBuchi.exists_forall_backwardRealizability_iff_outputWinsGame
+    {I O Q : Type*} [Finite I] [Finite O] [Finite Q]
+    (A : SymbolicBuchi I O Q) :
+    (∃ k₀ : ℕ, 0 < k₀ ∧ ∀ k ≥ k₀, A.BackwardRealizability k) ↔
+      OutputWinsGame (ωAcceptor.language A.toBuchi).toSetᶜ := by
+  constructor
+  · rintro ⟨k₀, _, hk₀⟩
+    exact A.backwardRealizability_implies_outputWinsGame (hk₀ k₀ le_rfl)
+  · intro hwin
+    rcases A.outputWinsGame_implies_exists_backwardRealizability hwin with ⟨k₀, hk₀, hbr⟩
+    exact ⟨k₀, hk₀, fun k hk ↦ A.backwardRealizability_mono hk hbr⟩
+
+attribute [nolint defsWithUnderscore]
+  FiniteMemoryStrategy.init FiniteMemoryStrategy.out FiniteMemoryStrategy.runMem
+  FiniteMemoryStrategy.step FiniteMemoryStrategy.toOutputStrategy InputStrategy InputWinsGame
+  OutputStrategy OutputWinsGame SymbolicBuchi.InputWinsKCoBuchi
+  SymbolicBuchi.OutputWinsKCoBuchi playOfInputStrategy playOfOutputStrategy
+  prefixOfOutputStrategy
 
 end Papers.arxiv_2204_06079

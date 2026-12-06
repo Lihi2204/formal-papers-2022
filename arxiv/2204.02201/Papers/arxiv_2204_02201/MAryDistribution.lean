@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Geyang Wang, Qi Wang, "On the size
-   distribution of Levenshtein balls with radius one", arXiv:2204.02201 (v1),
-   https://arxiv.org/abs/2204.02201. Original paper copyright (c) 2022 the author(s), licensed
+   distribution of Levenshtein balls with radius one", arXiv:2204.02201 (2024-02-23 revision),
+   https://arxiv.org/abs/2204.02201. Original paper copyright (c) 2022–2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 3.2 and Appendix A of Geyang Wang and
 Qi Wang, *"On the size distribution of the fixed-length Levenshtein balls with radius one"*
-(`arXiv:2204.02201v1`):
+(`arXiv:2204.02201`, 2024-02-23 revision):
 
 1. **Auxiliary function $f_{m, n}(\boldsymbol{y})$ (`maryF`, lines 415–418)**:
    for integers $m, n, n'$ and $\boldsymbol{y} \in \mathbb{Z}_m^{n'}$,
@@ -31,7 +31,7 @@ Qi Wang, *"On the size distribution of the fixed-length Levenshtein balls with r
      + \frac{3}{2}\sum_{i=1}^{a(\boldsymbol{y})} s_i - a(\boldsymbol{y}),$$
    satisfying $|L_1(\boldsymbol{x})| = f_{m, n}(\boldsymbol{x}) + 2$ for every
    $\boldsymbol{x} \in \mathbb{Z}_m^n$ (`card_fllBall_one_eq_maryF_add_two`).
-2. **Lemma 3.4 (, `maryF_partition_of_eq`,
+2. **Lemma 3.4 (`maryF_partition_of_eq`,
    `maryF_partition_le_of_ne`, `maryF_partition_ge_of_ne`, `maryF_partition`)**:
    - Eq. (12): if $y_i = y_{i+1}$,
      $$f_{m, n}(\boldsymbol{y}) = f_{m, n}(\boldsymbol{y}_{[1, i]})
@@ -50,7 +50,7 @@ Qi Wang, *"On the size distribution of the fixed-length Levenshtein balls with r
      [f_{m, n}(\boldsymbol{v})]$ (`maryG`, `expect_maryF_eq_maryG`, `maryG_sub_prev`),
    - $|Z_i(\boldsymbol{x}) - Z_{i-1}(\boldsymbol{x})| \le n(m + 1/m)$ for $2 \le i \le n$
      (`abs_wordDoobMartingale_maryF_sub_le`).
-4. **Theorem 3.5 (, `mary_fllBall_one_tail_ge_lambda`,
+4. **Theorem 3.5 (`mary_fllBall_one_tail_ge_lambda`,
    `mary_fllBall_one_tail_le_lambda`, `mary_fllBall_one_upper_tail`,
    `mary_fllBall_one_lower_tail`)**:
    for integers $m > 2, n > 3$ and any constant $c > 0$,
@@ -83,7 +83,7 @@ Qi Wang, *"On the size distribution of the fixed-length Levenshtein balls with r
   Appendix A (lines 641–721).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_02201
 
@@ -97,6 +97,7 @@ $m, n \in \mathbb{N}$ and an $m$-ary word $\boldsymbol{y} \in \mathbb{Z}_m^{n'}$
 $$f_{m, n}(\boldsymbol{y}) = \rho(\boldsymbol{y})(m n - n - 1)
   - \frac{1}{2}\sum_{i=1}^{a(\boldsymbol{y})} s_i^2
   + \frac{3}{2}\sum_{i=1}^{a(\boldsymbol{y})} s_i - a(\boldsymbol{y}).$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def maryF (m n : ℕ) {n' : ℕ} (y : Word m n') : ℝ :=
   (numRuns y : ℝ) * ((m : ℝ) * (n : ℝ) - (n : ℝ) - 1) -
     (sumAltSegLenSq y : ℝ) / 2 + 3 * (sumAltSegLen y : ℝ) / 2 - (numAltSegments y : ℝ)
@@ -148,7 +149,7 @@ theorem card_fllBall_one_eq_maryF_add_two {m n : ℕ} (hm : 0 < m) (hn : 0 < n) 
 
 /-! ### 2. Lemma 3.4 and 1-Step Difference Bounds -/
 
-/-- **Lemma 3.4(1) (, Eq. (12) )**:
+/-- **Lemma 3.4(1) (Eq. (12))**:
 for any cut index $0 < i < n'$ and $\boldsymbol{y} \in \mathbb{Z}_m^{n'}$ with $y_{i-1} = y_i$,
 $$f_{m, n}(\boldsymbol{y}) = f_{m, n}(\boldsymbol{y}_{[1, i]})
   + f_{m, n}(\boldsymbol{y}_{[i+1, n']}) - m n + n + 1.$$ -/
@@ -179,8 +180,7 @@ theorem maryF_partition_of_eq (m n : ℕ) {n' : ℕ} (y : Word m n') {i : ℕ}
   rw [halt]
   linarith
 
-/-- **Lemma 3.4(2a) (, Eq. (13) upper bound
-)**: for any cut index $0 < i < n'$ and
+/-- **Lemma 3.4(2a) (Eq. (13) upper bound)**: for any cut index $0 < i < n'$ and
 $\boldsymbol{y} \in \mathbb{Z}_m^{n'}$ with $y_{i-1} \ne y_i$,
 $$f_{m, n}(\boldsymbol{y}) \le
   f_{m, n}(\boldsymbol{y}_{[1, i]}) + f_{m, n}(\boldsymbol{y}_{[i+1, n']}).$$ -/
@@ -220,8 +220,7 @@ theorem maryF_partition_le_of_ne (m n : ℕ) {n' : ℕ} (y : Word m n') {i : ℕ
     exact_mod_cast halt_ge_nat
   linarith
 
-/-- **Lemma 3.4(2b) (, Eq. (13) lower bound
-)**: for any cut index $0 < i < n'$ and
+/-- **Lemma 3.4(2b) (Eq. (13) lower bound)**: for any cut index $0 < i < n'$ and
 $\boldsymbol{y} \in \mathbb{Z}_m^{n'}$ with $y_{i-1} \ne y_i$,
 $$f_{m, n}(\boldsymbol{y}) \ge
   f_{m, n}(\boldsymbol{y}_{[1, i]}) + f_{m, n}(\boldsymbol{y}_{[i+1, n']}) + 1
@@ -269,7 +268,7 @@ theorem maryF_partition_ge_of_ne (m n : ℕ) {n' : ℕ} (y : Word m n') {i : ℕ
     exact_mod_cast halt_le_nat
   linarith
 
-/-- **Lemma 3.4 (, combined statement)**: for any $0 < i < n'$ and
+/-- **Lemma 3.4 (combined statement)**: for any $0 < i < n'$ and
 $\boldsymbol{y} \in \mathbb{Z}_m^{n'}$, Eq. (12) holds when $y_{i-1} = y_i$ and Eq. (13) holds
 when $y_{i-1} \ne y_i$. -/
 theorem maryF_partition (m n : ℕ) {n' : ℕ} (y : Word m n') {i : ℕ}
@@ -327,15 +326,16 @@ theorem maryF_sub_prefixWord_sub_one_bounds {m n n' : ℕ} (hm : 2 ≤ m) (hn' :
 
 /-! ### 3. Closed-Form $g_{m, n}(i)$ (Eq. (17)) and Doob Martingale Bounds (Eqs. (16), (18)) -/
 
-/-- **Equation (17) (, line 521)**: for parameters $m, n, i \in \mathbb{N}$,
+/-- **Equation (17) (line 521)**: for parameters $m, n, i \in \mathbb{N}$,
 $$g_{m, n}(i) = n(n - i)\left(m + \frac{1}{m} - 2\right) - \frac{n}{m} + \frac{1}{m - 1}
   - \frac{1}{(m - 1)m^{n-i}} + i - \frac{1}{m^{n-i}}.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def maryG (m n i : ℕ) : ℝ :=
   (n : ℝ) * ((n : ℝ) - (i : ℝ)) * ((m : ℝ) + 1 / (m : ℝ) - 2) - (n : ℝ) / (m : ℝ) +
     1 / ((m : ℝ) - 1) - 1 / (((m : ℝ) - 1) * ((m : ℝ) ^ (n - i))) + (i : ℝ) -
     1 / ((m : ℝ) ^ (n - i))
 
-/-- **Equation (17) (, lines 518–522)**: for $m > 1$ and $i < n$, the uniform
+/-- **Equation (17) (lines 518–522)**: for $m > 1$ and $i < n$, the uniform
 expectation of $f_{m, n}(\boldsymbol{v})$ over $\boldsymbol{v} \in \mathbb{Z}_m^{n-i}$ equals
 `maryG m n i`. -/
 theorem expect_maryF_eq_maryG {m n i : ℕ} (hm : 1 < m) (hi : i < n) :
@@ -426,7 +426,7 @@ private lemma altSubsegments3_comp_equiv {m n : ℕ} (σ : Fin m ≃ Fin m) (x :
   ext ⟨p, q⟩
   simp only [mem_altSubsegments3_iff, isAltSegment_comp_equiv]
 
-/-- **Equation (18), Case $i = 1$ (, lines 483, 530, and 646)**:
+/-- **Equation (18), Case $i = 1$ (lines 483, 530, and 646)**:
 for integers $m, n > 0$ and any $\boldsymbol{x} \in \mathbb{Z}_m^n$,
 $$Z_1(\boldsymbol{x}) = Z_0(\boldsymbol{x}) \quad\text{and}\quad
   Z_1(\boldsymbol{x}) - Z_0(\boldsymbol{x}) = 0.$$ -/
@@ -474,7 +474,7 @@ theorem wordDoobMartingale_maryF_one_sub_zero {m n : ℕ} (hm : 0 < m) (hn : 0 <
   field_simp
   ring
 
-/-- **Equation (16), upper bound (, lines 503–506)**: for $m > 1$,
+/-- **Equation (16), upper bound (lines 503–506)**: for $m > 1$,
 $1 \le i < n$, and $\boldsymbol{x} \in \mathbb{Z}_m^n$,
 $$Z_i(\boldsymbol{x}) \le f_{m, n}(\boldsymbol{x}_{[1, i]}) + g_{m, n}(i)
   - n + \frac{n}{m} + \frac{1}{m}.$$ -/
@@ -543,7 +543,7 @@ theorem wordDoobMartingale_maryF_le {m n i : ℕ} (hm : 1 < m) (hi_pos : 0 < i) 
   field_simp
   ring
 
-/-- **Equation (16), lower bound (, lines 507–514)**: for $m > 1$,
+/-- **Equation (16), lower bound (lines 507–514)**: for $m > 1$,
 $1 \le i < n$, and $\boldsymbol{x} \in \mathbb{Z}_m^n$,
 $$Z_i(\boldsymbol{x}) \ge f_{m, n}(\boldsymbol{x}_{[1, i]}) + g_{m, n}(i)
   + 1 - n + \frac{n}{m}
@@ -691,9 +691,8 @@ theorem maryF_prefixWord_of_eq (m n : ℕ) {k : ℕ} (x : Word m n) (hle : k ≤
   subst h
   rw [prefixWord_self]
 
-/-- **Equation (18) and Appendix A (, ,
-lines 528–536 and 641–720)**: for integers $m \ge 2$, $n > 1$, $1 \le k < n$, and any
-$\boldsymbol{x} \in \mathbb{Z}_m^n$,
+/-- **Equation (18) and Appendix A (lines 528–536 and 641–720)**: for integers $m \ge 2$,
+$n > 1$, $1 \le k < n$, and any $\boldsymbol{x} \in \mathbb{Z}_m^n$,
 $$|Z_{k+1}(\boldsymbol{x}) - Z_k(\boldsymbol{x})| \le n\left(m + \frac{1}{m}\right).$$ -/
 theorem abs_wordDoobMartingale_maryF_sub_le {m n k : ℕ} (hm : 2 ≤ m) (hk_pos : 0 < k)
     (hk_lt : k < n) (x : Word m n) :
@@ -973,7 +972,7 @@ theorem mary_fllBall_one_tail_le_lambda {m n : ℕ} (hm : 2 ≤ m) (hn : 1 < n)
   refine htail.trans_eq ?_
   rw [hsum_c]
 
-/-- **Theorem 3.5 (, Eq. (14) )**:
+/-- **Theorem 3.5 (Eq. (14))**:
 for any integers $m > 2, n > 3$ and any constant $c > 0$, under the uniform distribution on
 $\mathbb{Z}_m^n$,
 $$\Pr\!\left(|L_1(\boldsymbol{x})| - \underset{\boldsymbol{x} \in \mathbb{Z}_m^n}{\mathbb{E}}
@@ -1007,7 +1006,7 @@ theorem mary_fllBall_one_upper_tail {m n : ℕ} (hm : 2 < m) (hn : 3 < n)
   rw [hsq]
   field_simp
 
-/-- **Theorem 3.5 (, Eq. (15) )**:
+/-- **Theorem 3.5 (Eq. (15))**:
 for any integers $m > 2, n > 3$ and any constant $c > 0$, under the uniform distribution on
 $\mathbb{Z}_m^n$,
 $$\Pr\!\left(|L_1(\boldsymbol{x})| - \underset{\boldsymbol{x} \in \mathbb{Z}_m^n}{\mathbb{E}}

@@ -21,10 +21,10 @@ import Mathlib.Data.Fintype.Card
 # Finite-Sum Minimization, Subsampling Sample-Size Bounds, and Algorithm 5.1
 
 Formalizes Section 5 of Bellavia, Fabrizi, and Morini (`arXiv:2205.06710`):
-- Finite-sum objective `f(x) = (1 / N) ∑_{i=1}^N f_i(x)` (eq. (36) `\label{finitesum}`), full-batch
-  gradient/Hessian, and subsampled derivative estimators `g_k`, `H_k` (eq. (37) `\label{gkhksub}`);
-- Operator-Bernstein sample-size lower bounds `gradSampleSizeBound` (eq. (38) `\label{ngk}`) and
-  `hessSampleSizeBound` (eq. (39) `\label{nhk}`), with nonnegativity, monotonicity, and
+- Finite-sum objective `f(x) = (1 / N) ∑_{i=1}^N f_i(x)` (eq. (36)), full-batch
+  gradient/Hessian, and subsampled derivative estimators `g_k`, `H_k` (eq. (37));
+- Operator-Bernstein sample-size lower bounds `gradSampleSizeBound` (eq. (38)) and
+  `hessSampleSizeBound` (eq. (39)), with nonnegativity, monotonicity, and
   full-batch saturation bounds;
 - **Algorithm 5.1**: parameter bundle `FiniteSumParams`, adaptive gradient
   subsampling loop `subsampledGradLoop` (Steps 2.1–2.2) with finite-time termination bound, and
@@ -50,7 +50,7 @@ section FiniteSumEstimators
 
 variable {n : ℕ}
 
-/-- Finite-sum objective `f(x) = (1 / N) * ∑ i : Fin N, f_i i x` (eq. (36) `\label{finitesum}`). -/
+/-- Finite-sum objective `f(x) = (1 / N) * ∑ i : Fin N, f_i i x` (eq. (36)). -/
 @[expose] noncomputable def finiteSumObjective (N : ℕ)
     (f_i : Fin N → EuclideanSpace ℝ (Fin n) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -102,7 +102,7 @@ theorem finiteSumHess_def (N : ℕ)
   rfl
 
 /-- Subsampled gradient estimator `g_k = (1 / |N_{g,k}|) • ∑ i ∈ N_{g,k}, grad_i i x`
-(eq. (37) `\label{gkhksub}`). -/
+(eq. (37)). -/
 @[expose] noncomputable def subsampledGrad (N : ℕ)
     (grad_i : Fin N → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (N_g : Finset (Fin N)) (x : EuclideanSpace ℝ (Fin n)) :
@@ -128,7 +128,7 @@ theorem subsampledGrad_empty (N : ℕ)
   simp [subsampledGrad]
 
 /-- Subsampled Hessian estimator `H_k = (1 / |N_{H,k}|) • ∑ i ∈ N_{H,k}, hess_i i x`
-(eq. (37) `\label{gkhksub}`). -/
+(eq. (37)). -/
 @[expose] noncomputable def subsampledHess (N : ℕ)
     (hess_i : Fin N → EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin n) ℝ)
     (N_H : Finset (Fin N)) (x : EuclideanSpace ℝ (Fin n)) :
@@ -194,7 +194,7 @@ end FiniteSumEstimators
 
 section SampleSizeBounds
 
-/-- Operator-Bernstein gradient sample-size lower bound (eq. (38) `\label{ngk}`):
+/-- Operator-Bernstein gradient sample-size lower bound (eq. (38)):
 `min N ((4 * κ_fg / γ_g) * (κ_fg / γ_g + 1 / 3) * log((n + 1) / δ_g))`. -/
 @[expose] noncomputable def gradSampleSizeBound (N n : ℕ) (κ_fg γ_g δ_g : ℝ) : ℝ :=
   min (N : ℝ) ((4 * κ_fg / γ_g) * (κ_fg / γ_g + 1 / 3) * Real.log ((n + 1 : ℝ) / δ_g))
@@ -204,7 +204,7 @@ theorem gradSampleSizeBound_def (N n : ℕ) (κ_fg γ_g δ_g : ℝ) :
       min (N : ℝ) ((4 * κ_fg / γ_g) * (κ_fg / γ_g + 1 / 3) * Real.log ((n + 1 : ℝ) / δ_g)) :=
   rfl
 
-/-- Operator-Bernstein Hessian sample-size lower bound (eq. (39) `\label{nhk}`):
+/-- Operator-Bernstein Hessian sample-size lower bound (eq. (39)):
 `min N ((4 * κ_fH / (C * η)) * (κ_fH / (C * η) + 1 / 3) * log((2 * n) / δ_H))`. -/
 @[expose] noncomputable def hessSampleSizeBound (N n : ℕ) (κ_fH C η δ_H : ℝ) : ℝ :=
   min (N : ℝ) ((4 * κ_fH / (C * η)) * (κ_fH / (C * η) + 1 / 3) * Real.log ((2 * n : ℝ) / δ_H))
@@ -374,46 +374,47 @@ section Algorithm5_1
 
 variable {n : ℕ}
 
-/-- Hyperparameters of **Algorithm 5.1** (`\label{algo3}`, line 938):
+/-- Hyperparameters of **Algorithm 5.1** (`main.tex:938`):
 `c, η_bar, τ, κ_γ ∈ (0, 1)`, `γ_0 > 0`, and `t_max > 0`. -/
 structure FiniteSumParams where
   /-- Armijo sufficient-decrease slope constant `c ∈ (0, 1)`. -/
   c : ℝ
   /-- Upper bound `η_bar ∈ (0, 1)` on the inexact-Newton forcing term `η_k`. -/
-  eta_bar : ℝ
+  etaBar : ℝ
   /-- Backtracking contraction factor `τ ∈ (0, 1)`. -/
   tau : ℝ
   /-- Inner-loop accuracy contraction factor `κ_γ ∈ (0, 1)`. -/
-  kappa_gamma : ℝ
+  kappaGamma : ℝ
   /-- Initial inner-loop gradient accuracy threshold `γ_0 > 0`. -/
-  gamma_0 : ℝ
+  gamma0 : ℝ
   /-- Maximum admissible step size `t_max > 0`. -/
-  t_max : ℝ
+  tMax : ℝ
   hc_pos : 0 < c
   hc_lt : c < 1
-  heta_pos : 0 < eta_bar
-  heta_lt : eta_bar < 1
+  heta_pos : 0 < etaBar
+  heta_lt : etaBar < 1
   htau_pos : 0 < tau
   htau_lt : tau < 1
-  hkappa_pos : 0 < kappa_gamma
-  hkappa_lt : kappa_gamma < 1
-  hgamma0_pos : 0 < gamma_0
-  htmax_pos : 0 < t_max
+  hkappa_pos : 0 < kappaGamma
+  hkappa_lt : kappaGamma < 1
+  hgamma0_pos : 0 < gamma0
+  htmax_pos : 0 < tMax
 
 /-- Inner-loop accuracy threshold `γ_k^{(i)} = γ_0 * κ_γ ^ i` in Step 2 of Algorithm 5.1. -/
 @[expose] def gammaIter (params : FiniteSumParams) (i : ℕ) : ℝ :=
-  params.gamma_0 * params.kappa_gamma ^ i
+  params.gamma0 * params.kappaGamma ^ i
 
 theorem gammaIter_def (params : FiniteSumParams) :
-    gammaIter params = fun i ↦ params.gamma_0 * params.kappa_gamma ^ i :=
+    gammaIter params = fun i ↦ params.gamma0 * params.kappaGamma ^ i :=
   rfl
 
 @[simp] theorem gammaIter_zero (params : FiniteSumParams) :
-    gammaIter params 0 = params.gamma_0 := by
-  simp [gammaIter]
+    gammaIter params 0 = params.gamma0 := by
+  change params.gamma0 * params.kappaGamma ^ 0 = params.gamma0
+  simp
 
 theorem gammaIter_succ (params : FiniteSumParams) (i : ℕ) :
-    gammaIter params (i + 1) = params.kappa_gamma * gammaIter params i := by
+    gammaIter params (i + 1) = params.kappaGamma * gammaIter params i := by
   simp only [gammaIter, pow_succ']
   ring
 
@@ -421,8 +422,8 @@ theorem gammaIter_pos (params : FiniteSumParams) (i : ℕ) :
     0 < gammaIter params i :=
   mul_pos params.hgamma0_pos (pow_pos params.hkappa_pos i)
 
-/-- Step 2 adaptive gradient subsampling loop (`\label{algo3}`, Steps 2.1–2.2) executed for up to
-`fuel` steps starting at inner index `i`, returning `(i_exit, g_k)`. -/
+/-- Step 2 adaptive gradient subsampling loop (`main.tex:938-947`, Steps 2.1–2.2) executed for
+up to `fuel` steps starting at inner index `i`, returning `(i_exit, g_k)`. -/
 noncomputable def subsampledGradLoop (params : FiniteSumParams) (N : ℕ)
     (grad_i : Fin N → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (N_g_seq : ℕ → Finset (Fin N)) (x : EuclideanSpace ℝ (Fin n))
@@ -518,9 +519,9 @@ theorem subsampledGradLoop_terminates (params : FiniteSumParams) (N : ℕ)
     have hN_cast : (0 : ℝ) < N := Nat.cast_pos.mpr hN_pos
     positivity
   have htend : Tendsto (gammaIter params) atTop (nhds 0) := by
-    have hpow : Tendsto (fun m : ℕ ↦ params.kappa_gamma ^ m) atTop (nhds 0) :=
+    have hpow : Tendsto (fun m : ℕ ↦ params.kappaGamma ^ m) atTop (nhds 0) :=
       tendsto_pow_atTop_nhds_zero_of_lt_one params.hkappa_pos.le params.hkappa_lt
-    simpa [gammaIter_def] using hpow.const_mul params.gamma_0
+    simpa [gammaIter_def] using hpow.const_mul params.gamma0
   have hev1 : ∀ᶠ m in atTop, gammaIter params m < t * η * ‖finiteSumGrad N grad_i x‖ :=
     htend.eventually (Iio_mem_nhds hthresh_grad)
   have hev2 : ∀ᶠ m in atTop,
@@ -557,13 +558,13 @@ theorem subsampledGradLoop_terminates (params : FiniteSumParams) (N : ℕ)
   simpa using hspec M hfuel hstop
 
 /-- Step 5 iterate and step-size update of **Algorithm 5.1** (eq. (40), lines 951–958), using
-the upper cap `min params.t_max (params.tau⁻¹ * t)` so `t_{k+1} ∈ (0, t_max]`. -/
+the upper cap `min params.tMax (params.tau⁻¹ * t)` so `t_{k+1} ∈ (0, t_max]`. -/
 noncomputable def finiteSumStepUpdate (params : FiniteSumParams)
     (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x g s : EuclideanSpace ℝ (Fin n)) (t : ℝ) :
     EuclideanSpace ℝ (Fin n) × ℝ :=
   if f (x + t • s) ≤ f x + params.c * t * ⟪s, g⟫_ℝ then
-    (x + t • s, min params.t_max (params.tau⁻¹ * t))
+    (x + t • s, min params.tMax (params.tau⁻¹ * t))
   else
     (x, params.tau * t)
 
@@ -572,39 +573,41 @@ theorem finiteSumStepUpdate_succ (params : FiniteSumParams)
     {x g s : EuclideanSpace ℝ (Fin n)} {t : ℝ}
     (hsuff : f (x + t • s) ≤ f x + params.c * t * ⟪s, g⟫_ℝ) :
     finiteSumStepUpdate params f x g s t =
-      (x + t • s, min params.t_max (params.tau⁻¹ * t)) := by
-  simp [finiteSumStepUpdate, hsuff]
+      (x + t • s, min params.tMax (params.tau⁻¹ * t)) := by
+  change (if f (x + t • s) ≤ f x + params.c * t * ⟪s, g⟫_ℝ then _ else _) = _
+  simp only [hsuff, ↓reduceIte]
 
 theorem finiteSumStepUpdate_fail (params : FiniteSumParams)
     {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {x g s : EuclideanSpace ℝ (Fin n)} {t : ℝ}
     (hfail : ¬ f (x + t • s) ≤ f x + params.c * t * ⟪s, g⟫_ℝ) :
     finiteSumStepUpdate params f x g s t = (x, params.tau * t) := by
-  simp [finiteSumStepUpdate, hfail]
+  change (if f (x + t • s) ≤ f x + params.c * t * ⟪s, g⟫_ℝ then _ else _) = _
+  simp only [hfail, ↓reduceIte]
 
 /-- Step-size invariant `t_{k+1} ∈ (0, t_max]` preserved by `finiteSumStepUpdate`. -/
 theorem finiteSumStepUpdate_stepsize_mem (params : FiniteSumParams)
     (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (x g s : EuclideanSpace ℝ (Fin n)) {t : ℝ}
-    (ht_pos : 0 < t) (ht_le : t ≤ params.t_max) :
+    (ht_pos : 0 < t) (ht_le : t ≤ params.tMax) :
     0 < (finiteSumStepUpdate params f x g s t).2 ∧
-      (finiteSumStepUpdate params f x g s t).2 ≤ params.t_max := by
+      (finiteSumStepUpdate params f x g s t).2 ≤ params.tMax := by
   by_cases hsuff : f (x + t • s) ≤ f x + params.c * t * ⟪s, g⟫_ℝ
   · rw [finiteSumStepUpdate_succ params hsuff]
     exact ⟨lt_min params.htmax_pos (mul_pos (inv_pos.mpr params.htau_pos) ht_pos), min_le_left _ _⟩
   · rw [finiteSumStepUpdate_fail params hsuff]
     refine ⟨mul_pos params.htau_pos ht_pos, ?_⟩
     calc
-      params.tau * t ≤ 1 * params.t_max :=
+      params.tau * t ≤ 1 * params.tMax :=
         mul_le_mul params.htau_lt.le ht_le ht_pos.le zero_le_one
-      _ = params.t_max := one_mul _
+      _ = params.tMax := one_mul _
 
 /-- When `t ≤ τ * t_max` and the sufficient-decrease step succeeds,
 `min t_max (τ⁻¹ * t) = τ⁻¹ * t`. -/
 theorem finiteSumStepUpdate_stepsize_eq_inv_mul (params : FiniteSumParams)
     {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {x g s : EuclideanSpace ℝ (Fin n)} {t : ℝ}
-    (ht_le : t ≤ params.tau * params.t_max)
+    (ht_le : t ≤ params.tau * params.tMax)
     (hsuff : f (x + t • s) ≤ f x + params.c * t * ⟪s, g⟫_ℝ) :
     (finiteSumStepUpdate params f x g s t).2 = params.tau⁻¹ * t := by
   rw [finiteSumStepUpdate_succ params hsuff]
@@ -859,8 +862,8 @@ theorem finiteSum_algorithm5_1_witness_fin_two :
       (grad_i : Fin 2 → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
       (hess_i : Fin 2 → EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ)
       (N_H_seq : ℕ → Finset (Fin 2)),
-      params.c = 1 / 2 ∧ params.eta_bar = 1 / 2 ∧ params.tau = 1 / 2 ∧
-      params.kappa_gamma = 1 / 2 ∧ params.gamma_0 = 1 ∧ params.t_max = 1 ∧
+      params.c = 1 / 2 ∧ params.etaBar = 1 / 2 ∧ params.tau = 1 / 2 ∧
+      params.kappaGamma = 1 / 2 ∧ params.gamma0 = 1 ∧ params.tMax = 1 ∧
       f_i 0 ≠ f_i 1 ∧
       (∀ i : Fin 2, SmoothStronglyConvexObjective (f_i i) (grad_i i) (hess_i i) 1 3) ∧
       SmoothStronglyConvexObjective
@@ -880,14 +883,14 @@ theorem finiteSum_algorithm5_1_witness_fin_two :
           res.2 = subsampledGrad 2 grad_i (N_g_seq res.1) 0) ∧
       (let g := finiteSumGrad 2 grad_i 0
        let upd := finiteSumStepUpdate params (finiteSumObjective 2 f_i) 0 g (-g) (1 / 4)
-       0 < upd.2 ∧ upd.2 ≤ params.t_max ∧ upd.2 = params.tau⁻¹ * (1 / 4)) := by
+       0 < upd.2 ∧ upd.2 ≤ params.tMax ∧ upd.2 = params.tau⁻¹ * (1 / 4)) := by
   let params : FiniteSumParams :=
     { c := 1 / 2
-      eta_bar := 1 / 2
+      etaBar := 1 / 2
       tau := 1 / 2
-      kappa_gamma := 1 / 2
-      gamma_0 := 1
-      t_max := 1
+      kappaGamma := 1 / 2
+      gamma0 := 1
+      tMax := 1
       hc_pos := by norm_num
       hc_lt := by norm_num
       heta_pos := by norm_num
@@ -969,7 +972,7 @@ theorem finiteSum_algorithm5_1_witness_fin_two :
   have hstep :
       let g := finiteSumGrad 2 grad_i 0
       let upd := finiteSumStepUpdate params (finiteSumObjective 2 f_i) 0 g (-g) (1 / 4)
-      0 < upd.2 ∧ upd.2 ≤ params.t_max ∧ upd.2 = params.tau⁻¹ * (1 / 4) := by
+      0 < upd.2 ∧ upd.2 ≤ params.tMax ∧ upd.2 = params.tau⁻¹ * (1 / 4) := by
     dsimp only
     set g := finiteSumGrad 2 grad_i 0
     have hsuff : finiteSumObjective 2 f_i (0 + (1 / 4 : ℝ) • (-g)) ≤

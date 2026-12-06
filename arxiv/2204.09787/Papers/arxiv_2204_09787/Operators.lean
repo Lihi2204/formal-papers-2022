@@ -23,8 +23,7 @@ This module formalizes the two-step observation density, bridge-weighted kernel
 $\mathcal{B}^\theta_{h, a}$, and minimax integral operators $\mathbb{F}^\theta_{h, a}$ and
 $\mathbb{V}^\theta_{h, a}$ on $\mathcal{O}^3$, together with their $L^\infty \to L^\infty$
 sup-norm bound, $L^1 \to L^1$ operator-norm bound, and duality relation from Cai, Yang, and Wang
-(`arXiv:2204.09787v1`). See `Papers/arxiv_2204_09787/EstEq.lean` for `esteq-lemma-g`,
-`esteq-lemma`, and `vop-lemma`.
+(`arXiv:2204.09787v1`). See `Papers/arxiv_2204_09787/EstEq.lean` for Lemmas C.1, 3.3, and E.3.
 
 ## Main declarations
 
@@ -46,9 +45,9 @@ sup-norm bound, $L^1 \to L^1$ operator-norm bound, and duality relation from Cai
 
 ## Source correspondence
 
-* `body.tex` §3.2 (, equation `\eqref{fopdef}`).
-* `appendix.tex` §C.3 (proof of `esteq-lemma-g`), §E.2 (equation `\eqref{vopdef}`), and §E.3
-  (duality `\eqref{22510619}` and $L^1$ bound `\eqref{22510837}`).
+* `body.tex` §3.2 (`(3.13)`).
+* `appendix.tex` §C.3 (proof of Lemma C.1), §E.2 (`(E.6)`), and §F.3
+  (duality `(F.17)` and $L^1$ bound `(F.18)`).
 
 ## Formalization Notes
 
@@ -100,8 +99,7 @@ lemma twoStepObsDensity_nonneg (θ : Θ) (h : ℕ) (a : A) (s : S) (o₁ o₂ : 
     (integral_nonneg fun s' ↦ mul_nonneg (M.trans_nonneg θ h s' s a)
       (M.emit_nonneg θ (h + 1) o₂ s'))
 
-/-- Kernel $\mathcal{B}^\theta_{h, a}(o_h, \tilde{o}_h, \tilde{o}_{h+1})$ defined in
-`b-func-def`. -/
+/-- Kernel $\mathcal{B}^\theta_{h, a}(o_h, \tilde{o}_h, \tilde{o}_{h+1})$ defined in `(3.6)`. -/
 def bridgeKernelB (A2 : M.HasInvertibleEmission A1)
     (θ : Θ) (h : ℕ) (a : A) (o o₁ o₂ : O) : ℝ :=
   ∫ s, M.twoStepObsDensity θ h a s o₁ o₂ * A2.Z θ h s o ∂M.μS
@@ -280,25 +278,14 @@ private lemma lintegral_abs_bridgeKernelB_le (A2 : M.HasInvertibleEmission A1)
     rw [← ofReal_integral_eq_lintegral_ofReal hint_Z (ae_of_all _ fun _ ↦ abs_nonneg _)]
     exact ENNReal.ofReal_le_ofReal (A2.l1_Z_le θ h o)
   calc ∫⁻ p : O × O, ENNReal.ofReal |M.bridgeKernelB A2 θ h a o p.1 p.2| ∂(M.μO.prod M.μO)
-      ≤ ∫⁻ p : O × O, ENNReal.ofReal
-          (∫ s, M.twoStepObsDensity θ h a s p.1 p.2 * |A2.Z θ h s o| ∂M.μS)
-          ∂(M.μO.prod M.μO) := by
-        refine lintegral_mono fun p ↦ ENNReal.ofReal_le_ofReal ?_
-        rw [bridgeKernelB_apply]
-        refine (abs_integral_le_integral_abs).trans ?_
-        refine le_of_eq (integral_congr_ae (ae_of_all _ fun s ↦ ?_))
-        dsimp only
-        rw [abs_mul, abs_of_nonneg (M.twoStepObsDensity_nonneg θ h a s p.1 p.2)]
-    _ ≤ ∫⁻ p : O × O, ∫⁻ s : S,
+      ≤ ∫⁻ p : O × O, ∫⁻ s : S,
           ENNReal.ofReal (M.twoStepObsDensity θ h a s p.1 p.2 * |A2.Z θ h s o|) ∂M.μS
           ∂(M.μO.prod M.μO) := by
         refine lintegral_mono fun p ↦ ?_
-        by_cases hint_p : Integrable
-            (fun s ↦ M.twoStepObsDensity θ h a s p.1 p.2 * |A2.Z θ h s o|) M.μS
-        · rw [ofReal_integral_eq_lintegral_ofReal hint_p (ae_of_all _ fun s ↦
-            mul_nonneg (M.twoStepObsDensity_nonneg θ h a s p.1 p.2) (abs_nonneg _))]
-        · rw [integral_undef hint_p, ENNReal.ofReal_zero]
-          exact zero_le
+        rw [bridgeKernelB_apply, ← Real.eNorm_eq_ofReal_abs]
+        refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun s ↦ ?_)
+        rw [Real.eNorm_eq_ofReal_abs, abs_mul,
+          abs_of_nonneg (M.twoStepObsDensity_nonneg θ h a s p.1 p.2)]
     _ = ∫⁻ q : (O × O) × S,
           ENNReal.ofReal (M.twoStepObsDensity θ h a q.2 q.1.1 q.1.2 * |A2.Z θ h q.2 o|)
           ∂((M.μO.prod M.μO).prod M.μS) :=
@@ -336,8 +323,8 @@ lemma integrable_bridgeKernelB (A2 : M.HasInvertibleEmission A1)
     lt_of_le_of_lt (M.lintegral_abs_bridgeKernelB_le A2 θ h a o) ENNReal.ofReal_lt_top
   simpa [hasFiniteIntegral_iff_eNorm, Real.eNorm_eq_ofReal_abs] using hlt
 
-/-- Sup-norm bound $\|\mathbb{F}^\theta_{h, a}\|_{\infty \to \infty} \le \gamma$ (`esteq-lemma`,
-`esteq-lemma-g`). -/
+/-- Sup-norm bound $\|\mathbb{F}^\theta_{h, a}\|_{\infty \to \infty} \le \gamma$
+(Lemmas 3.3 and C.1). -/
 theorem fOp_abs_le (A2 : M.HasInvertibleEmission A1) (θ : Θ) (h : ℕ) (a : A)
     {f : O × O × O → ℝ} (hf_meas : Measurable f) {B : ℝ} (hf_bdd : ∀ y, |f y| ≤ B)
     (x : O × O × O) :
@@ -371,7 +358,7 @@ theorem fOp_abs_le (A2 : M.HasInvertibleEmission A1) (θ : Θ) (h : ℕ) (a : A)
     _ = A2.γ * B := mul_comm _ _
 
 /-- $L^1(\mu_{\mathcal{O}}^3)$ operator-norm bound
-$\|\mathbb{V}^\theta_{h, a}\rho\|_1 \le \gamma \|\rho\|_1$ (`vop-lemma`). -/
+$\|\mathbb{V}^\theta_{h, a}\rho\|_1 \le \gamma \|\rho\|_1$ (Lemma E.3). -/
 theorem vOp_l1_norm_le (A2 : M.HasInvertibleEmission A1) (θ : Θ) (h : ℕ) (a : A)
     {ρ : O × O × O → ℝ} (hρ_meas : Measurable ρ) (hρ_int : Integrable ρ M.muO3) :
     Integrable (M.vOp A2 θ h a ρ) M.muO3 ∧
@@ -470,37 +457,11 @@ theorem vOp_l1_norm_le (A2 : M.HasInvertibleEmission A1) (θ : Θ) (h : ℕ) (a 
     have hm_x : Measurable (fun p : O × O ↦
         ENNReal.ofReal |M.bridgeKernelB A2 θ h a p.1 x.2.1 x.2.2 * ρ (x.1, p.1, p.2)|) :=
       hm_abs.comp (measurable_const.prodMk measurable_id)
-    rw [MeasureTheory.lintegral_prod _ hm_x.aemeasurable]
-    by_cases h1 : Integrable (fun o_h ↦ ∫ o_next,
-        M.bridgeKernelB A2 θ h a o_h x.2.1 x.2.2 * ρ (x.1, o_h, o_next) ∂M.μO) M.μO
-    · have h_step1 : ENNReal.ofReal |M.vOp A2 θ h a ρ x| ≤ ∫⁻ o_h : O, ENNReal.ofReal |∫ o_next,
-          M.bridgeKernelB A2 θ h a o_h x.2.1 x.2.2 * ρ (x.1, o_h, o_next) ∂M.μO| ∂M.μO := by
-        calc ENNReal.ofReal |M.vOp A2 θ h a ρ x|
-            ≤ ENNReal.ofReal (∫ o_h, |∫ o_next,
-                M.bridgeKernelB A2 θ h a o_h x.2.1 x.2.2 * ρ (x.1, o_h, o_next) ∂M.μO|
-                ∂M.μO) := by
-              refine ENNReal.ofReal_le_ofReal ?_
-              rw [vOp_apply]
-              exact abs_integral_le_integral_abs
-          _ = ∫⁻ o_h : O, ENNReal.ofReal |∫ o_next,
-                M.bridgeKernelB A2 θ h a o_h x.2.1 x.2.2 * ρ (x.1, o_h, o_next) ∂M.μO|
-                ∂M.μO :=
-              ofReal_integral_eq_lintegral_ofReal h1.abs (ae_of_all _ fun _ ↦ abs_nonneg _)
-      refine h_step1.trans (lintegral_mono fun o_h ↦ ?_)
-      by_cases h2 : Integrable (fun o_next ↦
-          M.bridgeKernelB A2 θ h a o_h x.2.1 x.2.2 * ρ (x.1, o_h, o_next)) M.μO
-      · calc ENNReal.ofReal |∫ o_next,
-              M.bridgeKernelB A2 θ h a o_h x.2.1 x.2.2 * ρ (x.1, o_h, o_next) ∂M.μO|
-            ≤ ENNReal.ofReal (∫ o_next,
-                |M.bridgeKernelB A2 θ h a o_h x.2.1 x.2.2 * ρ (x.1, o_h, o_next)| ∂M.μO) :=
-              ENNReal.ofReal_le_ofReal abs_integral_le_integral_abs
-          _ = ∫⁻ o_next : O, ENNReal.ofReal
-                |M.bridgeKernelB A2 θ h a o_h x.2.1 x.2.2 * ρ (x.1, o_h, o_next)| ∂M.μO :=
-              ofReal_integral_eq_lintegral_ofReal h2.abs (ae_of_all _ fun _ ↦ abs_nonneg _)
-      · rw [integral_undef h2, abs_zero, ENNReal.ofReal_zero]
-        exact zero_le
-    · rw [vOp_apply, integral_undef h1, abs_zero, ENNReal.ofReal_zero]
-      exact zero_le
+    rw [MeasureTheory.lintegral_prod _ hm_x.aemeasurable, vOp_apply, ← Real.eNorm_eq_ofReal_abs]
+    refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun o_h ↦ ?_)
+    rw [Real.eNorm_eq_ofReal_abs, ← Real.eNorm_eq_ofReal_abs]
+    refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun o_next ↦ ?_)
+    rw [Real.eNorm_eq_ofReal_abs]
   have hint_v : Integrable (M.vOp A2 θ h a ρ) M.muO3 := by
     refine ⟨hmeas_v.aestronglyMeasurable, ?_⟩
     have hlt : ∫⁻ x : O × O × O, ENNReal.ofReal |M.vOp A2 θ h a ρ x| ∂M.muO3 < ∞ :=
@@ -513,8 +474,8 @@ theorem vOp_l1_norm_le (A2 : M.HasInvertibleEmission A1) (θ : Θ) (h : ℕ) (a 
   exact ENNReal.ofReal_le_ofReal_iff
     (mul_nonneg A2.γ_pos.le (integral_nonneg fun _ ↦ abs_nonneg _)) |>.mp h_outer_lint
 
-/-- Duality between $\mathbb{V}^\theta_{h, a}$ and $\mathbb{F}^\theta_{h, a}$ (`vop-lemma`,
-eq. `22510619`). -/
+/-- Duality between $\mathbb{V}^\theta_{h, a}$ and $\mathbb{F}^\theta_{h, a}$ (Lemma E.3,
+`(F.17)`). -/
 theorem integral_mul_vOp_eq_fOp (A2 : M.HasInvertibleEmission A1) (θ : Θ) (h : ℕ) (a : A)
     {f ρ : O × O × O → ℝ} (hf_meas : Measurable f) {B : ℝ} (hf_bdd : ∀ y, |f y| ≤ B)
     (hρ_meas : Measurable ρ) (hρ_int : Integrable ρ M.muO3) :

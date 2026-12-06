@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruigang Wang, Armaghan Zafar, Ian R.
    Manchester, "Model Predictive Control of Spreading Processes via Sparse Resource Allocation",
-   arXiv:2210.15798, https://arxiv.org/abs/2210.15798. Original paper copyright (c) 2022 the
+   arXiv:2210.15798v1, https://arxiv.org/abs/2210.15798. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,26 +24,27 @@ import Mathlib.Tactic.Ring
 /-!
 # Spectral Radius Monotonicity, Neumann Resolvent, and Stabilizing Rate Set
 
-This module formalizes Assumptions 1--2, risk finiteness, and the Lyapunov stability condition
-`eq:stability` of Section III-B (`theory.tex:64-95`, `proof.tex:162, 182-190`) of Wang, Zafar,
-and Manchester (`arXiv:2210.15798`):
+This module formalizes Assumptions 5 and 7, risk finiteness, and the Lyapunov stability condition
+Eq. (17) of Section III-B (`theory.tex:64-95`, `proof.tex:162, 182-190`) of Wang, Zafar,
+and Manchester (`arXiv:2210.15798v1`):
 
 ## Main declarations
 - `SatisfiesAssumption1`: spectral radius condition `\alpha \rho(\overline{A}) < 1`
-  (`asmp:1`).
+  (Assumption 5, `theory.tex:64-66`).
 - `realSpectralRadius_le_of_entrywiseLe`, `inv_one_sub_smul_nonneg`, `inv_one_sub_smul_mono`:
   elementwise monotonicity of the spectral radius and nonnegative Neumann resolvent
   `(I - \alpha A)^{-1} = \sum_{k=0}^\infty (\alpha A)^k`.
 - `linRisk_finite_of_assumption1`: finiteness of the infinite-horizon discounted outbreak risk
-  under `SatisfiesAssumption1`.
+  under `SatisfiesAssumption1` (Remark 6, `theory.tex:68-71`).
 - `SatisfiesAssumption2`, `stabilizingSet_convex`, `resourceCost_convexOn_stabilizingSet`,
-  `stabilizingSet_forward_invariant`, `stabilizingSet_lyapunov_pos`: convexity of `\mathcal{A}`
-  and `\Gamma(\overline{A}, \cdot)`, forward invariance, and strict Lyapunov inequality
-  `C - (1 - \alpha) C (I - \alpha A)^{-1} > 0` on the stabilizing rate set `\mathcal{A}`.
+  `stabilizingSet_forward_invariant`, `stabilizingSet_lyapunov_pos`: Assumption 7
+  (`theory.tex:73-78`), convexity of `\mathcal{A}` and `\Gamma(\overline{A}, \cdot)`
+  (Remark 10, `theory.tex:93-95`), forward invariance, and strict Lyapunov inequality
+  `C - (1 - \alpha) C (I - \alpha A)^{-1} > 0` (Remark 8, `theory.tex:80-86`).
 
 ## Source correspondence
 - `theory.tex`.
-- `proof.tex` (, lines 162 and 182--190).
+- `proof.tex` (lines 162 and 182--190).
 
 ## Formalization Notes
 - None.
@@ -59,8 +60,9 @@ section SpectralAndResolvent
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **Assumption 1** (`theory.tex:64-66`, ): the discount factor `\alpha` and
+/-- **Assumption 5** (`theory.tex:64-66`): the discount factor `\alpha` and
 unmodified transition matrix `\overline{A}` satisfy `\alpha \rho(\overline{A}) < 1`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesAssumption1 (E : Finset (ι × ι)) (h : ℝ) (β_high : ι → ι → ℝ)
     (δ_low : ι → ℝ) (α : ℝ) : Prop :=
   α * (sysMatrix E h β_high δ_low).realSpectralRadius < 1
@@ -262,6 +264,7 @@ lemma summable_pow_entry_of_realSpectralRadius_lt_one [DecidableEq ι] {M : Matr
   exact ⟨hsum, hsum.tendsto_atTop_zero⟩
 
 /-- Entrywise Neumann series matrix `\sum_{k=0}^\infty M^k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def neumannSeries [DecidableEq ι] (M : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun i j ↦ ∑' k : ℕ, (M ^ k) i j
 
@@ -392,7 +395,7 @@ lemma inv_one_sub_smul_mono [DecidableEq ι] {E : Finset (ι × ι)} (hE : ∀ e
     (fun k ↦ (matrix_pow_entrywiseLe hM₁ hM₁₂ k).2 i j)
     (summable_pow_entry_of_realSpectralRadius_lt_one hM₂ hr₂ i j).1
 
-/-- **Remark after Assumption 1** (`theory.tex:68-71`): under `SatisfiesAssumption1`, the
+/-- **Remark 6** (`theory.tex:68-71`): under `SatisfiesAssumption1`, the
 infinite-horizon discounted risk of the linearized spreading process (and hence also of the
 nonlinear spreading process) is summable and bounded above by
 `C (I - \alpha \overline{A})^{-1} x(0)`. -/
@@ -466,8 +469,9 @@ section StabilizingSetProperties
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **Assumption 2** (`theory.tex:73-78`, ): the stabilizing rate set `\mathcal{A}`
+/-- **Assumption 7** (`theory.tex:73-78`): the stabilizing rate set `\mathcal{A}`
 is nonempty. -/
+@[nolint defsWithUnderscore]
 def SatisfiesAssumption2 (E : Finset (ι × ι)) (β_low β_high : ι → ι → ℝ)
     (δ_low δ_high c : ι → ℝ) : Prop :=
   (stabilizingSet E β_low β_high δ_low δ_high c).Nonempty
@@ -535,7 +539,7 @@ theorem stabilizingSet_convex (E : Finset (ι × ι)) (β_low β_high : ι → �
       linarith [show a * (c j * δ₁ j) + b * (c j * δ₂ j) = c j * (a * δ₁ j + b * δ₂ j) by ring]
 
 /-- Convexity of the resource cost `\Gamma(\overline{A}, \cdot)` on `\mathcal{A}`
-(`theory.tex:94`, Remark 1): for nonnegative weights `W`, `(\beta, \delta) \mapsto
+(`theory.tex:94`, Remark 10): for nonnegative weights `W`, `(\beta, \delta) \mapsto
 \Gamma(\overline{A}, (\beta, \delta))` is convex on `stabilizingSet`. -/
 theorem resourceCost_convexOn_stabilizingSet {E : Finset (ι × ι)}
     {h : ℝ} {W : ι → ι → ℝ} (hW : ∀ i j : ι, (i = j ∨ (i, j) ∈ E) → 0 ≤ W i j)
@@ -628,7 +632,7 @@ lemma low_mem_stabilizingSet_of_assumption2 {E : Finset (ι × ι)} {h : ℝ}
   exact stabilizingSet_forward_invariant hc hA (isAdmissibleRate_low hb)
     (fun e he ↦ (hA'.1.1 e he).1) (fun i ↦ (hA'.1.2.2 i).2)
 
-/-- **Lyapunov inequality on `\mathcal{A}`** (`eq:stability`, `theory.tex:82-86`,
+/-- **Lyapunov inequality on `\mathcal{A}`** (Eq. (17), `theory.tex:82-86`,
 `proof.tex:182-190`): for any `(\beta, \delta) \in \mathcal{A}` and `0 < \alpha`, the stationary
 priority vector `p = C (I - \alpha A)^{-1}` satisfies `C - (1 - \alpha) p > 0` componentwise. -/
 theorem stabilizingSet_lyapunov_pos [DecidableEq ι] {E : Finset (ι × ι)}

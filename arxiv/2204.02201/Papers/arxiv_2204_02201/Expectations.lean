@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Geyang Wang, Qi Wang, "On the size
-   distribution of Levenshtein balls with radius one", arXiv:2204.02201 (v1),
-   https://arxiv.org/abs/2204.02201. Original paper copyright (c) 2022 the author(s), licensed
+   distribution of Levenshtein balls with radius one", arXiv:2204.02201 (2024-02-23 revision),
+   https://arxiv.org/abs/2204.02201. Original paper copyright (c) 2022–2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,14 +23,14 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 2 (Lemma 2.2, Lemma 2.6, Theorem 2.8, Doob martingales, and
 Theorem 2.9) of Geyang Wang and Qi Wang, *"On the size distribution of the fixed-length
-Levenshtein balls with radius one"* (`arXiv:2204.02201v1`):
+Levenshtein balls with radius one"* (`arXiv:2204.02201`, 2024-02-23 revision):
 
 1. **Uniform and conditional expectations on $\mathbb{Z}_m^n$ (`uniformExpect`,
    `condUniformExpectFirst`, `condUniformExpectLast`, `joinPrefixSuffix`)**:
    finite-sum uniform averages $m^{-n}\sum_{\boldsymbol{x} \in \mathbb{Z}_m^n} g(\boldsymbol{x})$,
    conditioning on the first symbol $x_1$, conditioning on the last symbol $x_n$, and conditioning
    on an arbitrary prefix $\boldsymbol{x}_{[1, i]}$.
-2. **Lemma 2.2 (, `expect_firstAltLen`, `condExpect_firstAltLen`,
+2. **Lemma 2.2 (`expect_firstAltLen`, `condExpect_firstAltLen`,
    `expect_lastAltLen`, `condExpect_lastAltLen`)**:
    for integers $n > 0$ and $m > 1$,
    $$\mathbb{E}[h(\boldsymbol{x})] = \mathbb{E}[h(\boldsymbol{x}) \mid x_1 = a]
@@ -41,7 +41,7 @@ Levenshtein balls with radius one"* (`arXiv:2204.02201v1`):
    closed-form expectations of $\sum_{i=1}^{a(\boldsymbol{x})} s_i$, $a(\boldsymbol{x})$,
    $\rho(\boldsymbol{x})$, $\sum_{i=1}^{a(\boldsymbol{x})} s_i^2$ (with the corrected $+2/m^n$
    term of Remark 2.7), and $|L_1(\boldsymbol{x})|$ (Eq. (5)).
-4. **Doob martingale and Theorem 2.9 (, `wordPrefixFiltration`,
+4. **Doob martingale and Theorem 2.9 (Azuma's inequality, `wordPrefixFiltration`,
    `uniformWordMeasure`, `wordDoobMartingale`, `martingale_wordDoobMartingale`,
    `azuma_inequality_ge`, `azuma_inequality_le`)**:
    the canonical prefix filtration $\mathcal{F}_i = \sigma(X_1, \dots, X_i)$ and uniform
@@ -75,7 +75,7 @@ Levenshtein balls with radius one"* (`arXiv:2204.02201v1`):
 * `fllball_arxiv.tex`, Section 2, lines 122–162 and 195–256.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_02201
 
@@ -86,6 +86,7 @@ open scoped NNReal ENNReal
 
 /-- The uniform expectation $\mathbb{E}_{\boldsymbol{x} \in \mathbb{Z}_m^n}[g(\boldsymbol{x})] =
 m^{-n} \sum_{\boldsymbol{x} \in \mathbb{Z}_m^n} g(\boldsymbol{x})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def uniformExpect {m n : ℕ} (g : Word m n → ℝ) : ℝ :=
   (∑ x : Word m n, g x) / ((m : ℝ) ^ n)
 
@@ -96,6 +97,7 @@ theorem uniformExpect_def {m n : ℕ} (g : Word m n → ℝ) :
 
 /-- Conditional expectation $\mathbb{E}_{\boldsymbol{x} \in \mathbb{Z}_m^n}[g(\boldsymbol{x}) \mid
 x_1 = a]$ given the first symbol $x_0 = a$ ($n \ge 1$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def condUniformExpectFirst {m n : ℕ} (hn : 0 < n) (g : Word m n → ℝ) (a : Fin m) :
     ℝ :=
   (∑ x ∈ (Finset.univ : Finset (Word m n)).filter (fun x ↦ x ⟨0, hn⟩ = a), g x) /
@@ -103,6 +105,7 @@ noncomputable def condUniformExpectFirst {m n : ℕ} (hn : 0 < n) (g : Word m n 
 
 /-- Conditional expectation $\mathbb{E}_{\boldsymbol{x} \in \mathbb{Z}_m^n}[g(\boldsymbol{x}) \mid
 x_n = a]$ given the last symbol $x_{n-1} = a$ ($n \ge 1$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def condUniformExpectLast {m n : ℕ} (hn : 0 < n) (g : Word m n → ℝ) (a : Fin m) :
     ℝ :=
   (∑ x ∈ (Finset.univ : Finset (Word m n)).filter (fun x ↦ x ⟨n - 1, by omega⟩ = a), g x) /
@@ -140,6 +143,7 @@ theorem sum_word_snoc {m n : ℕ} {M : Type*} [AddCommMonoid M] (g : Word m (n +
 
 /-- Reassembling a prefix `u : Word m i` and suffix `v : Word m (n - i)` (for `i ≤ n`) into a word
 of length `n`. -/
+@[expose, nolint defsWithUnderscore]
 def joinPrefixSuffix {m n i : ℕ} (hi : i ≤ n) (u : Word m i) (v : Word m (n - i)) : Word m n :=
   fun k ↦ if hk : k.1 < i then u ⟨k.1, hk⟩ else v ⟨k.1 - i, by omega⟩
 
@@ -459,7 +463,7 @@ lemma sum_filter_coord_eq_of_perm_invariant {m n : ℕ} {g : Word m n → ℕ}
   simp_rw [hconst]
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
 
-/-- **Lemma 2.2 (, Eq. (1), unconditional expectation)**: for integers
+/-- **Lemma 2.2 (Eq. (1), unconditional expectation)**: for integers
 $n > 0$ and $m > 1$,
 $$\underset{\boldsymbol{x} \in \mathbb{Z}_m^n}{\mathbb{E}}[h(\boldsymbol{x})]
   = 2 - \frac{1}{m^{n-1}}.$$ -/
@@ -476,7 +480,7 @@ theorem expect_firstAltLen {m n : ℕ} (hm : 1 < m) (hn : 0 < n) :
   rw [h1, hpow]
   field_simp
 
-/-- **Lemma 2.2 (, Eq. (1), conditional expectation given $x_1 = a$)**:
+/-- **Lemma 2.2 (Eq. (1), conditional expectation given $x_1 = a$)**:
 for integers $n > 0$, $m > 1$, and any symbol $a \in \mathbb{Z}_m$,
 $$\underset{\boldsymbol{x} \in \mathbb{Z}_m^n}{\mathbb{E}}[h(\boldsymbol{x}) \mid x_1 = a]
  = \underset{\boldsymbol{x} \in \mathbb{Z}_m^n}{\mathbb{E}}[h(\boldsymbol{x})]
@@ -500,7 +504,7 @@ theorem condExpect_firstAltLen {m n : ℕ} (hm : 1 < m) (hn : 0 < n) (a : Fin m)
     field_simp
   exact ⟨heq, heq.trans (expect_firstAltLen hm hn)⟩
 
-/-- **Lemma 2.2 (, Eq. (2), unconditional expectation)**: for integers
+/-- **Lemma 2.2 (Eq. (2), unconditional expectation)**: for integers
 $n > 0$ and $m > 1$,
 $$\underset{\boldsymbol{x} \in \mathbb{Z}_m^n}{\mathbb{E}}[t(\boldsymbol{x})]
   = 2 - \frac{1}{m^{n-1}}.$$ -/
@@ -517,7 +521,7 @@ theorem expect_lastAltLen {m n : ℕ} (hm : 1 < m) (hn : 0 < n) :
   rw [h1, hpow]
   field_simp
 
-/-- **Lemma 2.2 (, Eq. (2), conditional expectation given $x_n = a$)**:
+/-- **Lemma 2.2 (Eq. (2), conditional expectation given $x_n = a$)**:
 for integers $n > 0$, $m > 1$, and any symbol $a \in \mathbb{Z}_m$,
 $$\underset{\boldsymbol{x} \in \mathbb{Z}_m^n}{\mathbb{E}}[t(\boldsymbol{x}) \mid x_n = a]
  = \underset{\boldsymbol{x} \in \mathbb{Z}_m^n}{\mathbb{E}}[t(\boldsymbol{x})]
@@ -802,7 +806,7 @@ theorem sum_card_altSubsegments3_eq {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
       ring
     linarith
 
-/-- **Lemma 2.6(1) (, first equation)**: for integers
+/-- **Lemma 2.6(1) (first equation)**: for integers
 $m, n > 1$,
 $$\underset{\boldsymbol{x} \in \mathbb{Z}_m^n}{\mathbb{E}}\!\left[
   \sum_{i=1}^{a(\boldsymbol{x})} s_i\right]
@@ -834,7 +838,7 @@ theorem expect_sumAltSegLen {m n : ℕ} (hm : 1 < m) (hn : 1 < n) :
   rw [hsum, hpow]
   field_simp
 
-/-- **Lemma 2.6(3) (, third equation)**: for integers
+/-- **Lemma 2.6(3) (third equation)**: for integers
 $m, n > 1$,
 $$\underset{\boldsymbol{x} \in \mathbb{Z}_m^n}{\mathbb{E}}[\rho(\boldsymbol{x})]
  = n - \frac{n - 1}{m}.$$ -/
@@ -859,7 +863,7 @@ theorem expect_numRuns {m n : ℕ} (hm : 1 < m) (hn : 1 < n) :
   field_simp
   ring
 
-/-- **Lemma 2.6(2) (, second equation)**: for integers
+/-- **Lemma 2.6(2) (second equation)**: for integers
 $m, n > 1$,
 $$\underset{\boldsymbol{x} \in \mathbb{Z}_m^n}{\mathbb{E}}[a(\boldsymbol{x})]
  = 1 + \frac{(n - 2)(m - 1)(m - 2)}{m^2} + \frac{n - 1}{m}.$$ -/
@@ -912,7 +916,7 @@ theorem expect_card_altSubsegments3 {m n : ℕ} (hm : 1 < m) (hn : 0 < n) :
   field_simp
   ring
 
-/-- **Lemma 2.6(4) (, Eq. (4) )**: for
+/-- **Lemma 2.6(4) (Eq. (4))**: for
 integers $m, n > 1$,
 $$\underset{\boldsymbol{x} \in \mathbb{Z}_m^n}{\mathbb{E}}\!\left[
   \sum_{i=1}^{a(\boldsymbol{x})} s_i^2\right]
@@ -945,7 +949,7 @@ theorem expect_sumAltSegLenSq {m n : ℕ} (hm : 1 < m) (hn : 1 < n) :
   field_simp
   ring
 
-/-- **Theorem 2.8 (, Eq. (5) )**: for integers
+/-- **Theorem 2.8 (Eq. (5))**: for integers
 $m, n > 1$,
 $$\underset{\boldsymbol{x} \in \mathbb{Z}_m^n}{\mathbb{E}}[|L_1(\boldsymbol{x})|]
  = n^2 \left(m + \frac{1}{m} - 2\right) + 2 - \frac{n}{m}
@@ -977,9 +981,9 @@ theorem expect_card_fllBall_one {m n : ℕ} (hm : 1 < m) (hn : 1 < n) :
   field_simp
   ring
 
-/-! ### 4. Doob Martingale and Theorem 2.9 (, Azuma's Inequality) -/
+/-! ### 4. Doob Martingale and Theorem 2.9 (Azuma's Inequality) -/
 
-/-- **Theorem 2.9 (, Azuma's inequality, upper tail)**: let $Z_0, Z_1, \dots,
+/-- **Theorem 2.9 (Azuma's inequality, upper tail)**: let $Z_0, Z_1, \dots,
 Z_n$ be a martingale on a probability space $(\Omega, \mathcal{F}, \mu)$ such that
 $|Z_i - Z_{i-1}| \le c_{i-1}$ $\mu$-a.e. for each $1 \le i \le n$. Then for every $\lambda > 0$,
 $$\Pr(Z_n - Z_0 \ge \lambda) \le
@@ -993,7 +997,7 @@ theorem azuma_inequality_ge {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measur
       Real.exp (-lam ^ 2 / (2 * ∑ k ∈ Finset.range n, (c k : ℝ) ^ 2)) :=
   hZ.supermartingale.measureReal_sub_ge_le_exp n hbound hlam.le
 
-/-- **Theorem 2.9 (, Azuma's inequality, lower tail)**: let $Z_0, Z_1, \dots,
+/-- **Theorem 2.9 (Azuma's inequality, lower tail)**: let $Z_0, Z_1, \dots,
 Z_n$ be a martingale on a probability space $(\Omega, \mathcal{F}, \mu)$ such that
 $|Z_i - Z_{i-1}| \le c_{i-1}$ $\mu$-a.e. for each $1 \le i \le n$. Then for every $\lambda > 0$,
 $$\Pr(Z_n - Z_0 \le -\lambda) \le
@@ -1008,6 +1012,7 @@ theorem azuma_inequality_le {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measur
   hZ.submartingale.measureReal_sub_le_neg_le_exp n hbound hlam.le
 
 /-- The uniform probability measure on `Word m n`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def uniformWordMeasure (m n : ℕ) : Measure (Word m n) :=
   (((m : ℝ≥0∞) ^ n)⁻¹) • (Measure.count : Measure (Word m n))
 
@@ -1042,6 +1047,7 @@ theorem uniformWordMeasure_real_apply {m n : ℕ} (S : Set (Word m n)) [Decidabl
     ENNReal.toReal_natCast, ENNReal.toReal_natCast, div_eq_inv_mul]
 
 /-- The prefix filtration $\mathcal{F}_i = \sigma(X_1, \dots, X_{\min(i, n)})$ on `Word m n`. -/
+@[expose, nolint defsWithUnderscore]
 def wordPrefixFiltration (m n : ℕ) :
     Filtration ℕ (by infer_instance : MeasurableSpace (Word m n)) where
   seq i := MeasurableSpace.comap
@@ -1067,6 +1073,7 @@ def wordPrefixFiltration (m n : ℕ) :
 \mathbb{E}_{\boldsymbol{y} \in \mathbb{Z}_m^n}[g(\boldsymbol{y}) \mid
   \boldsymbol{y}_{[1, \min(i, n)]} = \boldsymbol{x}_{[1, \min(i, n)]}]$
 associated with a function `g : Word m n → ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def wordDoobMartingale {m n : ℕ} (g : Word m n → ℝ) (i : ℕ) (x : Word m n) : ℝ :=
   let i' := min i n
   (∑ y ∈ (Finset.univ : Finset (Word m n)).filter

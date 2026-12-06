@@ -33,10 +33,13 @@ Ju–Li–Qiao (`arXiv:2203.06829v2`), proved under standard Lean axioms.
   `exists_sESAV2_truncation_bound_on_open`, `exists_sESAV2_truncation_bound`,
   `exists_decayingMode_sESAV2_truncation_witness`.
 
-## Source correspondence & errata
+## Source correspondence
 
-* `sESAV_MBP_rev1.tex`:  (lines 1540–1567) and
-   (lines 1568–1573). Source discrepancies: None.
+* `sESAV_MBP_rev1.tex`: Section 3.2.2 (lines 1540–1567 and lines 1568–1573).
+
+## Formalization Notes
+
+None.
 -/
 
 public section

@@ -1,11 +1,11 @@
-# Formalization of `arXiv:2211.10835` in Lean 4
+# Formalization of `arXiv:2211.10835v1` in Lean 4
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies between the compiled LaTeX source of
 Ionuț-Gabriel Farcaș, Benjamin Peherstorfer, Frank Jenko, Tobias Neckel, and Hans-Joachim Bungartz,
 *Context-aware learning of hierarchies of low-fidelity models for multi-fidelity uncertainty
-quantification* (`arXiv:2211.10835`, v1, submitted 2022-11-19), and the Lean 4 formalization in
+quantification* (`arXiv:2211.10835v1`, submitted 2022-11-19), and the Lean 4 formalization in
 `Papers/arxiv_2211_10835/`.
 
 ### 1. Summation Index Typo in Remaining Budget $p_{k-1}$ (Eq. (3.12), affecting Lemma 1)
@@ -68,13 +68,25 @@ quantification* (`arXiv:2211.10835`, v1, submitted 2022-11-19), and the Lean 4 f
   the numerical values $\kappa_1 = 2.0061 \times 10^{-5}$ and $\kappa_2 = 2.1227 \times 10^{-4}$
   used in Figure 5. `MultiModel.lean` uses these exact numerical constants and the stage-2 index
   $\hat{c}_{a,2} = \kappa_2 c_{a,2}$.
+- **Stage-3 constant labels and printed residual (Section 4.2.6)**: In the ASDEX Upgrade DNN
+  discussion (adding the DNN after the coarse-grid model $f^{(1)}$ with $\rho_1 = 0.9990$ and
+  $w_1 = 0.0849$), Section 4.2.6 repeats the $\kappa_1/\kappa_2$ swap relative to Eqs.
+  (3.12)–(3.13), writing $h_3(n_3) = \kappa_2 + \hat{c}_{a,3} r_{a,3}(n_3) + c_{c,3} r_{c,3}(n_3)$
+  with $\kappa_2 = w_1 = 0.0849$ and $\hat{c}_{a,3} = \kappa_1 c_{a,3}$ rather than the canonical
+  Eq. (3.13) form $\kappa_1 + w_1 c_{a,3} r_{a,3}(n_3) + c_{c,3} r_{c,3}(n_3)$, and additionally
+  prints $\kappa_1 = 0.0018$ instead of $1 - \rho_1^2 = 1 - 0.999^2 = 0.001999$. Because
+  $0.0018 < 0.001999 < 0.0849$, $h_3''(n_3) > 0$ on $[1, 24330]$ holds in all three versions;
+  `MultiModel.lean` formalizes the literal printed version (`augDNNH3Printed`,
+  `aug_dnn_printed_extraStrictConvex_on_Icc`), the swapped version with $1 - 0.999^2 = 0.001999$
+  (`augDNNH3`, `aug_dnn_extraStrictConvex_on_Icc`), and the canonical Eq. (3.13) version with
+  $\hat{c}_{a,3} = w_1 c_{a,3}$ (`augDNNH3Canonical`, `aug_dnn_canonical_extraStrictConvex_on_Icc`).
 
 ## Source & Attribution
 
 - **Title**: *Context-aware learning of hierarchies of low-fidelity models for multi-fidelity uncertainty quantification*
 - **Author(s)**: Ionuț-Gabriel Farcaș, Benjamin Peherstorfer, Frank Jenko, Tobias Neckel, Hans-Joachim Bungartz
 - **Copyright**: Copyright © 2022 Ionuț-Gabriel Farcaș, Benjamin Peherstorfer, Frank Jenko, Tobias Neckel, Hans-Joachim Bungartz (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2211.10835 (`arXiv:2211.10835`, v1); arXiv math.NA (2022), submitted 2022-11-19
+- **Source**: https://arxiv.org/abs/2211.10835 (`arXiv:2211.10835v1`); arXiv math.NA (2022), submitted 2022-11-19
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -83,7 +95,7 @@ quantification* (`arXiv:2211.10835`, v1, submitted 2022-11-19), and the Lean 4 f
 
 This directory contains a Lean 4 formalization of the mathematical theory in
 *Context-aware learning of hierarchies of low-fidelity models for multi-fidelity uncertainty
-quantification* (`arXiv:2211.10835`, v1, submitted 2022-11-19). Every declaration lives inside
+quantification* (`arXiv:2211.10835v1`, submitted 2022-11-19). Every declaration lives inside
 `namespace Papers.arxiv_2211_10835` and is verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
@@ -92,15 +104,13 @@ Carlo variance and optimal allocation, context-aware bi-fidelity and multi-model
 Assumptions 1 and 2, Lemma 1, Propositions 1–4, and Remarks 1–2) as well as the analytical
 convexity, stationary-point, and replicate-MSE claims in Section 4 (the Thermal Block reduced-basis
 and $\varepsilon$-support vector regression experiments and the ASDEX Upgrade coarse-grid,
-sparse-grid, and deep neural network experiments). Two minor source discrepancies in Eq. (3.12) /
-Lemma 1 and Remark 1 are documented with compiling counterexamples and repairs in
-`## Formalization Notes`. External PDE/FEM/RB/SVR/GENE/DNN simulation runs and empirical timing
-plots are outside the scope of this analytical formalization.
+sparse-grid, and deep neural network experiments). Minor source discrepancies in Eq. (3.12) /
+Lemma 1, Remark 1, and Sections 4.1.5 / 4.2.6 are documented with compiling counterexamples and
+repairs in `## Formalization Notes`. External PDE/FEM/RB/SVR/GENE/DNN simulation runs and empirical
+timing plots are outside the scope of this analytical formalization.
 
 ## Module Map
 
-- [`Papers/arxiv_2211_10835.lean`](Papers/arxiv_2211_10835/): root umbrella module re-exporting all
-  submodules.
 - [`Papers/arxiv_2211_10835/StaticMFMC.lean`](Papers/arxiv_2211_10835/StaticMFMC.lean): static MFMC estimator, sample-reuse
   covariance and variance orthogonality on probability spaces, optimal control-variate weights and
   sample allocations, standard Monte Carlo baseline, context-aware bi-fidelity and multi-model MSE
@@ -113,7 +123,8 @@ plots are outside the scope of this analytical formalization.
   CA-MFMC MSE upper-bound chain, objective $u_1$, Proposition 1, Remark 1, Proposition 2, and the
   Thermal Block reduced-basis single-model upper bound ($n_1^* \le 18$).
 - [`Papers/arxiv_2211_10835/MultiModel.lean`](Papers/arxiv_2211_10835/MultiModel.lean): multi-model CA-MFMC MSE upper bound
-  (Lemma 1) with index-typo counterexample, sequential objective $u_j$, Propositions 3–4,
+  (Lemma 1) with index-typo counterexample, coupled sequential minimizer `caMFMCSeqMinimizer`,
+  sequential objective $u_j$, Propositions 3–4 (uniform budget-independent bounding),
   model-reordering invariance (Remark 2), empirical replicate MSE, and the Thermal Block
   (RB + $\varepsilon$-SVR) and ASDEX Upgrade (coarse-grid + SG + DNN) scenario verifications.
 
@@ -130,6 +141,6 @@ plots are outside the scope of this analytical formalization.
 | Proposition 1 & Remark 1 (§3.2) | `caMFMCObj1D`, `prop_obj_1D_convexity`, `prop_obj_1D_convexity_of_strictConvexOn`, `prop_obj_1D_convexity_of_canonical_rates`, `counterexample_remark1_strictConvex_secondDeriv_zero` | `SingleModel`, `RateFunctions` |
 | Proposition 2 (§3.2) & Thermal Block RB bound (§4.1.4) | `prop_obj_1D_n_star_boundness`, `prop_obj_1D_n_star_boundness_algebraic`, `prop_obj_1D_n_star_boundness_exp_algebraic`, `tb_rb_n1_star_existsUnique_le_18` | `SingleModel` |
 | Lemma 1 & Eq. (3.12) repair (§3.3) | `caMFMCRemainingBudget`, `caMFMCAccumResidual`, `lm_BoundMSEMulti`, `counterexample_lemma1_pk_index_typo` | `MultiModel` |
-| Propositions 3 & 4 (§3.3) | `caMFMCObjSeq`, `prop_MultiCAMFMC_step`, `prop_MultiCAMFMC`, `prop_BoundMulti_step`, `prop_BoundMulti` | `MultiModel` |
+| Propositions 3 & 4 (§3.3) | `caMFMCSeqMinimizer`, `caMFMCObjSeq`, `prop_MultiCAMFMC_step`, `prop_MultiCAMFMC`, `prop_BoundMulti_step`, `prop_BoundMulti`, `prop_BoundMulti_algebraic_nonempty` | `MultiModel` |
 | Remark 2 (§3.3) | `caMFMCMSE_eq_mfmcOptimalMSE_of_ordered`, `caMFMCRemainingBudget_perm_eq`, `mfmcCost_perm_eq`, `remark2_reordered_caMFMCMSE_eq_mfmcOptimalMSE` | `MultiModel` |
-| Section 4 replicate MSE & scenario verifications (Eq. (4.3), Tables 1–6) | `empiricalReplicateMSE`, `tb_svr_extraStrictConvex_on_Icc`, `aug_sg_strictConvex_on_Ioi`, `aug_dnn_extraStrictConvex_on_Icc` | `MultiModel` |
+| Section 4 replicate MSE & scenario verifications (Eq. (4.3), Tables 1–6) | `empiricalReplicateMSE`, `tb_svr_extraStrictConvex_on_Icc`, `aug_sg_strictConvex_on_Ioi`, `aug_dnn_printed_extraStrictConvex_on_Icc`, `aug_dnn_extraStrictConvex_on_Icc`, `aug_dnn_canonical_extraStrictConvex_on_Icc` | `MultiModel` |

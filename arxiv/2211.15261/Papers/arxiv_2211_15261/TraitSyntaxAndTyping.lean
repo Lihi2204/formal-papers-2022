@@ -12,6 +12,7 @@ module
 -/
 
 public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.Set.Defs
 public import Mathlib.Logic.Relation
 
 /-!
@@ -38,7 +39,7 @@ LMCS 19(2:16), 2023).
   and verification logic (`Section 4.2.2`).
 - `Papers.arxiv_2211_15261.RefinesSpec`, `Papers.arxiv_2211_15261.RefinesMethod`,
   `Papers.arxiv_2211_15261.RefinesBody`, `Papers.arxiv_2211_15261.InstanceOf`: behavioral
-  contract refinement and nominal/structural subtyping (`instanceof`).
+  contract refinement (up to parameter α-renaming) and nominal subtyping (`instanceof`).
 - `Papers.arxiv_2211_15261.ExprHasTypeWith`, `Papers.arxiv_2211_15261.ExprHasTypeListWith`,
   `Papers.arxiv_2211_15261.ExprHasType`, `Papers.arxiv_2211_15261.ExprHasTypeList`,
   `Papers.arxiv_2211_15261.MethodOK`, `Papers.arxiv_2211_15261.BodyOK`,
@@ -49,7 +50,7 @@ LMCS 19(2:16), 2023).
   operational semantics (`f:reduction`: `Ctx`, `Mcall`, `Getter`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_15261
 
@@ -62,23 +63,37 @@ section SyntaxAndWellFormedness
 structure TraitName where
   /-- Underlying string name of the trait. -/
   val : String
-  deriving DecidableEq, Repr
+  deriving Repr
+
+/-- Exposed decidable equality for `TraitName`. -/
+@[expose] def decEqTraitName : (a b : TraitName) → Decidable (a = b)
+  | ⟨x⟩, ⟨y⟩ =>
+      if h : x = y then isTrue (h ▸ rfl) else isFalse (fun h' ↦ by cases h'; exact h rfl)
+
+instance : DecidableEq TraitName := decEqTraitName
 
 /-- Identifier for a class or interface declaration `C`. -/
 @[ext]
 structure ClassName where
   /-- Underlying string name of the class or interface. -/
   val : String
-  deriving DecidableEq, Repr
+  deriving Repr
+
+/-- Exposed decidable equality for `ClassName`. -/
+@[expose] def decEqClassName : (a b : ClassName) → Decidable (a = b)
+  | ⟨x⟩, ⟨y⟩ =>
+      if h : x = y then isTrue (h ▸ rfl) else isFalse (fun h' ↦ by cases h'; exact h rfl)
+
+instance : DecidableEq ClassName := decEqClassName
 
 /-- Declaration name `Name ::= t | C` in a `TraitCbC` program (`f:syntax`). -/
 abbrev DeclName : Type := TraitName ⊕ ClassName
 
 /-- Constructs a trait declaration name from a string. -/
-def DeclName.trait (s : String) : DeclName := Sum.inl ⟨s⟩
+@[expose] def DeclName.trait (s : String) : DeclName := Sum.inl ⟨s⟩
 
 /-- Constructs a class or interface declaration name from a string. -/
-def DeclName.cls (s : String) : DeclName := Sum.inr ⟨s⟩
+@[expose] def DeclName.cls (s : String) : DeclName := Sum.inr ⟨s⟩
 
 /-- Method identifier `m`. -/
 abbrev MethodName : Type := String
@@ -87,14 +102,14 @@ abbrev MethodName : Type := String
 abbrev VarName : Type := String
 
 /-- Reserved receiver identifier `this`. -/
-def thisVar : VarName := "this"
+@[expose] def thisVar : VarName := "this"
 
 @[simp, grind =]
 theorem thisVar_eq : thisVar = "this" :=
   rfl
 
 /-- Reserved return-value identifier `result`. -/
-def resultVar : VarName := "result"
+@[expose] def resultVar : VarName := "result"
 
 @[simp, grind =]
 theorem resultVar_eq : resultVar = "result" :=
@@ -107,7 +122,19 @@ structure MethodSpecPair (Formula : Type u) where
   pre : Formula
   /-- Postcondition assertion `Post(S)`. -/
   post : Formula
-  deriving DecidableEq, Repr
+  deriving Repr
+
+/-- Exposed decidable equality for `MethodSpecPair`. -/
+@[expose] def decEqMethodSpecPair {Formula : Type u} [DecidableEq Formula] :
+    (a b : MethodSpecPair Formula) → Decidable (a = b)
+  | ⟨p₁, q₁⟩, ⟨p₂, q₂⟩ =>
+      match decEq p₁ p₂, decEq q₁ q₂ with
+      | isTrue hp, isTrue hq => isTrue (by subst hp hq; rfl)
+      | isFalse hp, _ => isFalse (fun h ↦ by cases h; exact hp rfl)
+      | _, isFalse hq => isFalse (fun h ↦ by cases h; exact hq rfl)
+
+instance {Formula : Type u} [DecidableEq Formula] : DecidableEq (MethodSpecPair Formula) :=
+  decEqMethodSpecPair
 
 /-- Typed formal method parameter `C x`. -/
 @[ext]
@@ -116,7 +143,17 @@ structure ParamDecl where
   paramType : ClassName
   /-- Parameter variable name `x`. -/
   paramName : VarName
-  deriving DecidableEq, Repr
+  deriving Repr
+
+/-- Exposed decidable equality for `ParamDecl`. -/
+@[expose] def decEqParamDecl : (a b : ParamDecl) → Decidable (a = b)
+  | ⟨t₁, n₁⟩, ⟨t₂, n₂⟩ =>
+      match decEqClassName t₁ t₂, decEq n₁ n₂ with
+      | isTrue ht, isTrue hn => isTrue (by subst ht hn; rfl)
+      | isFalse ht, _ => isFalse (fun h ↦ by cases h; exact ht rfl)
+      | _, isFalse hn => isFalse (fun h ↦ by cases h; exact hn rfl)
+
+instance : DecidableEq ParamDecl := decEqParamDecl
 
 /-- Method header `MH ::= S method C m(C₁ x₁ ... Cₙ xₙ)` (`f:syntax`). -/
 @[ext]
@@ -129,19 +166,40 @@ structure MethodHeader (Formula : Type u) where
   name : MethodName
   /-- Formal parameter declarations `C₁ x₁ ... Cₙ xₙ`. -/
   params : List ParamDecl
-  deriving DecidableEq, Repr
+  deriving Repr
+
+/-- Exposed decidable equality for `MethodHeader`. -/
+@[expose] def decEqMethodHeader {Formula : Type u} [DecidableEq Formula] :
+    (a b : MethodHeader Formula) → Decidable (a = b)
+  | ⟨s₁, r₁, n₁, ps₁⟩, ⟨s₂, r₂, n₂, ps₂⟩ =>
+      match decEq s₁ s₂, decEq r₁ r₂, decEq n₁ n₂, decEq ps₁ ps₂ with
+      | isTrue hs, isTrue hr, isTrue hn, isTrue hps => isTrue (by subst hs hr hn hps; rfl)
+      | isFalse hs, _, _, _ => isFalse (fun h ↦ by cases h; exact hs rfl)
+      | _, isFalse hr, _, _ => isFalse (fun h ↦ by cases h; exact hr rfl)
+      | _, _, isFalse hn, _ => isFalse (fun h ↦ by cases h; exact hn rfl)
+      | _, _, _, isFalse hps => isFalse (fun h ↦ by cases h; exact hps rfl)
+
+instance {Formula : Type u} [DecidableEq Formula] : DecidableEq (MethodHeader Formula) :=
+  decEqMethodHeader
 
 /-- Parameter variable names of a method header. -/
-def MethodHeader.paramNames {Formula : Type u} (mh : MethodHeader Formula) : List VarName :=
+@[expose] def MethodHeader.paramNames {Formula : Type u} (mh : MethodHeader Formula) :
+    List VarName :=
   mh.params.map ParamDecl.paramName
 
 /-- Parameter types of a method header. -/
-def MethodHeader.paramTypes {Formula : Type u} (mh : MethodHeader Formula) : List ClassName :=
+@[expose] def MethodHeader.paramTypes {Formula : Type u} (mh : MethodHeader Formula) :
+    List ClassName :=
   mh.params.map ParamDecl.paramType
+
+/-- Equation lemma for `MethodHeader.paramTypes`. -/
+theorem MethodHeader.paramTypes_def {Formula : Type u} (mh : MethodHeader Formula) :
+    mh.paramTypes = mh.params.map ParamDecl.paramType :=
+  rfl
 
 /-- Whether a method header takes zero parameters (representing an abstract getter, Section 4.2.3).
 -/
-def MethodHeader.isGetter {Formula : Type u} (mh : MethodHeader Formula) : Bool :=
+@[expose] def MethodHeader.isGetter {Formula : Type u} (mh : MethodHeader Formula) : Bool :=
   mh.params.isEmpty
 
 /-- Expressions `e ::= x | e.m(es) | new C(es)` of the `TraitCbC` core language (`f:syntax`). -/
@@ -170,14 +228,15 @@ theorem TraitExprSyntax.recOn' (motive : TraitExprSyntax → Prop)
 
 mutual
   /-- Simultaneous variable substitution `e[xᵢ := sᵢ]` on `TraitExprSyntax`. -/
-  def TraitExprSyntax.subst (σ : VarName → TraitExprSyntax) : TraitExprSyntax → TraitExprSyntax
+  @[expose] def TraitExprSyntax.subst (σ : VarName → TraitExprSyntax) :
+      TraitExprSyntax → TraitExprSyntax
     | .var x => σ x
     | .methodCall recv m args =>
         TraitExprSyntax.methodCall (recv.subst σ) m (TraitExprSyntax.listSubst σ args)
     | .newObj cls args => TraitExprSyntax.newObj cls (TraitExprSyntax.listSubst σ args)
 
   /-- Auxiliary simultaneous substitution on expression lists. -/
-  def TraitExprSyntax.listSubst (σ : VarName → TraitExprSyntax) :
+  @[expose] def TraitExprSyntax.listSubst (σ : VarName → TraitExprSyntax) :
       List TraitExprSyntax → List TraitExprSyntax
     | [] => []
     | e :: es => e.subst σ :: TraitExprSyntax.listSubst σ es
@@ -212,7 +271,8 @@ theorem TraitExprSyntax.subst_newObj (σ : VarName → TraitExprSyntax)
     (TraitExprSyntax.listSubst_eq σ args)
 
 /-- Builds a finite variable-substitution environment mapping `[(x₁, e₁), ..., (xₙ, eₙ)]`. -/
-def substEnvOfPairs (pairs : List (VarName × TraitExprSyntax)) (x : VarName) : TraitExprSyntax :=
+@[expose] def substEnvOfPairs (pairs : List (VarName × TraitExprSyntax)) (x : VarName) :
+    TraitExprSyntax :=
   match pairs.find? (fun p ↦ p.1 == x) with
   | some p => p.2
   | none => .var x
@@ -240,15 +300,16 @@ structure MethodDecl (Formula : Type u) where
   body : Option TraitExprSyntax
 
 /-- Returns `true` when `m` is an abstract method declaration (`MH;`). -/
-def MethodDecl.isAbstract {Formula : Type u} (m : MethodDecl Formula) : Bool :=
+@[expose] def MethodDecl.isAbstract {Formula : Type u} (m : MethodDecl Formula) : Bool :=
   m.body.isNone
 
 /-- Returns `true` when `m` is a concrete method declaration (`MH e;`). -/
-def MethodDecl.isConcrete {Formula : Type u} (m : MethodDecl Formula) : Bool :=
+@[expose] def MethodDecl.isConcrete {Formula : Type u} (m : MethodDecl Formula) : Bool :=
   m.body.isSome
 
 /-- Strips the body from a method declaration (`def:bodyabs`). -/
-def MethodDecl.toAbstract {Formula : Type u} (m : MethodDecl Formula) : MethodDecl Formula :=
+@[expose] def MethodDecl.toAbstract {Formula : Type u} (m : MethodDecl Formula) :
+    MethodDecl Formula :=
   { header := m.header, body := none }
 
 @[simp, grind =]
@@ -272,7 +333,7 @@ structure TraitBody (Formula : Type u) where
   methods : List (MethodDecl Formula)
 
 /-- Domain `dom(Body)` of method names declared in `b`. -/
-def TraitBody.dom {Formula : Type u} (b : TraitBody Formula) : List MethodName :=
+@[expose] def TraitBody.dom {Formula : Type u} (b : TraitBody Formula) : List MethodName :=
   b.methods.map (fun m ↦ m.header.name)
 
 @[simp, grind =]
@@ -281,22 +342,37 @@ theorem TraitBody.dom_def {Formula : Type u} (b : TraitBody Formula) :
   rfl
 
 /-- Looks up a method declaration by name `m` in `b`. -/
-def TraitBody.lookupMethod? {Formula : Type u} (b : TraitBody Formula) (m : MethodName) :
-    Option (MethodDecl Formula) :=
+@[expose] def TraitBody.lookupMethod? {Formula : Type u} (b : TraitBody Formula)
+    (m : MethodName) : Option (MethodDecl Formula) :=
   b.methods.find? (fun d ↦ d.header.name == m)
 
+/-- Equation lemma for `TraitBody.lookupMethod?`. -/
+theorem TraitBody.lookupMethod?_def {Formula : Type u} (b : TraitBody Formula) (m : MethodName) :
+    b.lookupMethod? m = b.methods.find? (fun d ↦ d.header.name == m) :=
+  rfl
+
 /-- List `abs(Body)` of headers of all abstract methods in `b` (`Section 4.2.3`). -/
-def TraitBody.absMethods {Formula : Type u} (b : TraitBody Formula) :
+@[expose] def TraitBody.absMethods {Formula : Type u} (b : TraitBody Formula) :
     List (MethodHeader Formula) :=
   b.methods.filterMap (fun d ↦ if d.body.isNone then some d.header else none)
 
+/-- Equation lemma for `TraitBody.absMethods`. -/
+theorem TraitBody.absMethods_def {Formula : Type u} (b : TraitBody Formula) :
+    b.absMethods = b.methods.filterMap (fun d ↦ if d.body.isNone then some d.header else none) :=
+  rfl
+
 /-- List `getters(Body)` of all abstract zero-argument getter headers in `b` (`f:typing`). -/
-def TraitBody.getters {Formula : Type u} (b : TraitBody Formula) :
+@[expose] def TraitBody.getters {Formula : Type u} (b : TraitBody Formula) :
     List (MethodHeader Formula) :=
   b.absMethods.filter MethodHeader.isGetter
 
+/-- Equation lemma for `TraitBody.getters`. -/
+theorem TraitBody.getters_def {Formula : Type u} (b : TraitBody Formula) :
+    b.getters = b.absMethods.filter MethodHeader.isGetter :=
+  rfl
+
 /-- Condition that every abstract method of `b` is a valid zero-argument getter (`DFlat`). -/
-def TraitBody.allAbsAreGetters {Formula : Type u} (b : TraitBody Formula) : Prop :=
+@[expose] def TraitBody.allAbsAreGetters {Formula : Type u} (b : TraitBody Formula) : Prop :=
   ∀ mh ∈ b.absMethods, mh.isGetter = true
 
 /-- Trait expression `E ::= Body | t | E + E | E[makeAbstract m]` (`f:syntax`). -/
@@ -311,7 +387,8 @@ inductive TraitExpr (Formula : Type u) : Type u where
   | makeAbstract : TraitExpr Formula → MethodName → TraitExpr Formula
 
 /-- Trait names directly referenced by a `TraitExpr`. -/
-def TraitExpr.referencedTraits {Formula : Type u} : TraitExpr Formula → List TraitName
+@[expose] def TraitExpr.referencedTraits {Formula : Type u} :
+    TraitExpr Formula → List TraitName
   | .body _ => []
   | .traitRef t => [t]
   | .comp e₁ e₂ => e₁.referencedTraits ++ e₂.referencedTraits
@@ -358,7 +435,7 @@ structure FlatDeclItem (Formula : Type u) where
 abbrev DeclTable (Formula : Type u) : Type u := List (FlatDeclItem Formula)
 
 /-- Looks up `Ds(Name)` in a flattened declaration table `Ds`. -/
-def DeclTable.lookupBody? {Formula : Type u} (Ds : DeclTable Formula) (name : DeclName) :
+@[expose] def DeclTable.lookupBody? {Formula : Type u} (Ds : DeclTable Formula) (name : DeclName) :
     Option (TraitBody Formula) :=
   (Ds.find? (fun d ↦ d.name == name)).map FlatDeclItem.body
 
@@ -367,9 +444,15 @@ theorem DeclTable.lookupBody?_def {Formula : Type u} (Ds : DeclTable Formula) (n
   rfl
 
 /-- Looks up method `m` in `Ds(C₀)` (`methods(C₀)` in `f:typing` and `f:reduction`). -/
-def DeclTable.lookupMethod? {Formula : Type u} (Ds : DeclTable Formula) (C₀ : DeclName)
+@[expose] def DeclTable.lookupMethod? {Formula : Type u} (Ds : DeclTable Formula) (C₀ : DeclName)
     (m : MethodName) : Option (MethodDecl Formula) :=
   (Ds.lookupBody? C₀).bind (fun b ↦ b.lookupMethod? m)
+
+/-- Equation lemma for `DeclTable.lookupMethod?`. -/
+theorem DeclTable.lookupMethod?_def {Formula : Type u} (Ds : DeclTable Formula) (C₀ : DeclName)
+    (m : MethodName) :
+    Ds.lookupMethod? C₀ m = (Ds.lookupBody? C₀).bind (fun b ↦ b.lookupMethod? m) :=
+  rfl
 
 /-- Complete `TraitCbC` program `Prog ::= Ds e` (`f:syntax`). -/
 @[ext]
@@ -381,16 +464,16 @@ structure Program (Formula : Type u) where
 
 /-- Well-formedness of a method header (`Section 4.2.1`, lines 859--860): parameter names are
 pairwise distinct and neither `this` nor `result` appears as an explicit parameter. -/
-def WellFormedHeader {Formula : Type u} (mh : MethodHeader Formula) : Prop :=
+@[expose] def WellFormedHeader {Formula : Type u} (mh : MethodHeader Formula) : Prop :=
   mh.paramNames.Nodup ∧ thisVar ∉ mh.paramNames ∧ resultVar ∉ mh.paramNames
 
 /-- Well-formedness of a `TraitBody` (`Section 4.2.1`, lines 857--858): implemented interfaces and
 declared method names are unique, and every method header is well-formed. -/
-def WellFormedBody {Formula : Type u} (b : TraitBody Formula) : Prop :=
+@[expose] def WellFormedBody {Formula : Type u} (b : TraitBody Formula) : Prop :=
   b.interfaces.Nodup ∧ b.dom.Nodup ∧ ∀ m ∈ b.methods, WellFormedHeader m.header
 
 /-- All literal bodies occurring inside a `TraitExpr` are well-formed. -/
-def TraitExpr.WellFormedBodies {Formula : Type u} : TraitExpr Formula → Prop
+@[expose] def TraitExpr.WellFormedBodies {Formula : Type u} : TraitExpr Formula → Prop
   | .body b => WellFormedBody b
   | .traitRef _ => True
   | .comp e₁ e₂ => e₁.WellFormedBodies ∧ e₂.WellFormedBodies
@@ -398,18 +481,19 @@ def TraitExpr.WellFormedBodies {Formula : Type u} : TraitExpr Formula → Prop
 
 /-- Direct trait dependency relation `TraitDep decls t₂ t₁`: trait `t₁` references `t₂` in its
 defining expression. -/
-def TraitDep {Formula : Type u} (decls : List (DeclItem Formula)) (t₂ t₁ : TraitName) : Prop :=
+@[expose] def TraitDep {Formula : Type u} (decls : List (DeclItem Formula)) (t₂ t₁ : TraitName) :
+    Prop :=
   ∃ E, DeclItem.mk (Sum.inl t₁) E ∈ decls ∧ t₂ ∈ E.referencedTraits
 
 /-- Well-formedness of declaration list `Ds` (`Section 4.2.1`, lines 852--856): unique
 declaration names, acyclic trait definitions, and well-formed literal bodies. -/
-def WellFormedDecls {Formula : Type u} (decls : List (DeclItem Formula)) : Prop :=
+@[expose] def WellFormedDecls {Formula : Type u} (decls : List (DeclItem Formula)) : Prop :=
   (decls.map DeclItem.name).Nodup ∧
   WellFounded (TraitDep decls) ∧
   ∀ d ∈ decls, d.expr.WellFormedBodies
 
 /-- Well-formedness of a complete `Program` (`Section 4.2.1`). -/
-def WellFormedProgram {Formula : Type u} (P : Program Formula) : Prop :=
+@[expose] def WellFormedProgram {Formula : Type u} (P : Program Formula) : Prop :=
   WellFormedDecls P.decls
 
 end SyntaxAndWellFormedness
@@ -440,26 +524,65 @@ class AssertionSyntax (Formula : Type u) where
 /-- Verification entailment judgment `verify Ds ⊢ P ⊨ Q` (`f:typing`) relative to a declaration
 table `Ds`. -/
 class AssertionEntails (Formula : Type u) where
-  /-- Entailment `Ds ⊢ P ⊨ Q`. -/
-  entails : DeclTable Formula → Formula → Formula → Prop
+  /-- Entailment `Ds ⊢ P ⊨ Q` represented as the set of provable pairs `(P, Q)`. -/
+  entailsSet : DeclTable Formula → Set (Formula × Formula)
+
+/-- Verification entailment judgment `verify Ds ⊢ P ⊨ Q` (`f:typing`) relative to a declaration
+table `Ds`. -/
+@[expose] def AssertionEntails.entails {Formula : Type u} [AssertionEntails Formula]
+    (Ds : DeclTable Formula) (P Q : Formula) : Prop :=
+  (P, Q) ∈ AssertionEntails.entailsSet Ds
 
 /-- Applies a finite list of variable renamings `[(x₁, y₁), ...]` to a variable name. -/
-def applyRenamePairs (pairs : List (VarName × VarName)) (v : VarName) : VarName :=
+@[expose] def applyRenamePairs (pairs : List (VarName × VarName)) (v : VarName) : VarName :=
   match pairs.find? (fun p ↦ p.1 == v) with
   | some p => p.2
   | none => v
 
+/-- Equation lemma for `applyRenamePairs`. -/
+theorem applyRenamePairs_def (pairs : List (VarName × VarName)) (v : VarName) :
+    applyRenamePairs pairs v =
+      match pairs.find? (fun p ↦ p.1 == v) with
+      | some p => p.2
+      | none => v :=
+  rfl
+
+/-- Parameter-only renaming `[x₁ := w₁, ..., xₙ := wₙ]` leaving `thisVar` fixed. -/
+@[expose] def paramRenameMap (params : List ParamDecl) (ws : List VarName) (v : VarName) :
+    VarName :=
+  if v = thisVar then thisVar
+  else applyRenamePairs (List.zip (params.map ParamDecl.paramName) ws) v
+
+/-- Equation lemma for `paramRenameMap`. -/
+theorem paramRenameMap_def (params : List ParamDecl) (ws : List VarName) (v : VarName) :
+    paramRenameMap params ws v =
+      if v = thisVar then thisVar
+      else applyRenamePairs (List.zip (params.map ParamDecl.paramName) ws) v :=
+  rfl
+
 /-- Single-variable substitution map `x ↦ y`. -/
-def substOneVar (x y : VarName) (v : VarName) : VarName :=
+@[expose] def substOneVar (x y : VarName) (v : VarName) : VarName :=
   if v = x then y else v
 
+/-- Equation lemma for `substOneVar`. -/
+theorem substOneVar_def (x y v : VarName) :
+    substOneVar x y v = if v = x then y else v :=
+  rfl
+
 /-- Renames both pre- and postconditions of a `MethodSpecPair` using `ρ`. -/
-def renameSpec {Formula : Type u} [AssertionSyntax Formula] (ρ : VarName → VarName)
+@[expose] def renameSpec {Formula : Type u} [AssertionSyntax Formula] (ρ : VarName → VarName)
     (S : MethodSpecPair Formula) : MethodSpecPair Formula :=
   { pre := AssertionSyntax.rename ρ S.pre, post := AssertionSyntax.rename ρ S.post }
 
+/-- Equation lemma for `renameSpec`. -/
+theorem renameSpec_def {Formula : Type u} [AssertionSyntax Formula] (ρ : VarName → VarName)
+    (S : MethodSpecPair Formula) :
+    renameSpec ρ S =
+      { pre := AssertionSyntax.rename ρ S.pre, post := AssertionSyntax.rename ρ S.post } :=
+  rfl
+
 /-- Folds a list of formulas with conjunction `AssertionSyntax.and` and unit `top`. -/
-def foldAnd {Formula : Type u} [AssertionSyntax Formula] : List Formula → Formula
+@[expose] def foldAnd {Formula : Type u} [AssertionSyntax Formula] : List Formula → Formula
   | [] => AssertionSyntax.top
   | f :: fs => AssertionSyntax.and f (foldAnd fs)
 
@@ -477,33 +600,42 @@ theorem foldAnd_cons {Formula : Type u} [AssertionSyntax Formula]
 /-- Behavioral contract refinement `S₁ ⊑ S₂` in `Ds`: `S₂` has a weaker precondition
 (`Ds ⊢ S₁.pre ⊨ S₂.pre`) and a stronger postcondition (`Ds ⊢ S₂.post ⊨ S₁.post`)
 (`def:mplus`). -/
-def RefinesSpec {Formula : Type u} [AssertionEntails Formula] (Ds : DeclTable Formula)
+@[expose] def RefinesSpec {Formula : Type u} [AssertionEntails Formula] (Ds : DeclTable Formula)
     (S₁ S₂ : MethodSpecPair Formula) : Prop :=
   AssertionEntails.entails Ds S₁.pre S₂.pre ∧
   AssertionEntails.entails Ds S₂.post S₁.post
 
-/-- Method-level refinement `m₁ ⊑ m₂` in `Ds`: identical method name, return type, and aligned
-formal parameter list (`m₁.header.params = m₂.header.params`, matching the uniform parameter naming
-assumed in `def:mplus`'s unrenamed `Pre(S') ⊨ Pre(S)` and `Post(S) ⊨ Post(S')` checks) together
-with `RefinesSpec Ds m₁.header.spec m₂.header.spec`. -/
-def RefinesMethod {Formula : Type u} [AssertionEntails Formula] (Ds : DeclTable Formula)
-    (m₁ m₂ : MethodDecl Formula) : Prop :=
+/-- Method-level refinement `m₁ ⊑ m₂` in `Ds`: identical method name, return type, and formal
+parameter types (`m₁.header.paramTypes = m₂.header.paramTypes`, allowing arbitrary formal parameter
+names per `def:mplus`), with `RefinesSpec` holding after α-renaming both parameter lists to any
+shared fresh parameter tuple `ws`. -/
+@[expose] def RefinesMethod {Formula : Type u} [AssertionSyntax Formula] [AssertionEntails Formula]
+    (Ds : DeclTable Formula) (m₁ m₂ : MethodDecl Formula) : Prop :=
   m₁.header.name = m₂.header.name ∧
   m₁.header.retType = m₂.header.retType ∧
-  m₁.header.params = m₂.header.params ∧
-  RefinesSpec Ds m₁.header.spec m₂.header.spec
+  m₁.header.paramTypes = m₂.header.paramTypes ∧
+  ∀ (ws : List VarName),
+    ws.length = m₁.header.params.length →
+    ws.Nodup →
+    (∀ w ∈ ws, w ≠ thisVar ∧ w ≠ resultVar ∧
+      w ∉ AssertionSyntax.vars m₁.header.spec.pre ∧
+      w ∉ AssertionSyntax.vars m₁.header.spec.post ∧
+      w ∉ AssertionSyntax.vars m₂.header.spec.pre ∧
+      w ∉ AssertionSyntax.vars m₂.header.spec.post) →
+    RefinesSpec Ds
+      (renameSpec (paramRenameMap m₁.header.params ws) m₁.header.spec)
+      (renameSpec (paramRenameMap m₂.header.params ws) m₂.header.spec)
 
 /-- Body-level refinement `b₂ ⊑ b₁` (`b₂` refines `b₁`) in `Ds`: `b₂` implements every interface
 of `b₁` and every method of `b₁` appears in `b₂` with a refining contract. -/
-def RefinesBody {Formula : Type u} [AssertionEntails Formula] (Ds : DeclTable Formula)
-    (b₂ b₁ : TraitBody Formula) : Prop :=
+@[expose] def RefinesBody {Formula : Type u} [AssertionSyntax Formula] [AssertionEntails Formula]
+    (Ds : DeclTable Formula) (b₂ b₁ : TraitBody Formula) : Prop :=
   (∀ c ∈ b₁.interfaces, c ∈ b₂.interfaces) ∧
   ∀ m₁ ∈ b₁.methods, ∃ m₂ ∈ b₂.methods, RefinesMethod Ds m₁ m₂
 
-/-- Subtyping relation `T₁ instanceof T₂` (`Sub` in `f:typing`), generated by reflexivity,
-transitivity, implemented interfaces `C ∈ Ds(T).interfaces`, and behavioral body refinement
-`RefinesBody Ds Ds(T₁) Ds(T₂)`. -/
-inductive InstanceOf {Formula : Type u} [AssertionEntails Formula] (Ds : DeclTable Formula) :
+/-- Purely nominal subtyping relation `T₁ instanceof T₂` (`Sub` in `f:typing`), generated by
+reflexivity, transitivity, and implemented interfaces `C ∈ Ds(T).interfaces`. -/
+inductive InstanceOf {Formula : Type u} (Ds : DeclTable Formula) :
     DeclName → DeclName → Prop where
   /-- Reflexivity `T instanceof T`. -/
   | refl (T : DeclName) : InstanceOf Ds T T
@@ -513,33 +645,30 @@ inductive InstanceOf {Formula : Type u} [AssertionEntails Formula] (Ds : DeclTab
   /-- Interface implementation `T instanceof C` when `C ∈ Ds(T).interfaces`. -/
   | iface {T : DeclName} {b : TraitBody Formula} {C : ClassName} :
       Ds.lookupBody? T = some b → C ∈ b.interfaces → InstanceOf Ds T (Sum.inr C)
-  /-- Behavioral refinement `T₁ instanceof T₂` when `Ds(T₁)` refines `Ds(T₂)`. -/
-  | refine {T₁ T₂ : DeclName} {b₁ b₂ : TraitBody Formula} :
-      Ds.lookupBody? T₁ = some b₁ → Ds.lookupBody? T₂ = some b₂ →
-      RefinesBody Ds b₁ b₂ → InstanceOf Ds T₁ T₂
 
 /-- Complete axioms of the parametric specification and verification logic (`Section 4.2.2` and
 `Section 4.2.5`): intuitionistic/sequent conjunction and implication, variable-renaming
-homomorphism, free-variable occurrence laws, and subtyping monotonicity for `hasType`. -/
+homomorphism, free-variable occurrence laws, and type-predicate monotonicity under nominal
+subtyping (`InstanceOf`) and trait body refinement (`RefinesBody`). -/
 class AssertionLogic (Formula : Type u) extends
     AssertionSyntax Formula, AssertionEntails Formula where
   /-- Reflexivity of entailment `Ds ⊢ P ⊨ P`. -/
-  entails_refl (Ds : DeclTable Formula) (P : Formula) : entails Ds P P
+  entails_refl (Ds : DeclTable Formula) (P : Formula) : (P, P) ∈ entailsSet Ds
   /-- Transitivity (cut) of entailment. -/
   entails_trans {Ds : DeclTable Formula} {P Q R : Formula} :
-    entails Ds P Q → entails Ds Q R → entails Ds P R
+    (P, Q) ∈ entailsSet Ds → (Q, R) ∈ entailsSet Ds → (P, R) ∈ entailsSet Ds
   /-- Top introduction `Ds ⊢ P ⊨ top`. -/
-  entails_top (Ds : DeclTable Formula) (P : Formula) : entails Ds P top
+  entails_top (Ds : DeclTable Formula) (P : Formula) : (P, top) ∈ entailsSet Ds
   /-- Conjunction introduction. -/
   entails_and_intro {Ds : DeclTable Formula} {P Q R : Formula} :
-    entails Ds P Q → entails Ds P R → entails Ds P (and Q R)
+    (P, Q) ∈ entailsSet Ds → (P, R) ∈ entailsSet Ds → (P, and Q R) ∈ entailsSet Ds
   /-- Left conjunction projection. -/
-  entails_and_left (Ds : DeclTable Formula) (P Q : Formula) : entails Ds (and P Q) P
+  entails_and_left (Ds : DeclTable Formula) (P Q : Formula) : (and P Q, P) ∈ entailsSet Ds
   /-- Right conjunction projection. -/
-  entails_and_right (Ds : DeclTable Formula) (P Q : Formula) : entails Ds (and P Q) Q
+  entails_and_right (Ds : DeclTable Formula) (P Q : Formula) : (and P Q, Q) ∈ entailsSet Ds
   /-- Deduction/residuation adjunction for implication. -/
   entails_imp_iff (Ds : DeclTable Formula) (P Q R : Formula) :
-    entails Ds (and P Q) R ↔ entails Ds P (imp Q R)
+    (and P Q, R) ∈ entailsSet Ds ↔ (P, imp Q R) ∈ entailsSet Ds
   /-- Renaming preserves `top`. -/
   rename_top (ρ : VarName → VarName) : rename ρ top = top
   /-- Renaming distributes over `and`. -/
@@ -557,12 +686,25 @@ class AssertionLogic (Formula : Type u) extends
   /-- Renaming distributes over `getterEq`. -/
   rename_getterEq (ρ : VarName → VarName) (v : VarName) (m : MethodName) (y : VarName) :
     rename ρ (getterEq v m y) = getterEq (ρ v) m (ρ y)
+  /-- Composition of variable renamings. -/
+  rename_comp (ρ₂ ρ₁ : VarName → VarName) (P : Formula) :
+    rename ρ₂ (rename ρ₁ P) = rename (ρ₂ ∘ ρ₁) P
+  /-- Identity variable renaming leaves every formula unchanged. -/
+  rename_id (P : Formula) : rename id P = P
+  /-- Congruence of variable renaming on occurring variables. -/
+  rename_congr_vars {ρ₁ ρ₂ : VarName → VarName} {P : Formula} :
+    (∀ v ∈ vars P, ρ₁ v = ρ₂ v) → rename ρ₁ P = rename ρ₂ P
   /-- Entailment is closed under variable renaming. -/
   entails_rename {Ds : DeclTable Formula} (ρ : VarName → VarName) {P Q : Formula} :
-    entails Ds P Q → entails Ds (rename ρ P) (rename ρ Q)
-  /-- Subtyping `InstanceOf Ds T₁ T₂` implies type-predicate entailment `v : T₁ ⊨ v : T₂`. -/
+    (P, Q) ∈ entailsSet Ds → (rename ρ P, rename ρ Q) ∈ entailsSet Ds
+  /-- Nominal subtyping `InstanceOf Ds T₁ T₂` implies `v : T₁ ⊨ v : T₂`. -/
   entails_hasType_of_instanceOf {Ds : DeclTable Formula} {T₁ T₂ : DeclName} {v : VarName} :
-    InstanceOf Ds T₁ T₂ → entails Ds (hasType v T₁) (hasType v T₂)
+    InstanceOf Ds T₁ T₂ → (hasType v T₁, hasType v T₂) ∈ entailsSet Ds
+  /-- Behavioral body refinement `RefinesBody Ds b₁ b₂` implies `v : T₁ ⊨ v : T₂`. -/
+  entails_hasType_of_refinesBody {Ds : DeclTable Formula} {T₁ T₂ : DeclName}
+      {b₁ b₂ : TraitBody Formula} {v : VarName} :
+    Ds.lookupBody? T₁ = some b₁ → Ds.lookupBody? T₂ = some b₂ →
+    RefinesBody Ds b₁ b₂ → (hasType v T₁, hasType v T₂) ∈ entailsSet Ds
   /-- No program variable occurs in `top`. -/
   vars_top (w : VarName) : w ∉ vars top
   /-- Program variables of `and P Q` are those of `P` or `Q`. -/
@@ -597,6 +739,8 @@ then `(A₂ ==> B₂) ⊨ (A₁ ==> B₁)`. -/
 theorem entails_imp_mono {Ds : DeclTable Formula} {A₁ A₂ B₁ B₂ : Formula}
     (ha : AssertionEntails.entails Ds A₁ A₂) (hb : AssertionEntails.entails Ds B₂ B₁) :
     AssertionEntails.entails Ds (AssertionSyntax.imp A₂ B₂) (AssertionSyntax.imp A₁ B₁) := by
+  change ((AssertionSyntax.imp A₂ B₂), (AssertionSyntax.imp A₁ B₁)) ∈
+    AssertionEntails.entailsSet Ds
   rw [← AssertionLogic.entails_imp_iff]
   have hmp : AssertionEntails.entails Ds
       (AssertionSyntax.and (AssertionSyntax.imp A₂ B₂) A₂) B₂ :=
@@ -661,7 +805,7 @@ section TypingAndVerificationRules
 abbrev TypeEnv : Type := List (VarName × DeclName)
 
 /-- Looks up variable `x` in typing context `Γ`. -/
-def TypeEnv.lookup? (Γ : TypeEnv) (x : VarName) : Option DeclName :=
+@[expose] def TypeEnv.lookup? (Γ : TypeEnv) (x : VarName) : Option DeclName :=
   (Γ.find? (fun p ↦ p.1 == x)).map Prod.snd
 
 theorem TypeEnv.lookup?_def (Γ : TypeEnv) (x : VarName) :
@@ -669,11 +813,12 @@ theorem TypeEnv.lookup?_def (Γ : TypeEnv) (x : VarName) :
   rfl
 
 /-- List of variable names bound in `Γ`. -/
-def TypeEnv.vars (Γ : TypeEnv) : List VarName :=
+@[expose] def TypeEnv.vars (Γ : TypeEnv) : List VarName :=
   Γ.map Prod.fst
 
 /-- Encodes typing context `Γ` as a conjunction of `v : T` assertions (`MOK`, line 990). -/
-def TypeEnv.toFormula {Formula : Type u} [AssertionSyntax Formula] (Γ : TypeEnv) : Formula :=
+@[expose] def TypeEnv.toFormula {Formula : Type u} [AssertionSyntax Formula] (Γ : TypeEnv) :
+    Formula :=
   foldAnd (Γ.map (fun p ↦ AssertionSyntax.hasType p.1 p.2))
 
 theorem TypeEnv.toFormula_def {Formula : Type u} [AssertionSyntax Formula] (Γ : TypeEnv) :
@@ -682,7 +827,8 @@ theorem TypeEnv.toFormula_def {Formula : Type u} [AssertionSyntax Formula] (Γ :
 
 /-- Constructs method verification typing context `Γ = this : Name, x₁ : C₁, ..., xₙ : Cₙ`
 (`MOK`, line 988). -/
-def methodTypeEnv {Formula : Type u} (name : DeclName) (mh : MethodHeader Formula) : TypeEnv :=
+@[expose] def methodTypeEnv {Formula : Type u} (name : DeclName) (mh : MethodHeader Formula) :
+    TypeEnv :=
   (thisVar, name) :: mh.params.map (fun p ↦ (p.paramName, Sum.inr p.paramType))
 
 theorem methodTypeEnv_def {Formula : Type u} (name : DeclName) (mh : MethodHeader Formula) :
@@ -692,19 +838,34 @@ theorem methodTypeEnv_def {Formula : Type u} (name : DeclName) (mh : MethodHeade
 
 /-- Variable renaming `S[this := x'₀, x₁ := x'₁, ..., xₙ := x'ₙ]` for rule `Method` (line 958).
 -/
-def callRenameMap (x₀ : VarName) (params : List ParamDecl) (xs : List VarName) (v : VarName) :
-    VarName :=
+@[expose] def callRenameMap (x₀ : VarName) (params : List ParamDecl) (xs : List VarName)
+    (v : VarName) : VarName :=
   if v = thisVar then x₀
   else applyRenamePairs (List.zip (params.map ParamDecl.paramName) xs) v
 
+/-- Equation lemma for `callRenameMap`. -/
+theorem callRenameMap_def (x₀ : VarName) (params : List ParamDecl) (xs : List VarName)
+    (v : VarName) :
+    callRenameMap x₀ params xs v =
+      if v = thisVar then x₀
+      else applyRenamePairs (List.zip (params.map ParamDecl.paramName) xs) v :=
+  rfl
+
 /-- Helper pairing each accumulated argument knowledge formula `Pᵢ` with its fresh variable `x'ᵢ`
 (`Pᵢ[result := x'ᵢ]`, line 959). -/
-def renameArgKnowledge {Formula : Type u} [AssertionSyntax Formula]
+@[expose] def renameArgKnowledge {Formula : Type u} [AssertionSyntax Formula]
     (Ps : List Formula) (xs : List VarName) : List Formula :=
   List.zipWith (fun P x' ↦ AssertionSyntax.rename (substOneVar resultVar x') P) Ps xs
 
+/-- Equation lemma for `renameArgKnowledge`. -/
+theorem renameArgKnowledge_def {Formula : Type u} [AssertionSyntax Formula]
+    (Ps : List Formula) (xs : List VarName) :
+    renameArgKnowledge Ps xs =
+      List.zipWith (fun P x' ↦ AssertionSyntax.rename (substOneVar resultVar x') P) Ps xs :=
+  rfl
+
 /-- Knowledge formula `P` produced by typing rule `Method` (`f:typing`, line 959). -/
-def methodCallKnowledge {Formula : Type u} [AssertionSyntax Formula]
+@[expose] def methodCallKnowledge {Formula : Type u} [AssertionSyntax Formula]
     (decl : MethodDecl Formula) (P₀ : Formula) (Ps : List Formula)
     (x'₀ : VarName) (xs' : List VarName) : Formula :=
   let S' := renameSpec (callRenameMap x'₀ decl.header.params xs') decl.header.spec
@@ -717,7 +878,7 @@ def methodCallKnowledge {Formula : Type u} [AssertionSyntax Formula]
         (AssertionSyntax.imp S'.pre S'.post)))
 
 /-- Verification obligation `P'` produced by typing rule `Method` (`f:typing`, line 961). -/
-def methodCallObligation {Formula : Type u} [AssertionSyntax Formula]
+@[expose] def methodCallObligation {Formula : Type u} [AssertionSyntax Formula]
     (decl : MethodDecl Formula) (P'₀ : Formula) (P's : List Formula)
     (x'₀ : VarName) (xs' : List VarName) : Formula :=
   let S' := renameSpec (callRenameMap x'₀ decl.header.params xs') decl.header.spec
@@ -725,7 +886,7 @@ def methodCallObligation {Formula : Type u} [AssertionSyntax Formula]
 
 /-- Helper constructing the constructor knowledge conjuncts
 `P''ᵢ = (Pᵢ[result := x'ᵢ] & (Pre(S'ᵢ) ==> result.xᵢ() = x'ᵢ))` for rule `New` (line 972). -/
-def newConstructorKnowledge {Formula : Type u} [AssertionSyntax Formula]
+@[expose] def newConstructorKnowledge {Formula : Type u} [AssertionSyntax Formula]
     (getters : List (MethodHeader Formula)) (Ps : List Formula) (xs : List VarName) :
     List Formula :=
   match getters, Ps, xs with
@@ -737,14 +898,45 @@ def newConstructorKnowledge {Formula : Type u} [AssertionSyntax Formula]
       item :: newConstructorKnowledge gs ps xs'
   | _, _, _ => []
 
+/-- Nil equation for `newConstructorKnowledge` (first argument empty). -/
+theorem newConstructorKnowledge_nil_fst {Formula : Type u} [AssertionSyntax Formula]
+    (Ps : List Formula) (xs : List VarName) :
+    (newConstructorKnowledge ([] : List (MethodHeader Formula)) Ps xs : List Formula) = [] :=
+  rfl
+
+/-- Nil equation for `newConstructorKnowledge`. -/
+theorem newConstructorKnowledge_nil {Formula : Type u} [AssertionSyntax Formula] :
+    (newConstructorKnowledge ([] : List (MethodHeader Formula)) [] [] : List Formula) = [] :=
+  rfl
+
+/-- Cons equation for `newConstructorKnowledge`. -/
+theorem newConstructorKnowledge_cons {Formula : Type u} [AssertionSyntax Formula]
+    (g : MethodHeader Formula) (gs : List (MethodHeader Formula))
+    (P : Formula) (ps : List Formula) (x' : VarName) (xs' : List VarName) :
+    newConstructorKnowledge (g :: gs) (P :: ps) (x' :: xs') =
+      AssertionSyntax.and
+        (AssertionSyntax.rename (substOneVar resultVar x') P)
+        (AssertionSyntax.imp
+          (renameSpec (substOneVar thisVar resultVar) g.spec).pre
+          (AssertionSyntax.getterEq resultVar g.name x')) ::
+        newConstructorKnowledge gs ps xs' :=
+  rfl
+
 /-- Helper constructing the constructor obligation conjuncts `Pre(S'ᵢ)` for rule `New`
 (line 975). -/
-def newConstructorObligations {Formula : Type u} [AssertionSyntax Formula]
+@[expose] def newConstructorObligations {Formula : Type u} [AssertionSyntax Formula]
     (getters : List (MethodHeader Formula)) : List Formula :=
   getters.map (fun g ↦ AssertionSyntax.rename (substOneVar thisVar resultVar) g.spec.pre)
 
+/-- Equation lemma for `newConstructorObligations`. -/
+theorem newConstructorObligations_def {Formula : Type u} [AssertionSyntax Formula]
+    (getters : List (MethodHeader Formula)) :
+    newConstructorObligations getters =
+      getters.map (fun g ↦ AssertionSyntax.rename (substOneVar thisVar resultVar) g.spec.pre) :=
+  rfl
+
 /-- Knowledge formula `P` produced by typing rule `New` (`f:typing`, line 973). -/
-def newObjKnowledge {Formula : Type u} [AssertionSyntax Formula]
+@[expose] def newObjKnowledge {Formula : Type u} [AssertionSyntax Formula]
     (C : ClassName) (getters : List (MethodHeader Formula))
     (Ps : List Formula) (xs' : List VarName) : Formula :=
   AssertionSyntax.and
@@ -752,7 +944,7 @@ def newObjKnowledge {Formula : Type u} [AssertionSyntax Formula]
     (foldAnd (newConstructorKnowledge getters Ps xs'))
 
 /-- Verification obligation `P'` produced by typing rule `New` (`f:typing`, line 975). -/
-def newObjObligation {Formula : Type u} [AssertionSyntax Formula]
+@[expose] def newObjObligation {Formula : Type u} [AssertionSyntax Formula]
     (getters : List (MethodHeader Formula)) (P's : List Formula) : Formula :=
   AssertionSyntax.and (foldAnd P's) (foldAnd (newConstructorObligations getters))
 
@@ -794,6 +986,7 @@ theorem vars_methodCallKnowledge_congr (decl : MethodDecl Formula)
     (w : VarName) :
     w ∈ AssertionSyntax.vars (methodCallKnowledge decl Q₀ Qs x'₀ xs') ↔
       w ∈ AssertionSyntax.vars (methodCallKnowledge decl P₀ Ps x'₀ xs') := by
+  cases decl
   simp only [methodCallKnowledge, AssertionLogic.vars_and]
   exact or_congr Iff.rfl (or_congr (vars_rename_congr (substOneVar resultVar x'₀) h₀ w)
     (or_congr (vars_foldAnd_renameArgKnowledge_congr xs' hs w) Iff.rfl))
@@ -807,6 +1000,7 @@ theorem vars_methodCallObligation_congr (decl : MethodDecl Formula)
     (w : VarName) :
     w ∈ AssertionSyntax.vars (methodCallObligation decl Q'₀ Q's x'₀ xs') ↔
       w ∈ AssertionSyntax.vars (methodCallObligation decl P'₀ P's x'₀ xs') := by
+  cases decl
   simp only [methodCallObligation, AssertionLogic.vars_and]
   exact or_congr (h₀ w) (or_congr (vars_foldAnd_congr hs w) Iff.rfl)
 
@@ -853,7 +1047,7 @@ mutual
   `Γ ⊢ e : C ⊣ P ⊨ P'` (`f:typing`: rules `x`, `Method`, `New`, `Sub`) tracking the list
   `fresh` of all fresh variables allocated within sub-derivations and enforcing mutual disjointness
   against sibling formulas, previously allocated variables, and method/getter specifications. -/
-  inductive ExprHasTypeWith {Formula : Type u} [AssertionEntails Formula] [AssertionSyntax Formula]
+  inductive ExprHasTypeWith {Formula : Type u} [AssertionSyntax Formula]
       (Ds : DeclTable Formula) :
       TypeEnv → TraitExprSyntax → DeclName → Formula → Formula → List VarName → Prop where
     /-- Rule `x` (line 948):
@@ -886,9 +1080,13 @@ mutual
           v ∉ AssertionSyntax.vars decl.header.spec.post) →
         (∀ v ∈ f₀, v ∉ fargs ∧
           (∀ Q ∈ Ps, v ∉ AssertionSyntax.vars Q) ∧
-          (∀ Q' ∈ P's, v ∉ AssertionSyntax.vars Q')) →
+          (∀ Q' ∈ P's, v ∉ AssertionSyntax.vars Q') ∧
+          v ∉ AssertionSyntax.vars decl.header.spec.pre ∧
+          v ∉ AssertionSyntax.vars decl.header.spec.post) →
         (∀ v ∈ fargs,
-          v ∉ AssertionSyntax.vars P₀ ∧ v ∉ AssertionSyntax.vars P'₀) →
+          v ∉ AssertionSyntax.vars P₀ ∧ v ∉ AssertionSyntax.vars P'₀ ∧
+          v ∉ AssertionSyntax.vars decl.header.spec.pre ∧
+          v ∉ AssertionSyntax.vars decl.header.spec.post) →
         ExprHasTypeWith Ds Γ (.methodCall e₀ m args) (Sum.inr decl.header.retType)
           (methodCallKnowledge decl P₀ Ps x'₀ xs')
           (methodCallObligation decl P'₀ P's x'₀ xs')
@@ -911,6 +1109,9 @@ mutual
           (∀ g ∈ body.getters,
             v ∉ AssertionSyntax.vars g.spec.pre ∧
             v ∉ AssertionSyntax.vars g.spec.post)) →
+        (∀ v ∈ fargs, ∀ g ∈ body.getters,
+          v ∉ AssertionSyntax.vars g.spec.pre ∧
+          v ∉ AssertionSyntax.vars g.spec.post) →
         ExprHasTypeWith Ds Γ (.newObj C args) (Sum.inr C)
           (newObjKnowledge C body.getters Ps xs')
           (newObjObligation body.getters P's)
@@ -925,7 +1126,7 @@ mutual
 
   /-- Pointwise typing judgment over argument expression lists `e₁ ... eₙ` tracking and enforcing
   disjoint fresh variables across sibling sub-expressions. -/
-  inductive ExprHasTypeListWith {Formula : Type u} [AssertionEntails Formula]
+  inductive ExprHasTypeListWith {Formula : Type u}
       [AssertionSyntax Formula] (Ds : DeclTable Formula) :
       TypeEnv → List TraitExprSyntax → List DeclName → List Formula → List Formula →
       List VarName → Prop where
@@ -947,20 +1148,20 @@ end
 /-- Combined expression typing and proof-obligation generation judgment
 `Γ ⊢ e : C ⊣ P ⊨ P'` (`f:typing`: rules `x`, `Method`, `New`, `Sub`), witnessed by a hygienic
 derivation `ExprHasTypeWith`. -/
-def ExprHasType {Formula : Type u} [AssertionEntails Formula] [AssertionSyntax Formula]
+@[expose] def ExprHasType {Formula : Type u} [AssertionSyntax Formula]
     (Ds : DeclTable Formula) (Γ : TypeEnv) (e : TraitExprSyntax) (C : DeclName)
     (P P' : Formula) : Prop :=
   ∃ fresh, ExprHasTypeWith Ds Γ e C P P' fresh
 
 /-- Pointwise typing judgment over argument expression lists `e₁ ... eₙ`, witnessed by
 `ExprHasTypeListWith`. -/
-def ExprHasTypeList {Formula : Type u} [AssertionEntails Formula] [AssertionSyntax Formula]
+@[expose] def ExprHasTypeList {Formula : Type u} [AssertionSyntax Formula]
     (Ds : DeclTable Formula) (Γ : TypeEnv) (es : List TraitExprSyntax)
     (Ts : List DeclName) (Ps P's : List Formula) : Prop :=
   ∃ fresh, ExprHasTypeListWith Ds Γ es Ts Ps P's fresh
 
 /-- Variable typing rule `x` for `ExprHasType`. -/
-theorem ExprHasType.var {Formula : Type u} [AssertionEntails Formula] [AssertionSyntax Formula]
+theorem ExprHasType.var {Formula : Type u} [AssertionSyntax Formula]
     (Ds : DeclTable Formula) (Γ : TypeEnv) (x : VarName) (T : DeclName)
     (hlook : Γ.lookup? x = some T) :
     ExprHasType Ds Γ (.var x) T
@@ -970,7 +1171,7 @@ theorem ExprHasType.var {Formula : Type u} [AssertionEntails Formula] [Assertion
   ⟨[], ExprHasTypeWith.var Γ x T hlook⟩
 
 /-- Subsumption rule `Sub` for `ExprHasType`. -/
-theorem ExprHasType.sub {Formula : Type u} [AssertionEntails Formula] [AssertionSyntax Formula]
+theorem ExprHasType.sub {Formula : Type u} [AssertionSyntax Formula]
     (Ds : DeclTable Formula) (Γ : TypeEnv) (e : TraitExprSyntax) (C' C : DeclName)
     (P P' : Formula) (he : ExprHasType Ds Γ e C' P P') (hsub : InstanceOf Ds C' C) :
     ExprHasType Ds Γ e C P P' :=
@@ -982,9 +1183,14 @@ theorem ExprHasType.sub {Formula : Type u} [AssertionEntails Formula] [Assertion
 inductive MethodOK {Formula : Type u} [AssertionEntails Formula] [AssertionSyntax Formula]
     (Ds : DeclTable Formula) (name : DeclName) : MethodDecl Formula → Prop where
   /-- Rule `MOK` (lines 986--993): a concrete method `MH e;` is `OK` when `Γ ⊢ e : C ⊣ P ⊨ P'`
-  and `verify Ds ⊢ (Γ & Pre(S) & P) ⊨ (P' & Post(S))`. -/
-  | concrete (mh : MethodHeader Formula) (e : TraitExprSyntax) (P P' : Formula) :
-      ExprHasType Ds (methodTypeEnv name mh) e (Sum.inr mh.retType) P P' →
+  with fresh names disjoint from `mh.spec` and
+  `verify Ds ⊢ (Γ & Pre(S) & P) ⊨ (P' & Post(S))`. -/
+  | concrete (mh : MethodHeader Formula) (e : TraitExprSyntax) (P P' : Formula)
+      (fresh : List VarName) :
+      ExprHasTypeWith Ds (methodTypeEnv name mh) e (Sum.inr mh.retType) P P' fresh →
+      (∀ v ∈ fresh,
+        v ∉ AssertionSyntax.vars mh.spec.pre ∧
+        v ∉ AssertionSyntax.vars mh.spec.post) →
       AssertionEntails.entails Ds
         (AssertionSyntax.and (methodTypeEnv name mh).toFormula
           (AssertionSyntax.and mh.spec.pre P))
@@ -995,13 +1201,13 @@ inductive MethodOK {Formula : Type u} [AssertionEntails Formula] [AssertionSynta
       MethodOK Ds name { header := mh, body := none }
 
 /-- Body well-typedness `Ds; Name ⊢ Body : OK` (`BodyTyped`, lines 1001--1007). -/
-def BodyOK {Formula : Type u} [AssertionEntails Formula] [AssertionSyntax Formula]
+@[expose] def BodyOK {Formula : Type u} [AssertionEntails Formula] [AssertionSyntax Formula]
     (Ds : DeclTable Formula) (name : DeclName) (b : TraitBody Formula) : Prop :=
   ∀ m ∈ b.methods, MethodOK Ds name m
 
 /-- Program well-typedness (`theorem:soundness`, lines 1406--1408): every declaration
 `Name = Body ∈ Ds'` satisfies `Ds'; Name ⊢ Body : OK`. -/
-def ProgramOK {Formula : Type u} [AssertionEntails Formula] [AssertionSyntax Formula]
+@[expose] def ProgramOK {Formula : Type u} [AssertionEntails Formula] [AssertionSyntax Formula]
     (Ds : DeclTable Formula) : Prop :=
   ∀ d ∈ Ds, BodyOK Ds d.name d.body
 
@@ -1031,14 +1237,14 @@ inductive EvalCtx : Type where
       (es : List TraitExprSyntax) : EvalCtx
 
 /-- Plugs an expression `e` into the hole of evaluation context `E_v`. -/
-def EvalCtx.plug (E : EvalCtx) (e : TraitExprSyntax) : TraitExprSyntax :=
+@[expose] def EvalCtx.plug (E : EvalCtx) (e : TraitExprSyntax) : TraitExprSyntax :=
   match E with
   | .recv m es => .methodCall e m es
   | .callArg v _ m vs _ es => .methodCall v m (vs ++ e :: es)
   | .newArg C vs _ es => .newObj C (vs ++ e :: es)
 
 /-- Substitution map `this := new C(vs), x₁ := v₁, ..., xₙ := vₙ` for rule `Mcall`. -/
-def methodCallSubst {Formula : Type u} (C : ClassName) (vs : List TraitExprSyntax)
+@[expose] def methodCallSubst {Formula : Type u} (C : ClassName) (vs : List TraitExprSyntax)
     (mh : MethodHeader Formula) (vargs : List TraitExprSyntax) : VarName → TraitExprSyntax :=
   substEnvOfPairs ((thisVar, .newObj C vs) :: List.zip (mh.params.map ParamDecl.paramName) vargs)
 

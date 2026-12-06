@@ -23,14 +23,14 @@ import Mathlib.Tactic.Ring
 /-!
 # The Markoff Slope Cantor Set, Measure Zero, Gap Sum, and Zero Hausdorff Dimension
 
-Section 4, Part II (`\label{cantor}`, lines 1199–1372) of Markus Perling (`arXiv:2210.12982v1`):
+Section 4, Part II (lines 1199–1372) of Markus Perling (`arXiv:2210.12982v1`):
 - **Endpoints & intervals (lines 1199–1230)**: `markoffA`, `markoffB`, `markoffGap_center_len`,
   `markoffLeftEnd`, `markoffRightEnd`, `markoffInterval`, `markoffGap`, `markoffInterval_len`,
   `markoff_branch_order`, `markoff_path_dichotomy`.
-- **Cantor scheme & `\mathfrak{M}` (lines 1231–1247)**: `markoffCantorScheme`, `markoffCantorSet`,
+- **Cantor scheme & `M` (lines 1231–1247)**: `markoffCantorScheme`, `markoffCantorSet`,
   `markoffCantorSet_eq_iInter_level`, `markoffCantorSet_eq_sdiff_iUnion_gap`,
-  `infPathHomeomorphMarkoffCantorSet`, plus line-1238 erratum `iInter_markoffInterval_eq_empty`
-  (`\bigcap_g I_g = \emptyset`) and repair `markoffCantorSet_eq_iInter_sdiff_gap`.
+  `infPathHomeomorphMarkoffCantorSet`, plus line-1238 discrepancy `iInter_markoffInterval_eq_empty`
+  (`⋂_g I_g = ∅`) and repair `markoffCantorSet_eq_iInter_sdiff_gap`.
 - **Measure zero, gap sum & Hausdorff dimension**: `lebesguetheorem`, `gapsum`, `hausdorfftheorem`.
 -/
 
@@ -41,8 +41,9 @@ namespace Papers.arxiv_2210_12982
 
 /-! ### 1. Gap Endpoints `markoffA`, `markoffB` and Tree Intervals -/
 
-private lemma delta1_eq (x : ℝ) : delta1 x = 9 * x ^ 2 - 4 := rfl
-private lemma delta2_eq (x y : ℝ) : delta2 x y = (x * √(delta1 y) + y * √(delta1 x)) / 2 := rfl
+private lemma delta1_eq (x : ℝ) : delta1 x = 9 * x ^ 2 - 4 := delta1_def x
+private lemma delta2_eq (x y : ℝ) : delta2 x y = (x * √(delta1 y) + y * √(delta1 x)) / 2 :=
+  delta2_def x y
 private lemma delta1_pos_of_one_le {x : ℝ} (hx : 1 ≤ x) : 0 < delta1 x := by
   rw [delta1_eq]; nlinarith
 private lemma sqrt_delta1_pos_of_one_le {x : ℝ} (hx : 1 ≤ x) : 0 < √(delta1 x) :=
@@ -245,7 +246,9 @@ theorem markoffInterval_len (p : TreePath) :
   set T := markoffAt p; have he : (0 : ℝ) < T.e := by exact_mod_cast T.e_pos
   have hf : (0 : ℝ) < T.f := by exact_mod_cast T.f_pos
   rw [hR, hL, delta2_eq]; field_simp [he.ne', hf.ne']
-  linear_combination 2 * (by exact_mod_cast T.cofactor_e_rF_sub_f_rE :
+  have hcof := T.cofactor_e_rF_sub_f_rE
+  rw [RegularMarkoffTriple.parentG_def] at hcof
+  linear_combination 2 * (by exact_mod_cast hcof :
     (T.e : ℝ) * T.rF - T.f * T.rE = 3 * T.e * T.f - T.g)
 /-- Strict ordering `B_e < A_g < B_g < A_f` of the four extremal subtree branches at `p`. -/
 theorem markoff_branch_order (p : TreePath) :

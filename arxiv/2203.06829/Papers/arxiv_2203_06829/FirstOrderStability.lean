@@ -37,8 +37,7 @@ Lean axioms.
 ## Source correspondence
 
 * `sESAV_MBP_rev1.tex` (`arXiv:2203.06829v2`):
-  * , , ,
-     (lines 805–911): `savWeightUpperBound`,
+  * Corollary 2, Lemma 3, and Corollary 3 (lines 805–911): `savWeightUpperBound`,
     `savWeight_le_savWeightUpperBound`, `discreteLaplacian_sq_le_of_isSESAV1Step`,
     `sESAV1H2Bound`, `sESAV1_h2_and_timeDiff_le`, `savWeightLowerBound`,
     `savWeightLowerBound_le_savWeight`.
@@ -48,7 +47,7 @@ Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Matrix.Norms.Operator
 
@@ -60,6 +59,7 @@ section UniformWeightAndH2Bounds
 
 /-- Mesh-independent upper bound constant $G^* = \exp(E(u_{\mathrm{init}}) + 1 + C_*) > 0$
 for the exponential-SAV weight $g(u^n, s^n)$. -/
+@[expose]
 noncomputable def savWeightUpperBound (L ε β : ℝ) (F : ℝ → ℝ) (uInit : ℝ × ℝ → ℝ) : ℝ :=
   Real.exp (allenCahnEnergy L ε F uInit + 1 + potentialLowerBound L β F)
 
@@ -254,6 +254,7 @@ theorem discreteTimeDiff_l2_le_of_isSESAV1Step
 $0 \le n < \lfloor T / \tau \rfloor$, depending only on $L$, $T$, $\varepsilon$, $\beta$,
 $\kappa$, $C_*$, $\|f\|_{C^1[-\beta, \beta]}$, $E(u_{\mathrm{init}})$, and
 $\|\Delta u_{\mathrm{init}}\|_{L^2(\Omega)}$. -/
+@[expose]
 noncomputable def sESAV1H2Bound (L T ε β κ : ℝ) (F f : ℝ → ℝ) (uInit : ℝ × ℝ → ℝ) : ℝ :=
   let G := savWeightUpperBound L ε β F uInit
   let rate := κ * G + (2 * L * G * derivSupNorm β f) ^ 2 / (2 * ε ^ 2)
@@ -356,6 +357,7 @@ theorem sESAV1_h2_and_timeDiff_le
 $T > 0$:
 $$G_* = \exp\!\bigl(-C_* - G^* \|f\|_{C[-\beta, \beta]} |L| M T
   - L^2 \|F\|_{C[-\beta, \beta]}\bigr).$$ -/
+@[expose]
 noncomputable def savWeightLowerBound (L T ε β κ : ℝ) (F f : ℝ → ℝ) (uInit : ℝ × ℝ → ℝ) : ℝ :=
   Real.exp (-potentialLowerBound L β F -
     savWeightUpperBound L ε β F uInit * supNormIcc β f * |L| *
@@ -450,6 +452,7 @@ theorem savWeightLowerBound_le_savWeight
 
 /-- Fixed-mesh upper bound constant $G_h^* = \exp(E_h(u_0) + C_*) > 0$ on `savWeight`
 for an arbitrary discrete initial datum $u_0$ without assuming $h \le h_0$. -/
+@[expose]
 noncomputable def savWeightUpperBoundFixedMesh (L ε β : ℝ) (M : ℕ) [NeZero M] (F : ℝ → ℝ)
     (u0 : ZMod M × ZMod M → ℝ) : ℝ :=
   Real.exp (discreteAllenCahnEnergy L M ε F u0 + potentialLowerBound L β F)
@@ -467,6 +470,7 @@ theorem savWeightUpperBoundFixedMesh_pos (L ε β : ℝ) (M : ℕ) [NeZero M] (F
 
 /-- Fixed-mesh positive constant bounding $\|\delta_t u^{n+1}\| + \|\Delta_h u^{n+1}\|$ on
 $0 \le n < \lfloor T / \tau \rfloor$ for arbitrary `[NeZero M]` and discrete initial datum $u_0$. -/
+@[expose]
 noncomputable def sESAV1H2BoundFixedMesh (L T ε β κ : ℝ) (M : ℕ) [NeZero M]
     (F f : ℝ → ℝ) (u0 : ZMod M × ZMod M → ℝ) : ℝ :=
   let G := savWeightUpperBoundFixedMesh L ε β M F u0
@@ -548,6 +552,7 @@ theorem sESAV1_h2_and_timeDiff_le_fixedMesh
 
 /-- Fixed-mesh positive lower bound on `savWeight` up to terminal time $T > 0$ for any
 `[NeZero M]` and discrete initial datum $u_0$. -/
+@[expose]
 noncomputable def savWeightLowerBoundFixedMesh (L T ε β κ : ℝ) (M : ℕ) [NeZero M]
     (F f : ℝ → ℝ) (u0 : ZMod M × ZMod M → ℝ) : ℝ :=
   Real.exp (-potentialLowerBound L β F -

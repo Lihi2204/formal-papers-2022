@@ -22,8 +22,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Function Approximations, Emission/Bridge Operators, and Bridge Property
 
 This module formalizes the $L^1$ emission and bridge integral operators $\mathbb{O}^\theta_h$ and
-$\mathbb{Z}^\theta_h$, Assumptions 1 (`HasLinearApprox`) and 2 (`HasInvertibleEmission`), and
-the Bridge Property (`Lemma \ref{bridge-lm}`) from Cai, Yang, and Wang (`arXiv:2204.09787v1`).
+$\mathbb{Z}^\theta_h$, Assumptions 2.1 (`HasLinearApprox`) and 2.2 (`HasInvertibleEmission`), and
+the Bridge Property (Lemma F.1) from Cai, Yang, and Wang (`arXiv:2204.09787v1`).
 
 ## Main declarations
 
@@ -31,23 +31,30 @@ the Bridge Property (`Lemma \ref{bridge-lm}`) from Cai, Yang, and Wang (`arXiv:2
   `Papers.arxiv_2204_09787.EpisodicPOMDP.bridgeOp`: continuous $L^1$ emission and bridge
   operators $\mathbb{O}^\theta_h : L^1(\mu_{\mathcal{S}}) \to L^1(\mu_{\mathcal{O}})$ and
   $\mathbb{Z}^\theta_h : L^1(\mu_{\mathcal{O}}) \to L^1(\mu_{\mathcal{S}})$.
-* `Papers.arxiv_2204_09787.EpisodicPOMDP.HasLinearApprox`: Assumption 1.
-* `Papers.arxiv_2204_09787.EpisodicPOMDP.HasInvertibleEmission`: Assumption 2.
+* `Papers.arxiv_2204_09787.EpisodicPOMDP.HasLinearApprox`: Assumption 2.1.
+* `Papers.arxiv_2204_09787.EpisodicPOMDP.HasInvertibleEmission`: Assumption 2.2.
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.bridge_property`: Bridge Property
-  (`Lemma \ref{bridge-lm}`).
+  (Lemma F.1).
 
 ## Source correspondence
 
-* `body.tex` §2.2 (, Assumptions `\ref{asmp1}`, `\ref{asmp2}`).
-* `appendix.tex` Lemma `\ref{bridge-lm}`.
+* `body.tex` §2.2 (Assumptions 2.1 and 2.2).
+* `appendix.tex` Lemma F.1.
 
 ## Formalization notes
 
 * `HasLinearApprox.backward_mem_hull` formalizes $\mathcal{F}'_{\rm s} \subset \mathrm{conh}(\psi)$
   as $\mu_{\mathcal{S}}$-almost-everywhere agreement (`f =ᵐ[M.μS] g`), matching
   $L^1(\mu_{\mathcal{S}})$ densities on arbitrary measurable state spaces.
+* `HasInvertibleEmission` states the bridge operator via an integral kernel $\mathcal{Z}^\theta_h$
+  satisfying the pointwise column $L^1$ bound `l1_Z_le`
+  ($\int_{\mathcal{S}} |\mathcal{Z}^\theta_h(s, o)|\,d\mu_{\mathcal{S}}(s) \le \gamma$, matching
+  `appendix.tex:781, 1690`) and pointwise left-inversion `left_inv_on_span` on $\mathrm{span}(\psi)$
+  (`appendix.tex:1482-1484`), yielding both $L^1$ operator bounds (`bridgeOp_norm_le`,
+  `bridgeOp_comp_emissionOp`) and pointwise value and bridge properties.
 * `bridge_property` carries the pointwise prefix-transition integrability guard `hint` for
-  arbitrary individual histories $\sigma$.
+  arbitrary individual histories $\sigma$ (discharged unconditionally at `h = 0` in
+  `bridge_property_zero` and $\mu_{\mathcal{O}}$-a.e. in `Trajectory.bridge_property_ae`).
 -/
 
 public section
@@ -366,9 +373,9 @@ def bridgeOp (Z : Θ → ℕ → S → O → ℝ)
       rw [hnorm_lhs, hnorm_rhs]
       exact hl)
 
-/-! ### Assumptions 1 & 2 -/
+/-! ### Assumptions 2.1 & 2.2 -/
 
-/-- **Assumption 1** (, `body.tex:110-115`): existence of state basis
+/-- **Assumption 2.1** (`body.tex:110-115`): existence of state basis
 distributions $\{\psi_i\}_{i=1}^{d_{\rm s}} \subset \Delta(\mathcal{S})$ and observation
 triple basis distributions $\{\phi_i\}_{i=1}^{d_{\rm o}} \subset \Delta(\mathcal{O}^3)$ such
 that $\mathcal{F}_{\rm s}, \mathcal{F}'_{\rm s} \subset \mathrm{conh}(\psi)$ and
@@ -403,7 +410,7 @@ structure HasLinearApprox (M : EpisodicPOMDP S O A Θ) (ds do_ : ℕ) where
   /-- Three-step observation densities belong to $\mathrm{conh}(\phi)$. -/
   obsTriple_mem_hull : M.obsTripleDensitySet ⊆ convexHull ℝ (Set.range φ)
 
-/-- **Assumption 2** (, `body.tex:127-138`): existence of bridge kernels
+/-- **Assumption 2.2** (`body.tex:127-138`): existence of bridge kernels
 $\mathcal{Z}^\theta_h : \mathcal{S} \times \mathcal{O} \to \mathbb{R}$ and parameter
 $\gamma > 0$ such that $\mathbb{Z}^\theta_h \mathbb{O}^\theta_h f = f$ on
 $\mathrm{span}(\psi)$ and $\|\mathbb{Z}^\theta_h\|_{1 \to 1} \le \gamma$. -/
@@ -425,7 +432,7 @@ structure HasInvertibleEmission {ds do_ : ℕ} (M : EpisodicPOMDP S O A Θ)
   /-- Left-inversion on the linear span $\mathrm{span}(\psi)$:
   $\int_{\mathcal{O}} \mathcal{Z}^\theta_h(s, o)(\mathbb{O}^\theta_h f)(o)\,d\mu_{\mathcal{O}}(o)
   = f(s)$ pointwise (giving both $L^1$ operator equality $\mathbb{Z}^\theta_h \mathbb{O}^\theta_h f
-  = f$ and pointwise Bridge Property in `Lemma \ref{bridge-lm}`). -/
+  = f$ and pointwise Bridge Property in Lemma F.1). -/
   left_inv_on_span : ∀ θ h, 1 ≤ h → h ≤ M.H → ∀ f : S → ℝ,
     f ∈ Submodule.span ℝ (Set.range A1.ψ) →
       ∀ s, ∫ o, Z θ h s o * M.emissionFun θ h f o ∂M.μO = f s
@@ -447,7 +454,7 @@ lemma HasInvertibleEmission.bridgeOp_norm_le {ds do_ : ℕ}
       A2.integrable_Z_left θ h‖ ≤ A2.γ :=
   LinearMap.mkContinuous_norm_le _ A2.γ_pos.le _
 
-/-! ### Conditional State Mixtures and Bridge Property (`Lemma \ref{bridge-lm}`) -/
+/-! ### Conditional State Mixtures and Bridge Property (Lemma F.1) -/
 
 lemma initDensity_mem_span {ds do_ : ℕ} (A1 : M.HasLinearApprox ds do_) :
     M.initDensity ∈ Submodule.span ℝ (Set.range A1.ψ) := by
@@ -632,7 +639,7 @@ lemma condStateGivenSigma_mem_span {ds do_ : ℕ} (A1 : M.HasLinearApprox ds do_
       rw [heq]
       exact Submodule.smul_mem _ _ hmem
 
-/-- **Bridge Property** (`Lemma \ref{bridge-lm}`, `appendix.tex:1448-1505`):
+/-- **Bridge Property** (Lemma F.1, `appendix.tex:1448-1505`):
 for every $(h, \theta, \sigma_{h-1})$, conditioning $\mathcal{Z}^\theta_h(s_h, \mathbf{o}_h)$
 given $\sigma_{h-1}$ recovers the conditional state density $p_\theta(\mathbf{s}_h = s_h \mid
 \sigma_{h-1})$. Note `h` here corresponds to step $h + 1$ in the 1-indexed paper. -/
@@ -651,6 +658,13 @@ theorem bridge_property {ds do_ : ℕ} {A1 : M.HasLinearApprox ds do_}
   rw [heq]
   exact A2.left_inv_on_span θ (h + 1) (by omega) hle (M.condStateGivenSigma θ h σ)
     (M.condStateGivenSigma_mem_span A1 θ h hle σ hint) s
+
+/-- Unconditional $h = 0$ (step $1$) version of `bridge_property` with zero side conditions. -/
+theorem bridge_property_zero {ds do_ : ℕ} {A1 : M.HasLinearApprox ds do_}
+    (A2 : M.HasInvertibleEmission A1) (θ : Θ) (σ : PreActionHist O A 0) (s : S) :
+    ∫ o, A2.Z θ 1 s o * M.condObsGivenSigma θ 0 σ o ∂M.μO =
+      M.condStateGivenSigma θ 0 σ s :=
+  M.bridge_property A2 M.H_pos σ (fun _ hm ↦ by omega) s
 
 /-- Known initialization (`body.tex:73`): for `h = 0` (step 1 in 1-indexed notation), the
 conditional observation density given $\sigma_0$ coincides for every $\theta$ and $\theta'$. -/

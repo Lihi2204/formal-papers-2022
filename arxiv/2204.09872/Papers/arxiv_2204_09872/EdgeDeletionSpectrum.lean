@@ -39,19 +39,20 @@ energy of complete multipartite graphs*, `arXiv:2204.09872v1`.
 
 ## Source correspondence
 
-- `\label{cl}`: `maxEigenvalue_mono_of_nonneg`, `eigenvalues₀_zero_mono_of_nonneg`.
-- `\label{ld1}`: `edgeDeletedBlockMatrix`, `edgeDeletedBlockPoly`,
+- Lemma 4.1 (lines 350–352): `maxEigenvalue_mono_of_nonneg`, `eigenvalues₀_zero_mono_of_nonneg`.
+- Lemma 4.2 (lines 360–373): `edgeDeletedBlockMatrix`, `edgeDeletedBlockPoly`,
   `charpoly_edgeDeletedBlockMatrix`, `roots_charpoly_edgeDeletedBlockMatrix`.
-- `\label{dl2}`: `bipartiteMinusEdgePoly`, `connected_completeBipartiteGraph_deleteEdge`,
+- Lemma 4.3 (lines 374–388): `bipartiteMinusEdgePoly`,
+  `connected_completeBipartiteGraph_deleteEdge`,
   `charpoly_reciprocalDistanceMatrix_completeBipartite_deleteEdge`,
   `roots_charpoly_reciprocalDistanceMatrix_completeBipartite_deleteEdge`.
 
 ## Formalization Notes
 
-In the bipartite edge-deleted spectrum lemma (`\label{dl2}`, `arXiv:2204.09872v1`, p. 8, line 377),
+In the bipartite edge-deleted spectrum lemma (Lemma 4.3, `arXiv:2204.09872v1`, p. 8, line 377),
 the quadratic coefficient of the quartic factor for $K_{m,n} \setminus \{e\}$ is printed as
 $((-108 n - 108) m - 108 q + 344)$, where the proof on line 388 sets $p = m - 1$ and $q = n - 1$.
-Substituting $a = 1 / 3$, $b = 1 / 2$, $c = 1$, $p = m - 1$, and $q = n - 1$ into `\label{ld1}`
+Substituting $a = 1 / 3$, $b = 1 / 2$, $c = 1$, $p = m - 1$, and $q = n - 1$ into Lemma 4.2
 and multiplying by $144$ yields
 $144 (-\frac{3}{4} p q - \frac{3}{2} p - \frac{3}{2} q + \frac{5}{36}) =
 (-108 n - 108) m - 108 n + 344$. Under the printed formula with $q = n - 1$,
@@ -61,7 +62,7 @@ match the characteristic roots of $RD(G)$, while `bipartiteMinusEdgePoly` record
 quartic with $-108 n + 344$.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Polynomial
 
@@ -129,6 +130,7 @@ $(\mathrm{Fin}\,2 \oplus \mathrm{Fin}\,p) \oplus \mathrm{Fin}\,q$, with top-left
 off-diagonal entry $a$, intra-block off-diagonal entry $b$ on $\mathrm{Fin}\,p$ and
 $\mathrm{Fin}\,q$, cross-block entry $c$ between $\mathrm{Fin}\,p$ and $\mathrm{Fin}\,q$, and
 mixed endpoint couplings $(b, c)$ and $(c, b)$ from the two vertices in $\mathrm{Fin}\,2$. -/
+@[nolint defsWithUnderscore]
 def edgeDeletedBlockMatrix (a b c : ℝ) (p q : ℕ) :
     Matrix ((Fin 2 ⊕ Fin p) ⊕ Fin q) ((Fin 2 ⊕ Fin p) ⊕ Fin q) ℝ :=
   Matrix.of fun u v ↦
@@ -157,58 +159,58 @@ theorem edgeDeletedBlockMatrix_def (a b c : ℝ) (p q : ℕ) :
         | Sum.inr _, Sum.inl (Sum.inl j) => if j = 0 then c else b
         | Sum.inr _, Sum.inl (Sum.inr _) => c
         | Sum.inr i, Sum.inr j => if i = j then 0 else b :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem edgeDeletedBlockMatrix_apply_inl_inl (a b c : ℝ) (p q : ℕ) (i j : Fin 2) :
     edgeDeletedBlockMatrix a b c p q (Sum.inl (Sum.inl i)) (Sum.inl (Sum.inl j)) =
       if i = j then 0 else a :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem edgeDeletedBlockMatrix_apply_inl_inr (a b c : ℝ) (p q : ℕ) (i : Fin 2) (j : Fin p) :
     edgeDeletedBlockMatrix a b c p q (Sum.inl (Sum.inl i)) (Sum.inl (Sum.inr j)) =
       if i = 0 then b else c :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem edgeDeletedBlockMatrix_apply_inl_right (a b c : ℝ) (p q : ℕ) (i : Fin 2) (j : Fin q) :
     edgeDeletedBlockMatrix a b c p q (Sum.inl (Sum.inl i)) (Sum.inr j) =
       if i = 0 then c else b :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem edgeDeletedBlockMatrix_apply_mid_inl (a b c : ℝ) (p q : ℕ) (i : Fin p) (j : Fin 2) :
     edgeDeletedBlockMatrix a b c p q (Sum.inl (Sum.inr i)) (Sum.inl (Sum.inl j)) =
       if j = 0 then b else c :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem edgeDeletedBlockMatrix_apply_mid_mid (a b c : ℝ) (p q : ℕ) (i j : Fin p) :
     edgeDeletedBlockMatrix a b c p q (Sum.inl (Sum.inr i)) (Sum.inl (Sum.inr j)) =
       if i = j then 0 else b :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem edgeDeletedBlockMatrix_apply_mid_right (a b c : ℝ) (p q : ℕ) (i : Fin p) (j : Fin q) :
     edgeDeletedBlockMatrix a b c p q (Sum.inl (Sum.inr i)) (Sum.inr j) = c :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem edgeDeletedBlockMatrix_apply_right_inl (a b c : ℝ) (p q : ℕ) (i : Fin q) (j : Fin 2) :
     edgeDeletedBlockMatrix a b c p q (Sum.inr i) (Sum.inl (Sum.inl j)) =
       if j = 0 then c else b :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem edgeDeletedBlockMatrix_apply_right_mid (a b c : ℝ) (p q : ℕ) (i : Fin q) (j : Fin p) :
     edgeDeletedBlockMatrix a b c p q (Sum.inr i) (Sum.inl (Sum.inr j)) = c :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem edgeDeletedBlockMatrix_apply_right_right (a b c : ℝ) (p q : ℕ) (i j : Fin q) :
     edgeDeletedBlockMatrix a b c p q (Sum.inr i) (Sum.inr j) = if i = j then 0 else b :=
-  rfl
+  by rfl
 
 /-- `edgeDeletedBlockMatrix a b c p q` is symmetric for all real parameters $a, b, c$. -/
 theorem isSymm_edgeDeletedBlockMatrix (a b c : ℝ) (p q : ℕ) :
@@ -224,6 +226,7 @@ theorem isHermitian_edgeDeletedBlockMatrix (a b c : ℝ) (p q : ℕ) :
 
 /-- The monic quartic factor of the characteristic polynomial of `edgeDeletedBlockMatrix a b c p q`
 corresponding to the $4 \times 4$ equitable quotient matrix. -/
+@[nolint defsWithUnderscore]
 noncomputable def edgeDeletedBlockPoly (a b c : ℝ) (p q : ℕ) : ℝ[X] :=
   Polynomial.X ^ 4 +
     Polynomial.C (-b * (p : ℝ) - b * (q : ℝ) + 2 * b) * Polynomial.X ^ 3 +
@@ -259,7 +262,7 @@ theorem edgeDeletedBlockPoly_def (a b c : ℝ) (p q : ℕ) :
           2 * (p : ℝ) * (q : ℝ) * b ^ 2 * c ^ 2 + c ^ 4 * (p : ℝ) * (q : ℝ) +
           a ^ 2 * b ^ 2 * (p : ℝ) + (q : ℝ) * a ^ 2 * b ^ 2 -
           2 * a * b ^ 2 * c * (p : ℝ) - 2 * a * b ^ 2 * c * (q : ℝ) - a ^ 2 * b ^ 2) :=
-  rfl
+  by rfl
 
 private def fourBlockSizes (p q : ℕ) : Fin 4 → ℕ
   | 0 => 1
@@ -460,6 +463,7 @@ section BipartiteMinusEdgeSpectrum
 
 /-- The quartic polynomial whose four real roots give the nontrivial reciprocal distance
 eigenvalues of $K_{m,n} \setminus \{e\}$ ($m, n \ge 2$). -/
+@[nolint defsWithUnderscore]
 noncomputable def bipartiteMinusEdgePoly (m n : ℕ) : ℝ[X] :=
   Polynomial.C 144 * Polynomial.X ^ 4 +
     Polynomial.C (-72 * (m : ℝ) - 72 * (n : ℝ) + 288) * Polynomial.X ^ 3 +
@@ -476,7 +480,7 @@ theorem bipartiteMinusEdgePoly_def (m n : ℕ) :
           Polynomial.X ^ 2 +
         Polynomial.C ((-108 * (n : ℝ) - 22) * (m : ℝ) - 22 * (n : ℝ) + 136) * Polynomial.X +
         Polynomial.C ((21 * (n : ℝ) - 41) * (m : ℝ) - 41 * (n : ℝ) + 57) :=
-  rfl
+  by rfl
 
 private lemma quartic_eq_of_coeffs {a₄ a₃ a₂ a₁ a₀ b₄ b₃ b₂ b₁ b₀ : ℝ}
     (h₄ : a₄ = b₄) (h₃ : a₃ = b₃) (h₂ : a₂ = b₂) (h₁ : a₁ = b₁) (h₀ : a₀ = b₀) :
@@ -897,6 +901,7 @@ theorem roots_charpoly_reciprocalDistanceMatrix_completeBipartite_deleteEdge {m 
 
 /-- The literal printed quartic polynomial for $K_{m,n} \setminus \{e\}$ carrying $-108 q + 344$
 in place of $-108 n + 344$ in its quadratic coefficient. -/
+@[nolint defsWithUnderscore]
 noncomputable def bipartiteMinusEdgePrintedPoly (m n q : ℕ) : ℝ[X] :=
   Polynomial.C 144 * Polynomial.X ^ 4 +
     Polynomial.C (-72 * (m : ℝ) - 72 * (n : ℝ) + 288) * Polynomial.X ^ 3 +
@@ -913,7 +918,7 @@ theorem bipartiteMinusEdgePrintedPoly_def (m n q : ℕ) :
           Polynomial.X ^ 2 +
         Polynomial.C ((-108 * (n : ℝ) - 22) * (m : ℝ) - 22 * (n : ℝ) + 136) * Polynomial.X +
         Polynomial.C ((21 * (n : ℝ) - 41) * (m : ℝ) - 41 * (n : ℝ) + 57) :=
-  rfl
+  by rfl
 
 /-- Concrete connected counterexample on $G = K_{2,2} \setminus \{e\}$ ($m = n = 2$, $q = n - 1 =
 1$): `G` is connected and `s(Sum.inl 0, Sum.inr 0)` is an edge of $K_{2,2}$, yet replacing $-108 n$

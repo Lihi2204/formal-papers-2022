@@ -16,19 +16,18 @@ public import Papers.arxiv_2204_02113.ErrorAnalysis
 import TauCeti.LinearAlgebra.Matrix.Rank
 
 /-!
-# Sorensen–Embree Lemma 4.2, Theorem 1, and Joint Non-Vacuity Witness
+# Sorensen–Embree Lemma 4.2, Theorem 3.3, and Joint Non-Vacuity Witness
 
-Formalization of the completion of Section 4.2 (`\label{theorem1}` and its proof,
-`RSVD_CUR.tex` L413–487) of *A Restricted SVD Type CUR Decomposition for Matrix Triplets*
+Formalization of the completion of Section 3.2 (Theorem 3.3 and its proof,
+`RSVD_CUR.tex` L395–475) of *A Restricted SVD Type CUR Decomposition for Matrix Triplets*
 (`arXiv:2204.02113v5`):
 
 1. Symmetric-idempotent spectral-norm bounds (`spectralNorm_le_one_of_symm_idem`,
    `spectralNorm_mul_pinv_le_one`, `spectralNorm_one_sub_mul_pinv_le_one`,
    `spectralNorm_pinv_mul_le_one`, `spectralNorm_one_sub_pinv_mul_le_one`).
-2. Mahoney's CUR orthogonal-projector error identity (`cur_pinv_error_split`,
-   `RSVD_CUR.tex` L473) and Sorensen–Embree Lemma 4.2 (`sorensen_embree_lemma4_2`,
-   `sorensen_embree_lemma4_2_ls`, `RSVD_CUR.tex` L474–480).
-3. Main coupled error bound `theorem1` (`RSVD_CUR.tex` L413–424, with sharp repaired first
+2. Mahoney's CUR orthogonal-projector error identity (`cur_pinv_error_split`) and
+   Sorensen–Embree Lemma 4.2 (`sorensen_embree_lemma4_2`, `sorensen_embree_lemma4_2_ls`).
+3. Main coupled error bound `theorem1` (`RSVD_CUR.tex` L395–406, with sharp repaired first
    bounds for `B` and `G` and verbatim bounds for `A` and the second inequalities), plus the
    full-rank least-squares middle-matrix variant `theorem1_ls`.
 4. Explicit joint non-vacuity witness `theorem1_nonvacuous_witness` with non-diagonal `TZ`, `TW`,
@@ -235,15 +234,15 @@ theorem sorensen_embree_lemma4_2_ls {m n k : ℕ} (A : Matrix (Fin m) (Fin n) �
 
 end Lemma4_2
 
-/-! ### 3. Main Theorem 1 (`\label{theorem1}`, `RSVD_CUR.tex` L413–424) -/
+/-! ### 3. Main Theorem 3.3 (`RSVD_CUR.tex` L395–406) -/
 
 section MainTheorem1
 
-/-- **Main Theorem 1** (`\label{theorem1}`, `RSVD_CUR.tex` L413–424): coupled spectral-norm
+/-- **Main Theorem 3.3** (`RSVD_CUR.tex` L395–406): coupled spectral-norm
 error bounds for the rank-`k` RSVD-CUR approximation `res = rsvdCurOf A B G sel` in terms of the
 truncated RSVD singular values `(α_{k+1}, γ_{k+1})`, QR triangular factors `(\widehat{T}_Z,
 T_{Z_{22}}, \widehat{T}_W, T_{W_{22}})`, and oblique DEIM constants `(η_p, η_s, η_{p_B},
-η_{s_G})`. The bounds on `A` and all three second bounds match `\eqref{eq: error}` verbatim; the
+η_{s_G})`. The bounds on `A` and all three second bounds match Eq. (3.11) verbatim; the
 first bounds on `B` and `G` give the sharp repaired forms corresponding to `Errata.lean`
 (`errata_L420_B_first_bound_false`, `errata_L421_G_first_bound_false`). -/
 theorem theorem1 {m n l d k : ℕ}
@@ -251,12 +250,15 @@ theorem theorem1 {m n l d k : ℕ}
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
     (hR : R.IsRestrictedSVD A B G)
+    (hDA_diag : IsMainDiagonal R.DA)
     (hDA_nn : ∀ t : Fin (min m n),
       0 ≤ R.DA (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_right m n) t))
     (hDA_anti : Antitone fun t : Fin (min m n) ↦
       R.DA (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_right m n) t))
+    (hDB_diag : IsMainDiagonal R.DB)
     (hDB_bounds : ∀ (i : Fin m) (j : Fin l),
       (i : ℕ) = (j : ℕ) → 0 ≤ R.DB i j ∧ R.DB i j ≤ 1)
+    (hDG_diag : IsMainDiagonal R.DG)
     (hDG_nn : ∀ t : Fin (min d n),
       0 ≤ R.DG (Fin.castLE (min_le_left d n) t) (Fin.castLE (min_le_right d n) t))
     (hDG_anti : Antitone fun t : Fin (min d n) ↦
@@ -314,9 +316,9 @@ theorem theorem1 {m n l d k : ℕ}
       αk1 * (ηp * Matrix.spectralNorm ThatZ * Matrix.spectralNorm TW22 +
         ηs * Matrix.spectralNorm TZ22 * Matrix.spectralNorm ThatW) := by
     have hlem := sorensen_embree_lemma4_2 A sel.P QWk sel.S QZk
-    have hright := spectralNorm_A_mul_one_sub_obliqueProj_le hk0 hkm hkn hR hDA_nn hDA_anti
-      hQZ hZ_qr hQW hW_qr hTW_tri (by simpa [RsvdCurSelectors.P_def] using hQWP)
-    have hleft := spectralNorm_one_sub_obliqueProj_mul_A_le hk0 hkm hkn hR hDA_nn hDA_anti
+    have hright := spectralNorm_A_mul_one_sub_obliqueProj_le hk0 hkm hkn hR hDA_diag hDA_nn
+      hDA_anti hQZ hZ_qr hQW hW_qr hTW_tri (by simpa [RsvdCurSelectors.P_def] using hQWP)
+    have hleft := spectralNorm_one_sub_obliqueProj_mul_A_le hk0 hkm hkn hR hDA_diag hDA_nn hDA_anti
       hQZ hZ_qr hTZ_tri hQW hW_qr (by simpa [RsvdCurSelectors.S_def] using hSQZ)
     dsimp only at hlem hright hleft
     rw [← RsvdCurSelectors.P_def] at hright
@@ -356,9 +358,9 @@ theorem theorem1 {m n l d k : ℕ}
   have hB_bound : Matrix.spectralNorm (B - res.Bk) ≤
       ηpB * Matrix.spectralNorm ThatZ + ηs * Matrix.spectralNorm TZ22 := by
     have hlem := sorensen_embree_lemma4_2 B sel.PB Uk sel.S QZk
-    have hright := spectralNorm_B_mul_one_sub_obliqueProj_le hk0 hkm.le hkl hR hDB_bounds
+    have hright := spectralNorm_B_mul_one_sub_obliqueProj_le hk0 hkm.le hkl hR hDB_diag hDB_bounds
       hQZ hZ_qr (by simpa [RsvdCurSelectors.PB_def] using hUPB)
-    have hleft := spectralNorm_one_sub_obliqueProj_mul_B_le hk0 hkm.le hkl hR hDB_bounds
+    have hleft := spectralNorm_one_sub_obliqueProj_mul_B_le hk0 hkm.le hkl hR hDB_diag hDB_bounds
       hQZ hZ_qr hTZ_tri (by simpa [RsvdCurSelectors.S_def] using hSQZ)
     dsimp only at hlem hright hleft
     rw [← RsvdCurSelectors.PB_def] at hright
@@ -377,9 +379,9 @@ theorem theorem1 {m n l d k : ℕ}
   have hG_bound : Matrix.spectralNorm (G - res.Gk) ≤
       γk1 * (ηp * Matrix.spectralNorm TW22 + ηsG * Matrix.spectralNorm ThatW) := by
     have hlem := sorensen_embree_lemma4_2 G sel.P QWk sel.SG Vk
-    have hright := spectralNorm_G_mul_one_sub_obliqueProj_le hk0 hkd hkn hR hDG_nn hDG_anti
-      hQW hW_qr hTW_tri (by simpa [RsvdCurSelectors.P_def] using hQWP)
-    have hleft := spectralNorm_one_sub_obliqueProj_mul_G_le hk0 hkd hkn hR hDG_nn hDG_anti
+    have hright := spectralNorm_G_mul_one_sub_obliqueProj_le hk0 hkd hkn hR hDG_diag hDG_nn
+      hDG_anti hQW hW_qr hTW_tri (by simpa [RsvdCurSelectors.P_def] using hQWP)
+    have hleft := spectralNorm_one_sub_obliqueProj_mul_G_le hk0 hkd hkn hR hDG_diag hDG_nn hDG_anti
       hQW hW_qr (by simpa [RsvdCurSelectors.SG_def] using hSGV)
     dsimp only at hlem hright hleft
     rw [← RsvdCurSelectors.P_def] at hright
@@ -412,12 +414,15 @@ theorem theorem1_ls {m n l d k : ℕ}
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
     (hR : R.IsRestrictedSVD A B G)
+    (hDA_diag : IsMainDiagonal R.DA)
     (hDA_nn : ∀ t : Fin (min m n),
       0 ≤ R.DA (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_right m n) t))
     (hDA_anti : Antitone fun t : Fin (min m n) ↦
       R.DA (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_right m n) t))
+    (hDB_diag : IsMainDiagonal R.DB)
     (hDB_bounds : ∀ (i : Fin m) (j : Fin l),
       (i : ℕ) = (j : ℕ) → 0 ≤ R.DB i j ∧ R.DB i j ≤ 1)
+    (hDG_diag : IsMainDiagonal R.DG)
     (hDG_nn : ∀ t : Fin (min d n),
       0 ≤ R.DG (Fin.castLE (min_le_left d n) t) (Fin.castLE (min_le_right d n) t))
     (hDG_anti : Antitone fun t : Fin (min d n) ↦
@@ -475,8 +480,8 @@ theorem theorem1_ls {m n l d k : ℕ}
   have hAk_eq : res.Ak = res.CA * res.MA * res.RA := by simp [res, rsvdCurOf_def]
   have hBk_eq : res.Bk = res.CB * res.MB * res.RB := by simp [res, rsvdCurOf_def]
   have hGk_eq : res.Gk = res.CG * res.MG * res.RG := by simp [res, rsvdCurOf_def]
-  have ht := theorem1 hk0 hkm hkn hkd hkl hR hDA_nn hDA_anti hDB_bounds hDG_nn hDG_anti
-    hQZ hZ_qr hTZ_tri hQW hW_qr hTW_tri sel hQWP hUPB hSGV hSQZ
+  have ht := theorem1 hk0 hkm hkn hkd hkl hR hDA_diag hDA_nn hDA_anti hDB_diag hDB_bounds
+    hDG_diag hDG_nn hDG_anti hQZ hZ_qr hTZ_tri hQW hW_qr hTW_tri sel hQWP hUPB hSGV hSQZ
   rcases ht with ⟨hA, _, hB, _, hG, _⟩
   refine ⟨hMA, hMB, hMG, ?_, ?_, ?_⟩
   · rw [hAk_eq, hMA] at hA; exact hA
@@ -626,12 +631,12 @@ theorem theorem1_nonvacuous_witness :
     have hdet : W.det = 1 / 5 := by
       simp [W, Qrot, TW, Matrix.det_fin_two]; norm_num
     rw [hdet]; norm_num
-  have hDA_qd : IsQuasiDiagonal DA := (isQuasiDiagonal_def _).mpr fun i j hij ↦ by
-    simp [DA, Fin.val_ne_iff.mp hij]
-  have hDB_qd : IsQuasiDiagonal DB := (isQuasiDiagonal_def _).mpr fun i j hij ↦ by
-    simp [DB, Fin.val_ne_iff.mp hij]
-  have hDG_qd : IsQuasiDiagonal DG := (isQuasiDiagonal_def _).mpr fun i j hij ↦ by
-    simp [DG, Fin.val_ne_iff.mp hij]
+  have hDA_md : IsMainDiagonal DA := isMainDiagonal_diagonal _
+  have hDB_md : IsMainDiagonal DB := isMainDiagonal_diagonal _
+  have hDG_md : IsMainDiagonal DG := isMainDiagonal_diagonal _
+  have hDA_qd : IsQuasiDiagonal DA := hDA_md.isQuasiDiagonal
+  have hDB_qd : IsQuasiDiagonal DB := hDB_md.isQuasiDiagonal
+  have hDG_qd : IsQuasiDiagonal DG := hDG_md.isQuasiDiagonal
   have hR_valid : R.IsRestrictedSVD A B G :=
     (R.isRestrictedSVD_def A B G).mpr
       ⟨hQrot_orth, hQrot_orth, hZ_unit, hW_unit, hDA_qd, hDB_qd, hDG_qd, rfl, rfl, rfl⟩
@@ -725,8 +730,8 @@ theorem theorem1_nonvacuous_witness :
     hMB_pinv.trans (curMiddlePinv_eq_curMiddleLS B hCB_rank hRB_rank)
   have hMG : res.MG = curMiddleLS G res.CG res.RG :=
     hMG_pinv.trans (curMiddlePinv_eq_curMiddleLS G hCG_rank hRG_rank)
-  have ht := theorem1 hk0 hkm hkn hkd hkl hR_valid hDA_nn hDA_anti hDB_bounds hDG_nn hDG_anti
-    hQrot_orth rfl hTZ_tri hQrot_orth rfl hTW_tri sel hQWP hUPB hSGV hSQZ
+  have ht := theorem1 hk0 hkm hkn hkd hkl hR_valid hDA_md hDA_nn hDA_anti hDB_md hDB_bounds
+    hDG_md hDG_nn hDG_anti hQrot_orth rfl hTZ_tri hQrot_orth rfl hTW_tri sel hQWP hUPB hSGV hSQZ
   rcases ht with ⟨hA_bd, _, hB_bd, _, hG_bd, _⟩
   refine ⟨hA_rank, hB_rank, hG_rank, hR_valid, hQrot_orth, hQrot_ne, hTZ01, hTW01, hTZ_tri,
     hTW_tri, ?_, ?_, ?_, hQWP, hUPB, hSGV, hSQZ, hCA_rank, hRA_rank, hCB_rank, hRB_rank,

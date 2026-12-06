@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: M. Khazali, H. Daghigh, A. Alidadi,
-   "Generators for the elliptic curve $E_{(p,q)} : y^2 = x^3 - p^2x + q^2$", arXiv:2206.05740,
+   "Generators for the elliptic curve $E_{(p,q)} : y^2 = x^3 - p^2x + q^2$", arXiv:2206.05740v1,
    https://arxiv.org/abs/2206.05740. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,7 +63,7 @@ theorem silvCanonicalHeight_pointP1_le_oneDoubling {p q : ℕ} (hp : p.Prime) (h
     silvCanonicalHeight (pointP1 p q (by omega)) ≤ oneDoublingUB1 p := by
   rw [pointP1_def]; exact silvCanonicalHeight_zero_q_le_oneDoubling hp hq hp5 hq5 hpq _
 
-/-- **Theorem 2.2 (`\label{T2}`, first bound)** for `pointP1 = (0, q)`. -/
+/-- **Theorem 2.2 (`main.tex:171-177`, first bound)** for `pointP1 = (0, q)`. -/
 theorem theorem2_2_pointP1 {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp5 : 5 < p)
     (hq5 : 5 < q) (hpq : 32 * q ^ 4 < p ^ 4) :
     silvCanonicalHeight (pointP1 p q (by omega)) ≤ theorem22_ub1 p := by
@@ -75,13 +75,13 @@ theorem silvCanonicalHeight_pointP2_le_oneDoubling {p q : ℕ} (hp : p.Prime) (h
     silvCanonicalHeight (pointP2 p q (by omega)) ≤ oneDoublingUB2 p := by
   rw [pointP2_def]; exact silvCanonicalHeight_neg_p_q_le_oneDoubling hp hq hp5 hq5 hpq _
 
-/-- **Theorem 2.2 (`\label{T2}`, second bound)** for `pointP2 = (-p, q)`. -/
+/-- **Theorem 2.2 (`main.tex:171-177`, second bound)** for `pointP2 = (-p, q)`. -/
 theorem theorem2_2_pointP2 {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp5 : 5 < p)
     (hq5 : 5 < q) (hpq : 32 * q ^ 4 < p ^ 4) :
     silvCanonicalHeight (pointP2 p q (by omega)) ≤ theorem22_ub2 p := by
   rw [pointP2_def]; exact theorem2_2_neg_p_q hp hq hp5 hq5 hpq _
 
-/-- **Theorem 2.2** in the literal hypothesis form `p > 2 · 2^(1/4) · q`. -/
+/-- **Theorem 2.2** (`main.tex:171-177`) in the literal hypothesis form `p > 2 · 2^(1/4) · q`. -/
 theorem theorem2_2 {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp5 : 5 < p) (hq5 : 5 < q)
     (hpq : (p : ℝ) > 2 * (2 : ℝ) ^ ((1 : ℝ) / 4) * (q : ℝ)) :
     silvCanonicalHeight (pointP1 p q (by omega)) ≤ theorem22_ub1 p ∧
@@ -89,8 +89,8 @@ theorem theorem2_2 {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp5 : 5 < p) (hq5 
   have hpq' : 32 * q ^ 4 < p ^ 4 := mul_pow_four_lt_of_rpow_lt (by omega) hpq
   ⟨theorem2_2_pointP1 hp hq hp5 hq5 hpq', theorem2_2_pointP2 hp hq hp5 hq5 hpq'⟩
 
-/-- **Theorem 2.3 (`\label{T3}`, repaired)** in the literal hypothesis form `p > 2 · 2^(1/4) · q`,
-requiring `Squarefree (deltaPrime p q)` and `P ≠ 0`. -/
+/-- **Theorem 2.3 (`main.tex:196-201`, repaired)** in the literal hypothesis form
+`p > 2 · 2^(1/4) · q`, requiring `Squarefree (deltaPrime p q)` (`main.tex:158`) and `P ≠ 0`. -/
 theorem theorem2_3 {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp5 : 5 < p) (hq5 : 5 < q)
     (hpq : (p : ℝ) > 2 * (2 : ℝ) ^ ((1 : ℝ) / 4) * (q : ℝ))
     (hsq : Squarefree (deltaPrime p q)) {P : (curvePQRat p q).toAffine.Point} (hP : P ≠ 0) :
@@ -192,6 +192,7 @@ section RegulatorPair
 variable {F : Type*} [Field F] [Height.AdmissibleAbsValues F] [DecidableEq F]
 
 /-- Silverman's normalized canonical height descended to `PointModTorsion W`. -/
+@[nolint defsWithUnderscore]
 noncomputable def silvCanonicalHeightModTorsion (W : WeierstrassCurve.Affine F) [W.IsElliptic]
     (x : PointModTorsion W) : ℝ :=
   silvNeronTatePairingModTorsion W x x
@@ -251,6 +252,7 @@ theorem silvNeronTatePairingModTorsion_apply (W : WeierstrassCurve.Affine F) [W.
     silvNeronTatePairingModTorsion_comm y x]; ring
 
 /-- The $2 \times 2$ Néron–Tate regulator determinant `R(x, y)` on `PointModTorsion W`. -/
+@[nolint defsWithUnderscore]
 noncomputable def silvRegulatorPair (W : WeierstrassCurve.Affine F) [W.IsElliptic]
     (x y : PointModTorsion W) : ℝ :=
   silvCanonicalHeightModTorsion W x * silvCanonicalHeightModTorsion W y -
@@ -497,9 +499,9 @@ private theorem exists_min_in_sublattice (E : WeierstrassCurve ℚ) [E.IsEllipti
   · exact hu₁_min_fs x ((Set.Finite.mem_toFinset hS_fin).mpr ⟨hxL, hxne, hxle⟩)
   · exact hu₁S.2.2.trans (le_of_not_ge hxle)
 
-/-- **Theorem 3.1** (repaired with `≤`): if `P'₁, P'₂` are `ℤ`-linearly independent
-modulo torsion inside `⟨Q₁, Q₂⟩`, and every infinite-order point `P` satisfies `lam < ĥ(P)` for
-`lam > 0`, then the index `v = [⟨Q₁, Q₂⟩ : ⟨P'₁, P'₂⟩]` satisfies `0 < v`,
+/-- **Theorem 3.1** (`main.tex:214-225`, repaired with `≤`): if `P'₁, P'₂` are `ℤ`-linearly
+independent modulo torsion inside `⟨Q₁, Q₂⟩`, and every infinite-order point `P` satisfies
+`lam < ĥ(P)` for `lam > 0`, then the index `v = [⟨Q₁, Q₂⟩ : ⟨P'₁, P'₂⟩]` satisfies `0 < v`,
 `v ≤ (2 / √3) √R(P'₁, P'₂) / lam`, and `v ≤ (2 / √3) √(ĥ(P'₁) ĥ(P'₂)) / lam`. -/
 theorem theorem3_1 (E : WeierstrassCurve ℚ) [E.IsElliptic] {r : ℕ} (hr : 2 ≤ r)
     (Q : Module.Basis (Fin r) ℤ (PointModTorsion E.toAffine))
@@ -808,9 +810,10 @@ theorem paper_rhs_lt_three_of_fortyone_le {p : ℕ} (hp : 41 ≤ p) :
     27 * ((1 / 2 : ℝ) * L - (11 / 24 : ℝ) * a) ^ 2
   linarith
 
-/-- **Theorem 1.1** modulo torsion: for primes `p, q > 5` with
-`p > 2 · 2^(1/4) · q` and `Squarefree (deltaPrime p q)`, the classes of `P₁ = (0, q)` and
-`P₂ = (-p, q)` extend to a `ℤ`-basis of `PointModTorsion (curvePQRat p q).toAffine`. -/
+/-- **Theorem 1.1** (`main.tex:133-137`) modulo torsion: for primes `p, q > 5` with
+`p > 2 · 2^(1/4) · q` and `Squarefree (deltaPrime p q)` (`main.tex:158`), the classes of
+`P₁ = (0, q)` and `P₂ = (-p, q)` extend to a `ℤ`-basis of
+`PointModTorsion (curvePQRat p q).toAffine`. -/
 theorem theorem1_1_modTorsion {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp5 : 5 < p)
     (hq5 : 5 < q) (hpq : (p : ℝ) > 2 * (2 : ℝ) ^ ((1 : ℝ) / 4) * (q : ℝ))
     (hsq : Squarefree (deltaPrime p q)) :
@@ -902,9 +905,9 @@ theorem theorem1_1_modTorsion {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp5 : 5
       · simp only [T, S, Q.constr_basis, hi0, hi1, ↓reduceIte]
   exact ⟨r, hr, Q.map (LinearEquiv.ofLinearMap T S hTS hST), hT0, hT1⟩
 
-/-- **Theorem 1.1**: for primes `p, q > 5` with `p > 2 · 2^(1/4) · q` and
-`Squarefree (deltaPrime p q)`, the points `P₁ = (0, q)` and `P₂ = (-p, q)` extend to a
-`ℤ`-basis of the full Mordell–Weil group `E_{(p,q)}(ℚ)`. -/
+/-- **Theorem 1.1** (`main.tex:133-137`): for primes `p, q > 5` with `p > 2 · 2^(1/4) · q` and
+`Squarefree (deltaPrime p q)` (`main.tex:158`), the points `P₁ = (0, q)` and `P₂ = (-p, q)` extend
+to a `ℤ`-basis of the full Mordell–Weil group `E_{(p,q)}(ℚ)`. -/
 theorem theorem1_1 {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp5 : 5 < p) (hq5 : 5 < q)
     (hpq : (p : ℝ) > 2 * (2 : ℝ) ^ ((1 : ℝ) / 4) * (q : ℝ))
     (hsq : Squarefree (deltaPrime p q)) :

@@ -33,17 +33,17 @@ order scalar differential-difference equation with complex coefficients*, `arXiv
 * `barwell_cahlon_schmidt_mem_stabilityRegion`, `barwell_cahlon_schmidt_sufficiency`: derivation of
   the Barwell / Cahlon–Schmidt condition `‖γ‖ < -Re λ` from `stabilityRegion` and
   `corollary6_part2_unconditional`.
-* `example1_stability_iff` (`\label{eq:example_1}`): exact stability threshold `γ < 20 - 5π` for
+* `example1_stability_iff` (Eq. (42)): exact stability threshold `γ < 20 - 5π` for
   $x'(t) = 20 i x(t) + \gamma x(t - 0.1)$ ($\gamma > 0$).
-* `example2_stability` (`\label{eq:example_2_diff}`, `\label{eq:example_2_char}`): stability of
+* `example2_stability` (Eqs. (43), (44)): stability of
   $x'(t) = (1/4 + i\pi/4) x(t) - (1/\sqrt{2} + i/\sqrt{2}) x(t - 1)$.
 * `example3Matrix`, `example3_characteristicDet_eq`, `example3_stability_iff`,
   `example3_noonburg_unit_delay_stable`, `example3_noonburg_semilinear_stable`
-  (`\label{eq:example_3}`): exact maximal delay bound and Fact 2(i) exponential stability for
+  (Eq. (45)): exact maximal delay bound and Fact 2(i) exponential stability for
   Noonburg's system and its semilinear perturbation.
-* `proposition7_whole_system_infty_admissibility` (`\label{prop:whole_system_infty_admissibility}`),
+* `proposition7_whole_system_infty_admissibility` (Proposition 10),
   `complexMulMat`, `characteristicDet_complexMulMat_eq`, `example4_mode_exponentiallyStable`
-  (`\label{eq:k-th_component_of_diagonal_non-autonomous_system}`): diagonal modal stability
+  (Eq. (47)): diagonal modal stability
   characterization and exponential stability of realified $2 \times 2$ modes.
 * `fact2_unstable_nonvacuous`: concrete nonlinear `IsUnstable` witness via `fact2_unstable`.
 
@@ -51,13 +51,13 @@ order scalar differential-difference equation with complex coefficients*, `arXiv
 
 * `Kapica_Zawiski_roots_2022.10.24_arxiv.tex` (`arXiv:2204.08729`):
   - L645: `barwell_cahlon_schmidt_mem_stabilityRegion`, `barwell_cahlon_schmidt_sufficiency`.
-  - `\label{eq:example_1}` (L647-653): `example1_stability_iff`.
-  - `\label{eq:example_2_diff}`, `\label{eq:example_2_char}` (L654-663): `example2_stability`.
-  - `\label{eq:example_3}` (L665-696): `example3Matrix`, `example3_characteristicDet_eq`,
+  - Eq. (42) (L647-653): `example1_stability_iff`.
+  - Eqs. (43), (44) (L654-663): `example2_stability`.
+  - Eq. (45) (L665-696): `example3Matrix`, `example3_characteristicDet_eq`,
     `example3_stability_iff`, `example3_noonburg_unit_delay_stable`,
     `example3_noonburg_semilinear_stable`.
-  - `\label{eq:k-th_component_of_diagonal_non-autonomous_system}`,
-    `\label{prop:whole_system_infty_admissibility}` (L697-728):
+  - Eq. (47),
+    Proposition 10 (L697-728):
     `proposition7_whole_system_infty_admissibility`, `complexMulMat`,
     `characteristicDet_complexMulMat_eq`, `example4_mode_exponentiallyStable`.
 -/
@@ -106,7 +106,7 @@ end BarwellCahlonSchmidt
 
 section Examples1And2
 
-/-- **Example 1** (`\label{eq:example_1}`, L647-653): for $\gamma > 0$, every characteristic root
+/-- **Example 1** (Eq. (42), L647-653): for $\gamma > 0$, every characteristic root
 of $x'(t) = 20 i x(t) + \gamma x(t - 0.1)$ lies in $\mathbb{C}_-$ if and only if
 $\gamma < 20 - 5\pi$. -/
 theorem example1_stability_iff {γ : ℝ} (hγ : 0 < γ) :
@@ -176,7 +176,7 @@ theorem example1_stability_iff {γ : ℝ} (hγ : 0 < γ) :
       linarith
     · linarith
 
-/-- **Example 2** (`\label{eq:example_2_diff}`, `\label{eq:example_2_char}`, L654-663): every
+/-- **Example 2** (Eqs. (43), (44), L654-663): every
 characteristic root of $s - (\frac{1}{4} + i\frac{\pi}{4}) - (-\frac{1}{\sqrt{2}} -
 \frac{i}{\sqrt{2}}) e^{-s} = 0$ lies in $\mathbb{C}_-$. -/
 theorem example2_stability :
@@ -225,7 +225,8 @@ end Examples1And2
 section Example3
 
 /-- Delay matrix $B = \begin{pmatrix} -1 & 1/8 \\ -1 & -1 \end{pmatrix}$ in Noonburg's example
-(`\label{eq:example_3}`, L668-672). -/
+(Eq. (45), L668-672). -/
+@[nolint defsWithUnderscore]
 noncomputable def example3Matrix : Matrix (Fin 2) (Fin 2) ℝ := ![![-1, 1 / 8], ![-1, -1]]
 
 /-- Definitional unfolding of `example3Matrix`. -/
@@ -281,7 +282,7 @@ private theorem arctan_lt_self_of_pos {x : ℝ} (hx : 0 < x) : Real.arctan x < x
   dsimp [g] at hlt
   linarith
 
-/-- **Example 3** (`\label{eq:example_3}`, L690-695): for $\tau > 0$, all characteristic roots of
+/-- **Example 3** (Eq. (45), L690-695): for $\tau > 0$, all characteristic roots of
 $x'(t) = B x(t - \tau)$ with $B = \mathrm{example3Matrix}$ lie in $\mathbb{C}_-$ if and only if
 $\tau < \frac{2\sqrt{2}}{3} \left(\frac{\pi}{2} - \arctan \frac{1}{\sqrt{8}}\right)$. -/
 theorem example3_stability_iff {τ : ℝ} (hτ : 0 < τ) :
@@ -460,7 +461,7 @@ private theorem example3_stable_of_linearization
     exact (example3_stability_iff one_pos).mpr one_lt_example3_critical_tau s hs
   exact fact2_exponentiallyStable f 1 0 one_pos heq hf hspec
 
-/-- **Example 3** (`\label{eq:example_3}`, L666-695): Noonburg's linear delay system
+/-- **Example 3** (Eq. (45), L666-695): Noonburg's linear delay system
 $x'(t) = B x(t - 1)$ with $B = \mathrm{example3Matrix}$ is exponentially stable at $0$. -/
 theorem example3_noonburg_unit_delay_stable :
     IsExponentiallyStable
@@ -536,7 +537,7 @@ end Example3
 
 section Example4AndProp7
 
-/-- **Proposition 10** (`\label{prop:whole_system_infty_admissibility}`, L720-726): for $\tau > 0$
+/-- **Proposition 10** (L720-726): for $\tau > 0$
 and sequences $(\lambda_k)_{k \in \mathbb{N}}, (\gamma_k)_{k \in \mathbb{N}} \subset \mathbb{C}$,
 every $k$-th modal characteristic equation $s - \lambda_k - \gamma_k e^{-s\tau} = 0$ has all
 roots in $\mathbb{C}_-$ if and only if $\mathrm{Re}\,\lambda_k < 1/\tau$ and
@@ -552,6 +553,7 @@ theorem proposition7_whole_system_infty_admissibility {τ : ℝ} (hτ : 0 < τ) 
 
 /-- Real $2 \times 2$ matrix representing multiplication by $z \in \mathbb{C}$ on
 $\mathbb{R}^2 \cong \mathbb{C}$. -/
+@[nolint defsWithUnderscore]
 def complexMulMat (z : ℂ) : Matrix (Fin 2) (Fin 2) ℝ :=
   ![![z.re, -z.im], ![z.im, z.re]]
 
@@ -595,7 +597,7 @@ theorem characteristicDet_complexMulMat_eq (lam gam : ℂ) (τ : ℝ) (s : ℂ) 
     Complex.I_sq]
   ring
 
-/-- **Example 4** (`\label{eq:k-th_component_of_diagonal_non-autonomous_system}`, L711-728): under
+/-- **Example 4** (Eq. (47), L711-728): under
 Proposition 10's stability condition on $(\lambda_k, \gamma_k)$, the realified $\mathbb{R}^2$
 linear delay mode $x'(t) = M_{\lambda_k} x(t) + M_{\gamma_k} x(t - \tau)$ is exponentially stable
 at $0$. -/

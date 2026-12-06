@@ -15,7 +15,6 @@ public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Topology.EMetricSpace.Lipschitz
 public import Papers.arxiv_2208_06934.MoebiusNormalization
-public import Papers.arxiv_2208_06934.Preliminaries
 public import Papers.arxiv_2208_06934.RestrictedFamilies
 public import Papers.arxiv_2208_06934.SchwarzianNorm
 
@@ -36,6 +35,7 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Topology.Order.IntermediateValue
 import Papers.arxiv_2208_06934.PolydiskFamilies
+import Papers.arxiv_2208_06934.Preliminaries
 import Papers.arxiv_2208_06934.SchwarzianIntegrability
 
 /-!
@@ -84,6 +84,7 @@ section LipschitzGrowth
 
 /-- The differential-inequality constant `C(r) = (1 - r^2) / (1 - 5 r^2)` in the Lipschitz
 order bound. -/
+@[nolint defsWithUnderscore]
 def lipschitzDerivConst (r : ℝ) : ℝ := (1 - r ^ 2) / (1 - 5 * r ^ 2)
 
 /-- Definitional unfolding of `lipschitzDerivConst`. -/

@@ -32,19 +32,18 @@ adjoint fixed-point / $L^1$ bound lemma (`lemma_vop`) from Cai, Yang, and Wang
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.obsTripleMeasure`: three-step interventional
   observation probability measure on $\mathcal{O}^3$.
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_esteq_g`,
-  `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_esteq`: Lemmas `esteq-lemma-g` and
-  `esteq-lemma` establishing $\mathbb{E}_{X \sim \rho^{\theta, \overline{\pi}}_{h, a, a'}}[
+  `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_esteq`: Lemmas C.1 and 3.3
+  establishing $\mathbb{E}_{X \sim \rho^{\theta, \overline{\pi}}_{h, a, a'}}[
   (\mathbb{F}^\theta_{h, a'} f - f)(X)] = 0$.
-* `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_vop`: Lemma `vop-lemma` showing
+* `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_vop`: Lemma E.3 showing
   $\|\mathbb{V}^\theta_{h, a'} \rho^{\theta, \overline{\pi}}_{h, a, a'} -
   \rho^{\theta, \overline{\pi}}_{h, a, a'}\|_1 = 0$ and $\|\mathbb{V}^\theta_{h, a'}\|_{1 \to 1}
   \le \gamma$.
 
 ## Source correspondence
 
-* `body.tex` §3.2 (, Lemma `\ref{esteq-lemma}`).
-* `appendix.tex` §C.3 (Lemma `\ref{esteq-lemma-g}` and proof) and §E.2–E.3 (Lemma
-  `\ref{vop-lemma}`).
+* `body.tex` §3.2 (Lemma 3.3).
+* `appendix.tex` §C.3 (Lemma C.1 and proof), §E.2 (Lemma E.3), and §F.3.
 
 ## Formalization Notes
 
@@ -134,7 +133,7 @@ lemma obsTripleMeasure_def (θ : Θ) (πbar : MixingPolicy O A) (h : ℕ) (a a' 
     M.obsTripleMeasure θ πbar h a a' =
       M.muO3.withDensity (fun x ↦ ENNReal.ofReal (M.obsTripleMix θ πbar h a a' x)) := by rfl
 
-/-- Total integral of `obsTripleMix` equals `1` (provided `2 ≤ h ≤ M.H` and Assumption 1). -/
+/-- Total integral of `obsTripleMix` equals `1` (provided `2 ≤ h ≤ M.H` and Assumption 2.1). -/
 lemma integral_obsTripleMix (A1 : M.HasLinearApprox ds do_)
     {θ : Θ} {h : ℕ} (h2 : 2 ≤ h) (hle : h ≤ M.H) (a a' : A) (πbar : MixingPolicy O A) :
     ∫ x, M.obsTripleMix θ πbar h a a' x ∂M.muO3 = 1 := by
@@ -526,7 +525,7 @@ lemma integrable_obsTripleDet [Finite A] [MeasurableSingletonClass A]
     (ae_of_all _ (M.obsTripleDet_nonneg θ π h a a'))
   rwa [hton_all, ENNReal.ofReal_eq_one] at hof
 
-/-! ### Deterministic-Policy Estimating Equation (`Lemma \ref{esteq-lemma-g}`) -/
+/-! ### Deterministic-Policy Estimating Equation (Lemma C.1) -/
 
 private def detObsMarg2 (θ : Θ) (π : DetPolicy O A) (h : ℕ) (a : A) (o₁ o_h : O) : ℝ :=
   ∫ s₀ : S, M.stateMarginalDet θ π (h - 1) s₀ * M.emitDensity θ (h - 1) o₁ s₀ *
@@ -867,7 +866,7 @@ private lemma measurable_vOp (A2 : M.HasInvertibleEmission A1) (θ : Θ) (h : �
   exact h1.stronglyMeasurable.integral_prod_right'.measurable
     |>.stronglyMeasurable.integral_prod_right'.measurable
 
-/-- General deterministic-policy estimating equation (`esteq-lemma-g` for $\pi \in \Pi$):
+/-- General deterministic-policy estimating equation (Lemma C.1 for $\pi \in \Pi$):
 $\mathbb{E}_{X \sim \rho^{\theta, \pi}_{h, a, a'}}[(\mathbb{F}^\theta_{h, a'} f - f)(X)] = 0$. -/
 theorem lemma_esteq_det [Finite A] [MeasurableSingletonClass A]
     (A2 : M.HasInvertibleEmission A1) (θ : Θ) (π : DetPolicy O A)
@@ -1181,9 +1180,9 @@ theorem lemma_esteq_det [Finite A] [MeasurableSingletonClass A]
     rw [← h_H₁_lhs, ← h_Kend_lhs, hmp_KL.integral_comp' Kend,
       ← hmp_KR.integral_comp' Kend, h_Kend_rhs]
 
-/-! ### Mixing-Policy and True-Parameter Estimating Equations (`Lemma \ref{esteq-lemma}`) -/
+/-! ### Mixing-Policy and True-Parameter Estimating Equations (Lemma 3.3) -/
 
-/-- General estimating equation (`Lemma \ref{esteq-lemma-g}`): for any
+/-- General estimating equation (Lemma C.1): for any
 $(h, \theta, a, a', \overline{\pi}) \in \{2, \ldots, H\} \times \Theta \times \mathcal{A}^2
 \times \overline{\Pi}$ and bounded measurable $f$,
 $\mathbb{E}_{X \sim \rho^{\theta, \overline{\pi}}_{h, a, a'}}[(\mathbb{F}^\theta_{h, a'} f
@@ -1299,7 +1298,7 @@ theorem lemma_esteq_g_measure [Finite A] [MeasurableSingletonClass A]
   rw [heq]
   exact M.lemma_esteq_g A2 θ h2 hle a a' πbar hf_meas hf_bdd
 
-/-- True-parameter estimating equation and sup-norm bound (`Lemma \ref{esteq-lemma}`). -/
+/-- True-parameter estimating equation and sup-norm bound (Lemma 3.3). -/
 theorem lemma_esteq [Finite A] [MeasurableSingletonClass A]
     (A2 : M.HasInvertibleEmission A1)
     {h : ℕ} (h2 : 2 ≤ h) (hle : h ≤ M.H) (a a' : A) (πbar : MixingPolicy O A)
@@ -1313,10 +1312,10 @@ theorem lemma_esteq [Finite A] [MeasurableSingletonClass A]
    M.lemma_esteq_g_measure A2 M.thetaStar h2 hle a a' πbar hf_meas hf_bdd,
    M.fOp_abs_le A2 M.thetaStar h a' hf_meas hf_bdd⟩
 
-/-! ### Adjoint Fixed-Point and $L^1$ Bound (`Lemma \ref{vop-lemma}`) -/
+/-! ### Adjoint Fixed-Point and $L^1$ Bound (Lemma E.3) -/
 
 /-- The observation-triple density $\rho^{\theta, \overline{\pi}}_{h, a, a'}$ is an
-$L^1(\mu_{\mathcal{O}}^3)$ fixed point of $\mathbb{V}^\theta_{h, a'}$ (`vop-lemma`). -/
+$L^1(\mu_{\mathcal{O}}^3)$ fixed point of $\mathbb{V}^\theta_{h, a'}$ (Lemma E.3). -/
 theorem vOp_obsTripleMix_l1_eq_zero [Finite A] [MeasurableSingletonClass A]
     (A2 : M.HasInvertibleEmission A1) (θ : Θ)
     {h : ℕ} (h2 : 2 ≤ h) (hle : h ≤ M.H) (a a' : A) (πbar : MixingPolicy O A) :
@@ -1386,7 +1385,7 @@ theorem vOp_obsTripleMix_ae [Finite A] [MeasurableSingletonClass A]
   filter_upwards [hae] with x hx
   exact sub_eq_zero.mp (abs_eq_zero.mp hx)
 
-/-- Combined statement of `Lemma \ref{vop-lemma}`: fixed-point $L^1$ zero error and
+/-- Combined statement of Lemma E.3: fixed-point $L^1$ zero error and
 $1 \to 1$ operator bound for $\mathbb{V}^\theta_{h, a'}$. -/
 theorem lemma_vop [Finite A] [MeasurableSingletonClass A]
     (A2 : M.HasInvertibleEmission A1) (θ : Θ)

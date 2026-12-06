@@ -34,12 +34,8 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Perturbed Second Painlevé Equation: Core Definitions and Generalized Airy Functions
 
 Core definitions and foundational properties for Holroyd and Joshi (`arXiv:2209.01523v1`), *On the
-Perturbed Second Painlevé Equation*, under standard Lean axioms (`arXiv:2209.01523`
-, , , ,
-, , ,
-, , , ,
-, , , --;
-errata: None).
+Perturbed Second Painlevé Equation*, under standard Lean axioms (`arXiv:2209.01523v1`, Sections
+2–4 and Appendix A, `main.tex:132-515`).
 -/
 
 public section
@@ -48,6 +44,7 @@ open scoped Topology BigOperators ContDiff
 namespace Papers.arxiv_2209_01523
 
 /-- Complex-analytic solution predicate for $\mathrm{P}_{\mathrm{II}}(\mu)$ on an open set $U$. -/
+@[nolint defsWithUnderscore]
 def IsComplexPainleveIIMuOn (μ : ℕ) (y : ℂ → ℂ) (U : Set ℂ) : Prop :=
   IsOpen U ∧ DifferentiableOn ℂ y U ∧ ∀ z ∈ U, deriv (deriv y) z = 2 * y z ^ 3 + z ^ μ * y z
 theorem isComplexPainleveIIMuOn_def : IsComplexPainleveIIMuOn = fun (μ : ℕ) y U ↦ IsOpen U ∧
@@ -56,6 +53,7 @@ theorem isComplexPainleveIIMuOn_def : IsComplexPainleveIIMuOn = fun (μ : ℕ) y
     IsComplexPainleveIIMuOn μ y U ↔ IsOpen U ∧ DifferentiableOn ℂ y U ∧
       ∀ z ∈ U, deriv (deriv y) z = 2 * y z ^ 3 + z ^ μ * y z := by rfl
 /-- Real $C^2$ solution predicate for $\mathrm{P}_{\mathrm{II}}(\mu)$ on an open set $J$. -/
+@[nolint defsWithUnderscore]
 def IsRealPainleveIIMuOn (μ : ℕ) (y : ℝ → ℝ) (J : Set ℝ) : Prop :=
   IsOpen J ∧ ContDiffOn ℝ 2 y J ∧ ∀ x ∈ J, deriv (deriv y) x = 2 * y x ^ 3 + x ^ μ * y x
 theorem isRealPainleveIIMuOn_def : IsRealPainleveIIMuOn = fun (μ : ℕ) y J ↦ IsOpen J ∧
@@ -64,6 +62,7 @@ theorem isRealPainleveIIMuOn_def : IsRealPainleveIIMuOn = fun (μ : ℕ) y J ↦
     IsRealPainleveIIMuOn μ y J ↔ IsOpen J ∧ ContDiffOn ℝ 2 y J ∧
       ∀ x ∈ J, deriv (deriv y) x = 2 * y x ^ 3 + x ^ μ * y x := by rfl
 /-- Global real $C^2$ solution predicate for $\mathrm{P}_{\mathrm{II}}(\mu)$ on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsRealPainleveIIMu (μ : ℕ) (y : ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 y ∧ ∀ x : ℝ, deriv (deriv y) x = 2 * y x ^ 3 + x ^ μ * y x
 theorem isRealPainleveIIMu_def : IsRealPainleveIIMu = fun (μ : ℕ) y ↦
@@ -74,6 +73,7 @@ theorem IsRealPainleveIIMu.isRealPainleveIIMuOn {μ : ℕ} {y : ℝ → ℝ} (hy
     {J : Set ℝ} (hJ : IsOpen J) : IsRealPainleveIIMuOn μ y J :=
   ⟨hJ, hy.1.contDiffOn, fun x _ ↦ hy.2 x⟩
 /-- Global complex-valued $C^2$ solution predicate for $\mathrm{P}_{\mathrm{II}}(\mu)$. -/
+@[nolint defsWithUnderscore]
 def IsComplexLinePainleveIIMu (μ : ℕ) (y : ℝ → ℂ) : Prop :=
   ContDiff ℝ 2 y ∧ ∀ x : ℝ, deriv (deriv y) x = 2 * y x ^ 3 + (x : ℂ) ^ μ * y x
 theorem isComplexLinePainleveIIMu_def : IsComplexLinePainleveIIMu = fun (μ : ℕ) y ↦
@@ -126,6 +126,7 @@ theorem isComplexLinePainleveIIMu_ofReal_iff (μ : ℕ) (y : ℝ → ℝ) :
   · rintro ⟨hcd, hode⟩; refine ⟨Complex.ofRealCLM.contDiff.comp hcd, fun x ↦ ?_⟩
     rw [deriv_deriv_ofReal_of_contDiff hcd x, hode x]; push_cast; ring
 /-- Discrete rotational symmetry factor $\zeta_{\mu,n} = \exp(-2\pi\mathrm{i} n / (\mu + 2))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def painleveSymmetryFactor (μ : ℕ) (n : ℤ) : ℂ :=
   Complex.exp (-(2 * Real.pi * Complex.I * (n : ℂ)) / ((μ : ℂ) + 2))
 theorem painleveSymmetryFactor_def : painleveSymmetryFactor = fun (μ : ℕ) (n : ℤ) ↦
@@ -142,6 +143,7 @@ theorem painleveSymmetryFactor_pow (μ : ℕ) (n : ℤ) :
     ((-n : ℤ) : ℂ) * (2 * Real.pi * Complex.I) by push_cast; field_simp [hden],
     Complex.exp_int_mul_two_pi_mul_I]
 /-- Rotated Painlevé function $Y_n(x) = \zeta_{\mu, n} Y(\zeta_{\mu, n} x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rotatedPainleveSol (μ : ℕ) (n : ℤ) (Y : ℂ → ℂ) (x : ℂ) : ℂ :=
   painleveSymmetryFactor μ n * Y (painleveSymmetryFactor μ n * x)
 theorem rotatedPainleveSol_def (μ : ℕ) (n : ℤ) (Y : ℂ → ℂ) : rotatedPainleveSol μ n Y =
@@ -170,6 +172,7 @@ theorem IsComplexPainleveIIMuOn.rotated (μ : ℕ) (n : ℤ) {Y : ℂ → ℂ} {
       2 * (ζ * Y (ζ * x)) ^ 3 + ζ ^ (μ + 2) * (x ^ μ * (ζ * Y (ζ * x))) by rw [mul_pow]; ring,
     painleveSymmetryFactor_pow μ n, one_mul, rotatedPainleveSol_apply]
 /-- Exponent parameter $\alpha = (\mu + 2) / 2$ of the generalized Airy functions. -/
+@[nolint defsWithUnderscore]
 noncomputable def genAiryAlpha (μ : ℕ) : ℝ := ((μ : ℝ) + 2) / 2
 theorem genAiryAlpha_def : genAiryAlpha = fun (μ : ℕ) ↦ ((μ : ℝ) + 2) / 2 := by rfl
 @[simp] theorem genAiryAlpha_apply (μ : ℕ) : genAiryAlpha μ = ((μ : ℝ) + 2) / 2 := by rfl
@@ -177,6 +180,7 @@ theorem genAiryAlpha_pos (μ : ℕ) : 0 < genAiryAlpha μ := by rw [genAiryAlpha
 theorem two_mul_genAiryAlpha (μ : ℕ) : 2 * genAiryAlpha μ = (μ : ℝ) + 2 := by
   rw [genAiryAlpha_apply]; ring
 /-- Stretched Bessel argument $z = x^\alpha / \alpha$ for the generalized Airy functions. -/
+@[nolint defsWithUnderscore]
 noncomputable def genAiryArg (μ : ℕ) (x : ℝ) : ℝ := x ^ genAiryAlpha μ / genAiryAlpha μ
 theorem genAiryArg_def (μ : ℕ) : genAiryArg μ = fun x ↦ x ^ genAiryAlpha μ / genAiryAlpha μ := by
   rfl
@@ -187,6 +191,7 @@ theorem genAiryArg_pos (μ : ℕ) {x : ℝ} (hx : 0 < x) : 0 < genAiryArg μ x :
 theorem tendsto_genAiryArg_atTop (μ : ℕ) : Tendsto (genAiryArg μ) atTop atTop :=
   (tendsto_rpow_atTop (genAiryAlpha_pos μ)).atTop_div_const (genAiryAlpha_pos μ)
 /-- Bessel order $\nu = 1 / (\mu + 2) = 1 / (2 \alpha)$ of the generalized Airy functions. -/
+@[nolint defsWithUnderscore]
 noncomputable def genAiryOrder (μ : ℕ) : ℝ := 1 / ((μ : ℝ) + 2)
 theorem genAiryOrder_def : genAiryOrder = fun (μ : ℕ) ↦ 1 / ((μ : ℝ) + 2) := by rfl
 @[simp] theorem genAiryOrder_apply (μ : ℕ) : genAiryOrder μ = 1 / ((μ : ℝ) + 2) := by rfl
@@ -196,6 +201,7 @@ theorem genAiryOrder_eq_inv_two_mul_alpha (μ : ℕ) :
     genAiryOrder μ = 1 / (2 * genAiryAlpha μ) := by rw [genAiryOrder_apply, two_mul_genAiryAlpha]
 theorem genAiryOrder_pos (μ : ℕ) : 0 < genAiryOrder μ := by rw [genAiryOrder_apply]; positivity
 /-- Decaying generalized Airy function $f_\mu(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def genAiryF (μ : ℕ) (x : ℝ) : ℝ := Real.sqrt (2 * x / (Real.pi * genAiryAlpha μ)) *
     Real.besselK (1 / (2 * genAiryAlpha μ)) (x ^ genAiryAlpha μ / genAiryAlpha μ)
 theorem genAiryF_def (μ : ℕ) : genAiryF μ = fun x ↦
@@ -205,6 +211,7 @@ theorem genAiryF_def (μ : ℕ) : genAiryF μ = fun x ↦
     Real.sqrt (2 * x / (Real.pi * genAiryAlpha μ)) *
       Real.besselK (1 / (2 * genAiryAlpha μ)) (x ^ genAiryAlpha μ / genAiryAlpha μ) := by rfl
 /-- Growing generalized Airy function $g_\mu(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def genAiryG (μ : ℕ) (x : ℝ) : ℝ := Real.sqrt (2 * Real.pi * x / genAiryAlpha μ) *
     Real.besselI (1 / (2 * genAiryAlpha μ)) (x ^ genAiryAlpha μ / genAiryAlpha μ)
 theorem genAiryG_def (μ : ℕ) : genAiryG μ = fun x ↦ Real.sqrt (2 * Real.pi * x / genAiryAlpha μ) *
@@ -489,6 +496,7 @@ theorem tendsto_genAiryG_div_atTop (μ : ℕ) : Tendsto (fun x : ℝ ↦ genAiry
     hsq]
   field_simp [(Real.rpow_pos_of_pos hx (-(μ : ℝ) / 4)).ne', (Real.exp_pos _).ne']
 /-- Rotated complex power branch holomorphic on $\Sigma(\theta_0, \pi)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sectorBranchPow (θ₀ α : ℝ) (x : ℂ) : ℂ :=
   Complex.exp (((α * θ₀ : ℝ) : ℂ) * Complex.I) *
     (x * Complex.exp (-((θ₀ : ℂ) * Complex.I))) ^ (α : ℂ)
@@ -556,6 +564,7 @@ theorem sq_sectorBranchPow_div_two (θ₀ : ℝ) (μ : ℕ) (x : ℂ) :
     rw [sectorBranchPow_apply, mul_pow, hw_sq]; dsimp only [w]; rw [mul_pow]
     linear_combination x ^ μ * he_sq
 /-- Boutroux independent variable $z = \frac{2}{\mu + 2} x^{(\mu + 2) / 2}_{\theta_0}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boutrouxZ (θ₀ : ℝ) (μ : ℕ) (x : ℂ) : ℂ :=
   (2 / ((μ : ℂ) + 2)) * sectorBranchPow θ₀ (((μ : ℝ) + 2) / 2) x
 theorem boutrouxZ_def (θ₀ : ℝ) (μ : ℕ) : boutrouxZ θ₀ μ = fun x ↦
@@ -571,6 +580,7 @@ theorem hasDerivAt_boutrouxZ {θ₀ : ℝ} (μ : ℕ) {x : ℂ}
     show (2 / ((μ : ℂ) + 2)) * ((((μ : ℝ) + 2) / 2 : ℝ) : ℂ) = 1 by push_cast; field_simp [hden],
     one_mul]
 /-- Forward Boutroux transformation $y(x) = x^{\mu/2}_{\theta_0} u(z(x))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boutrouxYFromU (θ₀ : ℝ) (μ : ℕ) (u : ℂ → ℂ) (x : ℂ) : ℂ :=
   sectorBranchPow θ₀ ((μ : ℝ) / 2) x * u (boutrouxZ θ₀ μ x)
 theorem boutrouxYFromU_def (θ₀ : ℝ) (μ : ℕ) (u : ℂ → ℂ) : boutrouxYFromU θ₀ μ u =
@@ -578,6 +588,7 @@ theorem boutrouxYFromU_def (θ₀ : ℝ) (μ : ℕ) (u : ℂ → ℂ) : boutroux
 @[simp] theorem boutrouxYFromU_apply (θ₀ : ℝ) (μ : ℕ) (u : ℂ → ℂ) (x : ℂ) :
     boutrouxYFromU θ₀ μ u x = sectorBranchPow θ₀ ((μ : ℝ) / 2) x * u (boutrouxZ θ₀ μ x) := by rfl
 /-- Inverse Boutroux transformation recovering $u(z)$ from $y(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boutrouxUFromY (θ₀ : ℝ) (μ : ℕ) (y : ℂ → ℂ) (z : ℂ) : ℂ :=
   let x := sectorBranchPow (((μ : ℝ) + 2) / 2 * θ₀) (2 / ((μ : ℝ) + 2)) ((((μ : ℂ) + 2) / 2) * z)
   y x / sectorBranchPow θ₀ ((μ : ℝ) / 2) x
@@ -590,20 +601,22 @@ theorem boutrouxUFromY_def (θ₀ : ℝ) (μ : ℕ) (y : ℂ → ℂ) : boutroux
         ((((μ : ℂ) + 2) / 2) * z)) / sectorBranchPow θ₀ ((μ : ℝ) / 2)
       (sectorBranchPow (((μ : ℝ) + 2) / 2 * θ₀) (2 / ((μ : ℝ) + 2)) ((((μ : ℂ) + 2) / 2) * z)) :=
   by rfl
-/-- Holomorphic solution predicate for the Boutroux ODE on an open set $V$. -/
+/-- Holomorphic solution predicate for the Boutroux ODE on an open set $V$ avoiding $0$. -/
+@[nolint defsWithUnderscore]
 def IsBoutrouxSolOn (μ : ℕ) (u : ℂ → ℂ) (V : Set ℂ) : Prop :=
-  IsOpen V ∧ DifferentiableOn ℂ u V ∧ ∀ z ∈ V, deriv (deriv u) z = 2 * u z ^ 3 + u z -
-    (3 * (μ : ℂ) / ((μ : ℂ) + 2)) * (deriv u z / z) -
+  IsOpen V ∧ (0 : ℂ) ∉ V ∧ DifferentiableOn ℂ u V ∧ ∀ z ∈ V, deriv (deriv u) z =
+    2 * u z ^ 3 + u z - (3 * (μ : ℂ) / ((μ : ℂ) + 2)) * (deriv u z / z) -
     ((μ : ℂ) * ((μ : ℂ) - 2) / ((μ : ℂ) + 2) ^ 2) * (u z / z ^ 2)
 theorem isBoutrouxSolOn_def : IsBoutrouxSolOn = fun (μ : ℕ) u V ↦
-    IsOpen V ∧ DifferentiableOn ℂ u V ∧ ∀ z ∈ V, deriv (deriv u) z = 2 * u z ^ 3 + u z -
-      (3 * (μ : ℂ) / ((μ : ℂ) + 2)) * (deriv u z / z) -
+    IsOpen V ∧ (0 : ℂ) ∉ V ∧ DifferentiableOn ℂ u V ∧ ∀ z ∈ V, deriv (deriv u) z =
+      2 * u z ^ 3 + u z - (3 * (μ : ℂ) / ((μ : ℂ) + 2)) * (deriv u z / z) -
       ((μ : ℂ) * ((μ : ℂ) - 2) / ((μ : ℂ) + 2) ^ 2) * (u z / z ^ 2) := by rfl
 @[simp] theorem isBoutrouxSolOn_iff (μ : ℕ) (u : ℂ → ℂ) (V : Set ℂ) : IsBoutrouxSolOn μ u V ↔
-    IsOpen V ∧ DifferentiableOn ℂ u V ∧ ∀ z ∈ V, deriv (deriv u) z = 2 * u z ^ 3 + u z -
-      (3 * (μ : ℂ) / ((μ : ℂ) + 2)) * (deriv u z / z) -
+    IsOpen V ∧ (0 : ℂ) ∉ V ∧ DifferentiableOn ℂ u V ∧ ∀ z ∈ V, deriv (deriv u) z =
+      2 * u z ^ 3 + u z - (3 * (μ : ℂ) / ((μ : ℂ) + 2)) * (deriv u z / z) -
       ((μ : ℂ) * ((μ : ℂ) - 2) / ((μ : ℂ) + 2) ^ 2) * (u z / z ^ 2) := by rfl
 /-- Recurrence multiplier $\sigma(n)$ for the formal Boutroux series. -/
+@[nolint defsWithUnderscore]
 noncomputable def boutrouxSigma (μ n : ℕ) : ℂ :=
   -(2 * (n : ℂ) - 1) * ((n : ℂ) - 1) + (3 * (μ : ℂ) / ((μ : ℂ) + 2)) * ((n : ℂ) - 1) -
     ((μ : ℂ) * ((μ : ℂ) - 2)) / (2 * ((μ : ℂ) + 2) ^ 2)
@@ -614,6 +627,7 @@ theorem boutrouxSigma_def : boutrouxSigma = fun (μ n : ℕ) ↦
     -(2 * (n : ℂ) - 1) * ((n : ℂ) - 1) + (3 * (μ : ℂ) / ((μ : ℂ) + 2)) * ((n : ℂ) - 1) -
       ((μ : ℂ) * ((μ : ℂ) - 2)) / (2 * ((μ : ℂ) + 2) ^ 2) := by rfl
 /-- Coefficients $a_n(\mu)$ of the formal Boutroux series $\sum_{n=0}^\infty a_n z^{-2n}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def boutrouxCoeff (μ : ℕ) : ℕ → ℂ
   | 0 => Complex.I / Real.sqrt 2
   | 1 => -(Complex.I / Real.sqrt 2) * (((μ : ℂ) * ((μ : ℂ) - 2)) / (2 * ((μ : ℂ) + 2) ^ 2))
@@ -663,6 +677,7 @@ theorem boutrouxCoeff_def (μ n : ℕ) : boutrouxCoeff μ n =
   · rw [ite_eq_right_iff.mpr (by omega), ite_eq_right_iff.mpr (by omega)]
     exact boutrouxCoeff_of_two_le μ (by omega)
 /-- Rescaled formal series coefficients $c_n(\mu) = (\frac{\mu + 2}{2})^{2n} a_n(\mu)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def painleveFormalCoeff (μ n : ℕ) : ℂ :=
   (((μ : ℂ) + 2) / 2) ^ (2 * n) * boutrouxCoeff μ n
 theorem painleveFormalCoeff_def (μ : ℕ) :
@@ -670,6 +685,7 @@ theorem painleveFormalCoeff_def (μ : ℕ) :
 @[simp] theorem painleveFormalCoeff_apply (μ n : ℕ) :
     painleveFormalCoeff μ n = (((μ : ℂ) + 2) / 2) ^ (2 * n) * boutrouxCoeff μ n := by rfl
 /-- Sectorial asymptotic scale $x^{\mu/2}_{\theta_0} / x^{(\mu+2)n}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def painleveSectorScale (θ₀ : ℝ) (μ n : ℕ) (x : ℂ) : ℂ :=
   sectorBranchPow θ₀ ((μ : ℝ) / 2) x / x ^ ((μ + 2) * n)
 theorem painleveSectorScale_def (θ₀ : ℝ) (μ : ℕ) : painleveSectorScale θ₀ μ =
@@ -702,6 +718,7 @@ theorem painleveSectorScale_eq_mul_sectorCpowScale {θ₀ : ℝ} (μ n : ℕ) {x
   painleveSectorScale_eq_mul_sectorCpowScale_of_ne_zero θ₀ μ n
     (Complex.ne_zero_of_mem_rotatedOpenSector hx)
 /-- Negative-real-axis branch of $\sqrt{x^\mu}$ along $x < 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def negAxisSqrtXMu (μ : ℕ) (x : ℝ) : ℂ := if Odd μ then
     -Complex.I * (((-x) ^ ((μ : ℝ) / 2) : ℝ) : ℂ) else (((-x) ^ ((μ : ℝ) / 2) : ℝ) : ℂ)
 theorem negAxisSqrtXMu_def (μ : ℕ) : negAxisSqrtXMu μ = fun x ↦ if Odd μ then
@@ -725,6 +742,7 @@ theorem negAxisSqrtXMu_ne_zero (μ : ℕ) {x : ℝ} (hx : x < 0) : negAxisSqrtXM
   · exact mul_ne_zero (neg_ne_zero.mpr Complex.I_ne_zero) (Complex.ofReal_ne_zero.mpr hr)
   · exact Complex.ofReal_ne_zero.mpr hr
 /-- Negative-real-axis asymptotic scale $\psi_{\mu, n}(x) = \sqrt{x^\mu}_- / x^{(\mu + 2) n}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def negAxisScale (μ n : ℕ) (x : ℝ) : ℂ :=
   negAxisSqrtXMu μ x / (x : ℂ) ^ ((μ + 2) * n)
 theorem negAxisScale_def (μ : ℕ) :
@@ -769,6 +787,7 @@ theorem painleveFormalCoeff_re (μ n : ℕ) : (painleveFormalCoeff μ n).re = 0 
     (((((μ : ℝ) + 2) / 2) ^ (2 * n) : ℝ) : ℂ) by push_cast; ring,
     Complex.mul_re, boutrouxCoeff_re, Complex.ofReal_im]; ring
 /-- Real coefficient $b_n(\mu) = \mathrm{Re}(-\mathrm{i}\, c_n(\mu)) (-1)^n$ along $x < 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def realNegAxisTerm (μ n : ℕ) : ℝ :=
   (painleveFormalCoeff μ n * (-Complex.I)).re * (-1 : ℝ) ^ n
 theorem realNegAxisTerm_def (μ : ℕ) : realNegAxisTerm μ = fun n ↦
@@ -827,6 +846,7 @@ theorem painleveFormalCoeff_zero_mul_negAxisScale_zero_of_even {μ : ℕ} (hμ :
     (((-x) ^ ((μ : ℝ) / 2) / Real.sqrt 2 : ℝ) : ℂ) * Complex.I by push_cast; ring]
   exact ⟨by simp, by simpa using hr_pos.ne'⟩
 /-- *Tronquée* solution predicate of $\mathrm{P}_{\mathrm{II}}(\mu)$ on $\overline{\Sigma}$. -/
+@[nolint defsWithUnderscore]
 def IsTronqueeSolution (μ : ℕ) (θ₀ δ : ℝ) (y : ℂ → ℂ) (U : Set ℂ) : Prop :=
   ∃ R > (0 : ℝ), Complex.truncatedRotatedClosedSector θ₀ δ R ⊆ U ∧ IsComplexPainleveIIMuOn μ y U ∧
     Asymptotics.HasAllOrdersPoincareExpansion (Asymptotics.closedSectorAtInfFilter θ₀ δ)
@@ -841,6 +861,7 @@ theorem isTronqueeSolution_def : IsTronqueeSolution = fun (μ : ℕ) θ₀ δ y 
         Asymptotics.HasAllOrdersPoincareExpansion (Asymptotics.closedSectorAtInfFilter θ₀ δ)
           (painleveSectorScale θ₀ μ) y (painleveFormalCoeff μ) := by rfl
 /-- Supremum filter at infinity across closed subsectors of $|\arg x| < 2\pi / (\mu + 2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def tritronqueeFilter (μ : ℕ) : Filter ℂ :=
   ⨆ δ ∈ Set.Ico (0 : ℝ) (2 * Real.pi / ((μ : ℝ) + 2)), Asymptotics.closedSectorAtInfFilter 0 δ
 theorem tritronqueeFilter_def : tritronqueeFilter = fun (μ : ℕ) ↦
@@ -856,6 +877,7 @@ theorem tritronqueeFilter_neBot (μ : ℕ) : (tritronqueeFilter μ).NeBot := by
       ⟨le_rfl, div_pos (by positivity) (by positivity)⟩)
 /-- *Tritronquée* solution predicate of $\mathrm{P}_{\mathrm{II}}(\mu)$ on
 $|\arg x| < 2\pi / (\mu + 2)$. -/
+@[nolint defsWithUnderscore]
 def IsTritronqueeSolution (μ : ℕ) (Y : ℂ → ℂ) (U : Set ℂ) : Prop :=
   IsComplexPainleveIIMuOn μ Y U ∧
     ∀ δ ∈ Set.Ico (0 : ℝ) (2 * Real.pi / ((μ : ℝ) + 2)), ∃ R > (0 : ℝ),
@@ -879,6 +901,7 @@ theorem IsTritronqueeSolution.isTronqueeSolution {μ : ℕ} {Y : ℂ → ℂ} {U
     (hδ : δ ∈ Set.Ico (0 : ℝ) (2 * Real.pi / ((μ : ℝ) + 2))) : IsTronqueeSolution μ 0 δ Y U := by
   obtain ⟨R, hR, hsub, hexp⟩ := hY.2 δ hδ; exact ⟨R, hR, hsub, hY.1, hexp⟩
 /-- Germ-level predicate for the tritronquée solution along `tritronqueeFilter μ`. -/
+@[nolint defsWithUnderscore]
 def IsTritronqueeGerm (μ : ℕ) (g : Filter.Germ (tritronqueeFilter μ) ℂ) : Prop :=
   ∃ Y U, IsTritronqueeSolution μ Y U ∧ (Y : Filter.Germ (tritronqueeFilter μ) ℂ) = g
 theorem isTritronqueeGerm_def (μ : ℕ) : IsTritronqueeGerm μ = fun g ↦
@@ -887,6 +910,7 @@ theorem isTritronqueeGerm_def (μ : ℕ) : IsTritronqueeGerm μ = fun g ↦
     IsTritronqueeGerm μ g ↔
       ∃ Y U, IsTritronqueeSolution μ Y U ∧ (Y : Filter.Germ (tritronqueeFilter μ) ℂ) = g := by rfl
 /-- Complex-line Hastings--McLeod-type solution predicate on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsHastingsMcLeodType (μ : ℕ) (y : ℝ → ℂ) : Prop :=
   IsComplexLinePainleveIIMu μ y ∧
     Asymptotics.HasAllOrdersPoincareExpansion Filter.atBot (negAxisScale μ) y
@@ -905,6 +929,7 @@ theorem isHastingsMcLeodType_def : IsHastingsMcLeodType = fun (μ : ℕ) y ↦
         Filter.Tendsto (fun x : ℝ ↦ y x / (genAiryF μ x : ℂ)) Filter.atTop (nhds (k : ℂ)) := by
   rfl
 /-- Real-valued Hastings--McLeod-type solution predicate on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsRealHastingsMcLeodType (μ : ℕ) (y : ℝ → ℝ) : Prop :=
   IsHastingsMcLeodType μ (fun x ↦ (y x : ℂ))
 theorem isRealHastingsMcLeodType_def : IsRealHastingsMcLeodType = fun (μ : ℕ) y ↦
@@ -912,6 +937,7 @@ theorem isRealHastingsMcLeodType_def : IsRealHastingsMcLeodType = fun (μ : ℕ)
 @[simp] theorem isRealHastingsMcLeodType_iff (μ : ℕ) (y : ℝ → ℝ) :
     IsRealHastingsMcLeodType μ y ↔ IsHastingsMcLeodType μ (fun x ↦ (y x : ℂ)) := by rfl
 /-- Hastings--McLeod energy functional $V(x) = y'(x)^2 - x^\mu y(x)^2 - y(x)^4$. -/
+@[nolint defsWithUnderscore]
 noncomputable def painleveEnergy (μ : ℕ) (y : ℝ → ℝ) (x : ℝ) : ℝ :=
   deriv y x ^ 2 - x ^ μ * y x ^ 2 - y x ^ 4
 theorem painleveEnergy_def (μ : ℕ) (y : ℝ → ℝ) :
@@ -941,6 +967,7 @@ theorem deriv_painleveEnergy {μ : ℕ} (hμ : 1 ≤ μ) {y : ℝ → ℝ} (hy :
     (x : ℝ) : deriv (painleveEnergy μ y) x = -(μ : ℝ) * x ^ (μ - 1) * y x ^ 2 :=
   (hasDerivAt_painleveEnergy hμ hy x).deriv
 /-- Coupled steady one-dimensional two-ion electro-diffusion ODE system. -/
+@[nolint defsWithUnderscore]
 def IsElectroDiffusionSystem (lam : ℝ) (Apos Aneg cpos cneg E : ℝ → ℝ) : Prop :=
   Differentiable ℝ cpos ∧ Differentiable ℝ cneg ∧ ContDiff ℝ 2 E ∧
     (∀ x, deriv cpos x = E x * cpos x + Apos x) ∧ (∀ x, deriv cneg x = -E x * cneg x + Aneg x) ∧

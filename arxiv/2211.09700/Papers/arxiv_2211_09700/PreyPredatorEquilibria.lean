@@ -33,7 +33,7 @@ formalized under standard Lean axioms.
 
 ## Main declarations
 
-- **HMF formulation equivalence (`\label{gr1}`–`\label{gr2a}`)**:
+- **HMF formulation equivalence (Equations (1)–(3))**:
   `hasDerivWithinAt_hmf_of_grPreyPredator`, `hmf_grDeriv_eq_hmfPreyPredatorField_iff`,
   `grPreyPredatorIVP_iff_hmfIVP`.
 - **Equilibrium predicates**:
@@ -44,35 +44,44 @@ formalized under standard Lean axioms.
   `isFuzzyEquilibrium_ofReal_eqE0`–`isFuzzyEquilibrium_ofReal_eqE3`, `eqE4_pos`, `eqE5_pos`,
   `eqE6_pos`, `eqE7_pos_iff`, `eqE7_lt_one_iff`, `eqE7_eq_eqE6_of_eq`, and the counterexample
   `erratum_eqE7_positivity_swapped_ratios`.
-- **Fuzzy stability definitions and Theorem 4.1 (`\label{grstable}`–`\label{grlogo}`)**:
-  `hmfMatrix`, `IsFuzzyMatrixStable`, `isPositive_neg_one_smul_iff_hmf_neg`,
-  `noncrispStableFuzzyMatrix`, `noncrispStableFuzzyMatrix_isFuzzyMatrixStable`,
-  `grLinearSystem_iff_hmfLinearSystem`, `IsDynamicallyLocallyAsymptoticallyStable`,
-  `IsLocallyAsymptoticallyFuzzyStable`, `IsFuzzyUnstable`, `IsLyapunovFunctionOn`,
+- **Fuzzy stability definitions and Theorem 4.1 (Definitions 4.2–4.4, Theorem 4.1)**:
+  `hmfMatrix`, `hmfMatrixDecoupled`, `IsFuzzyMatrixStable`, `IsDecoupledFuzzyMatrixStable`,
+  `isPositive_neg_one_smul_iff_hmf_neg`, `noncrispStableFuzzyMatrix`,
+  `noncrispStableFuzzyMatrix_isFuzzyMatrixStable`,
+  `noncrispStableFuzzyMatrix_isDecoupledFuzzyMatrixStable`, `coupledVsDecoupledStableMatrix`,
+  `coupledVsDecoupledStableMatrix_separates`, `grLinearSystem_iff_hmfLinearSystem`,
+  `grLinearSystem_iff_hmfLinearSystem_decoupled`, `IsDynamicallyLocallyAsymptoticallyStable`,
+  `IsLocallyAsymptoticallyFuzzyStable`, `IsDecoupledLocallyAsymptoticallyFuzzyStable`,
+  `IsFuzzyUnstable`, `IsDecoupledFuzzyUnstable`, `IsLyapunovFunctionOn`,
   `IsFuzzyLyapunovFunctionOn`, `IsParameterizedLyapunovStableOn`,
+  `IsDecoupledParameterizedLyapunovStableOn`,
   `IsFuzzyLyapunovFunctionOn.isParameterizedLyapunovStableOn`,
   `erratum_thm4_1_fuzzyLyapunov_converse_false`.
 
 ## Source correspondence
 
 From `abb.tex` (`arXiv:2211.09700v1`):
-- Equations `\label{gr1}`, `\label{gr2a}` (`abb.tex:358-387`):
+- Equations (1) and (3) (`abb.tex:358-387`):
   `hasDerivWithinAt_hmf_of_grPreyPredator`, `hmf_grDeriv_eq_hmfPreyPredatorField_iff`,
   `grPreyPredatorIVP_iff_hmfIVP`.
-- Definition 4.1 `\label{greq}` (`abb.tex:392-399`) and Remark 4.1 `\label{grremeq}`
-  (`abb.tex:400-402`): `IsPreyPredatorEquilibrium`, `IsFuzzyEquilibrium`,
+- Definition 4.1 (`abb.tex:392-399`) and Remark 4.1 (`abb.tex:400-402`):
+  `IsPreyPredatorEquilibrium`, `IsFuzzyEquilibrium`,
   `IsCoupledFuzzyEquilibrium`, `isFuzzyEquilibrium_iff`, `isCoupledFuzzyEquilibrium_iff`.
 - Equilibria (i)–(viii) and existence conditions (`abb.tex:404-458`):
   `isPreyPredatorEquilibrium_eqE0`–`isPreyPredatorEquilibrium_eqE7`, `eqE4_pos`, `eqE5_pos`,
   `eqE6_pos`, `eqE7_pos_iff`, `eqE7_lt_one_iff`, `eqE7_eq_eqE6_of_eq`,
   `erratum_eqE7_positivity_swapped_ratios`.
-- Definitions 4.2–4.4 `\label{grstable}`, `\label{grglobal}` (`abb.tex:460-474`)
-  and Theorem 4.1 `\label{grlogo}` (`abb.tex:475-481`):
-  `IsFuzzyMatrixStable`, `isPositive_neg_one_smul_iff_hmf_neg`,
-  `noncrispStableFuzzyMatrix_isFuzzyMatrixStable`, `grLinearSystem_iff_hmfLinearSystem`,
-  `IsDynamicallyLocallyAsymptoticallyStable`, `IsLocallyAsymptoticallyFuzzyStable`,
-  `IsFuzzyUnstable`, `IsLyapunovFunctionOn`, `IsFuzzyLyapunovFunctionOn`,
-  `IsParameterizedLyapunovStableOn`, `IsFuzzyLyapunovFunctionOn.isParameterizedLyapunovStableOn`,
+- Definitions 4.2–4.4 (`abb.tex:460-474`) and Theorem 4.1 (`abb.tex:475-481`):
+  `IsFuzzyMatrixStable`, `IsDecoupledFuzzyMatrixStable`,
+  `isPositive_neg_one_smul_iff_hmf_neg`, `noncrispStableFuzzyMatrix_isFuzzyMatrixStable`,
+  `noncrispStableFuzzyMatrix_isDecoupledFuzzyMatrixStable`,
+  `coupledVsDecoupledStableMatrix_separates`, `grLinearSystem_iff_hmfLinearSystem`,
+  `grLinearSystem_iff_hmfLinearSystem_decoupled`, `IsDynamicallyLocallyAsymptoticallyStable`,
+  `IsLocallyAsymptoticallyFuzzyStable`, `IsDecoupledLocallyAsymptoticallyFuzzyStable`,
+  `IsFuzzyUnstable`, `IsDecoupledFuzzyUnstable`, `IsLyapunovFunctionOn`,
+  `IsFuzzyLyapunovFunctionOn`, `IsParameterizedLyapunovStableOn`,
+  `IsDecoupledParameterizedLyapunovStableOn`,
+  `IsFuzzyLyapunovFunctionOn.isParameterizedLyapunovStableOn`,
   `erratum_thm4_1_fuzzyLyapunov_converse_false` (dynamical Hurwitz equivalences proved in
   `Papers.arxiv_2211_09700.PreyPredatorStability`).
 
@@ -88,7 +97,13 @@ From `abb.tex` (`arXiv:2211.09700v1`):
    V(\mathbb{K}(\widehat{p}))$ to a `FuzzyNumber`-valued map on symmetric non-crisp fuzzy states
    centered at $x_e$ (`erratum_thm4_1_fuzzyLyapunov_converse_false`), whereas the forward HMF
    specialization from `IsFuzzyLyapunovFunctionOn` holds (`isParameterizedLyapunovStableOn`).
-   See `README.md#formalization-notes`.
+3. Following Remark 2.1(ii) (`abb.tex:72-74`) and Examples 4.1–4.4 (`abb.tex:529, 586, 643, 707`),
+   the coupled-RDM predicates (`IsFuzzyMatrixStable`, `IsLocallyAsymptoticallyFuzzyStable`,
+   `IsFuzzyUnstable`, `IsParameterizedLyapunovStableOn`) evaluate all parameter HMFs at a shared
+   RDM coordinate $\mu \in [0, 1]$, while their `IsDecoupled*` counterparts quantify over
+   independent parameter RDM coordinates (`μM : Fin m → Fin m → ℝ`, `μa : Fin 5 → ℝ`) matching
+   Equation (3) (`abb.tex:379-386`). `coupledVsDecoupledStableMatrix_separates` shows the
+   decoupled notion is strictly stronger. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -99,7 +114,7 @@ open NumericalAnalysis
 
 /-! ### Section 4.1: Equivalence of granular and HMF prey-predator formulations -/
 
-/-- Forward HMF specialization (`\label{gr1}` $\Rightarrow$ `\label{gr2a}`): if `x` has granular
+/-- Forward HMF specialization (Equation (1) $\Rightarrow$ Equation (3)): if `x` has granular
 derivatives `dx` within `s` at `u` whose HMF matches `hmfPreyPredatorField`, then each HMF
 coordinate `t ↦ (x c t).hmf α (μx c)` satisfies the scalar ODE within `s` at `u`. -/
 theorem hasDerivWithinAt_hmf_of_grPreyPredator
@@ -114,8 +129,8 @@ theorem hasDerivWithinAt_hmf_of_grPreyPredator
   rw [← heq]
   exact hasDerivWithinAt_hmf_of_hasGrDerivWithinAt (hgr c) hα (hμx c)
 
-/-- Componentwise equivalence (`\label{gr1}` $\Leftrightarrow$ `\label{gr2}` $\Leftrightarrow$
-`\label{gr2a}`) under `UniqueDiffWithinAt ℝ s u`: the HMF of the granular derivative `dx c u`
+/-- Componentwise equivalence (Equation (1) $\Leftrightarrow$ Equation (2) $\Leftrightarrow$
+Equation (3)) under `UniqueDiffWithinAt ℝ s u`: the HMF of the granular derivative `dx c u`
 equals `hmfPreyPredatorField` if and only if `t ↦ (x c t).hmf α (μx c)` has that derivative
 within `s` at `u`. -/
 theorem hmf_grDeriv_eq_hmfPreyPredatorField_iff
@@ -179,7 +194,7 @@ theorem isPreyPredatorEquilibrium_iff (a₁ a₂ a₃ a₄ a₅ : ℝ) (x : Fin 
   rw [isPreyPredatorEquilibrium_def, funext_iff, forall_fin_three]
   simp
 
-/-- Definition 4.1 (`\label{greq}`, decoupled RDM parameters): a fuzzy triple
+/-- Definition 4.1 (`abb.tex:392-399`, decoupled RDM parameters): a fuzzy triple
 `xe : Fin 3 → FuzzyNumber` is a fuzzy equilibrium point when the HMF vector field vanishes across
 all `α ∈ [0, 1]`, `μa : Fin 5 → [0, 1]`, and `μx : Fin 3 → [0, 1]`. -/
 def IsFuzzyEquilibrium (a : Fin 5 → FuzzyNumber) (xe : Fin 3 → FuzzyNumber) : Prop :=
@@ -204,8 +219,8 @@ theorem isCoupledFuzzyEquilibrium_def
       ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μ ∈ Set.Icc (0 : ℝ) 1,
         hmfPreyPredatorField a α (fun _ ↦ μ) (fun c ↦ (xe c).hmf α μ) = 0 := by rfl
 
-/-- Remark 4.1 (`\label{grremeq}`, decoupled form): `xe` is a fuzzy equilibrium of `\label{gr1}`
-iff its HMF evaluation is a scalar equilibrium of `\label{gr2}` at every `(α, μa, μx)`. -/
+/-- Remark 4.1 (decoupled form, `abb.tex:400-402`): `xe` is a fuzzy equilibrium of Equation (1)
+iff its HMF evaluation is a scalar equilibrium of Equation (2) at every `(α, μa, μx)`. -/
 theorem isFuzzyEquilibrium_iff (a : Fin 5 → FuzzyNumber) (xe : Fin 3 → FuzzyNumber) :
     IsFuzzyEquilibrium a xe ↔
       ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
@@ -216,8 +231,8 @@ theorem isFuzzyEquilibrium_iff (a : Fin 5 → FuzzyNumber) (xe : Fin 3 → Fuzzy
             (fun c ↦ (xe c).hmf α (μx c)) := by
   simp only [isFuzzyEquilibrium_def, hmfPreyPredatorField_def, isPreyPredatorEquilibrium_def]
 
-/-- Remark 4.1 (`\label{grremeq}`, coupled form): `xe` is a coupled fuzzy equilibrium iff its
-coupled HMF evaluation is a scalar equilibrium of `\label{gr2}` at every `(α, μ) ∈ [0, 1]²`. -/
+/-- Remark 4.1 (coupled form, `abb.tex:400-402`): `xe` is a coupled fuzzy equilibrium iff its
+coupled HMF evaluation is a scalar equilibrium of Equation (2) at every `(α, μ) ∈ [0, 1]²`. -/
 theorem isCoupledFuzzyEquilibrium_iff
     (a : Fin 5 → FuzzyNumber) (xe : Fin 3 → FuzzyNumber) :
     IsCoupledFuzzyEquilibrium a xe ↔
@@ -369,7 +384,7 @@ theorem eqE7_structural_relations {a₁ a₂ : ℝ} (a₃ : ℝ) {a₄ a₅ : �
   · rw [hp_def, hq_def, hr_eq, ha₂_eq]; field_simp; ring
   · rw [hp_def, hq_def, hr_eq, ha₂_eq]; field_simp; ring
 
-/-- Unscaled equilibrium equations (`\label{grseteq}`, `abb.tex:770-779`) at `eqE7`. -/
+/-- Unscaled equilibrium equations (`abb.tex:770-779`) at `eqE7`. -/
 theorem eqE7_factor_equations {a₁ a₂ : ℝ} (a₃ : ℝ) {a₄ a₅ : ℝ}
     (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (ha₄ : 0 < a₄) (ha₅ : 0 < a₅) :
     let p := eqE7 a₁ a₂ a₃ a₄ a₅ 0
@@ -570,7 +585,7 @@ theorem hmfMatrix_apply {m : ℕ} (M : Matrix (Fin m) (Fin m) FuzzyNumber) (α �
     hmfMatrix M α μ i j = (M i j).hmf α μ := by rfl
 
 /-- Strict granular negativity (`((-1 : ℝ) • σ).IsPositive`) of a fuzzy number `σ` is equivalent
-to strict negativity `σ.hmf α μ < 0` across all `(α, μ) ∈ [0, 1]²` (`\label{grstable}`,
+to strict negativity `σ.hmf α μ < 0` across all `(α, μ) ∈ [0, 1]²` (Definition 4.2,
 `abb.tex:460-462, 478`). -/
 theorem isPositive_neg_one_smul_iff_hmf_neg (σ : FuzzyNumber) :
     ((-1 : ℝ) • σ).IsPositive ↔
@@ -589,7 +604,7 @@ theorem isPositive_neg_one_smul_iff_hmf_neg (σ : FuzzyNumber) :
     rw [FuzzyNumber.isPositive_iff, FuzzyNumber.smul_lower_of_neg neg_one_lt_zero]
     linarith
 
-/-- Definition 4.2 (`\label{grstable}`, stability half): a linear fuzzy system matrix `M` is
+/-- Definition 4.2 (stability half, `abb.tex:460-462`): a linear fuzzy system matrix `M` is
 fuzzy Hurwitz stable when every HMF specialization `(α, μ) ∈ [0, 1]²` is Hurwitz stable. -/
 def IsFuzzyMatrixStable {m : ℕ} (M : Matrix (Fin m) (Fin m) FuzzyNumber) : Prop :=
   ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μ ∈ Set.Icc (0 : ℝ) 1, (hmfMatrix M α μ).IsHurwitzStable
@@ -661,7 +676,7 @@ theorem grLinearSystem_iff_hmfLinearSystem {m : ℕ} (M : Matrix (Fin m) (Fin m)
     linarith
 
 /-- Crisp dynamical local asymptotic (Lyapunov + attractive) ODE stability of an equilibrium `x₀`
-for `f : (Fin 3 → ℝ) → (Fin 3 → ℝ)` on `[0, ∞)` (`\label{grlogo}`, `abb.tex:475-479`). -/
+for `f : (Fin 3 → ℝ) → (Fin 3 → ℝ)` on `[0, ∞)` (Theorem 4.1, `abb.tex:475-479`). -/
 def IsDynamicallyLocallyAsymptoticallyStable (f : (Fin 3 → ℝ) → (Fin 3 → ℝ))
     (x₀ : Fin 3 → ℝ) : Prop :=
   f x₀ = 0 ∧
@@ -700,7 +715,7 @@ theorem isPointwiseHurwitzStableAt_def (a₁ a₂ a₃ a₄ a₅ : ℝ) (x : Fin
       IsPreyPredatorEquilibrium a₁ a₂ a₃ a₄ a₅ x ∧
         (preyPredatorJacobian a₁ a₂ a₃ a₄ a₅ x).IsHurwitzStable := by rfl
 
-/-- Definition 4.3 (`\label{grlocal}`, `abb.tex:463-465`): an HMF family of states
+/-- Definition 4.3 (`abb.tex:463-465`): an HMF family of states
 `xe : ℝ → ℝ → Fin 3 → ℝ` is locally asymptotically fuzzy stable for fuzzy parameters `a` when
 at every `(α, μ) ∈ [0, 1]²`, `xe α μ` is an HMF equilibrium whose variational matrix
 `hmfPreyPredatorJacobian` is Hurwitz stable. -/
@@ -740,7 +755,7 @@ theorem isLocallyAsymptoticallyFuzzyStable_iff_charpoly_re_neg
             (hmfPreyPredatorJacobian a α (fun _ ↦ μ) (xe α μ)).charpoly = 0 → z.re < 0 := by
   simp [IsLocallyAsymptoticallyFuzzyStable, Matrix.isHurwitzStable_iff]
 
-/-- Fuzzy variational instability (`\label{grstable}`, `abb.tex:460-462, 507-514`): there exists
+/-- Fuzzy variational instability (Definition 4.2, `abb.tex:460-462, 507-514`): there exists
 some `(α, μ) ∈ [0, 1]²` at which `hmfPreyPredatorJacobian` has a characteristic root `z : ℂ` with
 `0 < z.re`. -/
 def IsFuzzyUnstable (a : Fin 5 → FuzzyNumber) (xe : ℝ → ℝ → Fin 3 → ℝ) : Prop :=
@@ -796,7 +811,7 @@ theorem hasDerivAt_neg_of_isLyapunovFunctionOn
     (hV.2.2.2.2.2.1 (γ t) hmem).hasFDerivAt.comp_hasDerivAt t hγ,
     hV.2.2.2.2.2.2 (γ t) hmem hne⟩
 
-/-- Definition 4.4 (`\label{grglobal}`, `abb.tex:466-474`): a `FuzzyNumber`-valued mapping
+/-- Definition 4.4 (`abb.tex:466-474`): a `FuzzyNumber`-valued mapping
 `U : (Fin 3 → FuzzyNumber) → FuzzyNumber` is a fuzzy Lyapunov function on `D_f ⊆ E³` around fuzzy
 equilibrium `pe` with HMF Lyapunov slices `V` on `D` when `pe ∈ D_f`, `U pe = 0`,
 `(U p).IsPositive` on `D_f \ {pe}`, `(U p).hmf α μ = V α μ (fun c ↦ (p c).hmf α μ)` on `[0, 1]²`,
@@ -814,7 +829,7 @@ def IsFuzzyLyapunovFunctionOn (a : Fin 5 → FuzzyNumber)
         (fun c ↦ (pe c).hmf α μ) (V α μ))
 
 /-- Repaired parameterized HMF Lyapunov stability of an equilibrium family `xe` on domain family
-`D` via a coordinated family `V : ℝ → ℝ → (Fin 3 → ℝ) → ℝ` (`\label{grglobal}`,
+`D` via a coordinated family `V : ℝ → ℝ → (Fin 3 → ℝ) → ℝ` (Definition 4.4,
 `abb.tex:466-481`). -/
 def IsParameterizedLyapunovStableOn (a : Fin 5 → FuzzyNumber)
     (D : ℝ → ℝ → Set (Fin 3 → ℝ)) (xe : ℝ → ℝ → Fin 3 → ℝ) : Prop :=
@@ -830,7 +845,7 @@ theorem isParameterizedLyapunovStableOn_def (a : Fin 5 → FuzzyNumber)
           IsLyapunovFunctionOn (hmfPreyPredatorField a α (fun _ ↦ μ))
             (D α μ) (xe α μ) (V α μ) := by rfl
 
-/-- Forward Lyapunov direction of Theorem 4.1 (`\label{grlogo}`, `abb.tex:475-481`): any
+/-- Forward Lyapunov direction of Theorem 4.1 (`abb.tex:475-481`): any
 `FuzzyNumber`-valued Lyapunov function `U` (`IsFuzzyLyapunovFunctionOn`) induces parameterized HMF
 Lyapunov stability (`IsParameterizedLyapunovStableOn`) with strict orbital decrease along every
 non-equilibrium HMF trajectory. -/
@@ -947,5 +962,286 @@ theorem erratum_thm4_1_fuzzyLyapunov_converse_false (xe : Fin 3 → ℝ) :
       exact neg_lt_zero.mpr
         (Finset.sum_pos' (fun c _ ↦ by positivity)
           ⟨c₀, Finset.mem_univ c₀, mul_pos zero_lt_two (sq_pos_of_ne_zero (sub_ne_zero.mpr hc₀))⟩)
+
+/-! ### Decoupled-RDM fuzzy matrix, local stability, instability, and Lyapunov predicates -/
+
+/-- Decoupled entrywise HMF evaluation of an $m \times m$ fuzzy matrix `M` at level `α` and
+independent per-entry RDM matrix `μM : Fin m → Fin m → ℝ`. -/
+def hmfMatrixDecoupled {m : ℕ} (M : Matrix (Fin m) (Fin m) FuzzyNumber) (α : ℝ)
+    (μM : Fin m → Fin m → ℝ) : Matrix (Fin m) (Fin m) ℝ :=
+  Matrix.of fun i j ↦ (M i j).hmf α (μM i j)
+
+theorem hmfMatrixDecoupled_def {m : ℕ} (M : Matrix (Fin m) (Fin m) FuzzyNumber) (α : ℝ)
+    (μM : Fin m → Fin m → ℝ) :
+    hmfMatrixDecoupled M α μM = Matrix.of fun i j ↦ (M i j).hmf α (μM i j) := by rfl
+
+@[simp, grind =]
+theorem hmfMatrixDecoupled_apply {m : ℕ} (M : Matrix (Fin m) (Fin m) FuzzyNumber) (α : ℝ)
+    (μM : Fin m → Fin m → ℝ) (i j : Fin m) :
+    hmfMatrixDecoupled M α μM i j = (M i j).hmf α (μM i j) := by rfl
+
+@[simp]
+theorem hmfMatrixDecoupled_const {m : ℕ} (M : Matrix (Fin m) (Fin m) FuzzyNumber) (α μ : ℝ) :
+    hmfMatrixDecoupled M α (fun _ _ ↦ μ) = hmfMatrix M α μ := by
+  ext i j; rfl
+
+/-- Decoupled-RDM Definition 4.2 (stability half, `abb.tex:460-462`): a linear fuzzy system
+matrix `M` is decoupled fuzzy Hurwitz stable when `hmfMatrixDecoupled M α μM` is Hurwitz stable
+for every `α ∈ [0, 1]` and every independent entrywise RDM matrix `μM : Fin m → Fin m → [0, 1]`. -/
+def IsDecoupledFuzzyMatrixStable {m : ℕ} (M : Matrix (Fin m) (Fin m) FuzzyNumber) : Prop :=
+  ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μM : Fin m → Fin m → ℝ,
+    (∀ i j, μM i j ∈ Set.Icc (0 : ℝ) 1) → (hmfMatrixDecoupled M α μM).IsHurwitzStable
+
+theorem isDecoupledFuzzyMatrixStable_def {m : ℕ} (M : Matrix (Fin m) (Fin m) FuzzyNumber) :
+    IsDecoupledFuzzyMatrixStable M ↔
+      ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μM : Fin m → Fin m → ℝ,
+        (∀ i j, μM i j ∈ Set.Icc (0 : ℝ) 1) → (hmfMatrixDecoupled M α μM).IsHurwitzStable :=
+  Iff.rfl
+
+theorem isDecoupledFuzzyMatrixStable_iff_re_neg {m : ℕ} (M : Matrix (Fin m) (Fin m) FuzzyNumber) :
+    IsDecoupledFuzzyMatrixStable M ↔
+      ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μM : Fin m → Fin m → ℝ,
+        (∀ i j, μM i j ∈ Set.Icc (0 : ℝ) 1) →
+          ∀ z : ℂ, Polynomial.aeval z (hmfMatrixDecoupled M α μM).charpoly = 0 → z.re < 0 := by
+  simp [IsDecoupledFuzzyMatrixStable, Matrix.isHurwitzStable_iff]
+
+/-- Every decoupled fuzzy Hurwitz-stable matrix is also coupled fuzzy Hurwitz-stable. -/
+theorem IsDecoupledFuzzyMatrixStable.isFuzzyMatrixStable {m : ℕ}
+    {M : Matrix (Fin m) (Fin m) FuzzyNumber} (h : IsDecoupledFuzzyMatrixStable M) :
+    IsFuzzyMatrixStable M := fun α hα μ hμ ↦ by
+  simpa using h α hα (fun _ _ ↦ μ) (fun _ _ ↦ hμ)
+
+/-- Non-vacuity witness for `IsDecoupledFuzzyMatrixStable`: `noncrispStableFuzzyMatrix` has
+strictly non-crisp diagonal entries (`-3 < -1`) and is Hurwitz stable across all independent
+entrywise RDM matrices `μM : Fin 3 → Fin 3 → [0, 1]`. -/
+theorem noncrispStableFuzzyMatrix_isDecoupledFuzzyMatrixStable :
+    (noncrispStableFuzzyMatrix 0 0).lower 0 < (noncrispStableFuzzyMatrix 0 0).upper 0 ∧
+      IsDecoupledFuzzyMatrixStable noncrispStableFuzzyMatrix := by
+  have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+  set σ : FuzzyNumber := (-1 : ℝ) • FuzzyNumber.triangular 1 2 3 (by norm_num) (by norm_num)
+  have hwidth : σ.lower 0 < σ.upper 0 := by
+    dsimp only [σ]
+    rw [FuzzyNumber.smul_lower_of_neg neg_one_lt_zero,
+      FuzzyNumber.smul_upper_of_neg neg_one_lt_zero,
+      FuzzyNumber.triangular_upper_of_mem_Icc _ _ h0,
+      FuzzyNumber.triangular_lower_of_mem_Icc _ _ h0]
+    norm_num
+  refine ⟨by simp only [noncrispStableFuzzyMatrix, Matrix.diagonal_apply_eq]; exact hwidth,
+    fun α hα μM hμM ↦ ?_⟩
+  have hdiag : hmfMatrixDecoupled noncrispStableFuzzyMatrix α μM =
+      Matrix.diagonal fun i ↦ σ.hmf α (μM i i) := by
+    ext i j
+    by_cases hij : i = j
+    · subst hij; simp [noncrispStableFuzzyMatrix, σ]
+    · simp [noncrispStableFuzzyMatrix, hij]
+  rw [hdiag, Matrix.isHurwitzStable_diagonal_iff]
+  intro i
+  have hpos : ((-1 : ℝ) • σ).IsPositive := by
+    dsimp only [σ]
+    rw [smul_smul, show (-1 : ℝ) * (-1 : ℝ) = 1 by norm_num, one_smul]
+    exact (FuzzyNumber.isPositive_triangular_iff _ _).mpr zero_lt_one
+  exact (isPositive_neg_one_smul_iff_hmf_neg σ).mp hpos α hα (μM i i) (hμM i i)
+
+/-- Symmetric $2 \times 2$ triangular fuzzy matrix separating coupled from decoupled fuzzy matrix
+stability. -/
+noncomputable def coupledVsDecoupledStableMatrix : Matrix (Fin 2) (Fin 2) FuzzyNumber :=
+  let d := FuzzyNumber.triangular (-4) (-3) (-1) (by norm_num) (by norm_num)
+  let o := FuzzyNumber.triangular (-2) (-1) 0 (by norm_num) (by norm_num)
+  ![![d, o], ![o, d]]
+
+/-- `coupledVsDecoupledStableMatrix` is coupled fuzzy Hurwitz stable (`IsFuzzyMatrixStable`) yet
+fails decoupled fuzzy Hurwitz stability (`¬ IsDecoupledFuzzyMatrixStable`) at `α = 0` with
+off-diagonal RDM `0` and diagonal RDM `1` (where `det = -3 < 0`). -/
+theorem coupledVsDecoupledStableMatrix_separates :
+    IsFuzzyMatrixStable coupledVsDecoupledStableMatrix ∧
+      ¬ IsDecoupledFuzzyMatrixStable coupledVsDecoupledStableMatrix := by
+  constructor
+  · intro α hα μ hμ
+    rw [Matrix.isHurwitzStable_fin_two_iff]
+    set a := (FuzzyNumber.triangular (-4) (-3) (-1) (by norm_num) (by norm_num)).hmf α μ
+    set b := (FuzzyNumber.triangular (-2) (-1) 0 (by norm_num) (by norm_num)).hmf α μ
+    have ha_eq : a = -4 + α + (3 - 3 * α) * μ := by
+      dsimp only [a]; rw [FuzzyNumber.hmf_triangular_of_mem_Icc _ _ hα]; ring
+    have hb_eq : b = -2 + α + (2 - 2 * α) * μ := by
+      dsimp only [b]; rw [FuzzyNumber.hmf_triangular_of_mem_Icc _ _ hα]; ring
+    have ha_le : a ≤ -1 := by
+      rw [ha_eq]
+      have h1 : (3 - 3 * α) * μ ≤ (3 - 3 * α) * 1 :=
+        mul_le_mul_of_nonneg_left hμ.2 (by linarith [hα.2])
+      linarith [hα.1]
+    have hab_neg : a + b < 0 := by
+      rw [ha_eq, hb_eq]
+      have h1 : (5 - 5 * α) * μ ≤ (5 - 5 * α) * 1 :=
+        mul_le_mul_of_nonneg_left hμ.2 (by linarith [hα.2])
+      linarith [hα.1]
+    have hsub_neg : a - b < 0 := by
+      rw [ha_eq, hb_eq]
+      have h1 : (1 - α) * μ ≤ (1 - α) * 1 :=
+        mul_le_mul_of_nonneg_left hμ.2 (by linarith [hα.2])
+      linarith [hα.1]
+    have htr : (hmfMatrix coupledVsDecoupledStableMatrix α μ).trace = 2 * a := by
+      simp only [Matrix.trace_fin_two, hmfMatrix_apply]
+      dsimp [coupledVsDecoupledStableMatrix, a]; ring
+    have hdet : (hmfMatrix coupledVsDecoupledStableMatrix α μ).det = (a + b) * (a - b) := by
+      simp only [Matrix.det_fin_two, hmfMatrix_apply]
+      dsimp [coupledVsDecoupledStableMatrix, a, b]; ring
+    rw [htr, hdet]
+    exact ⟨by linarith, mul_pos_of_neg_of_neg hab_neg hsub_neg⟩
+  · intro hdec
+    have h0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
+    have h1 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+    let μM : Fin 2 → Fin 2 → ℝ := ![![1, 0], ![0, 1]]
+    have hμM : ∀ i j, μM i j ∈ Set.Icc (0 : ℝ) 1 := fun i j ↦ by
+      fin_cases i <;> fin_cases j <;> simp [μM, h0, h1]
+    have hhurw := (Matrix.isHurwitzStable_fin_two_iff _).mp (hdec 0 h0 μM hμM)
+    have hdet : (hmfMatrixDecoupled coupledVsDecoupledStableMatrix 0 μM).det = -3 := by
+      simp only [Matrix.det_fin_two, hmfMatrixDecoupled_apply]
+      dsimp [coupledVsDecoupledStableMatrix, μM]
+      simp only [FuzzyNumber.hmf_zero_right, FuzzyNumber.hmf_one_right,
+        FuzzyNumber.triangular_lower_of_mem_Icc _ _ h0,
+        FuzzyNumber.triangular_upper_of_mem_Icc _ _ h0]
+      norm_num
+    linarith [hhurw.2]
+
+/-- Decoupled-RDM equivalence between the linear granular differential system `D^{gr} p(u) = M p(u)`
+and its parameterized HMF linear ODE family across independent `μM : Fin m → Fin m → [0, 1]` and
+`μp : Fin m → [0, 1]` on `[a₁, a₂]` (`a₁ < a₂`). -/
+theorem grLinearSystem_iff_hmfLinearSystem_decoupled {m : ℕ}
+    (M : Matrix (Fin m) (Fin m) FuzzyNumber)
+    {p dp : Fin m → ℝ → FuzzyNumber} {a₁ a₂ : ℝ} (hab : a₁ < a₂)
+    (hgr : ∀ u ∈ Set.Icc a₁ a₂, ∀ i : Fin m, HasGrDerivWithinAt (p i) (dp i u) (Set.Icc a₁ a₂) u) :
+    (∀ u ∈ Set.Icc a₁ a₂, ∀ α ∈ Set.Icc (0 : ℝ) 1,
+      ∀ μM : Fin m → Fin m → ℝ, (∀ i j, μM i j ∈ Set.Icc (0 : ℝ) 1) →
+      ∀ μp : Fin m → ℝ, (∀ i, μp i ∈ Set.Icc (0 : ℝ) 1) → ∀ i : Fin m,
+        (dp i u).hmf α (μp i) =
+          (hmfMatrixDecoupled M α μM).mulVec (fun j ↦ (p j u).hmf α (μp j)) i) ↔
+    (∀ α ∈ Set.Icc (0 : ℝ) 1,
+      ∀ μM : Fin m → Fin m → ℝ, (∀ i j, μM i j ∈ Set.Icc (0 : ℝ) 1) →
+      ∀ μp : Fin m → ℝ, (∀ i, μp i ∈ Set.Icc (0 : ℝ) 1) →
+      ∀ u ∈ Set.Icc a₁ a₂, ∀ i : Fin m,
+        HasDerivWithinAt (fun t ↦ (p i t).hmf α (μp i))
+          ((hmfMatrixDecoupled M α μM).mulVec (fun j ↦ (p j u).hmf α (μp j)) i)
+          (Set.Icc a₁ a₂) u) := by
+  constructor
+  · intro heq α hα μM hμM μp hμp u hu i
+    rw [← heq u hu α hα μM hμM μp hμp i]
+    exact hasDerivWithinAt_hmf_of_hasGrDerivWithinAt (hgr u hu i) hα (hμp i)
+  · intro hode u hu α hα μM hμM μp hμp i
+    have huniq := uniqueDiffOn_Icc hab u hu
+    have hd₁ :=
+      (hasDerivWithinAt_hmf_of_hasGrDerivWithinAt (hgr u hu i) hα (hμp i)).derivWithin huniq
+    have hd₂ := (hode α hα μM hμM μp hμp u hu i).derivWithin huniq
+    linarith
+
+/-- Decoupled-RDM Definition 4.3 (`abb.tex:379-386, 463-465`): an HMF family of
+states `xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ` is decoupled locally asymptotically fuzzy stable for
+fuzzy parameters `a` when at every `α ∈ [0, 1]` and independent `μa : Fin 5 → [0, 1]`, `xe α μa`
+is an HMF equilibrium whose variational matrix `hmfPreyPredatorJacobian a α μa (xe α μa)` is
+Hurwitz stable. -/
+def IsDecoupledLocallyAsymptoticallyFuzzyStable (a : Fin 5 → FuzzyNumber)
+    (xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ) : Prop :=
+  ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+    hmfPreyPredatorField a α μa (xe α μa) = 0 ∧
+      (hmfPreyPredatorJacobian a α μa (xe α μa)).IsHurwitzStable
+
+theorem isDecoupledLocallyAsymptoticallyFuzzyStable_def (a : Fin 5 → FuzzyNumber)
+    (xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ) :
+    IsDecoupledLocallyAsymptoticallyFuzzyStable a xe ↔
+      ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+        hmfPreyPredatorField a α μa (xe α μa) = 0 ∧
+          (hmfPreyPredatorJacobian a α μa (xe α μa)).IsHurwitzStable := by rfl
+
+/-- Coordinatewise bridge between `IsDecoupledLocallyAsymptoticallyFuzzyStable` and
+`IsPointwiseHurwitzStableAt`. -/
+theorem isDecoupledLocallyAsymptoticallyFuzzyStable_iff
+    (a : Fin 5 → FuzzyNumber) (xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ) :
+    IsDecoupledLocallyAsymptoticallyFuzzyStable a xe ↔
+      ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+        IsPointwiseHurwitzStableAt
+          ((a 0).hmf α (μa 0)) ((a 1).hmf α (μa 1)) ((a 2).hmf α (μa 2))
+          ((a 3).hmf α (μa 3)) ((a 4).hmf α (μa 4)) (xe α μa) := by
+  simp only [isDecoupledLocallyAsymptoticallyFuzzyStable_def, isPointwiseHurwitzStableAt_def,
+    isPreyPredatorEquilibrium_def, hmfPreyPredatorField_def, hmfPreyPredatorJacobian_def]
+
+/-- Characteristic-root characterization of `IsDecoupledLocallyAsymptoticallyFuzzyStable`. -/
+theorem isDecoupledLocallyAsymptoticallyFuzzyStable_iff_charpoly_re_neg
+    (a : Fin 5 → FuzzyNumber) (xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ) :
+    IsDecoupledLocallyAsymptoticallyFuzzyStable a xe ↔
+      ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+        hmfPreyPredatorField a α μa (xe α μa) = 0 ∧
+          ∀ z : ℂ, Polynomial.aeval z
+            (hmfPreyPredatorJacobian a α μa (xe α μa)).charpoly = 0 → z.re < 0 := by
+  simp [IsDecoupledLocallyAsymptoticallyFuzzyStable, Matrix.isHurwitzStable_iff]
+
+/-- Every decoupled locally asymptotically fuzzy-stable equilibrium family specializes on the
+coupled RDM diagonal `μa = fun _ ↦ μ` to `IsLocallyAsymptoticallyFuzzyStable`. -/
+theorem IsDecoupledLocallyAsymptoticallyFuzzyStable.isLocallyAsymptoticallyFuzzyStable
+    {a : Fin 5 → FuzzyNumber} {xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ}
+    (h : IsDecoupledLocallyAsymptoticallyFuzzyStable a xe) :
+    IsLocallyAsymptoticallyFuzzyStable a (fun α μ ↦ xe α (fun _ ↦ μ)) :=
+  fun α hα μ hμ ↦ h α hα (fun _ ↦ μ) (fun _ ↦ hμ)
+
+/-- Decoupled-RDM fuzzy variational instability: there exist `α ∈ [0, 1]` and an independent
+parameter RDM vector `μa : Fin 5 → [0, 1]` at which `hmfPreyPredatorJacobian` has a characteristic
+root `z : ℂ` with `0 < z.re`. -/
+def IsDecoupledFuzzyUnstable (a : Fin 5 → FuzzyNumber)
+    (xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ) : Prop :=
+  ∃ α ∈ Set.Icc (0 : ℝ) 1, ∃ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) ∧ ∃ z : ℂ,
+    Polynomial.aeval z (hmfPreyPredatorJacobian a α μa (xe α μa)).charpoly = 0 ∧ 0 < z.re
+
+theorem isDecoupledFuzzyUnstable_def (a : Fin 5 → FuzzyNumber)
+    (xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ) :
+    IsDecoupledFuzzyUnstable a xe ↔
+      ∃ α ∈ Set.Icc (0 : ℝ) 1, ∃ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) ∧ ∃ z : ℂ,
+        Polynomial.aeval z (hmfPreyPredatorJacobian a α μa (xe α μa)).charpoly = 0 ∧
+          0 < z.re := by rfl
+
+/-- Mutual exclusion of decoupled fuzzy variational instability and decoupled local asymptotic
+fuzzy stability. -/
+theorem not_isDecoupledLocallyAsymptoticallyFuzzyStable_of_isDecoupledFuzzyUnstable
+    {a : Fin 5 → FuzzyNumber} {xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ}
+    (hu : IsDecoupledFuzzyUnstable a xe) :
+    ¬ IsDecoupledLocallyAsymptoticallyFuzzyStable a xe := by
+  rintro hstab
+  obtain ⟨α, hα, μa, hμa, z, hz_root, hz_pos⟩ := hu
+  have hz_neg := Matrix.isHurwitzStable_iff.mp (hstab α hα μa hμa).2 z hz_root
+  linarith
+
+/-- Coupled fuzzy instability at `(fun α μ ↦ xe α (fun _ ↦ μ))` implies decoupled fuzzy
+instability. -/
+theorem IsFuzzyUnstable.isDecoupledFuzzyUnstable
+    {a : Fin 5 → FuzzyNumber} {xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ}
+    (hu : IsFuzzyUnstable a (fun α μ ↦ xe α (fun _ ↦ μ))) :
+    IsDecoupledFuzzyUnstable a xe := by
+  obtain ⟨α, hα, μ, hμ, z, hz_root, hz_pos⟩ := hu
+  exact ⟨α, hα, fun _ ↦ μ, fun _ ↦ hμ, z, hz_root, hz_pos⟩
+
+/-- Decoupled-RDM parameterized HMF Lyapunov stability of an equilibrium family `xe` on domain
+family `D` across independent `α ∈ [0, 1]` and `μa : Fin 5 → [0, 1]` (Equation (3), Definition 4.4,
+`abb.tex:379-386, 466-481`). -/
+def IsDecoupledParameterizedLyapunovStableOn (a : Fin 5 → FuzzyNumber)
+    (D : ℝ → (Fin 5 → ℝ) → Set (Fin 3 → ℝ)) (xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ) : Prop :=
+  ∃ V : ℝ → (Fin 5 → ℝ) → (Fin 3 → ℝ) → ℝ,
+    ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+      IsLyapunovFunctionOn (hmfPreyPredatorField a α μa) (D α μa) (xe α μa) (V α μa)
+
+theorem isDecoupledParameterizedLyapunovStableOn_def (a : Fin 5 → FuzzyNumber)
+    (D : ℝ → (Fin 5 → ℝ) → Set (Fin 3 → ℝ)) (xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ) :
+    IsDecoupledParameterizedLyapunovStableOn a D xe ↔
+      ∃ V : ℝ → (Fin 5 → ℝ) → (Fin 3 → ℝ) → ℝ,
+        ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+          IsLyapunovFunctionOn (hmfPreyPredatorField a α μa) (D α μa) (xe α μa) (V α μa) := by
+  rfl
+
+/-- Every decoupled parameterized Lyapunov-stable family specializes on the coupled RDM diagonal to
+`IsParameterizedLyapunovStableOn`. -/
+theorem IsDecoupledParameterizedLyapunovStableOn.isParameterizedLyapunovStableOn
+    {a : Fin 5 → FuzzyNumber} {D : ℝ → (Fin 5 → ℝ) → Set (Fin 3 → ℝ)}
+    {xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ}
+    (h : IsDecoupledParameterizedLyapunovStableOn a D xe) :
+    IsParameterizedLyapunovStableOn a (fun α μ ↦ D α (fun _ ↦ μ))
+      (fun α μ ↦ xe α (fun _ ↦ μ)) := by
+  obtain ⟨V, hV⟩ := h
+  exact ⟨fun α μ ↦ V α (fun _ ↦ μ), fun α hα μ hμ ↦ hV α hα (fun _ ↦ μ) (fun _ ↦ hμ)⟩
 
 end Papers.arxiv_2211_09700

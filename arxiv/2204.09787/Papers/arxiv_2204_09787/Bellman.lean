@@ -20,8 +20,8 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes the full-memory and finite-memory Bellman operators
 $\mathbb{P}^{\theta, \pi}_h$ and $\mathbb{B}^{\theta, \pi}_h$, the backward value functions
-$V^{\theta, \pi}_h$, operator equivalence (`Lemma \ref{blemma}`), expected total reward equality
-(`Corollary \ref{coro1}`), and the value difference decomposition (`Lemma \ref{lemma-dec}`) from
+$V^{\theta, \pi}_h$, operator equivalence (Lemma 3.1), expected total reward equality
+(Corollary 3.2), and the value difference decomposition (Lemma 4.2) from
 Cai, Yang, and Wang (`arXiv:2204.09787v1`).
 
 ## Main declarations
@@ -34,22 +34,25 @@ Cai, Yang, and Wang (`arXiv:2204.09787v1`).
   Bridge-Bellman identity for state densities in the span of the forward basis.
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_blemma_cond`,
   `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_blemma_traj`: Operators Equivalence
-  (`Lemma \ref{blemma}`).
+  (Lemma 3.1).
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_coro1_traj`,
   `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_coro1_cond`: value-function expectation
-  (`Corollary \ref{coro1}`).
+  (Corollary 3.2).
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_dec`,
   `Papers.arxiv_2204_09787.EpisodicPOMDP.lemma_dec_h1_eq_zero`: value difference decomposition
-  (`Lemma \ref{lemma-dec}`).
+  (Lemma 4.2).
 
 ## Source correspondence
 
 * `body.tex` §3.1 and §4.
-* `appendix.tex` §C.1, §C.2, and §D.1.
+* `appendix.tex` §C.1, §C.2, and §E.1.
 
 ## Formalization Notes
 
-None for this module.
+* `lemma_blemma_cond` and `lemma_coro1_cond` carry the pointwise regularity guards `hpos`
+  (positive marginal density of $\sigma_m$) and `hint` (prefix-transition integrability for an
+  arbitrary individual history $\sigma_m$). Both guards are discharged unconditionally in
+  `lemma_blemma_cond_zero`, `lemma_blemma_traj`, and `lemma_coro1_traj`.
 -/
 
 public section
@@ -210,18 +213,10 @@ lemma lintegral_abs_bridgeKernelB_policy_le [Finite A] [MeasurableSingletonClass
       ≤ ∫⁻ p : O × O, ∫⁻ s : S, ENNReal.ofReal (M.twoStepObsDensity θ h (aTilde p.1) s p.1 p.2 *
           |A2.Z θ h s o|) ∂M.μS ∂(M.μO.prod M.μO) := by
         refine lintegral_mono fun p ↦ ?_
-        have h1 : |M.bridgeKernelB A2 θ h (aTilde p.1) o p.1 p.2| ≤
-            ∫ s, M.twoStepObsDensity θ h (aTilde p.1) s p.1 p.2 * |A2.Z θ h s o| ∂M.μS := by
-          rw [M.bridgeKernelB_apply]
-          exact abs_integral_le_integral_abs.trans (le_of_eq (integral_congr_ae
-            (ae_of_all _ fun s ↦ by
-              dsimp only; rw [abs_mul, abs_of_nonneg (M.twoStepObsDensity_nonneg _ _ _ s _ _)])))
-        refine (ENNReal.ofReal_le_ofReal h1).trans ?_
-        by_cases hI : Integrable (fun s ↦ M.twoStepObsDensity θ h (aTilde p.1) s p.1 p.2 *
-            |A2.Z θ h s o|) M.μS
-        · rw [ofReal_integral_eq_lintegral_ofReal hI (ae_of_all _ fun s ↦
-            mul_nonneg (M.twoStepObsDensity_nonneg _ _ _ s _ _) (abs_nonneg _))]
-        · rw [integral_undef hI, ENNReal.ofReal_zero]; exact zero_le
+        rw [M.bridgeKernelB_apply, ← Real.eNorm_eq_ofReal_abs]
+        refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun s ↦ ?_)
+        rw [Real.eNorm_eq_ofReal_abs, abs_mul,
+          abs_of_nonneg (M.twoStepObsDensity_nonneg _ _ _ s _ _)]
     _ ≤ ENNReal.ofReal A2.γ := by
         rw [← MeasureTheory.lintegral_prod _ hm_d.ennreal_ofReal.aemeasurable]
         exact M.lintegral_twoStep_mul_abs_Z_le A2 θ h ha o
@@ -292,7 +287,7 @@ lemma valueFun_step {ds do_ : ℕ} {A1 : M.HasLinearApprox ds do_}
     M.valueFun A2 θ π m τ = M.finiteBellmanOp A2 θ π m (M.valueFun A2 θ π (m + 1)) τ := by
   rw [valueFun]; simp [hm]
 
-/-- Lower bound $1 \le \gamma$ from Assumption 1 and Assumption 2. -/
+/-- Lower bound $1 \le \gamma$ from Assumption 2.1 and Assumption 2.2. -/
 theorem one_le_gamma {ds do_ : ℕ} {A1 : M.HasLinearApprox ds do_}
     (A2 : M.HasInvertibleEmission A1) : (1 : ℝ) ≤ A2.γ := by
   let i₀ : Fin ds := ⟨0, A1.ds_pos⟩
@@ -348,7 +343,7 @@ lemma valueFun_abs_le_pow [Finite A] [MeasurableSingletonClass A]
     exact M.finiteBellmanOp_abs_le A2 θ π m (M.measurable_valueFun A2 θ π (m + 1))
       (fun τ' ↦ ih (m := m + 1) (by omega) τ' hk') τ
 
-/-! ### Bridge-Bellman Identity, Operators Equivalence, Corollary 1, and Value Decomposition -/
+/-! ### Bridge-Bellman Identity, Operators Equivalence, Corollary 3.2, and Value Decomposition -/
 
 /-- Master Bridge-Bellman equivalence for any integrable nonnegative state density
 $p \in \mathrm{span}(\psi)$: integrating $\mathbb{B}^{\theta, \pi}_{m+1} f(\sigma, \cdot)$ against
@@ -522,7 +517,7 @@ private lemma sigmaMarginalDensity_snoc_eq (θ : Θ) (m : ℕ) (σ : PreActionHi
     funext fun s ↦ M.prefixJointDensity_fullHistSnoc θ m σ o₁ s]
   exact M.sigmaStateJoint_emit_eq θ m σ o₁ hsig_int
 
-/-- Conditional Operators Equivalence (`Lemma \ref{blemma}`, `body.tex:232-240`,
+/-- Conditional Operators Equivalence (Lemma 3.1, `body.tex:232-240`,
 `appendix.tex:581-633`) given $\sigma_m$ with positive marginal density and integrable transition
 integrand. -/
 theorem lemma_blemma_cond [Finite A] [MeasurableSingletonClass A]
@@ -682,7 +677,7 @@ theorem traj_integral_fullBellmanOp [Finite A] [MeasurableSingletonClass A]
     ← M.traj_disintegration θ π (m + 1) (g := fun x ↦ f x.1)
       (hf_meas.comp measurable_fst) (fun x ↦ hf_bdd x.1)]
 
-/-- Trajectory-level Operators Equivalence (`Lemma \ref{blemma}`, `body.tex:232-240`):
+/-- Trajectory-level Operators Equivalence (Lemma 3.1, `body.tex:232-240`):
 no extra integrability assumptions beyond `A1` and `A2`. -/
 theorem lemma_blemma_traj [Finite A] [MeasurableSingletonClass A]
     {ds do_ : ℕ} {A1 : M.HasLinearApprox ds do_} (A2 : M.HasInvertibleEmission A1)
@@ -779,7 +774,7 @@ lemma condValueFun_step (θ : Θ) (π : DetPolicy O A) {m : ℕ} (hm : m < M.H)
     M.condValueFun θ π m τ = M.fullBellmanOp θ π m (M.condValueFun θ π (m + 1)) τ := by
   rw [condValueFun]; simp [hm]
 
-/-- Trajectory-level Corollary 1 (`Corollary \ref{coro1}`, `body.tex:282-291`,
+/-- Trajectory-level Corollary 3.2 (`body.tex:282-291`,
 `appendix.tex:635-660`): for every $m \le H$, the trajectory expectation of $V^{\theta, \pi}_{m+1}$
 equals the expected total reward $J(\theta, \pi)$. -/
 theorem lemma_coro1_traj [Finite A] [MeasurableSingletonClass A]
@@ -808,7 +803,12 @@ theorem lemma_coro1_traj [Finite A] [MeasurableSingletonClass A]
               (M.valueFun_abs_le_pow A2 θ π (by omega))
       _ = M.totalRewardValue θ π := ih (m := m + 1) (by omega) (by omega)
 
-/-- Conditional Corollary 1 (`Corollary \ref{coro1}`, `body.tex:282-291`). -/
+private lemma integrable_sigmaStateJointDensity_of_ne_zero_bellman (θ : Θ) (m : ℕ)
+    (σ : PreActionHist O A m) (hpos : M.sigmaMarginalDensity θ m σ ≠ 0) :
+    Integrable (M.sigmaStateJointDensity θ m σ) M.μS := by
+  by_contra hn; rw [M.sigmaMarginalDensity_def] at hpos; exact hpos (integral_undef hn)
+
+/-- Conditional Corollary 3.2 (`body.tex:282-291`). -/
 theorem lemma_coro1_cond [Finite A] [MeasurableSingletonClass A]
     {ds do_ : ℕ} {A1 : M.HasLinearApprox ds do_} (A2 : M.HasInvertibleEmission A1)
     (θ : Θ) (π : DetPolicy O A) {m : ℕ} (hm : m ≤ M.H) (σ : PreActionHist O A m)
@@ -825,8 +825,8 @@ theorem lemma_coro1_cond [Finite A] [MeasurableSingletonClass A]
     exact integral_congr_ae (ae_of_all _ fun _ ↦ by dsimp only; rw [M.valueFun_H, M.condValueFun_H])
   | succ k ih =>
     have hlt : m < M.H := by omega
-    have hsig_int : Integrable (M.sigmaStateJointDensity θ m σ) M.μS := by
-      by_contra hn; rw [M.sigmaMarginalDensity_def] at hpos; exact hpos (integral_undef hn)
+    have hsig_int : Integrable (M.sigmaStateJointDensity θ m σ) M.μS :=
+      M.integrable_sigmaStateJointDensity_of_ne_zero_bellman θ m σ hpos
     rw [show (fun o ↦ M.valueFun A2 θ π m (fullHistSnoc σ o) * M.condObsGivenSigma θ m σ o) =
         fun o ↦ M.finiteBellmanOp A2 θ π m (M.valueFun A2 θ π (m + 1)) (fullHistSnoc σ o) *
           M.condObsGivenSigma θ m σ o from funext fun _ ↦ by rw [M.valueFun_step A2 θ π hlt],
@@ -879,7 +879,7 @@ private lemma integrable_finiteBellmanOp_valueFun [Finite A] [MeasurableSingleto
       rw [Real.norm_eq_abs]; exact M.finiteBellmanOp_abs_le A2 θ₁ π m
         (M.measurable_valueFun A2 θ₂ π (m + 1)) (M.valueFun_abs_le_pow A2 θ₂ π hm) _)
 
-/-- **Value Difference Decomposition** (`Lemma \ref{lemma-dec}`, `body.tex:566-575`,
+/-- **Value Difference Decomposition** (Lemma 4.2, `body.tex:566-575`,
 `appendix.tex:875-908`): for all $\theta, \theta' \in \Theta$ and deterministic policy $\pi$,
 $J(\theta, \pi) - J(\theta', \pi) = \sum_{h=1}^H \mathbb{E}_{\theta', \pi}[
 (\mathbb{B}^{\theta, \pi}_h - \mathbb{B}^{\theta', \pi}_h)

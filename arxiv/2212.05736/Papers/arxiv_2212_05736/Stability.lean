@@ -2,23 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of
-   mean field type control system with major agent", arXiv:2212.05736,
-   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 the author(s), licensed
+   mean field type control system with major agent", arXiv:2212.05736v1,
+   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of mean
-field type control system with major agent", arXiv:2212.05736 (v1),
-https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
-under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-statements and proofs translated and formalized in Lean 4; no endorsement by the original author
-is implied. See README.md.
+   (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2212_05736.MinorStability
@@ -51,9 +40,19 @@ analysis of mean field type control system with major agent"* (`arXiv:2212.05736
 
 Source file: `averboukh-stability_DI_ab.tex` (`arXiv:2212.05736v1`).
 
-* Subsection 6.4 (`\label{lm:ditribution_convergence}`, Lemma 6.4):
+* Subsection 6.4 (Lemma 6.4, `averboukh-stability_DI_ab.tex:518-525`):
   `tendsto_wasserstein_of_tendsto_narrow_minorControlDist`.
-* Section 4 / Section 6 (`\label{th:stability}`, Theorem 4.3): `tendsto_motion_of_tendsto_data`.
+* Section 4 / Section 6 (Theorem 4.3, `averboukh-stability_DI_ab.tex:189-199,536-563`):
+  `tendsto_motion_of_tendsto_data`.
+
+## Formalization Notes
+
+* In `tendsto_motion_of_tendsto_data` (Theorem 4.3), the threshold hypothesis
+  `hc : growthBound ‖y₀‖ (momentNorm p m₀) A T < c` uses the sharp exponent $3 A T$ rather than
+  Equation `(6)`'s $2 A T$ (refuted by `counterexample_paperGrowthBound` in
+  `ErrataCounterexamples.lean`), and dynamics convergence uses `ℝ≥0∞`-valued `edistMinor` /
+  `edistMajor` (Definition 4.2) so unbounded differences over $x \in \mathbb{R}^d$ cannot collapse
+  to `0`.
 -/
 
 public section
@@ -636,8 +635,8 @@ private lemma eLpNorm_sup_hatA_sub_le {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)
     have hrew_t : (fun z : Ω ↦ ENNReal.ofReal (⨆ s : subTimeInterval T t,
         hatA f m y (fun x₀ ξ ↦ T₀ (x₀, ξ)) s.1 z.1.1 z.1.2 z.2.1 z.2.2)) =
         fun z ↦ ENNReal.ofReal (⨆ s : subTimeInterval T t,
-          hatA f m y (fun x₀ ξ ↦ T₀ (x₀, ξ)) s.1 z.1.1 z.1.2 z.1.1 z.2.2) := by
-      funext z; congr 1; exact iSup_congr fun s ↦ by simp only [hatA_apply]
+          hatA f m y (fun x₀ ξ ↦ T₀ (x₀, ξ)) s.1 z.1.1 z.1.2 z.1.1 z.2.2) :=
+      rfl
     rw [hrew_t]
     exact aestronglyMeasurable_sup_hatA_on (π := π) hT f m y hT₀_meas
       (measurable_fst.comp measurable_fst) (measurable_snd.comp measurable_fst)
@@ -647,8 +646,8 @@ private lemma eLpNorm_sup_hatA_sub_le {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)
     have hrew_e : (fun z : Ω ↦ ENNReal.ofReal (⨆ s : subTimeInterval T tEnd,
         hatA f m y (fun x₀ ξ ↦ T₀ (x₀, ξ)) s.1 z.1.1 z.1.2 z.2.1 z.2.2)) =
         fun z ↦ ENNReal.ofReal (⨆ s : subTimeInterval T tEnd,
-          hatA f m y (fun x₀ ξ ↦ T₀ (x₀, ξ)) s.1 z.1.1 z.1.2 z.1.1 z.2.2) := by
-      funext z; congr 1; exact iSup_congr fun s ↦ by simp only [hatA_apply]
+          hatA f m y (fun x₀ ξ ↦ T₀ (x₀, ξ)) s.1 z.1.1 z.1.2 z.1.1 z.2.2) :=
+      rfl
     rw [hrew_e]
     exact aestronglyMeasurable_sup_hatA_on (π := π) hT f m y hT₀_meas
       (measurable_fst.comp measurable_fst) (measurable_snd.comp measurable_fst)
@@ -1050,5 +1049,7 @@ theorem tendsto_motion_of_tendsto_data {T A : ℝ} {p : ℝ≥0∞} [Fact (1 ≤
           mul_le_mul_of_nonneg_left hsub_bar hC4]
 
 end MotionStability
+
+attribute [nolint defsWithUnderscore] MinorControlDist.toWasserstein
 
 end Papers.arxiv_2212_05736

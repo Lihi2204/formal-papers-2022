@@ -45,8 +45,8 @@ periodic MBP CFL condition `(κ G_h^* / 2 + 2 ε^2 / h^2)⁻¹` into `τ₀ > 0`
 
 The convergence proof uses the sharp 2D periodic five-point discrete Laplacian CFL threshold
 `(κ G_h^* / 2 + 2 ε^2 / h^2)⁻¹` (corresponding to `sESAV2TimeStepBound` in
-`Papers/arxiv_2203_06829/SecondOrderScheme.lean`, repairing the 1D factor in Eq. `(3.36)`,
-, line 1402; see `README.md#formalization-notes`), incorporated directly
+`Papers/arxiv_2203_06829/SecondOrderScheme.lean`, repairing the 1D factor in Eq. (3.36)
+(`sESAV_MBP_rev1.tex:1402`; see `README.md#formalization-notes`), incorporated directly
 into the fixed-mesh step-size threshold `τ₀ > 0`.
 -/
 

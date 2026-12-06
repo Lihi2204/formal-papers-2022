@@ -1,0 +1,8 @@
+Build completed successfully (10036 jobs).
+duplicate-declarations: checked 14 local modules and 7419 dependency modules; no duplicate declarations.
+axioms: audited 2475 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.SimpleGraph.IsWagnerPlanar.tutte_isHamiltonian_of_isVertexConnected_four"]
+[«arxiv-2202-02599»/Papers_arxiv_2202_02599:default] Axiom audit: 17041 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Combinatorics.StructuralDecomposition.FourColor.0.PaperLib.FourColor.IsWagnerPlanar.colorable_four.megatheoremAx, _private.PaperLib.Combinatorics.SimpleGraph.PlanarHamiltonian.Tutte.0.PaperLib.SimpleGraph.IsWagnerPlanar.tutte_isHamiltonian_of_isVertexConnected_four.megatheoremAx, propext]
+-- Linting passed for «arxiv-2202-02599»/Papers_arxiv_2202_02599:default.
+OK   /work/paper/formalization.yaml
+eligible for public

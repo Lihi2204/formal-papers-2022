@@ -14,6 +14,7 @@ module
 public import PaperLib.Logic.HoareRefinement.GuardedCommand
 public import PaperLib.Logic.HoareRefinement.Refinement
 public import Mathlib.Data.Int.Basic
+public import Mathlib.Data.Set.Defs
 
 /-!
 # Classic CbC Refinement Rules, CbC-Block Contracts, and Hygienic Block Translation
@@ -58,7 +59,7 @@ LMCS 19(2:16), 2023) on top of `PaperLib.Logic.HoareRefinement.GuardedCommand` a
   and mutable `assignable` fields into `HoareRefinement.MethodSpec`s (Section 3.2).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_15261
 
@@ -164,37 +165,37 @@ structure VarProcSpec (Var : Type u) (Val : Type v) where
   /-- Formal return variable name `r`. -/
   retVar : Var
   /-- Precondition `P'` over formal parameter store. -/
-  pre : (Var → Val) → Prop
+  pre : Set (Var → Val)
   /-- Postcondition `Q'` relating pre-state formal parameter store and post-state with `r`. -/
-  post : (Var → Val) → (Var → Val) → Prop
+  post : Set ((Var → Val) × (Var → Val))
   /-- Operational evaluation relation producing return value `r : Val` from formal parameters. -/
-  exec : (Var → Val) → Val → Prop
+  exec : Set ((Var → Val) × Val)
   /-- Every execution on valid formal arguments terminates and satisfies `post`. -/
-  sound : ∀ σₚ, pre σₚ → (∃ r, exec σₚ r) ∧ ∀ r, exec σₚ r →
-    ∃ σ', σ' retVar = r ∧ post σₚ σ'
+  sound : ∀ σₚ ∈ pre, (∃ r, (σₚ, r) ∈ exec) ∧ ∀ r, (σₚ, r) ∈ exec →
+    ∃ σ', σ' retVar = r ∧ (σₚ, σ') ∈ post
 
 /-- Substitutes actual argument expressions `a₁, ..., aₙ` for formal parameters `p₁, ..., pₙ`
 in a variable store `σ : Var → Val`. -/
-def bindActualArgs {Var : Type u} {Val : Type v} [DecidableEq Var]
+@[expose] def bindActualArgs {Var : Type u} {Val : Type v} [DecidableEq Var]
     (params : List Var) (actuals : List ((Var → Val) → Val)) (σ : Var → Val) : Var → Val :=
   match params, actuals with
   | p :: ps, a :: as => fun y ↦ if y = p then a σ else bindActualArgs ps as σ y
   | _, _ => σ
 
 /-- Updates variable `b` with return value `r` in caller store `σ`. -/
-def writeReturnVar {Var : Type u} {Val : Type v} [DecidableEq Var]
+@[expose] def writeReturnVar {Var : Type u} {Val : Type v} [DecidableEq Var]
     (b : Var) (σ : Var → Val) (r : Val) : Var → Val :=
   fun y ↦ if y = b then r else σ y
 
 /-- Lifts a `VarProcSpec` together with actual argument expressions `actuals` into a `ProcSpec`
 over caller stores `Var → Val` (`[pᵢ \ aᵢ]` and `[old(pᵢ) \ old(aᵢ), r \ b]`). -/
-def VarProcSpec.toProcSpec {Var : Type u} {Val : Type v} [DecidableEq Var]
+@[expose] def VarProcSpec.toProcSpec {Var : Type u} {Val : Type v} [DecidableEq Var]
     (spec : VarProcSpec Var Val) (actuals : List ((Var → Val) → Val)) :
     ProcSpec (Var → Val) Val where
-  pre := fun σ ↦ spec.pre (bindActualArgs spec.params actuals σ)
+  pre := fun σ ↦ bindActualArgs spec.params actuals σ ∈ spec.pre
   post := fun σ₀ r ↦ ∃ σ', σ' spec.retVar = r ∧
-    spec.post (bindActualArgs spec.params actuals σ₀) σ'
-  exec := fun σ₀ r ↦ spec.exec (bindActualArgs spec.params actuals σ₀) r
+    (bindActualArgs spec.params actuals σ₀, σ') ∈ spec.post
+  exec := fun σ₀ r ↦ (bindActualArgs spec.params actuals σ₀, r) ∈ spec.exec
   sound := fun σ₀ hpre ↦ spec.sound (bindActualArgs spec.params actuals σ₀) hpre
 
 /-- **Parameterized variable-store method-call rule** (`def:refinementRules`): calling
@@ -207,9 +208,9 @@ theorem cbc_varProcCall_iff {Var : Type u} {Val : Type v} [DecidableEq Var]
     (hm : env' m = (spec.toProcSpec actuals).toMethodSpec (fun σ ↦ σ) (writeReturnVar b))
     (P Q : (Var → Val) → Prop) :
     HoareValid env' P (.call m) Q ↔
-      (∀ σ, P σ → spec.pre (bindActualArgs spec.params actuals σ)) ∧
+      (∀ σ, P σ → bindActualArgs spec.params actuals σ ∈ spec.pre) ∧
       (∀ σ₀ r σ', P σ₀ → σ' spec.retVar = r →
-        spec.post (bindActualArgs spec.params actuals σ₀) σ' → Q (writeReturnVar b σ₀ r)) := by
+        (bindActualArgs spec.params actuals σ₀, σ') ∈ spec.post → Q (writeReturnVar b σ₀ r)) := by
   rw [hoareValid_procCall_iff env' (spec.toProcSpec actuals) (fun σ ↦ σ) (writeReturnVar b) m hm]
   simp only [VarProcSpec.toProcSpec]
   constructor
@@ -228,19 +229,19 @@ theorem varProcCall_inc_witness (n : Int) (hn : 0 ≤ n)
     (hm : env' "inc" =
       (({ params := ["x"]
           retVar := "r"
-          pre := fun σ ↦ 0 ≤ σ "x"
-          post := fun σ₀ σ₁ ↦ σ₁ "r" = σ₀ "x" + 1
-          exec := fun σ₀ r ↦ r = σ₀ "x" + 1
+          pre := {σ | 0 ≤ σ "x"}
+          post := {p | p.2 "r" = p.1 "x" + 1}
+          exec := {p | p.2 = p.1 "x" + 1}
           sound := fun σₚ _ ↦
             ⟨⟨σₚ "x" + 1, rfl⟩, fun r hr ↦
-              ⟨fun y ↦ if y = "r" then r else σₚ y, by simp [hr]⟩⟩ } :
+              ⟨fun y ↦ if y = "r" then r else σₚ y, rfl, hr⟩⟩ } :
           VarProcSpec String Int).toProcSpec [fun σ ↦ σ "a"]).toMethodSpec
         (fun σ ↦ σ) (writeReturnVar "b")) :
     HoareValid env' (fun σ ↦ σ "a" = n) (.call "inc") (fun σ ↦ σ "b" = n + 1) := by
   rw [cbc_varProcCall_iff env' _ [fun σ ↦ σ "a"] "b" "inc" hm]
   refine ⟨fun σ ha ↦ ?_, fun σ₀ r σ' ha hr hpost ↦ ?_⟩
   · simp [bindActualArgs, ha, hn]
-  · simp only [bindActualArgs, ↓reduceIte] at hpost
+  · simp only [bindActualArgs, ↓reduceIte, Set.mem_ofPred_eq] at hpost
     simp [writeReturnVar, ← hr, hpost, ha]
 
 end ClassicCbCRules
@@ -360,7 +361,7 @@ inductive BlockExpr : Type where
   deriving DecidableEq, Repr
 
 /-- Evaluates a `BlockExpr` in a variable valuation `σ : String → Int`. -/
-def BlockExpr.eval (σ : String → Int) : BlockExpr → Int
+@[expose] def BlockExpr.eval (σ : String → Int) : BlockExpr → Int
   | .lit n => n
   | .var x => σ x
   | .add e₁ e₂ => e₁.eval σ + e₂.eval σ
@@ -385,14 +386,14 @@ theorem BlockExpr.eval_sub (σ : String → Int) (e₁ e₂ : BlockExpr) :
   rfl
 
 /-- Renames variable occurrences `old ↦ new` inside a `BlockExpr`. -/
-def BlockExpr.renameVar (old new : String) : BlockExpr → BlockExpr
+@[expose] def BlockExpr.renameVar (old new : String) : BlockExpr → BlockExpr
   | .lit n => .lit n
   | .var x => .var (if x = old then new else x)
   | .add e₁ e₂ => .add (e₁.renameVar old new) (e₂.renameVar old new)
   | .sub e₁ e₂ => .sub (e₁.renameVar old new) (e₂.renameVar old new)
 
 /-- All variable names occurring in a `BlockExpr`. -/
-def BlockExpr.vars : BlockExpr → List String
+@[expose] def BlockExpr.vars : BlockExpr → List String
   | .lit _ => []
   | .var x => [x]
   | .add e₁ e₂ => e₁.vars ++ e₂.vars
@@ -415,7 +416,7 @@ inductive BlockStmt : Type where
   deriving DecidableEq, Repr
 
 /-- All variable names (free or bound) appearing in a `BlockStmt`. -/
-def BlockStmt.vars : BlockStmt → List String
+@[expose] def BlockStmt.vars : BlockStmt → List String
   | .skip => []
   | .assign x e => x :: e.vars
   | .localDecl x e body => x :: (e.vars ++ body.vars)
@@ -424,7 +425,7 @@ def BlockStmt.vars : BlockStmt → List String
 
 /-- Renames free occurrences of `old` to `new` inside a `BlockStmt`, stopping at inner
 binders for `old`. -/
-def BlockStmt.renameFree (old new : String) : BlockStmt → BlockStmt
+@[expose] def BlockStmt.renameFree (old new : String) : BlockStmt → BlockStmt
   | .skip => .skip
   | .assign x e => .assign (if x = old then new else x) (e.renameVar old new)
   | .localDecl x e body =>
@@ -435,7 +436,7 @@ def BlockStmt.renameFree (old new : String) : BlockStmt → BlockStmt
 
 /-- Capture-avoiding $\alpha$-conversion of scoped local variable binders `old ↦ new` across
 a `BlockStmt` (`barendregt1984lambda`, `kohlbecker1986hygienic`, Section 3.2). -/
-def BlockStmt.alphaConvert (old new : String) : BlockStmt → BlockStmt
+@[expose] def BlockStmt.alphaConvert (old new : String) : BlockStmt → BlockStmt
   | .skip => .skip
   | .assign x e => .assign x e
   | .localDecl x e body =>
@@ -494,7 +495,7 @@ theorem blockExec_det {s : BlockStmt} {σ σ₁ σ₂ : String → Int}
       | ifFalse _ hb => exact ih hb
 
 /-- Free variable names appearing in a `BlockStmt` (read or written outside local bindings). -/
-def BlockStmt.freeVars : BlockStmt → List String
+@[expose] def BlockStmt.freeVars : BlockStmt → List String
   | .skip => []
   | .assign x e => x :: e.vars
   | .localDecl x e body => e.vars ++ body.freeVars.filter (· != x)
@@ -1047,23 +1048,24 @@ structure BlockTranslation where
   /-- Assignable variables modeled as mutable class fields. -/
   assignable : List String
   /-- Precondition over variable states. -/
-  pre : (String → Int) → Prop
+  pre : Set (String → Int)
   /-- Postcondition over final variable states. -/
-  post : (String → Int) → Prop
+  post : Set (String → Int)
   /-- Structured body implementing the block. -/
   body : BlockStmt
 
 /-- Projects caller state `σ` onto the scope of the translated block-method (`Section 3.2`):
 `accessible` variables (input parameters) and `assignable` variables (mutable fields) retain
 their caller values, while all out-of-scope variables are masked (`0`). -/
-def BlockTranslation.methodView (blk : BlockTranslation) (σ : String → Int) : String → Int :=
+@[expose] def BlockTranslation.methodView (blk : BlockTranslation) (σ : String → Int) :
+    String → Int :=
   fun v ↦ if v ∈ blk.accessible ∨ v ∈ blk.assignable then σ v else 0
 
 /-- Writes back only the `assignable` variables (fields) from the block-method post-state
 `σ_body` into the caller state `σ₀`, preserving all non-assignable variables (including
 read-only `accessible` parameters). -/
-def BlockTranslation.writeAssignable (blk : BlockTranslation) (σ₀ σ_body : String → Int) :
-    String → Int :=
+@[expose] def BlockTranslation.writeAssignable (blk : BlockTranslation)
+    (σ₀ σ_body : String → Int) : String → Int :=
   fun v ↦ if v ∈ blk.assignable then σ_body v else σ₀ v
 
 private theorem blockTranslation_methodView_eq_of_scope (blk : BlockTranslation)
@@ -1139,12 +1141,12 @@ structure BlockTranslation.Valid (blk : BlockTranslation) : Prop where
   /-- Every free variable of `blk.body` is either `accessible` or `assignable`. -/
   scope : ∀ v ∈ blk.body.freeVars, v ∈ blk.accessible ∨ v ∈ blk.assignable
   /-- Precondition depends only on variables in `blk.methodView`. -/
-  pre_scope : ∀ σ, blk.pre (blk.methodView σ) ↔ blk.pre σ
+  pre_scope : ∀ σ, blk.methodView σ ∈ blk.pre ↔ σ ∈ blk.pre
   /-- Postcondition depends only on variables in `blk.methodView`. -/
-  post_scope : ∀ σ, blk.post (blk.methodView σ) ↔ blk.post σ
+  post_scope : ∀ σ, blk.methodView σ ∈ blk.post ↔ σ ∈ blk.post
   /-- Executing `blk.body` on `blk.methodView σ` terminates and establishes `blk.post`. -/
-  correct : ∀ σ, blk.pre (blk.methodView σ) →
-    ∃ σ_m, BlockExec blk.body (blk.methodView σ) σ_m ∧ blk.post σ_m
+  correct : ∀ σ, blk.methodView σ ∈ blk.pre →
+    ∃ σ_m, BlockExec blk.body (blk.methodView σ) σ_m ∧ σ_m ∈ blk.post
   /-- Executing `blk.body` leaves every non-assignable variable unchanged. -/
   frame : ∀ σ σ', BlockExec blk.body σ σ' → ∀ v, v ∉ blk.assignable → σ' v = σ v
 
@@ -1153,18 +1155,18 @@ structure BlockTranslation.Valid (blk : BlockTranslation) : Prop where
 (requiring every free variable of `blk.body` to be either `accessible` or `assignable`, and `pre`/
 `post` to depend only on `methodView`), lifting to caller-store execution while framing every
 non-assignable variable (including read-only `accessible` parameters). -/
-def BlockTranslation.toMethodSpec (blk : BlockTranslation) (hvalid : blk.Valid) :
+@[expose] def BlockTranslation.toMethodSpec (blk : BlockTranslation) (hvalid : blk.Valid) :
     MethodSpec (String → Int) where
-  pre := blk.pre
-  post := fun σ₀ σ₁ ↦ blk.post σ₁ ∧ ∀ v, v ∉ blk.assignable → σ₁ v = σ₀ v
+  pre := fun σ ↦ σ ∈ blk.pre
+  post := fun σ₀ σ₁ ↦ σ₁ ∈ blk.post ∧ ∀ v, v ∉ blk.assignable → σ₁ v = σ₀ v
   exec := BlockExec blk.body
   sound := fun σ₀ hpre ↦ by
     obtain ⟨σ_m, hm, hmpost⟩ := hvalid.correct σ₀ ((hvalid.pre_scope σ₀).2 hpre)
     obtain ⟨σ₁, h₀, hag⟩ := blockExec_agreeOnFree
       (fun y hy ↦ blockTranslation_methodView_eq_of_scope blk hvalid.scope σ₀ y hy) hm
     have hview := blockTranslation_agree_on_methodView blk h₀ hm hag
-    have hpost₁ : blk.post σ₁ := by
-      have hmview : blk.post (blk.methodView σ_m) := (hvalid.post_scope σ_m).2 hmpost
+    have hpost₁ : σ₁ ∈ blk.post := by
+      have hmview : blk.methodView σ_m ∈ blk.post := (hvalid.post_scope σ_m).2 hmpost
       rw [← hview] at hmview
       exact (hvalid.post_scope σ₁).1 hmview
     refine ⟨⟨σ₁, h₀⟩, fun σ' h' ↦ ?_⟩
@@ -1180,15 +1182,15 @@ theorem BlockTranslation.accessible_preserved (blk : BlockTranslation) (hvalid :
 
 /-- **Soundness of block-to-method translation** (`Section 3.2`): calling the translated
 block-method `blk.name` establishes `{P} call blk.name {Q}` if and only if `P` implies
-`blk.pre (blk.methodView σ)` and `blk.post (blk.methodView σ₁)` together with frame preservation
+`blk.methodView σ ∈ blk.pre` and `blk.methodView σ₁ ∈ blk.post` together with frame preservation
 of all non-assignable variables implies `Q`. -/
 theorem blockTranslation_call_iff (env : String → MethodSpec (String → Int))
     (blk : BlockTranslation) (hvalid : blk.Valid)
     (hm : env blk.name = blk.toMethodSpec hvalid)
     (P Q : (String → Int) → Prop) :
     HoareValid env P (.call blk.name) Q ↔
-      (∀ σ, P σ → blk.pre (blk.methodView σ)) ∧
-      (∀ σ₀ σ₁, P σ₀ → blk.post (blk.methodView σ₁) →
+      (∀ σ, P σ → blk.methodView σ ∈ blk.pre) ∧
+      (∀ σ₀ σ₁, P σ₀ → blk.methodView σ₁ ∈ blk.post →
         (∀ v, v ∉ blk.assignable → σ₁ v = σ₀ v) → Q σ₁) := by
   rw [cbc_call_iff, hm]
   simp only [BlockTranslation.toMethodSpec]
@@ -1202,23 +1204,23 @@ theorem blockTranslation_call_iff (env : String → MethodSpec (String → Int))
     exact hpost σ₀ σ₁ hp ((hvalid.post_scope σ₁).2 hpst) hfr
 
 /-- Structured statement body for `swapBlockTranslation`. -/
-def swapBlockBody : BlockStmt :=
+@[expose] def swapBlockBody : BlockStmt :=
   .localDecl "tmp" (.var "x")
     (.seq (.assign "x" (.var "y")) (.assign "y" (.var "tmp")))
 
 /-- Structured statement body for `readOnlyOffsetTranslation`. -/
-def offsetBlockBody : BlockStmt :=
+@[expose] def offsetBlockBody : BlockStmt :=
   .assign "x" (.add (.var "x") (.var "k"))
 
 /-- Concrete intended-domain witness for `BlockTranslation` and $\alpha$-conversion: a parameterized
 block swapping `"x"` and `"y"` from `(a, b)` to `(b, a)` via a local variable `"tmp"` whose binder
 $\alpha$-converts to `"_tmp_0"` without altering any caller variable outside `["x", "y"]`. -/
-def swapBlockTranslation (a b : Int) : BlockTranslation where
+@[expose] def swapBlockTranslation (a b : Int) : BlockTranslation where
   name := "SwapBlock"
   accessible := ["x", "y"]
   assignable := ["x", "y"]
-  pre := fun σ ↦ σ "x" = a ∧ σ "y" = b
-  post := fun σ ↦ σ "x" = b ∧ σ "y" = a
+  pre := {σ | σ "x" = a ∧ σ "y" = b}
+  post := {σ | σ "x" = b ∧ σ "y" = a}
   body := swapBlockBody
 
 /-- Hygienic `alphaConvert` witness for `swapBlockTranslation`: renaming local `"tmp"` to fresh
@@ -1268,9 +1270,9 @@ theorem swapBlock_valid (a b : Int) :
     let blk : BlockTranslation :=
       { swapBlockTranslation a b with
         body := (swapBlockTranslation a b).body.alphaConvert "tmp" "_tmp_0" }
-    change blk.pre (blk.methodView σ) at hpre
-    change ∃ σ_m, BlockExec blk.body (blk.methodView σ) σ_m ∧ blk.post σ_m
-    dsimp only [blk, swapBlockTranslation] at hpre ⊢
+    change blk.methodView σ ∈ blk.pre at hpre
+    change ∃ σ_m, BlockExec blk.body (blk.methodView σ) σ_m ∧ σ_m ∈ blk.post
+    dsimp only [blk, swapBlockTranslation, Set.mem_ofPred_eq] at hpre ⊢
     have hfresh : "_tmp_0" ∉ swapBlockBody.vars := by decide
     refine ⟨fun y ↦ if y = "x" then b else if y = "y" then a else blk.methodView σ y, ?_,
       by simp⟩
@@ -1324,18 +1326,18 @@ theorem swapBlock_call_valid (a b c : Int) (env : String → MethodSpec (String 
   refine ⟨fun σ ⟨hx, hy, _⟩ ↦ ?_, fun σ₀ σ₁ ⟨_, _, htmp⟩ hpst hfr ↦ ?_⟩
   · simpa [blk, swapBlockTranslation, BlockTranslation.methodView] using ⟨hx, hy⟩
   · simp only [blk, swapBlockTranslation, BlockTranslation.methodView, List.mem_cons,
-      List.not_mem_nil, or_false, or_self] at hpst
+      List.not_mem_nil, or_false, or_self, Set.mem_ofPred_eq] at hpst
     exact ⟨by simpa using hpst.1, by simpa using hpst.2,
       (hfr "tmp" (by simp [blk, swapBlockTranslation])).trans htmp⟩
 
 /-- Non-vacuous witness separating `accessible` (read-only parameter `"k"`) from `assignable`
 (mutable field `"x"`): increments `"x"` by `"k"` while preserving `"k"` (`LMCS.tex:535-536`). -/
-def readOnlyOffsetTranslation (x₀ k₀ : Int) : BlockTranslation where
+@[expose] def readOnlyOffsetTranslation (x₀ k₀ : Int) : BlockTranslation where
   name := "OffsetBlock"
   accessible := ["k"]
   assignable := ["x"]
-  pre := fun σ ↦ σ "x" = x₀ ∧ σ "k" = k₀
-  post := fun σ ↦ σ "x" = x₀ + k₀ ∧ σ "k" = k₀
+  pre := {σ | σ "x" = x₀ ∧ σ "k" = k₀}
+  post := {σ | σ "x" = x₀ + k₀ ∧ σ "k" = k₀}
   body := offsetBlockBody
 
 /-- Non-vacuous validity witness for `readOnlyOffsetTranslation`. -/
@@ -1350,7 +1352,7 @@ theorem readOnlyOffset_valid (x₀ k₀ : Int) :
   correct := by
     rintro σ ⟨hx, hk⟩
     let blk := readOnlyOffsetTranslation x₀ k₀
-    change ∃ σ_m, BlockExec blk.body (blk.methodView σ) σ_m ∧ blk.post σ_m
+    change ∃ σ_m, BlockExec blk.body (blk.methodView σ) σ_m ∧ σ_m ∈ blk.post
     refine ⟨_, BlockExec.assign "x" (.add (.var "x") (.var "k")) (blk.methodView σ), ?_⟩
     change (if "x" = "x" then blk.methodView σ "x" + blk.methodView σ "k" else _) = x₀ + k₀ ∧
       (if "k" = "x" then _ else blk.methodView σ "k") = k₀

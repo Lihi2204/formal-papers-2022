@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes trajectory truncation, the observation-to-full-history map,
 trajectory-to-history disintegration, conditional density measurability and integrability, and
-uniform domination of transition densities under Assumption 1 for `arXiv:2204.09787v1`.
+uniform domination of transition densities under Assumption 2.1 for `arXiv:2204.09787v1`.
 
 ## Main declarations
 
@@ -39,12 +39,14 @@ uniform domination of transition densities under Assumption 1 for `arXiv:2204.09
   `Papers.arxiv_2204_09787.EpisodicPOMDP.sigmaStateJoint_emit_eq`: conditional density
   normalization and emission factorization.
 * `Papers.arxiv_2204_09787.EpisodicPOMDP.transDensity_le_sum_ψ`,
-  `Papers.arxiv_2204_09787.EpisodicPOMDP.integrable_prefixJointDensity_mul_trans_of_A1`:
-  uniform transition density bound and product integrability under Assumption 1.
+  `Papers.arxiv_2204_09787.EpisodicPOMDP.integrable_prefixJointDensity_mul_trans_of_A1`,
+  `Papers.arxiv_2204_09787.EpisodicPOMDP.bridge_property_ae`:
+  uniform transition density bound, product integrability, and almost-every-history Bridge
+  Property under Assumption 2.1.
 
 ## Source correspondence
 
-* `body.tex` §2–§3.1 and `appendix.tex` §C.1.
+* `body.tex` §2–§3.1 and `appendix.tex` §C.1, §F.4.
 
 ## Formalization Notes
 
@@ -864,7 +866,7 @@ theorem traj_disintegration [Finite A] [MeasurableSingletonClass A]
       ∂M.μS ∂(obsRefMeasure M.μO (m + 1)) :=
   (M.traj_disintegration_full θ π m hg_meas hg_bdd).2
 
-/-! ### Conditional Density Properties and Assumption 1 Domination -/
+/-! ### Conditional Density Properties and Assumption 2.1 Domination -/
 
 lemma sigmaStateJointDensity_nonneg (θ : Θ) (h : ℕ) (σ : PreActionHist O A h) (s : S) :
     0 ≤ M.sigmaStateJointDensity θ h σ s := by
@@ -942,14 +944,19 @@ lemma condStateGivenSigma_nonneg (θ : Θ) (h : ℕ) (σ : PreActionHist O A h) 
   · exact M.init_nonneg s
   · exact div_nonneg (M.sigmaStateJointDensity_nonneg θ h σ s) (M.sigmaMarginalDensity_nonneg θ h σ)
 
+private lemma integrable_sigmaStateJointDensity_of_ne_zero (θ : Θ) (h : ℕ)
+    (σ : PreActionHist O A h) (h0 : M.sigmaMarginalDensity θ h σ ≠ 0) :
+    Integrable (M.sigmaStateJointDensity θ h σ) M.μS := by
+  by_contra hn; rw [M.sigmaMarginalDensity_def] at h0; exact h0 (integral_undef hn)
+
 lemma integrable_condStateGivenSigma (θ : Θ) (h : ℕ) (σ : PreActionHist O A h) :
     Integrable (M.condStateGivenSigma θ h σ) M.μS := by
   by_cases h0 : M.sigmaMarginalDensity θ h σ = 0
   · rw [show M.condStateGivenSigma θ h σ = M.initDensity from
       funext fun s ↦ by rw [M.condStateGivenSigma_def]; simp only [h0, ↓reduceIte]]
     exact integrable_of_integral_eq_one M.init_integral
-  · have hint : Integrable (M.sigmaStateJointDensity θ h σ) M.μS := by
-      by_contra hn; rw [M.sigmaMarginalDensity_def] at h0; exact h0 (integral_undef hn)
+  · have hint : Integrable (M.sigmaStateJointDensity θ h σ) M.μS :=
+      M.integrable_sigmaStateJointDensity_of_ne_zero θ h σ h0
     rw [show M.condStateGivenSigma θ h σ =
         fun s ↦ M.sigmaStateJointDensity θ h σ s / M.sigmaMarginalDensity θ h σ from
       funext fun s ↦ by rw [M.condStateGivenSigma_def]; simp only [h0, ↓reduceIte]]
@@ -1019,7 +1026,7 @@ lemma integrable_sigmaStateJointDensity_of_prefix (θ : Θ) (m : ℕ)
   simp_rw [integral_const_mul, M.trans_integral, mul_one]
 
 /-- Uniform domination of transition densities by the sum of state basis densities under
-Assumption 1 (`HasLinearApprox`). -/
+Assumption 2.1 (`HasLinearApprox`). -/
 lemma transDensity_le_sum_ψ {ds do_ : ℕ} (A1 : M.HasLinearApprox ds do_)
     {h : ℕ} (hpos : 1 ≤ h) (hle : h ≤ M.H) (θ : Θ) (s' s : S) (a : A) :
     M.transDensity θ h s' s a ≤ ∑ i : Fin ds, A1.ψ i s' := by
@@ -1047,6 +1054,27 @@ lemma integrable_prefixJointDensity_mul_trans_of_A1 {ds do_ : ℕ} (A1 : M.HasLi
     abs_of_nonneg (M.prefixJointDensity_nonneg θ (m + 1) τ s), mul_comm]
   exact mul_le_mul_of_nonneg_right
     (M.transDensity_le_sum_ψ A1 (by omega) hle θ s' s a) (M.prefixJointDensity_nonneg θ (m + 1) τ s)
+
+/-- Almost-every-prefix-history version of the Bridge Property (Lemma F.1) under Assumption 2.1,
+discharging the pointwise integrability hypothesis `hint` via `integrable_prefixJointDensity_ae`. -/
+theorem bridge_property_ae [Finite A] [MeasurableSingletonClass A]
+    {ds do_ : ℕ} {A1 : M.HasLinearApprox ds do_} (A2 : M.HasInvertibleEmission A1)
+    (θ : Θ) (π : DetPolicy O A) {m : ℕ} (hle : m + 2 ≤ M.H) :
+    ∀ᵐ τo ∂(obsRefMeasure M.μO (m + 1)), ∀ s : S,
+      ∫ o, A2.Z θ (m + 2) s o *
+        M.condObsGivenSigma θ (m + 1)
+          ((obsToFullHist π (m + 1) τo).snocAction (π.act (m + 1) τo)) o ∂M.μO =
+        M.condStateGivenSigma θ (m + 1)
+          ((obsToFullHist π (m + 1) τo).snocAction (π.act (m + 1) τo)) s := by
+  filter_upwards [M.integrable_prefixJointDensity_ae θ π m] with τo hτo s
+  let τ := obsToFullHist π (m + 1) τo
+  let a := π.act (m + 1) τo
+  let σ := τ.snocAction a
+  have hproj := snocAction_proj_eq τ a
+  refine M.bridge_property A2 hle σ (fun k hk s' ↦ ?_) s
+  obtain rfl : k = m := by omega
+  rw [hproj.1, hproj.2]
+  exact M.integrable_prefixJointDensity_mul_trans_of_A1 A1 θ (by omega) τ a hτo s'
 
 end EpisodicPOMDP
 

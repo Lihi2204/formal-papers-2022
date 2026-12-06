@@ -27,7 +27,7 @@ single-distribution multiplier polynomial and proves `(P*, Q*) ∈ discretePairS
 `probTvDist P* Q* = a² / (σP² + a²)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -263,6 +263,7 @@ theorem extract_oneVar_kkt_of_activeSupport_isLocalMinOn {m : ℕ} {mP σP mQ : 
     have hyi0_z : yCoord2 m z i0 = mQ := by
       have h := heq_z 3; dsimp [P, eqFn] at h; linarith
     have hlift_feas : lift z ∈ activeMomentSimplex m mP σP mQ 0 := by
+      rw [mem_activeMomentSimplex_iff]
       refine ⟨hu_nn_z, hu_sum_z, hq_nn, hq_sum, ?_, ?_, ?_, ?_⟩
       · have h := heq_z 1; dsimp [P, eqFn, lift] at h ⊢; linarith
       · have h := heq_z 2; dsimp [P, eqFn, lift] at h ⊢; linarith
@@ -520,7 +521,7 @@ theorem extract_oneVar_kkt_of_activeSupport_isLocalMinOn {m : ℕ} {mP σP mQ : 
     rw [hite_symm] at h
     linarith
   have hmem_dirac : (finiteAtomicMeasure p' x', Measure.dirac mQ) ∈ momentPairSet mP σP mQ 0 := by
-    rw [← hQ_dirac]
+    rw [← hQ_dirac, mem_momentPairSet_iff]
     refine ⟨isProbabilityMeasure_finiteAtomicMeasure x' hp_nn hp_sum,
       isProbabilityMeasure_finiteAtomicMeasure x' hq_nn hq_sum,
       memLp_finiteAtomicMeasure _ x' id 2,

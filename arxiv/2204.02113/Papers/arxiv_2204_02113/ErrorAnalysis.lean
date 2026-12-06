@@ -19,18 +19,19 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 /-!
 # Truncated RSVD Bounds, Projector Invariance, and Projection Error Bounds
 
-Formalization of the first part of Section 4.2 (`\label{theorem1}` setup and projection bounds,
-`RSVD_CUR.tex` L363–471) of *A Restricted SVD Type CUR Decomposition for Matrix Triplets*
+Formalization of the first part of Section 3.2 (Theorem 3.3 setup and projection bounds,
+`RSVD_CUR.tex` L345–471) of *A Restricted SVD Type CUR Decomposition for Matrix Triplets*
 (`arXiv:2204.02113v5`):
 
-1. Rank-`k` truncated RSVD (`\eqref{eq: trsvd}`), remainder identities (`\eqref{eq: ersvd}`),
+1. Rank-`k` truncated RSVD (Eq. (3.3)), remainder identities (Eq. (3.4)),
    and spectral-norm error bounds for `(A_k, B_k, G_k)`.
-2. Full QR factorizations and block identities (`\eqref{eq: QR}`, `\eqref{eq: T_hat}`,
-   `\eqref{part:qr}`) for `Z` and `W`.
+2. Full QR factorizations and block identities (Eq. (3.5), Eq. (3.9),
+   Eq. (3.10)) for `Z` and `W`.
 3. DEIM selection injectivity from invertibility, QR basis-change invariance of oblique
    projectors, and Szyld's spectral-norm bounds for `1 - ℙ` and `1 - 𝕊`.
 4. Orthogonal and oblique projection error bounds for `A`, `B`, and `G`.
-   (Sorensen–Embree Lemma 4.2, Theorem 1, and the joint non-vacuity witness are in `Theorem1.lean`.)
+   (Sorensen–Embree Lemma 4.2, Theorem 3.3, and the joint non-vacuity witness are in
+   `Theorem1.lean`.)
 -/
 
 public section
@@ -39,12 +40,13 @@ open scoped Matrix Matrix.Norms.L2Operator InnerProductSpace
 
 namespace Papers.arxiv_2204_02113
 
-/-! ### 1. Truncated RSVD, Remainders, and Bounds (`\eqref{eq: trsvd}`, `\eqref{eq: ersvd}`) -/
+/-! ### 1. Truncated RSVD, Remainders, and Bounds (Eq. (3.3), Eq. (3.4)) -/
 
 section TruncatedRSVD
 
 /-- Rank-`k` truncated RSVD approximation of `A`:
-`A_k = Z_k * D_{A_k} * W_kᵀ` (`\eqref{eq: trsvd}`). -/
+`A_k = Z_k * D_{A_k} * W_kᵀ` (Eq. (3.3)). -/
+@[nolint defsWithUnderscore]
 def rsvdTruncA {m n l d k : ℕ} (hm : k ≤ m) (hn : k ≤ n) (R : RestrictedSVD m n l d) :
     Matrix (Fin m) (Fin n) ℝ :=
   leftCols hm R.Z * subBlock11 hm hn R.DA * (leftCols hn R.W)ᵀ
@@ -54,7 +56,8 @@ theorem rsvdTruncA_def {m n l d k : ℕ} (hm : k ≤ m) (hn : k ≤ n) (R : Rest
     rsvdTruncA hm hn R = leftCols hm R.Z * subBlock11 hm hn R.DA * (leftCols hn R.W)ᵀ := by rfl
 
 /-- Rank-`k` truncated RSVD approximation of `B`:
-`B_k = Z_k * D_{B_k} * U_kᵀ` (`\eqref{eq: trsvd}`). -/
+`B_k = Z_k * D_{B_k} * U_kᵀ` (Eq. (3.3)). -/
+@[nolint defsWithUnderscore]
 def rsvdTruncB {m n l d k : ℕ} (hm : k ≤ m) (hl : k ≤ l) (R : RestrictedSVD m n l d) :
     Matrix (Fin m) (Fin l) ℝ :=
   leftCols hm R.Z * subBlock11 hm hl R.DB * (leftCols hl R.U)ᵀ
@@ -64,7 +67,8 @@ theorem rsvdTruncB_def {m n l d k : ℕ} (hm : k ≤ m) (hl : k ≤ l) (R : Rest
     rsvdTruncB hm hl R = leftCols hm R.Z * subBlock11 hm hl R.DB * (leftCols hl R.U)ᵀ := by rfl
 
 /-- Rank-`k` truncated RSVD approximation of `G`:
-`G_k = V_k * D_{G_k} * W_kᵀ` (`\eqref{eq: trsvd}`). -/
+`G_k = V_k * D_{G_k} * W_kᵀ` (Eq. (3.3)). -/
+@[nolint defsWithUnderscore]
 def rsvdTruncG {m n l d k : ℕ} (hd : k ≤ d) (hn : k ≤ n) (R : RestrictedSVD m n l d) :
     Matrix (Fin d) (Fin n) ℝ :=
   leftCols hd R.V * subBlock11 hd hn R.DG * (leftCols hn R.W)ᵀ
@@ -73,64 +77,66 @@ def rsvdTruncG {m n l d k : ℕ} (hd : k ≤ d) (hn : k ≤ n) (R : RestrictedSV
 theorem rsvdTruncG_def {m n l d k : ℕ} (hd : k ≤ d) (hn : k ≤ n) (R : RestrictedSVD m n l d) :
     rsvdTruncG hd hn R = leftCols hd R.V * subBlock11 hd hn R.DG * (leftCols hn R.W)ᵀ := by rfl
 
-/-- Exact rank-`k` RSVD remainder identity for `A` (`\eqref{eq: ersvd}`):
+/-- Exact rank-`k` RSVD remainder identity for `A` (Eq. (3.4)):
 `A - A_k = Ẑ D̂_A Ŵᵀ`. -/
 theorem rsvd_sub_truncA_eq {m n l d k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G) :
+    (hR : R.IsRestrictedSVD A B G) (hDA : IsMainDiagonal R.DA) :
     A - rsvdTruncA hm hn R =
       rightCols hm R.Z * subBlock22 hm hn R.DA * (rightCols hn R.W)ᵀ := by
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨_, _, _, _, hDA, _, _, hA, _⟩
+  rcases hR with ⟨_, _, _, _, _, _, _, hA, _⟩
   rw [hA, mul_blockDiag_mul_transpose hm hn R.Z R.DA R.W
-    (isQuasiDiagonal_subBlock12 hm hn hDA) (isQuasiDiagonal_subBlock21 hm hn hDA),
+    (isMainDiagonal_subBlock12 hm hn hDA) (isMainDiagonal_subBlock21 hm hn hDA),
     rsvdTruncA_def, add_sub_cancel_left]
 
-/-- Exact rank-`k` RSVD remainder identity for `B` (`\eqref{eq: ersvd}`):
+/-- Exact rank-`k` RSVD remainder identity for `B` (Eq. (3.4)):
 `B - B_k = Ẑ D̂_B Ûᵀ`. -/
 theorem rsvd_sub_truncB_eq {m n l d k : ℕ} (hm : k ≤ m) (hl : k ≤ l)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G) :
+    (hR : R.IsRestrictedSVD A B G) (hDB : IsMainDiagonal R.DB) :
     B - rsvdTruncB hm hl R =
       rightCols hm R.Z * subBlock22 hm hl R.DB * (rightCols hl R.U)ᵀ := by
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨_, _, _, _, _, hDB, _, _, hB, _⟩
+  rcases hR with ⟨_, _, _, _, _, _, _, _, hB, _⟩
   rw [hB, mul_blockDiag_mul_transpose hm hl R.Z R.DB R.U
-    (isQuasiDiagonal_subBlock12 hm hl hDB) (isQuasiDiagonal_subBlock21 hm hl hDB),
+    (isMainDiagonal_subBlock12 hm hl hDB) (isMainDiagonal_subBlock21 hm hl hDB),
     rsvdTruncB_def, add_sub_cancel_left]
 
-/-- Exact rank-`k` RSVD remainder identity for `G` (`\eqref{eq: ersvd}`):
+/-- Exact rank-`k` RSVD remainder identity for `G` (Eq. (3.4)):
 `G - G_k = V̂ D̂_G Ŵᵀ`. -/
 theorem rsvd_sub_truncG_eq {m n l d k : ℕ} (hd : k ≤ d) (hn : k ≤ n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G) :
+    (hR : R.IsRestrictedSVD A B G) (hDG : IsMainDiagonal R.DG) :
     G - rsvdTruncG hd hn R =
       rightCols hd R.V * subBlock22 hd hn R.DG * (rightCols hn R.W)ᵀ := by
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨_, _, _, _, _, _, hDG, _, _, hG⟩
+  rcases hR with ⟨_, _, _, _, _, _, _, _, _, hG⟩
   rw [hG, mul_blockDiag_mul_transpose hd hn R.V R.DG R.W
-    (isQuasiDiagonal_subBlock12 hd hn hDG) (isQuasiDiagonal_subBlock21 hd hn hDG),
+    (isMainDiagonal_subBlock12 hd hn hDG) (isMainDiagonal_subBlock21 hd hn hDG),
     rsvdTruncG_def, add_sub_cancel_left]
 
-/-- Exact rank-`k` RSVD remainder identities (`\eqref{eq: ersvd}`):
+/-- Exact rank-`k` RSVD remainder identities (Eq. (3.4)):
 `A - A_k = Ẑ D̂_A Ŵᵀ`, `B - B_k = Ẑ D̂_B Ûᵀ`, `G - G_k = V̂ D̂_G Ŵᵀ`. -/
 theorem rsvd_sub_trunc_eq {m n l d k : ℕ} (hm : k ≤ m) (hn : k ≤ n) (hl : k ≤ l) (hd : k ≤ d)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G) :
+    (hR : R.IsRestrictedSVD A B G)
+    (hDA : IsMainDiagonal R.DA) (hDB : IsMainDiagonal R.DB) (hDG : IsMainDiagonal R.DG) :
     A - rsvdTruncA hm hn R =
         rightCols hm R.Z * subBlock22 hm hn R.DA * (rightCols hn R.W)ᵀ ∧
       B - rsvdTruncB hm hl R =
         rightCols hm R.Z * subBlock22 hm hl R.DB * (rightCols hl R.U)ᵀ ∧
       G - rsvdTruncG hd hn R =
         rightCols hd R.V * subBlock22 hd hn R.DG * (rightCols hn R.W)ᵀ :=
-  ⟨rsvd_sub_truncA_eq hm hn hR, rsvd_sub_truncB_eq hm hl hR, rsvd_sub_truncG_eq hd hn hR⟩
+  ⟨rsvd_sub_truncA_eq hm hn hR hDA, rsvd_sub_truncB_eq hm hl hR hDB,
+    rsvd_sub_truncG_eq hd hn hR hDG⟩
 
-private lemma spectralNorm_subBlock22_le_of_quasiDiagonal {m n k : ℕ} (hkm : k < m) (hkn : k < n)
-    {D : Matrix (Fin m) (Fin n) ℝ} (hD : IsQuasiDiagonal D)
+private lemma spectralNorm_subBlock22_le_of_isMainDiagonal {m n k : ℕ} (hkm : k < m) (hkn : k < n)
+    {D : Matrix (Fin m) (Fin n) ℝ} (hD : IsMainDiagonal D)
     (hD_nn : ∀ t : Fin (min m n),
       0 ≤ D (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_right m n) t))
     (hD_anti : Antitone fun t : Fin (min m n) ↦
@@ -138,7 +144,7 @@ private lemma spectralNorm_subBlock22_le_of_quasiDiagonal {m n k : ℕ} (hkm : k
     Matrix.spectralNorm (subBlock22 hkm.le hkn.le D) ≤ D ⟨k, hkm⟩ ⟨k, hkn⟩ := by
   let kidx : Fin (min m n) := ⟨k, lt_min hkm hkn⟩
   have hk_nn : 0 ≤ D ⟨k, hkm⟩ ⟨k, hkn⟩ := hD_nn kidx
-  refine spectralNorm_le_of_isQuasiDiagonal (isQuasiDiagonal_subBlock22 hkm.le hkn.le hD)
+  refine spectralNorm_le_of_isMainDiagonal (isMainDiagonal_subBlock22 hkm.le hkn.le hD)
     hk_nn fun i j hij ↦ ?_
   have hi_val : k + i.1 < m := by
     have := (finSplitEquiv hkm.le (Sum.inr i)).2
@@ -159,10 +165,10 @@ private lemma spectralNorm_subBlock22_le_of_quasiDiagonal {m n k : ℕ} (hkm : k
   exact hanti
 
 private lemma spectralNorm_subBlock22_DB_le_one {m l k : ℕ} (hm : k ≤ m) (hl : k ≤ l)
-    {DB : Matrix (Fin m) (Fin l) ℝ} (hDB : IsQuasiDiagonal DB)
+    {DB : Matrix (Fin m) (Fin l) ℝ} (hDB : IsMainDiagonal DB)
     (hDB_bounds : ∀ (i : Fin m) (j : Fin l), (i : ℕ) = (j : ℕ) → 0 ≤ DB i j ∧ DB i j ≤ 1) :
     Matrix.spectralNorm (subBlock22 hm hl DB) ≤ 1 := by
-  refine spectralNorm_le_of_isQuasiDiagonal (isQuasiDiagonal_subBlock22 hm hl hDB)
+  refine spectralNorm_le_of_isMainDiagonal (isMainDiagonal_subBlock22 hm hl hDB)
     zero_le_one fun i j hij ↦ ?_
   rw [subBlock22_apply]
   have hdiag := hDB_bounds (finSplitEquiv hm (Sum.inr i)) (finSplitEquiv hl (Sum.inr j))
@@ -175,7 +181,7 @@ private lemma spectralNorm_subBlock22_DB_le_one {m l k : ℕ} (hm : k ≤ m) (hl
 theorem rsvd_truncA_spectralNorm_le {m n l d k : ℕ} (hkm : k < m) (hkn : k < n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDA : IsMainDiagonal R.DA)
     (hDA_nn : ∀ t : Fin (min m n),
       0 ≤ R.DA (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_right m n) t))
     (hDA_anti : Antitone fun t : Fin (min m n) ↦
@@ -183,10 +189,8 @@ theorem rsvd_truncA_spectralNorm_le {m n l d k : ℕ} (hkm : k < m) (hkn : k < n
     Matrix.spectralNorm (A - rsvdTruncA hkm.le hkn.le R) ≤
       R.DA ⟨k, hkm⟩ ⟨k, hkn⟩ * Matrix.spectralNorm (rightCols hkm.le R.Z) *
         Matrix.spectralNorm (rightCols hkn.le R.W) := by
-  have hsub := rsvd_sub_truncA_eq hkm.le hkn.le hR
-  rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨_, _, _, _, hDA, _⟩
-  have hD22_norm := spectralNorm_subBlock22_le_of_quasiDiagonal hkm hkn hDA hDA_nn hDA_anti
+  have hsub := rsvd_sub_truncA_eq hkm.le hkn.le hR hDA
+  have hD22_norm := spectralNorm_subBlock22_le_of_isMainDiagonal hkm hkn hDA hDA_nn hDA_anti
   calc Matrix.spectralNorm (A - rsvdTruncA hkm.le hkn.le R)
       = Matrix.spectralNorm
           (rightCols hkm.le R.Z * subBlock22 hkm.le hkn.le R.DA * (rightCols hkn.le R.W)ᵀ) := by
@@ -211,13 +215,13 @@ theorem rsvd_truncA_spectralNorm_le {m n l d k : ℕ} (hkm : k < m) (hkn : k < n
 theorem rsvd_truncB_spectralNorm_le {m n l d k : ℕ} (hm : k ≤ m) (hl : k ≤ l)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDB : IsMainDiagonal R.DB)
     (hDB_bounds : ∀ (i : Fin m) (j : Fin l),
       (i : ℕ) = (j : ℕ) → 0 ≤ R.DB i j ∧ R.DB i j ≤ 1) :
     Matrix.spectralNorm (B - rsvdTruncB hm hl R) ≤ Matrix.spectralNorm (rightCols hm R.Z) := by
-  have hsub := rsvd_sub_truncB_eq hm hl hR
+  have hsub := rsvd_sub_truncB_eq hm hl hR hDB
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨hU, _, _, _, _, hDB, _⟩
+  rcases hR with ⟨hU, _⟩
   have hUhat : (rightCols hl R.U).IsOrthonormalCols := rightCols_isOrthonormalCols hl hU
   have hD22_norm := spectralNorm_subBlock22_DB_le_one hm hl hDB hDB_bounds
   calc Matrix.spectralNorm (B - rsvdTruncB hm hl R)
@@ -236,18 +240,18 @@ theorem rsvd_truncB_spectralNorm_le {m n l d k : ℕ} (hm : k ≤ m) (hl : k ≤
 theorem rsvd_truncG_spectralNorm_le {m n l d k : ℕ} (hkd : k < d) (hkn : k < n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDG : IsMainDiagonal R.DG)
     (hDG_nn : ∀ t : Fin (min d n),
       0 ≤ R.DG (Fin.castLE (min_le_left d n) t) (Fin.castLE (min_le_right d n) t))
     (hDG_anti : Antitone fun t : Fin (min d n) ↦
       R.DG (Fin.castLE (min_le_left d n) t) (Fin.castLE (min_le_right d n) t)) :
     Matrix.spectralNorm (G - rsvdTruncG hkd.le hkn.le R) ≤
       R.DG ⟨k, hkd⟩ ⟨k, hkn⟩ * Matrix.spectralNorm (rightCols hkn.le R.W) := by
-  have hsub := rsvd_sub_truncG_eq hkd.le hkn.le hR
+  have hsub := rsvd_sub_truncG_eq hkd.le hkn.le hR hDG
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨_, hV, _, _, _, _, hDG, _⟩
+  rcases hR with ⟨_, hV, _⟩
   have hVhat : (rightCols hkd.le R.V).IsOrthonormalCols := rightCols_isOrthonormalCols hkd.le hV
-  have hD22_norm := spectralNorm_subBlock22_le_of_quasiDiagonal hkd hkn hDG hDG_nn hDG_anti
+  have hD22_norm := spectralNorm_subBlock22_le_of_isMainDiagonal hkd hkn hDG hDG_nn hDG_anti
   calc Matrix.spectralNorm (G - rsvdTruncG hkd.le hkn.le R)
       = Matrix.spectralNorm
           (rightCols hkd.le R.V *
@@ -263,11 +267,11 @@ theorem rsvd_truncG_spectralNorm_le {m n l d k : ℕ} (hkd : k < d) (hkn : k < n
 
 end TruncatedRSVD
 
-/-! ### 2. QR Factorizations and Block Identities (`\eqref{eq: QR}`, `\eqref{part:qr}`) -/
+/-! ### 2. QR Factorizations and Block Identities (Eq. (3.5), Eq. (3.10)) -/
 
 section QRBlockIdentities
 
-/-- Left-column block product with an upper-triangular square factor (`\eqref{eq: QR}`):
+/-- Left-column block product with an upper-triangular square factor (Eq. (3.5)):
 `leftCols hm (Q * T) = leftCols hm Q * subBlock11 hm hm T`. -/
 theorem leftCols_mul_eq_mul_subBlock11 {m k : ℕ} (hm : k ≤ m)
     (Q : Matrix (Fin m) (Fin m) ℝ) {T : Matrix (Fin m) (Fin m) ℝ} (hT : T.IsUpperTriangular) :
@@ -282,7 +286,7 @@ theorem leftCols_mul_eq_mul_subBlock11 {m k : ℕ} (hm : k ≤ m)
   rw [hzero, add_zero]
   refine Finset.sum_congr rfl fun a _ ↦ by simp
 
-/-- Right-column block product (`\eqref{eq: QR}`):
+/-- Right-column block product (Eq. (3.5)):
 `rightCols hm (Q * T) = Q * rightCols hm T`. -/
 theorem rightCols_mul_eq {m k : ℕ} (hm : k ≤ m)
     (Q : Matrix (Fin m) (Fin m) ℝ) (T : Matrix (Fin m) (Fin m) ℝ) :
@@ -598,7 +602,7 @@ private lemma one_sub_deimProj_mul_one_sub_orthProj {m k : ℕ}
 theorem A_mul_one_sub_orthProj_eq {m n l d k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDA : IsMainDiagonal R.DA)
     {QZ TZ : Matrix (Fin m) (Fin m) ℝ} (hZ_qr : R.Z = QZ * TZ)
     {QW TW : Matrix (Fin n) (Fin n) ℝ} (hQW : QW ∈ Matrix.orthogonalGroup (Fin n) ℝ)
     (hW_qr : R.W = QW * TW) (hTW_tri : TW.IsUpperTriangular) :
@@ -606,9 +610,9 @@ theorem A_mul_one_sub_orthProj_eq {m n l d k : ℕ} (hm : k ≤ m) (hn : k ≤ n
       QZ * rightCols hm TZ * subBlock22 hm hn R.DA * (subBlock22 hn hn TW)ᵀ *
         (rightCols hn QW)ᵀ := by
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨_, _, _, _, hDA, _, _, hA, _⟩
+  rcases hR with ⟨_, _, _, _, _, _, _, hA, _⟩
   rw [one_sub_leftCols_mul_transpose hn hQW, hA, mul_blockDiag_mul_transpose hm hn R.Z R.DA R.W
-    (isQuasiDiagonal_subBlock12 hm hn hDA) (isQuasiDiagonal_subBlock21 hm hn hDA),
+    (isMainDiagonal_subBlock12 hm hn hDA) (isMainDiagonal_subBlock21 hm hn hDA),
     Matrix.add_mul]
   have h1 : leftCols hm R.Z * subBlock11 hm hn R.DA * (leftCols hn R.W)ᵀ *
       (rightCols hn QW * (rightCols hn QW)ᵀ) = 0 := by
@@ -631,7 +635,7 @@ theorem A_mul_one_sub_orthProj_eq {m n l d k : ℕ} (hm : k ≤ m) (hn : k ≤ n
 theorem spectralNorm_A_mul_one_sub_orthProj_le {m n l d k : ℕ} (hkm : k < m) (hkn : k < n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDA : IsMainDiagonal R.DA)
     (hDA_nn : ∀ t : Fin (min m n),
       0 ≤ R.DA (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_right m n) t))
     (hDA_anti : Antitone fun t : Fin (min m n) ↦
@@ -643,10 +647,8 @@ theorem spectralNorm_A_mul_one_sub_orthProj_le {m n l d k : ℕ} (hkm : k < m) (
     Matrix.spectralNorm (A * (1 - leftCols hkn.le QW * (leftCols hkn.le QW)ᵀ)) ≤
       R.DA ⟨k, hkm⟩ ⟨k, hkn⟩ * Matrix.spectralNorm (rightCols hkm.le TZ) *
         Matrix.spectralNorm (subBlock22 hkn.le hkn.le TW) := by
-  have heq := A_mul_one_sub_orthProj_eq hkm.le hkn.le hR hZ_qr hQW hW_qr hTW_tri
-  rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨_, _, _, _, hDA, _⟩
-  have hD22 := spectralNorm_subBlock22_le_of_quasiDiagonal hkm hkn hDA hDA_nn hDA_anti
+  have heq := A_mul_one_sub_orthProj_eq hkm.le hkn.le hR hDA hZ_qr hQW hW_qr hTW_tri
+  have hD22 := spectralNorm_subBlock22_le_of_isMainDiagonal hkm hkn hDA hDA_nn hDA_anti
   have hQZ_o : QZ.IsOrthonormalCols := isOrthonormalCols_of_mem_orthogonalGroup hQZ
   have hQWh_o : (rightCols hkn.le QW).IsOrthonormalCols := rightCols_isOrthonormalCols hkn.le hQW
   rw [heq, hQWh_o.spectralNorm_mul_transpose_right]
@@ -678,7 +680,7 @@ theorem spectralNorm_A_mul_one_sub_obliqueProj_le {m n l d k : ℕ}
     (hk0 : 0 < k) (hkm : k < m) (hkn : k < n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDA : IsMainDiagonal R.DA)
     (hDA_nn : ∀ t : Fin (min m n),
       0 ≤ R.DA (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_right m n) t))
     (hDA_anti : Antitone fun t : Fin (min m n) ↦
@@ -699,7 +701,7 @@ theorem spectralNorm_A_mul_one_sub_obliqueProj_le {m n l d k : ℕ}
   have hQWk_o : QWk.IsOrthonormalCols := leftCols_isOrthonormalCols hkn.le hQW
   have hfact : A * (1 - projP) = (A * (1 - QWk * QWkᵀ)) * (1 - projP) := by
     rw [Matrix.mul_assoc, one_sub_orthProj_mul_one_sub_rightDeimProj QWk P hQWP]
-  have h1 := spectralNorm_A_mul_one_sub_orthProj_le hkm hkn hR hDA_nn hDA_anti hQZ hZ_qr
+  have h1 := spectralNorm_A_mul_one_sub_orthProj_le hkm hkn hR hDA hDA_nn hDA_anti hQZ hZ_qr
     hQW hW_qr hTW_tri
   have h2 := spectralNorm_one_sub_rightDeimProj_le hk0 hQWk_o hQWP
   calc Matrix.spectralNorm (A * (1 - projP))
@@ -722,7 +724,7 @@ theorem spectralNorm_A_mul_one_sub_obliqueProj_le {m n l d k : ℕ}
 theorem one_sub_orthProj_mul_A_eq {m n l d k : ℕ} (hm : k ≤ m) (hn : k ≤ n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDA : IsMainDiagonal R.DA)
     {QZ TZ : Matrix (Fin m) (Fin m) ℝ} (hQZ : QZ ∈ Matrix.orthogonalGroup (Fin m) ℝ)
     (hZ_qr : R.Z = QZ * TZ) (hTZ_tri : TZ.IsUpperTriangular)
     {QW TW : Matrix (Fin n) (Fin n) ℝ} (hW_qr : R.W = QW * TW) :
@@ -730,9 +732,9 @@ theorem one_sub_orthProj_mul_A_eq {m n l d k : ℕ} (hm : k ≤ m) (hn : k ≤ n
       rightCols hm QZ * subBlock22 hm hm TZ * subBlock22 hm hn R.DA *
         (rightCols hn TW)ᵀ * QWᵀ := by
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨_, _, _, _, hDA, _, _, hA, _⟩
+  rcases hR with ⟨_, _, _, _, _, _, _, hA, _⟩
   rw [one_sub_leftCols_mul_transpose hm hQZ, hA, mul_blockDiag_mul_transpose hm hn R.Z R.DA R.W
-    (isQuasiDiagonal_subBlock12 hm hn hDA) (isQuasiDiagonal_subBlock21 hm hn hDA),
+    (isMainDiagonal_subBlock12 hm hn hDA) (isMainDiagonal_subBlock21 hm hn hDA),
     Matrix.mul_add]
   have h1 : rightCols hm QZ * (rightCols hm QZ)ᵀ *
       (leftCols hm R.Z * subBlock11 hm hn R.DA * (leftCols hn R.W)ᵀ) = 0 := by
@@ -758,7 +760,7 @@ theorem one_sub_orthProj_mul_A_eq {m n l d k : ℕ} (hm : k ≤ m) (hn : k ≤ n
 theorem spectralNorm_one_sub_orthProj_mul_A_le {m n l d k : ℕ} (hkm : k < m) (hkn : k < n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDA : IsMainDiagonal R.DA)
     (hDA_nn : ∀ t : Fin (min m n),
       0 ≤ R.DA (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_right m n) t))
     (hDA_anti : Antitone fun t : Fin (min m n) ↦
@@ -770,10 +772,8 @@ theorem spectralNorm_one_sub_orthProj_mul_A_le {m n l d k : ℕ} (hkm : k < m) (
     Matrix.spectralNorm ((1 - leftCols hkm.le QZ * (leftCols hkm.le QZ)ᵀ) * A) ≤
       R.DA ⟨k, hkm⟩ ⟨k, hkn⟩ * Matrix.spectralNorm (subBlock22 hkm.le hkm.le TZ) *
         Matrix.spectralNorm (rightCols hkn.le TW) := by
-  have heq := one_sub_orthProj_mul_A_eq hkm.le hkn.le hR hQZ hZ_qr hTZ_tri hW_qr
-  rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨_, _, _, _, hDA, _⟩
-  have hD22 := spectralNorm_subBlock22_le_of_quasiDiagonal hkm hkn hDA hDA_nn hDA_anti
+  have heq := one_sub_orthProj_mul_A_eq hkm.le hkn.le hR hDA hQZ hZ_qr hTZ_tri hW_qr
+  have hD22 := spectralNorm_subBlock22_le_of_isMainDiagonal hkm hkn hDA hDA_nn hDA_anti
   have hQZh_o : (rightCols hkm.le QZ).IsOrthonormalCols := rightCols_isOrthonormalCols hkm.le hQZ
   have hQW_o : QW.IsOrthonormalCols := isOrthonormalCols_of_mem_orthogonalGroup hQW
   rw [heq, hQW_o.spectralNorm_mul_transpose_right]
@@ -806,7 +806,7 @@ theorem spectralNorm_one_sub_obliqueProj_mul_A_le {m n l d k : ℕ}
     (hk0 : 0 < k) (hkm : k < m) (hkn : k < n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDA : IsMainDiagonal R.DA)
     (hDA_nn : ∀ t : Fin (min m n),
       0 ≤ R.DA (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_right m n) t))
     (hDA_anti : Antitone fun t : Fin (min m n) ↦
@@ -828,7 +828,7 @@ theorem spectralNorm_one_sub_obliqueProj_mul_A_le {m n l d k : ℕ}
   have hfact : (1 - projS) * A = (1 - projS) * ((1 - QZk * QZkᵀ) * A) := by
     rw [← Matrix.mul_assoc, one_sub_deimProj_mul_one_sub_orthProj QZk S hSQZ]
   have h1 := spectralNorm_one_sub_deimProj_le hk0 hQZk_o hSQZ
-  have h2 := spectralNorm_one_sub_orthProj_mul_A_le hkm hkn hR hDA_nn hDA_anti hQZ hZ_qr
+  have h2 := spectralNorm_one_sub_orthProj_mul_A_le hkm hkn hR hDA hDA_nn hDA_anti hQZ hZ_qr
     hTZ_tri hQW hW_qr
   calc Matrix.spectralNorm ((1 - projS) * A)
       = Matrix.spectralNorm ((1 - projS) * ((1 - QZk * QZkᵀ) * A)) := by rw [hfact]
@@ -847,16 +847,16 @@ theorem spectralNorm_one_sub_obliqueProj_mul_A_le {m n l d k : ℕ}
 theorem B_mul_one_sub_orthProj_eq {m n l d k : ℕ} (hm : k ≤ m) (hl : k ≤ l)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDB : IsMainDiagonal R.DB)
     {QZ TZ : Matrix (Fin m) (Fin m) ℝ} (hZ_qr : R.Z = QZ * TZ) :
     B * (1 - leftCols hl R.U * (leftCols hl R.U)ᵀ) =
       QZ * rightCols hm TZ * subBlock22 hm hl R.DB * (rightCols hl R.U)ᵀ := by
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨hU, _, _, _, _, hDB, _, _, hB, _⟩
+  rcases hR with ⟨hU, _, _, _, _, _, _, _, hB, _⟩
   have hUhat_gram : (rightCols hl R.U)ᵀ * rightCols hl R.U = 1 :=
     (Matrix.isOrthonormalCols_iff).mp (rightCols_isOrthonormalCols hl hU)
   rw [one_sub_leftCols_mul_transpose hl hU, hB, mul_blockDiag_mul_transpose hm hl R.Z R.DB R.U
-    (isQuasiDiagonal_subBlock12 hm hl hDB) (isQuasiDiagonal_subBlock21 hm hl hDB),
+    (isMainDiagonal_subBlock12 hm hl hDB) (isMainDiagonal_subBlock21 hm hl hDB),
     Matrix.add_mul]
   have h1 : leftCols hm R.Z * subBlock11 hm hl R.DB * (leftCols hl R.U)ᵀ *
       (rightCols hl R.U * (rightCols hl R.U)ᵀ) = 0 := by
@@ -876,16 +876,16 @@ theorem B_mul_one_sub_orthProj_eq {m n l d k : ℕ} (hm : k ≤ m) (hl : k ≤ l
 theorem spectralNorm_B_mul_one_sub_orthProj_le {m n l d k : ℕ} (hm : k ≤ m) (hl : k ≤ l)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDB : IsMainDiagonal R.DB)
     (hDB_bounds : ∀ (i : Fin m) (j : Fin l),
       (i : ℕ) = (j : ℕ) → 0 ≤ R.DB i j ∧ R.DB i j ≤ 1)
     {QZ TZ : Matrix (Fin m) (Fin m) ℝ} (hQZ : QZ ∈ Matrix.orthogonalGroup (Fin m) ℝ)
     (hZ_qr : R.Z = QZ * TZ) :
     Matrix.spectralNorm (B * (1 - leftCols hl R.U * (leftCols hl R.U)ᵀ)) ≤
       Matrix.spectralNorm (rightCols hm TZ) := by
-  have heq := B_mul_one_sub_orthProj_eq hm hl hR hZ_qr
+  have heq := B_mul_one_sub_orthProj_eq hm hl hR hDB hZ_qr
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨hU, _, _, _, _, hDB, _⟩
+  rcases hR with ⟨hU, _⟩
   have hD22 := spectralNorm_subBlock22_DB_le_one hm hl hDB hDB_bounds
   have hQZ_o : QZ.IsOrthonormalCols := isOrthonormalCols_of_mem_orthogonalGroup hQZ
   have hUhat_o : (rightCols hl R.U).IsOrthonormalCols := rightCols_isOrthonormalCols hl hU
@@ -903,7 +903,7 @@ theorem spectralNorm_B_mul_one_sub_obliqueProj_le {m n l d k : ℕ}
     (hk0 : 0 < k) (hm : k ≤ m) (hl : k ≤ l)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDB : IsMainDiagonal R.DB)
     (hDB_bounds : ∀ (i : Fin m) (j : Fin l),
       (i : ℕ) = (j : ℕ) → 0 ≤ R.DB i j ∧ R.DB i j ≤ 1)
     {QZ TZ : Matrix (Fin m) (Fin m) ℝ} (hQZ : QZ ∈ Matrix.orthogonalGroup (Fin m) ℝ)
@@ -920,7 +920,7 @@ theorem spectralNorm_B_mul_one_sub_obliqueProj_le {m n l d k : ℕ}
     exact leftCols_isOrthonormalCols hl hR.1
   have hfact : B * (1 - projPB) = (B * (1 - Uk * Ukᵀ)) * (1 - projPB) := by
     rw [Matrix.mul_assoc, one_sub_orthProj_mul_one_sub_rightDeimProj Uk PB hUPB]
-  have h1 := spectralNorm_B_mul_one_sub_orthProj_le hm hl hR hDB_bounds hQZ hZ_qr
+  have h1 := spectralNorm_B_mul_one_sub_orthProj_le hm hl hR hDB hDB_bounds hQZ hZ_qr
   have h2 := spectralNorm_one_sub_rightDeimProj_le hk0 hUk_o hUPB
   calc Matrix.spectralNorm (B * (1 - projPB))
       = Matrix.spectralNorm ((B * (1 - Uk * Ukᵀ)) * (1 - projPB)) := by rw [hfact]
@@ -935,15 +935,15 @@ theorem spectralNorm_B_mul_one_sub_obliqueProj_le {m n l d k : ℕ}
 theorem one_sub_orthProj_mul_B_eq {m n l d k : ℕ} (hm : k ≤ m) (hl : k ≤ l)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDB : IsMainDiagonal R.DB)
     {QZ TZ : Matrix (Fin m) (Fin m) ℝ} (hQZ : QZ ∈ Matrix.orthogonalGroup (Fin m) ℝ)
     (hZ_qr : R.Z = QZ * TZ) (hTZ_tri : TZ.IsUpperTriangular) :
     (1 - leftCols hm QZ * (leftCols hm QZ)ᵀ) * B =
       rightCols hm QZ * subBlock22 hm hm TZ * subBlock22 hm hl R.DB * (rightCols hl R.U)ᵀ := by
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨_, _, _, _, _, hDB, _, _, hB, _⟩
+  rcases hR with ⟨_, _, _, _, _, _, _, _, hB, _⟩
   rw [one_sub_leftCols_mul_transpose hm hQZ, hB, mul_blockDiag_mul_transpose hm hl R.Z R.DB R.U
-    (isQuasiDiagonal_subBlock12 hm hl hDB) (isQuasiDiagonal_subBlock21 hm hl hDB),
+    (isMainDiagonal_subBlock12 hm hl hDB) (isMainDiagonal_subBlock21 hm hl hDB),
     Matrix.mul_add]
   have h1 : rightCols hm QZ * (rightCols hm QZ)ᵀ *
       (leftCols hm R.Z * subBlock11 hm hl R.DB * (leftCols hl R.U)ᵀ) = 0 := by
@@ -967,16 +967,16 @@ theorem one_sub_orthProj_mul_B_eq {m n l d k : ℕ} (hm : k ≤ m) (hl : k ≤ l
 theorem spectralNorm_one_sub_orthProj_mul_B_le {m n l d k : ℕ} (hm : k ≤ m) (hl : k ≤ l)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDB : IsMainDiagonal R.DB)
     (hDB_bounds : ∀ (i : Fin m) (j : Fin l),
       (i : ℕ) = (j : ℕ) → 0 ≤ R.DB i j ∧ R.DB i j ≤ 1)
     {QZ TZ : Matrix (Fin m) (Fin m) ℝ} (hQZ : QZ ∈ Matrix.orthogonalGroup (Fin m) ℝ)
     (hZ_qr : R.Z = QZ * TZ) (hTZ_tri : TZ.IsUpperTriangular) :
     Matrix.spectralNorm ((1 - leftCols hm QZ * (leftCols hm QZ)ᵀ) * B) ≤
       Matrix.spectralNorm (subBlock22 hm hm TZ) := by
-  have heq := one_sub_orthProj_mul_B_eq hm hl hR hQZ hZ_qr hTZ_tri
+  have heq := one_sub_orthProj_mul_B_eq hm hl hR hDB hQZ hZ_qr hTZ_tri
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨hU, _, _, _, _, hDB, _⟩
+  rcases hR with ⟨hU, _⟩
   have hD22 := spectralNorm_subBlock22_DB_le_one hm hl hDB hDB_bounds
   have hQZh_o : (rightCols hm QZ).IsOrthonormalCols := rightCols_isOrthonormalCols hm hQZ
   have hUhat_o : (rightCols hl R.U).IsOrthonormalCols := rightCols_isOrthonormalCols hl hU
@@ -994,7 +994,7 @@ theorem spectralNorm_one_sub_obliqueProj_mul_B_le {m n l d k : ℕ}
     (hk0 : 0 < k) (hm : k ≤ m) (hl : k ≤ l)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDB : IsMainDiagonal R.DB)
     (hDB_bounds : ∀ (i : Fin m) (j : Fin l),
       (i : ℕ) = (j : ℕ) → 0 ≤ R.DB i j ∧ R.DB i j ≤ 1)
     {QZ TZ : Matrix (Fin m) (Fin m) ℝ} (hQZ : QZ ∈ Matrix.orthogonalGroup (Fin m) ℝ)
@@ -1010,7 +1010,7 @@ theorem spectralNorm_one_sub_obliqueProj_mul_B_le {m n l d k : ℕ}
   have hfact : (1 - projS) * B = (1 - projS) * ((1 - QZk * QZkᵀ) * B) := by
     rw [← Matrix.mul_assoc, one_sub_deimProj_mul_one_sub_orthProj QZk S hSQZ]
   have h1 := spectralNorm_one_sub_deimProj_le hk0 hQZk_o hSQZ
-  have h2 := spectralNorm_one_sub_orthProj_mul_B_le hm hl hR hDB_bounds hQZ hZ_qr hTZ_tri
+  have h2 := spectralNorm_one_sub_orthProj_mul_B_le hm hl hR hDB hDB_bounds hQZ hZ_qr hTZ_tri
   calc Matrix.spectralNorm ((1 - projS) * B)
       = Matrix.spectralNorm ((1 - projS) * ((1 - QZk * QZkᵀ) * B)) := by rw [hfact]
     _ ≤ Matrix.spectralNorm (1 - projS) * Matrix.spectralNorm ((1 - QZk * QZkᵀ) * B) :=
@@ -1023,16 +1023,16 @@ theorem spectralNorm_one_sub_obliqueProj_mul_B_le {m n l d k : ℕ}
 theorem G_mul_one_sub_orthProj_eq {m n l d k : ℕ} (hd : k ≤ d) (hn : k ≤ n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDG : IsMainDiagonal R.DG)
     {QW TW : Matrix (Fin n) (Fin n) ℝ} (hQW : QW ∈ Matrix.orthogonalGroup (Fin n) ℝ)
     (hW_qr : R.W = QW * TW) (hTW_tri : TW.IsUpperTriangular) :
     G * (1 - leftCols hn QW * (leftCols hn QW)ᵀ) =
       rightCols hd R.V * subBlock22 hd hn R.DG * (subBlock22 hn hn TW)ᵀ *
         (rightCols hn QW)ᵀ := by
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨_, _, _, _, _, _, hDG, _, _, hG⟩
+  rcases hR with ⟨_, _, _, _, _, _, _, _, _, hG⟩
   rw [one_sub_leftCols_mul_transpose hn hQW, hG, mul_blockDiag_mul_transpose hd hn R.V R.DG R.W
-    (isQuasiDiagonal_subBlock12 hd hn hDG) (isQuasiDiagonal_subBlock21 hd hn hDG),
+    (isMainDiagonal_subBlock12 hd hn hDG) (isMainDiagonal_subBlock21 hd hn hDG),
     Matrix.add_mul]
   have h1 : leftCols hd R.V * subBlock11 hd hn R.DG * (leftCols hn R.W)ᵀ *
       (rightCols hn QW * (rightCols hn QW)ᵀ) = 0 := by
@@ -1054,7 +1054,7 @@ theorem G_mul_one_sub_orthProj_eq {m n l d k : ℕ} (hd : k ≤ d) (hn : k ≤ n
 theorem spectralNorm_G_mul_one_sub_orthProj_le {m n l d k : ℕ} (hkd : k < d) (hkn : k < n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDG : IsMainDiagonal R.DG)
     (hDG_nn : ∀ t : Fin (min d n),
       0 ≤ R.DG (Fin.castLE (min_le_left d n) t) (Fin.castLE (min_le_right d n) t))
     (hDG_anti : Antitone fun t : Fin (min d n) ↦
@@ -1063,10 +1063,10 @@ theorem spectralNorm_G_mul_one_sub_orthProj_le {m n l d k : ℕ} (hkd : k < d) (
     (hW_qr : R.W = QW * TW) (hTW_tri : TW.IsUpperTriangular) :
     Matrix.spectralNorm (G * (1 - leftCols hkn.le QW * (leftCols hkn.le QW)ᵀ)) ≤
       R.DG ⟨k, hkd⟩ ⟨k, hkn⟩ * Matrix.spectralNorm (subBlock22 hkn.le hkn.le TW) := by
-  have heq := G_mul_one_sub_orthProj_eq hkd.le hkn.le hR hQW hW_qr hTW_tri
+  have heq := G_mul_one_sub_orthProj_eq hkd.le hkn.le hR hDG hQW hW_qr hTW_tri
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨_, hV, _, _, _, _, hDG, _⟩
-  have hD22 := spectralNorm_subBlock22_le_of_quasiDiagonal hkd hkn hDG hDG_nn hDG_anti
+  rcases hR with ⟨_, hV, _⟩
+  have hD22 := spectralNorm_subBlock22_le_of_isMainDiagonal hkd hkn hDG hDG_nn hDG_anti
   have hVhat_o : (rightCols hkd.le R.V).IsOrthonormalCols := rightCols_isOrthonormalCols hkd.le hV
   have hQWh_o : (rightCols hkn.le QW).IsOrthonormalCols := rightCols_isOrthonormalCols hkn.le hQW
   rw [heq, hQWh_o.spectralNorm_mul_transpose_right, Matrix.mul_assoc, hVhat_o.spectralNorm_mul_left]
@@ -1083,7 +1083,7 @@ theorem spectralNorm_G_mul_one_sub_obliqueProj_le {m n l d k : ℕ}
     (hk0 : 0 < k) (hkd : k < d) (hkn : k < n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDG : IsMainDiagonal R.DG)
     (hDG_nn : ∀ t : Fin (min d n),
       0 ≤ R.DG (Fin.castLE (min_le_left d n) t) (Fin.castLE (min_le_right d n) t))
     (hDG_anti : Antitone fun t : Fin (min d n) ↦
@@ -1101,7 +1101,7 @@ theorem spectralNorm_G_mul_one_sub_obliqueProj_le {m n l d k : ℕ}
   have hQWk_o : QWk.IsOrthonormalCols := leftCols_isOrthonormalCols hkn.le hQW
   have hfact : G * (1 - projP) = (G * (1 - QWk * QWkᵀ)) * (1 - projP) := by
     rw [Matrix.mul_assoc, one_sub_orthProj_mul_one_sub_rightDeimProj QWk P hQWP]
-  have h1 := spectralNorm_G_mul_one_sub_orthProj_le hkd hkn hR hDG_nn hDG_anti hQW hW_qr hTW_tri
+  have h1 := spectralNorm_G_mul_one_sub_orthProj_le hkd hkn hR hDG hDG_nn hDG_anti hQW hW_qr hTW_tri
   have h2 := spectralNorm_one_sub_rightDeimProj_le hk0 hQWk_o hQWP
   calc Matrix.spectralNorm (G * (1 - projP))
       = Matrix.spectralNorm ((G * (1 - QWk * QWkᵀ)) * (1 - projP)) := by rw [hfact]
@@ -1119,16 +1119,16 @@ theorem spectralNorm_G_mul_one_sub_obliqueProj_le {m n l d k : ℕ}
 theorem one_sub_orthProj_mul_G_eq {m n l d k : ℕ} (hd : k ≤ d) (hn : k ≤ n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDG : IsMainDiagonal R.DG)
     {QW TW : Matrix (Fin n) (Fin n) ℝ} (hW_qr : R.W = QW * TW) :
     (1 - leftCols hd R.V * (leftCols hd R.V)ᵀ) * G =
       rightCols hd R.V * subBlock22 hd hn R.DG * (rightCols hn TW)ᵀ * QWᵀ := by
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨_, hV, _, _, _, _, hDG, _, _, hG⟩
+  rcases hR with ⟨_, hV, _, _, _, _, _, _, _, hG⟩
   have hVhat_gram : (rightCols hd R.V)ᵀ * rightCols hd R.V = 1 :=
     (Matrix.isOrthonormalCols_iff).mp (rightCols_isOrthonormalCols hd hV)
   rw [one_sub_leftCols_mul_transpose hd hV, hG, mul_blockDiag_mul_transpose hd hn R.V R.DG R.W
-    (isQuasiDiagonal_subBlock12 hd hn hDG) (isQuasiDiagonal_subBlock21 hd hn hDG),
+    (isMainDiagonal_subBlock12 hd hn hDG) (isMainDiagonal_subBlock21 hd hn hDG),
     Matrix.mul_add]
   have h1 : rightCols hd R.V * (rightCols hd R.V)ᵀ *
       (leftCols hd R.V * subBlock11 hd hn R.DG * (leftCols hn R.W)ᵀ) = 0 := by
@@ -1152,7 +1152,7 @@ theorem one_sub_orthProj_mul_G_eq {m n l d k : ℕ} (hd : k ≤ d) (hn : k ≤ n
 theorem spectralNorm_one_sub_orthProj_mul_G_le {m n l d k : ℕ} (hkd : k < d) (hkn : k < n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDG : IsMainDiagonal R.DG)
     (hDG_nn : ∀ t : Fin (min d n),
       0 ≤ R.DG (Fin.castLE (min_le_left d n) t) (Fin.castLE (min_le_right d n) t))
     (hDG_anti : Antitone fun t : Fin (min d n) ↦
@@ -1161,10 +1161,10 @@ theorem spectralNorm_one_sub_orthProj_mul_G_le {m n l d k : ℕ} (hkd : k < d) (
     (hW_qr : R.W = QW * TW) :
     Matrix.spectralNorm ((1 - leftCols hkd.le R.V * (leftCols hkd.le R.V)ᵀ) * G) ≤
       R.DG ⟨k, hkd⟩ ⟨k, hkn⟩ * Matrix.spectralNorm (rightCols hkn.le TW) := by
-  have heq := one_sub_orthProj_mul_G_eq hkd.le hkn.le hR hW_qr
+  have heq := one_sub_orthProj_mul_G_eq hkd.le hkn.le hR hDG hW_qr
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨_, hV, _, _, _, _, hDG, _⟩
-  have hD22 := spectralNorm_subBlock22_le_of_quasiDiagonal hkd hkn hDG hDG_nn hDG_anti
+  rcases hR with ⟨_, hV, _⟩
+  have hD22 := spectralNorm_subBlock22_le_of_isMainDiagonal hkd hkn hDG hDG_nn hDG_anti
   have hVhat_o : (rightCols hkd.le R.V).IsOrthonormalCols := rightCols_isOrthonormalCols hkd.le hV
   have hQW_o : QW.IsOrthonormalCols := isOrthonormalCols_of_mem_orthogonalGroup hQW
   rw [heq, hQW_o.spectralNorm_mul_transpose_right, Matrix.mul_assoc, hVhat_o.spectralNorm_mul_left]
@@ -1181,7 +1181,7 @@ theorem spectralNorm_one_sub_obliqueProj_mul_G_le {m n l d k : ℕ}
     (hk0 : 0 < k) (hkd : k < d) (hkn : k < n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin l) ℝ}
     {G : Matrix (Fin d) (Fin n) ℝ} {R : RestrictedSVD m n l d}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDG : IsMainDiagonal R.DG)
     (hDG_nn : ∀ t : Fin (min d n),
       0 ≤ R.DG (Fin.castLE (min_le_left d n) t) (Fin.castLE (min_le_right d n) t))
     (hDG_anti : Antitone fun t : Fin (min d n) ↦
@@ -1202,7 +1202,7 @@ theorem spectralNorm_one_sub_obliqueProj_mul_G_le {m n l d k : ℕ}
   have hfact : (1 - projSG) * G = (1 - projSG) * ((1 - Vk * Vkᵀ) * G) := by
     rw [← Matrix.mul_assoc, one_sub_deimProj_mul_one_sub_orthProj Vk SG hSGV]
   have h1 := spectralNorm_one_sub_deimProj_le hk0 hVk_o hSGV
-  have h2 := spectralNorm_one_sub_orthProj_mul_G_le hkd hkn hR hDG_nn hDG_anti hQW hW_qr
+  have h2 := spectralNorm_one_sub_orthProj_mul_G_le hkd hkn hR hDG hDG_nn hDG_anti hQW hW_qr
   calc Matrix.spectralNorm ((1 - projSG) * G)
       = Matrix.spectralNorm ((1 - projSG) * ((1 - Vk * Vkᵀ) * G)) := by rw [hfact]
     _ ≤ Matrix.spectralNorm (1 - projSG) * Matrix.spectralNorm ((1 - Vk * Vkᵀ) * G) :=

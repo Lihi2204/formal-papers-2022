@@ -24,9 +24,9 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Global a priori bound as $x \to -\infty$, real negative-axis Boutroux Lyapunov analysis,
 barrier maximum-principle expansion to all orders, existence of odd-exponent
-Hastings--McLeod-type solutions (,  existence part), and
+Hastings--McLeod-type solutions (Theorem 4.2, existence part, `main.tex:308-310`), and
 leading asymptotic derivative bounds for Holroyd and Joshi (`arXiv:2209.01523v1`), under standard
-Lean axioms (`arXiv:2209.01523`; errata: None).
+Lean axioms.
 -/
 
 public section
@@ -58,6 +58,7 @@ theorem decayingSol_neg_le_of_global {μ : ℕ} (hμ : Odd μ) {k : ℝ} (hk : 0
 
 /-- Real negative-axis Boutroux rescaling `w(z) = s(z)^{-μ/2} y_k(-s(z))`, where
 `s(z) = ODE.lgPowerCoord 1 μ z`. -/
+@[nolint defsWithUnderscore]
 noncomputable def negBoutrouxSol (μ : ℕ) (k z : ℝ) : ℝ :=
   (ODE.lgPowerCoord 1 (μ : ℝ) z) ^ (-(μ : ℝ) / 2) *
     decayingSol μ k (-ODE.lgPowerCoord 1 (μ : ℝ) z)
@@ -905,8 +906,8 @@ theorem abs_negBoutrouxSol_sub_partialSum_le {μ : ℕ} (hμ : Odd μ) {k : ℝ}
     dsimp only [p]; push_cast; ring, Real.rpow_neg hz0.le, Real.rpow_natCast, div_eq_mul_inv]
 
 /-- **All-orders Poincaré expansion at `atBot`**: for odd `μ`, any global positive decaying
-solution `y_k` admits the formal negative-axis Poincaré expansion  to all
-orders. -/
+solution `y_k` admits the formal negative-axis Poincaré expansion Eq. (3.2) (`main.tex:202-204`)
+to all orders. -/
 theorem hasAllOrdersPoincareExpansion_atBot_of_global_pos_odd {μ : ℕ} (hμ : Odd μ) {k : ℝ}
     (hk : 0 < k) (hbot : decayingSingPoint μ k = ⊥) (hpos : ∀ x : ℝ, 0 < decayingSol μ k x) :
     Asymptotics.HasAllOrdersPoincareExpansion Filter.atBot (negAxisScale μ)

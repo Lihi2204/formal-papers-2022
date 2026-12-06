@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2210.15798"
-  description: "Lean 4 formalization of \"Model Predictive Control of Spreading Processes via Sparse Resource Allocation\" (arXiv:2210.15798)."
+  description: "Lean 4 formalization of \"Model Predictive Control of Spreading Processes via Sparse Resource Allocation\" (arXiv:2210.15798v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2210.15798"
     source_category: "arxiv"
     arxiv: "2210.15798"
+    arxiv_version: "v1"
     submitted_date: "2022-10-27"
     venue: "arXiv math.OC (2022)"
 
@@ -47,9 +48,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

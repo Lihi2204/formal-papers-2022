@@ -141,7 +141,7 @@ private lemma clearedTerm_spec {n R : ℕ} {P_fin : ℕ → Finset (PolySpace (n
 
 private lemma exists_infinite_monochromatic {n R : ℕ} (c : PolySpace n → Fin R) :
     ∃ col₀ : Fin R, Set.IsAddPiecewiseSyndeticSet {a : PolySpace n | c a = col₀} :=
-  let ⟨col₀, _, hA0⟩ := lemma_tech Set.isAddCentralSet_univ.isAddPiecewiseSyndeticSet
+  let ⟨col₀, _, hA0⟩ := lemma_tech PaperLib.Set.isAddCentralSet_univ.isAddPiecewiseSyndeticSet
     (fun a _ ↦ Set.mem_iUnion₂.mpr ⟨c a, Finset.mem_univ _, rfl⟩ :
       (Set.univ : Set (PolySpace n)) ⊆ ⋃ col ∈ (Finset.univ : Finset (Fin R)), {a | c a = col})
   ⟨col₀, by rwa [Set.univ_inter] at hA0⟩
@@ -160,7 +160,8 @@ private lemma buildForwardFocusTree {n R : ℕ} (c : PolySpace n → Fin R)
     ∃ (d : ℕ → PolySpace n) (ev : ℕ → PolySpace (n + 1) → PolySpace n)
       (A_tree : ∀ m : Fin (R + 2), LevelTree R (fun s ↦ ↥(P_fin s.1)) m → Set (PolySpace n))
       (color_of : ∀ m : Fin (R + 2), LevelTree R (fun s ↦ ↥(P_fin s.1)) m → Fin R),
-      (∀ s ≤ R, ∀ p ∈ P_fin s, evalFrac p.1 (d s).1 = ambientToFrac n (ev s p).1) ∧
+      (∀ s ≤ R, ∀ p ∈ P_fin s,
+        evalFrac p.1 (d s).1 = ambientToFrac n (ev s p).1 ∧ ambientToFrac n (ev s p).1 ≠ 1) ∧
       (∀ m t, (A_tree m t).Infinite) ∧ (∀ m t, ∀ x ∈ A_tree m t, c x = color_of m t) ∧
       (∀ (m : Fin (R + 2)) (t : LevelTree R (fun s ↦ ↥(P_fin s.1)) m) (k : ℕ), m.1 ≤ k → k ≤ R →
         ∀ q : ℕ → PolySpace (n + 1), (∀ s, m.1 ≤ s → s ≤ k → q s ∈ P_fin s) →
@@ -191,7 +192,9 @@ private lemma buildForwardFocusTree {n R : ℕ} (c : PolySpace n → Fin R)
   have hStepInv : ∀ (u : ℕ) (hu : u ≤ R + 1), ∃ (d : ℕ → PolySpace n)
       (ev : ℕ → PolySpace (n + 1) → PolySpace n) (A' : ℕ → Set (PolySpace n)),
       Set.IsAddPiecewiseSyndeticSet (A' u) ∧ A' 0 = {a | c a = col₀} ∧ ∀ s (hs : s < u),
-      A' (s + 1) ⊆ A' s ∧ (∀ p ∈ P_fin s, evalFrac p.1 (d s).1 = ambientToFrac n (ev s p).1) ∧
+      A' (s + 1) ⊆ A' s ∧
+      (∀ p ∈ P_fin s, evalFrac p.1 (d s).1 = ambientToFrac n (ev s p).1 ∧
+        ambientToFrac n (ev s p).1 ≠ 1) ∧
       (∀ p' ∈ clearedSet ev s (by omega),
         evalFrac p' (d s).1 = ambientToFrac n (chooseEval p' (d s)) ∧
         (IsPosPoly p' → IsPosPoly (chooseEval p' (d s))) ∧
@@ -205,7 +208,7 @@ private lemma buildForwardFocusTree {n R : ℕ} (c : PolySpace n → Fin R)
     | succ u ih =>
       obtain ⟨d_p, ev_p, A'_p, hA'u, hA0_p, hPrev⟩ := ih (by omega)
       let P'_i := clearedSet ev_p u (by omega)
-      obtain ⟨d_i, w_i, _, _, hclr_i, hAiPS⟩ := pvd_ambient P'_i hA'u ∅
+      obtain ⟨d_i, w_i, _, _, hclr_i, hne_i, hAiPS⟩ := pvd_ambient_ne_one P'_i hA'u ∅
       let A_i := A'_p u ∩ ⋂ p' ∈ P'_i, {a : PolySpace n | ∃ b ∈ A'_p u, b.1 = a.1 + w_i p'}
       let ev_i : PolySpace (n + 1) → PolySpace n := fun p ↦ if hp : p ∈ P_fin u then
         ⟨w_i p.1, (hclr_i p.1 (Finset.mem_union_left _ (Finset.mem_image_of_mem _ hp))).2 p.2⟩
@@ -236,8 +239,10 @@ private lemma buildForwardFocusTree {n R : ℕ} (c : PolySpace n → Fin R)
               t t fun _ _ _ ↦ rfl).symm ▸ h4 m hm0 hms t a₁ ha₁ a₂ ha₂⟩
       · refine ⟨fun _ x ↦ by simp only [A'_new, ↓reduceIte,
             Nat.ne_of_lt (Nat.lt_succ_self s)] at x ⊢; exact x.1.1,
-          fun p hp ↦ by simpa only [d_new, ev_new, ↓reduceIte, ev_i, hp, ↓reduceDIte] using
+          fun p hp ↦ ⟨by simpa only [d_new, ev_new, ↓reduceIte, ev_i, hp, ↓reduceDIte] using
             (hclr_i p.1 (Finset.mem_union_left _ (Finset.mem_image_of_mem _ hp))).1,
+            by simpa only [ev_new, ↓reduceIte, ev_i, hp, ↓reduceDIte] using
+              hne_i p.1 (Finset.mem_union_left _ (Finset.mem_image_of_mem _ hp))⟩,
           fun p' hp' ↦ by
             rw [hCleared_congr (ev₁ := ev_new) (ev₂ := ev_p) s (by omega) fun k _ ↦ by
               simp only [ev_new, show k ≠ s by omega, ↓reduceIte]] at hp'
@@ -277,7 +282,7 @@ private lemma buildForwardFocusTree {n R : ℕ} (c : PolySpace n → Fin R)
       intervalProd_congr hmk fun s hms hsk ↦ by dsimp only [a] at hms; simp only [treeFn,
         Nat.lt_succ_of_le hsk, ↓reduceDIte, u, extendPrefix, show ¬ s < m.1 by omega]
     obtain ⟨hpPos, hE0, hEP⟩ := clearedTerm_spec ev k hkR (d k) p a u
-      ((hInv k (Nat.lt_succ_of_le hkR)).2.1 _ (u ⟨k, Nat.lt_succ_self k⟩).2)
+      ((hInv k (Nat.lt_succ_of_le hkR)).2.1 _ (u ⟨k, Nat.lt_succ_self k⟩).2).1
     rw [hPq] at hE0 hEP; by_cases hm0 : m.1 = 0
     · simp only [A_tree, hm0, ↓reduceIte] at hx
       obtain ⟨y, hyA, hyE⟩ := hwS x (hSub (k + 1) (R + 1) (by omega) le_rfl hx)
@@ -396,9 +401,7 @@ private lemma fin_pigeonhole_lt {R : ℕ} (f : Fin (R + 2) → Fin R) :
   rcases Nat.lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hm | hm
   exacts [⟨m₁, m₂, hm, h⟩, ⟨m₂, m₁, hm, h.symm⟩]
 
-/-- **Claim 4.2 (`geo`)**: geometric color-focusing tree of depth `R + 1` for an abstract
-geometric Ramsey system `ℬ`. -/
-theorem claim_geo {n : ℕ} {ι : Type*} [Finite ι]
+private lemma claim_geo_ne_one {n : ℕ} {ι : Type*} [Finite ι]
     {ℬ : ∀ m : ℕ, Set (ι → PolySpace m)} (hℬ : IsGeomRamseySystem ι ℬ)
     (P : Finset (PolyAmbient (n + 1))) {R : ℕ} (hR : 1 ≤ R) (c : PolySpace n → Fin R) :
     ∃ (P_fin : ℕ → Finset (PolySpace (n + 1))) (d : ℕ → PolySpace n)
@@ -407,7 +410,8 @@ theorem claim_geo {n : ℕ} {ι : Type*} [Finite ι]
       (color_of : ∀ m : Fin (R + 2), LevelTree R (fun s ↦ ↥(P_fin s.1)) m → Fin R),
       (∀ r ≤ R, ∀ g : PolySpace (n + 1) → SubtreeQuery R P_fin r → Fin R,
         ∃ b ∈ ℬ (n + 1), (∀ i, b i ∈ P_fin r) ∧ ∃ col, ∀ i, g (b i) = col) ∧
-      (∀ s ≤ R, ∀ p ∈ P_fin s, evalFrac p.1 (d s).1 = ambientToFrac n (ev s p).1) ∧
+      (∀ s ≤ R, ∀ p ∈ P_fin s,
+        evalFrac p.1 (d s).1 = ambientToFrac n (ev s p).1 ∧ ambientToFrac n (ev s p).1 ≠ 1) ∧
       (∀ m : Fin (R + 2), ∀ t, (A_tree m t).Infinite) ∧
       (∀ m : Fin (R + 2), ∀ t, ∀ x ∈ A_tree m t, c x = color_of m t) ∧
       (∀ (m : Fin (R + 2)) (t : LevelTree R (fun s ↦ ↥(P_fin s.1)) m) (k : ℕ), m.1 ≤ k → k ≤ R →
@@ -457,6 +461,31 @@ theorem claim_geo {n : ℕ} {ι : Type*} [Finite ι]
   obtain ⟨d, ev, A_tree, color_of, hRest⟩ := buildForwardFocusTree c P P_fin
   exact ⟨P_fin, d, ev, A_tree, color_of, fun r hr ↦ hP_fin r (by omega) hr, hRest⟩
 
+/-- **Claim 4.2 (`geo`)**: geometric color-focusing tree of depth `R + 1` for an abstract
+geometric Ramsey system `ℬ`. -/
+theorem claim_geo {n : ℕ} {ι : Type*} [Finite ι]
+    {ℬ : ∀ m : ℕ, Set (ι → PolySpace m)} (hℬ : IsGeomRamseySystem ι ℬ)
+    (P : Finset (PolyAmbient (n + 1))) {R : ℕ} (hR : 1 ≤ R) (c : PolySpace n → Fin R) :
+    ∃ (P_fin : ℕ → Finset (PolySpace (n + 1))) (d : ℕ → PolySpace n)
+      (ev : ℕ → PolySpace (n + 1) → PolySpace n)
+      (A_tree : ∀ m : Fin (R + 2), LevelTree R (fun s ↦ ↥(P_fin s.1)) m → Set (PolySpace n))
+      (color_of : ∀ m : Fin (R + 2), LevelTree R (fun s ↦ ↥(P_fin s.1)) m → Fin R),
+      (∀ r ≤ R, ∀ g : PolySpace (n + 1) → SubtreeQuery R P_fin r → Fin R,
+        ∃ b ∈ ℬ (n + 1), (∀ i, b i ∈ P_fin r) ∧ ∃ col, ∀ i, g (b i) = col) ∧
+      (∀ s ≤ R, ∀ p ∈ P_fin s, evalFrac p.1 (d s).1 = ambientToFrac n (ev s p).1) ∧
+      (∀ m : Fin (R + 2), ∀ t, (A_tree m t).Infinite) ∧
+      (∀ m : Fin (R + 2), ∀ t, ∀ x ∈ A_tree m t, c x = color_of m t) ∧
+      (∀ (m : Fin (R + 2)) (t : LevelTree R (fun s ↦ ↥(P_fin s.1)) m) (k : ℕ), m.1 ≤ k → k ≤ R →
+        ∀ q : ℕ → PolySpace (n + 1), (∀ s, m.1 ≤ s → s ≤ k → q s ∈ P_fin s) →
+        ∀ x ∈ A_tree m t, ∀ p ∈ P, ∃ w : PolyAmbient n,
+          evalFrac p (intervalProd (fun s ↦ ev s (q s)) m.1 k).1 = ambientToFrac n w ∧
+          (IsPosPoly p → IsPosPoly w) ∧ ∃ y : PolySpace n, y.1 = x.1 + w ∧ c y = color_of m t) ∧
+      (∀ (m : ℕ) (hm : m < R + 1) (t : LevelTree R (fun s ↦ ↥(P_fin s.1)) ⟨m, by omega⟩)
+        (p : ↥(P_fin m)), (fun x ↦ ev m p.1 * x) '' A_tree ⟨m, by omega⟩ t =
+          A_tree ⟨m + 1, Nat.succ_lt_succ hm⟩ (LevelTree.snoc hm t p)) :=
+  let ⟨P_fin, d, ev, A_tree, color_of, hRam, hEv, hRest⟩ := claim_geo_ne_one hℬ P hR c
+  ⟨P_fin, d, ev, A_tree, color_of, hRam, fun s hs p hp ↦ (hEv s hs p hp).1, hRest⟩
+
 /-- Generalized **Proposition 4.1 (`geo proof`)** for finite ambient polynomial sets
 `P : Finset (PolyAmbient (n + 1))`. -/
 theorem geo_proof_ambient {n : ℕ} {ι : Type*} [Finite ι]
@@ -474,11 +503,11 @@ theorem geo_proof_ambient {n : ℕ} {ι : Type*} [Finite ι]
     obtain ⟨b₀, hb₀, _⟩ := hℬ.ramsey_succ n 1 le_rfl (fun _ ↦ 0)
     exact ⟨{a | c a = col₀}, isEmptyElim, col₀, fun _ _ ↦ 0,
       isAddPiecewiseSyndeticSet_infinite hA0, hℬ.eval_mem n hb₀ (d := Classical.arbitrary _)
-        isEmptyElim, fun _ h ↦ h, fun _ _ ↦ isEmptyElim, fun _ _ ↦ isEmptyElim,
+        isEmptyElim isEmptyElim, fun _ h ↦ h, fun _ _ ↦ isEmptyElim, fun _ _ ↦ isEmptyElim,
       fun _ _ ↦ isEmptyElim, fun _ _ ↦ isEmptyElim⟩
   have _ : Nonempty ι := not_isEmpty_iff.mp hι; let iStar : ι := Classical.arbitrary ι
   obtain ⟨P_fin, d, ev, A_tree, color_of, hRamsey, hEv, hInf, hCol, hShift, hSnoc⟩ :=
-    claim_geo hℬ P hR c
+    claim_geo_ne_one hℬ P hR c
   have hFocus : ∀ u ≤ R + 1, ∃ b_seq : ℕ → ι → PolySpace (n + 1),
       ∃ (hb : ∀ s < u, b_seq s ∈ ℬ (n + 1) ∧ ∀ i, b_seq s i ∈ P_fin s),
         ∀ m (hm : m ≤ R + 1) (t : LevelTree R (fun s ↦ ↥(P_fin s.1)) ⟨m, by omega⟩),
@@ -545,13 +574,16 @@ theorem geo_proof_ambient {n : ℕ} {ι : Type*} [Finite ι]
     induction k, h1 using Nat.le_induction with
     | base =>
       intro hR'; simpa only [intervalProd_self] using hℬ.eval_mem n
-        (hb m₁.1 (by omega)).1 fun i ↦ hEv m₁.1 hR' _ ((hb m₁.1 (by omega)).2 i)
+        (hb m₁.1 (by omega)).1
+        (fun i ↦ (hEv m₁.1 hR' _ ((hb m₁.1 (by omega)).2 i)).1)
+        (fun i ↦ (hEv m₁.1 hR' _ ((hb m₁.1 (by omega)).2 i)).2)
     | succ k hk1 ih =>
       intro hR'
       exact (funext fun i ↦ intervalProd_succ_right _ hk1 : (fun i ↦
           intervalProd (fun s ↦ ev s (b_seq s i)) m₁.1 (k + 1)) = _).symm ▸ hℬ.mul_mem n
-        (ih (by omega)) (hℬ.eval_mem n (hb (k + 1) (by omega)).1 fun i ↦
-          hEv (k + 1) hR' _ ((hb (k + 1) (by omega)).2 i))
+        (ih (by omega)) (hℬ.eval_mem n (hb (k + 1) (by omega)).1
+          (fun i ↦ (hEv (k + 1) hR' _ ((hb (k + 1) (by omega)).2 i)).1)
+          (fun i ↦ (hEv (k + 1) hR' _ ((hb (k + 1) (by omega)).2 i)).2))
   have hSh i := shift_extract_goals (hInf m₁ (canon m₁)) (z := b_out i) (col := levelCol m₁)
     (c := c) (P := P) fun x hx p hp ↦ hShift m₁ (canon m₁) k₂ hmk hkR (fun s ↦ b_seq s i)
       (fun s _ _ ↦ (hb s (by omega)).2 i) x hx p hp
@@ -584,15 +616,17 @@ theorem geo_proof {n : ℕ} {ι : Type*} [Finite ι]
     (fun _ hp ↦ Finset.mem_image_of_mem _ hp) b X col c evP_amb hEv hPos hAdd
   exact ⟨X, b, col, evP, hX, hb, hXc, hXbc, hEv', hAdd'⟩
 
-/-- `S.geomPolySet` is preserved under evaluation at `d : PolySpace n`. -/
+/-- `S.geomPolySet` is preserved under evaluation at `d : PolySpace n` avoiding `1`. -/
 theorem geomPolySet_eval_mem (S : RadoSystem) {n : ℕ} [DecidableEq (PolySpace n)]
     {B : Finset (PolySpace (n + 1))} (hB : B ∈ S.geomPolySet (n + 1)) {d : PolySpace n}
     {f : PolySpace (n + 1) → PolySpace n}
-    (hf : ∀ b ∈ B, evalFrac b.1 d.1 = ambientToFrac n (f b).1) :
+    (hf : ∀ b ∈ B, evalFrac b.1 d.1 = ambientToFrac n (f b).1)
+    (hf_ne : ∀ b ∈ B, ambientToFrac n (f b).1 ≠ 1) :
     B.image f ∈ S.geomPolySet n := by
   rw [S.mem_geomPolySet_iff] at hB ⊢; obtain ⟨t, ht, htB⟩ := hB
-  refine ⟨fun j ↦ f (t j), S.geomTuplePred_eval ht fun j ↦
-    hf (t j) (Finset.mem_coe.mp (htB ▸ Set.mem_range_self j)), ?_⟩
+  refine ⟨fun j ↦ f (t j), S.geomTuplePred_eval ht
+    (fun j ↦ hf (t j) (Finset.mem_coe.mp (htB ▸ Set.mem_range_self j)))
+    (fun j ↦ hf_ne (t j) (Finset.mem_coe.mp (htB ▸ Set.mem_range_self j))), ?_⟩
   ext z; simp only [Finset.coe_image, Set.mem_image, htB, Set.mem_range]
   exact ⟨fun ⟨_, ⟨j, rfl⟩, h⟩ ↦ ⟨j, h⟩, fun ⟨j, h⟩ ↦ ⟨t j, ⟨j, rfl⟩, h⟩⟩
 
@@ -633,8 +667,8 @@ theorem claim_linear {n : ℕ} {ℬ : ∀ m : ℕ, Set (Finset (PolySpace m))}
           A_tree ⟨m + 1, Nat.succ_lt_succ hm⟩ (LevelTree.snoc hm t p)) :=
   let ⟨P_star, hP_star⟩ := ((isFinsetRamseyOn_def {B : Finset (PolySpace (n + 1)) |
     B ∈ ℬ (n + 1)}).mpr fun r hr c' ↦ hℬ.ramsey_succ n r hr c').exists_finset_ramsey hR
-  let ⟨d, ev, A_tree, color_of, hRest⟩ := buildForwardFocusTree c P (fun _ ↦ P_star)
-  ⟨P_star, d, ev, A_tree, color_of, hP_star, hRest⟩
+  let ⟨d, ev, A_tree, color_of, hEv, hRest⟩ := buildForwardFocusTree c P (fun _ ↦ P_star)
+  ⟨P_star, d, ev, A_tree, color_of, hP_star, fun s hs p hp ↦ (hEv s hs p hp).1, hRest⟩
 
 /-- Generalized **Proposition 4.3 (`linear proof`)** for finite ambient polynomial sets
 `P : Finset (PolyAmbient (n + 1))`. -/

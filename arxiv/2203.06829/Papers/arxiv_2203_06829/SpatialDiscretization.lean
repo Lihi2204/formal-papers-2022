@@ -61,19 +61,19 @@ Spatial finite-difference infrastructure on the 2D periodic mesh `ZMod M × ZMod
 
 * `sESAV_MBP_rev1.tex`:
   * Section 2.1: mesh `Ω_h`, inner products, norms, summation by parts.
-  * Lemma 1 (, line 340):
+  * Lemma 1 (`sESAV_MBP_rev1.tex`, line 340):
     `norm_inv_smul_one_sub_discreteLaplacianMatrix_le`.
-  * Discrete Allen–Cahn energy (, line 367):
+  * Discrete Allen–Cahn energy (Eq. (2.2), line 367):
     `discreteAllenCahnEnergy`.
-  * Discrete periodic Poincaré inequality (used in , line 858, and
-    ): `discreteL2Norm_sub_discreteMean_le`,
+  * Discrete periodic Poincaré inequality (used in Lemma 3, line 858):
+    `discreteL2Norm_sub_discreteMean_le`,
     `discreteVecL2Norm_discreteGrad_le_discreteLaplacian`.
   * Consistency and periodic trapezoidal quadrature bounds live in the companion module
     `Papers/arxiv_2203_06829/SpatialConsistency.lean`.
 
 ## Formalization Notes
 
-In `sESAV_MBP_rev1.tex` line 1424 (proof of Theorem 5, ), the authors claim
+In `sESAV_MBP_rev1.tex` line 1424 (proof of Theorem 3.5), the authors claim
 `‖c I + ε² Δ_h‖_∞ = c` under the 1D threshold `c ≥ 2 ε² / h²`. On the 2D periodic mesh (`M ≥ 3`),
 the five-point Laplacian has diagonal `-4 / h²` and four off-diagonal entries `+1 / h²`, so
 `‖c I + ε² Δ_h‖_∞ = c` holds for `c ≥ 4 ε² / h²`
@@ -84,7 +84,7 @@ the five-point Laplacian has diagonal `-4 / h²` and four off-diagonal entries `
 (`norm_two_sq_div_meshStep_add_discreteLaplacianMatrix_one_three`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Matrix.Norms.Operator
 
@@ -95,6 +95,7 @@ namespace Papers.arxiv_2203_06829
 section MeshAndNorms
 
 /-- Uniform spatial mesh step size `h = L / M` partitioning `(0, L)²` into `M × M` cells. -/
+@[expose]
 noncomputable def meshStep (L : ℝ) (M : ℕ) : ℝ := L / (M : ℝ)
 
 theorem meshStep_def (L : ℝ) (M : ℕ) : meshStep L M = L / (M : ℝ) := rfl
@@ -117,6 +118,7 @@ theorem sq_mul_meshStep_sq (L : ℝ) (M : ℕ) [NeZero M] :
     (M : ℝ) ^ 2 * (meshStep L M) ^ 2 = L ^ 2 := by rw [← mul_pow, mul_meshStep]
 
 /-- Physical coordinates `((p.1.val : ℝ) * h, (p.2.val : ℝ) * h)` of a 2D periodic grid node. -/
+@[expose]
 noncomputable def gridPoint (L : ℝ) (M : ℕ) (p : ZMod M × ZMod M) : ℝ × ℝ :=
   ((p.1.val : ℝ) * meshStep L M, (p.2.val : ℝ) * meshStep L M)
 
@@ -136,6 +138,7 @@ theorem gridPoint_zero (L : ℝ) (M : ℕ) : gridPoint L M 0 = (0, 0) := by
   ext <;> simp [gridPoint_def]
 
 /-- Nodal projection `(I_h φ)_p = φ (gridPoint L M p)` onto `ZMod M × ZMod M`. -/
+@[expose]
 noncomputable def gridRestrict (L : ℝ) (M : ℕ) (φ : ℝ × ℝ → ℝ) (p : ZMod M × ZMod M) : ℝ :=
   φ (gridPoint L M p)
 
@@ -293,6 +296,7 @@ theorem norm_gridRestrict_le {L β : ℝ} {M : ℕ} [NeZero M] {φ : ℝ × ℝ 
     ‖gridRestrict L M φ‖ ≤ β := norm_grid_le_iff.mpr hφ
 
 /-- Discrete `L²` inner product `⟨v, w⟩ = h² ∑_p v_p w_p` on `ZMod M × ZMod M → ℝ`. -/
+@[expose]
 noncomputable def discreteInner (L : ℝ) (M : ℕ) [NeZero M]
     (v w : ZMod M × ZMod M → ℝ) : ℝ :=
   (meshStep L M) ^ 2 * ∑ p : ZMod M × ZMod M, v p * w p
@@ -301,6 +305,7 @@ theorem discreteInner_def (L : ℝ) (M : ℕ) [NeZero M] (v w : ZMod M × ZMod M
     discreteInner L M v w = (meshStep L M) ^ 2 * ∑ p : ZMod M × ZMod M, v p * w p := rfl
 
 /-- Discrete `L²` norm `‖v‖ = √⟨v, v⟩` on `ZMod M × ZMod M → ℝ`. -/
+@[expose]
 noncomputable def discreteL2Norm (L : ℝ) (M : ℕ) [NeZero M] (v : ZMod M × ZMod M → ℝ) : ℝ :=
   Real.sqrt (discreteInner L M v v)
 
@@ -308,6 +313,7 @@ theorem discreteL2Norm_def (L : ℝ) (M : ℕ) [NeZero M] (v : ZMod M × ZMod M 
     discreteL2Norm L M v = Real.sqrt (discreteInner L M v v) := rfl
 
 /-- Discrete vector `L²` inner product `⟨V, W⟩ = ⟨V¹, W¹⟩ + ⟨V², W²⟩`. -/
+@[expose]
 noncomputable def discreteVecInner (L : ℝ) (M : ℕ) [NeZero M]
     (V W : ZMod M × ZMod M → ℝ × ℝ) : ℝ :=
   discreteInner L M (fun p ↦ (V p).1) (fun p ↦ (W p).1) +
@@ -319,6 +325,7 @@ theorem discreteVecInner_def (L : ℝ) (M : ℕ) [NeZero M] (V W : ZMod M × ZMo
         discreteInner L M (fun p ↦ (V p).2) (fun p ↦ (W p).2) := rfl
 
 /-- Discrete vector `L²` norm `‖V‖ = √⟨V, V⟩`. -/
+@[expose]
 noncomputable def discreteVecL2Norm (L : ℝ) (M : ℕ) [NeZero M]
     (V : ZMod M × ZMod M → ℝ × ℝ) : ℝ :=
   Real.sqrt (discreteVecInner L M V V)
@@ -327,6 +334,7 @@ theorem discreteVecL2Norm_def (L : ℝ) (M : ℕ) [NeZero M] (V : ZMod M × ZMod
     discreteVecL2Norm L M V = Real.sqrt (discreteVecInner L M V V) := rfl
 
 /-- Backward-difference time quotient `δ_t v^{n+1} = τ⁻¹ • (vNext - vCurr)`. -/
+@[expose]
 noncomputable def discreteTimeDiff {M : ℕ} (τ : ℝ) (vNext vCurr : ZMod M × ZMod M → ℝ) :
     ZMod M × ZMod M → ℝ := τ⁻¹ • (vNext - vCurr)
 
@@ -340,6 +348,7 @@ theorem discreteTimeDiff_apply {M : ℕ} (τ : ℝ) (vNext vCurr : ZMod M × ZMo
   rw [discreteTimeDiff_def, Pi.smul_apply, Pi.sub_apply, smul_eq_mul, inv_mul_eq_div]
 
 /-- Crank–Nicolson temporal midpoint `v^{n+1/2} = (1 / 2) • (vNext + vCurr)`. -/
+@[expose]
 noncomputable def discreteMidpoint {M : ℕ} (vNext vCurr : ZMod M × ZMod M → ℝ) :
     ZMod M × ZMod M → ℝ := (1 / 2 : ℝ) • (vNext + vCurr)
 
@@ -692,6 +701,7 @@ end MeshAndNorms
 section DiscreteOperatorsAndEnergies
 
 /-- The scaled 2D periodic discrete Laplacian matrix `Δ_h = -h⁻² L_{2D}` on `ZMod M × ZMod M`. -/
+@[expose]
 noncomputable def discreteLaplacianMatrix (L : ℝ) (M : ℕ) [NeZero M] :
     Matrix (ZMod M × ZMod M) (ZMod M × ZMod M) ℝ :=
   -((meshStep L M) ^ 2)⁻¹ • Matrix.periodicLaplacian2D M
@@ -700,6 +710,7 @@ theorem discreteLaplacianMatrix_def (L : ℝ) (M : ℕ) [NeZero M] :
     discreteLaplacianMatrix L M = -((meshStep L M) ^ 2)⁻¹ • Matrix.periodicLaplacian2D M := rfl
 
 /-- Discrete Laplace operator `Δ_h v = discreteLaplacianMatrix L M *ᵥ v`. -/
+@[expose]
 noncomputable def discreteLaplacian (L : ℝ) (M : ℕ) [NeZero M]
     (v : ZMod M × ZMod M → ℝ) : ZMod M × ZMod M → ℝ :=
   discreteLaplacianMatrix L M *ᵥ v
@@ -708,6 +719,7 @@ theorem discreteLaplacian_def (L : ℝ) (M : ℕ) [NeZero M] (v : ZMod M × ZMod
     discreteLaplacian L M v = discreteLaplacianMatrix L M *ᵥ v := rfl
 
 /-- Discrete forward gradient `∇_h v_p = ((v_{i+1,j} - v_{i,j}) / h, (v_{i,j+1} - v_{i,j}) / h)`. -/
+@[expose]
 noncomputable def discreteGrad (L : ℝ) (M : ℕ)
     (v : ZMod M × ZMod M → ℝ) (p : ZMod M × ZMod M) : ℝ × ℝ :=
   ((v (p.1 + 1, p.2) - v p) / meshStep L M, (v (p.1, p.2 + 1) - v p) / meshStep L M)
@@ -805,7 +817,7 @@ theorem discreteInner_discreteLaplacian_one_right (L : ℝ) (M : ℕ) [NeZero M]
   simp only [mul_one, Matrix.smul_mulVec, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum,
     Matrix.sum_periodicLaplacian2D_mulVec, mul_zero]
 
-/-- Summation by parts on the 2D periodic mesh (, line 314):
+/-- Summation by parts on the 2D periodic mesh (`sESAV_MBP_rev1.tex`, line 314):
 `⟨v, Δ_h w⟩ = -⟨∇_h v, ∇_h w⟩`. -/
 theorem discreteInner_discreteLaplacian_right (L : ℝ) (M : ℕ) [NeZero M]
     (v w : ZMod M × ZMod M → ℝ) :
@@ -896,6 +908,7 @@ theorem discreteInner_discreteLaplacian_midpoint_sub (L : ℝ) (M : ℕ) [NeZero
     discreteVecInner_comm (discreteGrad L M vCurr) (discreteGrad L M vNext)]; ring
 
 /-- Spatially discretized potential energy `E_{1h}(v) = ⟨F(v), 1⟩` (line 608). -/
+@[expose]
 noncomputable def discretePotentialEnergy (L : ℝ) (M : ℕ) [NeZero M]
     (F : ℝ → ℝ) (v : ZMod M × ZMod M → ℝ) : ℝ :=
   discreteInner L M (fun p ↦ F (v p)) (fun _ ↦ 1)
@@ -905,7 +918,8 @@ theorem discretePotentialEnergy_def (L : ℝ) (M : ℕ) [NeZero M]
     discretePotentialEnergy L M F v = discreteInner L M (fun p ↦ F (v p)) (fun _ ↦ 1) := rfl
 
 /-- Spatially discretized Allen–Cahn energy `E_h(v) = (ε² / 2) ‖∇_h v‖² + ⟨F(v), 1⟩`
-(, line 367). -/
+(Eq. (2.2), line 367). -/
+@[expose]
 noncomputable def discreteAllenCahnEnergy (L : ℝ) (M : ℕ) [NeZero M]
     (ε : ℝ) (F : ℝ → ℝ) (v : ZMod M × ZMod M → ℝ) : ℝ :=
   (ε ^ 2 / 2) * (discreteVecL2Norm L M (discreteGrad L M v)) ^ 2 +
@@ -918,6 +932,7 @@ theorem discreteAllenCahnEnergy_def (L : ℝ) (M : ℕ) [NeZero M]
         discretePotentialEnergy L M F v := rfl
 
 /-- Stabilized split discrete potential energy `E_{2h}(v) = ⟨F(v) - (κ / 2) v², 1⟩`. -/
+@[expose]
 noncomputable def discreteSplitPotentialEnergy (L : ℝ) (M : ℕ) [NeZero M]
     (κ : ℝ) (F : ℝ → ℝ) (v : ZMod M × ZMod M → ℝ) : ℝ :=
   discreteInner L M (fun p ↦ F (v p) - (κ / 2) * (v p) ^ 2) (fun _ ↦ 1)
@@ -1089,7 +1104,7 @@ theorem norm_inv_smul_one_sub_smul_discreteLaplacianMatrix_le
   linfty_opNorm_le_of_mulVec_le (inv_nonneg.mpr ha.le)
     (norm_inv_smul_one_sub_smul_discreteLaplacianMatrix_mulVec_le hL ha hc)
 
-/-- Resolvent `L^∞` operator-norm bound (, line 340):
+/-- Resolvent `L^∞` operator-norm bound (Lemma 1, line 340):
 for any `a > 0`, `‖(a I - Δ_h)⁻¹‖_∞ ≤ a⁻¹`. -/
 theorem norm_inv_smul_one_sub_discreteLaplacianMatrix_le
     {L a : ℝ} {M : ℕ} [NeZero M] (hL : 0 < L) (ha : 0 < a) :
@@ -1262,6 +1277,7 @@ end MatrixNormsAndResolvent
 section PoincareAndGradientBounds
 
 /-- Arithmetic mean `(M²)⁻¹ ∑_p v_p` of a grid function on `ZMod M × ZMod M`. -/
+@[expose]
 noncomputable def discreteMean (M : ℕ) [NeZero M] (v : ZMod M × ZMod M → ℝ) : ℝ :=
   ((M : ℝ) ^ 2)⁻¹ * ∑ p : ZMod M × ZMod M, v p
 
@@ -1389,8 +1405,8 @@ theorem discreteL2Norm_sub_discreteMean_le {L : ℝ} {M : ℕ} [NeZero M] (hL : 
     _ ≤ (2 * L * discreteVecL2Norm L M (discreteGrad L M v)) ^ 2 := by
         nlinarith [sq_nonneg (L * discreteVecL2Norm L M (discreteGrad L M v))]
 
-/-- Discrete gradient-by-Laplacian Poincaré bound (used in  line 858 and
-): `‖∇_h v‖_{L²} ≤ 2 L ‖Δ_h v‖_{L²}` for `0 < L`. -/
+/-- Discrete gradient-by-Laplacian Poincaré bound (used in Lemma 3, line 858, and Lemma 5):
+`‖∇_h v‖_{L²} ≤ 2 L ‖Δ_h v‖_{L²}` for `0 < L`. -/
 theorem discreteVecL2Norm_discreteGrad_le_discreteLaplacian {L : ℝ} {M : ℕ} [NeZero M]
     (hL : 0 < L) (v : ZMod M × ZMod M → ℝ) :
     discreteVecL2Norm L M (discreteGrad L M v) ≤
@@ -1433,7 +1449,7 @@ private lemma sum_sq_div_comp_le {M : ℕ} [NeZero M] {h K : ℝ} {S : Set ℝ} 
   rw [mul_pow, sq_abs, sq_abs] at hsq
   simpa only [sq] using hsq
 
-/-- Lipschitz composition bound for the discrete gradient ( line 857):
+/-- Lipschitz composition bound for the discrete gradient (Eq. (3.12), line 857):
 if `v p ∈ S` for all `p` and `g` is `K`-Lipschitz on `S`, then
 `‖∇_h (g ∘ v)‖_{L²} ≤ K ‖∇_h v‖_{L²}` for `0 < L`. -/
 theorem discreteVecL2Norm_discreteGrad_comp_le {L K : ℝ} {M : ℕ} [NeZero M] {S : Set ℝ}
@@ -1470,9 +1486,8 @@ theorem norm_two_sq_div_meshStep_add_discreteLaplacianMatrix_one_three :
       (1 : ℝ) ^ 2 • discreteLaplacianMatrix 1 3‖ = 54 := by
   have hh : meshStep 1 3 = 1 / 3 := by norm_num [meshStep_def]
   have hlt : (18 : ℝ) < 4 * (1 : ℝ) ^ 2 / (meshStep 1 3) ^ 2 := by rw [hh]; norm_num
-  have heq := norm_smul_one_add_sq_smul_discreteLaplacianMatrix_of_lt (L := 1) (M := 3)
-    (ε := 1) (c := 18) le_rfl hlt
-  rw [heq, hh]; norm_num
+  rw [norm_smul_one_add_sq_smul_discreteLaplacianMatrix_of_lt (L := 1) (M := 3) (ε := 1)
+    le_rfl hlt, hh]; norm_num
 
 end PoincareAndGradientBounds
 

@@ -28,7 +28,7 @@ equation with complex coefficients*, `arXiv:2204.08729v2` (2022-10-24).
 ## Main declarations
 
 * Sharp repaired Theorem 8 (`theorem1_repaired`, `theorem1_lt`), using the monotone phase-mismatch
-  analysis from `Papers.arxiv-2204.08729.PhaseMismatch`.
+  analysis from `Papers.arxiv_2204_08729.PhaseMismatch`.
 * Corollary 9 (`corollary6_part1`, `corollary6_part1_unconditional`, `corollary6_part2`,
   `corollary6_part2_unconditional`), characterizing asymptotic stability (`s ∈ cMinus` for all
   characteristic roots) in both real-`a` and complex-`λ` forms.
@@ -36,8 +36,8 @@ equation with complex coefficients*, `arXiv:2204.08729v2` (2022-10-24).
 ## Source correspondence
 
 * `Kapica_Zawiski_roots_2022.10.24_arxiv.tex` (`arXiv:2204.08729`):
-  - `\label{thm:stability_of_complex_polynomial}` (L309-315): `theorem1_repaired`, `theorem1_lt`.
-  - `\label{cor:stability_of_complex_polynomial}` (L608-625): `corollary6_part1`,
+  - Theorem 8 (L309-315): `theorem1_repaired`, `theorem1_lt`.
+  - Corollary 9 (L608-625): `corollary6_part1`,
     `corollary6_part1_unconditional`, `corollary6_part2`, `corollary6_part2_unconditional`.
 -/
 
@@ -783,7 +783,7 @@ private theorem theorem1_nec_nonneg_im {τ a : ℝ} {η : ℂ} (hτ : 0 < τ) (h
             exact exists_root_of_thetaPlus_Ico hη le_rfl (ha_pos.trans ha_lt_xR) ha_lt_xR hxR_eq
               hrad_Ico harg_pos harg_lt
 
-/-- **Theorem 8** (`\label{thm:stability_of_complex_polynomial}`, sharp repaired statement):
+/-- **Theorem 8** (sharp repaired statement):
 for $\tau > 0$, $a \in \mathbb{R}$, and $\eta \in \mathbb{C}$, every root of
 $s - a - \eta e^{-s\tau} = 0$ lies in $\mathbb{C} \setminus \mathbb{C}_+$ if and only if
 either $a < 1/\tau$ and $\eta \in \overline{\Lambda_{\tau, a}}$, or $a = 1/\tau$ and
@@ -1198,7 +1198,7 @@ theorem corollary6_part1_unconditional {τ a : ℝ} {η : ℂ} (hτ : 0 < τ) :
         rw [← hpol] at harg_le
         linarith [hζ_mem.2.2]
 
-/-- **Corollary 9(i)** (`\label{cor:stability_of_complex_polynomial}`): for $\tau > 0$,
+/-- **Corollary 9(i)**: for $\tau > 0$,
 $a \le 1/\tau$, and $\eta \in \mathbb{C}$, every root of $s - a - \eta e^{-s\tau} = 0$ lies in
 $\mathbb{C}_-$ if and only if $\eta \in \Lambda_{\tau, a}$. -/
 theorem corollary6_part1 {τ a : ℝ} {η : ℂ} (hτ : 0 < τ) (hat : a ≤ 1 / τ) :
@@ -1252,7 +1252,7 @@ theorem corollary6_part2_unconditional {τ : ℝ} {lam gam : ℂ} (hτ : 0 < τ)
       rwa [mem_cMinus_iff]
   exact ⟨hfirst, hconj.trans hfirst⟩
 
-/-- **Corollary 9(ii)** (`\label{cor:stability_of_complex_polynomial}`): for $\tau > 0$ and
+/-- **Corollary 9(ii)**: for $\tau > 0$ and
 $\lambda, \gamma \in \mathbb{C}$ with $\mathrm{Re}\,\lambda \le 1/\tau$, all roots of
 $s - \lambda - \gamma e^{-s\tau} = 0$ and of
 $s - \overline{\lambda} - \overline{\gamma} e^{-s\tau} = 0$ lie in $\mathbb{C}_-$ if and only

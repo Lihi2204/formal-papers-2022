@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2209.09802"
+  description: "Lean 4 formalization of \"Structural stability of invasion graphs for Lotka--Volterra systems\" (arXiv:2209.09802)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Structural stability of invasion graphs for Lotka--Volterra systems"
+    authors:
+      - "Pablo Almaraz"
+      - "Piotr Kalita"
+      - "José A. Langa"
+      - "Fernando Soler-Toscano"
+    id: "https://arxiv.org/abs/2209.09802"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2209.09802"
+    source_category: "arxiv"
+    arxiv: "2209.09802"
+    arxiv_version: "v6"
+    submitted_date: "2022-09-20"
+    updated_date: "2024-03-11"
+    note: "source_tarball_sha256=6490bc9d31b610f5d8f7f42f95085f389e372f2211f2a292ee6a659117d08437"
+
+classification:
+  arxiv:
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

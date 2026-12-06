@@ -545,6 +545,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The *coronal* $\Gamma_M(\mu) = \mathbf{1}^T (\mu I - M)^{-1} \mathbf{1}$ of a real square
 matrix `M` at `μ : ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def matrixCoronal (M : Matrix V V ℝ) (μ : ℝ) : ℝ :=
   (fun _ : V ↦ (1 : ℝ)) ⬝ᵥ ((μ • (1 : Matrix V V ℝ) - M)⁻¹ *ᵥ (fun _ : V ↦ (1 : ℝ)))
 
@@ -560,6 +561,7 @@ theorem matrixCoronal_eq_sum (M : Matrix V V ℝ) (μ : ℝ) :
 /-- The polynomial *adjugate coronal*
 $\mathbf{1}^T \mathrm{adj}(X I - M) \mathbf{1} \in \mathbb{R}[X]$, giving the numerator of the
 rational coronal $\Gamma_M(X)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def adjugateCoronal (M : Matrix V V ℝ) : ℝ[X] :=
   (fun _ : V ↦ (1 : ℝ[X])) ⬝ᵥ (M.charmatrix.adjugate *ᵥ (fun _ : V ↦ (1 : ℝ[X])))
 
@@ -810,6 +812,7 @@ variable {V₁ V₂ : Type*} [Fintype V₁] [DecidableEq V₁] [Fintype V₂] [D
 
 /-- Auxiliary matrix $M(G) = \frac{1}{2}[(|V|\alpha - 1) I + (1 - \alpha) J + A_\alpha(G)]$ used in
 the block decomposition of $RD_\alpha(G_1 \vee G_2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def joinAuxMatrix {V : Type*} [Fintype V] [DecidableEq V] (α : ℝ)
     (G : SimpleGraph V) [DecidableRel G.Adj] : Matrix V V ℝ :=
   (1 / 2 : ℝ) •

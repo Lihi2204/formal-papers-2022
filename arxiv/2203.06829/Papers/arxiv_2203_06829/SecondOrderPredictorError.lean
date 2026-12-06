@@ -41,12 +41,12 @@ semidiscrete ODE convergence ($\delta_h = 0$).
 ## Source correspondence
 
 * `sESAV_MBP_rev1.tex`:
-  * ,  (lines 1574–1718):
+  * Lemma 6 (lines 1574–1718):
     `sESAV2_predictor_step_error_bound`, `sESAV2_predictor_error_bound_on_open`,
     `sESAV2_predictor_error_bound`.
-  *  (lines 1852–1862):
+  * Section 3.2.2 (lines 1852–1862):
     `sESAV2_hat_nonlinear_lipschitz_on_open`, `sESAV2_hat_nonlinear_lipschitz`.
-  * – (lines 1740–1973):
+  * Theorem 3.6 proof (lines 1740–1973):
     `sESAV2_abstract_error_estimate`.
 
 ## Formalization Notes
@@ -1092,8 +1092,8 @@ private lemma sum_three_nonneg_le_sqrt_cn {a b c aCoeff ε R : ℝ}
     _ ≤ (1 / m) * (Real.sqrt 3 * R) := mul_le_mul_of_nonneg_left hlin (by positivity)
     _ = (1 / min 1 ε) * Real.sqrt 3 * R := by ring
 
-/-- **Abstract Crank–Nicolson corrector error-energy and Gronwall driver (–
-)**: reusable across both fully discrete PDE convergence ($\delta_h = h^2$)
+/-- **Abstract Crank–Nicolson corrector error-energy and Gronwall driver (Theorem 3.6,
+Section 3.2.2)**: reusable across both fully discrete PDE convergence ($\delta_h = h^2$)
 and semidiscrete ODE convergence ($\delta_h = 0$). Incorporates the unconditional
 $(\widetilde{G}_* \kappa + 1) \|e_u^n\|^2$ energy weight so that $0 \le \kappa$ (including
 $\kappa = 0$) is handled without degeneracy, yielding

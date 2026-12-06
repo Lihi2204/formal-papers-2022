@@ -45,7 +45,7 @@ This module formalizes Section 2 of Ziegel, Ginsbourger, and Dümbgen
   `IsLaplaceKernelProfile` and `IsStrictLaplaceKernelProfile`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 open scoped ComplexOrder ENNReal NNReal InnerProductSpace RealInnerProductSpace Topology
@@ -59,10 +59,12 @@ section SignedMeasures
 variable {X : Type*} [MeasurableSpace X]
 
 /-- Positive part $\mu_+$ of a finite signed measure $\mu$ via its Jordan decomposition. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def posPart (μ : SignedMeasure X) : Measure X :=
   μ.toJordanDecomposition.posPart
 
 /-- Negative part $\mu_-$ of a finite signed measure $\mu$ via its Jordan decomposition. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def negPart (μ : SignedMeasure X) : Measure X :=
   μ.toJordanDecomposition.negPart
 
@@ -73,6 +75,7 @@ instance instIsFiniteMeasureNegPart (μ : SignedMeasure X) : IsFiniteMeasure (ne
   μ.toJordanDecomposition.negPart_finite
 
 /-- Total variation majorant $|\mu| = \mu_+ + \mu_-$ of a finite signed measure $\mu$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def totalVarMeasure (μ : SignedMeasure X) : Measure X :=
   posPart μ + negPart μ
 
@@ -119,6 +122,7 @@ theorem eq_zero_iff_posPart_eq_negPart (μ : SignedMeasure X) :
     simp [heq]
 
 /-- Difference of two finite measures as a finite signed measure. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def signedDiff (P Q : Measure X) [IsFiniteMeasure P] [IsFiniteMeasure Q] :
     SignedMeasure X :=
   P.toSignedMeasure - Q.toSignedMeasure
@@ -175,6 +179,7 @@ theorem negPart_signedDiff_le (P Q : Measure X) [IsFiniteMeasure P] [IsFiniteMea
   exact h1.trans (measure_mono inter_subset_left)
 
 /-- Signed integral $\int_X f \, d\mu = \int_X f \, d\mu_+ - \int_X f \, d\mu_-$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def signedIntegral {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (μ : SignedMeasure X) (f : X → E) : E :=
   ∫ x, f x ∂posPart μ - ∫ x, f x ∂negPart μ
@@ -185,6 +190,7 @@ theorem signedIntegral_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
     signedIntegral μ f = ∫ x, f x ∂posPart μ - ∫ x, f x ∂negPart μ := rfl
 
 /-- Iterated double signed integral $\int_X \int_X k(x, y) \, d\mu(y) \, d\mu(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def signedDoubleIntegral (μ : SignedMeasure X) (k : X → X → ℝ) : ℝ :=
   signedIntegral μ (fun x ↦ signedIntegral μ (fun y ↦ k x y))
 
@@ -292,6 +298,7 @@ theorem signedDoubleIntegral_signedDiff
   rw [hsubP, hsubQ]
 
 /-- Zero-total-mass predicate $\mathcal{M}_0(X) := \{\mu \in \mathcal{M}(X) \mid \mu(X) = 0\}$. -/
+@[expose, nolint defsWithUnderscore]
 def isZeroTotalMass (μ : SignedMeasure X) : Prop :=
   μ Set.univ = 0
 
@@ -315,6 +322,7 @@ theorem isZeroTotalMass_signedDiff_of_prob (P Q : Measure X)
 
 /-- Finite signed Radon measure predicate $\mathcal{M}^*(X)$: both Jordan parts are inner regular
 with respect to compact sets. -/
+@[expose, nolint defsWithUnderscore]
 def IsRadonSignedMeasure [TopologicalSpace X] (μ : SignedMeasure X) : Prop :=
   (posPart μ).InnerRegular ∧ (negPart μ).InnerRegular
 
@@ -334,6 +342,7 @@ variable {X : Type*} [MeasurableSpace X]
 /-- Kernel mean embedding $\Phi_k(\mu) = \int_X \Phi_k(x)\,d\mu_+(x) - \int_X \Phi_k(x)\,d\mu_-(x)$
 of a finite signed measure $\mu$ into the Kolmogorov RKHS of a real positive-semidefinite kernel
 $k : X \to X \to \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def signedKernelMeanEmbedding {k : X → X → ℝ} (hk : Matrix.PosSemidef k)
     (μ : SignedMeasure X) : hk.KolmogorovSpace :=
   hk.kernelMeanEmbedding (posPart μ) - hk.kernelMeanEmbedding (negPart μ)
@@ -432,10 +441,12 @@ theorem norm_signedKernelMeanEmbedding_sq {k : X → X → ℝ} (hk : Matrix.Pos
 /-- Kernel scoring rule:
 $S_k(P, x) = -\int_X k(\omega, x)\,dP(\omega) + \frac{1}{2}\int_X\int_X k(\omega, \omega')\,
 dP(\omega)\,dP(\omega') + \frac{1}{2}k(x, x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def kernelScore (k : X → X → ℝ) (P : Measure X) (x : X) : ℝ :=
   -(∫ ω, k ω x ∂P) + (1 / 2 : ℝ) * (∫ ω, ∫ ω', k ω ω' ∂P ∂P) + (1 / 2 : ℝ) * k x x
 
 /-- Expected kernel score $S_k(Q, P) = \int_X S_k(Q, x)\,dP(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def expectedKernelScore (k : X → X → ℝ) (Q P : Measure X) : ℝ :=
   ∫ x, kernelScore k Q x ∂P
 
@@ -514,10 +525,12 @@ theorem kernelScore_nonneg {k : X → X → ℝ} (hk : Matrix.PosSemidef k)
   linarith
 
 /-- Squared maximum mean discrepancy $\gamma_k(P, Q)^2 = 2(S_k(Q, P) - S_k(P, P))$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mmdSq (k : X → X → ℝ) (P Q : Measure X) : ℝ :=
   2 * (expectedKernelScore k Q P - expectedKernelScore k P P)
 
 /-- Maximum mean discrepancy $\gamma_k(P, Q) = \sqrt{2(S_k(Q, P) - S_k(P, P))}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mmd (k : X → X → ℝ) (P Q : Measure X) : ℝ :=
   Real.sqrt (mmdSq k P Q)
 
@@ -552,11 +565,13 @@ variable {X : Type*} [MeasurableSpace X]
 
 /-- Domain $\mathcal{M}^k(X) := \{\mu \in \mathcal{M}(X) \mid \int_X \sqrt{k(x,x)}\,d|\mu|(x)
 < \infty\}$ of finite signed measures for which the kernel mean embedding is defined. -/
+@[expose, nolint defsWithUnderscore]
 def KernelIntegrableMeasures (k : X → X → ℝ) : Set (SignedMeasure X) :=
   {μ | Integrable (fun x ↦ Real.sqrt (max 0 (k x x))) (totalVarMeasure μ)}
 
 /-- Domain $\mathcal{M}_1^k(X) := \mathcal{M}^k(X) \cap \mathcal{M}_1(X)$ of probability measures
 with finite $\sqrt{k(x,x)}$ moment. -/
+@[expose, nolint defsWithUnderscore]
 def KernelIntegrableProbMeasures (k : X → X → ℝ) : Set (Measure X) :=
   {P | IsProbabilityMeasure P ∧ Integrable (fun x ↦ Real.sqrt (max 0 (k x x))) P}
 
@@ -575,6 +590,7 @@ theorem kernelIntegrableMeasures_eq_univ_of_bounded {k : X → X → ℝ}
 (ISPD) with respect to $\mathcal{M} \subseteq \mathcal{M}^k(X)$ if
 $\|\mu\|_{H_k}^2 = \int_X \int_X k(x, x')\,d\mu(x')\,d\mu(x) > 0$ for all
 $\mu \in \mathcal{M} \setminus \{0\}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsIntegrallyStrictlyPosDef (k : X → X → ℝ) (ℳ : Set (SignedMeasure X)) : Prop :=
   ∀ μ ∈ ℳ, μ ≠ 0 → 0 < signedDoubleIntegral μ k
 
@@ -593,6 +609,7 @@ theorem isIntegrallyStrictlyPosDef_iff_norm_pos {k : X → X → ℝ} (hk : Matr
 
 /-- A positive-semidefinite kernel $k$ on $X$ is *characteristic* if its kernel mean embedding
 $\Phi_k$ restricted to $\mathcal{M}_1^k(X)$ is injective. -/
+@[expose, nolint defsWithUnderscore]
 def IsCharacteristicKernel {k : X → X → ℝ} (hk : Matrix.PosSemidef k) : Prop :=
   ∀ P ∈ KernelIntegrableProbMeasures k, ∀ Q ∈ KernelIntegrableProbMeasures k,
     hk.kernelMeanEmbedding P = hk.kernelMeanEmbedding Q → P = Q
@@ -665,7 +682,7 @@ section MixtureLemma
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-- **Lemma 2.1 (`\label{lem:mixlemma}`, norm identity)**:
+/-- **Lemma 2.1 (norm identity)**:
 For a finite measure $\nu$ on $\mathbb{R}$ and a jointly measurable, uniformly bounded family
 $(k_\theta)_{\theta \in \mathbb{R}}$ of kernels on $X$, the integrated kernel
 $k(x, y) := \int_\mathbb{R} k_\theta(x, y)\,d\nu(\theta)$ satisfies
@@ -799,7 +816,7 @@ theorem posSemidef_integralKernel
     have hθ := (TauCeti.posSemidef_iff_finite_sum.mp (hpsd θ)).2 v c
     simpa [RCLike.star_def, conj_trivial] using hθ
 
-/-- **Lemma 2.1 (`\label{lem:mixlemma}`, ISPD inheritance)**:
+/-- **Lemma 2.1 (ISPD inheritance)**:
 If there is a set $A \subseteq \mathbb{R}$ with $\nu(A) > 0$ such that $k_\theta$ is integrally
 strictly positive definite with respect to $\mathcal{M} \subseteq \mathcal{M}(X)$ for all
 $\theta \in A$, then $k = \int_\mathbb{R} k_\theta\,d\nu(\theta)$ is integrally strictly positive
@@ -845,7 +862,7 @@ theorem isIntegrallyStrictlyPosDef_integralKernel
     exact lt_of_lt_of_le hνA (measure_mono hsub)
   exact lt_of_lt_of_le h_set_pos h_le
 
-/-- **Lemma 2.1 (`\label{lem:mixlemma}`, injective KME corollary)**:
+/-- **Lemma 2.1 (injective KME corollary)**:
 If $\nu \ne 0$ and every $k_\theta$ has an injective kernel mean embedding on $\mathcal{M}(X)$,
 then so does $k = \int_\mathbb{R} k_\theta\,d\nu(\theta)$. -/
 theorem isIntegrallyStrictlyPosDef_univ_integralKernel
@@ -859,7 +876,7 @@ theorem isIntegrallyStrictlyPosDef_univ_integralKernel
   isIntegrallyStrictlyPosDef_integralKernel ν hmeas hbdd hnonneg_energy
     (pos_iff_ne_zero.mpr hν_ne) (fun θ _ ↦ hispd θ)
 
-/-- **Lemma 2.1 (`\label{lem:mixlemma}`, characteristic kernel corollary)**:
+/-- **Lemma 2.1 (characteristic kernel corollary)**:
 If $\nu \ne 0$ and every $k_\theta$ is characteristic, then
 $k = \int_\mathbb{R} k_\theta\,d\nu(\theta)$ is characteristic. -/
 theorem isCharacteristicKernel_integralKernel
@@ -902,12 +919,14 @@ section LaplaceKernelProfiles
 agreeing on $[0, \infty)$ with the Laplace transform
 $\varphi(t) = \int_{[0, \infty)} e^{-x t}\,d\nu(x)$ of a finite Borel measure $\nu$ on
 $[0, \infty)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsLaplaceKernelProfile (φ : ℝ → ℝ) : Prop :=
   ∃ ν : Measure ℝ≥0, IsFiniteMeasure ν ∧ ∀ t : ℝ, 0 ≤ t → φ t = TauCeti.laplaceTransform ν t
 
 /-- Class $\Phi_\infty^+$: functions $\varphi \in \Phi_\infty$ whose
 representing measure $\nu$ on $[0, \infty)$ is not concentrated at $\{0\}$
 ($\nu((0, \infty)) \ne 0$). -/
+@[expose, nolint defsWithUnderscore]
 def IsStrictLaplaceKernelProfile (φ : ℝ → ℝ) : Prop :=
   ∃ ν : Measure ℝ≥0, IsFiniteMeasure ν ∧ ν (Set.Ioi 0) ≠ 0 ∧
     ∀ t : ℝ, 0 ≤ t → φ t = TauCeti.laplaceTransform ν t

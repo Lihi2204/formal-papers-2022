@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Gabriel Farcas, Benjamin
    Peherstorfer, Tobias Neckel, Frank Jenko, Hans-Joachim Bungartz, "Context-aware learning of
    hierarchies of low-fidelity models for multi-fidelity uncertainty quantification",
-   arXiv:2211.10835, https://arxiv.org/abs/2211.10835. Original paper copyright (c) 2022 the
+   arXiv:2211.10835v1, https://arxiv.org/abs/2211.10835. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,6 +15,7 @@ public import Mathlib.GroupTheory.Perm.Basic
 public import Papers.arxiv_2211_10835.RateFunctions
 public import Papers.arxiv_2211_10835.StaticMFMC
 
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
@@ -22,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 This module formalizes the sequential multi-model context-aware multi-fidelity Monte Carlo
 (CA-MFMC) optimization theory, model-reordering invariance, empirical replicate MSE, and concrete
-numerical experiment parameter verifications from Farcas et al. (`arXiv:2211.10835`) in Lean with
+numerical experiment parameter verifications from Farcas et al. (`arXiv:2211.10835v1`) in Lean with
 standard Lean axioms:
 
 1. **Remaining Budget and Accumulated Residual**:
@@ -36,9 +37,11 @@ standard Lean axioms:
    (`counterexample_lemma1_pk_index_typo`) documenting the index typo in the source definition of
    $p_{k-1}$.
 3. **Sequential Multi-Model Objective and Existence/Uniqueness/Boundedness (Propositions 3--4)**:
-   Stage-$j$ objective `caMFMCObjSeq`, single-stage and multi-stage unique global minimizer
-   theorems (`prop_MultiCAMFMC_step`, `prop_MultiCAMFMC`), and budget-independent upper bounds
-   $n_j^* \le \max(1, \bar{n}_j)$ (`prop_BoundMulti_step`, `prop_BoundMulti`).
+   Stage-$j$ objective `caMFMCObjSeq`, recursively coupled sequential minimizers
+   `caMFMCSeqMinimizer`, single-stage and coupled multi-stage unique global minimizer theorems
+   (`prop_MultiCAMFMC_step`, `prop_MultiCAMFMC`), and budget-independent upper bounds
+   (`prop_BoundMulti_step`, `prop_BoundMulti`, proving uniform $p$-independence across varying
+   budgets $p$).
 4. **Hierarchy Ordering and Model Swapping (Remark 2)**:
    Identification of `caMFMCMSE` with `mfmcOptimalMSE` and optimal MFMC sample variance under
    `MFMCHierarchyOrdered` (`caMFMCMSE_eq_mfmcOptimalMSE_of_ordered`), together with permutation
@@ -48,7 +51,8 @@ standard Lean axioms:
    Replicate MSE `empiricalReplicateMSE` and verified rate-function, concavity, and
    second-derivative strict-positivity properties for the 2-model Thermal Block
    (RB + $\varepsilon$-SVR) and 3-model ASDEX Upgrade (coarse-grid + sparse grid + deep neural
-   network) experiments.
+   network) experiments, covering both the Section 4.2.6 swapped/printed formulations and the
+   canonical Eq. (3.13) formulation.
 
 ## Main declarations
 
@@ -57,33 +61,32 @@ standard Lean axioms:
 * `Papers.arxiv_2211_10835.sq_sum_range_le_mul_sum_sq`,
   `Papers.arxiv_2211_10835.lm_BoundMSEMulti`,
   `Papers.arxiv_2211_10835.counterexample_lemma1_pk_index_typo`.
-* `Papers.arxiv_2211_10835.caMFMCObjSeq`, `Papers.arxiv_2211_10835.prop_MultiCAMFMC_step`,
-  `Papers.arxiv_2211_10835.prop_MultiCAMFMC`, `Papers.arxiv_2211_10835.prop_BoundMulti_step`,
-  `Papers.arxiv_2211_10835.prop_BoundMulti`.
+* `Papers.arxiv_2211_10835.caMFMCObjSeq`, `Papers.arxiv_2211_10835.caMFMCSeqMinimizer`,
+  `Papers.arxiv_2211_10835.prop_MultiCAMFMC_step`, `Papers.arxiv_2211_10835.prop_MultiCAMFMC`,
+  `Papers.arxiv_2211_10835.prop_BoundMulti_step`, `Papers.arxiv_2211_10835.prop_BoundMulti`.
 * `Papers.arxiv_2211_10835.caMFMCMSE_eq_mfmcOptimalMSE_of_ordered`,
   `Papers.arxiv_2211_10835.remark2_reordered_caMFMCMSE_eq_mfmcOptimalMSE`.
 * `Papers.arxiv_2211_10835.empiricalReplicateMSE`,
   `Papers.arxiv_2211_10835.tb_svr_extraStrictConvex_on_Icc`,
   `Papers.arxiv_2211_10835.aug_sg_strictConvex_on_Ioi`,
-  `Papers.arxiv_2211_10835.aug_dnn_extraStrictConvex_on_Icc`.
+  `Papers.arxiv_2211_10835.aug_dnn_extraStrictConvex_on_Icc`,
+  `Papers.arxiv_2211_10835.aug_dnn_printed_extraStrictConvex_on_Icc`,
+  `Papers.arxiv_2211_10835.aug_dnn_canonical_extraStrictConvex_on_Icc`.
 
 ## Source correspondence
 
-* `\label{eq:PK-1Kappa}`: `caMFMCRemainingBudget`, `caMFMCAccumResidual`.
-* `\label{lm:BoundMSEMulti}`, `\label{eq:camfmc_ND_mse_upper_bound_rates}`:
-  `sq_sum_range_le_mul_sum_sq`, `lm_BoundMSEMulti`.
-* `\label{eq:CAMFMC:ObjJ}`: `caMFMCObjSeq`.
-* `\label{prop:MultiCAMFMC}`, `\label{eq:ExtraStrictConvex}`: `prop_MultiCAMFMC_step`,
-  `prop_MultiCAMFMC`.
-* `\label{prop:BoundMulti}`: `prop_BoundMulti_step`, `prop_BoundMulti`.
-* `\label{rmk:model_swap}`: `caMFMCMSE_eq_mfmcOptimalMSE_of_ordered`,
+* Eq. (3.12): `caMFMCRemainingBudget`, `caMFMCAccumResidual`.
+* Lemma 1, Eq. (3.11): `sq_sum_range_le_mul_sum_sq`, `lm_BoundMSEMulti`.
+* Eq. (3.13): `caMFMCObjSeq`.
+* Proposition 3, Eq. (3.14): `caMFMCSeqMinimizer`, `prop_MultiCAMFMC_step`, `prop_MultiCAMFMC`.
+* Proposition 4: `prop_BoundMulti_step`, `prop_BoundMulti`.
+* Remark 2: `caMFMCMSE_eq_mfmcOptimalMSE_of_ordered`,
   `caMFMCRemainingBudget_perm_eq`, `mfmcCost_perm_eq`,
   `remark2_reordered_caMFMCMSE_eq_mfmcOptimalMSE`.
-* `\label{eq:mse_replicates}`,
-  `\label{subsubsec:TB_sequentially_adding_second_lo_fi_model}`: `empiricalReplicateMSE`,
-  `tb_svr_extraStrictConvex_on_Icc`.
-* `\label{tab:AUG_SG_rate_constants}`,
-  `\label{subsec:test_case_2}`: `aug_sg_strictConvex_on_Ioi`, `aug_dnn_extraStrictConvex_on_Icc`.
+* Eq. (4.3), Section 4.1.5: `empiricalReplicateMSE`, `tb_svr_extraStrictConvex_on_Icc`.
+* Table 5, Section 4.2, Section 4.2.6: `aug_sg_strictConvex_on_Ioi`,
+  `aug_dnn_extraStrictConvex_on_Icc`, `aug_dnn_printed_extraStrictConvex_on_Icc`,
+  `aug_dnn_canonical_extraStrictConvex_on_Icc`.
 
 ## Formalization Notes
 
@@ -94,12 +97,20 @@ standard Lean axioms:
   whereas the intended definition $p_{k-1} = p - \sum_{j=1}^{k-1} n_j$ gives $p_1 - n_2 = 4 > 0$
   and validates `lm_BoundMSEMulti`.
 * In Section 4.1.5, the text swaps
-  the symbols $\kappa_1$ and $\kappa_2$ relative to `\label{eq:PK-1Kappa}` (writing
+  the symbols $\kappa_1$ and $\kappa_2$ relative to Eq. (3.12) (writing
   $\kappa_1 = c_{c,1} r_{c,1}(n_1^*)$ and $\kappa_2 = c_{a,1} r_{a,1}(n_1^*)$ while assigning the
   numerical values $2.0061 \times 10^{-5}$ to $\kappa_1$ and $2.1227 \times 10^{-4}$ to
   $\kappa_2$, and printing $\hat{c}_{a,3} = \kappa_2 c_{a,3}$ instead of $\hat{c}_{a,2}$); we use
   the numerical values $\kappa_1 = 2.0061 \times 10^{-5}$ and $\hat{c}_{a,2} = \kappa_2 c_{a,2}$
-  with $\kappa_2 = 2.1227 \times 10^{-4}$ as in `\label{fig:TB_u_h_2_SVR}`.
+  with $\kappa_2 = 2.1227 \times 10^{-4}$ as in Figure 5.
+* In Section 4.2.6, the text similarly swaps $\kappa_1$ and $\kappa_2$ relative to Eq. (3.12) and
+  Eq. (3.13), writing $h_3(n_3) = \kappa_2 + \hat{c}_{a,3} r_{a,3}(n_3) + c_{c,3} r_{c,3}(n_3)$
+  with $\kappa_2 = w_1 = 0.0849$ and $\hat{c}_{a,3} = \kappa_1 c_{a,3}$ where
+  $\kappa_1 = 1 - \rho_1^2 = 0.0018$ (note also that $\rho_1 = 0.9990$ gives
+  $1 - \rho_1^2 = 0.001999$ vs. printed $0.0018$). Since $0.0018 < 0.001999 < 0.0849$, strict
+  positivity of $h_3''$ on $[1, 24330]$ holds under all three formulations
+  (`aug_dnn_printed_extraStrictConvex_on_Icc`, `aug_dnn_extraStrictConvex_on_Icc`, and the
+  Eq. (3.13)-canonical `aug_dnn_canonical_extraStrictConvex_on_Icc`).
 -/
 
 public section
@@ -112,7 +123,7 @@ open Finset
 
 /-- Remaining sampling budget $p_m = p - \sum_{j=1}^m n_j$ after training the first $m$
 low-fidelity models. -/
-def caMFMCRemainingBudget (p : ℝ) (n : ℕ → ℝ) (m : ℕ) : ℝ :=
+@[nolint defsWithUnderscore] def caMFMCRemainingBudget (p : ℝ) (n : ℕ → ℝ) (m : ℕ) : ℝ :=
   p - ∑ j ∈ Icc 1 m, n j
 
 theorem caMFMCRemainingBudget_def (p : ℝ) (n : ℕ → ℝ) (m : ℕ) :
@@ -144,7 +155,7 @@ theorem caMFMCRemainingBudget_pred_sub {k : ℕ} (hk : 1 ≤ k) (p : ℝ) (n : �
 
 /-- Accumulated weighted correlation residual
 $\kappa_m = \sum_{j=0}^{m-1} w_j(n_j)(1 - \rho_{j+1}^2(n_{j+1}))$ prior to stage $m + 1$. -/
-def caMFMCAccumResidual (n : ℕ → ℝ) (w ρ : ℕ → ℝ → ℝ) (m : ℕ) : ℝ :=
+@[nolint defsWithUnderscore] def caMFMCAccumResidual (n : ℕ → ℝ) (w ρ : ℕ → ℝ → ℝ) (m : ℕ) : ℝ :=
   ∑ j ∈ range m, w j (n j) * (1 - ρ (j + 1) (n (j + 1)) ^ 2)
 
 theorem caMFMCAccumResidual_def (n : ℕ → ℝ) (w ρ : ℕ → ℝ → ℝ) (m : ℕ) :
@@ -263,7 +274,7 @@ theorem lm_BoundMSEMulti {k : ℕ} (hk : 1 ≤ k) (σ₀ p : ℝ) {n : ℕ → �
       (caMFMCAccumResidual n w ρ (k - 1) +
         w (k - 1) (n (k - 1)) * c_a k * r_a k (n k) + c_c k * r_c k (n k)) by ring]
 
-/-- **Counterexample to the literal index typo in `\label{eq:PK-1Kappa}`**: for $k = 2$,
+/-- **Counterexample to the literal index typo in Eq. (3.12)**: for $k = 2$,
 $p = 15$, $n_1 = 1$, and $n_2 = 10$, all hypotheses of Lemma 1 (`lm_BoundMSEMulti`) hold with
 positive true remaining budget $p - (n_1 + n_2) = 4 > 0$ and strictly positive `caMFMCMSE`, yet
 replacing $p_{k-1} = p - \sum_{j=1}^{k-1} n_j$ by the printed formula
@@ -377,6 +388,7 @@ theorem counterexample_lemma1_pk_index_typo :
 $$u_j(n_j; n_1, \dots, n_{j-1}) = \frac{1}{p_{j-1} - n_j}
 \left(\kappa_{j-1} + w_{j-1}(n_{j-1}) c_{a,j} r_{a,j}(n_j) + c_{c,j} r_{c,j}(n_j)\right)$$
 defined via `ratioObjective`. -/
+@[nolint defsWithUnderscore]
 noncomputable def caMFMCObjSeq (j : ℕ) (p : ℝ) (nVal : ℕ → ℝ) (w ρ : ℕ → ℝ → ℝ)
     (c_a c_c : ℕ → ℝ) (r_a r_c : ℕ → ℝ → ℝ) (nj : ℝ) : ℝ :=
   ratioObjective (caMFMCRemainingBudget p nVal (j - 1))
@@ -444,27 +456,135 @@ theorem prop_MultiCAMFMC_step {j : ℕ} {p : ℝ} {nStar : ℕ → ℝ} {w ρ : 
     (lt_of_lt_of_le zero_lt_one hnj.1)]
   exact hconv2 nj hnj
 
-/-- **Proposition 3**: across all sequential stages
-$j \in \{1, \dots, k\}$ (with $j = 1$ using $w_0(n_0^*) = 1$ and $j = 2, \dots, k$ using the
-preceding optimal training counts $n_1^*, \dots, n_{j-1}^*$), if $p_{j-1} \ge 2$ and
-`\label{eq:ExtraStrictConvex}` holds on $[1, p_{j-1} - 1]$ at each stage, then every stage
-$j \in \{1, \dots, k\}$ admits a unique global minimizer $n_j^* \in [1, p_{j-1} - 1]$ of
-$u_j(\cdot; n_1^*, \dots, n_{j-1}^*)$. -/
-theorem prop_MultiCAMFMC {k : ℕ} {p : ℝ} {nStar : ℕ → ℝ} {w ρ : ℕ → ℝ → ℝ}
+/-- Sequential stage step selecting a global minimizer on $[1, p_{j-1} - 1]$ given the prefix
+of earlier training counts. -/
+private noncomputable def seqMinStep (p : ℝ) (w ρ : ℕ → ℝ → ℝ)
+    (c_a c_c : ℕ → ℝ) (r_a r_c : ℕ → ℝ → ℝ) (j : ℕ) (prev : ℕ → ℝ) : ℝ :=
+  Classical.epsilon fun njStar ↦
+    njStar ∈ Set.Icc 1 (caMFMCRemainingBudget p prev j - 1) ∧
+    IsMinOn (caMFMCObjSeq (j + 1) p prev w ρ c_a c_c r_a r_c)
+      (Set.Icc 1 (caMFMCRemainingBudget p prev j - 1)) njStar
+
+private noncomputable def caMFMCSeqMinimizerPrefix (p : ℝ) (w ρ : ℕ → ℝ → ℝ)
+    (c_a c_c : ℕ → ℝ) (r_a r_c : ℕ → ℝ → ℝ) : ℕ → ℕ → ℝ
+  | 0 => fun _ ↦ 0
+  | j + 1 =>
+    let prev := caMFMCSeqMinimizerPrefix p w ρ c_a c_c r_a r_c j
+    Function.update prev (j + 1) (seqMinStep p w ρ c_a c_c r_a r_c j prev)
+
+/-- Recursively coupled sequential minimizer sequence $n^*$ defined by $n_0^* = 0$ and setting
+each $n_{j+1}^*$ to the global minimizer of `caMFMCObjSeq (j + 1)` on $[1, p_j - 1]$ given
+$n_0^*, \dots, n_j^*$. -/
+@[nolint defsWithUnderscore] noncomputable def caMFMCSeqMinimizer (p : ℝ) (w ρ : ℕ → ℝ → ℝ)
+    (c_a c_c : ℕ → ℝ) (r_a r_c : ℕ → ℝ → ℝ) (j : ℕ) : ℝ :=
+  caMFMCSeqMinimizerPrefix p w ρ c_a c_c r_a r_c j j
+
+/-- Base case $n_0^* = 0$ of `caMFMCSeqMinimizer`. -/
+@[simp]
+theorem caMFMCSeqMinimizer_zero (p : ℝ) (w ρ : ℕ → ℝ → ℝ)
+    (c_a c_c : ℕ → ℝ) (r_a r_c : ℕ → ℝ → ℝ) :
+    caMFMCSeqMinimizer p w ρ c_a c_c r_a r_c 0 = 0 := by rfl
+
+private lemma caMFMCSeqMinimizerPrefix_eq_of_le (p : ℝ) (w ρ : ℕ → ℝ → ℝ)
+    (c_a c_c : ℕ → ℝ) (r_a r_c : ℕ → ℝ → ℝ) {i m : ℕ} (hi : i ≤ m) :
+    caMFMCSeqMinimizerPrefix p w ρ c_a c_c r_a r_c m i =
+      caMFMCSeqMinimizer p w ρ c_a c_c r_a r_c i := by
+  induction m with
+  | zero =>
+    have hi0 : i = 0 := Nat.eq_zero_of_le_zero hi
+    subst hi0; rfl
+  | succ m ih =>
+    rcases eq_or_lt_of_le hi with rfl | hlt
+    · rfl
+    · have him : i ≤ m := Nat.lt_succ_iff.mp hlt
+      simp only [caMFMCSeqMinimizerPrefix, Function.update_of_ne (by omega : i ≠ m + 1)]
+      exact ih him
+
+private lemma caMFMCObjSeq_prefix_eq (p : ℝ) (w ρ : ℕ → ℝ → ℝ)
+    (c_a c_c : ℕ → ℝ) (r_a r_c : ℕ → ℝ → ℝ) (j : ℕ) :
+    caMFMCRemainingBudget p (caMFMCSeqMinimizerPrefix p w ρ c_a c_c r_a r_c j) j =
+      caMFMCRemainingBudget p (caMFMCSeqMinimizer p w ρ c_a c_c r_a r_c) j ∧
+    caMFMCObjSeq (j + 1) p (caMFMCSeqMinimizerPrefix p w ρ c_a c_c r_a r_c j) w ρ c_a c_c r_a r_c =
+      caMFMCObjSeq (j + 1) p (caMFMCSeqMinimizer p w ρ c_a c_c r_a r_c) w ρ c_a c_c r_a r_c := by
+  have heq : ∀ i ≤ j,
+      caMFMCSeqMinimizerPrefix p w ρ c_a c_c r_a r_c j i =
+        caMFMCSeqMinimizer p w ρ c_a c_c r_a r_c i :=
+    fun i hi ↦ caMFMCSeqMinimizerPrefix_eq_of_le p w ρ c_a c_c r_a r_c hi
+  have hbud : caMFMCRemainingBudget p (caMFMCSeqMinimizerPrefix p w ρ c_a c_c r_a r_c j) j =
+      caMFMCRemainingBudget p (caMFMCSeqMinimizer p w ρ c_a c_c r_a r_c) j := by
+    simp only [caMFMCRemainingBudget_apply]
+    congr 1
+    refine sum_congr rfl fun i hi ↦ heq i (mem_Icc.mp hi).2
+  have hres : caMFMCAccumResidual (caMFMCSeqMinimizerPrefix p w ρ c_a c_c r_a r_c j) w ρ j =
+      caMFMCAccumResidual (caMFMCSeqMinimizer p w ρ c_a c_c r_a r_c) w ρ j := by
+    simp only [caMFMCAccumResidual_apply]
+    refine sum_congr rfl fun i hi ↦ ?_
+    have hij : i < j := mem_range.mp hi
+    rw [heq i hij.le, heq (i + 1) hij]
+  refine ⟨hbud, ?_⟩
+  funext nj
+  simp only [caMFMCObjSeq_apply, Nat.add_sub_cancel]
+  rw [hbud, hres, heq j le_rfl]
+
+private lemma caMFMCSeqMinimizer_succ_eq_epsilon (p : ℝ) (w ρ : ℕ → ℝ → ℝ)
+    (c_a c_c : ℕ → ℝ) (r_a r_c : ℕ → ℝ → ℝ) (j : ℕ) :
+    let nStar := caMFMCSeqMinimizer p w ρ c_a c_c r_a r_c
+    nStar (j + 1) = Classical.epsilon fun njStar ↦
+      njStar ∈ Set.Icc 1 (caMFMCRemainingBudget p nStar j - 1) ∧
+      IsMinOn (caMFMCObjSeq (j + 1) p nStar w ρ c_a c_c r_a r_c)
+        (Set.Icc 1 (caMFMCRemainingBudget p nStar j - 1)) njStar := by
+  intro nStar
+  obtain ⟨hbud, hobj⟩ := caMFMCObjSeq_prefix_eq p w ρ c_a c_c r_a r_c j
+  change caMFMCSeqMinimizerPrefix p w ρ c_a c_c r_a r_c (j + 1) (j + 1) = _
+  simp only [caMFMCSeqMinimizerPrefix, Function.update_self, seqMinStep]
+  rw [hbud, hobj]
+
+/-- **Proposition 3**: across all sequential stages $j \in \{1, \dots, k\}$ with the recursively
+coupled minimizer sequence $n^* = \mathrm{caMFMCSeqMinimizer}$ ($n_0^* = 0$), if
+$p_{j-1} \ge 2$ and Eq. (3.14) holds on $[1, p_{j-1} - 1]$ at each stage, then every $n_j^*$
+belongs to $[1, p_{j-1} - 1]$ and is the unique global minimizer of
+$u_j(\cdot; n_1^*, \dots, n_{j-1}^*)$ on $[1, p_{j-1} - 1]$. -/
+theorem prop_MultiCAMFMC {k : ℕ} {p : ℝ} {w ρ : ℕ → ℝ → ℝ}
     {c_a c_c : ℕ → ℝ} {r_a r_c : ℕ → ℝ → ℝ}
-    (hbudget : ∀ j ∈ Icc 1 k, 2 ≤ caMFMCRemainingBudget p nStar (j - 1))
+    (hbudget : ∀ j ∈ Icc 1 k,
+      2 ≤ caMFMCRemainingBudget p (caMFMCSeqMinimizer p w ρ c_a c_c r_a r_c) (j - 1))
     (hra : ∀ j ∈ Icc 1 k, IsAccuracyRateFunction (r_a j))
     (hrc : ∀ j ∈ Icc 1 k, IsCostRateFunction (r_c j))
-    (hconv2 : ∀ j ∈ Icc 1 k, ∀ nj ∈ Set.Icc 1 (caMFMCRemainingBudget p nStar (j - 1) - 1),
-      0 < (w (j - 1) (nStar (j - 1)) * c_a j) * iteratedDeriv 2 (r_a j) nj +
-        c_c j * iteratedDeriv 2 (r_c j) nj) :
+    (hconv2 : ∀ j ∈ Icc 1 k,
+      ∀ nj ∈ Set.Icc 1
+        (caMFMCRemainingBudget p (caMFMCSeqMinimizer p w ρ c_a c_c r_a r_c) (j - 1) - 1),
+        0 < (w (j - 1) (caMFMCSeqMinimizer p w ρ c_a c_c r_a r_c (j - 1)) * c_a j) *
+            iteratedDeriv 2 (r_a j) nj +
+          c_c j * iteratedDeriv 2 (r_c j) nj) :
+    let nStar := caMFMCSeqMinimizer p w ρ c_a c_c r_a r_c
+    nStar 0 = 0 ∧
     ∀ j ∈ Icc 1 k,
-      ∃! njStar, njStar ∈ Set.Icc 1 (caMFMCRemainingBudget p nStar (j - 1) - 1) ∧
+      nStar j ∈ Set.Icc 1 (caMFMCRemainingBudget p nStar (j - 1) - 1) ∧
+      IsMinOn (caMFMCObjSeq j p nStar w ρ c_a c_c r_a r_c)
+        (Set.Icc 1 (caMFMCRemainingBudget p nStar (j - 1) - 1)) (nStar j) ∧
+      ∀ y ∈ Set.Icc 1 (caMFMCRemainingBudget p nStar (j - 1) - 1),
         IsMinOn (caMFMCObjSeq j p nStar w ρ c_a c_c r_a r_c)
-          (Set.Icc 1 (caMFMCRemainingBudget p nStar (j - 1) - 1)) njStar :=
-  fun j hj ↦ prop_MultiCAMFMC_step (hbudget j hj) (hra j hj) (hrc j hj) (hconv2 j hj)
+          (Set.Icc 1 (caMFMCRemainingBudget p nStar (j - 1) - 1)) y → y = nStar j := by
+  intro nStar
+  refine ⟨caMFMCSeqMinimizer_zero p w ρ c_a c_c r_a r_c, fun j hj ↦ ?_⟩
+  have hj1 : 1 ≤ j := (mem_Icc.mp hj).1
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : j ≠ 0)
+  obtain ⟨nj₀, hnj₀, huniq⟩ := prop_MultiCAMFMC_step (w := w) (ρ := ρ)
+    (hbudget (m + 1) hj) (hra (m + 1) hj) (hrc (m + 1) hj) (hconv2 (m + 1) hj)
+  simp only [Nat.add_sub_cancel] at hnj₀ huniq ⊢
+  have hspec := Classical.epsilon_spec (p := fun njStar ↦
+    njStar ∈ Set.Icc 1 (caMFMCRemainingBudget p nStar m - 1) ∧
+    IsMinOn (caMFMCObjSeq (m + 1) p nStar w ρ c_a c_c r_a r_c)
+      (Set.Icc 1 (caMFMCRemainingBudget p nStar m - 1)) njStar) ⟨nj₀, hnj₀⟩
+  have hspec' : nStar (m + 1) ∈ Set.Icc 1 (caMFMCRemainingBudget p nStar m - 1) ∧
+      IsMinOn (caMFMCObjSeq (m + 1) p nStar w ρ c_a c_c r_a r_c)
+        (Set.Icc 1 (caMFMCRemainingBudget p nStar m - 1)) (nStar (m + 1)) := by
+    dsimp [nStar]
+    rw [caMFMCSeqMinimizer_succ_eq_epsilon p w ρ c_a c_c r_a r_c m]; exact hspec
+  refine ⟨hspec'.1, hspec'.2, fun y hy_mem hy_min ↦ ?_⟩
+  exact (huniq y ⟨hy_mem, hy_min⟩).trans (huniq (nStar (m + 1)) hspec').symm
 
-/-- **Single-stage Proposition 4**: when `\label{eq:ExtraStrictConvex}`
+/-- **Single-stage Proposition 4**: when Eq. (3.14)
 holds on $(0, \infty)$ at stage $j$ and $\bar{n}_j \in (0, \infty)$ satisfies
 $\hat{c}_{a,j} r_{a,j}'(\bar{n}_j) + c_{c,j} r_{c,j}'(\bar{n}_j) = 0$, the stationary point
 $\bar{n}_j$ is unique in $(0, \infty)$ and the unique global minimizer $n_j^* \in [1, p_{j-1} - 1]$
@@ -515,49 +635,245 @@ theorem prop_BoundMulti_step {j : ℕ} {p : ℝ} {nStar : ℕ → ℝ} {w ρ : �
     rw [deriv_comb _ _ _ hra.contDiffOn hrc.contDiffOn hy_pos]
     exact hy_stat
 
-/-- **Proposition 4**: when `\label{eq:ExtraStrictConvex}` holds on
-$(0, \infty)$ for every stage $j \in \{1, \dots, k\}$ and each stage admits a stationary point
-$\bar{n}_j \in (0, \infty)$, each $\bar{n}_j$ is unique and every sequential minimizer
-$n_j^* \in [1, p_{j-1} - 1]$ satisfies the budget-independent bound
-$n_j^* \le \max(1, \bar{n}_j)$. -/
-theorem prop_BoundMulti {k : ℕ} {p : ℝ} {nStar nBar : ℕ → ℝ} {w ρ : ℕ → ℝ → ℝ}
+private lemma exists_pos_comb_deriv_pos_of_lower_bound {r_a r_c : ℝ → ℝ}
+    (hra : IsAccuracyRateFunction r_a) {A c_c x₀ δ : ℝ}
+    (hA : 0 < A) (hx₀ : 0 < x₀) (hδ : 0 < δ)
+    (hc_deriv : ∀ x, x₀ ≤ x → δ ≤ c_c * deriv r_c x) :
+    ∃ M, x₀ ≤ M ∧ 0 < A * deriv r_a M + c_c * deriv r_c M := by
+  obtain ⟨N, hN⟩ := exists_nat_gt (A * r_a x₀ / δ)
+  have htel : ∀ M : ℕ, ∑ i ∈ range M,
+      (r_a (x₀ + (i : ℝ)) - r_a (x₀ + ((i + 1 : ℕ) : ℝ))) = r_a x₀ - r_a (x₀ + (M : ℝ)) := by
+    intro M; induction M with
+    | zero => simp
+    | succ m ih => rw [sum_range_succ, ih]; push_cast; ring
+  have hsum_lt : ∑ i ∈ range N, (r_a (x₀ + (i : ℝ)) - r_a (x₀ + ((i + 1 : ℕ) : ℝ))) <
+      r_a x₀ := by
+    rw [htel N]
+    linarith [hra.pos (by positivity : 0 < x₀ + (N : ℝ))]
+  have hnot_all : ¬ ∀ i ∈ range N,
+      δ / A ≤ r_a (x₀ + (i : ℝ)) - r_a (x₀ + ((i + 1 : ℕ) : ℝ)) := by
+    intro hall
+    have hsum_ge : (N : ℝ) * (δ / A) ≤
+        ∑ i ∈ range N, (r_a (x₀ + (i : ℝ)) - r_a (x₀ + ((i + 1 : ℕ) : ℝ))) := by
+      calc (N : ℝ) * (δ / A) = ∑ _i ∈ range N, (δ / A) := by
+            rw [sum_const, card_range, nsmul_eq_mul]
+        _ ≤ _ := sum_le_sum hall
+    have hmul := (div_lt_iff₀ hδ).mp hN
+    have hge_ra : r_a x₀ < (N : ℝ) * (δ / A) := by
+      calc r_a x₀ = (A * r_a x₀) / A := by field_simp [hA.ne']
+        _ < ((N : ℝ) * δ) / A := div_lt_div_of_pos_right hmul hA
+        _ = (N : ℝ) * (δ / A) := by ring
+    linarith
+  push Not at hnot_all
+  obtain ⟨i, _, hi_lt⟩ := hnot_all
+  set a : ℝ := x₀ + (i : ℝ)
+  set b : ℝ := x₀ + ((i + 1 : ℕ) : ℝ)
+  have hab : a < b := by dsimp [a, b]; push_cast; linarith
+  have ha_pos : 0 < a := by dsimp [a]; positivity
+  have hsub_Icc : Set.Icc a b ⊆ Set.Ioi 0 := fun x hx ↦ lt_of_lt_of_le ha_pos hx.1
+  obtain ⟨M, hM_mem, hM_eq⟩ := exists_deriv_eq_slope r_a hab (hra.continuousOn.mono hsub_Icc)
+    (hra.differentiableOn.mono fun x hx ↦ ha_pos.trans hx.1)
+  have hba : b - a = 1 := by dsimp [a, b]; push_cast; ring
+  have hM_ge : x₀ ≤ M := (by dsimp [a]; linarith [Nat.cast_nonneg (α := ℝ) i] : x₀ ≤ a).trans
+    hM_mem.1.le
+  have hderiv_gt : -(δ / A) < deriv r_a M := by rw [hM_eq, hba, div_one]; linarith
+  have hA_mul : -δ < A * deriv r_a M := by
+    have hmul := mul_lt_mul_of_pos_left hderiv_gt hA
+    rwa [mul_neg, mul_div_cancel₀ _ hA.ne'] at hmul
+  exact ⟨M, hM_ge, by linarith [hc_deriv M hM_ge]⟩
+
+private lemma comb_deriv_strictMonoOn {A c : ℝ} {r_a r_c : ℝ → ℝ}
+    (hra : IsAccuracyRateFunction r_a) (hrc : IsCostRateFunction r_c)
+    (h2 : ∀ x ∈ Set.Ioi (0 : ℝ), 0 < A * iteratedDeriv 2 r_a x + c * iteratedDeriv 2 r_c x) :
+    StrictMonoOn (fun x ↦ A * deriv r_a x + c * deriv r_c x) (Set.Ioi 0) := by
+  have hmono := strictMonoOn_deriv_of_iteratedDeriv_two_pos
+    (contDiffOn_two_comb 0 A c hra.contDiffOn hrc.contDiffOn) fun x hx ↦ by
+    rw [iteratedDeriv_two_comb 0 A c hra.contDiffOn hrc.contDiffOn hx]; exact h2 x hx
+  intro x hx y hy hxy
+  have hx' := deriv_comb 0 A c hra.contDiffOn hrc.contDiffOn hx
+  have hy' := deriv_comb 0 A c hra.contDiffOn hrc.contDiffOn hy
+  linarith [hmono hx hy hxy]
+
+/-- **Proposition 4**: under Assumptions 1--2, across all feasible budgets $p$ at which
+Eq. (3.14) holds on $(0, \infty)$ and each sequential stage admits a stationary point
+$\bar{n}_j(p) \in (0, \infty)$, there exist budget-independent upper bounds
+$\bar{n}_1^*, \dots, \bar{n}_k^*$ such that the coupled sequential minimizers
+$n^*(p) = \mathrm{caMFMCSeqMinimizer}\,p$ satisfy $n_j^*(p) \le \bar{n}_j^*$ uniformly for all
+such budgets $p$ and all stages $j \in \{1, \dots, k\}$. -/
+theorem prop_BoundMulti {k : ℕ} {w ρ : ℕ → ℝ → ℝ}
     {c_a c_c : ℕ → ℝ} {r_a r_c : ℕ → ℝ → ℝ}
-    (hw₀ : w 0 (nStar 0) = 1)
-    (hw_pos : ∀ j ∈ Icc 1 (k - 1), 0 < w j (nStar j))
-    (hρ_le_one : ∀ j ∈ Icc 1 (k - 1), ρ j (nStar j) ^ 2 ≤ 1)
-    (hbudget : ∀ j ∈ Icc 1 k, 2 ≤ caMFMCRemainingBudget p nStar (j - 1))
-    (hca : ∀ j ∈ Icc 1 k, 0 < c_a j) (hcc : ∀ j ∈ Icc 1 k, 0 < c_c j)
+    (hw₀ : w 0 0 = 1)
+    (hw_pos : ∀ j ∈ Icc 1 (k - 1), ∀ x ∈ Set.Ici (1 : ℝ), 0 < w j x)
+    (hρ_le_one : ∀ j ∈ Icc 1 (k - 1), ∀ x ∈ Set.Ici (1 : ℝ), ρ j x ^ 2 ≤ 1)
+    (hca : ∀ j ∈ Icc 1 k, 0 < c_a j)
     (hra : ∀ j ∈ Icc 1 k, IsAccuracyRateFunction (r_a j))
-    (hrc : ∀ j ∈ Icc 1 k, IsCostRateFunction (r_c j))
-    (hconv2 : ∀ j ∈ Icc 1 k, ∀ nj ∈ Set.Ioi (0 : ℝ),
-      0 < (w (j - 1) (nStar (j - 1)) * c_a j) * iteratedDeriv 2 (r_a j) nj +
-        c_c j * iteratedDeriv 2 (r_c j) nj)
-    (hnBar : ∀ j ∈ Icc 1 k, nBar j ∈ Set.Ioi (0 : ℝ))
-    (hstat : ∀ j ∈ Icc 1 k,
-      (w (j - 1) (nStar (j - 1)) * c_a j) * deriv (r_a j) (nBar j) +
-        c_c j * deriv (r_c j) (nBar j) = 0) :
-    ∀ j ∈ Icc 1 k,
-      (∃! x, x ∈ Set.Ioi (0 : ℝ) ∧
-          (w (j - 1) (nStar (j - 1)) * c_a j) * deriv (r_a j) x +
-            c_c j * deriv (r_c j) x = 0) ∧
-        ∃! njStar, njStar ∈ Set.Icc 1 (caMFMCRemainingBudget p nStar (j - 1) - 1) ∧
-          IsMinOn (caMFMCObjSeq j p nStar w ρ c_a c_c r_a r_c)
-            (Set.Icc 1 (caMFMCRemainingBudget p nStar (j - 1) - 1)) njStar ∧
-          njStar ≤ max 1 (nBar j) := by
-  intro j hj
-  have hj_b := mem_Icc.mp hj
-  have hw_prev : 0 < w (j - 1) (nStar (j - 1)) := by
-    rcases eq_or_lt_of_le hj_b.1 with h1 | hgt
-    · rw [← h1, Nat.sub_self, hw₀]; exact zero_lt_one
-    · exact hw_pos (j - 1) (mem_Icc.mpr ⟨by omega, by omega⟩)
-  have hκ : 0 ≤ caMFMCAccumResidual nStar w ρ (j - 1) := by
+    (hcost : ∀ j ∈ Icc 1 k, SatisfiesCostRateBound (w j) (c_c j) (r_c j)) :
+    let nStar := fun p ↦ caMFMCSeqMinimizer p w ρ c_a c_c r_a r_c
+    ∃ nBarStar : ℕ → ℝ,
+      ∀ p : ℝ,
+        (∀ j ∈ Icc 1 k, 2 ≤ caMFMCRemainingBudget p (nStar p) (j - 1)) →
+        (∀ j ∈ Icc 1 k, ∀ nj ∈ Set.Ioi (0 : ℝ),
+          0 < (w (j - 1) (nStar p (j - 1)) * c_a j) * iteratedDeriv 2 (r_a j) nj +
+            c_c j * iteratedDeriv 2 (r_c j) nj) →
+        (∀ j ∈ Icc 1 k, ∃ nBar_j ∈ Set.Ioi (0 : ℝ),
+          (w (j - 1) (nStar p (j - 1)) * c_a j) * deriv (r_a j) nBar_j +
+            c_c j * deriv (r_c j) nBar_j = 0) →
+        ∀ j ∈ Icc 1 k,
+          (∃! x, x ∈ Set.Ioi (0 : ℝ) ∧
+            (w (j - 1) (nStar p (j - 1)) * c_a j) * deriv (r_a j) x +
+              c_c j * deriv (r_c j) x = 0) ∧
+          nStar p j ∈ Set.Icc 1 (caMFMCRemainingBudget p (nStar p) (j - 1) - 1) ∧
+          IsMinOn (caMFMCObjSeq j p (nStar p) w ρ c_a c_c r_a r_c)
+            (Set.Icc 1 (caMFMCRemainingBudget p (nStar p) (j - 1) - 1)) (nStar p j) ∧
+          (∀ y ∈ Set.Icc 1 (caMFMCRemainingBudget p (nStar p) (j - 1) - 1),
+            IsMinOn (caMFMCObjSeq j p (nStar p) w ρ c_a c_c r_a r_c)
+              (Set.Icc 1 (caMFMCRemainingBudget p (nStar p) (j - 1) - 1)) y → y = nStar p j) ∧
+          nStar p j ≤ nBarStar j := by
+  intro nStar
+  let Admissible : ℝ → Prop := fun p ↦
+    (∀ j ∈ Icc 1 k, 2 ≤ caMFMCRemainingBudget p (nStar p) (j - 1)) ∧
+    (∀ j ∈ Icc 1 k, ∀ nj ∈ Set.Ioi (0 : ℝ),
+      0 < (w (j - 1) (nStar p (j - 1)) * c_a j) * iteratedDeriv 2 (r_a j) nj +
+        c_c j * iteratedDeriv 2 (r_c j) nj) ∧
+    (∀ j ∈ Icc 1 k, ∃ nBar_j ∈ Set.Ioi (0 : ℝ),
+      (w (j - 1) (nStar p (j - 1)) * c_a j) * deriv (r_a j) nBar_j +
+        c_c j * deriv (r_c j) nBar_j = 0)
+  have hmin_props : ∀ p, Admissible p → ∀ j ∈ Icc 1 k,
+      nStar p j ∈ Set.Icc 1 (caMFMCRemainingBudget p (nStar p) (j - 1) - 1) ∧
+      IsMinOn (caMFMCObjSeq j p (nStar p) w ρ c_a c_c r_a r_c)
+        (Set.Icc 1 (caMFMCRemainingBudget p (nStar p) (j - 1) - 1)) (nStar p j) ∧
+      (∀ y ∈ Set.Icc 1 (caMFMCRemainingBudget p (nStar p) (j - 1) - 1),
+        IsMinOn (caMFMCObjSeq j p (nStar p) w ρ c_a c_c r_a r_c)
+          (Set.Icc 1 (caMFMCRemainingBudget p (nStar p) (j - 1) - 1)) y → y = nStar p j) :=
+    fun p ⟨hp_bud, hp_conv, _⟩ j hj ↦ (prop_MultiCAMFMC hp_bud hra
+      (fun i hi ↦ (hcost i hi).isCostRateFunction)
+      (fun i hi nj hnj ↦ hp_conv i hi nj (lt_of_lt_of_le zero_lt_one hnj.1))).2 j hj
+  have hw_prev_pos : ∀ p, Admissible p → ∀ j ∈ Icc 1 k, 0 < w (j - 1) (nStar p (j - 1)) := by
+    intro p hp j hj; have hjb := mem_Icc.mp hj
+    rcases eq_or_lt_of_le hjb.1 with h1 | hgt
+    · rw [← h1, Nat.sub_self]; dsimp [nStar]; rw [caMFMCSeqMinimizer_zero, hw₀]; exact zero_lt_one
+    · exact hw_pos (j - 1) (mem_Icc.mpr ⟨by omega, by omega⟩) (nStar p (j - 1))
+        (hmin_props p hp (j - 1) (mem_Icc.mpr ⟨by omega, by omega⟩)).1.1
+  have hκ_nonneg : ∀ p, Admissible p → ∀ j ∈ Icc 1 k,
+      0 ≤ caMFMCAccumResidual (nStar p) w ρ (j - 1) := by
+    intro p hp j hj; have hjb := mem_Icc.mp hj
     refine caMFMCAccumResidual_nonneg (fun i hi ↦ ?_) (fun i hi ↦ ?_)
     · rcases eq_or_ne i 0 with rfl | hi0
-      · rw [hw₀]; exact zero_le_one
-      · exact (hw_pos i (mem_Icc.mpr ⟨by omega, by omega⟩)).le
-    · exact hρ_le_one (i + 1) (mem_Icc.mpr ⟨by omega, by omega⟩)
-  exact prop_BoundMulti_step (hbudget j hj) hκ hw_prev (hca j hj) (hcc j hj)
-    (hra j hj) (hrc j hj) (hconv2 j hj) (hnBar j hj) (hstat j hj)
+      · dsimp [nStar]; rw [caMFMCSeqMinimizer_zero, hw₀]; exact zero_le_one
+      · exact (hw_pos i (mem_Icc.mpr ⟨by omega, by omega⟩) (nStar p i)
+          (hmin_props p hp i (mem_Icc.mpr ⟨by omega, by omega⟩)).1.1).le
+    · exact hρ_le_one (i + 1) (mem_Icc.mpr ⟨by omega, by omega⟩) (nStar p (i + 1))
+        (hmin_props p hp (i + 1) (mem_Icc.mpr ⟨by omega, by omega⟩)).1.1
+  by_cases hexP : ∃ p₀, Admissible p₀
+  · obtain ⟨p₀, hp₀⟩ := hexP
+    have hbounds_up_to : ∀ m : ℕ, m ≤ k →
+        ∃ B : ℕ → ℝ, (∀ j ∈ Icc 1 m, 1 ≤ B j) ∧
+          ∀ p, Admissible p → ∀ j ∈ Icc 1 m, nStar p j ≤ B j := by
+      intro m; induction m with
+      | zero =>
+        intro _; refine ⟨fun _ ↦ 1, fun j hj ↦ ?_, fun _ _ j hj ↦ ?_⟩
+        · have := mem_Icc.mp hj; omega
+        · have := mem_Icc.mp hj; omega
+      | succ m ih =>
+        intro hm; obtain ⟨B, hB_ge, hB_le⟩ := ih (by omega)
+        have hm1_mem : m + 1 ∈ Icc 1 k := mem_Icc.mpr ⟨by omega, hm⟩
+        let W : ℝ := if m = 0 then 1 else c_c m * r_c m (B m)
+        have hW_pos : 0 < W := by
+          rcases eq_or_ne m 0 with rfl | hm0
+          · simp [W]
+          · have hm_mem : m ∈ Icc 1 k := mem_Icc.mpr ⟨by omega, by omega⟩
+            have hBm_pos : 0 < B m :=
+              lt_of_lt_of_le zero_lt_one (hB_ge m (mem_Icc.mpr ⟨by omega, le_rfl⟩))
+            dsimp [W]; rw [ite_eq_right_iff.mpr fun h ↦ absurd h hm0]
+            exact mul_pos (hcost m hm_mem).c_pos ((hcost m hm_mem).isCostRateFunction.pos hBm_pos)
+        have hw_le_W : ∀ p, Admissible p → w m (nStar p m) ≤ W := by
+          intro p hp; rcases eq_or_ne m 0 with rfl | hm0
+          · dsimp [W, nStar]; rw [caMFMCSeqMinimizer_zero, hw₀]
+          · have hm_mem : m ∈ Icc 1 k := mem_Icc.mpr ⟨by omega, by omega⟩
+            have hpos_n : 0 < nStar p m := lt_of_lt_of_le zero_lt_one (hmin_props p hp m hm_mem).1.1
+            have hle_B : nStar p m ≤ B m := hB_le p hp m (mem_Icc.mpr ⟨by omega, le_rfl⟩)
+            have hcost_m := hcost m hm_mem
+            dsimp [W]; rw [ite_eq_right_iff.mpr fun h ↦ absurd h hm0]
+            exact (hcost_m.bound hpos_n).trans (mul_le_mul_of_nonneg_left
+              (hcost_m.isCostRateFunction.monotoneOn hpos_n (lt_of_lt_of_le hpos_n hle_B) hle_B)
+              hcost_m.c_pos.le)
+        obtain ⟨nBar₀, hnBar₀_pos, hstat₀⟩ := hp₀.2.2 (m + 1) hm1_mem
+        have hw₀_pos : 0 < w m (nStar p₀ m) := by
+          simpa [Nat.add_sub_cancel] using hw_prev_pos p₀ hp₀ (m + 1) hm1_mem
+        have hmono₀ := comb_deriv_strictMonoOn (hra (m + 1) hm1_mem)
+          (hcost (m + 1) hm1_mem).isCostRateFunction
+          (fun x hx ↦ by simpa [Nat.add_sub_cancel] using hp₀.2.1 (m + 1) hm1_mem x hx)
+        set x₀ : ℝ := nBar₀ + 1
+        have hx₀_pos : 0 < x₀ := by dsimp [x₀]; linarith [Set.mem_Ioi.mp hnBar₀_pos]
+        set δ : ℝ := (w m (nStar p₀ m) * c_a (m + 1)) * deriv (r_a (m + 1)) x₀ +
+          c_c (m + 1) * deriv (r_c (m + 1)) x₀
+        have hδ_pos : 0 < δ := by
+          have hz : (w m (nStar p₀ m) * c_a (m + 1)) * deriv (r_a (m + 1)) nBar₀ +
+              c_c (m + 1) * deriv (r_c (m + 1)) nBar₀ = 0 := by
+            simpa [Nat.add_sub_cancel] using hstat₀
+          dsimp [δ]; rw [← hz]; exact hmono₀ hnBar₀_pos hx₀_pos (by dsimp [x₀]; linarith)
+        have hc_deriv_ge : ∀ x, x₀ ≤ x → δ ≤ c_c (m + 1) * deriv (r_c (m + 1)) x := by
+          intro x hx; have hx_pos : 0 < x := lt_of_lt_of_le hx₀_pos hx
+          have hle_df₀ : δ ≤ (w m (nStar p₀ m) * c_a (m + 1)) * deriv (r_a (m + 1)) x +
+              c_c (m + 1) * deriv (r_c (m + 1)) x := by
+            rcases eq_or_lt_of_le hx with rfl | hlt
+            · exact le_rfl
+            · exact (hmono₀ hx₀_pos hx_pos hlt).le
+          have hnonpos_a : (w m (nStar p₀ m) * c_a (m + 1)) * deriv (r_a (m + 1)) x ≤ 0 :=
+            mul_nonpos_of_nonneg_of_nonpos (mul_pos hw₀_pos (hca (m + 1) hm1_mem)).le
+              ((hra (m + 1) hm1_mem).deriv_nonpos hx_pos)
+          linarith
+        obtain ⟨M, hM_ge, hM_pos⟩ := exists_pos_comb_deriv_pos_of_lower_bound (hra (m + 1) hm1_mem)
+          (mul_pos hW_pos (hca (m + 1) hm1_mem)) hx₀_pos hδ_pos hc_deriv_ge
+        have hM_pos_pt : 0 < M := lt_of_lt_of_le hx₀_pos hM_ge
+        refine ⟨Function.update B (m + 1) (max 1 M), fun j hj ↦ ?_, fun p hp j hj ↦ ?_⟩
+        · have hjb := mem_Icc.mp hj; rcases eq_or_lt_of_le hjb.2 with rfl | hlt
+          · simp [Function.update_self]
+          · rw [Function.update_of_ne (by omega)]; exact hB_ge j (mem_Icc.mpr ⟨hjb.1, by omega⟩)
+        · have hjb := mem_Icc.mp hj; rcases eq_or_lt_of_le hjb.2 with rfl | hlt
+          · simp only [Function.update_self]
+            obtain ⟨nBar_p, hnBar_p_pos, hstat_p⟩ := hp.2.2 (m + 1) hm1_mem
+            have hmono_p := comb_deriv_strictMonoOn (hra (m + 1) hm1_mem)
+              (hcost (m + 1) hm1_mem).isCostRateFunction
+              (fun x hx ↦ by simpa [Nat.add_sub_cancel] using hp.2.1 (m + 1) hm1_mem x hx)
+            have hdf_p_zero : (w m (nStar p m) * c_a (m + 1)) * deriv (r_a (m + 1)) nBar_p +
+                c_c (m + 1) * deriv (r_c (m + 1)) nBar_p = 0 := by
+              simpa [Nat.add_sub_cancel] using hstat_p
+            have hdf_p_M : 0 < (w m (nStar p m) * c_a (m + 1)) * deriv (r_a (m + 1)) M +
+                c_c (m + 1) * deriv (r_c (m + 1)) M := by
+              have hderiv_nonpos := (hra (m + 1) hm1_mem).deriv_nonpos hM_pos_pt
+              have hw_ca_le : w m (nStar p m) * c_a (m + 1) ≤ W * c_a (m + 1) :=
+                mul_le_mul_of_nonneg_right (hw_le_W p hp) (hca (m + 1) hm1_mem).le
+              have hmul_ge : (W * c_a (m + 1)) * deriv (r_a (m + 1)) M ≤
+                  (w m (nStar p m) * c_a (m + 1)) * deriv (r_a (m + 1)) M := by nlinarith
+              linarith
+            have hnBar_lt_M : nBar_p < M := by
+              by_contra hge
+              rcases eq_or_lt_of_le (le_of_not_gt hge) with rfl | hlt_M
+              · linarith
+              · have := hmono_p hM_pos_pt hnBar_p_pos hlt_M; linarith
+            have hstep := prop_BoundMulti_step (hp.1 (m + 1) hm1_mem)
+              (hκ_nonneg p hp (m + 1) hm1_mem) (hw_prev_pos p hp (m + 1) hm1_mem)
+              (hca (m + 1) hm1_mem) (hcost (m + 1) hm1_mem).c_pos (hra (m + 1) hm1_mem)
+              (hcost (m + 1) hm1_mem).isCostRateFunction (hp.2.1 (m + 1) hm1_mem)
+              hnBar_p_pos hstat_p
+            obtain ⟨njStar, ⟨hnj_mem, hnj_min, hnj_le⟩, _⟩ := hstep.2
+            have hown := hmin_props p hp (m + 1) hm1_mem
+            rw [(hown.2.2 njStar hnj_mem hnj_min).symm]
+            exact hnj_le.trans (max_le_max_left 1 hnBar_lt_M.le)
+          · rw [Function.update_of_ne (by omega)]
+            exact hB_le p hp j (mem_Icc.mpr ⟨hjb.1, by omega⟩)
+    obtain ⟨nBarStar, _, hnBarStar⟩ := hbounds_up_to k le_rfl
+    refine ⟨nBarStar, fun p hp_bud hp_conv hp_stat j hj ↦ ?_⟩
+    have hp : Admissible p := ⟨hp_bud, hp_conv, hp_stat⟩
+    obtain ⟨nBar_j, hnBar_j_pos, hstat_j⟩ := hp_stat j hj
+    have hstep := prop_BoundMulti_step (hp_bud j hj) (hκ_nonneg p hp j hj)
+      (hw_prev_pos p hp j hj) (hca j hj) (hcost j hj).c_pos (hra j hj)
+      (hcost j hj).isCostRateFunction (hp_conv j hj) hnBar_j_pos hstat_j
+    have hown := hmin_props p hp j hj
+    exact ⟨hstep.1, hown.1, hown.2.1, hown.2.2, hnBarStar p hp j hj⟩
+  · exact ⟨fun _ ↦ 1, fun p hp_bud hp_conv hp_stat ↦
+      False.elim (hexP ⟨p, hp_bud, hp_conv, hp_stat⟩)⟩
 
 /-! ### 4. Hierarchy Ordering and Model Swapping (Remark 2) -/
 
@@ -583,7 +899,7 @@ theorem caMFMCMSE_eq_mfmcOptimalMSE_of_ordered {j : ℕ} (σ₀ p : ℝ) (nStar 
   exact ⟨heq, heq.trans (mfmcVarianceReal_mfmcOptSampleReal_eq σ₀ hord hp).symm⟩
 
 /-- Extension of a permutation `σ : Equiv.Perm (Fin (j + 1))` to `ℕ` fixing indices `> j`. -/
-def extendFinPerm (j : ℕ) (σ : Equiv.Perm (Fin (j + 1))) (i : ℕ) : ℕ :=
+@[nolint defsWithUnderscore] def extendFinPerm (j : ℕ) (σ : Equiv.Perm (Fin (j + 1))) (i : ℕ) : ℕ :=
   if h : i < j + 1 then (σ ⟨i, h⟩).val else i
 
 theorem extendFinPerm_def (j : ℕ) (σ : Equiv.Perm (Fin (j + 1))) (i : ℕ) :
@@ -715,6 +1031,7 @@ theorem remark2_reordered_caMFMCMSE_eq_mfmcOptimalMSE {j : ℕ} (σ₀ p : ℝ) 
 /-- Empirical MSE over $N$ independent replicates:
 $e_{\mathrm{MSE}}(\hat{E}) = \frac{1}{N} \sum_{i=0}^{N-1} (\hat{\mu}_{\mathrm{ref}} - \hat{E}_i)^2$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalReplicateMSE (N : ℕ) (μRef : ℝ) (est : ℕ → ℝ) : ℝ :=
   (1 / (N : ℝ)) * ∑ i ∈ range N, (μRef - est i) ^ 2
 
@@ -733,34 +1050,34 @@ theorem empiricalReplicateMSE_nonneg (N : ℕ) (μRef : ℝ) (est : ℕ → ℝ)
 /-! #### Thermal Block 2-model (RB + $\varepsilon$-SVR) scenario -/
 
 /-- Accuracy rate constant $c_{a,2} = 0.7309$ for the Thermal Block $\varepsilon$-SVR model. -/
-noncomputable def tbSVRCa2 : ℝ := 7309 / 10000
+@[nolint defsWithUnderscore] noncomputable def tbSVRCa2 : ℝ := 7309 / 10000
 
 /-- Accuracy rate exponent $\alpha_2 = 0.4053$ for the Thermal Block $\varepsilon$-SVR model. -/
-noncomputable def tbSVRAlpha2 : ℝ := 4053 / 10000
+@[nolint defsWithUnderscore] noncomputable def tbSVRAlpha2 : ℝ := 4053 / 10000
 
 /-- Cost rate constant $c_{c,2} = 9.3245 \times 10^{-7}$ for the Thermal Block $\varepsilon$-SVR
 model. -/
-noncomputable def tbSVRCc2 : ℝ := 93245 / 100000000000
+@[nolint defsWithUnderscore] noncomputable def tbSVRCc2 : ℝ := 93245 / 100000000000
 
 /-- Cost rate exponent $\beta_2 = 0.5696$ for the Thermal Block $\varepsilon$-SVR model. -/
-noncomputable def tbSVRBeta2 : ℝ := 5696 / 10000
+@[nolint defsWithUnderscore] noncomputable def tbSVRBeta2 : ℝ := 5696 / 10000
 
 /-- Stage-1 accumulated residual $\kappa_1 = 2.0061 \times 10^{-5}$ at $n_1^* = 18$ in the Thermal
 Block experiment. -/
-noncomputable def tbKappa1 : ℝ := 20061 / 1000000000
+@[nolint defsWithUnderscore] noncomputable def tbKappa1 : ℝ := 20061 / 1000000000
 
 /-- Stage-1 cost factor $\kappa_2 = 2.1227 \times 10^{-4}$ at $n_1^* = 18$ in the Thermal Block
 experiment. -/
-noncomputable def tbKappa2 : ℝ := 21227 / 100000000
+@[nolint defsWithUnderscore] noncomputable def tbKappa2 : ℝ := 21227 / 100000000
 
 /-- Effective accuracy rate constant $\hat{c}_{a,2} = \kappa_2 c_{a,2}$ for the Thermal Block
 $\varepsilon$-SVR stage-2 objective. -/
-noncomputable def tbSVRCa2Hat : ℝ := tbKappa2 * tbSVRCa2
+@[nolint defsWithUnderscore] noncomputable def tbSVRCa2Hat : ℝ := tbKappa2 * tbSVRCa2
 
 /-- Stage-2 numerator function
 $h_2(n_2) = \kappa_1 + \hat{c}_{a,2} n_2^{-\alpha_2} + c_{c,2} n_2^{\beta_2}$ for the Thermal Block
 $\varepsilon$-SVR model. -/
-noncomputable def tbSVRH2 (n₂ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def tbSVRH2 (n₂ : ℝ) : ℝ :=
   tbKappa1 + tbSVRCa2Hat * algebraicDecayRate tbSVRAlpha2 n₂ +
     tbSVRCc2 * algebraicGrowthRate tbSVRBeta2 n₂
 
@@ -839,22 +1156,22 @@ theorem tb_svr_extraStrictConvex_on_Icc :
 /-! #### ASDEX Upgrade 3-model (coarse-grid + SG + DNN) scenario -/
 
 /-- Relative evaluation cost $w_1 = 0.0849$ of the ASDEX Upgrade coarse-grid model $f^{(1)}$. -/
-noncomputable def augCoarseW1 : ℝ := 849 / 10000
+@[nolint defsWithUnderscore] noncomputable def augCoarseW1 : ℝ := 849 / 10000
 
 /-- Correlation $\rho_1 = 0.9990$ of the ASDEX Upgrade coarse-grid model $f^{(1)}$. -/
-noncomputable def augCoarseRho1 : ℝ := 999 / 1000
+@[nolint defsWithUnderscore] noncomputable def augCoarseRho1 : ℝ := 999 / 1000
 
 /-- Accuracy rate constant $c_{a,2} = 0.3361$ for the ASDEX Upgrade sparse grid (SG) model. -/
-noncomputable def augSGCa2 : ℝ := 3361 / 10000
+@[nolint defsWithUnderscore] noncomputable def augSGCa2 : ℝ := 3361 / 10000
 
 /-- Accuracy rate exponent $\alpha_2 = 0.8617$ for the ASDEX Upgrade SG model. -/
-noncomputable def augSGAlpha2 : ℝ := 8617 / 10000
+@[nolint defsWithUnderscore] noncomputable def augSGAlpha2 : ℝ := 8617 / 10000
 
 /-- Cost rate constant $c_{c,2} = 2.9060 \times 10^{-7}$ for the ASDEX Upgrade SG model. -/
-noncomputable def augSGCc2 : ℝ := 2906 / 10000000000
+@[nolint defsWithUnderscore] noncomputable def augSGCc2 : ℝ := 2906 / 10000000000
 
 /-- Cost rate exponent $\beta_2 = 1.1480 > 1$ for the ASDEX Upgrade SG model. -/
-noncomputable def augSGBeta2 : ℝ := 1148 / 1000
+@[nolint defsWithUnderscore] noncomputable def augSGBeta2 : ℝ := 1148 / 1000
 
 /-- **ASDEX Upgrade SG convexity verification**:
 because $\alpha_2 = 0.8617 > 0$ and $\beta_2 = 1.1480 > 1$, both rate functions are strictly
@@ -883,31 +1200,46 @@ theorem aug_sg_strictConvex_on_Ioi {c_a2Hat : ℝ} (hca : 0 < c_a2Hat) :
     exists_stationary_algebraicDecay_algebraicGrowth hca hα hcc hβ0⟩
 
 /-- Accuracy rate constant $c_{a,3} = 0.1399$ for the ASDEX Upgrade DNN model. -/
-noncomputable def augDNNCa3 : ℝ := 1399 / 10000
+@[nolint defsWithUnderscore] noncomputable def augDNNCa3 : ℝ := 1399 / 10000
 
 /-- Accuracy rate exponent $\alpha_3 = 0.2180$ for the ASDEX Upgrade DNN model. -/
-noncomputable def augDNNAlpha3 : ℝ := 218 / 1000
+@[nolint defsWithUnderscore] noncomputable def augDNNAlpha3 : ℝ := 218 / 1000
 
 /-- Cost rate constant $c_{c,3} = 3.6664 \times 10^{-7}$ for the ASDEX Upgrade DNN model. -/
-noncomputable def augDNNCc3 : ℝ := 36664 / 100000000000
+@[nolint defsWithUnderscore] noncomputable def augDNNCc3 : ℝ := 36664 / 100000000000
 
 /-- Cost rate exponent $\beta_3 = 0.0501$ for the ASDEX Upgrade DNN model. -/
-noncomputable def augDNNBeta3 : ℝ := 501 / 10000
+@[nolint defsWithUnderscore] noncomputable def augDNNBeta3 : ℝ := 501 / 10000
 
-/-- Correlation residual $\kappa_1 = 1 - \rho_1^2$ from the ASDEX Upgrade coarse-grid model. -/
-noncomputable def augDNNKappa1 : ℝ := 1 - augCoarseRho1 ^ 2
+/-- Correlation residual $\kappa_1 = 1 - \rho_1^2 = 1 - 0.999^2 = 0.001999$ from the ASDEX Upgrade
+coarse-grid model. -/
+@[nolint defsWithUnderscore] noncomputable def augDNNKappa1 : ℝ := 1 - augCoarseRho1 ^ 2
 
-/-- Accumulated cost $\kappa_2 = w_1$ from the ASDEX Upgrade coarse-grid model. -/
-noncomputable def augDNNKappa2 : ℝ := augCoarseW1
+/-- Printed correlation residual $\kappa_1^{\mathrm{print}} = 0.0018$ reported in Section 4.2.6
+for the ASDEX Upgrade coarse-grid model (vs. exact $1 - 0.999^2 = 0.001999$). -/
+@[nolint defsWithUnderscore] noncomputable def augDNNKappa1Printed : ℝ := 18 / 10000
 
-/-- Effective accuracy rate constant $\hat{c}_{a,3} = \kappa_1 c_{a,3}$ for the ASDEX Upgrade
-DNN stage-3 objective. -/
-noncomputable def augDNNCa3Hat : ℝ := augDNNKappa1 * augDNNCa3
+/-- Accumulated cost $\kappa_2 = w_1$ from the ASDEX Upgrade coarse-grid model (swapped into the
+constant term in Section 4.2.6). -/
+@[nolint defsWithUnderscore] noncomputable def augDNNKappa2 : ℝ := augCoarseW1
+
+/-- Effective accuracy rate constant $\hat{c}_{a,3} = \kappa_1 c_{a,3}$ using the swapped
+Section 4.2.6 formula with exact $\kappa_1 = 1 - \rho_1^2 = 0.001999$. -/
+@[nolint defsWithUnderscore] noncomputable def augDNNCa3Hat : ℝ := augDNNKappa1 * augDNNCa3
+
+/-- Effective accuracy rate constant $\hat{c}_{a,3}^{\mathrm{print}} = 0.0018 \, c_{a,3}$ from
+the literal printed Section 4.2.6 text. -/
+@[nolint defsWithUnderscore]
+noncomputable def augDNNCa3HatPrinted : ℝ := augDNNKappa1Printed * augDNNCa3
+
+/-- Canonical Eq. (3.13) effective accuracy rate constant $\hat{c}_{a,3}^{\mathrm{canon}} = w_1
+c_{a,3}$ for adding the DNN model after the coarse-grid model. -/
+@[nolint defsWithUnderscore] noncomputable def augDNNCa3HatCanonical : ℝ := augCoarseW1 * augDNNCa3
 
 /-- Stage-3 numerator function
 $h_3(n_3) = \kappa_2 + \hat{c}_{a,3} n_3^{-\alpha_3} + c_{c,3} n_3^{\beta_3}$ for the ASDEX
-Upgrade DNN model. -/
-noncomputable def augDNNH3 (n₃ : ℝ) : ℝ :=
+Upgrade DNN model under the Section 4.2.6 swapped labels with $\kappa_1 = 1 - 0.999^2$. -/
+@[nolint defsWithUnderscore] noncomputable def augDNNH3 (n₃ : ℝ) : ℝ :=
   augDNNKappa2 + augDNNCa3Hat * algebraicDecayRate augDNNAlpha3 n₃ +
     augDNNCc3 * algebraicGrowthRate augDNNBeta3 n₃
 
@@ -919,6 +1251,42 @@ theorem augDNNH3_def :
 theorem augDNNH3_apply (n₃ : ℝ) :
     augDNNH3 n₃ = augDNNKappa2 + augDNNCa3Hat * algebraicDecayRate augDNNAlpha3 n₃ +
       augDNNCc3 * algebraicGrowthRate augDNNBeta3 n₃ := by rfl
+
+/-- Literal printed Section 4.2.6 numerator function
+$h_3^{\mathrm{print}}(n_3) = 0.0849 + (0.0018 \, c_{a,3}) n_3^{-\alpha_3} +
+c_{c,3} n_3^{\beta_3}$. -/
+@[nolint defsWithUnderscore] noncomputable def augDNNH3Printed (n₃ : ℝ) : ℝ :=
+  augDNNKappa2 + augDNNCa3HatPrinted * algebraicDecayRate augDNNAlpha3 n₃ +
+    augDNNCc3 * algebraicGrowthRate augDNNBeta3 n₃
+
+theorem augDNNH3Printed_def :
+    augDNNH3Printed = fun n₃ ↦
+      augDNNKappa2 + augDNNCa3HatPrinted * algebraicDecayRate augDNNAlpha3 n₃ +
+        augDNNCc3 * algebraicGrowthRate augDNNBeta3 n₃ := by rfl
+
+@[simp, grind =]
+theorem augDNNH3Printed_apply (n₃ : ℝ) :
+    augDNNH3Printed n₃ =
+      augDNNKappa2 + augDNNCa3HatPrinted * algebraicDecayRate augDNNAlpha3 n₃ +
+        augDNNCc3 * algebraicGrowthRate augDNNBeta3 n₃ := by rfl
+
+/-- Canonical Eq. (3.13) stage-3 numerator function
+$h_3^{\mathrm{canon}}(n_3) = (1 - \rho_1^2) + (w_1 c_{a,3}) n_3^{-\alpha_3} +
+c_{c,3} n_3^{\beta_3}$ without the Section 4.2.6 $\kappa_1/\kappa_2$ swap. -/
+@[nolint defsWithUnderscore] noncomputable def augDNNH3Canonical (n₃ : ℝ) : ℝ :=
+  augDNNKappa1 + augDNNCa3HatCanonical * algebraicDecayRate augDNNAlpha3 n₃ +
+    augDNNCc3 * algebraicGrowthRate augDNNBeta3 n₃
+
+theorem augDNNH3Canonical_def :
+    augDNNH3Canonical = fun n₃ ↦
+      augDNNKappa1 + augDNNCa3HatCanonical * algebraicDecayRate augDNNAlpha3 n₃ +
+        augDNNCc3 * algebraicGrowthRate augDNNBeta3 n₃ := by rfl
+
+@[simp, grind =]
+theorem augDNNH3Canonical_apply (n₃ : ℝ) :
+    augDNNH3Canonical n₃ =
+      augDNNKappa1 + augDNNCa3HatCanonical * algebraicDecayRate augDNNAlpha3 n₃ +
+        augDNNCc3 * algebraicGrowthRate augDNNBeta3 n₃ := by rfl
 
 /-- The ASDEX Upgrade DNN accuracy rate $n_3^{-\alpha_3}$ satisfies `IsAccuracyRateFunction`,
 its cost rate $n_3^{\beta_3}$ satisfies `IsCostRateFunction`, and its cost rate is strictly
@@ -942,16 +1310,14 @@ private lemma rpow_24330_bound : (24330 : ℝ) ^ (augDNNAlpha3 + augDNNBeta3) < 
     norm_num
   exact h1.trans_lt (lt_of_pow_lt_pow_left₀ 3 (by norm_num) hpow)
 
-/-- **ASDEX Upgrade DNN convexity verification**:
-despite the concave cost rate $n_3^{0.0501}$, $h_3''(n_3) > 0$ holds for all
-$n_3 \in [1, 24330]$ (corresponding to budgets $p \le 10^7$ seconds, including $p = 5 \times 10^5$
-seconds), so Proposition 3 (`prop_MultiCAMFMC_step`) applies and guarantees a unique global
-minimizer $n_3^* \in [1, p_2 - 1]$. -/
-theorem aug_dnn_extraStrictConvex_on_Icc :
-    ∀ n₃ ∈ Set.Icc (1 : ℝ) 24330, 0 < iteratedDeriv 2 augDNNH3 n₃ := by
+private lemma aug_dnn_extraStrictConvex_on_Icc_of_le (κ c_a3Hat : ℝ)
+    (hca : augDNNCa3HatPrinted ≤ c_a3Hat) :
+    ∀ n₃ ∈ Set.Icc (1 : ℝ) 24330,
+      0 < iteratedDeriv 2 (fun x ↦ κ + c_a3Hat * algebraicDecayRate augDNNAlpha3 x +
+        augDNNCc3 * algebraicGrowthRate augDNNBeta3 x) n₃ := by
   intro n₃ hn₃
   have hn₃_pos : 0 < n₃ := lt_of_lt_of_le zero_lt_one hn₃.1
-  rw [augDNNH3_def, iteratedDeriv_two_comb _ _ _
+  rw [iteratedDeriv_two_comb _ _ _
     (contDiffOn_algebraicDecayRate augDNNAlpha3)
     (contDiffOn_algebraicGrowthRate augDNNBeta3) hn₃_pos,
     iteratedDeriv_two_algebraicDecayRate augDNNAlpha3 hn₃_pos,
@@ -965,25 +1331,167 @@ theorem aug_dnn_extraStrictConvex_on_Icc :
       (by dsimp [augDNNAlpha3, augDNNBeta3]; norm_num)).trans rpow_24330_bound.le
   have hneg_coeff : augDNNCc3 * (augDNNBeta3 * (augDNNBeta3 - 1)) < 0 := by
     dsimp [augDNNCc3, augDNNBeta3]; norm_num
-  have hcoeff_bound :
-      0 < augDNNCa3Hat * (augDNNAlpha3 * (augDNNAlpha3 + 1)) +
+  have hcoeff_printed :
+      0 < augDNNCa3HatPrinted * (augDNNAlpha3 * (augDNNAlpha3 + 1)) +
         augDNNCc3 * (augDNNBeta3 * (augDNNBeta3 - 1)) * 30 := by
-    dsimp [augDNNCa3Hat, augDNNKappa1, augCoarseRho1, augDNNCa3, augDNNAlpha3,
+    dsimp [augDNNCa3HatPrinted, augDNNKappa1Printed, augDNNCa3, augDNNAlpha3,
       augDNNCc3, augDNNBeta3]
     norm_num
+  have hα_pos : 0 < augDNNAlpha3 * (augDNNAlpha3 + 1) := by dsimp [augDNNAlpha3]; norm_num
+  have hcoeff_bound :
+      0 < c_a3Hat * (augDNNAlpha3 * (augDNNAlpha3 + 1)) +
+        augDNNCc3 * (augDNNBeta3 * (augDNNBeta3 - 1)) * 30 := by
+    nlinarith
   have hbracket :
-      0 < augDNNCa3Hat * (augDNNAlpha3 * (augDNNAlpha3 + 1)) +
+      0 < c_a3Hat * (augDNNAlpha3 * (augDNNAlpha3 + 1)) +
         augDNNCc3 * (augDNNBeta3 * (augDNNBeta3 - 1)) * n₃ ^ (augDNNAlpha3 + augDNNBeta3) := by
     nlinarith
   have hfactor :
-      augDNNCa3Hat * (augDNNAlpha3 * (augDNNAlpha3 + 1) * n₃ ^ (-augDNNAlpha3 - 2)) +
+      c_a3Hat * (augDNNAlpha3 * (augDNNAlpha3 + 1) * n₃ ^ (-augDNNAlpha3 - 2)) +
         augDNNCc3 * (augDNNBeta3 * (augDNNBeta3 - 1) *
           (n₃ ^ (-augDNNAlpha3 - 2) * n₃ ^ (augDNNAlpha3 + augDNNBeta3))) =
       n₃ ^ (-augDNNAlpha3 - 2) *
-        (augDNNCa3Hat * (augDNNAlpha3 * (augDNNAlpha3 + 1)) +
+        (c_a3Hat * (augDNNAlpha3 * (augDNNAlpha3 + 1)) +
           augDNNCc3 * (augDNNBeta3 * (augDNNBeta3 - 1)) * n₃ ^ (augDNNAlpha3 + augDNNBeta3)) := by
     ring
   rw [hfactor]
   exact mul_pos (Real.rpow_pos_of_pos hn₃_pos _) hbracket
+
+/-- **ASDEX Upgrade DNN convexity verification (literal printed Section 4.2.6 formula)**:
+$h_3^{\mathrm{print}\,\prime\prime}(n_3) > 0$ holds for all $n_3 \in [1, 24330]$. -/
+theorem aug_dnn_printed_extraStrictConvex_on_Icc :
+    ∀ n₃ ∈ Set.Icc (1 : ℝ) 24330, 0 < iteratedDeriv 2 augDNNH3Printed n₃ := by
+  rw [augDNNH3Printed_def]
+  exact aug_dnn_extraStrictConvex_on_Icc_of_le augDNNKappa2 augDNNCa3HatPrinted le_rfl
+
+/-- **ASDEX Upgrade DNN convexity verification**:
+despite the concave cost rate $n_3^{0.0501}$, $h_3''(n_3) > 0$ holds for all
+$n_3 \in [1, 24330]$ (corresponding to budgets $p \le 10^7$ seconds, including $p = 5 \times 10^5$
+seconds), so Proposition 3 (`prop_MultiCAMFMC_step`) applies and guarantees a unique global
+minimizer $n_3^* \in [1, p_2 - 1]$. -/
+theorem aug_dnn_extraStrictConvex_on_Icc :
+    ∀ n₃ ∈ Set.Icc (1 : ℝ) 24330, 0 < iteratedDeriv 2 augDNNH3 n₃ := by
+  rw [augDNNH3_def]
+  refine aug_dnn_extraStrictConvex_on_Icc_of_le augDNNKappa2 augDNNCa3Hat ?_
+  dsimp [augDNNCa3HatPrinted, augDNNKappa1Printed, augDNNCa3Hat, augDNNKappa1, augCoarseRho1,
+    augDNNCa3]
+  norm_num
+
+/-- **ASDEX Upgrade DNN convexity verification (canonical Eq. (3.13) formula)**:
+without the Section 4.2.6 $\kappa_1/\kappa_2$ label swap (using $\hat{c}_{a,3} = w_1 c_{a,3}$
+with $w_1 = 0.0849$), $h_3^{\mathrm{canon}\,\prime\prime}(n_3) > 0$ likewise holds for all
+$n_3 \in [1, 24330]$. -/
+theorem aug_dnn_canonical_extraStrictConvex_on_Icc :
+    ∀ n₃ ∈ Set.Icc (1 : ℝ) 24330, 0 < iteratedDeriv 2 augDNNH3Canonical n₃ := by
+  rw [augDNNH3Canonical_def]
+  refine aug_dnn_extraStrictConvex_on_Icc_of_le augDNNKappa1 augDNNCa3HatCanonical ?_
+  dsimp [augDNNCa3HatPrinted, augDNNKappa1Printed, augDNNCa3HatCanonical, augCoarseW1, augDNNCa3]
+  norm_num
+
+/-- **Non-vacuity of `prop_BoundMulti`**: for a $k = 2$ hierarchy with algebraic accuracy decay
+$n^{-1}$, linear cost $w_j(n) = n$ ($c_{c,j} = 1, \beta_j = 1$), and $c_{a,j} = 1$, every budget
+$p \ge 4$ satisfies all admissibility hypotheses of `prop_BoundMulti` and yields uniform
+budget-independent bounds on the coupled sequential minimizers `caMFMCSeqMinimizer p`. -/
+theorem prop_BoundMulti_algebraic_nonempty :
+    let w : ℕ → ℝ → ℝ := fun j x ↦ if j = 0 then 1 else x
+    let ρ : ℕ → ℝ → ℝ := fun j x ↦ if j = 0 then 1 else Real.sqrt (1 - min 1 (x⁻¹))
+    let c_a : ℕ → ℝ := fun _ ↦ 1
+    let c_c : ℕ → ℝ := fun _ ↦ 1
+    let r_a : ℕ → ℝ → ℝ := fun _ ↦ algebraicDecayRate 1
+    let r_c : ℕ → ℝ → ℝ := fun _ ↦ algebraicGrowthRate 1
+    ∃ nBarStar : ℕ → ℝ, ∀ p : ℝ, 4 ≤ p →
+      let nStar := caMFMCSeqMinimizer p w ρ c_a c_c r_a r_c
+      (∀ j ∈ Icc 1 2,
+        nStar j ∈ Set.Icc 1 (caMFMCRemainingBudget p nStar (j - 1) - 1) ∧
+        IsMinOn (caMFMCObjSeq j p nStar w ρ c_a c_c r_a r_c)
+          (Set.Icc 1 (caMFMCRemainingBudget p nStar (j - 1) - 1)) (nStar j) ∧
+        nStar j ≤ nBarStar j) := by
+  intro w ρ c_a c_c r_a r_c
+  have hw₀ : w 0 0 = 1 := rfl
+  have hw_pos : ∀ j ∈ Icc 1 (2 - 1), ∀ x ∈ Set.Ici (1 : ℝ), 0 < w j x := by
+    intro j hj x hx
+    have hj1 : j = 1 := by have := mem_Icc.mp hj; omega
+    subst hj1; simpa [w] using lt_of_lt_of_le zero_lt_one (Set.mem_Ici.mp hx)
+  have hρ_le_one : ∀ j ∈ Icc 1 (2 - 1), ∀ x ∈ Set.Ici (1 : ℝ), ρ j x ^ 2 ≤ 1 := by
+    intro j hj x hx
+    have hj1 : j = 1 := by have := mem_Icc.mp hj; omega
+    subst hj1; simp only [ρ, one_ne_zero, ↓reduceIte]
+    rw [Real.sq_sqrt (sub_nonneg.mpr (min_le_left _ _))]
+    have : 0 ≤ min 1 x⁻¹ := le_min zero_le_one (inv_nonneg.mpr (by linarith [Set.mem_Ici.mp hx]))
+    linarith
+  have hca : ∀ j ∈ Icc 1 2, 0 < c_a j := fun _ _ ↦ zero_lt_one
+  have hra : ∀ j ∈ Icc 1 2, IsAccuracyRateFunction (r_a j) :=
+    fun _ _ ↦ isAccuracyRateFunction_algebraicDecayRate zero_lt_one
+  have hcost : ∀ j ∈ Icc 1 2, SatisfiesCostRateBound (w j) (c_c j) (r_c j) := by
+    intro j hj
+    have hj1 : j ≠ 0 := by have := (mem_Icc.mp hj).1; omega
+    rw [satisfiesCostRateBound_iff]
+    refine ⟨zero_lt_one, isCostRateFunction_algebraicGrowthRate zero_lt_one, fun x hx ↦ ?_⟩
+    simp only [w, c_c, r_c, hj1, ↓reduceIte, algebraicGrowthRate_apply, Real.rpow_one, one_mul,
+      le_refl]
+  obtain ⟨nBarStar, hnBarStar⟩ := prop_BoundMulti hw₀ hw_pos hρ_le_one hca hra hcost
+  refine ⟨nBarStar, fun p hp ↦ ?_⟩
+  let nStar := caMFMCSeqMinimizer p w ρ c_a c_c r_a r_c
+  have hn1_multi := prop_MultiCAMFMC (k := 1) (p := p) (w := w) (ρ := ρ)
+    (c_a := c_a) (c_c := c_c) (r_a := r_a) (r_c := r_c)
+    (fun j hj ↦ by
+      have : j = 1 := by have := mem_Icc.mp hj; omega
+      subst this; rw [Nat.sub_self, caMFMCRemainingBudget_zero]; linarith)
+    (fun j hj ↦ hra j (mem_Icc.mpr ⟨(mem_Icc.mp hj).1, (mem_Icc.mp hj).2.trans (by omega)⟩))
+    (fun j hj ↦ (hcost j (mem_Icc.mpr ⟨(mem_Icc.mp hj).1,
+      (mem_Icc.mp hj).2.trans (by omega)⟩)).isCostRateFunction)
+    (fun j hj nj hnj ↦ by
+      have : j = 1 := by have := mem_Icc.mp hj; omega
+      subst this; have hnj0 : 0 < nj := lt_of_lt_of_le zero_lt_one hnj.1
+      rw [Nat.sub_self, caMFMCSeqMinimizer_zero, hw₀, one_mul, show c_a 1 = 1 from rfl,
+        show c_c 1 = 1 from rfl, one_mul, one_mul,
+        iteratedDeriv_two_algebraicDecayRate 1 hnj0, iteratedDeriv_two_algebraicGrowthRate 1 hnj0]
+      positivity)
+  have hn1_mem := (hn1_multi.2 1 (by simp)).1
+  have hn1_uniq := (hn1_multi.2 1 (by simp)).2.2
+  have hstat1 : (w 0 (nStar 0) * c_a 1) * deriv (r_a 1) 1 + c_c 1 * deriv (r_c 1) 1 = 0 := by
+    have hval1 : algebraicPairStationaryPoint 1 1 1 1 = 1 := by
+      rw [algebraicPairStationaryPoint_def]; norm_num
+    have hst := stationary_eq_zero_algebraicPairStationaryPoint zero_lt_one zero_lt_one
+      zero_lt_one zero_lt_one
+    rw [hval1] at hst; simpa [nStar, caMFMCSeqMinimizer_zero, hw₀, c_a, c_c, r_a, r_c] using hst
+  have hstep1 := prop_BoundMulti_step (j := 1) (p := p) (nStar := nStar) (w := w) (ρ := ρ)
+    (c_a := c_a) (c_c := c_c) (r_a := r_a) (r_c := r_c)
+    (by rw [Nat.sub_self, caMFMCRemainingBudget_zero]; linarith)
+    (by rw [Nat.sub_self, caMFMCAccumResidual_zero])
+    (by simp [nStar, caMFMCSeqMinimizer_zero, hw₀]) zero_lt_one zero_lt_one
+    (hra 1 (by simp)) (hcost 1 (by simp)).isCostRateFunction
+    (fun nj hnj ↦ by
+      have hnj0 : 0 < nj := hnj
+      dsimp [nStar]; rw [caMFMCSeqMinimizer_zero, hw₀, one_mul, show c_a 1 = 1 from rfl,
+        show c_c 1 = 1 from rfl, one_mul, one_mul,
+        iteratedDeriv_two_algebraicDecayRate 1 hnj0, iteratedDeriv_two_algebraicGrowthRate 1 hnj0]
+      positivity)
+    (Set.mem_Ioi.mpr zero_lt_one) hstat1
+  obtain ⟨nj₁, ⟨hnj₁_mem, hnj₁_min, hnj₁_le⟩, _⟩ := hstep1.2
+  have h1_bound : nStar 1 ≤ 1 := by
+    dsimp [nStar]; rw [← hn1_uniq nj₁ hnj₁_mem hnj₁_min]; simpa using hnj₁_le
+  have hp_bud : ∀ j ∈ Icc 1 2, 2 ≤ caMFMCRemainingBudget p nStar (j - 1) := by
+    intro j hj; rcases mem_Icc.mp hj with ⟨hj1, hj2⟩; interval_cases j
+    · rw [Nat.sub_self, caMFMCRemainingBudget_zero]; linarith
+    · rw [show (2 - 1 : ℕ) = 1 from rfl, caMFMCRemainingBudget_apply, Icc_self, sum_singleton]
+      linarith
+  have hwj_pos : ∀ j ∈ Icc 1 2, 0 < w (j - 1) (nStar (j - 1)) := by
+    intro j hj; rcases mem_Icc.mp hj with ⟨hj1, hj2⟩; interval_cases j
+    · simp [nStar, caMFMCSeqMinimizer_zero, hw₀]
+    · exact hw_pos 1 (by simp) _ hn1_mem.1
+  have hp_conv : ∀ j ∈ Icc 1 2, ∀ nj ∈ Set.Ioi (0 : ℝ),
+      0 < (w (j - 1) (nStar (j - 1)) * c_a j) * iteratedDeriv 2 (r_a j) nj +
+        c_c j * iteratedDeriv 2 (r_c j) nj := by
+    intro j hj nj hnj; have hwj := hwj_pos j hj; have hnj0 : 0 < nj := hnj
+    rw [iteratedDeriv_two_algebraicDecayRate 1 hnj0, iteratedDeriv_two_algebraicGrowthRate 1 hnj0]
+    have hcaj : 0 < c_a j := hca j hj; have hccj : 0 < c_c j := (hcost j hj).c_pos; positivity
+  have hp_stat : ∀ j ∈ Icc 1 2, ∃ nBar_j ∈ Set.Ioi (0 : ℝ),
+      (w (j - 1) (nStar (j - 1)) * c_a j) * deriv (r_a j) nBar_j +
+        c_c j * deriv (r_c j) nBar_j = 0 := fun j hj ↦
+    exists_stationary_algebraicDecay_algebraicGrowth (mul_pos (hwj_pos j hj) (hca j hj))
+      zero_lt_one (hcost j hj).c_pos zero_lt_one
+  dsimp only; intro j hj; have hres := hnBarStar p hp_bud hp_conv hp_stat j hj
+  exact ⟨hres.2.1, hres.2.2.1, hres.2.2.2.2⟩
 
 end Papers.arxiv_2211_10835

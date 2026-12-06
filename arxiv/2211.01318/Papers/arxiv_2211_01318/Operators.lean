@@ -11,12 +11,14 @@ module
 -/
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Data.EReal.Basic
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Data.EReal.Operations
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.DerivIntegrable
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -25,9 +27,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationTh
 /-!
 # Linear Operators and the Lebesgue Fundamental Theorem of Calculus
 
-Formalization of Section 2 (`\label{Background}`, subsections `\ref{ops}`, `\ref{Fixed}`, and
-theorem `\ref{thm0}`) of Christopher Thron, *Proving Taylor's Theorem from the Fundamental
-Theorem of Calculus by Fixed-point Iteration* (`arXiv:2211.01318v1`).
+Formalization of Section 2 (Subsections 2.1–2.3 and Theorem 1) of Christopher Thron, *Proving
+Taylor's Theorem from the Fundamental Theorem of Calculus by Fixed-point Iteration*
+(`arXiv:2211.01318v1`).
 
 ## Main declarations
 
@@ -40,22 +42,23 @@ Theorem of Calculus by Fixed-point Iteration* (`arXiv:2211.01318v1`).
   $\mathcal{L}f = f(a)\mathbf{1} + \mathcal{I}_a\mathcal{D}f$.
 - `Papers.arxiv_2211_01318.ftoc_lebesgue_forward`, `ftoc_lebesgue_converse`, `ftoc_lebesgue_iff`:
   both directions and the full equivalence of the Lebesgue Fundamental Theorem of Calculus.
-- `Papers.arxiv_2211_01318.abs_intOp_iterate_le_sSup`: iterated integral supremum bound.
+- `Papers.arxiv_2211_01318.abs_intOp_iterate_le_ereal`: unconditional extended-real iterated
+  integral supremum bound.
+- `Papers.arxiv_2211_01318.abs_intOp_iterate_le_sSup`: real-valued iterated integral supremum
+  bound under `BddAbove`.
 
 ## Source correspondence
 
-- `\label{thm0}`, `\label{FTOC}` (`TaylorLatex.tex:60-68`): `ftoc_lebesgue_forward`,
+- Theorem 1, Eq. (1) (`TaylorLatex.tex:60-68`): `ftoc_lebesgue_forward`,
   `ftoc_lebesgue_converse`, `ftoc_lebesgue_iff`.
-- `\label{linearOp}`, `\label{ldef}`
-  (`TaylorLatex.tex:101-137`): `oneFn`, `diffOp`, `intOp`, `evalOp`, `ftocOp`, their linearity,
-  `operator_comp_assoc`, and `intOp_iterate_add_apply`.
-- `\label{Imon}`, `\label{Imon2}` (`TaylorLatex.tex:139-161`):
-  `intOp_mono`, `abs_intOp_le_of_bound`, `abs_intOp_iterate_le_of_bound`,
-  `abs_intOp_iterate_le_sSup`.
-- `\label{FTOC2}` (`TaylorLatex.tex:184-188`): `ftocOp_fixedPt_on`, `ftocOp_fixedPt_ae`.
+- Eqs. (6)–(12) (`TaylorLatex.tex:101-137`): `oneFn`, `diffOp`, `intOp`, `evalOp`, `ftocOp`, their
+  linearity, `operator_comp_assoc`, and `intOp_iterate_add_apply`.
+- Eqs. (13)–(16) (`TaylorLatex.tex:139-161`): `intOp_mono`, `abs_intOp_le_of_bound`,
+  `abs_intOp_iterate_le_of_bound`, `abs_intOp_iterate_le_ereal`, `abs_intOp_iterate_le_sSup`.
+- Eq. (18) (`TaylorLatex.tex:184-188`): `ftocOp_fixedPt_on`, `ftocOp_fixedPt_ae`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2211_01318
 
@@ -65,7 +68,7 @@ open MeasureTheory Set Filter
 -/
 
 /-- The constant-one function $\mathbf{1} : \mathbb{R} \to \mathbb{R}$, $\mathbf{1}(x) = 1$. -/
-def oneFn : ℝ → ℝ := fun _ ↦ 1
+@[expose, nolint defsWithUnderscore] def oneFn : ℝ → ℝ := fun _ ↦ 1
 
 theorem oneFn_def : oneFn = fun _ ↦ 1 := rfl
 
@@ -73,6 +76,7 @@ theorem oneFn_def : oneFn = fun _ ↦ 1 := rfl
 theorem oneFn_apply (x : ℝ) : oneFn x = 1 := rfl
 
 /-- The differentiation operator $\mathcal{D}f(x) := f'(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def diffOp (f : ℝ → ℝ) : ℝ → ℝ := deriv f
 
 theorem diffOp_def (f : ℝ → ℝ) : diffOp f = deriv f := rfl
@@ -104,6 +108,7 @@ theorem diffOp_linear_at {f g : ℝ → ℝ} {x : ℝ} (c d : ℝ)
     deriv_const_mul c hf, deriv_const_mul d hg]
 
 /-- The definite integral operator $(\mathcal{I}_a g)(x) := \int_a^x g(t)\,dt$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def intOp (a : ℝ) (g : ℝ → ℝ) : ℝ → ℝ := fun x ↦ ∫ t in a..x, g t
 
 theorem intOp_def (a : ℝ) (g : ℝ → ℝ) : intOp a g = fun x ↦ ∫ t in a..x, g t := rfl
@@ -193,6 +198,7 @@ theorem intOp_iterate_add_apply (m n : ℕ) (a : ℝ) (g : ℝ → ℝ) (x : ℝ
   rw [Function.iterate_add_apply]
 
 /-- The evaluation operator $f \mapsto f(a)\mathbf{1}$. -/
+@[expose, nolint defsWithUnderscore]
 def evalOp (a : ℝ) (f : ℝ → ℝ) : ℝ → ℝ := fun _ ↦ f a
 
 theorem evalOp_def (a : ℝ) (f : ℝ → ℝ) : evalOp a f = fun _ ↦ f a := rfl
@@ -202,7 +208,9 @@ theorem evalOp_apply (a : ℝ) (f : ℝ → ℝ) (x : ℝ) : evalOp a f x = f a 
 
 /-- The fundamental-theorem-of-calculus operator
 $\mathcal{L}f := f(a)\mathbf{1} + \mathcal{I}_a\mathcal{D}f$. -/
-noncomputable def ftocOp (a : ℝ) (f : ℝ → ℝ) : ℝ → ℝ := evalOp a f + intOp a (diffOp f)
+@[expose, nolint defsWithUnderscore]
+noncomputable def ftocOp (a : ℝ) (f : ℝ → ℝ) : ℝ → ℝ :=
+  evalOp a f + intOp a (diffOp f)
 
 theorem ftocOp_def (a : ℝ) (f : ℝ → ℝ) : ftocOp a f = evalOp a f + intOp a (diffOp f) := rfl
 
@@ -227,7 +235,7 @@ theorem ftocOp_linear_at {a x : ℝ} {f g : ℝ → ℝ} (c d : ℝ)
   ring
 
 /-! ### Monotonicity and supremum bounds for $\mathcal{I}_a$ and $\mathcal{I}_a^n$
-(`\label{Imon}`–`\label{Imon2}`) -/
+(Eqs. (13)–(16)) -/
 
 /-- Monotonicity of $\mathcal{I}_a$ on $[a,x]$. -/
 theorem intOp_mono {a x : ℝ} (hax : a ≤ x) {g h : ℝ → ℝ}
@@ -254,6 +262,23 @@ theorem intOp_iterate_oneFn_nonneg (n : ℕ) {a x : ℝ} (hax : a ≤ x) :
       rw [Function.iterate_succ_apply']
       refine intOp_nonneg hax ?_ (fun t ht ↦ ih ht.1)
       exact intervalIntegrable_intOp_iterate n intervalIntegrable_const
+
+/-- Strict positivity of $(\mathcal{I}_a^n \mathbf{1})(x)$ for all $n$ and $a < x$. -/
+theorem intOp_iterate_oneFn_pos (n : ℕ) {a x : ℝ} (hax : a < x) :
+    0 < (intOp a)^[n] oneFn x := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+      rw [Function.iterate_succ_apply', intOp_apply]
+      refine intervalIntegral.integral_pos hax ?_ ?_ ⟨x, right_mem_Icc.mpr hax.le, ih⟩
+      · cases n with
+        | zero => exact continuousOn_const
+        | succ m =>
+            rw [Function.iterate_succ_apply', ← uIcc_of_le hax.le]
+            exact continuousOn_intOp
+              (intervalIntegrable_intOp_iterate m intervalIntegrable_const)
+      · intro t ht
+        exact intOp_iterate_oneFn_nonneg n ht.1.le
 
 /-- Pointwise bound
 $|\mathcal{I}_a g(x)| \le M \cdot (\mathcal{I}_a \mathbf{1})(x)$. -/
@@ -303,15 +328,68 @@ theorem abs_intOp_iterate_le_of_bound (n : ℕ) {a x M : ℝ} (hax : a ≤ x)
         _ = M * intOp a ((intOp a)^[n] oneFn) x :=
               intOp_const_mul_at a x M ((intOp a)^[n] oneFn)
 
-/-- Supremum bound
+/-- Real-valued supremum bound under `BddAbove`
 $|(\mathcal{I}_a^n g)(x)| \le \sup_{c \in [a,x]} |g(c)| \cdot (\mathcal{I}_a^n \mathbf{1})(x)$
-(`TaylorLatex.tex:159`, equation `\label{Imon2}`). -/
+(`TaylorLatex.tex:159`, Eq. (16)). -/
 theorem abs_intOp_iterate_le_sSup (n : ℕ) {a x : ℝ} (hax : a ≤ x) {g : ℝ → ℝ}
     (hg : IntervalIntegrable g volume a x)
     (hbdd : BddAbove ((fun c ↦ |g c|) '' Icc a x)) :
     |(intOp a)^[n] g x| ≤ sSup ((fun c ↦ |g c|) '' Icc a x) * (intOp a)^[n] oneFn x := by
   refine abs_intOp_iterate_le_of_bound n hax hg (fun c hc ↦ ?_)
   exact le_csSup hbdd ⟨c, hc, rfl⟩
+
+/-- Unconditional extended-real supremum bound (`TaylorLatex.tex:159`, Eq. (16)):
+$|(\mathcal{I}_a^n g)(x)| \le \sup_{c \in [a,x]} |g(c)| \cdot (\mathcal{I}_a^n \mathbf{1})(x)$
+in `EReal`, requiring no boundedness hypothesis on $g$. -/
+theorem abs_intOp_iterate_le_ereal (n : ℕ) {a x : ℝ} (hax : a ≤ x) {g : ℝ → ℝ}
+    (hg : IntervalIntegrable g volume a x) :
+    ((|(intOp a)^[n] g x| : ℝ) : EReal) ≤
+      sSup ((fun c ↦ ((|g c| : ℝ) : EReal)) '' Icc a x) * ((intOp a)^[n] oneFn x : EReal) := by
+  by_cases hbdd : BddAbove ((fun c ↦ |g c|) '' Icc a x)
+  · set M := sSup ((fun c ↦ |g c|) '' Icc a x)
+    set S := sSup ((fun c ↦ ((|g c| : ℝ) : EReal)) '' Icc a x)
+    have hM_le : (M : EReal) ≤ S := by
+      cases hS : S using EReal.rec with
+      | top => exact le_top
+      | bot =>
+          exfalso
+          have h0 : (0 : EReal) ≤ ((|g a| : ℝ) : EReal) := EReal.coe_nonneg.mpr (abs_nonneg _)
+          have hmem : ((|g a| : ℝ) : EReal) ≤ S := le_sSup ⟨a, left_mem_Icc.mpr hax, rfl⟩
+          rw [hS] at hmem
+          exact not_le_of_gt (EReal.bot_lt_coe 0) (h0.trans hmem)
+      | coe s =>
+          rw [EReal.coe_le_coe_iff]
+          refine csSup_le ⟨|g a|, a, left_mem_Icc.mpr hax, rfl⟩ ?_
+          rintro _ ⟨c, hc, rfl⟩
+          have hmem : ((|g c| : ℝ) : EReal) ≤ S := le_sSup ⟨c, hc, rfl⟩
+          rwa [hS, EReal.coe_le_coe_iff] at hmem
+    have h1 : ((|(intOp a)^[n] g x| : ℝ) : EReal) ≤
+        ((M * (intOp a)^[n] oneFn x : ℝ) : EReal) :=
+      EReal.coe_le_coe_iff.mpr (abs_intOp_iterate_le_sSup n hax hg hbdd)
+    rw [EReal.coe_mul] at h1
+    exact h1.trans (mul_le_mul_of_nonneg_right hM_le
+      (EReal.coe_nonneg.mpr (intOp_iterate_oneFn_nonneg n hax)))
+  · have hax_lt : a < x := by
+      refine lt_of_le_of_ne hax fun hEq ↦ hbdd ?_
+      refine ⟨|g a|, ?_⟩
+      rintro _ ⟨c, hc, rfl⟩
+      have hca : c = a := by
+        rw [← hEq] at hc
+        exact le_antisymm hc.2 hc.1
+      rw [hca]
+    have hS_top : sSup ((fun c ↦ ((|g c| : ℝ) : EReal)) '' Icc a x) = ⊤ := by
+      rw [sSup_eq_top]
+      intro b hb
+      cases b using EReal.rec with
+      | top => exact absurd rfl hb.ne
+      | bot =>
+          exact ⟨((|g a| : ℝ) : EReal), ⟨a, left_mem_Icc.mpr hax, rfl⟩, EReal.bot_lt_coe _⟩
+      | coe r =>
+          rw [not_bddAbove_iff] at hbdd
+          obtain ⟨y, ⟨c, hc, rfl⟩, hcy⟩ := hbdd r
+          exact ⟨((|g c| : ℝ) : EReal), ⟨c, hc, rfl⟩, EReal.coe_lt_coe_iff.mpr hcy⟩
+    rw [hS_top, EReal.top_mul_of_pos (EReal.coe_pos.mpr (intOp_iterate_oneFn_pos n hax_lt))]
+    exact le_top
 
 /-! ### Theorem 1: Fundamental theorem of calculus for the Lebesgue integral -/
 

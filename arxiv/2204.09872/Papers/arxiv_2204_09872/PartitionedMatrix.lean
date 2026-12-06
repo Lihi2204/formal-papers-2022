@@ -33,13 +33,13 @@ of complete multipartite graphs*, `arXiv:2204.09872v1`.
 
 ## Source correspondence
 
-- `\label{spec}`, `\label{eq3}`: `charpoly_partitionedMatrix`,
+- Eq. (2.2) (line 228) and Eq. (2.3) (lines 230–232): `charpoly_partitionedMatrix`,
   `roots_charpoly_partitionedMatrix`, `traceNorm_partitionedMatrix_eq_sum_sub_two_mul_negSum`.
-- `\label{thm1}`(i), (ii): `traceNorm_partitionedMatrix_eq_sum`,
+- Theorem 2.3(i), (ii) (lines 117–120): `traceNorm_partitionedMatrix_eq_sum`,
   `traceNorm_partitionedMatrix_eq_two_mul_max`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Polynomial InnerProductSpace ComplexOrder
 
@@ -52,6 +52,7 @@ section PartitionedMatrix
 /-- The partitioned real matrix $M$ on $\sum_{i : \iota} \mathrm{Fin}(p_i)$ whose $(i, i)$
 diagonal block is $M_i \in M_{p_i}(\mathbb{R})$ and whose $(i, j)$ off-diagonal block ($i \neq j$)
 is the constant matrix $a J_{p_i \times p_j}$. -/
+@[nolint defsWithUnderscore]
 def partitionedMatrix {ι : Type*} [DecidableEq ι] (p : ι → ℕ)
     (M_diag : ∀ i : ι, Matrix (Fin (p i)) (Fin (p i)) ℝ) (a : ℝ) :
     Matrix (Σ i : ι, Fin (p i)) (Σ i : ι, Fin (p i)) ℝ :=
@@ -64,7 +65,7 @@ theorem partitionedMatrix_def {ι : Type*} [DecidableEq ι] (p : ι → ℕ)
     partitionedMatrix p M_diag a =
       Matrix.of fun u v ↦
         if h : u.1 = v.1 then M_diag u.1 u.2 (h ▸ v.2) else a :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem partitionedMatrix_apply {ι : Type*} [DecidableEq ι] (p : ι → ℕ)
@@ -72,7 +73,7 @@ theorem partitionedMatrix_apply {ι : Type*} [DecidableEq ι] (p : ι → ℕ)
     (u v : Σ i : ι, Fin (p i)) :
     partitionedMatrix p M_diag a u v =
       if h : u.1 = v.1 then M_diag u.1 u.2 (h ▸ v.2) else a :=
-  rfl
+  by rfl
 
 theorem partitionedMatrix_apply_same {ι : Type*} [DecidableEq ι] (p : ι → ℕ)
     (M_diag : ∀ i : ι, Matrix (Fin (p i)) (Fin (p i)) ℝ) (a : ℝ)
@@ -115,6 +116,7 @@ theorem trace_partitionedMatrix {ι : Type*} [Fintype ι] [DecidableEq ι] (p : 
 
 /-- The $k \times k$ quotient matrix $M'$ of `partitionedMatrix p M_diag a`, with diagonal entries
 $r_i$ and off-diagonal entries $a p_j$. -/
+@[nolint defsWithUnderscore]
 def partitionedQuotientMatrix {ι : Type*} [DecidableEq ι] (p : ι → ℕ) (r : ι → ℝ) (a : ℝ) :
     Matrix ι ι ℝ :=
   Matrix.of fun i j ↦ if i = j then r i else a * (p j : ℝ)
@@ -124,16 +126,17 @@ theorem partitionedQuotientMatrix_def {ι : Type*} [DecidableEq ι] (p : ι → 
     (a : ℝ) :
     partitionedQuotientMatrix p r a =
       Matrix.of fun i j ↦ if i = j then r i else a * (p j : ℝ) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem partitionedQuotientMatrix_apply {ι : Type*} [DecidableEq ι] (p : ι → ℕ) (r : ι → ℝ)
     (a : ℝ) (i j : ι) :
     partitionedQuotientMatrix p r a i j = if i = j then r i else a * (p j : ℝ) :=
-  rfl
+  by rfl
 
 /-- The symmetrized $k \times k$ matrix $M'' = D_p^{1/2} M' D_p^{-1/2}$, with diagonal entries $r_i$
 and off-diagonal entries $a \sqrt{p_i p_j}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def partitionedSymmQuotient {ι : Type*} [DecidableEq ι] (p : ι → ℕ) (r : ι → ℝ)
     (a : ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun i j ↦ if i = j then r i else a * (Real.sqrt (p i : ℝ) * Real.sqrt (p j : ℝ))
@@ -143,7 +146,7 @@ theorem partitionedSymmQuotient_apply {ι : Type*} [DecidableEq ι] (p : ι → 
     (a : ℝ) (i j : ι) :
     partitionedSymmQuotient p r a i j =
       if i = j then r i else a * (Real.sqrt (p i : ℝ) * Real.sqrt (p j : ℝ)) :=
-  rfl
+  by rfl
 
 /-- `partitionedSymmQuotient p r a` is symmetric and hence Hermitian. -/
 theorem isSymm_partitionedSymmQuotient {ι : Type*} [DecidableEq ι] (p : ι → ℕ) (r : ι → ℝ)

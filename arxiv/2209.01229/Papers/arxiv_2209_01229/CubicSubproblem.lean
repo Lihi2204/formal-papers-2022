@@ -12,7 +12,10 @@ module
 
 public import Papers.arxiv_2209_01229.SubspaceVecBasis
 
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.NormPow
 import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Topology.MetricSpace.Bounded
@@ -42,25 +45,40 @@ lemmas.
   `Papers.arxiv_2209_01229.crnPotential`, `Papers.arxiv_2209_01229.subspacePotential`,
   `Papers.arxiv_2209_01229.isSecondOrderStationary_of_crnPotential_le`,
   `Papers.arxiv_2209_01229.potential_func_bdd`,
-  `Papers.arxiv_2209_01229.subspacePotential_le_norm_of_crnModel_min`: matrix Lipschitz-Hessian
+- `Papers.arxiv_2209_01229.subspacePotential_le_norm_of_crnModel_min`: matrix Lipschitz-Hessian
   equivalence, vectorized $\epsilon$-stationarity equivalence, gradient bound, and
   potential-function bound.
+- `Papers.arxiv_2209_01229.subspacePotential_printed_max_counterexample`: counterexample on
+  $\mathcal{S}^{2 \times 2}$ refuting the Appendix C (`arxiv_main.tex:1259`) printed `max` / `-2ε`
+  potential threshold.
 
 ## Source correspondence
 
 Anchored to `arxiv_main.tex` (`arXiv:2209.01229v1`):
 
-- Appendix C Part 1 (lines 1180–1290, 1340–1342, `\eqref{eqn:vec_subprob}`–`\eqref{eqn:A_X}`,
-  `\eqref{eqn:subprob}`–`\eqref{eqn:1stOrderOC}`, `\eqref{eqn:potential_func}`,
-  `\eqref{eqn:prop1}`):
+- Appendix C Part 1 (lines 1168–1290, 1340–1342, Equations (47)–(53) and potential definition
+  at line 1257):
   `crnVecGrad`, `crnVecHess`, `crnModel`, `exists_vecCubicSubproblem_min`,
   `exists_crnNextSubproblem_min`, `vecCubicSubproblemObj_firstOrder_opt`,
   `vecCubicSubproblemObj_secondOrder_opt`, `hasLipschitzHessian_iff_crnVecHess_lip`,
   `isSecondOrderStationary_iff_vec`, `grad_bdd_of_crnModel_min`, `crnPotential`,
-  `potential_func_bdd`.
+  `isSecondOrderStationary_of_crnPotential_le`, `potential_func_bdd`.
+
+## Formalization Notes
+
+- In Appendix C (`arxiv_main.tex:1259`), the prose criterion following the definition of
+  $\mu_M(X)$ writes $\mu_M(X) \leq \max\{\sqrt{2\epsilon / (L+M)}, -2\epsilon / (2L+M)\}$ with
+  `max` instead of `min` and `-2ε` instead of `2√ε`. Since $\mu_M(X)$ is a maximum of the
+  gradient and minimum-eigenvalue terms and second-order $\epsilon$-stationarity requires both
+  $\|b_X\|_2 \leq \epsilon$ and $\lambda_{\min}(A_X) \geq -\sqrt{\epsilon}$, the sharp sufficient
+  condition is $\mu_M(X) \leq \min\{\sqrt{2\epsilon / (L+M)}, 2\sqrt{\epsilon} / (2L+M)\}$,
+  formalized in `isSecondOrderStationary_of_crnPotential_le` and
+  `isSecondOrderStationary_of_subspacePotential_le`. The printed `max` / `-2ε` bound (and even
+  `max` with `2√ε`) is refuted on $\mathcal{S}^{2 \times 2}$ by
+  `subspacePotential_printed_max_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,6 +90,7 @@ namespace Papers.arxiv_2209_01229
 /-! ### Vectorized CRN Subproblem, Global Minimizer Existence, and Optimality Conditions -/
 
 /-- Vectorized gradient $b_X := B^\top \mathrm{vec}(\nabla F(X)) \in \mathbb{R}^d$. -/
+@[expose, nolint defsWithUnderscore]
 def crnVecGrad {n d : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     (B : Matrix (Fin n × Fin n) (Fin d) ℝ) (F : V → ℝ) (X : V) :
     EuclideanSpace ℝ (Fin d) :=
@@ -83,6 +102,7 @@ theorem crnVecGrad_def {n d : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) �
     (crnVecGrad B F X).ofLp = Bᵀ *ᵥ Matrix.vec (matGrad F X : Matrix (Fin n) (Fin n) ℝ) := rfl
 
 /-- Vectorized Hessian $A_X := B^\top A(X) B \in \mathbb{R}^{d \times d}$. -/
+@[expose, nolint defsWithUnderscore]
 def crnVecHess {n d : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     (B : Matrix (Fin n × Fin n) (Fin d) ℝ) (F : V → ℝ) (X : V) :
     Matrix (Fin d) (Fin d) ℝ :=
@@ -165,6 +185,7 @@ theorem norm_crnVecGrad {n d : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) �
 /-- Cubic-regularized Newton subproblem model at $X \in V$:
 $m_M(X; Y) := \langle \nabla F(X), Y - X \rangle +
 \frac{1}{2}\langle \nabla^2 F(X)[Y - X], Y - X \rangle + \frac{M}{6}\|Y - X\|_F^3$. -/
+@[expose, nolint defsWithUnderscore]
 def crnModel {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     (F : V → ℝ) (M : ℝ) (X Y : V) : ℝ :=
   ⟪matGrad F X, Y - X⟫_ℝ + (1 / 2) * ⟪matHessian F X (Y - X), Y - X⟫_ℝ +
@@ -787,6 +808,7 @@ theorem grad_bdd_of_crnModel_min {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (F
 /-- Vectorized second-order potential function:
 $\mu_M(X) := \max\left\{\sqrt{\frac{2}{L + M}\|b_X\|_2},\;
 \frac{-2}{2 L + M} \lambda_{\min}(A_X)\right\}$. -/
+@[expose, nolint defsWithUnderscore]
 def crnPotential {n d : ℕ} [NeZero d] {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     (B : Matrix (Fin n × Fin n) (Fin d) ℝ) {F : V → ℝ} (hF : ContDiff ℝ 2 F)
     (L M : ℝ) (X : V) : ℝ :=
@@ -806,6 +828,7 @@ theorem crnPotential_def {n d : ℕ} [NeZero d] {V : Submodule ℝ (Matrix (Fin 
 $V$ is nontrivial):
 $\mu_M^{\mathrm{int}}(X) := \max\left\{\sqrt{\frac{2}{L + M}\|\nabla F(X)\|_F},\;
 \frac{2}{2 L + M} \sup_{\|H\|_F = 1} \langle -\nabla^2 F(X)[H], H \rangle\right\}$. -/
+@[expose, nolint defsWithUnderscore]
 def subspacePotential {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     (F : V → ℝ) (L M : ℝ) (X : V) : ℝ :=
   max (Real.sqrt ((2 / (L + M)) * ‖matGrad F X‖))
@@ -921,6 +944,85 @@ theorem isSecondOrderStationary_of_subspacePotential_le {n : ℕ}
   · have : NeZero (Module.finrank ℝ V) := ⟨hd⟩
     rw [subspacePotential_eq_crnPotential (subspaceVecBasis_spec V) hF] at hmu
     exact isSecondOrderStationary_of_crnPotential_le (subspaceVecBasis_spec V) hF hL hM hε X hmu
+
+/-- Counterexample on $\mathcal{S}^{2 \times 2}$ refuting the Appendix C (`arxiv_main.tex:1259`)
+printed `max` / `-2ε` potential threshold: for $F(X) = -\frac{3}{8}\|X\|_F^2$, $L = 1$, $M = 1$,
+$\epsilon = \frac{1}{4}$, and $X = 0$, $\mu_M(0) = \frac{1}{2}$ satisfies both the printed
+$\max\{\sqrt{2\epsilon / (L + M)}, -2\epsilon / (2L + M)\}$ bound and even
+$\max\{\sqrt{2\epsilon / (L + M)}, 2\sqrt{\epsilon} / (2L + M)\}$, yet $0$ is not second-order
+$\epsilon$-stationary. -/
+theorem subspacePotential_printed_max_counterexample :
+    let F : symmSubmodule 2 → ℝ := fun X ↦ (-3 / 8 : ℝ) * ‖X‖ ^ 2
+    ContDiff ℝ 2 F ∧ HasLipschitzHessian F 1 ∧
+      subspacePotential F 1 1 0 ≤
+        max (Real.sqrt (2 * (1 / 4) / (1 + 1))) ((-2 * (1 / 4)) / (2 * 1 + 1)) ∧
+      subspacePotential F 1 1 0 ≤
+        max (Real.sqrt (2 * (1 / 4) / (1 + 1))) (2 * Real.sqrt (1 / 4) / (2 * 1 + 1)) ∧
+      ¬ IsSecondOrderStationary F (1 / 4) 0 := by
+  intro F
+  have hF : ContDiff ℝ 2 F :=
+    contDiff_const.mul ((contDiff_id (𝕜 := ℝ) (E := symmSubmodule 2)).norm_sq ℝ)
+  have hgrad : ∀ Z : symmSubmodule 2, matGrad F Z = (-3 / 4 : ℝ) • Z := by
+    intro Z; rw [matGrad_def]; refine HasGradientAt.gradient ?_
+    rw [hasGradientAt_iff_hasFDerivAt]
+    have hd : HasFDerivAt (fun W : symmSubmodule 2 ↦ ‖W‖ ^ 2)
+        ((2 : ℕ) • (innerSL ℝ Z).comp (ContinuousLinearMap.id ℝ (symmSubmodule 2))) Z :=
+      (hasFDerivAt_id Z).norm_sq
+    refine (hd.const_mul (-3 / 8 : ℝ)).congr_fderiv ?_
+    ext U
+    simp only [smul_apply, two_smul, add_apply, ContinuousLinearMap.comp_id, smul_eq_mul,
+      innerSL_apply_apply, InnerProductSpace.toDual_apply_apply, real_inner_smul_left]
+    ring
+  have hhess : ∀ Z H : symmSubmodule 2, matHessian F Z H = (-3 / 4 : ℝ) • H := fun Z H ↦ by
+    rw [matHessian_def]
+    have hfun : (fun t : ℝ ↦ matGrad F (Z + t • H)) =
+        fun t : ℝ ↦ (-3 / 4 : ℝ) • Z + t • ((-3 / 4 : ℝ) • H) := by
+      funext t; rw [hgrad, smul_add, smul_comm t (-3 / 4 : ℝ) H]
+    rw [hfun]
+    have hd : HasDerivAt (fun t : ℝ ↦ (-3 / 4 : ℝ) • Z + t • ((-3 / 4 : ℝ) • H))
+        ((-3 / 4 : ℝ) • H) 0 := by
+      simpa only [one_smul] using
+        ((hasDerivAt_id' (0 : ℝ)).smul_const ((-3 / 4 : ℝ) • H)).const_add ((-3 / 4 : ℝ) • Z)
+    exact hd.deriv
+  have hLip : HasLipschitzHessian F 1 := by
+    refine ⟨one_pos, fun Z₁ Z₂ ↦ ?_⟩
+    have hzero : (fun H₁ H₂ : symmSubmodule 2 ↦ matDirDeriv2 F Z₁ H₁ H₂ - matDirDeriv2 F Z₂ H₁ H₂) =
+        fun H₁ H₂ ↦ ⟪(0 : symmSubmodule 2 →L[ℝ] symmSubmodule 2) H₁, H₂⟫_ℝ := by
+      ext H₁ H₂
+      rw [matDirDeriv2_def, matDirDeriv2_def, hhess, hhess, sub_self, zero_apply, inner_zero_left]
+    rw [hzero, bilinSphereNorm_inner_clm, norm_zero, one_mul]
+    exact norm_nonneg _
+  let H₀ : symmSubmodule 2 := ⟨Matrix.single 0 0 1, mem_symmSubmodule_iff.mpr <| by
+    ext i j; fin_cases i <;> fin_cases j <;> simp⟩
+  have hH₀_norm : ‖H₀‖ = 1 := by
+    have hsq : ‖H₀‖ ^ 2 = 1 := by
+      rw [← real_inner_self_eq_norm_sq, submodule_inner_eq_trace, Matrix.trace_fin_two]
+      simp [H₀, Matrix.mul_apply, Fin.sum_univ_two]
+    exact (sq_eq_one_iff.mp hsq).resolve_right (by linarith [norm_nonneg H₀])
+  have hsSup_eq :
+      sSup {r : ℝ | ∃ H : symmSubmodule 2, ‖H‖ = 1 ∧ r = -⟪matHessian F 0 H, H⟫_ℝ} = 3 / 4 := by
+    refine le_antisymm ?_ ?_
+    · refine csSup_le ⟨3 / 4, H₀, hH₀_norm, ?_⟩ ?_
+      · rw [hhess, real_inner_smul_left, real_inner_self_eq_norm_sq, hH₀_norm]; norm_num
+      · rintro r ⟨H, hH, rfl⟩
+        rw [hhess, real_inner_smul_left, real_inner_self_eq_norm_sq, hH]; norm_num
+    · refine le_csSup ⟨3 / 4, ?_⟩ ⟨H₀, hH₀_norm, ?_⟩
+      · rintro r ⟨H, hH, rfl⟩
+        rw [hhess, real_inner_smul_left, real_inner_self_eq_norm_sq, hH]; norm_num
+      · rw [hhess, real_inner_smul_left, real_inner_self_eq_norm_sq, hH₀_norm]; norm_num
+  have hmu : subspacePotential F 1 1 0 = 1 / 2 := by
+    rw [subspacePotential_def, hgrad 0, smul_zero, norm_zero, mul_zero, Real.sqrt_zero, hsSup_eq]
+    norm_num
+  have hsqrt : Real.sqrt (2 * (1 / 4 : ℝ) / (1 + 1)) = 1 / 2 := by
+    rw [show (2 : ℝ) * (1 / 4) / (1 + 1) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  refine ⟨hF, hLip, ?_, ?_, ?_⟩
+  · rw [hmu, hsqrt]; exact le_max_left _ _
+  · rw [hmu, hsqrt]; exact le_max_left _ _
+  · intro hstat
+    have h2 := ((isSecondOrderStationary_iff F (1 / 4) 0).mp hstat).2.2 H₀
+    rw [hhess, real_inner_smul_left, real_inner_self_eq_norm_sq, hH₀_norm,
+      show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)] at h2
+    norm_num at h2
 
 /-- Vectorized potential-function bound: if $F \in C^2(V)$ has $L$-Lipschitz Hessian, $M > 0$,
 `z_X` globally minimizes `vecCubicSubproblemObj (crnVecGrad B F X) (crnVecHess B F X) M`, and

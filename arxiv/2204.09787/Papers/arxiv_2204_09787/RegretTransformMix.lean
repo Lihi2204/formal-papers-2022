@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 This module formalizes the mixing-policy state marginal `mixStateMarg`, the one-step conditional
 next-observation joint density `mixStateNextObs`, their measurability and normalization properties,
 the backward bridge identity `mixStateNextObs_bridge_ae`, and supporting $L^1$ bridge-kernel and
-ENNReal product-integral helpers for `Lemma \ref{regret-transform}` (`appendix.tex:1696-1833`) from
+ENNReal product-integral helpers for Lemma F.5 (`appendix.tex:1696-1833`) from
 Cai, Yang, and Wang (`arXiv:2204.09787v1`), under standard Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ Cai, Yang, and Wang (`arXiv:2204.09787v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-* `appendix.tex` §G.1 (`Lemma \ref{regret-transform}`, lines 1772–1833).
+* `appendix.tex` §F.6 (Lemma F.5, lines 1772–1833).
 
 ## Formalization notes
 

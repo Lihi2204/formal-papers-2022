@@ -2,23 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of
-   mean field type control system with major agent", arXiv:2212.05736,
-   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 the author(s), licensed
+   mean field type control system with major agent", arXiv:2212.05736v1,
+   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of mean
-field type control system with major agent", arXiv:2212.05736 (v1),
-https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
-under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-statements and proofs translated and formalized in Lean 4; no endorsement by the original author
-is implied. See README.md.
+   (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2212_05736.EulerApprox
@@ -29,6 +18,18 @@ public import Papers.arxiv_2212_05736.EulerApprox
 Formalizes Lemmas 5.1–5.5 of Section 5 of Yurii Averboukh,
 *"Stability analysis of mean field type control system with major agent"* (`arXiv:2212.05736v1`,
 `averboukh-stability_DI_ab.tex`).
+
+## Formalization Notes
+
+* In `arXiv:2212.05736v1`, Lemma 5.1 (Equation `(10)`, `averboukh-stability_DI_ab.tex:212-216`)
+  writes $(t + \|y_0\| + 2\varsigma_p(m_0)) e^{2At}$ and Lemma 5.2
+  (`averboukh-stability_DI_ab.tex:238-241`) writes
+  $(\|x_0\| + t) e^{At} + (t + \|y_0\| + 2\varsigma_p(m_0)) e^{2At}$, omitting the $2A$ and
+  $A$ factors in the linear prefactors and using exponent $2At$ instead of $3At$ (refuted by
+  `counterexample_lemma51_first_step` and `counterexample_lemma52_first_step` in
+  `ErrataCounterexamples.lean`). `norm_eulerApproxMajor_add_momentNorm_le` and
+  `norm_eulerApproxMinor_le` prove the sharp repaired bounds with prefactors $2At + \|y_0\| +
+  \varsigma_p(m_0)$ and $\|x_0\| + At$ and exponent $3At$.
 -/
 
 public section
@@ -500,8 +501,7 @@ theorem norm_eulerApproxMinor_le (hA : 0 ≤ A) (hf : IsSLLL0 A f) (hg : IsSLLL0
             exact add_le_add (mul_le_mul_of_nonneg_left hexpA (by positivity))
               (mul_le_mul (by nlinarith [hat, hA]) hexp3 (by positivity) (by positivity))
 
-/-- **Corollary 5.3**: Uniform-in-$N$ Lipschitz continuity of
-    the
+/-- **Corollary 5.3**: Uniform-in-$N$ Lipschitz continuity of the
 Euler-delay major-agent trajectory $\hat{y}^N$. -/
 theorem lipschitzWith_eulerApproxMajor (hA : 0 ≤ A) (hf : IsSLLL0 A f) (hg : IsSLLL0Major A g)
     (hp : p ≠ ∞) (hT : 0 < T) {N : ℕ} (hN : 0 < N) {m₀ : WassSpace p d} (y₀ : StateSpace d')
@@ -580,8 +580,7 @@ private lemma norm_eulerApproxMinor_sub_le (hA : 0 ≤ A) (hf : IsSLLL0 A f) (hg
     2 * (2 * A * T + ‖y₀‖ + momentNorm p m₀) * Real.exp (3 * A * T))) * |t₂.1 - t₁.1| by
     dsimp only [Lx]; ring]
 
-/-- **Corollary 5.4**: Uniform-in-$N$ Lipschitz continuity of
-    the
+/-- **Corollary 5.4**: Uniform-in-$N$ Lipschitz continuity of the
 Euler-delay marginal flow $\hat{m}^N$ in `WassSpace p d`. -/
 theorem lipschitzWith_eulerApproxMeasure (hA : 0 ≤ A) (hf : IsSLLL0 A f) (hg : IsSLLL0Major A g)
     (hp : p ≠ ∞) (hT : 0 < T) {N : ℕ} (hN : 0 < N) {m₀ : WassSpace p d} (y₀ : StateSpace d')

@@ -27,9 +27,9 @@ Local Cauchy–Kovalevskaya power series construction, explicit geometric majora
 real-line uniqueness, and analytic patching showing that every global real $C^2$ solution of
 $\mathrm{P}_{\mathrm{II}}(\mu)$—and in particular every Hastings–McLeod-type solution—extends to
 a holomorphic solution $Y : \mathbb{C} \to \mathbb{C}$ on an open connected complex neighborhood of
-$\mathbb{R}$, for Holroyd and Joshi (`arXiv:2209.01523v1`, Abstract, Introduction, and Section
-`\ref{sec:conc}`: "The Hastings-McLeod-type solution is holomorphic, real-valued and positive on the
-entire real-line"), under standard Lean axioms (`errata: None`).
+$\mathbb{R}$, for Holroyd and Joshi (`arXiv:2209.01523v1`, Abstract, Introduction, and Section 5,
+`main.tex:464`: "The Hastings-McLeod-type solution is holomorphic, real-valued and positive on the
+entire real-line"), under standard Lean axioms.
 -/
 
 public section
@@ -177,6 +177,7 @@ private lemma eqOn_Ioo_of_isRealPainleveIIMuOn_eq_at {μ : ℕ} {a b x₀ : ℝ}
 
 /-- Taylor series coefficients $c_n$ centered at $x_0$ for the initial-value problem
 $y'' = 2 y^3 + x^\mu y$ with $y(x_0) = y_0$ and $y'(x_0) = dy_0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def painleveTaylorCoeff (μ : ℕ) (x₀ y₀ dy₀ : ℝ) : ℕ → ℝ
   | 0 => y₀
   | 1 => dy₀
@@ -376,6 +377,7 @@ theorem painleveTaylorCoeff_bound (μ : ℕ) (x₀ y₀ dy₀ : ℝ) (n : ℕ) :
 
 /-- Majorant convergence radius $r = (2 B)^{-1}$ for the local Taylor series of
 $\mathrm{P}_{\mathrm{II}}(\mu)$ at $(x_0, y_0, dy_0)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def painleveTaylorRadius (μ : ℕ) (x₀ y₀ dy₀ : ℝ) : ℝ :=
   1 / (2 * ((max 1 (max |y₀| |dy₀|)) ^ 2 + (|x₀| + 1) ^ μ + 1))
 
@@ -393,6 +395,7 @@ theorem painleveTaylorRadius_pos (μ : ℕ) (x₀ y₀ dy₀ : ℝ) :
 
 /-- Local Taylor series solution of $\mathrm{P}_{\mathrm{II}}(\mu)$ centered at $x_0$ with
 initial values $y(x_0) = y_0$ and $y'(x_0) = dy_0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def painleveLocalTaylor (μ : ℕ) (x₀ y₀ dy₀ : ℝ) (z : ℂ) : ℂ :=
   ∑' n : ℕ, ((painleveTaylorCoeff μ x₀ y₀ dy₀ n : ℝ) : ℂ) * (z - (x₀ : ℂ)) ^ n
 

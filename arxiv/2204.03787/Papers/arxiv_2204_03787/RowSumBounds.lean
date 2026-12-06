@@ -68,7 +68,9 @@ Theorem 3.16 (L524–550).
    (`isComplexIrreducible_mincCounterexample_not_le_rowSum`).
 3. **Theorem 3.16 (L524–550)**: Equality characterization states $1 / 2 \le \alpha \le 1$ instead
    of $1 / 2 \le \alpha < 1$; counterexample on $P_3$ at $\alpha = 1$
-   (`genReciprocalDistSpectralRadius_one_pathGraph_three_secondTransmission_errata`).
+   (`genReciprocalDistSpectralRadius_one_pathGraph_three_secondTransmission_errata`). In addition,
+   the quotient `(1 - α) * RT_u / RTr_G(u)` requires `[Nontrivial V]` ($n \ge 2$) so that
+   `RTr_G(u) > 0` (avoiding `0 / 0` on $K_1$).
 -/
 
 public section
@@ -83,6 +85,7 @@ section ComplexIrreducibleBound
 
 /-- Strong connectivity of the directed graph of nonzero off-diagonal entries of a square complex
 matrix `M`. -/
+@[nolint defsWithUnderscore]
 def IsComplexIrreducible {V : Type*} (M : Matrix V V ℂ) : Prop :=
   ∀ i j : V, Relation.ReflTransGen M.OffDiagAdj i j
 
@@ -93,6 +96,7 @@ theorem isComplexIrreducible_def {V : Type*} (M : Matrix V V ℂ) :
     IsComplexIrreducible M ↔ ∀ i j : V, Relation.ReflTransGen M.OffDiagAdj i j := by rfl
 
 /-- The number $l_k$ of nonzero off-diagonal entries in row `k` of `M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def offDiagNonzeroCard {V : Type*} [Fintype V] (M : Matrix V V ℂ) (k : V) : ℕ :=
   (@Finset.filter V (fun j : V ↦ j ≠ k ∧ M k j ≠ 0) (Classical.decPred _) Finset.univ).card
 
@@ -108,6 +112,7 @@ theorem offDiagNonzeroCard_eq_card_filter_erase {V : Type*} [Fintype V] [Decidab
   rw [offDiagNonzeroCard_def]; congr 1; ext j; simp [and_comm]
 
 /-- Real-valued spectral radius $\rho(M) \ge 0$ of a finite complex square matrix `M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def complexSpectralRadius {V : Type*} [Fintype V] (M : Matrix V V ℂ) : ℝ :=
   (spectralRadius ℂ M).toReal
 
@@ -584,6 +589,7 @@ section MincRowSumBounds
 
 /-- Real `2 × 2` negative-adjacency matrix with `0` on the diagonal and `-1` off the diagonal,
 disproving Minc's row-sum bounds when entrywise nonnegativity is omitted. -/
+@[nolint defsWithUnderscore]
 def mincCounterexampleMatrix : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then 0 else -1
 
@@ -783,6 +789,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The *second reciprocal transmission* $RT_u = \sum_{v \ne u} RD_{u,v} RTr_G(v)$ of vertex `u`
 in `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def secondReciprocalTransmission (G : SimpleGraph V) (u : V) : ℝ :=
   ∑ v ∈ Finset.univ.erase u, reciprocalDistMatrix G u v * reciprocalTransmission G v
 
@@ -874,60 +881,44 @@ private lemma realSpectralRadius_conjGenReciprocalDistMatrix [Nontrivial V] {G :
     (isIrreducible_conjGenReciprocalDistMatrix hG hα0 hα1).nonneg hw_pos hBw
 
 /-- Lower bound on `genReciprocalDistSpectralRadius α G` in terms of `RTr_G(u)` and `RT_u` for a
-connected graph `G` and `0 ≤ α ≤ 1`. -/
+connected graph `G` on at least two vertices and `0 ≤ α ≤ 1`. -/
 theorem Connected.inf_add_secondReciprocalTransmission_le_genReciprocalDistSpectralRadius
-    [Nonempty V] {G : SimpleGraph V} (hG : G.Connected) {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) :
+    [Nontrivial V] {G : SimpleGraph V} (hG : G.Connected) {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) :
     (Finset.univ.inf' Finset.univ_nonempty fun u : V ↦
         α * reciprocalTransmission G u +
           (1 - α) * secondReciprocalTransmission G u / reciprocalTransmission G u) ≤
       genReciprocalDistSpectralRadius α G := by
-  rcases subsingleton_or_nontrivial V with hsub | hnt
-  · rw [genReciprocalDistSpectralRadius_subsingleton]
-    have h0 : (Finset.univ.inf' Finset.univ_nonempty fun u : V ↦
-        α * reciprocalTransmission G u +
-          (1 - α) * secondReciprocalTransmission G u / reciprocalTransmission G u) = 0 :=
-      (Finset.inf'_congr Finset.univ_nonempty rfl (g := fun _ : V ↦ (0 : ℝ)) fun u _ ↦ by
-        rw [reciprocalTransmission_eq_zero_of_subsingleton G u]; simp).trans (by simp)
-    exact h0.le
-  · rcases eq_or_lt_of_le hα1 with rfl | hlt
-    · rw [genReciprocalDistSpectralRadius_one]
-      have hcongr : (Finset.univ.inf' Finset.univ_nonempty fun u : V ↦
-          (1 : ℝ) * reciprocalTransmission G u +
-            (1 - 1) * secondReciprocalTransmission G u / reciprocalTransmission G u) =
-          minReciprocalTransmission G := by
-        rw [minReciprocalTransmission_def]
-        exact Finset.inf'_congr Finset.univ_nonempty rfl fun u _ ↦ by simp
-      rw [hcongr]
-      exact minReciprocalTransmission_le_maxReciprocalTransmission G
-    · rw [← realSpectralRadius_conjGenReciprocalDistMatrix hG hα0 hlt]
-      exact (Finset.inf'_congr Finset.univ_nonempty rfl fun u _ ↦
-        (rowSum_conjGenReciprocalDistMatrix hG α u).symm).trans_le
-        (inf_rowSum_le_realSpectralRadius (isIrreducible_conjGenReciprocalDistMatrix hG hα0 hlt))
+  rcases eq_or_lt_of_le hα1 with rfl | hlt
+  · rw [genReciprocalDistSpectralRadius_one]
+    have hcongr : (Finset.univ.inf' Finset.univ_nonempty fun u : V ↦
+        (1 : ℝ) * reciprocalTransmission G u +
+          (1 - 1) * secondReciprocalTransmission G u / reciprocalTransmission G u) =
+        minReciprocalTransmission G := by
+      rw [minReciprocalTransmission_def]
+      exact Finset.inf'_congr Finset.univ_nonempty rfl fun u _ ↦ by simp
+    rw [hcongr]
+    exact minReciprocalTransmission_le_maxReciprocalTransmission G
+  · rw [← realSpectralRadius_conjGenReciprocalDistMatrix hG hα0 hlt]
+    exact (Finset.inf'_congr Finset.univ_nonempty rfl fun u _ ↦
+      (rowSum_conjGenReciprocalDistMatrix hG α u).symm).trans_le
+      (inf_rowSum_le_realSpectralRadius (isIrreducible_conjGenReciprocalDistMatrix hG hα0 hlt))
 
 /-- Upper bound on `genReciprocalDistSpectralRadius α G` in terms of `RTr_G(u)` and `RT_u` for a
-connected graph `G` and `0 ≤ α ≤ 1`. -/
+connected graph `G` on at least two vertices and `0 ≤ α ≤ 1`. -/
 theorem Connected.genReciprocalDistSpectralRadius_le_sup_add_secondReciprocalTransmission
-    [Nonempty V] {G : SimpleGraph V} (hG : G.Connected) {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) :
+    [Nontrivial V] {G : SimpleGraph V} (hG : G.Connected) {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) :
     genReciprocalDistSpectralRadius α G ≤
       Finset.univ.sup' Finset.univ_nonempty fun u : V ↦
         α * reciprocalTransmission G u +
           (1 - α) * secondReciprocalTransmission G u / reciprocalTransmission G u := by
-  rcases subsingleton_or_nontrivial V with hsub | hnt
-  · rw [genReciprocalDistSpectralRadius_subsingleton]
-    have h0 : (Finset.univ.sup' Finset.univ_nonempty fun u : V ↦
-        α * reciprocalTransmission G u +
-          (1 - α) * secondReciprocalTransmission G u / reciprocalTransmission G u) = 0 :=
-      (Finset.sup'_congr Finset.univ_nonempty rfl (g := fun _ : V ↦ (0 : ℝ)) fun u _ ↦ by
-        rw [reciprocalTransmission_eq_zero_of_subsingleton G u]; simp).trans (by simp)
-    exact h0.symm.le
-  · rcases eq_or_lt_of_le hα1 with rfl | hlt
-    · rw [genReciprocalDistSpectralRadius_one, maxReciprocalTransmission_def]
-      exact (Finset.sup'_congr Finset.univ_nonempty rfl fun u _ ↦ by simp).symm.le
-    · rw [← realSpectralRadius_conjGenReciprocalDistMatrix hG hα0 hlt]
-      exact (realSpectralRadius_le_sup_rowSum
-        (isIrreducible_conjGenReciprocalDistMatrix hG hα0 hlt)).trans_eq
-        (Finset.sup'_congr Finset.univ_nonempty rfl fun u _ ↦
-          rowSum_conjGenReciprocalDistMatrix hG α u)
+  rcases eq_or_lt_of_le hα1 with rfl | hlt
+  · rw [genReciprocalDistSpectralRadius_one, maxReciprocalTransmission_def]
+    exact (Finset.sup'_congr Finset.univ_nonempty rfl fun u _ ↦ by simp).symm.le
+  · rw [← realSpectralRadius_conjGenReciprocalDistMatrix hG hα0 hlt]
+    exact (realSpectralRadius_le_sup_rowSum
+      (isIrreducible_conjGenReciprocalDistMatrix hG hα0 hlt)).trans_eq
+      (Finset.sup'_congr Finset.univ_nonempty rfl fun u _ ↦
+        rowSum_conjGenReciprocalDistMatrix hG α u)
 
 private lemma isReciprocalTransmissionRegularGraph_of_secondTransmission_const [Nontrivial V]
     {G : SimpleGraph V} (hG : G.Connected) {α : ℝ} (hα_half : 1 / 2 ≤ α) (hα1 : α < 1)
@@ -1062,69 +1053,59 @@ theorem genReciprocalDistSpectralRadius_eq_of_regular [Nonempty V] {G : SimpleGr
   rw [genReciprocalDistMatrix_mulVec_const, hr u, one_mul, Pi.smul_apply, Function.const_apply,
     smul_eq_mul, mul_one]
 
-/-- Repaired lower-bound equality characterization for `1 / 2 ≤ α < 1`: lower equality in the
-second-reciprocal-transmission bound holds if and only if `G` is reciprocal transmission regular. -/
+/-- Repaired lower-bound equality characterization for `1 / 2 ≤ α < 1` on connected graphs with
+at least two vertices: lower equality in the second-reciprocal-transmission bound holds if and only
+if `G` is reciprocal transmission regular. -/
 theorem Connected.genReciprocalDistSpectralRadius_eq_inf_secondReciprocalTransmission_iff
-    [Nonempty V] {G : SimpleGraph V} (hG : G.Connected) {α : ℝ} (hα_half : 1 / 2 ≤ α)
+    [Nontrivial V] {G : SimpleGraph V} (hG : G.Connected) {α : ℝ} (hα_half : 1 / 2 ≤ α)
     (hα1 : α < 1) :
     genReciprocalDistSpectralRadius α G =
         (Finset.univ.inf' Finset.univ_nonempty fun u : V ↦
           α * reciprocalTransmission G u +
             (1 - α) * secondReciprocalTransmission G u / reciprocalTransmission G u) ↔
       IsReciprocalTransmissionRegularGraph G := by
-  rcases subsingleton_or_nontrivial V with hsub | hnt
-  · refine iff_of_true ?_ ((isReciprocalTransmissionRegularGraph_iff G).mpr
-      ⟨0, fun v ↦ reciprocalTransmission_eq_zero_of_subsingleton G v⟩)
-    rw [genReciprocalDistSpectralRadius_subsingleton]
-    exact ((Finset.inf'_congr Finset.univ_nonempty rfl (g := fun _ : V ↦ (0 : ℝ)) fun u _ ↦ by
-      rw [reciprocalTransmission_eq_zero_of_subsingleton G u]; simp).trans (by simp)).symm
-  · have hα0 : 0 ≤ α := by linarith
-    have hirr := isIrreducible_conjGenReciprocalDistMatrix hG hα0 hα1
-    refine ⟨fun heq ↦ ?_, fun hreg ↦ ?_⟩
-    · rw [← realSpectralRadius_conjGenReciprocalDistMatrix hG hα0 hα1,
-        Finset.inf'_congr Finset.univ_nonempty rfl fun u _ ↦
-          (rowSum_conjGenReciprocalDistMatrix hG α u).symm] at heq
-      have hall := (realSpectralRadius_eq_inf_rowSum_iff hirr).mp heq
-      exact isReciprocalTransmissionRegularGraph_of_secondTransmission_const hG hα_half hα1
-        fun u v ↦ (rowSum_conjGenReciprocalDistMatrix hG α u).symm.trans
-          ((hall u v).trans (rowSum_conjGenReciprocalDistMatrix hG α v))
-    · obtain ⟨r, hr⟩ := isReciprocalTransmissionRegularGraph_iff G |>.mp hreg
-      rw [genReciprocalDistSpectralRadius_eq_of_regular hα0 hα1.le hr]
-      symm
-      exact (Finset.inf'_congr Finset.univ_nonempty rfl fun u _ ↦
-        secondTransmission_term_eq_of_regular hG hr α u).trans (by simp)
+  have hα0 : 0 ≤ α := by linarith
+  have hirr := isIrreducible_conjGenReciprocalDistMatrix hG hα0 hα1
+  refine ⟨fun heq ↦ ?_, fun hreg ↦ ?_⟩
+  · rw [← realSpectralRadius_conjGenReciprocalDistMatrix hG hα0 hα1,
+      Finset.inf'_congr Finset.univ_nonempty rfl fun u _ ↦
+        (rowSum_conjGenReciprocalDistMatrix hG α u).symm] at heq
+    have hall := (realSpectralRadius_eq_inf_rowSum_iff hirr).mp heq
+    exact isReciprocalTransmissionRegularGraph_of_secondTransmission_const hG hα_half hα1
+      fun u v ↦ (rowSum_conjGenReciprocalDistMatrix hG α u).symm.trans
+        ((hall u v).trans (rowSum_conjGenReciprocalDistMatrix hG α v))
+  · obtain ⟨r, hr⟩ := isReciprocalTransmissionRegularGraph_iff G |>.mp hreg
+    rw [genReciprocalDistSpectralRadius_eq_of_regular hα0 hα1.le hr]
+    symm
+    exact (Finset.inf'_congr Finset.univ_nonempty rfl fun u _ ↦
+      secondTransmission_term_eq_of_regular hG hr α u).trans (by simp)
 
-/-- Repaired upper-bound equality characterization for `1 / 2 ≤ α < 1`: upper equality in the
-second-reciprocal-transmission bound holds if and only if `G` is reciprocal transmission regular. -/
+/-- Repaired upper-bound equality characterization for `1 / 2 ≤ α < 1` on connected graphs with
+at least two vertices: upper equality in the second-reciprocal-transmission bound holds if and only
+if `G` is reciprocal transmission regular. -/
 theorem Connected.genReciprocalDistSpectralRadius_eq_sup_secondReciprocalTransmission_iff
-    [Nonempty V] {G : SimpleGraph V} (hG : G.Connected) {α : ℝ} (hα_half : 1 / 2 ≤ α)
+    [Nontrivial V] {G : SimpleGraph V} (hG : G.Connected) {α : ℝ} (hα_half : 1 / 2 ≤ α)
     (hα1 : α < 1) :
     genReciprocalDistSpectralRadius α G =
         (Finset.univ.sup' Finset.univ_nonempty fun u : V ↦
           α * reciprocalTransmission G u +
             (1 - α) * secondReciprocalTransmission G u / reciprocalTransmission G u) ↔
       IsReciprocalTransmissionRegularGraph G := by
-  rcases subsingleton_or_nontrivial V with hsub | hnt
-  · refine iff_of_true ?_ ((isReciprocalTransmissionRegularGraph_iff G).mpr
-      ⟨0, fun v ↦ reciprocalTransmission_eq_zero_of_subsingleton G v⟩)
-    rw [genReciprocalDistSpectralRadius_subsingleton]
-    exact ((Finset.sup'_congr Finset.univ_nonempty rfl (g := fun _ : V ↦ (0 : ℝ)) fun u _ ↦ by
-      rw [reciprocalTransmission_eq_zero_of_subsingleton G u]; simp).trans (by simp)).symm
-  · have hα0 : 0 ≤ α := by linarith
-    have hirr := isIrreducible_conjGenReciprocalDistMatrix hG hα0 hα1
-    refine ⟨fun heq ↦ ?_, fun hreg ↦ ?_⟩
-    · rw [← realSpectralRadius_conjGenReciprocalDistMatrix hG hα0 hα1,
-        Finset.sup'_congr Finset.univ_nonempty rfl fun u _ ↦
-          (rowSum_conjGenReciprocalDistMatrix hG α u).symm] at heq
-      have hall := (realSpectralRadius_eq_sup_rowSum_iff hirr).mp heq
-      exact isReciprocalTransmissionRegularGraph_of_secondTransmission_const hG hα_half hα1
-        fun u v ↦ (rowSum_conjGenReciprocalDistMatrix hG α u).symm.trans
-          ((hall u v).trans (rowSum_conjGenReciprocalDistMatrix hG α v))
-    · obtain ⟨r, hr⟩ := isReciprocalTransmissionRegularGraph_iff G |>.mp hreg
-      rw [genReciprocalDistSpectralRadius_eq_of_regular hα0 hα1.le hr]
-      symm
-      exact (Finset.sup'_congr Finset.univ_nonempty rfl fun u _ ↦
-        secondTransmission_term_eq_of_regular hG hr α u).trans (by simp)
+  have hα0 : 0 ≤ α := by linarith
+  have hirr := isIrreducible_conjGenReciprocalDistMatrix hG hα0 hα1
+  refine ⟨fun heq ↦ ?_, fun hreg ↦ ?_⟩
+  · rw [← realSpectralRadius_conjGenReciprocalDistMatrix hG hα0 hα1,
+      Finset.sup'_congr Finset.univ_nonempty rfl fun u _ ↦
+        (rowSum_conjGenReciprocalDistMatrix hG α u).symm] at heq
+    have hall := (realSpectralRadius_eq_sup_rowSum_iff hirr).mp heq
+    exact isReciprocalTransmissionRegularGraph_of_secondTransmission_const hG hα_half hα1
+      fun u v ↦ (rowSum_conjGenReciprocalDistMatrix hG α u).symm.trans
+        ((hall u v).trans (rowSum_conjGenReciprocalDistMatrix hG α v))
+  · obtain ⟨r, hr⟩ := isReciprocalTransmissionRegularGraph_iff G |>.mp hreg
+    rw [genReciprocalDistSpectralRadius_eq_of_regular hα0 hα1.le hr]
+    symm
+    exact (Finset.sup'_congr Finset.univ_nonempty rfl fun u _ ↦
+      secondTransmission_term_eq_of_regular hG hr α u).trans (by simp)
 
 /-- **Source discrepancy counterexample** at `α = 1`: on $P_3$ (`SimpleGraph.pathGraph 3`), `α = 1`
 satisfies `1 / 2 ≤ α ≤ 1` and achieves upper-bound equality in the second-reciprocal-transmission

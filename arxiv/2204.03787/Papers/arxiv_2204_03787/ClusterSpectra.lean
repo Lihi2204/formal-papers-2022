@@ -205,19 +205,18 @@ variable {V : Type*}
 theorem dist_eq_of_isModule {G : SimpleGraph V} {M : Set V} (hM : G.IsModule M)
     {u v : V} (hu : u ∈ M) (hv : v ∈ M) {w : V} (hw : w ∉ M) :
     G.dist u w = G.dist v w := by
+  have hed : G.edist w u = G.edist w v := by
+    refine le_antisymm ?_ ?_
+    · rw [SimpleGraph.edist_eq_sInf (u := w) (v := v), le_sInf_iff]
+      rintro _ ⟨p, rfl⟩
+      obtain ⟨q, hq⟩ := exists_walk_le_of_isModule hM hw hv hu p
+      exact (SimpleGraph.edist_le q).trans (Nat.cast_le.mpr hq)
+    · rw [SimpleGraph.edist_eq_sInf (u := w) (v := u), le_sInf_iff]
+      rintro _ ⟨p, rfl⟩
+      obtain ⟨q, hq⟩ := exists_walk_le_of_isModule hM hw hu hv p
+      exact (SimpleGraph.edist_le q).trans (Nat.cast_le.mpr hq)
   rw [SimpleGraph.dist_comm (u := u), SimpleGraph.dist_comm (u := v)]
-  by_cases hreach : G.Reachable w u
-  · obtain ⟨pu, hpu⟩ := hreach.exists_walk_length_eq_dist
-    obtain ⟨qv, hqv⟩ := exists_walk_le_of_isModule hM hw hu hv pu
-    have hreach_v : G.Reachable w v := qv.reachable
-    obtain ⟨pv, hpv⟩ := hreach_v.exists_walk_length_eq_dist
-    obtain ⟨qu, hqu⟩ := exists_walk_le_of_isModule hM hw hv hu pv
-    exact le_antisymm (by linarith [G.dist_le qu]) (by linarith [G.dist_le qv])
-  · have hreach_v : ¬ G.Reachable w v := fun hrv ↦
-      let ⟨p, _⟩ := exists_walk_le_of_isModule hM hw hv hu hrv.some
-      hreach p.reachable
-    rw [SimpleGraph.dist_eq_zero_of_not_reachable hreach,
-      SimpleGraph.dist_eq_zero_of_not_reachable hreach_v]
+  exact congrArg ENat.toNat hed
 
 /-- Distinct vertices in an independent module of a connected graph lie at distance `2`. -/
 theorem Connected.dist_eq_two_of_isModule_isIndepSet {G : SimpleGraph V} (hG : G.Connected)
@@ -394,6 +393,7 @@ variable {V : Type*}
 
 /-- A pair `(C, S)` of finite vertex subsets in a finite simple graph `G` is a *cluster* if
 `2 ≤ C.card`, `C` and `S` are disjoint, and every vertex `u ∈ C` has neighbor finset `S`. -/
+@[nolint defsWithUnderscore]
 def IsCluster [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (C S : Finset V) : Prop :=
   2 ≤ C.card ∧ Disjoint C S ∧ ∀ u ∈ C, G.neighborFinset u = S
 
@@ -440,6 +440,7 @@ theorem IsCluster.isModule [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
 
 /-- The *cluster clique-replacement graph* $G(K_c)$ obtained from `G` by making `C` into a clique.
 -/
+@[nolint defsWithUnderscore]
 def clusterCliqueGraph (G : SimpleGraph V) (C : Finset V) : SimpleGraph V :=
   G ⊔ SimpleGraph.fromRel (fun u v ↦ u ∈ C ∧ v ∈ C)
 
@@ -579,6 +580,7 @@ theorem Connected.reciprocalTransmission_clusterCliqueGraph_of_mem [Fintype V]
 
 /-- Average reciprocal distance from `C` to `w`, equal to `(G.dist u w : ℝ)⁻¹` for every `u ∈ C`
 whenever `C` is a module and `w ∉ C`. -/
+@[nolint defsWithUnderscore]
 noncomputable def clusterExtRecipDist (G : SimpleGraph V) (C : Finset V) (w : V) : ℝ :=
   (∑ u ∈ C, reciprocalDistMatrix G u w) / (C.card : ℝ)
 
@@ -599,6 +601,7 @@ theorem clusterExtRecipDist_eq_of_mem {G : SimpleGraph V} {C : Finset V}
 
 /-- Vertex partition collapsing a subset `C` to `Sum.inl ()` and sending each `w ∉ C` to its
 singleton cell `Sum.inr ⟨w, hw⟩`. -/
+@[nolint defsWithUnderscore]
 def clusterPartition [DecidableEq V] (C : Finset V) (v : V) : Unit ⊕ {w : V // w ∉ C} :=
   if hv : v ∈ C then Sum.inl () else Sum.inr ⟨v, hv⟩
 
@@ -613,6 +616,7 @@ theorem clusterPartition_def [DecidableEq V] (C : Finset V) (v : V) :
 
 /-- The $(n - c + 1) \times (n - c + 1)$ equitable quotient matrix $Q_1$ of $RD_\alpha(G)$ with
 respect to a cluster `C` of transmission `t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def clusterQuotientIndep [Fintype V] [DecidableEq V]
     (α : ℝ) (G : SimpleGraph V) (C : Finset V) (t : ℝ) :
     Matrix (Unit ⊕ {w : V // w ∉ C}) (Unit ⊕ {w : V // w ∉ C}) ℝ :=
@@ -655,6 +659,7 @@ theorem clusterQuotientIndep_def [Fintype V] [DecidableEq V]
 
 /-- The $(n - c + 1) \times (n - c + 1)$ equitable quotient matrix $Q_2$ of $RD_\alpha(G(K_c))$
 with respect to a cluster `C` of transmission `t` in `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def clusterQuotientClique [Fintype V] [DecidableEq V]
     (α : ℝ) (G : SimpleGraph V) (C : Finset V) (t : ℝ) :
     Matrix (Unit ⊕ {w : V // w ∉ C}) (Unit ⊕ {w : V // w ∉ C}) ℝ :=

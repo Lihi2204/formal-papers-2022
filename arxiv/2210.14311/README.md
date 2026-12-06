@@ -2,7 +2,7 @@
 
 Lean 4 formalization of Matt Bowen, *Composite Ramsey theorems via trees* (`arXiv:2210.14311v3`,
 published in *Discrete Analysis* 2026:4, DOI `10.19086/da.165253`), compiled from
-`main_formatted.tex` and exported by [`Papers/arxiv-2210.14311.lean`](Papers/arxiv_2210_14311/)
+`main_formatted.tex` and exported under [`Papers/arxiv_2210_14311/`](Papers/arxiv_2210_14311/)
 inside `namespace Papers.arxiv_2210_14311`.
 
 ## Formalization Notes
@@ -25,12 +25,12 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   (Theorem 2.4, `pvd`) does not apply, and the claimed composite family need not be Ramsey even
   at the base level.
 - **Formal counterexample** (`Papers.arxiv_2210_14311.not_thmMain_literal_const_one`, in
-  `Papers/arxiv_2210.14311/Main.lean`): Takes $m = 1$, $P = \{1\}$, the trivial $1$-variable
+  `Papers/arxiv_2210_14311/Main.lean`): Takes $m = 1$, $P = \{1\}$, the trivial $1$-variable
   linear Rado system, and the parity $2$-coloring $c(n) = n \bmod 2$ on $\mathbb{N}^+$; no
   monochromatic triple $\{x, x a, x + 1\}$ can exist since $c(x + 1) \neq c(x)$.
 - **Formalization**: Integral polynomials in point (2) are modeled by
   `Papers.arxiv_2210_14311.IntZeroPoly` (`{p : Polynomial ℤ // p.eval 0 = 0}` in
-  `Papers/arxiv_2210.14311/Defs.lean`), used in `composeNatFamily`, `InTreeClass`, and
+  `Papers/arxiv_2210_14311/Defs.lean`), used in `composeNatFamily`, `InTreeClass`, and
   `thmMain`. Every application in the paper ($n \mapsto 0$, $n \mapsto n$, and $n \mapsto i n$)
   satisfies $p(0) = 0$.
 
@@ -46,7 +46,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   and Theorem 2.4 (`pvd`, piecewise-syndetic polynomial van der Waerden under additive shifts
   $A - p(d)$). The packaged Discrete Analysis manuscript (`main_formatted.tex`) already uses
   additive thickness $t + F \subset T$.
-- **Formal witnesses** (in `Papers/arxiv_2210.14311/Main.lean`):
+- **Formal witnesses** (in `Papers/arxiv_2210_14311/Main.lean`):
   - `Papers.arxiv_2210_14311.exists_empty_isLiteralMixedPiecewiseSyndetic`: under the mixed
     predicate `IsLiteralMixedPiecewiseSyndetic` (additive syndeticity + multiplicative thickness),
     $\emptyset \subseteq \mathbb{P}_0$ is piecewise syndetic (witnessed by the odd positive
@@ -60,7 +60,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   additive commutative group `PolyAmbient n` using additive thickness (`Set.IsAddThickSet`),
   additive syndeticity (`Set.IsAddSyndeticSet`), and additive piecewise syndeticity
   (`Set.IsAddPiecewiseSyndeticSet`). Note that `PolySpace n` itself is proved additively thick
-  in `PolyAmbient n` (`isAddThickSet_isPosPoly` in `Papers/arxiv_2210.14311/PolyEval.lean`),
+  in `PolyAmbient n` (`isAddThickSet_isPosPoly` in `Papers/arxiv_2210_14311/PolyEval.lean`),
   so the additive notions coincide on $\mathbb{P}_n$ and support Lemma 2.3 and Theorem 2.4.
 
 ### 3. Algebraic Closure of the Polynomial Spaces $\mathbb{P}_{n+1}$ (Definition 2.1)
@@ -76,7 +76,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   coefficients (even for $x^2 \in \mathbb{P}_1$, or the constant-zero polynomial $0 \cdot x$
   used in the discussion of Proposition 3.1).
 - **Formalization**: `Papers.arxiv_2210_14311.PolySpace (n + 1)` (in
-  `Papers/arxiv_2210.14311/PolySpace.lean`) consists of nonzero zero-constant polynomials in
+  `Papers/arxiv_2210_14311/PolySpace.lean`) consists of nonzero zero-constant polynomials in
   `PolyAmbient (n + 1)` whose coefficients are either `0` or belong to the positive rational
   function semifield `IsPosFrac` (quotients $a / b$ of nonzero nonnegative-coefficient
   multivariable polynomials in `posPolySubmonoid n`). For $n = 0$, this matches nonzero
@@ -88,7 +88,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **Packaged source statements** (`main_formatted.tex`, Section 3):
   - **Proposition 3.1 (`geom2`)**: States the 7-tuple $\{a, ab, ac, abc, a + b, a + c, a + bc\}$.
-    Our `geom2` and `claim_geo_simple` (`Papers/arxiv_2210.14311/Concrete.lean`) strictly
+    Our `geom2` and `claim_geo_simple` (`Papers/arxiv_2210_14311/Concrete.lean`) strictly
     generalize this to the 8-tuple $\{a, ab, ac, abc, a + b, a + c, a + bc, a + b + c\}$ by
     including pairwise-sum shifts $b_0(d_0) + c_0(d_0)$ and
     $b_0(d_0) b_1(d_1) + c_0(d_0) c_1(d_1)$ alongside single shifts from $P_0(d_0)$ and
@@ -98,7 +98,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
     c_0(d_0)}$ are evaluated at $d_1$, requiring evaluation consistency on the constituent
     polynomials $b_0, c_0, b_1, c_1, \frac{c_1}{b_0(d_0) + c_0(d_0)}$.
 - **Formalization**: Formalized in `claim_geo_simple`, `geom2`, `claim_tree_iterated_2`, and
-  `iterated_2` (`Papers/arxiv_2210.14311/Concrete.lean`) with the `i ≤ j ≤ k` product indices,
+  `iterated_2` (`Papers/arxiv_2210_14311/Concrete.lean`) with the `i ≤ j ≤ k` product indices,
   pairwise sum shifts, and witness evaluation identities on the constituent terms.
 
 ### 5. Section 4 Color-Focusing Trees and Evaluation Closure (Claims 4.2, 4.4, 4.6 and Propositions 4.3, 4.5)
@@ -111,7 +111,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   Proposition 4.3 defines $b = \prod_{k=i+1}^{j-1} b_k(d_k) \in \mathbb{P}_n$ and writes
   $B = b B_j(d_j)$ (evaluating $B_j \subset \mathbb{P}_{n+1}$ at $d_j$ before scaling by $b$ in
   $\mathbb{P}_n$); formalized explicitly in `linear_proof_ambient` and `linear_proof`
-  (`Papers/arxiv_2210.14311/GeneralGeoLinear.lean`).
+  (`Papers/arxiv_2210_14311/GeneralGeoLinear.lean`).
 - **Proposition 4.5 (`prop iterated full`) and Claim 4.6 (`iterated full`)**:
   - Proposition 4.5 implicitly requires level-polymorphic evaluation closure of $\mathcal{B}$ to
     transport $B_r \in \mathcal{B}_{n+1}$ to $\mathcal{B}_n$ (formalized explicitly via
@@ -125,8 +125,27 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
     explicitly via `iterShiftPolySet`.
   - Formalized uniformly over $\mathbb{P}_n$ in `propIterBaseFamily`, `claim_iterated_full`,
     `prop_iterated_full_ambient`, and `prop_iterated_full`
-    (`Papers/arxiv_2210.14311/IteratedAmbient.lean`,
-    `Papers/arxiv_2210.14311/GeneralIterated.lean`).
+    (`Papers/arxiv_2210_14311/IteratedAmbient.lean`,
+    `Papers/arxiv_2210_14311/GeneralIterated.lean`).
+
+### 6. Non-Identity Condition for Geometric Rado Families (Section 1)
+
+- **Packaged source statement** (`main_formatted.tex`, Section 1, lines 109–110): Introduces
+  geometric Rado families by mapping linear Rado configurations via $n \mapsto 2^n \in
+  \mathbb{N}_{\ge 2}$ (e.g., $\{\{2^x, 2^y, 2^z\} : x + y = z\}$) alongside the multiplicative
+  shorthand $\{\{x, y, z\} : x y = z\}$.
+- **Clarification**: Over $\mathbb{N}^+$, the literal multiplicative equation
+  $\prod_j x_j^{a_{i,j}} = 1$ admits the trivial multiplicative-identity solution $x_j = 1$,
+  yielding the degenerate singleton $\{1\}$ in every geometric Rado family (whereas linear Rado
+  families exclude $0 \notin \mathbb{N}^+$).
+- **Formalization**: `RadoSystem.geomNatSet` requires $1 < x_j$ for every coordinate, and
+  `RadoSystem.geomTuplePred` / `RadoSystem.geomPolySet` (`Papers/arxiv_2210_14311/Defs.lean`)
+  require `ambientToFrac n (t j).1 ≠ 1` (automatic at levels $n \ge 1$, and equivalent to
+  $1 < \text{polySpaceZeroEquiv}^{-1}(t_j)$ at level $n = 0$). Consistently,
+  `IsGeomRamseySystem.eval_mem`, `IsEvalClosedFamily`, and `geomPolySet_eval_mem` carry the
+  avoidance guard `ambientToFrac n (f w).1 ≠ 1`, discharged via `pvd_ambient_ne_one`. Verified by
+  `not_singleton_one_mem_geomNatSet` and `not_singleton_one_mem_geomPolySet_zero` in
+  `Papers/arxiv_2210_14311/Main.lean`.
 
 ## Source & Attribution
 
@@ -170,7 +189,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 | Module | Contents |
 |:--- |:--- |
-| [`Papers/arxiv-2210.14311.lean`](Papers/arxiv_2210_14311/) | Public umbrella re-exporting all ten submodules |
+| [`Papers/arxiv_2210_14311/`](Papers/arxiv_2210_14311/) | Ten-module standalone formalization library (`globs = ["Papers.arxiv_2210_14311.+"]`) |
 | [`PolySpace.lean`](Papers/arxiv_2210_14311/PolySpace.lean) | Positive-denominator semifields `IsPosDenom`/`IsPosFrac`, ambient groups `PolyAmbient n`, and polynomial spaces `PolySpace n` ($\mathbb{P}_n$) |
 | [`PolyEval.lean`](Papers/arxiv_2210_14311/PolyEval.lean) | Additive thickness of `PolySpace n`, evaluation `evalFrac`, composition `compAmbient`, variable lifting `liftPoly`, denominator clearing, and `LevelTree` |
 | [`Defs.lean`](Papers/arxiv_2210_14311/Defs.lean) | Ramsey predicates, Tychonoff compactness, `lemma_tech`, `pvd`, `RadoSystem`, `IsGeomRamseySystem`, `IsLinearRamseySystem`, `InTreeTower`, `InTreeClass` |

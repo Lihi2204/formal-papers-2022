@@ -17,15 +17,15 @@ public import Papers.arxiv_2204_09787.Concentration
 # Concrete Non-Uniform Stochastic Inhabitant of `Algorithm1Run`
 
 This module constructs a concrete non-uniform two-state, two-observation, two-action,
-horizon-two episodic POMDP witness (`concretePOMDP`) together with explicit Assumption 1–3
-witnesses (`concreteAsmp1`, `concreteAsmp2`, `concreteAsmp3`) and a genuinely stochastic one-round
-inhabitant `concreteAlgorithm1Run : concretePOMDP.Algorithm1Run ... ConcreteOmega` of Algorithm 1
-from Cai, Yang, and Wang (`arXiv:2204.09787v1`), under standard Lean axioms.
+horizon-two episodic POMDP witness (`concretePOMDP`) together with explicit Assumptions 2.1, 2.2,
+and 3.4 witnesses (`concreteAsmp1`, `concreteAsmp2`, `concreteAsmp3`) and a genuinely stochastic
+one-round inhabitant `concreteAlgorithm1Run : concretePOMDP.Algorithm1Run ... ConcreteOmega` of
+Algorithm 1 from Cai, Yang, and Wang (`arXiv:2204.09787v1`), under standard Lean axioms.
 
 ## Main declarations
 
 * `concretePOMDP`, `concreteAsmp1`, `concreteAsmp2`, `concreteAsmp3`: concrete non-uniform
-  POMDP (`3/4, 1/4` transitions and emissions) satisfying Assumptions 1, 2, and 3.
+  POMDP (`3/4, 1/4` transitions and emissions) satisfying Assumptions 2.1, 2.2, and 3.4.
 * `ConcreteOmega`, `concreteAlgorithm1Run`, `exists_concrete_algorithm1Run`: product sample space,
   one-round stochastic `Algorithm1Run` inhabitant, and joint non-vacuity theorem.
 -/
@@ -153,7 +153,7 @@ private lemma concSubPhi :
   have h := concA1Base.φ_integral j
   rwa [show concLK.M.μO = Measure.count by rw [concLK_M]; rfl, integral_count_triple] at h
 
-/-- Assumption 1 witness (`HasLinearApprox 2 8`) on `concretePOMDP` using indicator bases. -/
+/-- Assumption 2.1 witness (`HasLinearApprox 2 8`) on `concretePOMDP` using indicator bases. -/
 def concreteAsmp1 : concretePOMDP.HasLinearApprox 2 8 where
   ds_pos := by norm_num
   do_pos := by norm_num
@@ -185,7 +185,7 @@ def concreteAsmp1 : concretePOMDP.HasLinearApprox 2 8 where
   obsTriple_mem_hull := by
     have h := concA1Base.obsTriple_mem_hull.trans concSubPhi; rwa [concLK_M] at h
 
-/-- Assumption 2 witness (`HasInvertibleEmission`) on `concretePOMDP` via the explicit
+/-- Assumption 2.2 witness (`HasInvertibleEmission`) on `concretePOMDP` via the explicit
 inverse bridge kernel $Z(s, o) = \frac{3}{2}$ if $s = o$, $-\frac{1}{2}$ otherwise
 ($\gamma = 2$). -/
 def concreteAsmp2 : concretePOMDP.HasInvertibleEmission concreteAsmp1 where
@@ -231,7 +231,7 @@ private lemma isPsdKernel_eq {X : Type*} [Finite X] [DecidableEq X] :
     · intro hnot; exact absurd (Finset.mem_univ (z i)) hnot
   rw [hquad]; exact Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
 
-/-- Assumption 3 witness (`HasRKHSKernel`) on `concretePOMDP` using the discrete Kronecker kernel
+/-- Assumption 3.4 witness (`HasRKHSKernel`) on `concretePOMDP` using the discrete Kronecker kernel
 on `Bool × Bool × Bool`, for which $G = I_8$ and $\alpha = 1$. -/
 def concreteAsmp3 : concretePOMDP.HasRKHSKernel concreteAsmp1 where
   k x y := if x = y then 1 else 0

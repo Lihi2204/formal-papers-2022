@@ -36,6 +36,7 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 import Mathlib.MeasureTheory.Measure.Prokhorov
 import Mathlib.Topology.Compactification.OnePoint.Basic
 import Mathlib.Topology.MetricSpace.Polish
+import Mathlib.Topology.UrysohnsLemma
 
 /-!
 # Characteristic Kernels on Sets of Measures and Kernels
@@ -50,19 +51,18 @@ This module formalizes Section 5 of Ziegel, Ginsbourger, and Dümbgen
   Hilbert space, $T : \mathcal{X} \to H$ is measurable and injective, and
   $\varphi \in \Phi_\infty^+$.
 - **Deep kernels on spaces of measures**:
-  `deepMeasureKernel_isIntegrallyStrictlyPosDef_prob` (for locally compact Hausdorff spaces via
-  weak-convergence metrization / topological embedding into $H_{k_1}$),
+  `deepMeasureKernel_isIntegrallyStrictlyPosDef_prob` (for locally compact Hausdorff spaces with
+  separable RKHS $H_{k_1}$ and $C_0$-kernel $k_1$),
   `deepMeasureKernel_isIntegrallyStrictlyPosDef_prob_of_polish`, and
   `deepMeasureKernel_isIntegrallyStrictlyPosDef_finite` (for Polish spaces).
 - **Fourier transform $L^2(\lambda)$-kernels on $\mathcal{M}_1(\mathbb{R}^d)$**:
   `fourierL2Kernel_isIntegrallyStrictlyPosDef`.
-- **Examples 5.1–5.3**: `mongeWassersteinKernel_isIntegrallyStrictlyPosDef` (Monge embedding on
-  Wasserstein space), `translationInvariantKernel_isIntegrallyStrictlyPosDef_of_isClosed` and
-  `translationInvariantKernel_isIntegrallyStrictlyPosDef` (Bochner translation-invariant kernels
-  `\label{ex:transinv}`), and `radialKernelSpace_isIntegrallyStrictlyPosDef` (radial kernels).
+- **Example 5.1**: `mongeWassersteinKernel_isIntegrallyStrictlyPosDef` (Monge embedding on
+  Wasserstein space). See `Papers.arxiv_2206_07588.TranslationInvariantKernels` and
+  `Papers.arxiv_2206_07588.RadialProfileKernels` for Examples 5.2 and 5.3.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 open scoped ComplexOrder ENNReal NNReal Topology RealInnerProductSpace
@@ -142,7 +142,7 @@ private theorem isIntegrallyStrictlyPosDef_comp_measurableEmbedding
     exact h1
   exact (eq_zero_iff_posPart_eq_negPart μ).mpr hPQ
 
-/-- **Proposition 5.2** (`\label{prop:genT4_WandD}`, generalizing Wynne and Duncan 2020, Theorem 4):
+/-- **Proposition 5.2** (generalizing Wynne and Duncan 2020, Theorem 4):
 Let $\mathcal{X}$ be a Polish space, $H$ a separable Hilbert space, $T : \mathcal{X} \to H$ a
 measurable and injective mapping, and $\varphi \in \Phi_\infty^+$. Then
 $k(x, x') := \varphi(\|T(x) - T(x')\|_H^2)$ is integrally strictly positive definite with respect
@@ -169,7 +169,7 @@ theorem polishHilbertMapKernel_isIntegrallyStrictlyPosDef
       exact h.2)
     hkH_ispd
 
-private theorem polishHilbertMapKernel_of_continuous
+theorem polishHilbertMapKernel_of_continuous
     {X H : Type*} [TopologicalSpace X] [PolishSpace X] [MeasurableSpace X] [BorelSpace X]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     [TopologicalSpace.SeparableSpace H]
@@ -188,6 +188,7 @@ section DeepKernels
 
 /-- Deep kernel $k_2(\mu, \nu) := \varphi\big(\int_X \int_X k_1(x, x')\,d(\mu - \nu)(x)\,
 d(\mu - \nu)(x')\big)$ on finite measures $\mu, \nu \in \mathcal{M}_+(X)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def deepMeasureKernel {X : Type*} [MeasurableSpace X]
     (k₁ : X → X → ℝ) (φ : ℝ → ℝ) (μ ν : FiniteMeasure X) : ℝ :=
   φ (signedDoubleIntegral (signedDiff (μ : Measure X) (ν : Measure X)) k₁)
@@ -457,29 +458,107 @@ private lemma kernelMeanEmbedding_prob_injective
     (a₁ := μ.toFiniteMeasure) (a₂ := ν.toFiniteMeasure) h_eq
   exact Subtype.ext (congrArg FiniteMeasure.toMeasure hfin)
 
-/-- **Theorem 5.1, Part 1** (`\label{thm:deepkernelM1}`, locally compact case):
-Let $\mathcal{X}$ be a second-countable locally compact Hausdorff space, $k_1$ a continuous
-bounded kernel integrally strictly positive definite with respect to $\mathcal{M}(\mathcal{X})$
-such that $k_1(y, \cdot) \in C_0(\mathcal{X})$ for all $y \in \mathcal{X}$, and
+/-- **Theorem 5.1, Part 1** (locally compact case):
+Let $\mathcal{X}$ be a locally compact Hausdorff space, $k_1$ a continuous bounded kernel
+integrally strictly positive definite with respect to $\mathcal{M}(\mathcal{X})$ with separable
+RKHS $H_{k_1}$ such that $k_1(y, \cdot) \in C_0(\mathcal{X})$ for all $y \in \mathcal{X}$, and
 $\varphi \in \Phi_\infty^+$. Then the deep kernel
 $k_2(\mu, \nu) = \varphi(\iint k_1\,d(\mu-\nu)\,d(\mu-\nu))$ is integrally strictly positive
 definite with respect to $\mathcal{M}(\mathcal{M}_1(\mathcal{X}))$. -/
 theorem deepMeasureKernel_isIntegrallyStrictlyPosDef_prob
     {X : Type*} [TopologicalSpace X] [LocallyCompactSpace X] [T2Space X]
-    [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]
+    [MeasurableSpace X] [BorelSpace X]
     {k₁ : X → X → ℝ} (hk₁_psd : Matrix.PosSemidef k₁)
     (hk₁_cont : Continuous (Function.uncurry k₁))
     {C : ℝ} (hk₁_bd : ∀ x x' : X, |k₁ x x'| ≤ C)
     (hk₁_ispd : IsIntegrallyStrictlyPosDef k₁ Set.univ)
     (hc₀ : ∀ y : X, Tendsto (fun x : X ↦ k₁ y x) (cocompact X) (𝓝 0))
+    [TopologicalSpace.SeparableSpace hk₁_psd.KolmogorovSpace]
     {φ : ℝ → ℝ} (hφ : IsStrictLaplaceKernelProfile φ) :
     IsIntegrallyStrictlyPosDef
       (fun μ ν : ProbabilityMeasure X ↦ deepMeasureKernel k₁ φ μ.toFiniteMeasure ν.toFiniteMeasure)
       Set.univ := by
+  have hemb := kernelMeanEmbedding_prob_isEmbedding_lch hk₁_psd hk₁_cont hk₁_bd hk₁_ispd hc₀
+  have hdirac_reg (x : X) : (Measure.dirac x).InnerRegularCompactLTTop := by
+    refine ⟨fun {A} hA r hr ↦ ?_⟩
+    by_cases hxA : x ∈ A
+    · refine ⟨{x}, Set.singleton_subset_iff.mpr hxA, isCompact_singleton, ?_⟩
+      rw [Measure.dirac_apply' _ hA.1, Set.indicator_of_mem hxA] at hr
+      simpa [Measure.dirac_apply' _ isClosed_singleton.measurableSet] using hr
+    · rw [Measure.dirac_apply' _ hA.1, Set.indicator_of_notMem hxA] at hr
+      exact absurd hr (not_lt_of_ge zero_le)
+  let diracProb : X → ProbabilityMeasure X := fun x ↦ ⟨Measure.dirac x, inferInstance⟩
+  let diracRadon : X → {μ : ProbabilityMeasure X // (μ : Measure X).InnerRegularCompactLTTop} :=
+    fun x ↦ ⟨diracProb x, hdirac_reg x⟩
+  have hdirac_cont : Continuous diracRadon := by
+    refine Continuous.subtype_mk (continuous_iff_continuousAt.mpr fun x₀ ↦ ?_) _
+    rw [ContinuousAt, ProbabilityMeasure.tendsto_iff_forall_integral_tendsto]
+    intro f
+    have h_eval (x : X) : (∫ y : X, f y ∂(diracProb x : Measure X)) = f x := by
+      change ∫ y : X, f y ∂Measure.dirac x = f x
+      exact integral_dirac' (f : X → ℝ) x f.continuous.stronglyMeasurable
+    simp_rw [h_eval]
+    exact f.continuous.continuousAt
+  have hdirac_inj : Function.Injective diracRadon := by
+    intro x y hxy
+    by_contra hne
+    obtain ⟨U, _, hU_open, _, hxU, hyV, hUV⟩ := t2_separation hne
+    have hyU : y ∉ U := Set.disjoint_right.mp hUV hyV
+    have heq_m : (Measure.dirac x : Measure X) = Measure.dirac y :=
+      congrArg (fun p : {μ : ProbabilityMeasure X // (μ : Measure X).InnerRegularCompactLTTop} ↦
+        (p.1 : Measure X)) hxy
+    have hx1 : (Measure.dirac x) U = 1 := by
+      rw [Measure.dirac_apply' _ hU_open.measurableSet, Set.indicator_of_mem hxU, Pi.one_apply]
+    have hy0 : (Measure.dirac y) U = 0 := by
+      rw [Measure.dirac_apply' _ hU_open.measurableSet, Set.indicator_of_notMem hyU]
+    rw [heq_m, hy0] at hx1
+    exact zero_ne_one hx1
+  have hdirac_ind : Topology.IsInducing diracRadon := by
+    rw [Topology.isInducing_iff_nhds]
+    intro x₀
+    refine le_antisymm (tendsto_iff_comap.mp (hdirac_cont.tendsto x₀)) ?_
+    intro U hU
+    rw [mem_nhds_iff] at hU
+    obtain ⟨V, hVU, hV_open, hx₀V⟩ := hU
+    obtain ⟨χ, hχ1, _, hχ_tsupp, hχ_range⟩ :=
+      exists_continuousMap_one_of_isCompact_subset_isOpen isCompact_singleton hV_open
+        (Set.singleton_subset_iff.mpr hx₀V)
+    let χ_bcf : BoundedContinuousFunction X ℝ :=
+      BoundedContinuousFunction.mkOfBound χ 1 fun x y ↦ by
+        rw [Real.dist_eq, abs_le]
+        constructor <;> linarith [(hχ_range x).1, (hχ_range x).2, (hχ_range y).1, (hχ_range y).2]
+    have h_int_cont :
+        Continuous (fun μ : {μ : ProbabilityMeasure X //
+            (μ : Measure X).InnerRegularCompactLTTop} ↦
+          ∫ x : X, χ_bcf x ∂(μ.1 : Measure X)) := by
+      rw [continuous_iff_continuousAt]
+      intro μ₀
+      have ht := (ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mp
+        (continuous_subtype_val.continuousAt (x := μ₀))) χ_bcf
+      exact ht
+    let W : Set {μ : ProbabilityMeasure X // (μ : Measure X).InnerRegularCompactLTTop} :=
+      {μ | (1 / 2 : ℝ) < ∫ x : X, χ_bcf x ∂(μ.1 : Measure X)}
+    have hW_open : IsOpen W := isOpen_lt continuous_const h_int_cont
+    have hx₀W : diracRadon x₀ ∈ W := by
+      change (1 / 2 : ℝ) < ∫ x : X, χ_bcf x ∂Measure.dirac x₀
+      rw [integral_dirac' (χ_bcf : X → ℝ) x₀ χ_bcf.continuous.stronglyMeasurable]
+      change (1 / 2 : ℝ) < χ x₀
+      rw [hχ1 (Set.mem_singleton x₀)]
+      norm_num
+    refine Filter.mem_comap.mpr ⟨W, hW_open.mem_nhds hx₀W, fun x hxW ↦ hVU ?_⟩
+    change (1 / 2 : ℝ) < ∫ y : X, χ_bcf y ∂Measure.dirac x at hxW
+    rw [integral_dirac' (χ_bcf : X → ℝ) x χ_bcf.continuous.stronglyMeasurable] at hxW
+    have hne0 : χ x ≠ 0 := by
+      change (1 / 2 : ℝ) < χ x at hxW
+      linarith
+    exact hχ_tsupp (subset_tsupport (χ : X → ℝ) (Function.mem_support.mpr hne0))
+  have h_emb_X : Topology.IsEmbedding (fun x : X ↦ hk₁_psd.kernelMeanEmbedding (diracRadon x).1) :=
+    hemb.comp ⟨hdirac_ind, hdirac_inj⟩
+  have : SecondCountableTopology hk₁_psd.KolmogorovSpace :=
+    UniformSpace.secondCountable_of_separable _
+  have : SecondCountableTopology X := h_emb_X.secondCountableTopology
   have : TopologicalSpace.SeparableSpace X :=
     TopologicalSpace.SecondCountableTopology.to_separableSpace
-  have : TopologicalSpace.SeparableSpace hk₁_psd.KolmogorovSpace :=
-    separableSpace_kolmogorovSpace_of_cont hk₁_psd hk₁_cont
   have : PolishSpace X := by
     obtain ⟨B, hB_count, _, hB_basis⟩ := TopologicalSpace.exists_countable_basis X
     let B_comp : Set (Set X) := { U ∈ B | IsCompact (closure U) }
@@ -568,7 +647,7 @@ theorem deepMeasureKernel_isIntegrallyStrictlyPosDef_prob
   rw [hfun]
   exact polishHilbertMapKernel_of_continuous hemb'.continuous hemb'.injective hφ
 
-/-- **Theorem 5.1, Part 1** (`\label{thm:deepkernelM1}`, general Polish case):
+/-- **Theorem 5.1, Part 1** (general Polish case):
 For any Polish space $\mathcal{X}$, continuous bounded kernel $k_1$ integrally strictly
 positive definite on $\mathcal{M}(\mathcal{X})$, and $\varphi \in \Phi_\infty^+$, the deep kernel
 $k_2$ is integrally strictly positive definite with respect to
@@ -641,6 +720,7 @@ section FourierKernel
 /-- Embedding $\Phi : \mathcal{M}_1(\mathbb{R}^d) \to L^2(\lambda; \mathbb{C})$ sending each
 probability measure $\mu$ to its characteristic function
 $\hat{\mu}(s) = \int e^{i\langle x, s\rangle}\,d\mu(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fourierL2Embed {d : ℕ}
     (lam : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure lam]
     (μ : ProbabilityMeasure (EuclideanSpace ℝ (Fin d))) : Lp ℂ 2 lam :=
@@ -654,12 +734,13 @@ noncomputable def fourierL2Embed {d : ℕ}
 /-- Fourier $L^2(\lambda)$-kernel
 $k(\mu, \nu) := \varphi(\|\hat{\mu} - \hat{\nu}\|_{L^2(\lambda)}^2)$ on
 $\mathcal{M}_1(\mathbb{R}^d)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fourierL2Kernel {d : ℕ}
     (lam : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure lam]
     (φ : ℝ → ℝ) (μ ν : ProbabilityMeasure (EuclideanSpace ℝ (Fin d))) : ℝ :=
   φ (‖fourierL2Embed lam μ - fourierL2Embed lam ν‖ ^ 2)
 
-private lemma fourierL2Embed_coeFn {d : ℕ}
+lemma fourierL2Embed_coeFn {d : ℕ}
     (lam : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure lam]
     (μ : ProbabilityMeasure (EuclideanSpace ℝ (Fin d))) :
     (fourierL2Embed lam μ : EuclideanSpace ℝ (Fin d) → ℂ) =ᵐ[lam]
@@ -667,7 +748,7 @@ private lemma fourierL2Embed_coeFn {d : ℕ}
   unfold fourierL2Embed
   exact MemLp.coeFn_toLp _
 
-private lemma fourierL2Embed_injective {d : ℕ}
+lemma fourierL2Embed_injective {d : ℕ}
     (lam : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure lam] [lam.IsOpenPosMeasure] :
     Function.Injective (fourierL2Embed lam) := by
   intro μ ν h_eq
@@ -687,7 +768,7 @@ private lemma fourierL2Embed_injective {d : ℕ}
       (μ := (μ : Measure (EuclideanSpace ℝ (Fin d))))
       (ν := (ν : Measure (EuclideanSpace ℝ (Fin d)))) hcf)
 
-private lemma fourierL2Embed_continuous {d : ℕ}
+lemma fourierL2Embed_continuous {d : ℕ}
     (lam : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure lam] :
     Continuous (fourierL2Embed lam) := by
   refine continuous_iff_seqContinuous.mpr fun μs μ₀ hlim ↦ ?_
@@ -749,18 +830,98 @@ private lemma fourierL2Embed_continuous {d : ℕ}
     simp [sq]
   exact lt_of_pow_lt_pow_left₀ 2 hε.le (hnorm_sq.trans_lt hn)
 
-private lemma separableSpace_lp_real_two {X : Type*} [PseudoMetricSpace X]
+lemma separableSpace_lp_real_two {X : Type*} [PseudoMetricSpace X]
     [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]
-    (lam : Measure X) [IsFiniteMeasure lam] [lam.IsOpenPosMeasure] :
+    (lam : Measure X) [IsFiniteMeasure lam] :
     TopologicalSpace.SeparableSpace (Lp ℝ 2 lam) := by
-  have : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
-  have : MeasureTheory.IsBorelRegularMetricMeasure lam :=
-    MeasureTheory.isBorelRegularMetricMeasure_of_borelSpace lam fun x _ _ ↦ measure_lt_top lam _
-  exact MeasureTheory.separableSpace_lp_of_isBorelRegular_of_secondCountable (by norm_num)
+  by_cases hne : Nonempty X
+  · have : TopologicalSpace.SeparableSpace X := inferInstance
+    obtain ⟨d, hd⟩ := TopologicalSpace.exists_dense_seq X
+    let μ₀ : Measure X :=
+      Measure.sum fun n : ℕ ↦ ((1 / 2 : ℝ≥0∞) ^ (n + 1)) • Measure.dirac (d n)
+    have hμ₀_univ : μ₀ Set.univ < ∞ := by
+      rw [Measure.sum_apply _ MeasurableSet.univ]
+      have hterm (n : ℕ) :
+          (((1 / 2 : ℝ≥0∞) ^ (n + 1)) • Measure.dirac (d n)) Set.univ =
+            (2⁻¹ : ℝ≥0∞) ^ (n + 1) := by
+        simp [one_div]
+      simp_rw [hterm]
+      rw [ENNReal.tsum_geometric_add_one]
+      have hne0 : (1 - (2⁻¹ : ℝ≥0∞)) ≠ 0 := by
+        intro h
+        have hle : (1 : ℝ≥0∞) ≤ 2⁻¹ := tsub_eq_zero_iff_le.mp h
+        norm_num at hle
+      exact ENNReal.mul_lt_top (by norm_num) (ENNReal.inv_lt_top.mpr (pos_iff_ne_zero.mpr hne0))
+    have : IsFiniteMeasure μ₀ := ⟨hμ₀_univ⟩
+    let μ' : Measure X := lam + μ₀
+    have : IsFiniteMeasure μ' := inferInstance
+    have : μ'.IsOpenPosMeasure := ⟨fun U hU hUne ↦ by
+      obtain ⟨n, hn⟩ := hd.exists_mem_open hU hUne
+      have hpos : (0 : ℝ≥0∞) < μ₀ U := by
+        rw [Measure.sum_apply _ hU.measurableSet]
+        have hterm_pos : (0 : ℝ≥0∞) <
+            (((1 / 2 : ℝ≥0∞) ^ (n + 1)) • Measure.dirac (d n)) U := by
+          simp only [smul_apply, smul_eq_mul, Measure.dirac_apply' _ hU.measurableSet,
+            Set.indicator_of_mem hn]
+          exact ENNReal.mul_pos (ENNReal.pow_pos (by norm_num) _).ne' one_ne_zero
+        exact lt_of_lt_of_le hterm_pos (le_tsum (f := fun i : ℕ ↦
+          (((1 / 2 : ℝ≥0∞) ^ (i + 1)) • Measure.dirac (d i)) U) n)
+      exact ne_of_gt (lt_of_lt_of_le hpos ((Measure.le_add_left le_rfl : μ₀ ≤ lam + μ₀) U))⟩
+    have : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
+    have : MeasureTheory.IsBorelRegularMetricMeasure μ' :=
+      MeasureTheory.isBorelRegularMetricMeasure_of_borelSpace μ' fun x _ _ ↦ measure_lt_top μ' _
+    have : TopologicalSpace.SeparableSpace (Lp ℝ 2 μ') :=
+      MeasureTheory.separableSpace_lp_of_isBorelRegular_of_secondCountable (by norm_num)
+    let hle : lam ≤ μ' := Measure.le_add_right le_rfl
+    let T : Lp ℝ 2 μ' → Lp ℝ 2 lam := fun f ↦ ((Lp.memLp f).mono_measure hle).toLp f
+    have hT_cont : Continuous T := by
+      rw [Metric.continuous_iff]
+      intro f ε hε
+      refine ⟨ε, hε, fun g hg ↦ ?_⟩
+      rw [dist_eq_norm] at hg ⊢
+      have hcoe : ((T g - T f : Lp ℝ 2 lam) : X → ℝ) =ᵐ[lam] fun x ↦ (g : X → ℝ) x - f x := by
+        filter_upwards [Lp.coeFn_sub (T g) (T f),
+          MemLp.coeFn_toLp ((Lp.memLp g).mono_measure hle),
+          MemLp.coeFn_toLp ((Lp.memLp f).mono_measure hle)] with x h1 h2 h3
+        rw [h1, Pi.sub_apply, h2, h3]
+      have hnorm : ‖T g - T f‖ ≤ ‖g - f‖ := by
+        rw [Lp.norm_def, Lp.norm_def]
+        refine ENNReal.toReal_mono (Lp.eLpNorm_ne_top _) ?_
+        calc eLpNorm ((T g - T f : Lp ℝ 2 lam) : X → ℝ) 2 lam
+          _ = eLpNorm (fun x ↦ (g : X → ℝ) x - f x) 2 lam := eLpNorm_congr_ae hcoe
+          _ ≤ eLpNorm (fun x ↦ (g : X → ℝ) x - f x) 2 μ' :=
+            eLpNorm_mono_measure _ hle
+          _ = eLpNorm ((g - f : Lp ℝ 2 μ') : X → ℝ) 2 μ' :=
+            eLpNorm_congr_ae (Lp.coeFn_sub g f).symm
+      exact hnorm.trans_lt hg
+    have hT_dense : DenseRange T := by
+      refine (Lp.simpleFunc.dense (E := ℝ) (p := 2) (μ := lam) (by norm_num)).mono ?_
+      rintro φ ⟨s, hs⟩
+      let C : ℝ := (s.range.sup fun r : ℝ ↦ ‖r‖₊ : ℝ≥0)
+      have hs_mem : MemLp s 2 μ' :=
+        MemLp.of_bound s.aestronglyMeasurable C (ae_of_all _ fun x ↦ by
+          have hmem : s x ∈ s.range := s.mem_range_self x
+          exact_mod_cast (Finset.le_sup (f := fun r : ℝ ↦ ‖r‖₊) hmem :
+            ‖s x‖₊ ≤ s.range.sup fun r : ℝ ↦ ‖r‖₊))
+      refine ⟨hs_mem.toLp s, ?_⟩
+      ext1
+      have hcoe1 : (T (hs_mem.toLp s) : X → ℝ) =ᵐ[lam] hs_mem.toLp s :=
+        MemLp.coeFn_toLp ((Lp.memLp (hs_mem.toLp s)).mono_measure hle)
+      have hcoe2 : (hs_mem.toLp s : X → ℝ) =ᵐ[μ'] s := MemLp.coeFn_toLp hs_mem
+      have hcoe2' : (hs_mem.toLp s : X → ℝ) =ᵐ[lam] s := ae_mono hle hcoe2
+      have hcoe3 : (s : X → ℝ) =ᵐ[lam] (φ : X → ℝ) :=
+        (AEEqFun.coeFn_mk s s.aestronglyMeasurable).symm.trans (by rw [hs])
+      exact hcoe1.trans (hcoe2'.trans hcoe3)
+    exact hT_dense.separableSpace hT_cont
+  · have : IsEmpty X := not_nonempty_iff.mp hne
+    have : Subsingleton (Lp ℝ 2 lam) := ⟨fun f g ↦ by
+      ext1
+      exact ae_of_all _ fun x ↦ IsEmpty.elim ‹IsEmpty X› x⟩
+    infer_instance
 
-private lemma separableSpace_lp_complex_two {X : Type*} [PseudoMetricSpace X]
+lemma separableSpace_lp_complex_two {X : Type*} [PseudoMetricSpace X]
     [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]
-    (lam : Measure X) [IsFiniteMeasure lam] [lam.IsOpenPosMeasure] :
+    (lam : Measure X) [IsFiniteMeasure lam] :
     TopologicalSpace.SeparableSpace (Lp ℂ 2 lam) := by
   have : TopologicalSpace.SeparableSpace (Lp ℝ 2 lam) := separableSpace_lp_real_two lam
   let combine : Lp ℝ 2 lam × Lp ℝ 2 lam → Lp ℂ 2 lam :=
@@ -864,151 +1025,6 @@ theorem mongeWassersteinKernel_isIntegrallyStrictlyPosDef
         nlinarith
       _ = ε := mul_div_cancel₀ _ (by positivity)
   exact polishHilbertMapKernel_of_continuous hT_cont hT_inj hφ
-
-/-- The set $\mathcal{F}_d \subseteq L^2(\lambda; \mathbb{C})$ of characteristic functions of
-probability measures on $\mathbb{R}^d$ (Bochner spectral representations of normalized continuous
-translation-invariant positive definite kernels). -/
-noncomputable def CharacteristicFunctionSet {d : ℕ}
-    (lam : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure lam] :
-    Set (Lp ℂ 2 lam) :=
-  Set.range (fourierL2Embed lam)
-
-/-- **Example 5.2 (Part 1)**: When $\mathcal{F}_d$ is closed in
-$L^2(\lambda; \mathbb{C})$ (for instance, when $\lambda$ has a strictly positive Lebesgue density
-such as a non-degenerate Gaussian), the restriction of $\tilde{k}(f, g) =
-\varphi(\|f - g\|_{L^2(\lambda)}^2)$ to $\mathcal{F}_d$ is integrally strictly positive definite
-with respect to $\mathcal{M}(\mathcal{F}_d)$ equipped with the $L^2(\lambda)$-norm topology. -/
-theorem translationInvariantKernel_isIntegrallyStrictlyPosDef_of_isClosed {d : ℕ}
-    (lam : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure lam] [lam.IsOpenPosMeasure]
-    [MeasurableSpace (CharacteristicFunctionSet lam)]
-    [BorelSpace (CharacteristicFunctionSet lam)]
-    (hclosed : IsClosed (CharacteristicFunctionSet lam))
-    {φ : ℝ → ℝ} (hφ : IsStrictLaplaceKernelProfile φ) :
-    IsIntegrallyStrictlyPosDef
-      (fun f g : CharacteristicFunctionSet lam ↦ φ (‖(f : Lp ℂ 2 lam) - (g : Lp ℂ 2 lam)‖ ^ 2))
-      Set.univ := by
-  have : TopologicalSpace.SeparableSpace (Lp ℂ 2 lam) := separableSpace_lp_complex_two lam
-  let _ : InnerProductSpace ℝ (Lp ℂ 2 lam) := InnerProductSpace.complexToReal
-  have : SecondCountableTopology (Lp ℂ 2 lam) :=
-    UniformSpace.secondCountable_of_separable _
-  have : TopologicalSpace.IsCompletelyMetrizableSpace (Lp ℂ 2 lam) :=
-    MetricSpace.toIsCompletelyMetrizableSpace
-  have : PolishSpace (Lp ℂ 2 lam) := ⟨⟩
-  have : PolishSpace (CharacteristicFunctionSet lam) := hclosed.polishSpace
-  exact polishHilbertMapKernel_of_continuous continuous_subtype_val Subtype.val_injective hφ
-
-/-- **Example 5.2 (Part 2)**: For any Polish topology on $\mathcal{F}_d$
-making the inclusion $\mathcal{F}_d \hookrightarrow L^2(\lambda; \mathbb{C})$ continuous (in
-particular, the topology of pointwise or compact convergence on $\mathbb{R}^d$, which by Lévy's
-continuity theorem is homeomorphic to $\mathcal{M}_1(\mathbb{R}^d)$ for every full-support
-probability measure $\lambda$), the restriction of $\tilde{k}(f, g) =
-\varphi(\|f - g\|_{L^2(\lambda)}^2)$ to $\mathcal{F}_d$ is integrally strictly positive definite
-with respect to $\mathcal{M}(\mathcal{F}_d)$. -/
-theorem translationInvariantKernel_isIntegrallyStrictlyPosDef {d : ℕ}
-    (lam : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure lam] [lam.IsOpenPosMeasure]
-    [TopologicalSpace (CharacteristicFunctionSet lam)]
-    [PolishSpace (CharacteristicFunctionSet lam)]
-    [MeasurableSpace (CharacteristicFunctionSet lam)]
-    [BorelSpace (CharacteristicFunctionSet lam)]
-    (h_cont : Continuous (Subtype.val : CharacteristicFunctionSet lam → Lp ℂ 2 lam))
-    {φ : ℝ → ℝ} (hφ : IsStrictLaplaceKernelProfile φ) :
-    IsIntegrallyStrictlyPosDef
-      (fun f g : CharacteristicFunctionSet lam ↦ φ (‖(f : Lp ℂ 2 lam) - (g : Lp ℂ 2 lam)‖ ^ 2))
-      Set.univ := by
-  have : TopologicalSpace.SeparableSpace (Lp ℂ 2 lam) := separableSpace_lp_complex_two lam
-  let _ : InnerProductSpace ℝ (Lp ℂ 2 lam) := InnerProductSpace.complexToReal
-  exact polishHilbertMapKernel_of_continuous h_cont Subtype.val_injective hφ
-
-/-- Embedding sending each finite Borel measure $\nu$ on $[0, \infty)$ to its Laplace transform
-$t \mapsto \int_{[0, \infty)} e^{-x t}\,d\nu(x)$ in $L^2(\lambda; \mathbb{R})$ (Example 5.3). -/
-noncomputable def laplaceL2Embed
-    (lam : Measure ℝ≥0) [IsProbabilityMeasure lam]
-    (ν : FiniteMeasure ℝ≥0) : Lp ℝ 2 lam :=
-  have : IsFiniteMeasure (ν : Measure ℝ≥0) := inferInstance
-  (MemLp.of_bound
-    (by
-      have hprof : IsLaplaceKernelProfile (TauCeti.laplaceTransform (ν : Measure ℝ≥0)) :=
-        ⟨(ν : Measure ℝ≥0), inferInstance, fun _ _ ↦ rfl⟩
-      have hcont : Continuous (fun t : ℝ≥0 ↦ TauCeti.laplaceTransform (ν : Measure ℝ≥0) (t : ℝ)) :=
-        hprof.continuousOn.comp_continuous continuous_subtype_val fun t ↦ t.coe_nonneg
-      exact hcont.aestronglyMeasurable)
-    ((ν : Measure ℝ≥0).real Set.univ)
-    (ae_of_all _ fun t ↦ by
-      have hprof : IsLaplaceKernelProfile (TauCeti.laplaceTransform (ν : Measure ℝ≥0)) :=
-        ⟨(ν : Measure ℝ≥0), inferInstance, fun _ _ ↦ rfl⟩
-      have h := hprof.nonneg_and_le_zero t.coe_nonneg
-      rw [Real.norm_of_nonneg h.1]
-      exact h.2.trans_eq (TauCeti.laplaceTransform_zero _))).toLp
-    (fun t : ℝ≥0 ↦ TauCeti.laplaceTransform (ν : Measure ℝ≥0) (t : ℝ))
-
-/-- The set $\Phi_\infty \subseteq L^2(\lambda; \mathbb{R})$ of Laplace transforms of finite
-Borel measures on $[0, \infty)$ (Example 5.3). -/
-noncomputable def LaplaceKernelProfileSet
-    (lam : Measure ℝ≥0) [IsProbabilityMeasure lam] : Set (Lp ℝ 2 lam) :=
-  Set.range (laplaceL2Embed lam)
-
-/-- **Example 5.3 (Part 1)**: When $\Phi_\infty$ is closed in $L^2(\lambda; \mathbb{R})$ for a
-full-support probability measure $\lambda$ on $[0, \infty)$, the kernel
-$k(f, g) := \varphi(\|f - g\|_{L^2(\lambda)}^2)$ is integrally strictly positive definite with
-respect to $\mathcal{M}(\Phi_\infty)$. -/
-theorem radialKernelProfileSet_isIntegrallyStrictlyPosDef_of_isClosed
-    (lam : Measure ℝ≥0) [IsProbabilityMeasure lam] [lam.IsOpenPosMeasure]
-    [MeasurableSpace (LaplaceKernelProfileSet lam)]
-    [BorelSpace (LaplaceKernelProfileSet lam)]
-    (hclosed : IsClosed (LaplaceKernelProfileSet lam))
-    {φ : ℝ → ℝ} (hφ : IsStrictLaplaceKernelProfile φ) :
-    IsIntegrallyStrictlyPosDef
-      (fun f g : LaplaceKernelProfileSet lam ↦ φ (‖(f : Lp ℝ 2 lam) - (g : Lp ℝ 2 lam)‖ ^ 2))
-      Set.univ := by
-  have : TopologicalSpace.SeparableSpace (Lp ℝ 2 lam) := separableSpace_lp_real_two lam
-  have : SecondCountableTopology (Lp ℝ 2 lam) :=
-    UniformSpace.secondCountable_of_separable _
-  have : TopologicalSpace.IsCompletelyMetrizableSpace (Lp ℝ 2 lam) :=
-    MetricSpace.toIsCompletelyMetrizableSpace
-  have : PolishSpace (Lp ℝ 2 lam) := ⟨⟩
-  have : PolishSpace (LaplaceKernelProfileSet lam) := hclosed.polishSpace
-  exact polishHilbertMapKernel_of_continuous continuous_subtype_val Subtype.val_injective hφ
-
-/-- **Example 5.3 (Part 2)**: For any Polish topology on $\Phi_\infty$ making the inclusion
-$\Phi_\infty \hookrightarrow L^2(\lambda; \mathbb{R})$ continuous (such as the topology of
-pointwise or compact convergence on $[0, \infty)$), the kernel
-$k(f, g) := \varphi(\|f - g\|_{L^2(\lambda)}^2)$ is integrally strictly positive definite with
-respect to $\mathcal{M}(\Phi_\infty)$. -/
-theorem radialKernelProfileSet_isIntegrallyStrictlyPosDef
-    (lam : Measure ℝ≥0) [IsProbabilityMeasure lam] [lam.IsOpenPosMeasure]
-    [TopologicalSpace (LaplaceKernelProfileSet lam)]
-    [PolishSpace (LaplaceKernelProfileSet lam)]
-    [MeasurableSpace (LaplaceKernelProfileSet lam)]
-    [BorelSpace (LaplaceKernelProfileSet lam)]
-    (h_cont : Continuous (Subtype.val : LaplaceKernelProfileSet lam → Lp ℝ 2 lam))
-    {φ : ℝ → ℝ} (hφ : IsStrictLaplaceKernelProfile φ) :
-    IsIntegrallyStrictlyPosDef
-      (fun f g : LaplaceKernelProfileSet lam ↦ φ (‖(f : Lp ℝ 2 lam) - (g : Lp ℝ 2 lam)‖ ^ 2))
-      Set.univ := by
-  have : TopologicalSpace.SeparableSpace (Lp ℝ 2 lam) := separableSpace_lp_real_two lam
-  exact polishHilbertMapKernel_of_continuous h_cont Subtype.val_injective hφ
-
-/-- **Example 5.3** (General closed subsets of $L^2(\lambda; \mathbb{R})$): Let $\lambda$ be a
-finite Borel measure on $\mathbb{R}$ with full support, let $\mathcal{L} \subseteq L^2(\lambda;
-\mathbb{R})$ be closed, and let $\varphi \in \Phi_\infty^+$. Then
-$k(f, g) := \varphi(\|f - g\|_{L^2(\lambda)}^2)$ is integrally strictly positive definite with
-respect to $\mathcal{M}(\mathcal{L})$. -/
-theorem radialKernelSpace_isIntegrallyStrictlyPosDef
-    (lam : Measure ℝ) [IsFiniteMeasure lam] [lam.IsOpenPosMeasure]
-    (L : Set (Lp ℝ 2 lam))
-    [MeasurableSpace L] [BorelSpace L]
-    (hL_closed : IsClosed L)
-    {φ : ℝ → ℝ} (hφ : IsStrictLaplaceKernelProfile φ) :
-    IsIntegrallyStrictlyPosDef
-      (fun f g : L ↦ φ (‖(f : Lp ℝ 2 lam) - (g : Lp ℝ 2 lam)‖ ^ 2)) Set.univ := by
-  have : TopologicalSpace.SeparableSpace (Lp ℝ 2 lam) := separableSpace_lp_real_two lam
-  have : SecondCountableTopology (Lp ℝ 2 lam) :=
-    UniformSpace.secondCountable_of_separable _
-  have : TopologicalSpace.IsCompletelyMetrizableSpace (Lp ℝ 2 lam) :=
-    MetricSpace.toIsCompletelyMetrizableSpace
-  have : PolishSpace (Lp ℝ 2 lam) := ⟨⟩
-  have : PolishSpace L := hL_closed.polishSpace
-  exact polishHilbertMapKernel_of_continuous continuous_subtype_val Subtype.val_injective hφ
 
 end Examples
 

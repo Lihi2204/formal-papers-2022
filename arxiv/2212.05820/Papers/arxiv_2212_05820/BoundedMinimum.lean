@@ -41,7 +41,7 @@ See `Papers/arxiv_2212_05820/README.md` (`## Formalization Notes`) for Lemma 3
 (`minimum_condition`, lines 302–315).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -83,7 +83,8 @@ theorem globalMin_boundedDiscretePairSet_dichotomy {n : ℕ} {R mP σP mQ σQ : 
   by_cases hbnd : ∃ i, |t.1 i| = R
   · exact Or.inr (Or.inr hbnd)
   · push Not at hbnd
-    have hint : ∀ i, |t.1 i| < R := fun i ↦ lt_of_le_of_ne (ht.1 i) (hbnd i)
+    have hint : ∀ i, |t.1 i| < R :=
+      fun i ↦ lt_of_le_of_ne ((mem_feasibleTupleSet_iff.mp ht).1 i) (hbnd i)
     have hmem_meas := mem_feasibleTupleSet_to_measures hσP hσQ ht
     rcases eq_or_lt_of_le hσP with rfl | hσP_pos
     · rcases eq_or_lt_of_le hσQ with rfl | hσQ_pos
@@ -116,7 +117,8 @@ theorem globalMin_boundedDiscretePairSet_dichotomy {n : ℕ} {R mP σP mQ σQ : 
           rw [hsum_dirac, ← Finset.sum_smul,
             ← ENNReal.ofReal_sum_of_nonneg (fun i _ ↦ hw_nn i), hw_sum,
             ENNReal.ofReal_one, one_smul]
-        rcases ht with ⟨_, hp_nn, hp_sum, hq_nn, hq_sum, hmP, hsP, hmQ, hsQ⟩
+        rcases mem_feasibleTupleSet_iff.mp ht with
+          ⟨_, hp_nn, hp_sum, hq_nn, hq_sum, hmP, hsP, hmQ, hsQ⟩
         have hP_d := hdirac_of_var0 t.2.1 hp_nn hp_sum mP hmP hsP
         have hQ_d := hdirac_of_var0 t.2.2 hq_nn hq_sum mQ hmQ hsQ
         have htv_one :
@@ -131,24 +133,29 @@ theorem globalMin_boundedDiscretePairSet_dichotomy {n : ℕ} {R mP σP mQ σQ : 
           rw [this, div_self (pow_ne_zero 2 ha_ne)]
         rw [hrhs_one]
         refine ⟨htv_one, hint, fun h ↦ absurd h.1 (lt_irrefl 0), fun _ ↦ ?_⟩
+        rw [mem_discretePairSet_iff]
         refine ⟨![mP, mQ], ![1, 0], ![0, 1],
           fun i ↦ by fin_cases i <;> norm_num, by simp [Fin.sum_univ_two],
           fun i ↦ by fin_cases i <;> norm_num, by simp [Fin.sum_univ_two], ?_, ?_⟩
-        · dsimp only; rw [hP_d, finiteAtomicMeasure_def, Fin.sum_univ_two]; simp
-        · dsimp only; rw [hQ_d, finiteAtomicMeasure_def, Fin.sum_univ_two]; simp
+        · rw [hP_d, finiteAtomicMeasure_def, Fin.sum_univ_two]; simp
+        · rw [hQ_d, finiteAtomicMeasure_def, Fin.sum_univ_two]; simp
       · -- `σP = 0` and `0 < σQ`: swap `P` and `Q` and apply one-variance KKT extraction
         let t_swap : (Fin n → ℝ) × (Fin n → ℝ) × (Fin n → ℝ) := (t.1, t.2.2, t.2.1)
         have ht_swap : t_swap ∈ feasibleTupleSet n R mQ σQ mP 0 := by
-          rcases ht with ⟨hxR, hp_nn, hp_sum, hq_nn, hq_sum, hmP, hsP, hmQ, hsQ⟩
+          rw [mem_feasibleTupleSet_iff]
+          rcases mem_feasibleTupleSet_iff.mp ht with
+            ⟨hxR, hp_nn, hp_sum, hq_nn, hq_sum, hmP, hsP, hmQ, hsQ⟩
           exact ⟨hxR, hq_nn, hq_sum, hp_nn, hp_sum, hmQ, hsQ, hmP, hsP⟩
         have hmin_swap : IsMinOn
             (fun s : (Fin n → ℝ) × (Fin n → ℝ) × (Fin n → ℝ) ↦
               probTvDist (finiteAtomicMeasure s.2.1 s.1) (finiteAtomicMeasure s.2.2 s.1))
             (feasibleTupleSet n R mQ σQ mP 0) t_swap := by
           intro s hs
+          rw [mem_feasibleTupleSet_iff] at hs
           rcases hs with ⟨hxR, hu_nn, hu_sum, hv_nn, hv_sum, hmQ_s, hsQ_s, hmP_s, hsP_s⟩
           have hback : (s.1, s.2.2, s.2.1) ∈ feasibleTupleSet n R mP 0 mQ σQ :=
-            ⟨hxR, hv_nn, hv_sum, hu_nn, hu_sum, hmP_s, hsP_s, hmQ_s, hsQ_s⟩
+            mem_feasibleTupleSet_iff.mpr
+              ⟨hxR, hv_nn, hv_sum, hu_nn, hu_sum, hmP_s, hsP_s, hmQ_s, hsQ_s⟩
           have hle := hmin hback
           dsimp [t_swap] at hle ⊢
           rw [probTvDist_comm (finiteAtomicMeasure t.2.2 t.1)]
@@ -163,8 +170,10 @@ theorem globalMin_boundedDiscretePairSet_dichotomy {n : ℕ} {R mP σP mQ σQ : 
         left
         refine ⟨?_, hint, fun h ↦ absurd h.1 (lt_irrefl 0), fun _ ↦ ?_⟩
         · rw [heq_tv, show (mQ - mP) ^ 2 = (mP - mQ) ^ 2 by ring, add_comm σQ 0]
-        · rcases hmem2 with ⟨x2, p2, q2, hp2_nn, hp2_sum, hq2_nn, hq2_sum, h1, h2⟩
-          exact ⟨x2, q2, p2, hq2_nn, hq2_sum, hp2_nn, hp2_sum, h2, h1⟩
+        · rcases mem_discretePairSet_iff.mp hmem2 with
+            ⟨x2, p2, q2, hp2_nn, hp2_sum, hq2_nn, hq2_sum, h1, h2⟩
+          exact mem_discretePairSet_iff.mpr
+            ⟨x2, q2, p2, hq2_nn, hq2_sum, hp2_nn, hp2_sum, h2, h1⟩
     · rcases eq_or_lt_of_le hσQ with rfl | hσQ_pos
       · -- `0 < σP` and `σQ = 0`
         obtain ⟨m, x', p', q', _, _, hx'_inj, hact, hfeas, hP_eq, hQ_eq, hloc⟩ :=
@@ -287,7 +296,8 @@ theorem lemma3_literal_dichotomy_counterexample :
     field_simp [hs_pos.ne']
     nlinarith [hs_sq]
   have hmem_t0 : (x0, p0, q0) ∈ feasibleTupleSet 2 10 1 1 (-1) 2 :=
-    ⟨hx0_lt10, hp0_nn, hp0_sum, hq0_nn, hq0_sum, hmP0, hsP0, hmQ0, hsQ0⟩
+    mem_feasibleTupleSet_iff.mpr
+      ⟨hx0_lt10, hp0_nn, hp0_sum, hq0_nn, hq0_sum, hmP0, hsP0, hmQ0, hsQ0⟩
   refine ⟨⟨(x0, p0, q0), hmem_t0⟩, fun t ht ↦ ?_⟩
   have hmeas_bd := mem_feasibleTupleSet_to_measures hσP_pos.le hσQ_pos.le ht
   have hmem2 : (finiteAtomicMeasure t.2.1 t.1, finiteAtomicMeasure t.2.2 t.1) ∈
@@ -343,6 +353,7 @@ theorem lemma3_literal_dichotomy_counterexample :
     by_contra hno
     push Not at hno
     rcases hno with ⟨i0, hi0p, hi0q⟩
+    rw [mem_feasibleTupleSet_iff] at ht
     have hpz : t.2.1 i0 = 0 := le_antisymm hi0p (ht.2.1 i0)
     have hqz : t.2.2 i0 = 0 := le_antisymm hi0q (ht.2.2.2.1 i0)
     let j0 : Fin 2 := ⟨1 - i0.1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) (by omega)⟩
@@ -367,8 +378,7 @@ theorem lemma3_literal_dichotomy_counterexample :
       have hs2 : ∑ k : Fin 2, t.2.1 k * t.1 k ^ 2 = t.1 j0 ^ 2 := by
         rw [hsub, Finset.sum_pair hj0_ne.symm, hpz, hp_j0]; ring
       rw [hs1, hs2]; ring
-    have hv_eq := hmeas_bd.2.2.2.2.2.2.2.2.2.1
-    dsimp only at hv_eq
+    have hv_eq := (mem_momentPairSet_iff.mp hmeas_bd.2).2.2.2.2.2.2.2.2.1
     rw [hvar_zero] at hv_eq
     norm_num at hv_eq
   rintro ⟨i, hiR⟩
@@ -571,7 +581,9 @@ theorem exists_globalMin_boundedDiscretePairSet_two_way_dichotomy {n : ℕ} {R m
           dsimp [pu, qu]; by_cases hi : i.1 < 3 <;> simp [hi]), Fin.sum_univ_three]
         change 1 / 2 * (|(1 - p) - (1 - p)| + |p - 0| + |0 - p|) = p
         rw [sub_self, abs_zero, sub_zero, zero_sub, abs_neg, abs_of_nonneg hp_pos.le]; ring
-      exact ⟨(x, pu, qu), ⟨hx_R, hpu_nn, hpu_sum, hqu_nn, hqu_sum, hmPu, hsPu, hmQu, hsQu⟩,
+      exact ⟨(x, pu, qu),
+        mem_feasibleTupleSet_iff.mpr
+          ⟨hx_R, hpu_nn, hpu_sum, hqu_nn, hqu_sum, hmPu, hsPu, hmQu, hsQu⟩,
         htv_le⟩
     · simp only [hpos, ↓reduceIte] at hn hR
       have build2 (x1 x2 : ℝ) (p2v q2v : Fin 2 → ℝ) (hx1R : |x1| ≤ R) (hx2R : |x2| ≤ R)
@@ -665,7 +677,8 @@ theorem exists_globalMin_boundedDiscretePairSet_two_way_dichotomy {n : ℕ} {R m
           rw [Fin.sum_univ_two]
           change 1 / 2 * (|(1 - p) - 1| + |p - 0|) = p
           rw [show (1 - p) - 1 = -p by ring, abs_neg, sub_zero, abs_of_nonneg hp_pos.le]; ring
-        exact ⟨u, ⟨hxR, hpu_nn, by rw [hp_s, Fin.sum_univ_two]; norm_num,
+        exact ⟨u, mem_feasibleTupleSet_iff.mpr
+            ⟨hxR, hpu_nn, by rw [hp_s, Fin.sum_univ_two]; norm_num,
             hqu_nn, by rw [hq_s, Fin.sum_univ_two]; norm_num,
             hmP_u.trans hmP0, hsP_u.trans hsP0,
             hmQ_u.trans (by simp [Fin.sum_univ_two, x1]),
@@ -700,7 +713,8 @@ theorem exists_globalMin_boundedDiscretePairSet_two_way_dichotomy {n : ℕ} {R m
             change 1 / 2 * (|1 - (1 - p)| + |0 - p|) = p
             rw [show (1 : ℝ) - (1 - p) = p by ring, zero_sub, abs_neg,
               abs_of_nonneg hp_pos.le]; ring
-          exact ⟨u, ⟨hxR, hpu_nn, by rw [hp_s, Fin.sum_univ_two]; norm_num,
+          exact ⟨u, mem_feasibleTupleSet_iff.mpr
+              ⟨hxR, hpu_nn, by rw [hp_s, Fin.sum_univ_two]; norm_num,
               hqu_nn, by rw [hq_s, Fin.sum_univ_two]; norm_num,
               hmP_u.trans (by simp [Fin.sum_univ_two, x1]),
               hsP_u.trans (by simp [Fin.sum_univ_two, x1]),
@@ -721,7 +735,8 @@ theorem exists_globalMin_boundedDiscretePairSet_two_way_dichotomy {n : ℕ} {R m
           have htv_eq : 1 / 2 * ∑ j : Fin 2, |(![1, 0] : Fin 2 → ℝ) j -
               (![0, 1] : Fin 2 → ℝ) j| = p := by
             rw [Fin.sum_univ_two, hp_val]; norm_num
-          exact ⟨u, ⟨hxR, hpu_nn, by rw [hp_s, Fin.sum_univ_two]; norm_num,
+          exact ⟨u, mem_feasibleTupleSet_iff.mpr
+              ⟨hxR, hpu_nn, by rw [hp_s, Fin.sum_univ_two]; norm_num,
               hqu_nn, by rw [hq_s, Fin.sum_univ_two]; norm_num,
               hmP_u.trans (by simp [Fin.sum_univ_two]),
               hsP_u.trans (by simp [Fin.sum_univ_two]),

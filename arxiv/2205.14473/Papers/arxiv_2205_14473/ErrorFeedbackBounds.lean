@@ -37,8 +37,7 @@ formalized in `Papers/arxiv_2205_14473/UpdateBounds.lean`.
 
 ## Source correspondence
 
-- `texfiles/supplementary_proof.tex`: Appendix A Lemmas `\ref{Lemmamv}`, `\ref{esum}`, and
-  `\ref{eesum}`.
+- `texfiles/supplementary_proof.tex`: Appendix A Lemmas 1, 2, and 3.
 
 ## Formalization Notes
 
@@ -46,7 +45,7 @@ None for Appendix A Lemmas 1--3; see `README.md#formalization-notes` for errata 
 parts of the paper.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14473
 

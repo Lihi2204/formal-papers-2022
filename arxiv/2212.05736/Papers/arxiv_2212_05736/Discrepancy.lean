@@ -2,23 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of
-   mean field type control system with major agent", arXiv:2212.05736,
-   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 the author(s), licensed
+   mean field type control system with major agent", arXiv:2212.05736 (v1),
+   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of mean
-field type control system with major agent", arXiv:2212.05736 (v1),
-https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
-under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-statements and proofs translated and formalized in Lean 4; no endorsement by the original author
-is implied. See README.md.
+   (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2212_05736.Trajectories
@@ -30,12 +19,12 @@ import TauCeti.MeasureTheory.Integral.Measurable
 /-!
 # Discrepancy Functionals and Trajectory Regularity Bounds
 
-This module defines the auxiliary discrepancy functionals `(28)`–`(33)` from Subsection 6.1 of
+This module defines the auxiliary discrepancy functionals `(18)`–`(23)` from Subsection 6.1 of
 Yurii Averboukh, *"Stability analysis of mean field type control system with major agent"*
 (`arXiv:2212.05736v1`), together with a priori minor-trajectory bounds and joint continuity /
 measurability lemmas used in Lemma 6.1 and Theorem 4.3:
 
-1. **Auxiliary discrepancy functionals `(28)`–`(33)`**:
+1. **Auxiliary discrepancy functionals `(18)`–`(23)`**:
    `psiMajor` ($\psi$), `tildeA` ($\tilde{a}$), `phiMinor` ($\varphi$), `hatA` ($\hat{a}$),
    `etaMajor` ($\eta$), `barA` ($\bar{a}$), and the unaveraged $(x_0, \xi)$-dependent
    major-control discrepancy `barAMinor`.
@@ -49,7 +38,7 @@ measurability lemmas used in Lemma 6.1 and Theorem 4.3:
 ## Main declarations
 
 * `psiMajor`, `tildeA`, `phiMinor`, `hatA`, `etaMajor`, `barA`, `barAMinor`: auxiliary
-  discrepancy functionals `(28)`–`(33)` and unaveraged minor-agent major-control discrepancy.
+  discrepancy functionals `(18)`–`(23)` and unaveraged minor-agent major-control discrepancy.
 * `barAMinor_eq_barA_of_indep_x`: coincidence of `barAMinor` and `barA` when $f_{II}$ is
   independent of $x$.
 * `norm_isMinorTraj_le`, `continuous_etaMajor`: Gronwall trajectory bound and joint continuity of
@@ -62,9 +51,8 @@ measurability lemmas used in Lemma 6.1 and Theorem 4.3:
 
 Source file: `averboukh-stability_DI_ab.tex` (`arXiv:2212.05736v1`).
 
-* Subsection 6.1:
-  Equations `(28)`–`(33)` (`\label{key_estimate:intro:tilde_a}`–`\label{key_estimate:intro:bar_a}`):
-  `tildeA`, `psiMajor`, `phiMinor`, `hatA`, `etaMajor`, `barA`.
+* Subsection 6.1: Equations `(18)`–`(23)` (`tildeA`, `psiMajor`, `phiMinor`, `hatA`, `etaMajor`,
+  `barA`).
 -/
 
 public section
@@ -78,8 +66,8 @@ namespace Papers.arxiv_2212_05736
 
 section DiscrepancyFunctionals
 
-/-- Auxiliary major-agent vector field $\psi(t, v) = g(t, y(t), m(t), v)$ `(29)`. -/
-def psiMajor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Type*}
+/-- Auxiliary major-agent vector field $\psi(t, v) = g(t, y(t), m(t), v)$ `(19)`. -/
+@[expose] def psiMajor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Type*}
     [TopologicalSpace V]
     (g : MajorDynamics T p d d' V) (m : C(TimeInterval T, WassSpace p d))
     (y : CurveSpace T d') (t : TimeInterval T) (v : V) : StateSpace d' :=
@@ -89,16 +77,16 @@ theorem psiMajor_def {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V
     [TopologicalSpace V]
     (g : MajorDynamics T p d d' V) (m : C(TimeInterval T, WassSpace p d))
     (y : CurveSpace T d') :
-    psiMajor g m y = fun t v ↦ g.g t (y t) (m t) v := by
-  unfold psiMajor; rfl
+    psiMajor g m y = fun t v ↦ g.g t (y t) (m t) v :=
+  rfl
 
 @[simp, grind =]
 theorem psiMajor_apply {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Type*}
     [TopologicalSpace V]
     (g : MajorDynamics T p d d' V) (m : C(TimeInterval T, WassSpace p d))
     (y : CurveSpace T d') (t : TimeInterval T) (v : V) :
-    psiMajor g m y t v = g.g t (y t) (m t) v := by
-  unfold psiMajor; rfl
+    psiMajor g m y t v = g.g t (y t) (m t) v :=
+  rfl
 
 /-- Joint continuity of `psiMajor g m y` on `TimeInterval T × V`. -/
 theorem continuous_psiMajor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Type*}
@@ -113,8 +101,8 @@ theorem continuous_psiMajor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : 
 
 /-- Major-control discrepancy vector
 $\tilde{a}(t) = \int_{[0,t]\times V} \psi(\tau, v) \, \zeta(d(\tau, v)) -
-\int_{[0,t]\times V} \psi(\tau, v) \, \zeta'(d(\tau, v))$ `(28)`. -/
-def tildeA {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Type*}
+\int_{[0,t]\times V} \psi(\tau, v) \, \zeta'(d(\tau, v))$ `(18)`. -/
+@[expose] def tildeA {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Type*}
     [TopologicalSpace V] [MeasurableSpace V]
     (g : MajorDynamics T p d d' V) (m : C(TimeInterval T, WassSpace p d))
     (y : CurveSpace T d') (ζ ζ' : RelaxedControl T V) (t : TimeInterval T) : StateSpace d' :=
@@ -131,8 +119,8 @@ theorem tildeA_def {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V :
       (∫ q : TimeInterval T × V in {q | q.1.1 ≤ t.1},
           psiMajor g m y q.1 q.2 ∂((ζ : FiniteMeasure (TimeInterval T × V)) : Measure _)) -
         (∫ q : TimeInterval T × V in {q | q.1.1 ≤ t.1},
-          psiMajor g m y q.1 q.2 ∂((ζ' : FiniteMeasure (TimeInterval T × V)) : Measure _)) := by
-  unfold tildeA; rfl
+          psiMajor g m y q.1 q.2 ∂((ζ' : FiniteMeasure (TimeInterval T × V)) : Measure _)) :=
+  rfl
 
 @[simp, grind =]
 theorem tildeA_apply {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Type*}
@@ -143,12 +131,12 @@ theorem tildeA_apply {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V
       (∫ q : TimeInterval T × V in {q | q.1.1 ≤ t.1},
           psiMajor g m y q.1 q.2 ∂((ζ : FiniteMeasure (TimeInterval T × V)) : Measure _)) -
         (∫ q : TimeInterval T × V in {q | q.1.1 ≤ t.1},
-          psiMajor g m y q.1 q.2 ∂((ζ' : FiniteMeasure (TimeInterval T × V)) : Measure _)) := by
-  unfold tildeA; rfl
+          psiMajor g m y q.1 q.2 ∂((ζ' : FiniteMeasure (TimeInterval T × V)) : Measure _)) :=
+  rfl
 
 /-- Auxiliary minor-agent integrand
-$\varphi(t, x_0, \xi, u) = f_I(t, x(t, x_0, \xi), m(t), y(t), u)$ `(30)`. -/
-def phiMinor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
+$\varphi(t, x_0, \xi, u) = f_I(t, x(t, x_0, \xi), m(t), y(t), u)$ `(20)`. -/
+@[expose] def phiMinor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
     [TopologicalSpace U] [TopologicalSpace V] [MeasurableSpace U]
     (f : MinorDynamics T p d d' U V) (m : C(TimeInterval T, WassSpace p d))
     (y : CurveSpace T d') (x : StateSpace d → RelaxedControl T U → CurveSpace T d)
@@ -159,8 +147,8 @@ theorem phiMinor_def {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U
     [TopologicalSpace U] [TopologicalSpace V] [MeasurableSpace U]
     (f : MinorDynamics T p d d' U V) (m : C(TimeInterval T, WassSpace p d))
     (y : CurveSpace T d') (x : StateSpace d → RelaxedControl T U → CurveSpace T d) :
-    phiMinor f m y x = fun t x₀ ξ u ↦ f.fI t (x x₀ ξ t) (m t) (y t) u := by
-  unfold phiMinor; rfl
+    phiMinor f m y x = fun t x₀ ξ u ↦ f.fI t (x x₀ ξ t) (m t) (y t) u :=
+  rfl
 
 @[simp, grind =]
 theorem phiMinor_apply {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
@@ -168,13 +156,13 @@ theorem phiMinor_apply {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} 
     (f : MinorDynamics T p d d' U V) (m : C(TimeInterval T, WassSpace p d))
     (y : CurveSpace T d') (x : StateSpace d → RelaxedControl T U → CurveSpace T d)
     (t : TimeInterval T) (x₀ : StateSpace d) (ξ : RelaxedControl T U) (u : U) :
-    phiMinor f m y x t x₀ ξ u = f.fI t (x x₀ ξ t) (m t) (y t) u := by
-  unfold phiMinor; rfl
+    phiMinor f m y x t x₀ ξ u = f.fI t (x x₀ ξ t) (m t) (y t) u :=
+  rfl
 
 /-- Minor-control discrepancy functional
 $\hat{a}(t, x_0, \xi, x_0', \xi') = \|\int_{[0,t]\times U} \varphi(\tau, x_0, \xi, u) \,
-\xi(d(\tau, u)) - \int_{[0,t]\times U} \varphi(\tau, x_0, \xi, u) \, \xi'(d(\tau, u))\|$ `(31)`. -/
-def hatA {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
+\xi(d(\tau, u)) - \int_{[0,t]\times U} \varphi(\tau, x_0, \xi, u) \, \xi'(d(\tau, u))\|$ `(21)`. -/
+@[expose] def hatA {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
     [TopologicalSpace U] [TopologicalSpace V] [MeasurableSpace U]
     (f : MinorDynamics T p d d' U V) (m : C(TimeInterval T, WassSpace p d))
     (y : CurveSpace T d') (x : StateSpace d → RelaxedControl T U → CurveSpace T d)
@@ -195,8 +183,8 @@ theorem hatA_def {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V :
           phiMinor f m y x q.1 x₀ ξ q.2 ∂((ξ : FiniteMeasure (TimeInterval T × U)) : Measure _)) -
         (∫ q : TimeInterval T × U in {q | q.1.1 ≤ t.1},
           phiMinor f m y x q.1 x₀ ξ q.2
-            ∂((ξ' : FiniteMeasure (TimeInterval T × U)) : Measure _))‖ := by
-  unfold hatA; rfl
+            ∂((ξ' : FiniteMeasure (TimeInterval T × U)) : Measure _))‖ :=
+  rfl
 
 @[simp, grind =]
 theorem hatA_apply {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
@@ -210,13 +198,13 @@ theorem hatA_apply {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V
           phiMinor f m y x q.1 x₀ ξ q.2 ∂((ξ : FiniteMeasure (TimeInterval T × U)) : Measure _)) -
         (∫ q : TimeInterval T × U in {q | q.1.1 ≤ t.1},
           phiMinor f m y x q.1 x₀ ξ q.2
-            ∂((ξ' : FiniteMeasure (TimeInterval T × U)) : Measure _))‖ := by
-  unfold hatA; rfl
+            ∂((ξ' : FiniteMeasure (TimeInterval T × U)) : Measure _))‖ :=
+  rfl
 
 /-- Averaged minor-drift major-control integrand
 $\eta(t, v) = \int_{\mathbb{R}^d \times \mathcal{U}} f_{II}(t, x(t, x_0, \xi), m(t), y(t), v) \,
-\alpha(d(x_0, \xi))$ `(32)`. -/
-def etaMajor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
+\alpha(d(x_0, \xi))$ `(22)`. -/
+@[expose] def etaMajor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
     [TopologicalSpace U] [MeasurableSpace U] [TopologicalSpace V]
     (f : MinorDynamics T p d d' U V) (m : C(TimeInterval T, WassSpace p d))
     (y : CurveSpace T d') (x : StateSpace d → RelaxedControl T U → CurveSpace T d)
@@ -234,8 +222,8 @@ theorem etaMajor_def {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U
     etaMajor f m y x α = fun t v ↦
       ∫ z : StateSpace d × RelaxedControl T U,
         f.fII t (x z.1 z.2 t) (m t) (y t) v
-        ∂((α : ProbabilityMeasure (StateSpace d × RelaxedControl T U)) : Measure _) := by
-  unfold etaMajor; rfl
+        ∂((α : ProbabilityMeasure (StateSpace d × RelaxedControl T U)) : Measure _) :=
+  rfl
 
 @[simp, grind =]
 theorem etaMajor_apply {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
@@ -248,13 +236,13 @@ theorem etaMajor_apply {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} 
     etaMajor f m y x α t v =
       ∫ z : StateSpace d × RelaxedControl T U,
         f.fII t (x z.1 z.2 t) (m t) (y t) v
-        ∂((α : ProbabilityMeasure (StateSpace d × RelaxedControl T U)) : Measure _) := by
-  unfold etaMajor; rfl
+        ∂((α : ProbabilityMeasure (StateSpace d × RelaxedControl T U)) : Measure _) :=
+  rfl
 
 /-- Averaged major-control discrepancy for the minor-agent drift
 $\bar{a}(t) = \|\int_{[0,t]\times V} \eta(\tau, v) \, \zeta(d(\tau, v)) -
-\int_{[0,t]\times V} \eta(\tau, v) \, \zeta'(d(\tau, v))\|$ `(33)`. -/
-def barA {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
+\int_{[0,t]\times V} \eta(\tau, v) \, \zeta'(d(\tau, v))\|$ `(23)`. -/
+@[expose] def barA {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
     [TopologicalSpace U] [MeasurableSpace U]
     [TopologicalSpace V] [MeasurableSpace V]
     (f : MinorDynamics T p d d' U V) (m : C(TimeInterval T, WassSpace p d))
@@ -278,8 +266,8 @@ theorem barA_def {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V :
           etaMajor f m y x α q.1 q.2 ∂((ζ : FiniteMeasure (TimeInterval T × V)) : Measure _)) -
         (∫ q : TimeInterval T × V in {q | q.1.1 ≤ t.1},
           etaMajor f m y x α q.1 q.2
-            ∂((ζ' : FiniteMeasure (TimeInterval T × V)) : Measure _))‖ := by
-  unfold barA; rfl
+            ∂((ζ' : FiniteMeasure (TimeInterval T × V)) : Measure _))‖ :=
+  rfl
 
 @[simp, grind =]
 theorem barA_apply {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
@@ -294,12 +282,12 @@ theorem barA_apply {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V
           etaMajor f m y x α q.1 q.2 ∂((ζ : FiniteMeasure (TimeInterval T × V)) : Measure _)) -
         (∫ q : TimeInterval T × V in {q | q.1.1 ≤ t.1},
           etaMajor f m y x α q.1 q.2
-            ∂((ζ' : FiniteMeasure (TimeInterval T × V)) : Measure _))‖ := by
-  unfold barA; rfl
+            ∂((ζ' : FiniteMeasure (TimeInterval T × V)) : Measure _))‖ :=
+  rfl
 
 /-- Unaveraged $(x_0, \xi)$-dependent major-control discrepancy for the minor-agent drift,
-repairing `(33)` when $f_{II}$ depends on the minor state $x$. -/
-def barAMinor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
+repairing `(23)` when $f_{II}$ depends on the minor state $x$. -/
+@[expose] def barAMinor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
     [TopologicalSpace U] [TopologicalSpace V] [MeasurableSpace U] [MeasurableSpace V]
     (f : MinorDynamics T p d d' U V) (m : C(TimeInterval T, WassSpace p d))
     (y : CurveSpace T d') (x : StateSpace d → RelaxedControl T U → CurveSpace T d)
@@ -323,8 +311,8 @@ theorem barAMinor_def {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {
             ∂((ζ : FiniteMeasure (TimeInterval T × V)) : Measure _)) -
         (∫ q : TimeInterval T × V in {q | q.1.1 ≤ t.1},
           f.fII q.1 (x x₀ ξ q.1) (m q.1) (y q.1) q.2
-            ∂((ζ' : FiniteMeasure (TimeInterval T × V)) : Measure _))‖ := by
-  unfold barAMinor; rfl
+            ∂((ζ' : FiniteMeasure (TimeInterval T × V)) : Measure _))‖ :=
+  rfl
 
 @[simp, grind =]
 theorem barAMinor_apply {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
@@ -339,8 +327,8 @@ theorem barAMinor_apply {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ}
             ∂((ζ : FiniteMeasure (TimeInterval T × V)) : Measure _)) -
         (∫ q : TimeInterval T × V in {q | q.1.1 ≤ t.1},
           f.fII q.1 (x x₀ ξ q.1) (m q.1) (y q.1) q.2
-            ∂((ζ' : FiniteMeasure (TimeInterval T × V)) : Measure _))‖ := by
-  unfold barAMinor; rfl
+            ∂((ζ' : FiniteMeasure (TimeInterval T × V)) : Measure _))‖ :=
+  rfl
 
 /-- When `f.fII` does not depend on the minor-agent state `x`, `barAMinor` coincides with `barA`. -/
 theorem barAMinor_eq_barA_of_indep_x {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
@@ -779,5 +767,8 @@ theorem aestronglyMeasurable_sup_barAMinor_on {Ω : Type*} [MeasurableSpace Ω] 
       (aestronglyMeasurable_setIntegral_relaxedControl s hjoint measurable_const)).norm
 
 end DiscrepancySuprema
+
+attribute [nolint defsWithUnderscore] psiMajor tildeA phiMinor hatA etaMajor barA barAMinor
+  subTimeInterval
 
 end Papers.arxiv_2212_05736

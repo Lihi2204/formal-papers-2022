@@ -12,7 +12,6 @@ module
 
 public import Papers.arxiv_2208_06934.Preliminaries
 
-import all Papers.arxiv_2208_06934.Preliminaries
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -374,6 +373,7 @@ end SchwarzianPDE
 
 /-- The `(n + 1) × (n + 1)` Wronskian matrix of a family `u : Fin (n + 1) → (Fin n → ℂ) → ℂ`
 at `z`, with row `0` given by `u α z` and row `i.succ` given by `∂_i u_α(z)`. -/
+@[nolint defsWithUnderscore]
 def wronskianMatrix {n : ℕ} (u : Fin (n + 1) → (Fin n → ℂ) → ℂ) (z : Fin n → ℂ) :
     Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ :=
   Matrix.of (Fin.cases (fun α ↦ u α z) (fun i α ↦ cPartial i (u α) z))
@@ -1134,11 +1134,13 @@ theorem schwarzianCoeff_dilation {n : ℕ} {f : (Fin n → ℂ) → (Fin n → �
 /-! ### Möbius transformations, Oda's characterization (n ≥ 2), and n = 1 witness -/
 
 /-- Homogeneous linear form `l_i(z) = A_{i,0} + ∑_{j=1}^n A_{i,j} z_j`. -/
+@[nolint defsWithUnderscore]
 def moebiusLinearForm {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
     (i : Fin (n + 1)) (z : Fin n → ℂ) : ℂ :=
   A i 0 + ∑ j : Fin n, A i j.succ * z j
 
 /-- Multivariate Möbius transformation `M(z) = (l_1(z)/l_0(z), ..., l_n(z)/l_0(z))`. -/
+@[nolint defsWithUnderscore]
 def moebiusTransform {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ)
     (z : Fin n → ℂ) : Fin n → ℂ :=
   fun m ↦ moebiusLinearForm A m.succ z / moebiusLinearForm A 0 z

@@ -12,8 +12,10 @@ module
 -/
 
 public import Papers.arxiv_2206_02062.Defs
-public import PaperLib.Probability.CentralLimitTheorem.LindebergFeller
+public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Moments.Variance
+
+import PaperLib.Probability.CentralLimitTheorem.LindebergFeller
 
 /-!
 # DCO-OFDM Time-Domain Waveform, Hermitian Symmetry, and Lyapunov CLT (`arXiv:2206.02062v1`)
@@ -26,11 +28,11 @@ for *Performance Analysis of SPAD-Based Optical Wireless Communication with OFDM
 
 ## Source correspondence
 
-`SPAD_OFDM.tex` (Section 2.1, lines 45–58, Eq. (1),
-`\label{OFDMsys}`; Section 2.3, line 154, Eq. (19), `\label{yn1}`).
+`SPAD_OFDM.tex` (Section 2.1, lines 45–58, Eq. (1);
+Section 2.3, line 154, Eq. (19)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -199,7 +201,7 @@ theorem ofdmIFFT_re_eq_sum_Icc (m n : ℕ)
       dsimp only [g]; rw [stdAddChar_natCast_mul]
     rw [hsub, hg_eq (K - (j + 1)), hg_eq (j + 1), hcast, mul_neg,
       ← conj_stdAddChar ((n : ZMod K) * ((j + 1 : ℕ) : ZMod K)),
-      hHerm ((j + 1 : ℕ) : ZMod K), map_mul (starRingEnd ℂ)]
+      (isHermitianSymmetric_iff X).mp hHerm ((j + 1 : ℕ) : ZMod K), map_mul (starRingEnd ℂ)]
   rw [ofdmIFFT_apply_nat]
   change (((Real.sqrt K : ℂ)⁻¹ * ∑ k ∈ Finset.range K, g k).re) = _
   have hbij : ∑ j ∈ Finset.range (m + 1), (g (j + 1)).re =
@@ -272,7 +274,8 @@ theorem exists_dcoOfdmFrame_unit_power {K : ℕ} [NeZero K] (hK : 4 ≤ K) (heve
     refine ⟨heven, ?_, ?_, ?_⟩
     · dsimp [X]; simp
     · dsimp [X, mid]; simp
-    · intro k
+    · rw [isHermitianSymmetric_iff]
+      intro k
       change (if -k = 0 ∨ -k = mid then (0 : ℂ) else (c : ℂ)) =
         starRingEnd ℂ (if k = 0 ∨ k = mid then (0 : ℂ) else (c : ℂ))
       by_cases hk : k = 0 ∨ k = mid

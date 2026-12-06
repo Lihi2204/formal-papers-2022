@@ -27,31 +27,31 @@ standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2206.02986».densityHellingerDist`,
-  `Papers.«arxiv-2206.02986».densityHellingerDist_triangle`,
-  `Papers.«arxiv-2206.02986».densityHellingerDist_le_two_mul`: Hellinger distance between
+* `Papers.arxiv_2206_02986.densityHellingerDist`,
+  `Papers.arxiv_2206_02986.densityHellingerDist_triangle`,
+  `Papers.arxiv_2206_02986.densityHellingerDist_le_two_mul`: Hellinger distance between
   nonnegative real density functions and its triangle inequality.
-* `Papers.«arxiv-2206.02986».abs_integral_mul_sub_le_hellingerDist`,
-  `Papers.«arxiv-2206.02986».abs_integral_mul_sub_le_two_mul_hellingerDist`: weighted $L^1$–$L^2$
+* `Papers.arxiv_2206_02986.abs_integral_mul_sub_le_hellingerDist`,
+  `Papers.arxiv_2206_02986.abs_integral_mul_sub_le_two_mul_hellingerDist`: weighted $L^1$–$L^2$
   difference bounds controlled by `densityHellingerDist`.
-* `Papers.«arxiv-2206.02986».trajectoryObsPotential`,
-  `Papers.«arxiv-2206.02986».trajectoryPriorWeight`,
-  `Papers.«arxiv-2206.02986».trajectoryObsPosterior`: quadratic trajectory observation
+* `Papers.arxiv_2206_02986.trajectoryObsPotential`,
+  `Papers.arxiv_2206_02986.trajectoryPriorWeight`,
+  `Papers.arxiv_2206_02986.trajectoryObsPosterior`: quadratic trajectory observation
   log-likelihood potential, prior integrability weight, and Bayesian posterior measure.
-* `Papers.«arxiv-2206.02986».isProbabilityMeasure_trajectoryObsPosterior`,
-  `Papers.«arxiv-2206.02986».hellingerDist_trajectoryObsPosterior_le`,
-  `Papers.«arxiv-2206.02986».hellingerDist_stateSeqObsPosterior_le`: probability normalization
+* `Papers.arxiv_2206_02986.isProbabilityMeasure_trajectoryObsPosterior`,
+  `Papers.arxiv_2206_02986.hellingerDist_trajectoryObsPosterior_le`,
+  `Papers.arxiv_2206_02986.hellingerDist_stateSeqObsPosterior_le`: probability normalization
   and local Lipschitz well-posedness of the Bayesian posterior in Hellinger distance.
-* `Papers.«arxiv-2206.02986».trajectoryObsPosterior_gaussian_witness`: bivariate standard
+* `Papers.arxiv_2206_02986.trajectoryObsPosterior_gaussian_witness`: bivariate standard
   Gaussian prior witness on $\mathbb{R}^2$ with coordinate observations.
 
 ## Source correspondence
 
 * `On_a_framework_of_data_assimilation_for_neuronal_networks.tex`:
-  `\label{S3_Appendix}`, `\label{Thm:2}`, and `\label{S4_Appendix}`.
+  `S3 Appendix`, `Theorem 2`, and `S4 Appendix`.
 -/
 
-@[expose] public section
+public section
 
 open Filter InformationTheory Matrix MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Topology
@@ -63,7 +63,13 @@ namespace Papers.arxiv_2206_02986
 section DensityHellinger
 
 /-- Hellinger distance $d_{\mathrm{H}}(p_1 \nu, p_2 \nu)$ between two nonnegative real-valued
-densities $p_1, p_2$ with respect to a reference measure $\nu$. -/
+densities $p_1, p_2$ with respect to a reference measure $\nu$.
+
+Note on normalization (`(R4)` in `arXiv:2206.02986v1`): `InformationTheory.hellingerDist` is
+defined as $\sqrt{\int (\sqrt{p_1} - \sqrt{p_2})^2\,d\nu}$, which equals $\sqrt{2}$ times the
+$\frac{1}{\sqrt{2}}$-normalized convention in `(R4)` while preserving all asymptotic limits and
+Lipschitz bounds up to the constant factor $\sqrt{2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def densityHellingerDist {Y : Type*} [MeasurableSpace Y]
     (ν : Measure Y) (p₁ p₂ : Y → ℝ) : ℝ :=
   InformationTheory.hellingerDist
@@ -76,7 +82,7 @@ theorem densityHellingerDist_def {Y : Type*} [MeasurableSpace Y]
     densityHellingerDist ν p₁ p₂ =
       InformationTheory.hellingerDist
         (ν.withDensity fun y ↦ ENNReal.ofReal (p₁ y))
-        (ν.withDensity fun y ↦ ENNReal.ofReal (p₂ y)) := rfl
+        (ν.withDensity fun y ↦ ENNReal.ofReal (p₂ y))  := by rfl
 
 /-- The density Hellinger distance from a density to itself is zero. -/
 @[simp, grind =]
@@ -235,6 +241,7 @@ section TrajectoryPosterior
 
 /-- Quadratic trajectory observation log-likelihood potential
 $\varrho(x) = \frac{1}{2} \sum_{t=0}^{T-1} (Y_t - H_t(x))^\top \Gamma^{-1} (Y_t - H_t(x))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def trajectoryObsPotential {T q : ℕ} {X : Type*}
     (ΓInv : Matrix (Fin q) (Fin q) ℝ)
     (H : Fin T → X → EuclideanSpace ℝ (Fin q))
@@ -247,7 +254,7 @@ theorem trajectoryObsPotential_def {T q : ℕ} {X : Type*}
     (H : Fin T → X → EuclideanSpace ℝ (Fin q))
     (Y : Fin T → EuclideanSpace ℝ (Fin q)) :
     trajectoryObsPotential ΓInv H Y = fun x ↦
-      (1 / 2) * ∑ t : Fin T, (Y t - H t x).ofLp ⬝ᵥ (ΓInv *ᵥ (Y t - H t x).ofLp) := rfl
+      (1 / 2) * ∑ t : Fin T, (Y t - H t x).ofLp ⬝ᵥ (ΓInv *ᵥ (Y t - H t x).ofLp)  := by rfl
 
 /-- Pointwise evaluation of `trajectoryObsPotential`. -/
 @[simp, grind =]
@@ -256,7 +263,7 @@ theorem trajectoryObsPotential_apply {T q : ℕ} {X : Type*}
     (H : Fin T → X → EuclideanSpace ℝ (Fin q))
     (Y : Fin T → EuclideanSpace ℝ (Fin q)) (x : X) :
     trajectoryObsPotential ΓInv H Y x =
-      (1 / 2) * ∑ t : Fin T, (Y t - H t x).ofLp ⬝ᵥ (ΓInv *ᵥ (Y t - H t x).ofLp) := rfl
+      (1 / 2) * ∑ t : Fin T, (Y t - H t x).ofLp ⬝ᵥ (ΓInv *ᵥ (Y t - H t x).ofLp)  := by rfl
 
 /-- Measurability of `trajectoryObsPotential` when each observation map `H t` is measurable. -/
 @[fun_prop]
@@ -298,6 +305,7 @@ theorem trajectoryObsPotential_self {T q : ℕ} {X : Type*}
   simp [trajectoryObsPotential_apply]
 
 /-- Prior integrability weight function $w(x) = \sum_{t=0}^{T-1} (1 + \|H_t(x)\|^2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def trajectoryPriorWeight {T q : ℕ} {X : Type*}
     (H : Fin T → X → EuclideanSpace ℝ (Fin q)) (x : X) : ℝ :=
   ∑ t : Fin T, (1 + ‖H t x‖ ^ 2)
@@ -305,13 +313,13 @@ noncomputable def trajectoryPriorWeight {T q : ℕ} {X : Type*}
 /-- Unfolding equation for `trajectoryPriorWeight`. -/
 theorem trajectoryPriorWeight_def {T q : ℕ} {X : Type*}
     (H : Fin T → X → EuclideanSpace ℝ (Fin q)) :
-    trajectoryPriorWeight H = fun x ↦ ∑ t : Fin T, (1 + ‖H t x‖ ^ 2) := rfl
+    trajectoryPriorWeight H = fun x ↦ ∑ t : Fin T, (1 + ‖H t x‖ ^ 2)  := by rfl
 
 /-- Pointwise evaluation of `trajectoryPriorWeight`. -/
 @[simp, grind =]
 theorem trajectoryPriorWeight_apply {T q : ℕ} {X : Type*}
     (H : Fin T → X → EuclideanSpace ℝ (Fin q)) (x : X) :
-    trajectoryPriorWeight H x = ∑ t : Fin T, (1 + ‖H t x‖ ^ 2) := rfl
+    trajectoryPriorWeight H x = ∑ t : Fin T, (1 + ‖H t x‖ ^ 2)  := by rfl
 
 /-- Measurability of `trajectoryPriorWeight` when each observation map `H t` is measurable. -/
 @[fun_prop]
@@ -331,6 +339,7 @@ theorem trajectoryPriorWeight_nonneg {T q : ℕ} {X : Type*}
 
 /-- Bayesian posterior measure on state space $X$ induced by prior $\mu_0$, observation precision
 $\Gamma^{-1}$, observation operators $H$, and observation trajectory $Y$. -/
+@[nolint defsWithUnderscore]
 noncomputable def trajectoryObsPosterior {T q : ℕ} {X : Type*} [MeasurableSpace X]
     (μ₀ : Measure X) (ΓInv : Matrix (Fin q) (Fin q) ℝ)
     (H : Fin T → X → EuclideanSpace ℝ (Fin q))
@@ -343,7 +352,7 @@ theorem trajectoryObsPosterior_def {T q : ℕ} {X : Type*} [MeasurableSpace X]
     (H : Fin T → X → EuclideanSpace ℝ (Fin q))
     (Y : Fin T → EuclideanSpace ℝ (Fin q)) :
     trajectoryObsPosterior μ₀ ΓInv H Y =
-      ProbabilityTheory.gibbsPosterior μ₀ (trajectoryObsPotential ΓInv H Y) := rfl
+      ProbabilityTheory.gibbsPosterior μ₀ (trajectoryObsPotential ΓInv H Y)  := by rfl
 
 /-- Evaluation of `trajectoryObsPosterior` on a measurable set. -/
 theorem trajectoryObsPosterior_apply {T q : ℕ} {X : Type*} [MeasurableSpace X]

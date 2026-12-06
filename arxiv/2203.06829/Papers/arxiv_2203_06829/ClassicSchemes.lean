@@ -62,25 +62,23 @@ Semidiscrete 2D periodic Allen–Cahn ODE theory and fully discrete classic SAV 
 ## Source correspondence
 
 * `sESAV_MBP_rev1.tex`:
-  * Space-discrete Allen–Cahn ODE (, lines 354–360), semidiscrete energy
-    dissipation (, lines 360–368), and semidiscrete MBP (lines 369–370):
+  * Space-discrete Allen–Cahn ODE (Eq. (2.1), lines 354–360), semidiscrete energy
+    dissipation (Eq. (2.2), lines 360–368), and semidiscrete MBP (lines 369–370):
     `IsSemidiscreteAllenCahnSolution`, `hasDerivAt_discreteAllenCahnEnergy_on_open`,
     `hasDerivAt_discreteAllenCahnEnergy`, `discreteAllenCahnEnergy_antitone_on_open`,
     `discreteAllenCahnEnergy_antitone`, `semidiscrete_allenCahn_mbp_on_interval`,
     `semidiscrete_allenCahn_mbp`.
-  * Classic SAV schemes (, , ,
-    lines 395–473): `classicSAVModifiedEnergy`, `IsClassicSAV1Step`,
-    `existsUnique_classicSAV1Step`, `classicSAV1_modifiedEnergy_sub`,
+  * Classic SAV schemes (Section 2.2, lines 395–473): `classicSAVModifiedEnergy`,
+    `IsClassicSAV1Step`, `existsUnique_classicSAV1Step`, `classicSAV1_modifiedEnergy_sub`,
     `classicSAV1_modifiedEnergy_le`, `IsClassicSAV2Predictor`, `existsUnique_classicSAV2Predictor`,
     `IsClassicSAV2Step`, `existsUnique_classicSAV2Step`, `classicSAV2_modifiedEnergy_sub`,
     `classicSAV2_modifiedEnergy_le`.
-  * Exponential SAV schemes (, , ,
-    , lines 479–551): `esavModifiedEnergy`, `IsESAV1Step`,
+  * Exponential SAV schemes (Section 2.3, lines 479–551): `esavModifiedEnergy`, `IsESAV1Step`,
     `existsUnique_esav1Step`, `esav1_modifiedEnergy_sub`, `esav1_modifiedEnergy_le`,
     `IsESAV2PredictorStep`, `existsUnique_esav2PredictorStep`, `IsESAV2Step`,
     `existsUnique_esav2Step`, `esav2_modifiedEnergy_sub`, `esav2_modifiedEnergy_le`.
   * Failure of the discrete maximum bound principle for classic SAV1 and ESAV1
-    (, lines 775–798): `classicSAV1_doubleWell_not_mbp`,
+    (Remark 3, lines 775–798): `classicSAV1_doubleWell_not_mbp`,
     `esav1_doubleWell_not_mbp`.
 
 ## Formalization Notes
@@ -88,7 +86,7 @@ Semidiscrete 2D periodic Allen–Cahn ODE theory and fully discrete classic SAV 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix
 open Set Filter Topology
@@ -589,6 +587,7 @@ section ClassicSAV
 /-- Quadratic modified discrete energy for the classic SAV schemes:
 $$\overline{E}_h(v, r) = \frac{\varepsilon^2}{2} \|\nabla_h v\|^2 + \frac{\kappa}{2} \|v\|^2
   + r^2 - \delta.$$ -/
+@[expose]
 noncomputable def classicSAVModifiedEnergy (L : ℝ) (M : ℕ) [NeZero M]
     (ε κ δ : ℝ) (v : ZMod M × ZMod M → ℝ) (r : ℝ) : ℝ :=
   (ε ^ 2 / 2) * (discreteVecL2Norm L M (discreteGrad L M v)) ^ 2 +
@@ -719,6 +718,7 @@ theorem classicSAV1_modifiedEnergy_le {L ε κ δ τ : ℝ} {M : ℕ} [NeZero M]
 Crank–Nicolson classic SAV2 scheme:
 $$\frac{\widehat{u}^{n+1/2} - u^n}{\tau / 2}
   = \varepsilon^2 \Delta_h \widehat{u}^{n+1/2} + f(u^n) - \kappa(\widehat{u}^{n+1/2} - u^n).$$ -/
+@[expose]
 def IsClassicSAV2Predictor (L ε κ τ : ℝ) (M : ℕ) [NeZero M] (f : ℝ → ℝ)
     (uCurr uHat : ZMod M × ZMod M → ℝ) : Prop :=
   ∀ p : ZMod M × ZMod M,
@@ -875,6 +875,7 @@ section ExponentialSAV
 /-- Logarithmic modified discrete energy for the exponential SAV (ESAV) schemes:
 $$\widetilde{E}_h(v, r) = \frac{\varepsilon^2}{2} \|\nabla_h v\|^2 + \frac{\kappa}{2} \|v\|^2
   + \ln r.$$ -/
+@[expose]
 noncomputable def esavModifiedEnergy (L : ℝ) (M : ℕ) [NeZero M]
     (ε κ : ℝ) (v : ZMod M × ZMod M → ℝ) (r : ℝ) : ℝ :=
   (ε ^ 2 / 2) * (discreteVecL2Norm L M (discreteGrad L M v)) ^ 2 +
@@ -1156,6 +1157,7 @@ section WitnessesAndCounterexamples
 ($f \equiv 0$, $F \equiv 0$) of the space-discrete Allen–Cahn system:
 $$u_h(t, i, j) = \exp\!\left(-\frac{27 \varepsilon^2 t}{L^2}\right)
   \begin{cases} 2 / 3, & i = 0, \\ -1 / 3, & i \neq 0. \end{cases}$$ -/
+@[expose]
 noncomputable def semidiscreteEigenmode (L ε t : ℝ) (p : ZMod 3 × ZMod 3) : ℝ :=
   Real.exp (-27 * ε ^ 2 * t / L ^ 2) * (if p.1 = 0 then (2 / 3 : ℝ) else (-1 / 3 : ℝ))
 

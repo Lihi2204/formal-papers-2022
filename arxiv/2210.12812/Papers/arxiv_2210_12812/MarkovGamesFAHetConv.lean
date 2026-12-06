@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,11 +16,11 @@ public import Papers.arxiv_2210_12812.MarkovGamesFAHetAlgo
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# State-Varying Function-Approximation Convergence for Algorithm 4
+# State-Varying Function-Approximation Convergence for Algorithm 7
 
 Formalization of the active-state convergence theorem (`thm:Markov_game_convergence_func`,
 `Appendix.tex` lines 1562–1576) and unregularized `ε`-in-class Nash equilibrium corollary
-(`cor:MG_relation_unreg` FA generalization, `Appendix.tex` lines 1536–1716) for Algorithm 4
+(`cor:MG_relation_unreg` FA generalization, `Appendix.tex` lines 1536–1716) for Algorithm 7
 (`faHetMGONPGIter`) from Pattathil, Zhang, and Ozdaglar, *Symmetric (Optimistic) Natural Policy
 Gradient for Multi-agent Learning with Parameter Convergence* (`arXiv:2210.12812v1`).
 
@@ -30,7 +30,7 @@ Gradient for Multi-agent Learning with Parameter Convergence* (`arXiv:2210.12812
   and per-state `l2Dist` convergence with explicit logarithmic `T_in`, `T_out` scaling with the
   active-state count `D = faHetActiveCount S D₁ D₂`, repaired `1 / τ²` sensitivity, and feature
   left-inverse Frobenius constant `F`.
-* `cor_MG_relation_unreg_func`: unregularized `ε`-in-class NE guarantee for Algorithm 4.
+* `cor_MG_relation_unreg_func`: unregularized `ε`-in-class NE guarantee for Algorithm 7.
 -/
 
 public section
@@ -193,7 +193,7 @@ section StateVaryingFAConvergence
 state-varying active-action form**: under state-varying active/redundant action splits
 `e₁ s : A ≃ D₁ s ⊕ R₁ s`, `e₂ s : B ≃ D₂ s ⊕ R₂ s` with invertible active feature blocks `M₁ s`,
 `M₂ s` and left-inverse Frobenius bound `F ≥ 1`, `0 < τ ≤ 1`, `ε > 0`, and stepsize
-`η = mgONPGStepsize G.γ τ n`, Algorithm 4 (`faHetMGONPGIter`) achieves `‖Q_{t_out} s - Q*_τ s‖ ≤ ε`
+`η = mgONPGStepsize G.γ τ n`, Algorithm 7 (`faHetMGONPGIter`) achieves `‖Q_{t_out} s - Q*_τ s‖ ≤ ε`
 for all `s`, global `ℓ²` parameter error `≤ ε²` (summing strictly over active states with `T_outer`
 and `T_inner` scaling logarithmically with the active-state count `D = faHetActiveCount S D₁ D₂`),
 and per-state `l2Dist ≤ ε` within explicit logarithmic thresholds `T_in`, `T_out`. -/
@@ -414,7 +414,7 @@ theorem thm_Markov_game_convergence_func {S A B : Type*} {D₁ R₁ D₂ R₂ : 
     fun s ↦ max_le (l2Dist_le_of_sum_l2NormSq_le_dep hε.le hsum_θ s)
       (l2Dist_le_of_sum_l2NormSq_le_dep hε.le hsum_ν s)⟩
 
-/-- **Unregularized `ε`-in-class NE corollary for Algorithm 4 (`cor:MG_relation_unreg`,
+/-- **Unregularized `ε`-in-class NE corollary for Algorithm 7 (`cor:MG_relation_unreg`,
 state-varying FA form)**: setting `τ = min 1 ((1 - γ) * ε / (4 * log n))` and
 `η = mgONPGStepsize G.γ τ n` (`n = max |A| |B| ≥ 2`), explicit logarithmic iteration thresholds
 yield an unregularized `ε`-in-class NE (`IsFAHetInClassEpsNashMG e₁ e₂ M₁ M₂ G 0 ε`). -/

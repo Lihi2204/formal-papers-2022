@@ -15,33 +15,33 @@ public import Papers.arxiv_2209_03811.Existence
 /-!
 # Extension to Joint-Deployment Decision-Dependent Distributions (`arXiv:2209.03811v1`, Appendix G)
 
-Joint-profile sensitivity (`Assumption A8`, `\label{ass:sensitive2}`), consensus embedding
+Joint-profile sensitivity (`Assumption A8`, `main.tex:1541`), consensus embedding
 `{\bf 1}_n \otimes \theta`, the repeated risk minimization map `\mathcal{M}` for consensus-
-constrained joint deployment (`\eqref{eq:multipfd2}`, `\eqref{eq:map_M2}`), `Corollary 1`
-(`\label{lem:exist2}`) giving the tight threshold `\sqrt{n}\,\epsilon_{\mathrm{avg}} < \mu / L`,
-and the repaired Cauchy--Schwarz comparison against competitive multiplayer equilibria of Qiang Li,
-Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent Performative Prediction with Greedy Deployment and
-Consensus Seeking Agents* (`arXiv:2209.03811v1`, 2022-09-08).
+constrained joint deployment (Eq. (53) at `main.tex:1536`, Eq. (55) at `main.tex:1552`),
+`Corollary 1` (`main.tex:1550`) giving the tight threshold `\sqrt{n}\,\epsilon_{\mathrm{avg}} <
+\mu / L`, and the repaired Cauchy--Schwarz comparison against competitive multiplayer equilibria of
+Qiang Li, Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent Performative Prediction with Greedy Deployment
+and Consensus Seeking Agents* (`arXiv:2209.03811v1`, 2022-09-08).
 
 ## Main declarations
 
-* `Papers.«arxiv-2209.03811».consensusProfile`,
-  `Papers.«arxiv-2209.03811».norm_consensusProfile_sub`.
-* `Papers.«arxiv-2209.03811».IsJointProfileSensitive`,
-  `Papers.«arxiv-2209.03811».isAgentSensitive_of_isJointProfileSensitive`,
-  `Papers.«arxiv-2209.03811».jointMultiAgentMap`.
-* `Papers.«arxiv-2209.03811».contractingWith_jointMultiAgentMap`,
-  `Papers.«arxiv-2209.03811».existsUnique_isFixedPt_jointMultiAgentMap`,
-  `Papers.«arxiv-2209.03811».exists_joint_gaussian_instance_diverge`,
-  `Papers.«arxiv-2209.03811».inv_sqrt_mul_sum_le_sqrt_sum_sq`.
+* `Papers.arxiv_2209_03811.consensusProfile`,
+  `Papers.arxiv_2209_03811.norm_consensusProfile_sub`.
+* `Papers.arxiv_2209_03811.IsJointProfileSensitive`,
+  `Papers.arxiv_2209_03811.isAgentSensitive_of_isJointProfileSensitive`,
+  `Papers.arxiv_2209_03811.jointMultiAgentMap`.
+* `Papers.arxiv_2209_03811.contractingWith_jointMultiAgentMap`,
+  `Papers.arxiv_2209_03811.existsUnique_isFixedPt_jointMultiAgentMap`,
+  `Papers.arxiv_2209_03811.exists_joint_gaussian_instance_diverge`,
+  `Papers.arxiv_2209_03811.inv_sqrt_mul_sum_le_sqrt_sum_sq`.
 
 ## Source correspondence
 
-* Appendix G: `\label{ass:sensitive2}`, `\label{lem:exist2}`, `\label{eq:map_M2}`,
-  `\label{eq:multipfd2}`, and the sensitivity comparison on `L1561`.
+* Appendix G: `Assumption A8` (`main.tex:1541`), `Corollary 1` (`main.tex:1550`), Eq. (55)
+  (`main.tex:1552`), Eq. (53) (`main.tex:1536`), and the sensitivity comparison on `main.tex:1561`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function MeasureTheory Metric ProbabilityTheory Set
 open scoped ENNReal InnerProductSpace NNReal Topology
@@ -55,12 +55,13 @@ variable {d n : ℕ} {Z : Type*}
 /-- Consensus embedding `{\bf 1}_n \otimes \theta` (`L1548`) mapping `\theta \in \mathbb{R}^d` to
 the consensus joint profile `(\theta, \dots, \theta) \in \mathrm{PiLp}\;2\;(\mathrm{Fin}\;n \to
 \mathbb{R}^d)`. -/
+@[nolint defsWithUnderscore]
 def consensusProfile (n : ℕ) (θ : EuclideanSpace ℝ (Fin d)) :
     PiLp 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin d)) :=
   WithLp.toLp 2 (fun _ : Fin n ↦ θ)
 
 @[simp, grind =] theorem consensusProfile_apply (θ : EuclideanSpace ℝ (Fin d)) (i : Fin n) :
-    consensusProfile n θ i = θ := rfl
+    consensusProfile n θ i = θ := by rfl
 
 /-- Exact Euclidean norm scaling `‖{\bf 1}_n \otimes \theta - {\bf 1}_n \otimes \theta'‖ =
 \sqrt{n} ‖\theta - \theta'‖` (`L1548`). -/
@@ -73,11 +74,12 @@ theorem norm_consensusProfile_sub (θ θ' : EuclideanSpace ℝ (Fin d)) :
       Fintype.card_fin, nsmul_eq_mul, mul_pow, Real.sq_sqrt (Nat.cast_nonneg n)]
   exact (sq_eq_sq₀ (norm_nonneg _) (by positivity)).mp hsq
 
-/-- **Assumption A8** (`\label{ass:sensitive2}`, Appendix G): each local distribution map
+/-- **Assumption A8** (`main.tex:1541`, Appendix G): each local distribution map
 `D_i : \mathrm{PiLp}\;2\;(\mathrm{Fin}\;n \to \mathbb{R}^d) \to \mathrm{Measure}\;Z` depends on the
 concatenated joint decision profile `\vartheta = (\theta_1, \dots, \theta_n)` and is
 `\epsilon_i`-sensitive (`\epsilon_i > 0`) in `1`-Wasserstein distance with respect to the joint
 Euclidean norm. -/
+@[expose, nolint defsWithUnderscore]
 def IsJointProfileSensitive [MeasurableSpace Z] [PseudoMetricSpace Z]
     (D : Fin n → PiLp 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin d)) → Measure Z)
     (ε : Fin n → ℝ) : Prop :=
@@ -105,8 +107,9 @@ theorem isAgentSensitive_of_isJointProfileSensitive [NeZero n]
   rw [dist_eq_norm, norm_consensusProfile_sub, ← dist_eq_norm] at hW
   exact hW.trans_eq (by ring_nf)
 
-/-- Repeated risk minimization map `\mathcal{M}(\theta)` (`\eqref{eq:map_M2}`) for consensus-
-constrained joint-deployment performative prediction (`\eqref{eq:multipfd2}`). -/
+/-- Repeated risk minimization map `\mathcal{M}(\theta)` (Eq. (55) at `main.tex:1552`) for
+consensus-constrained joint-deployment performative prediction (Eq. (53) at `main.tex:1536`). -/
+@[nolint defsWithUnderscore]
 noncomputable def jointMultiAgentMap [MeasurableSpace Z]
     {D : Fin n → PiLp 2 (fun _ : Fin n ↦ EuclideanSpace ℝ (Fin d)) → Measure Z}
     {ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ} {μ : ℝ}
@@ -114,7 +117,7 @@ noncomputable def jointMultiAgentMap [MeasurableSpace Z]
     (θ : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   multiAgentMap hsc θ
 
-/-- **Corollary 1, Part 1 (Contraction under Joint Sensitivity, `\label{lem:exist2}`)**: under
+/-- **Corollary 1, Part 1 (Contraction under Joint Sensitivity, `main.tex:1550`)**: under
 `A1`, `A2`, `A8`, and `\sqrt{n} \epsilon_{\mathrm{avg}} < \mu / L`, `jointMultiAgentMap` is a
 contraction with modulus `Real.toNNReal (Real.sqrt n * avgSensitivity ε * L / μ) < 1`. -/
 theorem contractingWith_jointMultiAgentMap [NeZero n]
@@ -138,7 +141,7 @@ theorem contractingWith_jointMultiAgentMap [NeZero n]
   exact contractingWith_multiAgentMap hgrad hsc hsmooth
     (isAgentSensitive_of_isJointProfileSensitive hjoint) hd hε_lt
 
-/-- **Corollary 1, Part 1 (Unique Fixed Point under Joint Sensitivity, `\label{lem:exist2}`)**:
+/-- **Corollary 1, Part 1 (Unique Fixed Point under Joint Sensitivity, `main.tex:1550`)**:
 under `A1`, `A2`, `A8`, and `\sqrt{n} \epsilon_{\mathrm{avg}} < \mu / L`, `jointMultiAgentMap`
 admits a unique fixed point to which all iterates converge. -/
 theorem existsUnique_isFixedPt_jointMultiAgentMap [NeZero n]
@@ -165,7 +168,7 @@ theorem existsUnique_isFixedPt_jointMultiAgentMap [NeZero n]
     (isAgentSensitive_of_isJointProfileSensitive hjoint) hd hε_lt
 
 /-- **Corollary 1, Part 2 (Divergence When `\sqrt{n} \epsilon_{\mathrm{avg}} \ge \mu / L`,
-`\label{lem:exist2}`)**: whenever `\sqrt{n} \epsilon_{\mathrm{avg}} \ge \mu / L` (`0 < μ ≤ L`),
+`main.tex:1550`)**: whenever `\sqrt{n} \epsilon_{\mathrm{avg}} \ge \mu / L` (`0 < μ ≤ L`),
 there exists a joint-profile Gaussian location-shift instance satisfying `A1`, `A2`, and `A8`
 whose repeated risk minimization iterates diverge in norm. -/
 theorem exists_joint_gaussian_instance_diverge {d n : ℕ} [NeZero d] [NeZero n]

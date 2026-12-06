@@ -1,0 +1,69 @@
+✖ [5326/5327] Building Papers.arxiv_2205_14466.LayerDecomp (26s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2205_14466/LayerDecomp.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2205_14466/LayerDecomp.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2205_14466/LayerDecomp.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2205_14466/LayerDecomp.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2205_14466/LayerDecomp.setup.json --json
+error: Papers/arxiv_2205_14466/LayerDecomp.lean:102:2: No goals to be solved
+error: Papers/arxiv_2205_14466/LayerDecomp.lean:117:2: No goals to be solved
+error: Papers/arxiv_2205_14466/LayerDecomp.lean:1158:17: Unknown identifier `a`
+error: Papers/arxiv_2205_14466/LayerDecomp.lean:1158:21: Unknown identifier `b`
+error: Papers/arxiv_2205_14466/LayerDecomp.lean:1158:36: Unknown identifier `a`
+error: Papers/arxiv_2205_14466/LayerDecomp.lean:1199:32: Invalid dotted identifier notation: The expected type of `.inr` could not be determined
+
+Hint: Using one of these would be unambiguous:
+  [apply] `AddMonoidHom.inr`
+  [apply] `ContinuousAddMonoidHom.inr`
+  [apply] `ContinuousLinearMap.inr`
+  [apply] `ContinuousMonoidHom.inr`
+  [apply] `IsSelfAdjoint.inr`
+  [apply] `IsStarProjection.inr`
+  [apply] `Isometry.inr`
+  [apply] `LinearIsometry.inr`
+  [apply] `LinearMap.inr`
+  [apply] `MonoidHom.inr`
+  [apply] `NonUnitalAlgHom.inr`
+  [apply] `NonUnitalStarAlgHom.inr`
+  [apply] `Or.inr`
+  [apply] `PSum.inr`
+  [apply] `Sum.inr`
+  [apply] `Unitization.inr`
+  [apply] `Finset.Nonempty.inr`
+  [apply] `Function.Embedding.inr`
+  [apply] `Set.Nonempty.inr`
+  [apply] `Sum.Lex.inr`
+  [apply] `Sum.LiftRel.inr`
+  [apply] `Topology.IsClosedEmbedding.inr`
+  [apply] `Topology.IsEmbedding.inr`
+  [apply] `Topology.IsOpenEmbedding.inr`
+  [apply] `Unitization.IsIdempotentElem.inr`
+error: Papers/arxiv_2205_14466/LayerDecomp.lean:1199:59: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  g ≥ 0
+  e ≥ 0
+  e - g ≤ -1
+  d ≥ 0
+  d - e ≥ 1
+  d - g ≤ -1
+  c ≥ 0
+  b ≥ 3
+  a ≥ 1
+  a - c ≥ 1
+where
+ a := ↑n
+ b := ↑C.len
+ c := ↑↑k₂
+ d := ↑↑?m.1392
+ e := ↑↑?m.1391
+ g := ↑?m.1390
+error: Papers/arxiv_2205_14466/LayerDecomp.lean:1206:60: Unknown identifier `h`
+error: Papers/arxiv_2205_14466/LayerDecomp.lean:1235:11: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: Papers/arxiv_2205_14466/LayerDecomp.lean:1132:0: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: Papers/arxiv_2205_14466/LayerDecomp.lean:1330:8: (kernel) unknown constant '_private.Papers.arxiv_2205_14466.LayerDecomp.0.Papers.arxiv_2205_14466.pathChain_len_le'
+Some required targets logged failures:
+- Papers.arxiv_2205_14466.LayerDecomp
+error: build failed

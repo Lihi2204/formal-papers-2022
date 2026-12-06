@@ -1,0 +1,10 @@
+✔ [8150/8160] Built Papers.arxiv_2209_05389.WeightedSobolev (13s)
+✔ [8152/8160] Built Papers.arxiv_2209_05389.Pohozaev (6.5s)
+✖ [8154/8160] Building Papers.arxiv_2209_05389.MassAsymptotics (6.1s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2209_05389/MassAsymptotics.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2209_05389/MassAsymptotics.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2209_05389/MassAsymptotics.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2209_05389/MassAsymptotics.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2209_05389/MassAsymptotics.setup.json --json
+error: Papers/arxiv_2209_05389/MassAsymptotics.lean:226:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+Some required targets logged failures:
+- Papers.arxiv_2209_05389.MassAsymptotics
+error: build failed

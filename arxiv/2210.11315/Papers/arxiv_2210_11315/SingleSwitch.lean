@@ -13,7 +13,7 @@ module
    Non-endorsement: The original authors do not endorse this adapted work. -/
 
 public import Papers.arxiv_2210_11315.BaselinePolicies
-public import Papers.arxiv_2210_11315.PontryaginAnalysis
+import Papers.arxiv_2210_11315.PontryaginAnalysis
 
 import Mathlib.Analysis.Calculus.Deriv.Inverse
 import Mathlib.Analysis.Calculus.LocalExtr.Basic

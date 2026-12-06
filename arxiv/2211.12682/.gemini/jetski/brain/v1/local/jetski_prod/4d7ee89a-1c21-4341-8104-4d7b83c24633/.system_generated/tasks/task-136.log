@@ -1,0 +1,9 @@
+✔ [10600/10610] Built Papers.arxiv_2211_12682.ArithmeticLattices (12s)
+✔ [10602/10610] Built Papers.arxiv_2211_12682.PerronFormula (14s)
+✖ [10604/10610] Building Papers.arxiv_2211_12682.MeanValueAsymptotics (24s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2211_12682/MeanValueAsymptotics.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2211_12682/MeanValueAsymptotics.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2211_12682/MeanValueAsymptotics.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2211_12682/MeanValueAsymptotics.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2211_12682/MeanValueAsymptotics.setup.json --json
+error: Papers/arxiv_2211_12682/MeanValueAsymptotics.lean:812:23: Unknown constant `Real.sum_Icc_one_div_sub_log_sub_eulerMascheroniConstant_le`
+✔ [10608/10610] Built Papers.arxiv_2211_12682.GeneralLattices (17s)
+Some required targets logged failures:
+- Papers.arxiv_2211_12682.MeanValueAsymptotics
+error: build failed

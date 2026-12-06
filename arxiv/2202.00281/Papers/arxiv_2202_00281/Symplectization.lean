@@ -713,4 +713,15 @@ theorem isSFTLikeFamily_stdSFTLikeFamily :
 
 end StandardWitness
 
+attribute [nolint defsWithUnderscore]
+  symplectizationHam
+  rShift
+  liouvilleTangent
+  rShiftTangent
+  symplectizationOmega
+  symplectizationHamField
+  stdSFTLinearMap
+  stdSFTAlmostComplex
+  stdSFTLikeFamily
+
 end Papers.arxiv_2202_00281

@@ -10,8 +10,8 @@ module
 -/
 
 public import Papers.arxiv_2204_03787.JoinSpectra
-public import Papers.arxiv_2204_03787.WeylEquality
 
+import Papers.arxiv_2204_03787.WeylEquality
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 import TauCeti.LinearAlgebra.Matrix.PerronFrobenius.Irreducible
@@ -107,16 +107,23 @@ private lemma eigenvalues₀_eq_of_eq {V : Type*} [Fintype V] [DecidableEq V]
 theorem reciprocalDistMatrix_le_of_le {V : Type*} {G G' : SimpleGraph V} (hGG' : G ≤ G')
     (u v : V) : reciprocalDistMatrix G u v ≤ reciprocalDistMatrix G' u v := by
   rw [reciprocalDistMatrix_apply, reciprocalDistMatrix_apply]
-  by_cases huv : u = v
-  · subst huv; simp
-  · by_cases hreach : G.Reachable u v
-    · have hreach' : G'.Reachable u v := hreach.mono hGG'
-      have hpos : (0 : ℝ) < G'.dist u v := Nat.cast_pos.mpr (hreach'.pos_dist_of_ne huv)
-      have hle : (G'.dist u v : ℝ) ≤ (G.dist u v : ℝ) :=
-        Nat.cast_le.mpr (hreach.dist_anti hGG')
-      exact inv_anti₀ hpos hle
-    · rw [SimpleGraph.dist_eq_zero_of_not_reachable hreach, Nat.cast_zero, inv_zero]
-      exact inv_nonneg.mpr (Nat.cast_nonneg _)
+  change (((G.edist u v).toNat : ℝ))⁻¹ ≤ (((G'.edist u v).toNat : ℝ))⁻¹
+  have hanti : G'.edist u v ≤ G.edist u v := SimpleGraph.edist_anti hGG'
+  cases ha : G.edist u v with
+  | top =>
+    simp only [ENat.toNat_top, Nat.cast_zero, inv_zero]
+    exact inv_nonneg.mpr (Nat.cast_nonneg _)
+  | coe k =>
+    have hb_ne : G'.edist u v ≠ ⊤ := ne_top_of_le_ne_top (ENat.natCast_ne_top k) (ha ▸ hanti)
+    obtain ⟨m, hm⟩ := Option.ne_none_iff_exists'.mp hb_ne
+    have hmk : m ≤ k := Nat.cast_le.mp (hm ▸ ha ▸ hanti)
+    simp only [hm, ENat.toNat_natCast]
+    rcases Nat.eq_zero_or_pos m with rfl | hm_pos
+    · have huv : u = v := SimpleGraph.edist_eq_zero_iff.mp hm
+      have hk0 : k = 0 :=
+        Nat.cast_injective (ha.symm.trans (SimpleGraph.edist_eq_zero_iff.mpr huv))
+      simp [hk0]
+    · exact inv_anti₀ (Nat.cast_pos.mpr hm_pos) (Nat.cast_le.mpr hmk)
 
 /-- Vertex-wise monotonicity of `reciprocalTransmission` under subgraph inclusion `G ≤ G'`. -/
 theorem reciprocalTransmission_le_of_le {V : Type*} [Fintype V] {G G' : SimpleGraph V}

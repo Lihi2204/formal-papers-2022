@@ -20,6 +20,7 @@ public import Papers.arxiv_2202_00281.ModuliSpaces
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import PaperLib.Analysis.Sobolev.RealLineElliptic
 
 /-!
 # The Radial Shift `σ_u(s)` and the Forward Map `Ψ : ℳ₁ → ℳ₂`
@@ -799,8 +800,7 @@ def psiCylinder (u : SmoothCylinder (𝓘(ℝ).prod I) (ℝ × M)) :
 omit [FiniteDimensional ℝ E] in
 /-- Definitional expansion of `psiCylinder`. -/
 theorem psiCylinder_def (u : SmoothCylinder (𝓘(ℝ).prod I) (ℝ × M)) :
-    psiCylinder I u = rShiftCylinder I (shiftAngle I u) (contDiff_shiftAngle u) u :=
-  (rfl)
+    psiCylinder I u = rShiftCylinder I (shiftAngle I u) (contDiff_shiftAngle u) u := by rfl
 
 variable (I) in
 /-- Lagrange multiplier `τ - ∂_s σ_u` of `Ψ(u, τ)`. -/
@@ -810,12 +810,11 @@ def psiMultiplier (u : SmoothCylinder (𝓘(ℝ).prod I) (ℝ × M)) (τ : ℝ �
 omit [FiniteDimensional ℝ E] in
 /-- Definitional expansion of `psiMultiplier`. -/
 theorem psiMultiplier_def (u : SmoothCylinder (𝓘(ℝ).prod I) (ℝ × M)) (τ : ℝ → ℝ) (s : ℝ) :
-    psiMultiplier I u τ s = τ s - deriv (shiftAngle I u) s :=
-  (rfl)
+    psiMultiplier I u τ s = τ s - deriv (shiftAngle I u) s := by rfl
 
 omit [FiniteDimensional ℝ E] in
 /-- **PDE invariance under radial shifts**: if `(u, τ)` solves the first equation of
-, then `(c_* u, τ - ∂_s c)` solves the first equation of  for any
+equation `(3)`, then `(c_* u, τ - ∂_s c)` solves the first equation of equation `(4)` for any
 smooth `c : ℝ → ℝ`. -/
 theorem IsSFTLikeFamily.rShiftCylinder_pde
     {α : SmoothForm I M ℝ 1} {hα : α.IsContactForm}
@@ -855,7 +854,7 @@ theorem IsSFTLikeFamily.rShiftCylinder_pde
 
 omit [FiniteDimensional ℝ E] in
 /-- `(psiCylinder I u, psiMultiplier I u τ)` solves the constrained area gradient flow equation
- whenever `(u, τ)` solves . -/
+`(4)` whenever `(u, τ)` solves equation `(3)`. -/
 theorem isConstrainedAreaFlowSol_psiMap
     {α : SmoothForm I M ℝ 1} {hα : α.IsContactForm}
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
@@ -1163,18 +1162,22 @@ theorem psiMap_v {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
     (x : ModuliSpace1 I α J) :
-    (psiMap I hα hJ x).v = psiCylinder I x.u :=
-  (rfl)
+    (psiMap I hα hJ x).v = psiCylinder I x.u := by rfl
 
 @[simp]
 theorem psiMap_τ {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
     (x : ModuliSpace1 I α J) :
-    (psiMap I hα hJ x).τ = psiMultiplier I x.u x.τ :=
-  (rfl)
+    (psiMap I hα hJ x).τ = psiMultiplier I x.u x.τ := by rfl
 
 end PsiMapConstruction
+
+attribute [nolint defsWithUnderscore]
+  shiftAngle
+  psiCylinder
+  psiMultiplier
+  psiMap
 
 end Papers.arxiv_2202_00281
 

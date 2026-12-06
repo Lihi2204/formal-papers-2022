@@ -2,23 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of
-   mean field type control system with major agent", arXiv:2212.05736,
-   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 the author(s), licensed
+   mean field type control system with major agent", arXiv:2212.05736v1,
+   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of mean
-field type control system with major agent", arXiv:2212.05736 (v1),
-https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
-under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-statements and proofs translated and formalized in Lean 4; no endorsement by the original author
-is implied. See README.md.
+   (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2212_05736.Trajectories
@@ -31,20 +20,17 @@ import TauCeti.Probability.Kernel.Integral
 /-!
 # Euler-Delay Approximations and A Priori Estimates
 
-Formalizes the Peano-type Euler-delay approximation scheme `(16)`–`(18)` and uniform a priori
-bounds and Lipschitz estimates (Lemmas 5.1–5.5) from Section 5 of
-Yurii Averboukh, *"Stability analysis of mean field type control system with major agent"*
-(`arXiv:2212.05736v1`, `averboukh-stability_DI_ab.tex`):
+Formalizes the Peano-type Euler-delay approximation scheme `(7)`–`(9)`
+(`averboukh-stability_DI_ab.tex:205-210`) from Section 5 of Yurii Averboukh,
+*"Stability analysis of mean field type control system with major agent"* (`arXiv:2212.05736v1`):
 
 * Grid `stepTime`, `gridPt`, delayed time `delayTime`, and recursive approximations
   `eulerApproxMinor`, `eulerApproxMajor`, `eulerApproxCurve`, `eulerApproxMeasure`,
-  `eulerApproxLaw` satisfying `(16)`–`(18)` (`eulerApproxMajor_eq_add_integral`,
+  `eulerApproxLaw` satisfying `(7)`–`(9)` (`eulerApproxMajor_eq_add_integral`,
   `eulerApproxMinor_eq_add_integral`).
-* Lemma 5.1 (`\label{lm:ineq_last_two}`, `norm_eulerApproxMajor_add_momentNorm_le`) and
-  Lemma 5.2 (`\label{lm:ineq_x_N}`, `norm_eulerApproxMinor_le`), repairing the paper's draft
-  prefactor $t + \|y_0\| + 2\varsigma_p(m_0)$ and exponent $2At$ to
-  $(2At + \|y_0\| + \varsigma_p(m_0))e^{3At}$.
-* Corollary 5.3 (`lipschitzWith_eulerApproxMajor`), Corollary 5.4
+* See `Papers.arxiv_2212_05736.EulerBounds` for Lemma 5.1 (`averboukh-stability_DI_ab.tex:212-216`,
+  `norm_eulerApproxMajor_add_momentNorm_le`), Lemma 5.2 (`averboukh-stability_DI_ab.tex:238-241`,
+  `norm_eulerApproxMinor_le`), Corollary 5.3 (`lipschitzWith_eulerApproxMajor`), Corollary 5.4
   (`lipschitzWith_eulerApproxMeasure`), and Lemma 5.5
   (`lipschitzWith_eulerApproxMinor_of_norm_le`).
 -/
@@ -768,7 +754,9 @@ theorem eulerStep_zero_y (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     {m₀ : WassSpace p d} (y₀ : StateSpace d')
     (α : MinorControlDist T p d U m₀) (ζ : RelaxedControl T V) (t : TimeInterval T) :
     (eulerStep hT hN f g y₀ α ζ 0).y t = y₀ := by
-  unfold eulerStep eulerStepInit; rfl
+  have h : eulerStep hT hN f g y₀ α ζ 0 = eulerStepInit m₀ y₀ α := by
+    unfold eulerStep; rfl
+  rw [h]; rfl
 
 @[simp]
 theorem eulerStep_zero_x (hT : 0 < T) {N : ℕ} (hN : 0 < N)
@@ -777,7 +765,9 @@ theorem eulerStep_zero_x (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     (α : MinorControlDist T p d U m₀) (ζ : RelaxedControl T V)
     (z : StateSpace d × RelaxedControl T U) (t : TimeInterval T) :
     (eulerStep hT hN f g y₀ α ζ 0).x z t = z.1 := by
-  unfold eulerStep eulerStepInit; rfl
+  have h : eulerStep hT hN f g y₀ α ζ 0 = eulerStepInit m₀ y₀ α := by
+    unfold eulerStep; rfl
+  rw [h]; rfl
 
 @[simp]
 theorem eulerStep_zero_m (hT : 0 < T) {N : ℕ} (hN : 0 < N)
@@ -785,7 +775,9 @@ theorem eulerStep_zero_m (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     {m₀ : WassSpace p d} (y₀ : StateSpace d')
     (α : MinorControlDist T p d U m₀) (ζ : RelaxedControl T V) (t : TimeInterval T) :
     (eulerStep hT hN f g y₀ α ζ 0).m t = m₀ := by
-  unfold eulerStep eulerStepInit; rfl
+  have h : eulerStep hT hN f g y₀ α ζ 0 = eulerStepInit m₀ y₀ α := by
+    unfold eulerStep; rfl
+  rw [h]; rfl
 
 theorem eulerStep_succ_def (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     (f : MinorDynamics T p d d' U V) (g : MajorDynamics T p d d' V)
@@ -793,7 +785,10 @@ theorem eulerStep_succ_def (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     (α : MinorControlDist T p d U m₀) (ζ : RelaxedControl T V) (k : ℕ) :
     eulerStep hT hN f g y₀ α ζ (k + 1) =
       eulerStepNext hT hN f g α ζ k (eulerStep hT hN f g y₀ α ζ k) := by
-  simp only [eulerStep]
+  have h : eulerStep hT hN f g y₀ α ζ (k + 1) =
+      eulerStepNext hT hN f g α ζ k (eulerStep hT hN f g y₀ α ζ k) := by
+    simp only [eulerStep]
+  exact h
 
 /-- Unfolding specification of `eulerStepNext` under `IsSLLL0`. -/
 theorem eulerStepNext_spec {A : ℝ} (hA : 0 ≤ A)
@@ -873,7 +868,7 @@ theorem eulerStep_agree_of_le {A : ℝ} (hA : 0 ≤ A)
 
 /-- Euler-delay approximation $\hat{y}^N \in C([0, T]; \mathbb{R}^{d'})$ of the major-agent
 trajectory. -/
-def eulerApproxMajor (hT : 0 < T) {N : ℕ} (hN : 0 < N)
+@[expose] def eulerApproxMajor (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     (f : MinorDynamics T p d d' U V) (g : MajorDynamics T p d d' V)
     {m₀ : WassSpace p d} (y₀ : StateSpace d')
     (α : MinorControlDist T p d U m₀) (ζ : RelaxedControl T V) : CurveSpace T d' :=
@@ -883,11 +878,11 @@ theorem eulerApproxMajor_def (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     (f : MinorDynamics T p d d' U V) (g : MajorDynamics T p d d' V)
     {m₀ : WassSpace p d} (y₀ : StateSpace d')
     (α : MinorControlDist T p d U m₀) (ζ : RelaxedControl T V) :
-    eulerApproxMajor hT hN f g y₀ α ζ = (eulerStep hT hN f g y₀ α ζ N).y := by
-  unfold eulerApproxMajor; rfl
+    eulerApproxMajor hT hN f g y₀ α ζ = (eulerStep hT hN f g y₀ α ζ N).y :=
+  rfl
 
 /-- Euler-delay approximation $\hat{x}^N(t, x_0, \xi)$ of the minor-agent trajectory. -/
-def eulerApproxMinor (hT : 0 < T) {N : ℕ} (hN : 0 < N)
+@[expose] def eulerApproxMinor (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     (f : MinorDynamics T p d d' U V) (g : MajorDynamics T p d d' V)
     {m₀ : WassSpace p d} (y₀ : StateSpace d') (α : MinorControlDist T p d U m₀)
     (ζ : RelaxedControl T V) (t : TimeInterval T) (x₀ : StateSpace d)
@@ -899,12 +894,12 @@ theorem eulerApproxMinor_def (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     {m₀ : WassSpace p d} (y₀ : StateSpace d') (α : MinorControlDist T p d U m₀)
     (ζ : RelaxedControl T V) (t : TimeInterval T) (x₀ : StateSpace d)
     (ξ : RelaxedControl T U) :
-    eulerApproxMinor hT hN f g y₀ α ζ t x₀ ξ = (eulerStep hT hN f g y₀ α ζ N).x (x₀, ξ) t := by
-  unfold eulerApproxMinor; rfl
+    eulerApproxMinor hT hN f g y₀ α ζ t x₀ ξ = (eulerStep hT hN f g y₀ α ζ N).x (x₀, ξ) t :=
+  rfl
 
 /-- Euler-delay trajectory map $\widehat{\mathscr{T}}_N^N : \mathbb{R}^d \times \mathcal{U}_T \to
 C([0, T]; \mathbb{R}^d)$. -/
-def eulerApproxCurve (hT : 0 < T) {N : ℕ} (hN : 0 < N)
+@[expose] def eulerApproxCurve (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     (f : MinorDynamics T p d d' U V) (g : MajorDynamics T p d d' V)
     {m₀ : WassSpace p d} (y₀ : StateSpace d') (α : MinorControlDist T p d U m₀)
     (ζ : RelaxedControl T V) (z : StateSpace d × RelaxedControl T U) : CurveSpace T d :=
@@ -914,8 +909,8 @@ theorem eulerApproxCurve_def (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     (f : MinorDynamics T p d d' U V) (g : MajorDynamics T p d d' V)
     {m₀ : WassSpace p d} (y₀ : StateSpace d') (α : MinorControlDist T p d U m₀)
     (ζ : RelaxedControl T V) (z : StateSpace d × RelaxedControl T U) :
-    eulerApproxCurve hT hN f g y₀ α ζ z = (eulerStep hT hN f g y₀ α ζ N).x z := by
-  unfold eulerApproxCurve; rfl
+    eulerApproxCurve hT hN f g y₀ α ζ z = (eulerStep hT hN f g y₀ α ζ N).x z :=
+  rfl
 
 @[simp]
 theorem eulerApproxCurve_apply (hT : 0 < T) {N : ℕ} (hN : 0 < N)
@@ -923,8 +918,8 @@ theorem eulerApproxCurve_apply (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     {m₀ : WassSpace p d} (y₀ : StateSpace d') (α : MinorControlDist T p d U m₀)
     (ζ : RelaxedControl T V) (x₀ : StateSpace d) (ξ : RelaxedControl T U)
     (t : TimeInterval T) :
-    eulerApproxCurve hT hN f g y₀ α ζ (x₀, ξ) t = eulerApproxMinor hT hN f g y₀ α ζ t x₀ ξ := by
-  unfold eulerApproxCurve eulerApproxMinor; rfl
+    eulerApproxCurve hT hN f g y₀ α ζ (x₀, ξ) t = eulerApproxMinor hT hN f g y₀ α ζ t x₀ ξ :=
+  rfl
 
 theorem measurable_eulerApproxCurve (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     (f : MinorDynamics T p d d' U V) (g : MajorDynamics T p d d' V)
@@ -934,7 +929,7 @@ theorem measurable_eulerApproxCurve (hT : 0 < T) {N : ℕ} (hN : 0 < N)
 
 /-- Euler-delay marginal flow $\hat{m}^N(t) = e_t \sharp \hat{\gamma}_N^N \in
 \mathcal{P}^p(\mathbb{R}^d)$. -/
-def eulerApproxMeasure (hT : 0 < T) {N : ℕ} (hN : 0 < N)
+@[expose] def eulerApproxMeasure (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     (f : MinorDynamics T p d d' U V) (g : MajorDynamics T p d d' V)
     {m₀ : WassSpace p d} (y₀ : StateSpace d') (α : MinorControlDist T p d U m₀)
     (ζ : RelaxedControl T V) : C(TimeInterval T, WassSpace p d) :=
@@ -944,8 +939,8 @@ theorem eulerApproxMeasure_def (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     (f : MinorDynamics T p d d' U V) (g : MajorDynamics T p d d' V)
     {m₀ : WassSpace p d} (y₀ : StateSpace d') (α : MinorControlDist T p d U m₀)
     (ζ : RelaxedControl T V) :
-    eulerApproxMeasure hT hN f g y₀ α ζ = (eulerStep hT hN f g y₀ α ζ N).m := by
-  unfold eulerApproxMeasure; rfl
+    eulerApproxMeasure hT hN f g y₀ α ζ = (eulerStep hT hN f g y₀ α ζ N).m :=
+  rfl
 
 /-- Euler-delay path distribution $\hat{\chi}^N = \widehat{\mathscr{T}}_N^N \sharp \alpha \in
 \mathcal{P}(C([0, T]; \mathbb{R}^d))$. -/
@@ -997,7 +992,7 @@ private lemma setIntegral_relaxedControl_zero {E : Type*} [NormedAddCommGroup E]
   rw [← RelaxedControl.measure_def, intervalIntegral.integral_same] at h1
   exact norm_le_zero_iff.mp h1
 
-/-- Global integral representation `(17)` for the Euler-delay
+/-- Global integral representation `(8)` for the Euler-delay
 major-agent approximation $\hat{y}^N$. -/
 theorem eulerApproxMajor_eq_add_integral {A : ℝ} (hA : 0 ≤ A)
     {f : MinorDynamics T p d d' U V} (hf : IsSLLL0 A f)
@@ -1044,7 +1039,7 @@ theorem eulerApproxMajor_eq_add_integral {A : ℝ} (hA : 0 ≤ A)
       rw [min_eq_right (show gridPt hT N k ≤ t from hat), ih (Nat.le_of_succ_le hkN) a ha_val.le,
         hcongr, add_assoc, ← step_integral_union ζ hφg_c hat]
 
-/-- Global integral representation `(16)` for the Euler-delay
+/-- Global integral representation `(7)` for the Euler-delay
 minor-agent approximation $\hat{x}^N(\cdot, x_0, \xi)$. -/
 theorem eulerApproxMinor_eq_add_integral {A : ℝ} (hA : 0 ≤ A)
     {f : MinorDynamics T p d d' U V} (hf : IsSLLL0 A f)
@@ -1120,5 +1115,9 @@ theorem eulerApproxMinor_eq_add_integral {A : ℝ} (hA : 0 ≤ A)
 end StepwiseConstruction
 
 end StepwiseConstruction
+
+attribute [nolint defsWithUnderscore] stepTime gridPt delayTime EulerStepState.y EulerStepState.x
+  EulerStepState.m stepHalfOpenSet eulerStepNext eulerStep eulerApproxMajor eulerApproxMinor
+  eulerApproxCurve eulerApproxMeasure eulerApproxLaw
 
 end Papers.arxiv_2212_05736

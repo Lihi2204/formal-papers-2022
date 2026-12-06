@@ -265,8 +265,9 @@ lemma isAddPiecewiseSyndeticSet_univ_polySpace (n : ℕ) :
 /-- Build a depth-`M` forward color-focusing hierarchy for an `R`-coloring `c` and a family
 constructor
 `stepPair : Finset (PolySpace n) → Finset (PolySpace (n + 1)) × Finset (PolySpace (n + 1))`
-applied recursively to the accumulated denominator sets `iterDenomSet P ev r`. -/
-theorem buildFocusingTree {n R M : ℕ} (hR : 1 ≤ R) (hM : 1 ≤ M)
+applied recursively to the accumulated denominator sets `iterDenomSet P ev r`, ensuring evaluated
+polynomials avoid `1`. -/
+theorem buildFocusingTree_ne_one {n R M : ℕ} (hR : 1 ≤ R) (hM : 1 ≤ M)
     (P_ext : Finset (PolyAmbient (n + 1))) (c : PolySpace n → Fin R)
     (stepPair : Finset (PolySpace n) → Finset (PolySpace (n + 1)) × Finset (PolySpace (n + 1))) :
     ∃ (col₀ : Fin R) (P W : ℕ → Finset (PolySpace (n + 1)))
@@ -278,7 +279,8 @@ theorem buildFocusingTree {n R M : ℕ} (hR : 1 ≤ R) (hM : 1 ≤ M)
       (∀ r < M, A' r ⊆ {a | c a = col₀}) ∧
       (∀ r s, r ≤ s → s < M → A' s ⊆ A' r) ∧
       (∀ r < M, A' r ⊆ A r) ∧
-      (∀ r < M, ∀ x ∈ W r, evalFrac x.1 (d r).1 = ambientToFrac n (ev r x).1) ∧
+      (∀ r < M, ∀ x ∈ W r, evalFrac x.1 (d r).1 = ambientToFrac n (ev r x).1 ∧
+        ambientToFrac n (ev r x).1 ≠ 1) ∧
       (∀ r < M, Set.InjOn (ev r) (W r : Set (PolySpace (n + 1)))) ∧
       (∀ r < M, ∀ p' ∈ iterClearedSet P_ext P W ev r,
         evalFrac p' (d r).1 = ambientToFrac n (w r p') ∧
@@ -306,7 +308,8 @@ theorem buildFocusingTree {n R M : ℕ} (hR : 1 ≤ R) (hM : 1 ≤ M)
       (∀ r < m, A' r ⊆ {a | c a = col₀}) ∧
       (∀ r s, r ≤ s → s < m → A' s ⊆ A' r) ∧
       (∀ r < m, A' r ⊆ A r) ∧
-      (∀ r < m, ∀ x ∈ W r, evalFrac x.1 (d r).1 = ambientToFrac n (ev r x).1) ∧
+      (∀ r < m, ∀ x ∈ W r, evalFrac x.1 (d r).1 = ambientToFrac n (ev r x).1 ∧
+        ambientToFrac n (ev r x).1 ≠ 1) ∧
       (∀ r < m, Set.InjOn (ev r) (W r : Set (PolySpace (n + 1)))) ∧
       (∀ r < m, ∀ p' ∈ iterClearedSet P_ext P W ev r,
         evalFrac p' (d r).1 = ambientToFrac n (w r p') ∧
@@ -334,7 +337,8 @@ theorem buildFocusingTree {n R M : ℕ} (hR : 1 ≤ R) (hM : 1 ≤ M)
       let W_new : ℕ → Finset (PolySpace (n + 1)) := fun r ↦ if r = m then W_m else W r
       let P'_m : Finset (PolyAmbient (n + 1)) := iterClearedSet P_ext P_new W_new ev m
       let A_prev : Set (PolySpace n) := if m = 0 then {a | c a = col₀} else A' (m - 1)
-      obtain ⟨d_m, w_m, _, hinj_m, hclear_m, hA_m_ps⟩ := pvd_ambient P'_m hA'_ps ∅
+      obtain ⟨d_m, w_m, _, hinj_m, hclear_m, hne_m, hA_m_ps⟩ :=
+        pvd_ambient_ne_one P'_m hA'_ps ∅
       have hW_new_m : W_new m = W_m := ite_eq_left_iff.mpr fun h ↦ absurd rfl h
       let ev_m : PolySpace (n + 1) → PolySpace n := fun x ↦
         if hx : x ∈ W_m then
@@ -414,7 +418,8 @@ theorem buildFocusingTree {n R M : ℕ} (hR : 1 ≤ R) (hM : 1 ≤ M)
           exact hev_eq r hlt x hx
         · simp only [W_new, d_new, ev_new, ↓reduceIte] at hx ⊢
           simp only [ev_m, hx, ↓reduceDIte]
-          exact (hclear_m x.1 (mem_iterClearedSet_left (hW_new_m.symm ▸ hx))).1
+          exact ⟨(hclear_m x.1 (mem_iterClearedSet_left (hW_new_m.symm ▸ hx))).1,
+            hne_m x.1 (mem_iterClearedSet_left (hW_new_m.symm ▸ hx))⟩
       · intro r hr
         rcases Nat.lt_succ_iff_lt_or_eq.mp hr with hlt | rfl
         · simp only [W_new, ev_new, Nat.ne_of_lt hlt, ↓reduceIte]
@@ -483,6 +488,36 @@ theorem buildFocusingTree {n R M : ℕ} (hR : 1 ≤ R) (hM : 1 ≤ M)
   simp only [hM0, ↓reduceIte] at hA'_ps
   exact ⟨col₀, P, W, d, ev, w, A, A', hPW, hA'_ps, hA'_col, hA'_sub, hA'_A, hev_eq, hev_inj,
     hw_eq, hA_shift, hA'_mono⟩
+
+/-- Build a depth-`M` forward color-focusing hierarchy for an `R`-coloring `c` and a family
+constructor
+`stepPair : Finset (PolySpace n) → Finset (PolySpace (n + 1)) × Finset (PolySpace (n + 1))`
+applied recursively to the accumulated denominator sets `iterDenomSet P ev r`. -/
+theorem buildFocusingTree {n R M : ℕ} (hR : 1 ≤ R) (hM : 1 ≤ M)
+    (P_ext : Finset (PolyAmbient (n + 1))) (c : PolySpace n → Fin R)
+    (stepPair : Finset (PolySpace n) → Finset (PolySpace (n + 1)) × Finset (PolySpace (n + 1))) :
+    ∃ (col₀ : Fin R) (P W : ℕ → Finset (PolySpace (n + 1)))
+      (d : ℕ → PolySpace n) (ev : ℕ → PolySpace (n + 1) → PolySpace n)
+      (w : ℕ → PolyAmbient (n + 1) → PolyAmbient n)
+      (A A' : ℕ → Set (PolySpace n)),
+      (∀ r < M, (P r, W r) = stepPair (iterDenomSet P ev r)) ∧
+      Set.IsAddPiecewiseSyndeticSet (A' (M - 1)) ∧
+      (∀ r < M, A' r ⊆ {a | c a = col₀}) ∧
+      (∀ r s, r ≤ s → s < M → A' s ⊆ A' r) ∧
+      (∀ r < M, A' r ⊆ A r) ∧
+      (∀ r < M, ∀ x ∈ W r, evalFrac x.1 (d r).1 = ambientToFrac n (ev r x).1) ∧
+      (∀ r < M, Set.InjOn (ev r) (W r : Set (PolySpace (n + 1)))) ∧
+      (∀ r < M, ∀ p' ∈ iterClearedSet P_ext P W ev r,
+        evalFrac p' (d r).1 = ambientToFrac n (w r p') ∧
+        (IsPosPoly p' → IsPosPoly (w r p'))) ∧
+      (∀ r < M, ∀ a ∈ A r, ∀ p' ∈ iterClearedSet P_ext P W ev r,
+        ∃ b ∈ (if r = 0 then {a | c a = col₀} else A' (r - 1)), b.1 = a.1 + w r p') ∧
+      (∀ r < M, ∀ a₁ ∈ A' r, ∀ a₂ ∈ A' r, ∀ q ∈ prefixFinset P (r + 1),
+        c (a₁ * prefixProd ev q 0 r) = c (a₂ * prefixProd ev q 0 r)) := by
+  obtain ⟨col₀, P, W, d, ev, w, A, A', h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ :=
+    buildFocusingTree_ne_one hR hM P_ext c stepPair
+  exact ⟨col₀, P, W, d, ev, w, A, A', h1, h2, h3, h4, h5,
+    fun r hr x hx ↦ (h6 r hr x hx).1, h7, h8, h9, h10⟩
 
 /-! ### 3. Evaluation-multiplicativity, scaling, and `LevelTree` extension helpers -/
 

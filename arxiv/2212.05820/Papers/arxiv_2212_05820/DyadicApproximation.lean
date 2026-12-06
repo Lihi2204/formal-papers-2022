@@ -30,7 +30,7 @@ its convergence in total variation, mean, and standard deviation as `M → ∞`:
    in total variation distance, means, and standard deviations as `M → ∞`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -66,12 +66,22 @@ private lemma setIntegral_biUnion_finset_real {ι : Type*} (s : Finset ι)
 
 /-- Tail-completed dyadic discretization `(Pd', Qd')` obtained by placing the tail masses
 `P (Ico (-M) M)ᶜ` and `Q (Ico (-M) M)ᶜ` at `-(M : ℝ) - 1`. -/
+@[nolint defsWithUnderscore]
 def dyadicGridProbDiscretization (P Q : Measure ℝ) (M : ℕ) (δ : ℝ) :
     Measure ℝ × Measure ℝ :=
   let d := dyadicGridDiscretization P Q M δ
   let I : Set ℝ := Ico (-(M : ℝ)) (M : ℝ)
   (d.1 + P Iᶜ • Measure.dirac (-(M : ℝ) - 1),
    d.2 + Q Iᶜ • Measure.dirac (-(M : ℝ) - 1))
+
+/-- Definitional unfolding of `dyadicGridProbDiscretization`. -/
+lemma dyadicGridProbDiscretization_def (P Q : Measure ℝ) (M : ℕ) (δ : ℝ) :
+    dyadicGridProbDiscretization P Q M δ =
+      (let d := dyadicGridDiscretization P Q M δ
+       let I : Set ℝ := Ico (-(M : ℝ)) (M : ℝ)
+       (d.1 + P Iᶜ • Measure.dirac (-(M : ℝ) - 1),
+        d.2 + Q Iᶜ • Measure.dirac (-(M : ℝ) - 1))) := by
+  rfl
 
 private lemma tendsto_setIntegral_Ico_compl_zero {ν : Measure ℝ}
     {g : ℝ → ℝ} (hg : Integrable g ν) :
@@ -916,7 +926,8 @@ theorem dyadicGridProbDiscretization_tendsto {P Q : Measure ℝ}
   refine ⟨fun M _ ↦ ?_, ?_, hx1_lim, hy1_lim, ?_, ?_⟩
   · obtain ⟨nPts, xs, wp, wq, hwp_nn, hwp_sum, hwq_nn, hwq_sum, happ1, happ2, _⟩ :=
       dyadicGridProbDiscretization_repr hP hQ M
-    exact ⟨nPts + 1, xs, wp, wq, hwp_nn, hwp_sum, hwq_nn, hwq_sum, happ1, happ2⟩
+    exact ⟨nPts + 1, mem_discretePairSet_iff.mpr
+      ⟨xs, wp, wq, hwp_nn, hwp_sum, hwq_nn, hwq_sum, happ1, happ2⟩⟩
   · have htail_PQ :
         Tendsto (fun M : ℕ ↦ ((P + Q) (Ico (-(M : ℝ)) (M : ℝ))ᶜ).toReal) atTop (𝓝 0) := by
       have h1 := tendsto_setIntegral_Ico_compl_zero (ν := P) (integrable_const (1 : ℝ))

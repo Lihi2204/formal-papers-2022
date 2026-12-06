@@ -21,7 +21,7 @@ import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# Quantitative Errata Counterexamples and Non-Vacuity Witnesses
+# Quantitative Discrepancy Counterexamples and Non-Vacuity Witnesses
 
 This module proves explicit, compiling counterexamples on the paper's canonical model carriers for
 the statement discrepancies identified across `arXiv:2210.11315v2`, together with intended-domain
@@ -609,8 +609,9 @@ theorem proposition1_sufficiency_counterexample :
 /-- **Counterexample to Theorem 2a's printed existence condition** (`lines 369–373, 1278–1299`):
 for $\sigma = 2, \theta = 19/20, \lambda = 120, \beta = 1$, and $\kappa = e^{-120 g(19/20)}$,
 the printed inequality $g(\theta)/(\theta h(0)) > \log(\kappa^{-1})/(\kappa^{-1} - 1)$
-(equivalently $\gamma_0^* > 1$) holds, yet $\lambda < \eta(\theta)$ fails, so $\gamma_t^* > 1$
-fails on $[0, \theta)$ and `candidFirstPolicy θ` is not optimal for `objective2`. -/
+(equivalently $\gamma_0^* > 1$) holds, yet $\lambda < \eta(\theta)$ (so $\eta(\theta) \le \lambda$
+and $\gamma_t^* > 1$ on $[0, \theta)$ fail) and `candidFirstPolicy θ` is not optimal for
+`objective2`. -/
 theorem theorem2a_printed_condition_counterexample :
     let σ : ℝ := 2; let θ : ℝ := 19 / 20; let lam : ℝ := 120; let β : ℝ := 1
     let κ : ℝ := Real.exp (-lam * discountG σ θ); let α : ℝ := 1 - κ

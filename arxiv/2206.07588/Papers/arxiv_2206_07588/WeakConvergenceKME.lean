@@ -30,7 +30,7 @@ $\Phi_{k_1} : \mathcal{M}_1(X) \to H_{k_1}$ and $\Phi_{k_1} : \mathcal{M}_+(X) \
 continuous with respect to weak convergence of measures.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 open scoped ENNReal NNReal Topology RealInnerProductSpace BoundedContinuousFunction

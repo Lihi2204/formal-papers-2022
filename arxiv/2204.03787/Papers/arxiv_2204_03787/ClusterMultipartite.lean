@@ -65,6 +65,7 @@ section PendentVertices
 variable {V : Type*} [Fintype V]
 
 /-- A vertex `v` in a finite simple graph `G` is a *pendent vertex* if `G.degree v = 1`. -/
+@[nolint defsWithUnderscore]
 def IsPendentVertex (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) : Prop :=
   G.degree v = 1
 
@@ -76,6 +77,7 @@ theorem isPendentVertex_def (G : SimpleGraph V) [DecidableRel G.Adj] (v : V) :
 
 /-- A vertex `w` in a finite simple graph `G` is a *quasi-pendent vertex* if it is adjacent to at
 least one pendent vertex. -/
+@[nolint defsWithUnderscore]
 def IsQuasiPendentVertex (G : SimpleGraph V) [DecidableRel G.Adj] (w : V) : Prop :=
   ∃ v : V, G.degree v = 1 ∧ G.Adj v w
 
@@ -86,6 +88,7 @@ theorem isQuasiPendentVertex_def (G : SimpleGraph V) [DecidableRel G.Adj] (w : V
     (w : V) : IsQuasiPendentVertex G w ↔ ∃ v : V, G.degree v = 1 ∧ G.Adj v w := by rfl
 
 /-- The finset of all pendent vertices of `G`. -/
+@[nolint defsWithUnderscore]
 def pendentFinset (G : SimpleGraph V) [DecidableRel G.Adj] : Finset V :=
   Finset.univ.filter fun v ↦ G.degree v = 1
 
@@ -96,6 +99,7 @@ theorem pendentFinset_def (G : SimpleGraph V) [DecidableRel G.Adj] :
     v ∈ pendentFinset G ↔ G.degree v = 1 := by simp [pendentFinset_def]
 
 /-- The finset of all quasi-pendent vertices of `G`. -/
+@[nolint defsWithUnderscore]
 def quasiPendentFinset (G : SimpleGraph V) [DecidableRel G.Adj] : Finset V :=
   Finset.univ.filter fun w ↦ ∃ v : V, G.degree v = 1 ∧ G.Adj v w
 
@@ -494,6 +498,7 @@ theorem reciprocalTransmission_completeMultipartiteGraph [Fintype ι] [Nontrivia
 
 /-- The $r \times r$ equitable quotient matrix $T$ of $RD_\alpha(K_{n_1, \dots, n_r})$ with
 diagonal entries `α * (n - n_i) + (n_i - 1) / 2` and off-diagonal entries `(1 - α) * n_j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def multipartiteQuotientMatrix [Fintype ι] [DecidableEq ι] (α : ℝ)
     (V : ι → Type*) [∀ i, Fintype (V i)] :
     Matrix ι ι ℝ :=
@@ -701,6 +706,7 @@ theorem card_sub_one_le_count_genReciprocalDistSpectrum_completeMultipartiteGrap
   omega
 
 /-- Explicit `Fin r`-indexed quotient matrix $T$ of $RD_\alpha(K_{p_1, \dots, p_r})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def multipartiteQuotientMatrixFin {r : ℕ} (α : ℝ) (p : Fin r → ℕ) :
     Matrix (Fin r) (Fin r) ℝ :=
   Matrix.of fun i j ↦

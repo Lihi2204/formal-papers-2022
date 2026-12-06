@@ -10,38 +10,39 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_03811.Existence
 public import Papers.arxiv_2209_03811.Trajectory
+
+import Papers.arxiv_2209_03811.Existence
 
 import PaperLib.Optimization.FirstOrder.StrongSmooth
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 import Mathlib.MeasureTheory.Function.Holder
 
 /-!
-# One-Step Descent Lemma (`arXiv:2209.03811v1`, Lemma 2 & Appendix B)
+# One-Step Descent Lemma (`arXiv:2209.03811v1`, Lemma 3 & Appendix B)
 
-Conditional and unconditional one-step Lyapunov descent inequalities (`Lemma 2`,
-`\label{lem:descent}`) for the `DSGD-GD` scheme of Qiang Li, Chung-Yiu Yau, and Hoi-To Wai,
+Conditional and unconditional one-step Lyapunov descent inequalities (`Lemma 3`,
+`main.tex:528-535`, Eq. (22)) for the `DSGD-GD` scheme of Qiang Li, Chung-Yiu Yau, and Hoi-To Wai,
 *Multi-agent Performative Prediction with Greedy Deployment and Consensus Seeking Agents*
 (`arXiv:2209.03811v1`, 2022-09-08), stated using the repaired coupling constant
 `repairedC1 = L * (1 + ε_max) ^ 2 / (2 * δ * ε_avg)`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2209.03811».integrable_norm_avgIterate_sub_sq`,
-  `Papers.«arxiv-2209.03811».integrable_norm_consensusError_sq`: `L¹` integrability of the
+* `Papers.arxiv_2209_03811.integrable_norm_avgIterate_sub_sq`,
+  `Papers.arxiv_2209_03811.integrable_norm_consensusError_sq`: `L¹` integrability of the
   squared iterate error and consensus error along a `DSGD-GD` trajectory.
-* `Papers.«arxiv-2209.03811».descent_lemma`: conditional expectation one-step descent bound
-  (`\label{lem:descent}`, `\eqref{lem:des_eq}`) with `repairedC1`.
-* `Papers.«arxiv-2209.03811».descent_lemma_expectation`: unconditional expectation corollary of
+* `Papers.arxiv_2209_03811.descent_lemma`: conditional expectation one-step descent bound
+  (`Lemma 3`, Eq. (22) at `main.tex:531`) with `repairedC1`.
+* `Papers.arxiv_2209_03811.descent_lemma_expectation`: unconditional expectation corollary of
   `descent_lemma` obtained by taking total expectation.
 
 ## Source correspondence
 
-* Section 3.1 (`\label{lem:descent}`, `\eqref{lem:des_eq}`) and Appendix B (`L888-984`).
+* Section 3.1 (`Lemma 3`, `main.tex:528-535`, Eq. (22)) and Appendix B (`main.tex:888-984`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Matrix MeasureTheory ProbabilityTheory Set
 open scoped ENNReal InnerProductSpace Matrix.Norms.L2Operator MeasureTheory ProbabilityTheory
@@ -66,7 +67,7 @@ theorem integrable_norm_avgIterate_sub_sq [StandardBorelSpace Ω] [MeasurableSpa
   have hsum : MemLp (fun ω ↦ ∑ i : Fin n, θ t i ω) 2 P :=
     memLp_finsetSum Finset.univ fun i _ ↦ htraj.2.1 t i
   have havg : MemLp (fun ω ↦ avgIterate (fun i ↦ θ t i ω)) 2 P := by
-    change MemLp (fun ω ↦ (n : ℝ)⁻¹ • ∑ i : Fin n, θ t i ω) 2 P
+    simp_rw [avgIterate_def]
     exact hsum.const_smul (n : ℝ)⁻¹
   exact (havg.sub (memLp_const θps)).integrable_norm_pow (by norm_num)
 
@@ -85,7 +86,7 @@ theorem integrable_norm_consensusError_sq [StandardBorelSpace Ω] [MeasurableSpa
     have hsum : MemLp (fun ω ↦ ∑ j : Fin n, θ t j ω) 2 P :=
       memLp_finsetSum Finset.univ fun j _ ↦ htraj.2.1 t j
     have havg : MemLp (fun ω ↦ avgIterate (fun j ↦ θ t j ω)) 2 P := by
-      change MemLp (fun ω ↦ (n : ℝ)⁻¹ • ∑ j : Fin n, θ t j ω) 2 P
+      simp_rw [avgIterate_def]
       exact hsum.const_smul (n : ℝ)⁻¹
     exact ((htraj.2.1 t i).sub havg).integrable_norm_pow (by norm_num)
   have heq : (fun ω ↦ ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2) =
@@ -491,11 +492,11 @@ private lemma condExp_sum_grad_norm_sq_ae_le [NeZero n] [StandardBorelSpace Ω] 
   have hmul' := hmul.trans_eq hrew
   linarith only [hmul', h1, h2]
 
-/-- **Lemma 2 (`\label{lem:descent}`, conditional expectation form)**:
+/-- **Lemma 3 (`main.tex:528-535`, Eq. (22), conditional expectation form)**:
 under `HasExpectedGradient`, `A1`, `A2`, `A3`, `A5`, `IsDsgdGdTrajectory`, the fixed-point
 equation `avgExpectedGrad D g θps θps = 0`, sensitivity bound `ε_avg ≤ μ / ((1 + δ) L)`,
 doubly stochastic mixing `W t`, and step-size bound `0 ≤ γ (t + 1) ≤ μ̃ / c₂`, the conditional
-squared distance satisfies `\eqref{lem:des_eq}` with `repairedC1`:
+squared distance satisfies Eq. (22) (`main.tex:531`) with `repairedC1`:
 `P[‖θ̄_{t+1} - θps‖^2 | ℱ t] ≤ᵐ[P] (1 - μ̃ γ_{t+1}) ‖θ̄_t - θps‖^2 +`
 `(repairedC1 * γ_{t+1} + c₂ * γ_{t+1}^2) * (n⁻¹ ‖Θ_o^t‖^2) + (2 σ^2 / n) * γ_{t+1}^2`. -/
 theorem descent_lemma [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
@@ -532,10 +533,14 @@ theorem descent_lemma [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
   let Δt : Ω → EuclideanSpace ℝ (Fin d) := fun ω ↦ avgIterate (fun i ↦ θ t i ω) - θps
   let G : Ω → EuclideanSpace ℝ (Fin d) := fun ω ↦ ∑ i : Fin n, g (θ t i ω) (Zrv (t + 1) i ω)
   have hΔt_ft : StronglyMeasurable[ℱ t] Δt := by
+    dsimp only [Δt]
+    simp_rw [avgIterate_def]
     have hsum : StronglyMeasurable[ℱ t] (fun ω ↦ ∑ i : Fin n, θ t i ω) :=
       Finset.stronglyMeasurable_fun_sum Finset.univ fun i _ ↦ htraj.1 t i
     exact (hsum.const_smul (n : ℝ)⁻¹).sub stronglyMeasurable_const
   have hΔt_mem : MemLp Δt 2 P := by
+    dsimp only [Δt]
+    simp_rw [avgIterate_def]
     have hsum : MemLp (fun ω ↦ ∑ i : Fin n, θ t i ω) 2 P :=
       memLp_finsetSum Finset.univ fun i _ ↦ htraj.2.1 t i
     exact (hsum.const_smul (n : ℝ)⁻¹).sub (memLp_const θps)
@@ -673,7 +678,7 @@ theorem descent_lemma [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
     linarith
   linarith
 
-/-- Unconditional expectation version of `descent_lemma` (`\label{lem:descent}`). -/
+/-- Unconditional expectation version of `descent_lemma` (`Lemma 3`, `main.tex:528`). -/
 theorem descent_lemma_expectation [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
     [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}

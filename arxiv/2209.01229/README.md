@@ -6,10 +6,10 @@ its Application to Fairness* by Casey Garner, Gilad Lerman, and Shuzhong Zhang
 
 ## Formalization Notes
 
-The notes below record two minor statement discrepancies encountered while formalizing
-*Cubic-Regularized Newton for Spectral Constrained Matrix Optimization and its Application to
-Fairness* by Casey Garner, Gilad Lerman, and Shuzhong Zhang (`arXiv:2209.01229v1`,
-`arxiv_main.tex`), together with Lean 4 counterexamples on genuine
+The notes below record four minor statement discrepancies and domain-guard clarifications
+encountered while formalizing *Cubic-Regularized Newton for Spectral Constrained Matrix
+Optimization and its Application to Fairness* by Casey Garner, Gilad Lerman, and Shuzhong Zhang
+(`arXiv:2209.01229v1`, `arxiv_main.tex`), together with Lean 4 counterexamples on genuine
 symmetric matrix spaces satisfying all standing assumptions and the corresponding repaired
 statements.
 
@@ -88,6 +88,67 @@ statements.
      non-degenerate local minimum) holds unconditionally for all $L_0 \in (0, L]$ and all
      $M_k \in [L_0, 2L]$ without modification (`Papers.arxiv_2209_01229.superlinear_CRN`).
 
+---
+
+### 3. Potential-Function Stationarity Bound in Appendix C
+
+- **Source location**: `arXiv:2209.01229v1`, Appendix C (`arxiv_main.tex:1256–1260`).
+- **Note**: In Appendix C (`arxiv_main.tex:1257`), the potential function is defined as
+  $$\mu_M(\bm{X}) := \max\left\{\sqrt{\frac{2}{L+M}\|\bm{b}_{\bm{X}}\|_2},\;\; \frac{-2}{2L+M}\lambda_n(\bm{A}_{\bm{X}})\right\},$$
+  and the prose at `arxiv_main.tex:1259` writes that if
+  $\mu_M(\bm{X}) \leq \max\left\{\sqrt{\frac{2\epsilon}{L+M}},\, \frac{-2\epsilon}{2L+M}\right\}$,
+  then $\bm{X}$ is a second-order $\epsilon$-stationary point. This contains two typographical
+  errors (`max` instead of `min`, and $-2\epsilon$ instead of $2\sqrt{\epsilon}$): because
+  $\mu_M(\bm{X})$ is a maximum of the gradient and minimum-eigenvalue terms and second-order
+  $\epsilon$-stationarity requires both $\|\bm{b}_{\bm{X}}\|_2 \leq \epsilon$ and
+  $\lambda_n(\bm{A}_{\bm{X}}) \geq -\sqrt{\epsilon}$, both terms must be bounded simultaneously
+  by the minimum of the two thresholds, with the second threshold being
+  $\frac{2\sqrt{\epsilon}}{2L+M}$.
+- **Counterexample on $\mathcal{S}^{2 \times 2}$**: Let $\mathcal{V} = \mathcal{S}^{2 \times 2}$
+  (`symmSubmodule 2`) and $F(\bm{X}) = -\frac{3}{8}\|\bm{X}\|_F^2$. Then $F \in C^2(\mathcal{V})$
+  has $1$-Lipschitz Hessian ($L = 1 > 0$). For $M = 1$, $\epsilon = \frac{1}{4}$, and
+  $\bm{X} = \bm{0}$, we have
+  $$\mu_1(\bm{0}) = \frac{1}{2} \leq \max\left\{\sqrt{\frac{2\epsilon}{L+M}},\, \frac{-2\epsilon}{2L+M}\right\} = \frac{1}{2}$$
+  (and even $\mu_1(\bm{0}) \leq \max\left\{\sqrt{\frac{2\epsilon}{L+M}},\, \frac{2\sqrt{\epsilon}}{2L+M}\right\} = \frac{1}{2}$),
+  yet $\langle \bm{\nabla}^2 F(\bm{0})[\bm{H}], \bm{H} \rangle = -\frac{3}{4} < -\frac{1}{2} = -\sqrt{\epsilon}\|\bm{H}\|_F^2$
+  for unit $\bm{H} \in \mathcal{S}^{2 \times 2}$. Formalized in
+  `Papers.arxiv_2209_01229.subspacePotential_printed_max_counterexample`
+  (`Papers/arxiv_2209_01229/CubicSubproblem.lean`).
+- **Formalized statement**: Using the sharp threshold
+  $\mu_M(\bm{X}) \leq \min\left\{\sqrt{\frac{2\epsilon}{L+M}},\, \frac{2\sqrt{\epsilon}}{2L+M}\right\}$,
+  second-order $\epsilon$-stationarity follows for both `crnPotential` (`[NeZero d]`) and
+  `subspacePotential` (all subspaces $\mathcal{V}$), formalized in
+  `Papers.arxiv_2209_01229.isSecondOrderStationary_of_crnPotential_le` and
+  `Papers.arxiv_2209_01229.isSecondOrderStationary_of_subspacePotential_le`
+  (`Papers/arxiv_2209_01229/CubicSubproblem.lean`).
+
+---
+
+### 4. Nonsingularity and Domain Non-Degeneracy Guards in Fair TME (Section 6.1)
+
+- **Source location**: `arXiv:2209.01229v1`, Section 6.1 (`arxiv_main.tex:436–480`, Equations
+  (19)–(25)), Section 6.2 (`arxiv_main.tex:500`, Equation (26)), and Appendix C
+  (`arxiv_main.tex:1117–1290`).
+- **Note**: In Equation (24) (`arxiv_main.tex:471–474`), the square reformulation of the Fair TME
+  model (Equation (23)) minimizes over $\bm{R} \in \mathcal{S}^{p \times p}$ and recovers
+  $(\bm{R}^*)^{-2}$ as a solution to Equation (23). Mathematically, $(\bm{R}^*)^{-2}$ exists and
+  $\log\det(\bm{R}^2)$ is finite only when $\bm{R}$ is nonsingular (`IsUnit U`); in Lean,
+  moreover, the totalization `Real.log 0 = 0` assigns spurious finite values to singular matrices.
+  On `witnessDataset` with $(\mu_1, \mu_2) = (1, 0)$, the zero matrix $U = \bm{0}$ evaluates under
+  `Real.log 0 = 0` to $-2\log(4/3) < 0$ whereas every nonsingular $U$ has nonnegative objective
+  value (`Papers.arxiv_2209_01229.fairTME_uncon_sq_singular_totalization_counterexample` in
+  `Papers/arxiv_2209_01229/FairTME.lean`).
+- **Formalized statement**: `Papers.arxiv_2209_01229.fairTME_uncon_sq_min_iff` and
+  `Papers.arxiv_2209_01229.fairTME_uncon_exp_exists_min_iff_sq` restrict minimization of
+  `fairTMEUnconSqObj` to nonsingular symmetric matrices
+  `{U : symmSubmodule p | IsUnit (U : Matrix (Fin p) (Fin p) ℝ)}`. Standard implicit domain
+  non-degeneracy hypotheses are likewise stated explicitly as binders: nonzero data points
+  $x_i \neq 0$ (`hx`) for TME derivatives and scale invariance (with $n > 0$ via `hn` in
+  `tmeObjective_smul`), `[NeZero p]` for trace normalization, `[NeZero r]` for `fairnessValue`
+  ($\max_{i,j}$ over $r \geq 1$ subgroups), `BddBelow` on $\mathcal{S}^{p \times p}_{++}$ for $f_j^*$
+  (`sInf`), and `[NeZero d]` for $d \times d$ vectorized minimum-eigenvalue lemmas (with $d$-free
+  `subspacePotential` variants also proved for all subspaces $\mathcal{V}$).
+
 ## Source & Attribution
 
 - **Title**: *Cubic-Regularized Newton for Spectral Constrained Matrix Optimization and its Application to Fairness*
@@ -100,11 +161,11 @@ statements.
 
 ## Scope
 
-- **Namespace**: All declarations reside in `namespace Papers.arxiv_2209_01229` and are exported
-  via `Papers/arxiv_2209_01229.lean`.
+- **Namespace**: All declarations reside in `namespace Papers.arxiv_2209_01229` across the eight
+  modules under `Papers/arxiv_2209_01229/*.lean`.
 - **Mathematical coverage**: Covers all mathematical definitions, formulas, lemmas, corollaries,
-  examples, algorithms, theorems, and appendix proofs across Sections 1–4, Section 5.1, the
-  fairness value definition in Section 5.2, and Appendices A–D:
+  examples, algorithms, theorems, and appendix proofs across Sections 1–5, Section 6.1, the
+  fairness value definition in Section 6.2, and Appendices A–D:
   - Primary symmetric matrix functions $F(\bm{X}) = \bm{Q} F(\bm{\Lambda}) \bm{Q}^\top$, basis
     independence, $C^2$ regularity, and Brinkhuis–Luo–Zhang divided-difference directional
     derivative formulas (Section 2, Definition 1 & Theorem 1).
@@ -125,15 +186,16 @@ statements.
   - Tyler's M-estimator (TME) fixed-point equation and negative log-likelihood first-order
     optimality equivalence, the multi-subgroup Fair TME model, perfectly fair covariance matrices
     (Definition 7), the fairness value (Equation (26)), nonsingular square and global
-    matrix-exponential reformulations (Section 5.1 & Appendix D), and an explicit centered
+    matrix-exponential reformulations (Section 6.1 & Appendix D), and an explicit centered
     two-subgroup dataset in $\mathbb{R}^2$ demonstrating global subgroup attainment, perfect
     fairness, and subgroup-optimizer unfairness.
-- **Empirical benchmark tables and plots**: Sections 5.2 and 5.3 otherwise present numerical MATLAB
+- **Empirical benchmark tables and plots**: Sections 6.2 and 6.3 otherwise present numerical MATLAB
   benchmark tables and convergence plots comparing Fair TME against standard TME on synthetic
   elliptical samples and three UCI Machine Learning Repository datasets (Wine, Skills, Credit),
   which are empirical experiments rather than formal theorems.
-- **Statement discrepancies**: Two minor discrepancies in Lemma 3 (Equation (8)) and in
-  Algorithm 1 / Theorem 5 (when $L_0 < \frac{2}{3} L$ under bare monotone step acceptance) are
+- **Statement discrepancies**: Minor statement discrepancies in Lemma 3 (Equation (8)), Algorithm 1
+  / Theorem 5 (when $L_0 < \frac{2}{3} L$ under bare monotone step acceptance), Appendix C
+  (`arxiv_main.tex:1259`), and the nonsingularity / domain guards in Section 6.1 (Equation (24)) are
   documented in `## Formalization Notes` alongside counterexamples on $\mathcal{S}^{2 \times 2}$ and
   amended statements.
 
@@ -146,7 +208,6 @@ statements.
 | Section 3 (Defs. 2–6, Lem. 3), Appendix A (Lem. 7) | `Papers/arxiv_2209_01229/MatrixCalculus.lean` | `symmSubmodule`, `matGrad`, `matDirDeriv`, `matHessian`, `matDirDeriv2`, `hessianOpNorm`, `HasLipschitzHessian`, `hess_lip_bounds`, `hessianVecMatrix`, `chain_rule_first_and_second_order` |
 | Appendix B (Lem. 9, Cor. 10, Lems. 11–12) | `Papers/arxiv_2209_01229/MatrixPolynomials.lean` | `matDirDeriv_pow`, `vecDirDeriv2_pow`, `matPoly`, `symmMatPoly`, `ambientMatGrad_comp_matPoly`, `ambientMatHessian_comp_matPoly`, `matDirDeriv2_comp_symmMatPoly` |
 | Section 4 ($\epsilon$-stationarity), Section 5, Appendix C (Thm. 13, Ex. 1) | `Papers/arxiv_2209_01229/SubspaceVecBasis.lean` | `IsSecondOrderStationary`, `minSymmEigenvalue`, `isMinOn_matCubicSubproblemObj_iff`, `IsSubspaceVecBasis`, `exists_subspaceVecBasis`, `exampleSymm3BasisMatrix_spec` |
-| Appendix C (Lems. 14–17, subproblem optimality) | `Papers/arxiv_2209_01229/CubicSubproblem.lean` | `crnVecGrad`, `crnVecHess`, `crnModel`, `exists_crnNextSubproblem_min`, `crnModel_firstOrder_opt`, `hasLipschitzHessian_iff_crnVecHess_lip`, `isSecondOrderStationary_iff_vec`, `grad_bdd_of_crnModel_min`, `potential_func_bdd` |
+| Appendix C (Lems. 14–17, subproblem optimality) | `Papers/arxiv_2209_01229/CubicSubproblem.lean` | `crnVecGrad`, `crnVecHess`, `crnModel`, `exists_crnNextSubproblem_min`, `crnModel_firstOrder_opt`, `hasLipschitzHessian_iff_crnVecHess_lip`, `isSecondOrderStationary_iff_vec`, `grad_bdd_of_crnModel_min`, `potential_func_bdd`, `subspacePotential_printed_max_counterexample` |
 | Section 4 (Alg. 1, Thms. 5–6), Appendix C (Thm. 18) | `Papers/arxiv_2209_01229/CubicNewton.lean` | `IsCRNTrajectory`, `exists_crnTrajectory`, `alg_crn_monotone_step_counterexample`, `global_convergence_CRN`, `global_convergence_CRN_cubicModel`, `superlinear_CRN` |
-| Section 5.1, Section 5.2 (Equation (26)), Appendix D | `Papers/arxiv_2209_01229/FairTME.lean` | `symmPosDefSet`, `IsTMESolution`, `tmeObjective`, `matGrad_tmeObjective_eq_zero_iff_isTMESolution`, `IsPerfectlyFairCovMat`, `fairnessValue`, `fairTMEObj`, `fairTME_uncon_sq_min_iff`, `fairTME_uncon_exp_min_iff`, `witnessDataset` |
-| Paper Umbrella | `Papers/arxiv_2209_01229.lean` | Re-exports all eight modules above |
+| Section 6.1, Section 6.2 (Equation (26)), Appendix D | `Papers/arxiv_2209_01229/FairTME.lean` | `symmPosDefSet`, `IsTMESolution`, `tmeObjective`, `matGrad_tmeObjective_eq_zero_iff_isTMESolution`, `IsPerfectlyFairCovMat`, `fairnessValue`, `fairTMEObj`, `fairTME_uncon_sq_min_iff`, `fairTME_uncon_exp_min_iff`, `witnessDataset`, `fairTME_uncon_sq_singular_totalization_counterexample` |

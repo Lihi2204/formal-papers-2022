@@ -1,4 +1,4 @@
-# Parallel Coarsening of Graph Data with Spectral Guarantees (`arXiv:2204.11757`)
+# Parallel Coarsening of Graph Data with Spectral Guarantees (`arXiv:2204.11757v1`)
 
 Lean 4 (`v4.36.0`) formalization of the mathematical definitions, spectral lifting properties,
 discrepancy analysis, counterexamples to the literal `O(ε)` bounds, and sharp repaired `O(√ε)`
@@ -44,15 +44,16 @@ computational experiments outside the scope of formalization.
 - [MultiMergeBounds.lean](Papers/arxiv_2204_11757/MultiMergeBounds.lean): **Theorem 2 Proof Parts 1–2**
   (`merge_normalized_adj_diff_eq`, `merge_normalized_adj_diff_le`,
   `sequential_merge_l1_discrepancy_le`, `main.tex:127-134`), repaired **Theorem 2**
-  (`theorem2_repaired_sqrt`, `theorem2_repaired_sqrt_closed_form`, `theorem2_exact_twins`), and
-  the **Algorithm 1** (`alg:approxgreedy`, `main.tex:139-158`) spectral guarantee
-  `approxGreedy_spectral_bound`.
+  (`theorem2_repaired_sqrt`, `theorem2_repaired_sqrt_closed_form`, `theorem2_exact_twins`,
+  `theorem2_regular_disjoint_linear`), and the **Algorithm 1** (`main.tex:139-158`) spectral
+  guarantee `approxGreedy_spectral_bound`.
 - [Counterexamples.lean](Papers/arxiv_2204_11757/Counterexamples.lean): explicit unweighted simple connected counterexample
   family `bipartiteTwinLeafGraph k` (`k ≥ 1`), refutations of literal Theorem 1
   (`theorem1_counterexample`, `theorem1_unbounded_ratio`) and literal Theorem 2 for every merge
   count `s ≥ 1` (`theorem2_counterexample_forall_steps`), sharpness identity
   `bipartiteTwinLeafGraph_spectralInfDist`, and standing-hypothesis non-vacuity witnesses
-  (`standing_hypotheses_nonvacuous`, `regular_linear_nonvacuous`).
+  (`standing_hypotheses_nonvacuous`, `regular_linear_nonvacuous`,
+  `regular_disjoint_linear_nonvacuous`).
 - [AdjacentCounterexample.lean](Papers/arxiv_2204_11757/AdjacentCounterexample.lean): 5-vertex loopless connected
   integer-weighted graph `adjCounterexampleGraph` with adjacent hubs (`w(0, 1) = 1 > 0`,
   `d_0 = d_1 = 16`) refuting literal Theorem 1 even when restricted to edge merges
@@ -114,4 +115,14 @@ computational experiments outside the scope of formalization.
      `s √(2 s ε / 3)` in `theorem2_repaired_sqrt_closed_form`), preserving the paper's key
      algorithmic property that the spectral guarantee depends only on the original graph's
      uncoarsened `ℓ_1` discrepancies and requires no intermediate recomputation
-     (`approxGreedy_spectral_bound`).
+     (`approxGreedy_spectral_bound`). On any `d`-regular graph (`d > 0`),
+     `Papers.arxiv_2204_11757.SymmetricWeightGraph.theorem2_regular_disjoint_linear` recovers the
+     literal linear bound `‖Λ(G) - Λ(Ĝ)‖_∞ ≤ s ε` for pairwise vertex-disjoint merges
+     (non-vacuity witnessed on `C_4` by `regular_disjoint_linear_nonvacuous`).
+
+3. **Algorithm 1 (Section 2, `main.tex:139-158`, `arXiv:2204.11757v1`)**:
+   Line `main.tex:152` prints the loop guard as `s < n_c`, whereas `s` is initialized to `|V|`
+   (`main.tex:142`) and decremented via `s ← s - 1` (`main.tex:155`) across `n - n_c` steps
+   (`main.tex:160`), so `s > n_c` is intended. `Papers.arxiv_2204_11757.SymmetricWeightGraph.approxGreedy_spectral_bound`
+   formalizes the spectral guarantee directly in terms of the number of selected merges `s`
+   (`0 < s ≤ sortedEdges.length`).

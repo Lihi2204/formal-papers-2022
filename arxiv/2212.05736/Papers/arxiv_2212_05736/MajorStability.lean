@@ -2,23 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of
-   mean field type control system with major agent", arXiv:2212.05736,
-   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 the author(s), licensed
+   mean field type control system with major agent", arXiv:2212.05736v1,
+   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of mean
-field type control system with major agent", arXiv:2212.05736 (v1),
-https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
-under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-statements and proofs translated and formalized in Lean 4; no endorsement by the original author
-is implied. See README.md.
+   (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2212_05736.StabilityEstimate
@@ -47,7 +36,7 @@ initial state and relaxed control under `IsSLLL0`.
 
 Source file: `averboukh-stability_DI_ab.tex` (`arXiv:2212.05736v1`).
 
-* Subsection 6.3 (`\label{prop:action_major}`, Proposition 6.3):
+* Subsection 6.3 (Proposition 6.3, `averboukh-stability_DI_ab.tex:491-495`):
   `tendsto_setIntegral_major_narrow`.
 -/
 
@@ -599,5 +588,7 @@ lemma continuous_minorTraj_family {T A : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)]
   positivity
 
 end ActionMajor
+
+attribute [nolint defsWithUnderscore] timeRamp
 
 end Papers.arxiv_2212_05736

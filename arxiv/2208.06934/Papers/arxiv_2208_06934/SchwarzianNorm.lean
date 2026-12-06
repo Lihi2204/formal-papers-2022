@@ -15,9 +15,11 @@ public import Mathlib.Data.Matrix.Basic
 public import PaperLib.Analysis.SeveralComplexVariables.Biholomorphism
 public import Papers.arxiv_2208_06934.Preliminaries
 
-import all Papers.arxiv_2208_06934.Preliminaries
+import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Pi
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -79,11 +81,13 @@ namespace Papers.arxiv_2208_06934
 /-! ### Schwarzian Matrices, Quadratic Operators, and Hessian System -/
 
 /-- The `n × n` Schwarzian coefficient matrix `S^k_f(z) = (S^k_{ij} f(z))_{i,j}`. -/
+@[nolint defsWithUnderscore]
 def schwarzianMatrix {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ))
     (k : Fin n) (z : Fin n → ℂ) : Matrix (Fin n) (Fin n) ℂ :=
   Matrix.of fun i j ↦ schwarzianCoeff f k i j z
 
 /-- The `n × n` zeroth-order Schwarzian matrix `S^0_f(z) = (S^0_{ij} f(z))_{i,j}`. -/
+@[nolint defsWithUnderscore]
 def schwarzianZeroMatrix {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ))
     (z : Fin n → ℂ) : Matrix (Fin n) (Fin n) ℂ :=
   Matrix.of fun i j ↦ schwarzianZeroCoeff f i j z
@@ -110,11 +114,13 @@ lemma schwarzianZeroMatrix_def {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ
 
 /-- The Schwarzian derivative operator `S_f(z)(v)` acting quadratically on `v : Fin n → ℂ`,
 with `k`-th coordinate `v ⬝ᵥ (S^k_f(z) *ᵥ v)`. -/
+@[nolint defsWithUnderscore]
 def schwarzianQuad {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ))
     (z v : Fin n → ℂ) : Fin n → ℂ :=
   fun k ↦ v ⬝ᵥ (schwarzianMatrix f k z *ᵥ v)
 
 /-- The zeroth-order Schwarzian quadratic form `S^0_f(z)(v) = v ⬝ᵥ (S^0_f(z) *ᵥ v)`. -/
+@[nolint defsWithUnderscore]
 def schwarzianZeroQuad {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ))
     (z v : Fin n → ℂ) : ℂ :=
   v ⬝ᵥ (schwarzianZeroMatrix f z *ᵥ v)
@@ -222,10 +228,12 @@ theorem hessian_schwarzianSystem_eq {n : ℕ} {f : (Fin n → ℂ) → (Fin n �
 /-! ### Polydisk Bergman Norm and Schwarzian Operator Norm -/
 
 /-- Squared Bergman norm `‖v‖_z^2 = 2 ∑ i, |v_i|^2 / (1 - |z_i|^2)^2` on the polydisk. -/
+@[nolint defsWithUnderscore]
 def bergmanNormSq {n : ℕ} (z v : Fin n → ℂ) : ℝ :=
   2 * ∑ i, ‖v i‖ ^ 2 / (1 - ‖z i‖ ^ 2) ^ 2
 
 /-- Bergman norm `‖v‖_z = √(2 ∑ i, |v_i|^2 / (1 - |z_i|^2)^2)` on the polydisk. -/
+@[nolint defsWithUnderscore]
 def bergmanNorm {n : ℕ} (z v : Fin n → ℂ) : ℝ :=
   Real.sqrt (bergmanNormSq z v)
 
@@ -359,10 +367,12 @@ lemma bergmanNorm_le_of_euclidNorm {n : ℕ} {z : Fin n → ℂ} (w : Fin n → 
   exact Finset.single_le_sum (fun j _ ↦ sq_nonneg ‖w j‖) (Finset.mem_univ i)
 
 /-- Pointwise Schwarzian operator norm `‖S_f(z)‖ = sup_{‖v‖_z = 1} ‖S_f(z)(v)‖_z`. -/
+@[nolint defsWithUnderscore]
 def schwarzianOpNormAt {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ)) (z : Fin n → ℂ) : ℝ :=
   sSup {bergmanNorm z (schwarzianQuad f z v) | (v : Fin n → ℂ) (_ : bergmanNorm z v = 1)}
 
 /-- Global Schwarzian operator norm `‖S_f‖ = sup_{z ∈ ℙ^n} ‖S_f(z)‖`. -/
+@[nolint defsWithUnderscore]
 def schwarzianOpNorm {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ)) : ℝ :=
   sSup {schwarzianOpNormAt f z | z ∈ polydisk n}
 
@@ -480,6 +490,7 @@ lemma schwarzianOpNormAt_le_iff {n : ℕ} (f : (Fin n → ℂ) → (Fin n → �
 
 /-- Predicate expressing that `f` has bounded Schwarzian operator norm at most `α` on `ℙ^n`,
 guarding against an unbounded supremum (`¬ BddAbove`). -/
+@[nolint defsWithUnderscore]
 def HasBoundedSchwarzian {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ)) (α : ℝ) : Prop :=
   BddAbove {schwarzianOpNormAt f z | z ∈ polydisk n} ∧ schwarzianOpNorm f ≤ α
 
@@ -519,6 +530,7 @@ theorem hasBoundedSchwarzian_iff {n : ℕ} (f : (Fin n → ℂ) → (Fin n → �
 
 /-- Quadratic operator associated to the first-order coefficients `P^k_{ij}` of a
 `SchwarzianPDE`. -/
+@[nolint defsWithUnderscore]
 def pdeQuad {n : ℕ} (S : SchwarzianPDE n) (z v : Fin n → ℂ) : Fin n → ℂ :=
   fun k ↦ v ⬝ᵥ (Matrix.of (fun i j ↦ S.P k i j z) *ᵥ v)
 
@@ -553,10 +565,12 @@ lemma pdeQuad_smul {n : ℕ} (S : SchwarzianPDE n) (z : Fin n → ℂ) (c : ℂ)
   ext k; rw [pdeQuad_apply_eq_sum, schwarzianQuad_apply_eq_sum]; rfl
 
 /-- Pointwise PDE operator norm `‖P(z)‖ = sup_{‖v‖_z = 1} ‖P(z)(v)‖_z`. -/
+@[nolint defsWithUnderscore]
 def pdeOpNormAt {n : ℕ} (S : SchwarzianPDE n) (z : Fin n → ℂ) : ℝ :=
   sSup {bergmanNorm z (pdeQuad S z v) | (v : Fin n → ℂ) (_ : bergmanNorm z v = 1)}
 
 /-- Global PDE operator norm `‖P‖ = sup_{z ∈ ℙ^n} ‖P(z)‖`. -/
+@[nolint defsWithUnderscore]
 def pdeOpNorm {n : ℕ} (S : SchwarzianPDE n) : ℝ :=
   sSup {pdeOpNormAt S z | z ∈ polydisk n}
 
@@ -682,6 +696,7 @@ theorem exists_nhds_isLocallyBiholomorphicOn_pdeOpNormAt_eq {n : ℕ} {S : Schwa
 
 /-- Predicate expressing that `S` is a completely integrable canonical Schwarzian PDE system on
 `polydisk n` with PDE operator norm bounded above by `α`. -/
+@[nolint defsWithUnderscore]
 def polydiskPDEBounded {n : ℕ} (S : SchwarzianPDE n) (α : ℝ) : Prop :=
   S.IsCompletelyIntegrableCanonical (polydisk n) ∧
     BddAbove {pdeOpNormAt S z | z ∈ polydisk n} ∧ pdeOpNorm S ≤ α
@@ -694,6 +709,7 @@ lemma polydiskPDEBounded_def {n : ℕ} (S : SchwarzianPDE n) (α : ℝ) :
 
 /-- The family `𝓕_α` of locally biholomorphic maps `f : ℙ^n → ℂ^n` normalized by `f(0) = 0`,
 `Df(0) = I`, and `‖S_f‖ ≤ α`. -/
+@[nolint defsWithUnderscore]
 def polydiskFamily (n : ℕ) (α : ℝ) : Set ((Fin n → ℂ) → (Fin n → ℂ)) :=
   {f | IsLocallyBiholomorphicOn f (polydisk n) ∧ f 0 = 0 ∧ jacMatrix f 0 = 1 ∧
     BddAbove {schwarzianOpNormAt f z | z ∈ polydisk n} ∧ schwarzianOpNorm f ≤ α}

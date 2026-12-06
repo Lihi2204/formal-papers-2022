@@ -47,7 +47,7 @@ extended quasi-Einstein manifolds with generalised Ricci solitons"* (`arXiv:2209
    - `ExtendedQuasiEinsteinForm.derivRicciTensor_eq_of_const_scalars` (equation (2.17)) and
      `ExtendedQuasiEinsteinForm.hasCyclicParallelRicci_of_isKillingField` (cyclic parallel Ricci
      when the generators $U, V, T$ are Killing and the associated scalars $a, b, c$ are constant).
-5. **Section 2.4–2.6 (Parallel and concurrent generators — errata repairs and vacuity)**:
+5. **Section 2.4–2.6 (Parallel and concurrent generators — discrepancy repairs and vacuity)**:
    - `ExtendedQuasiEinstein.not_isParallelField_V`, `ExtendedQuasiEinstein.not_isParallelField_T`,
      and `ExtendedQuasiEinsteinForm.ricciTensor_eq_zero_of_isParallelField`: parallel $V$ or $T$
      forces $c = 0$, and parallel $U, V, T$ force $\mathrm{Ric} \equiv 0$; plus
@@ -100,7 +100,7 @@ extended quasi-Einstein manifolds with generalised Ricci solitons"* (`arXiv:2209
   2.5, and 2.6.
 -/
 
-@[expose] public section
+public section
 
 open Bundle CovariantDerivative FiberBundle LinearMap.BilinForm Manifold Module TauCeti.Manifold
   VectorField
@@ -522,7 +522,7 @@ theorem ricci_apply_eq_zero_of_isParallelField {ξ : Π x : M, TangentSpace I x}
   rw [cov.ricciTensor_eq_sum x (stdOrthonormalBasis ℝ (TangentSpace I x)).toBasis]
   simp only [hcurv, map_zero, Finsupp.coe_zero, Pi.zero_apply, Finset.sum_const_zero]
 
-/-- **Section 2.4 Erratum Corollary (vacuity)**: on a nonempty extended quasi-Einstein manifold
+/-- **Section 2.4 Discrepancy Corollary (vacuity)**: on a nonempty extended quasi-Einstein manifold
 ($c \ne 0$), the generator $V$ cannot be parallel, because parallel $V$ implies
 $c(x) = \mathrm{Ric}_x(T_x, V_x) = 0$. -/
 theorem ExtendedQuasiEinstein.not_isParallelField_V [Nonempty M]
@@ -534,7 +534,7 @@ theorem ExtendedQuasiEinstein.not_isParallelField_V [Nonempty M]
   rw [h.toExtendedQuasiEinsteinForm.ricci_T_V x] at hzero
   exact h.c_ne_zero x hzero
 
-/-- **Section 2.4 Erratum Corollary (vacuity)**: on a nonempty extended quasi-Einstein manifold
+/-- **Section 2.4 Discrepancy Corollary (vacuity)**: on a nonempty extended quasi-Einstein manifold
 ($c \ne 0$), the generator $T$ cannot be parallel. -/
 theorem ExtendedQuasiEinstein.not_isParallelField_T [Nonempty M]
     (h : ExtendedQuasiEinstein I M) :
@@ -545,7 +545,7 @@ theorem ExtendedQuasiEinstein.not_isParallelField_T [Nonempty M]
   rw [h.toExtendedQuasiEinsteinForm.ricci_V_T x] at hzero
   exact h.c_ne_zero x hzero
 
-/-- **Section 2.4 Erratum Theorem**: if all three generators $U, V, T$ of an
+/-- **Section 2.4 Discrepancy Theorem**: if all three generators $U, V, T$ of an
 `ExtendedQuasiEinsteinForm` are parallel, then $a = b = c = 0$ and hence $\mathrm{Ric} \equiv 0$
 (contradicting both $c \ne 0$ in Definition 2.1 and $\mathrm{Ric} \not\equiv 0$ in the definition of
 Ricci-recurrence). -/
@@ -612,7 +612,7 @@ theorem isRicciRecurrent_of_smul_parallel_form
     ring
 
 omit [T2Space M] in
-/-- **Section 2.5–2.6 Erratum Lemma (vacuity)**: on a nonempty Riemannian manifold, no unit
+/-- **Section 2.5–2.6 Discrepancy Lemma (vacuity)**: on a nonempty Riemannian manifold, no unit
 vector field ($g(\xi, \xi) = 1$) can be concurrent (`IsConcurrentField`). Differentiating
 $g(\xi, \xi) = 1$ gives $0 = 2 g(\nabla_\xi \xi, \xi) = 2 \alpha g(\xi, \xi) = 2 \alpha$, forcing
 $\alpha = 0$. -/

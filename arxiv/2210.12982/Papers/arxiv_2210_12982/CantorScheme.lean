@@ -44,15 +44,15 @@ standard Lean axioms.
   `BinaryCantorScheme.localHausdorffMeasure_eq_zero_of_eventually_le`,
   `BinaryCantorScheme.localHausdorffDim_eq_zero_of_forall_eventually_le`.
 
-## Source correspondence & errata
+## Source correspondence
 
 - `markov_notes.tex` (`arXiv:2210.12982v1`), Appendix C
-  (`\label{cantorappendix}`, lines 2586–2642): binary Cantor interval schemes, coding map,
+  (lines 2586–2642): binary Cantor interval schemes, coding map,
   Lebesgue measure-zero and gap-sum criteria, and Baek's local Hausdorff measure and dimension.
 - Source discrepancies: None.
 -/
 
-@[expose] public section
+public section
 open Filter Function MeasureTheory Metric PiNat Set TopologicalSpace
 open scoped ENNReal NNReal Topology
 
@@ -62,7 +62,7 @@ section PrefixWords
 /-- Finite prefix word of length `n` of an infinite binary sequence `p : ℕ → Bool`. -/
 def prefixWord (p : ℕ → Bool) (n : ℕ) : List Bool := (List.range n).map p
 /-- Definitional map-range formula for `prefixWord`. -/
-lemma prefixWord_def (p : ℕ → Bool) (n : ℕ) : prefixWord p n = (List.range n).map p := rfl
+lemma prefixWord_def (p : ℕ → Bool) (n : ℕ) : prefixWord p n = (List.range n).map p := by rfl
 /-- Prefix word of length `0` is the empty list. -/
 @[simp, grind =] lemma prefixWord_zero (p : ℕ → Bool) : prefixWord p 0 = [] := by simp [prefixWord]
 /-- Prefix word of length `n + 1` appends `p n` to `prefixWord p n`. -/
@@ -126,34 +126,34 @@ variable (S : BinaryCantorScheme)
 /-- Closed interval `I_w = [left w, right w]` associated to a finite word `w`. -/
 def interval (w : List Bool) : Set ℝ := Set.Icc (S.left w) (S.right w)
 /-- Definitional `Set.Icc` formula for `S.interval w`. -/
-lemma interval_def (w : List Bool) : S.interval w = Set.Icc (S.left w) (S.right w) := rfl
+lemma interval_def (w : List Bool) : S.interval w = Set.Icc (S.left w) (S.right w) := by rfl
 /-- Open middle gap interval `J_w = (right (w ++ [false]), left (w ++ [true]))` removed at `w`. -/
 def gapInterval (w : List Bool) : Set ℝ :=
   Set.Ioo (S.right (w ++ [false])) (S.left (w ++ [true]))
 /-- Definitional `Set.Ioo` formula for `S.gapInterval w`. -/
 lemma gapInterval_def (w : List Bool) :
-    S.gapInterval w = Set.Ioo (S.right (w ++ [false])) (S.left (w ++ [true])) := rfl
+    S.gapInterval w = Set.Ioo (S.right (w ++ [false])) (S.left (w ++ [true])) := by rfl
 /-- Length `|I_w| = right w - left w` of the closed interval `S.interval w`. -/
 def len (w : List Bool) : ℝ := S.right w - S.left w
 /-- Definitional difference formula for `S.len w`. -/
-lemma len_def (w : List Bool) : S.len w = S.right w - S.left w := rfl
+lemma len_def (w : List Bool) : S.len w = S.right w - S.left w := by rfl
 /-- Relative length ratio `d_{wb} = |I_{wb}| / |I_w|` of the `b`-child of `w`. -/
 noncomputable def ratio (w : List Bool) (b : Bool) : ℝ := S.len (w ++ [b]) / S.len w
 /-- Definitional quotient formula for `S.ratio w b`. -/
-lemma ratio_def (w : List Bool) (b : Bool) : S.ratio w b = S.len (w ++ [b]) / S.len w := rfl
+lemma ratio_def (w : List Bool) (b : Bool) : S.ratio w b = S.len (w ++ [b]) / S.len w := by rfl
 /-- Union `C_n` of all closed intervals at level `n`. -/
 def levelSet (n : ℕ) : Set ℝ := ⋃ w : {w : List Bool // w.length = n}, S.interval w.1
 /-- Definitional indexed-union formula for `S.levelSet n`. -/
 lemma levelSet_def (n : ℕ) :
-    S.levelSet n = ⋃ w : {w : List Bool // w.length = n}, S.interval w.1 := rfl
+    S.levelSet n = ⋃ w : {w : List Bool // w.length = n}, S.interval w.1 := by rfl
 /-- The Cantor set `⋂ n, C_n` determined by the binary interval scheme `S`. -/
 def cantorSet : Set ℝ := ⋂ n : ℕ, S.levelSet n
 /-- Definitional intersection formula for `S.cantorSet`. -/
-lemma cantorSet_def : S.cantorSet = ⋂ n : ℕ, S.levelSet n := rfl
+lemma cantorSet_def : S.cantorSet = ⋂ n : ℕ, S.levelSet n := by rfl
 /-- Point `x_p` coded by `p : ℕ → Bool`, defined as the supremum of left endpoints along `p|_n`. -/
 noncomputable def point (p : ℕ → Bool) : ℝ := ⨆ n, S.left (prefixWord p n)
 /-- Definitional `iSup` formula for `S.point p`. -/
-lemma point_def (p : ℕ → Bool) : S.point p = ⨆ n, S.left (prefixWord p n) := rfl
+lemma point_def (p : ℕ → Bool) : S.point p = ⨆ n, S.left (prefixWord p n) := by rfl
 
 /-! ### Interval Nesting, Disjointness, and Gap Decomposition -/
 
@@ -496,7 +496,7 @@ noncomputable def homeomorph : (ℕ → Bool) ≃ₜ S.cantorSet :=
         let ⟨p, hp⟩ := S.range_point.symm.subset y.2; ⟨p, Subtype.ext hp⟩⟩)
     (S.continuous_point.subtype_mk S.point_mem_cantorSet)
 /-- Coercion of `S.homeomorph p` to `ℝ` equals `S.point p`. -/
-@[simp] lemma homeomorph_apply_coe (p : ℕ → Bool) : (S.homeomorph p : ℝ) = S.point p := rfl
+@[simp] lemma homeomorph_apply_coe (p : ℕ → Bool) : (S.homeomorph p : ℝ) = S.point p := by rfl
 /-- Left inverse `S.homeomorph.symm` on `⟨S.point p, _⟩` recovers `p`. -/
 @[simp] lemma homeomorph_symm_apply_point (p : ℕ → Bool) :
     S.homeomorph.symm ⟨S.point p, S.point_mem_cantorSet p⟩ = p := S.homeomorph.symm_apply_apply p
@@ -688,13 +688,15 @@ noncomputable def localHausdorffMeasure (s : ℝ) (p : ℕ → Bool) : ℝ≥0�
 lemma localHausdorffMeasure_def (s : ℝ) (p : ℕ → Bool) :
     S.localHausdorffMeasure s p =
       Filter.liminf (fun k ↦ ENNReal.ofReal (∏ i ∈ Finset.range (k + 1),
-        (S.ratio (prefixWord p i) false ^ s + S.ratio (prefixWord p i) true ^ s))) atTop := rfl
+        (S.ratio (prefixWord p i) false ^ s + S.ratio (prefixWord p i) true ^ s))) atTop := by
+  rfl
 /-- Baek's local Hausdorff dimension `h(x_p) = inf {s ≥ 0 | h^s(x_p) = 0}` at `p`. -/
 noncomputable def localHausdorffDim (p : ℕ → Bool) : ℝ≥0∞ :=
   ⨅ (s : ℝ≥0) (_ : S.localHausdorffMeasure s p = 0), (s : ℝ≥0∞)
 /-- Definitional `iInf` formula for `S.localHausdorffDim p`. -/
 lemma localHausdorffDim_def (p : ℕ → Bool) :
-    S.localHausdorffDim p = ⨅ (s : ℝ≥0) (_ : S.localHausdorffMeasure s p = 0), (s : ℝ≥0∞) := rfl
+    S.localHausdorffDim p = ⨅ (s : ℝ≥0) (_ : S.localHausdorffMeasure s p = 0), (s : ℝ≥0∞) := by
+  rfl
 /-- `S.localHausdorffMeasure s p` is antitone in `s : ℝ`. -/
 theorem localHausdorffMeasure_antitone (p : ℕ → Bool) {s₁ s₂ : ℝ} (hs : s₁ ≤ s₂) :
     S.localHausdorffMeasure s₂ p ≤ S.localHausdorffMeasure s₁ p := by

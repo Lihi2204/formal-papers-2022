@@ -569,4 +569,9 @@ theorem fastCoverList_length (P : List Point2) :
     (fastCoverList P).length = (fastCover P.toFinset).card := by
   rw [← List.toFinset_card_of_nodup (fastCoverList_nodup P), fastCoverList_toFinset]
 
+attribute [nolint defsWithUnderscore]
+  Point2 mkPoint IsRadiusDiskCover IsUnitDiskCover optUnitDiskCover
+  gridCell gridCellSet gridPoint gridDiskCenter gridDisk
+  fastCoverCells fastCover fastCoverListStep fastCoverList
+
 end Papers.arxiv_2205_01716

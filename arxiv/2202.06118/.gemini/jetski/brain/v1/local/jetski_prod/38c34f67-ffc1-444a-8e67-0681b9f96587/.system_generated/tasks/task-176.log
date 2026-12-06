@@ -1,0 +1,6 @@
+Build completed successfully (7906 jobs).
+duplicate-declarations: checked 7 local modules and 6361 dependency modules; no duplicate declarations.
+axioms: audited 542 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 2 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","KnotTheory.reidemeisterEquiv_toOrientedPDCode_iff","PaperLib.MarkovEquiv.of_reidemeisterEquiv_closure"]
+[«arxiv-2202-06118»/Papers_arxiv_2202_06118:default] Axiom audit: 2374 declarations checked; axioms used: [Quot.sound, _private.PaperLib.KnotTheory.Braid.AlexanderMarkov.0.PaperLib.SimplePolygon.combinatoriallyEquivalent_iff_reidemeisterEquiv.megatheoremAx, Classical.choice, _private.PaperLib.KnotTheory.Reidemeister.ReidemeisterTheorem.0.KnotTheory.reidemeisterEquiv_toOrientedPDCode_iff.megatheoremAx, propext, _private.PaperLib.KnotTheory.Braid.AlexanderMarkov.0.PaperLib.MarkovEquiv.of_reidemeisterEquiv_closure.megatheoremAx]
+-- Linting passed for «arxiv-2202-06118»/Papers_arxiv_2202_06118:default.

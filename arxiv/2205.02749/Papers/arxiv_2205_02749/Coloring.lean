@@ -44,14 +44,13 @@ $s \preceq s' \vdash \Box_{s'} p \lor \Diamond_s \neg p$, all under standard Lea
 
 ## Source correspondence
 
-- `proof-search.tex`:
+- `proof-search.tex` (Definition 7, lines 12--38):
   `Color`, `ColoredFormula`, `ColoredFormula.IsProperColoring`, `Formula.pcs`.
-- `proof-search.tex`:
+- `proof-search.tex` (Definition 8, lines 43--56):
   `ColoredSequent`, `ColoredSequent.IsSaturated`.
-- `proof-search.tex` ( item 2, lines
-  243--282): `ColoredSequent.counterModel`, `ColoredSequent.counterModel_satisfiesAntecedent`,
-  `ColoredSequent.not_satisfies_counterModel`.
-- `proof-search.tex` (Example at lines 285--315):
+- `proof-search.tex` (Theorem 3, item 2, lines 243--282): `ColoredSequent.counterModel`,
+  `ColoredSequent.counterModel_satisfiesAntecedent`, `ColoredSequent.not_satisfies_counterModel`.
+- `proof-search.tex` (Example 4, lines 285--315):
   `example4Implication`, `example4SaturatedSequent`, `example4_not_satisfies_counterModel`,
   `example4_not_valid`.
 

@@ -10,29 +10,29 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2205_06710.Setting
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Basic.Real.ENatENNReal
 public import Mathlib.Data.ENat.Basic
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Probability.Process.Stopping
 
+import Papers.arxiv_2205_06710.Setting
 import Mathlib.Algebra.Order.Floor.Ring
 
 /-!
 # Suboptimality Hitting Time, Logarithmic Progress, and Step-Size Potentials
 
-Formalizes Definition 3.2 (`\label{ht}`, eqs. (18)–(19)) and the integer step-size potential
-counters used in the complexity analyses of Bellavia, Fabrizi, and Morini (`arXiv:2205.06710`,
-Sections 3.1 and 4.1):
+Formalizes **Definition 3.2** (`main.tex:481-484`, eqs. (23)–(24)) and the integer step-size
+potential counters used in the complexity analyses of Bellavia, Fabrizi, and Morini
+(`arXiv:2205.06710`, Sections 3.1 and 4.1):
 - `hittingTimeSubopt`: first iteration `k` with `f (X k) - f xstar ≤ ε` (`ℕ∞`), characterizations
   `lt_hittingTimeSubopt_iff` and `hittingTimeSubopt_le_iff`, stopping-time property
   `isStoppingTime_hittingTimeSubopt`, and pre-hitting measurability
   `measurableSet_lt_hittingTimeSubopt`;
-- `logProgress` (`Z_k`, eq. (18)) and `logProgressTarget` (`Z_ε`, eq. (19));
+- `logProgress` (`Z_k`, eq. (23)) and `logProgressTarget` (`Z_ε`, eq. (24));
 - Signed step-size level `stepLevel`, upper/lower counters `upCount`/`downCount`, grid identity
-  `upCount_grid_eq_log_div`, and telescoping bounds `telescoping_max_stepLevel` and
-  `telescoping_min_stepLevel`;
+  `upCount_grid_eq_log_div`, and telescoping bounds `telescoping_max_stepLevel`,
+  `telescoping_min_stepLevel`, and `telescoping_min_stepLevel_gridfree`;
 - Truncated stopping time `truncN N M` (`min (N ω) M`), `ENat.toENNReal` supremum bridge, and
   expectation bounds.
 -/
@@ -121,7 +121,7 @@ theorem measurableSet_lt_hittingTimeSubopt
   (isStoppingTime_hittingTimeSubopt ℱ hf xstar hX ε).measurableSet_gt k
 
 /-- Logarithmic progress measure `Z_k = log ((f (X 0) - f xstar) / (f (X k) - f xstar))`
-(eq. (18) `\label{zk}`). -/
+(eq. (23), `main.tex:491-493`). -/
 @[expose] noncomputable def logProgress (f : α → ℝ) (xstar : α) (X : ℕ → α) (k : ℕ) : ℝ :=
   Real.log ((f (X 0) - f xstar) / (f (X k) - f xstar))
 
@@ -129,8 +129,8 @@ theorem logProgress_def (f : α → ℝ) (xstar : α) (X : ℕ → α) (k : ℕ)
     logProgress f xstar X k = Real.log ((f (X 0) - f xstar) / (f (X k) - f xstar)) :=
   rfl
 
-/-- Target logarithmic progress threshold `Z_ε = log ((f x0 - f xstar) / ε)` (eq. (19)
-`\label{ze}`). -/
+/-- Target logarithmic progress threshold `Z_ε = log ((f x0 - f xstar) / ε)`
+(eq. (24), `main.tex:495-497`). -/
 @[expose] noncomputable def logProgressTarget (f : α → ℝ) (xstar x0 : α) (ε : ℝ) : ℝ :=
   Real.log ((f x0 - f xstar) / ε)
 
@@ -443,6 +443,55 @@ theorem telescoping_max_stepLevel
   have hnonneg : (0 : ℤ) ≤ max 0 (stepLevel τ t_bar (T m)) := le_max_left _ _
   linarith
 
+/-- Grid-free variant of `telescoping_max_stepLevel` requiring only `0 < t_max`. -/
+theorem telescoping_max_stepLevel_of_pos
+    {τ t_bar t_max : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1) (ht_bar : 0 < t_bar)
+    (ht_max : 0 < t_max)
+    {T : ℕ → ℝ} {S : ℕ → Prop} [DecidablePred S] {m : ℕ}
+    (hT_pos : ∀ k < m, 0 < T k)
+    (hT_succ : ∀ k < m, T (k + 1) = if S k then min t_max (τ⁻¹ * T k) else τ * T k) :
+    (((Finset.range m).filter (fun k ↦ ¬ S k ∧ t_bar < T k)).card : ℤ) ≤
+      max 0 (stepLevel τ t_bar (T 0)) +
+        (((Finset.range m).filter (fun k ↦ S k)).card : ℤ) := by
+  classical
+  have hstep : ∀ k ∈ Finset.range m,
+      max 0 (stepLevel τ t_bar (T (k + 1))) - max 0 (stepLevel τ t_bar (T k)) ≤
+        (if S k then (1 : ℤ) else 0) - (if ¬ S k ∧ t_bar < T k then 1 else 0) := by
+    intro k hk
+    have hkm : k < m := Finset.mem_range.mp hk
+    have hTk : 0 < T k := hT_pos k hkm
+    have hsucc := hT_succ k hkm
+    by_cases hSk : S k
+    · simp only [hSk, ↓reduceIte] at hsucc
+      have hT1_pos : 0 < T (k + 1) := by
+        rw [hsucc]; exact lt_min ht_max (mul_pos (inv_pos.mpr hτ0) hTk)
+      have hle_inv : T (k + 1) ≤ τ⁻¹ * T k := by rw [hsucc]; exact min_le_right _ _
+      have hw_le : stepLevel τ t_bar (T (k + 1)) ≤ stepLevel τ t_bar (T k) + 1 :=
+        (stepLevel_mono hτ0 hτ1 ht_bar hT1_pos hle_inv).trans_eq
+          (stepLevel_mul_inv hτ0 hτ1 ht_bar hTk)
+      simp only [hSk, ↓reduceIte, not_true_eq_false, false_and, sub_zero]
+      omega
+    · simp only [hSk, ↓reduceIte] at hsucc
+      have hw_eq : stepLevel τ t_bar (T (k + 1)) = stepLevel τ t_bar (T k) - 1 := by
+        rw [hsucc]; exact stepLevel_mul hτ0 hτ1 ht_bar hTk
+      by_cases hgt : t_bar < T k
+      · have h1 : 1 ≤ stepLevel τ t_bar (T k) :=
+          (one_le_stepLevel_iff hτ0 hτ1 ht_bar hTk).mpr hgt
+        have hcond : ¬ S k ∧ t_bar < T k := ⟨hSk, hgt⟩
+        simp only [hSk, ↓reduceIte, hcond]
+        omega
+      · have hle0 : stepLevel τ t_bar (T k) ≤ 0 :=
+          (stepLevel_le_zero_iff hτ0 hτ1 ht_bar hTk).mpr (not_lt.mp hgt)
+        have hle1 : stepLevel τ t_bar (T (k + 1)) ≤ 0 := by omega
+        simp only [hSk, ↓reduceIte, hgt, and_false, max_eq_left hle0, max_eq_left hle1, sub_self,
+          le_refl]
+  have hsum := Finset.sum_le_sum hstep
+  rw [Finset.sum_range_sub (fun k ↦ max 0 (stepLevel τ t_bar (T k))) m,
+    Finset.sum_sub_distrib] at hsum
+  simp only [Finset.sum_boole] at hsum
+  have hnonneg : (0 : ℤ) ≤ max 0 (stepLevel τ t_bar (T m)) := le_max_left _ _
+  linarith
+
 private def OnStepGrid (τ t_bar t : ℝ) : Prop :=
   ∃ j : ℤ, t = τ⁻¹ ^ j * t_bar
 
@@ -575,6 +624,115 @@ theorem telescoping_min_stepLevel
     omega
   linarith
 
+private lemma stepLevel_le_neg_one_iff {τ t_bar t : ℝ}
+    (hτ0 : 0 < τ) (hτ1 : τ < 1) (ht_bar : 0 < t_bar) (ht : 0 < t) :
+    stepLevel τ t_bar t ≤ -1 ↔ t ≤ τ * t_bar := by
+  have hmul := stepLevel_mul_inv hτ0 hτ1 ht_bar ht
+  have hle := stepLevel_le_zero_iff hτ0 hτ1 ht_bar (mul_pos (inv_pos.mpr hτ0) ht)
+  rw [hmul] at hle
+  constructor
+  · intro h
+    have h1 : τ⁻¹ * t ≤ t_bar := hle.mp (by omega)
+    have h2 := mul_le_mul_of_nonneg_left h1 hτ0.le
+    rwa [← mul_assoc, mul_inv_cancel₀ hτ0.ne', one_mul] at h2
+  · intro h
+    have h1 : τ⁻¹ * t ≤ t_bar := by
+      have h2 := mul_le_mul_of_nonneg_left h (inv_nonneg.mpr hτ0.le)
+      rwa [← mul_assoc, inv_mul_cancel₀ hτ0.ne', one_mul] at h2
+    have h2 := hle.mpr h1
+    omega
+
+/-- Vanishing of `max 0 (-stepLevel τ t_bar t)` whenever `τ * t_bar < t` (in particular for
+`t_bar ≤ t`). -/
+theorem max_neg_stepLevel_eq_zero_of_mul_lt {τ t_bar t : ℝ}
+    (hτ0 : 0 < τ) (hτ1 : τ < 1) (ht_bar : 0 < t_bar) (hlt : τ * t_bar < t) :
+    max 0 (-stepLevel τ t_bar t) = 0 := by
+  have ht : 0 < t := lt_trans (mul_pos hτ0 ht_bar) hlt
+  have hnot : ¬ stepLevel τ t_bar t ≤ -1 := by
+    rw [stepLevel_le_neg_one_iff hτ0 hτ1 ht_bar ht]
+    exact not_le.mpr hlt
+  have h0 : 0 ≤ stepLevel τ t_bar t := by omega
+  omega
+
+/-- Grid-free telescoping lower potential bound over `m` steps requiring only `t_bar ≤ t_max`:
+`#{k < m | S k ∧ T k ≤ τ * t_bar} - #{k < m | ¬ S k ∧ T k ≤ t_bar} ≤
+max 0 (-stepLevel τ t_bar (T 0))`. -/
+theorem telescoping_min_stepLevel_gridfree
+    {τ t_bar t_max : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1) (ht_bar : 0 < t_bar)
+    (ht_bar_le_max : t_bar ≤ t_max)
+    {T : ℕ → ℝ} {S : ℕ → Prop} [DecidablePred S] {m : ℕ}
+    (hT_pos : ∀ k < m, 0 < T k)
+    (hT_succ : ∀ k < m, T (k + 1) = if S k then min t_max (τ⁻¹ * T k) else τ * T k) :
+    (((Finset.range m).filter (fun k ↦ S k ∧ T k ≤ τ * t_bar)).card : ℤ) -
+      (((Finset.range m).filter (fun k ↦ ¬ S k ∧ T k ≤ t_bar)).card : ℤ) ≤
+      max 0 (-stepLevel τ t_bar (T 0)) := by
+  classical
+  have hstep : ∀ k ∈ Finset.range m,
+      (if S k ∧ T k ≤ τ * t_bar then (1 : ℤ) else 0) -
+        (if ¬ S k ∧ T k ≤ t_bar then 1 else 0) ≤
+        min 0 (stepLevel τ t_bar (T (k + 1))) - min 0 (stepLevel τ t_bar (T k)) := by
+    intro k hk
+    have hkm : k < m := Finset.mem_range.mp hk
+    have hTk : 0 < T k := hT_pos k hkm
+    have hsucc := hT_succ k hkm
+    by_cases hSk : S k
+    · simp only [hSk, ↓reduceIte] at hsucc
+      by_cases hle : T k ≤ τ * t_bar
+      · have hmul_le : τ⁻¹ * T k ≤ t_max := by
+          have h1 : τ⁻¹ * T k ≤ t_bar := by
+            have h2 := mul_le_mul_of_nonneg_left hle (inv_nonneg.mpr hτ0.le)
+            rwa [← mul_assoc, inv_mul_cancel₀ hτ0.ne', one_mul] at h2
+          exact h1.trans ht_bar_le_max
+        have hT1_eq : T (k + 1) = τ⁻¹ * T k := by rw [hsucc, min_eq_right hmul_le]
+        have hw_eq : stepLevel τ t_bar (T (k + 1)) = stepLevel τ t_bar (T k) + 1 := by
+          rw [hT1_eq]; exact stepLevel_mul_inv hτ0 hτ1 ht_bar hTk
+        have hle1 : stepLevel τ t_bar (T k) ≤ -1 :=
+          (stepLevel_le_neg_one_iff hτ0 hτ1 ht_bar hTk).mpr hle
+        have hcond : S k ∧ T k ≤ τ * t_bar := ⟨hSk, hle⟩
+        simp only [hcond, ↓reduceIte, not_true_eq_false, false_and]
+        omega
+      · have hgt : τ * t_bar < T k := not_le.mp hle
+        have hw0 : 0 ≤ stepLevel τ t_bar (T k) := by
+          have hnot : ¬ stepLevel τ t_bar (T k) ≤ -1 := by
+            rw [stepLevel_le_neg_one_iff hτ0 hτ1 ht_bar hTk]; exact hle
+          omega
+        have hT1_gt : τ * t_bar < T (k + 1) := by
+          rw [hsucc]
+          refine lt_min (lt_of_lt_of_le (by nlinarith) ht_bar_le_max) ?_
+          have h1 : T k < τ⁻¹ * T k :=
+            lt_mul_left hTk ((one_lt_inv₀ hτ0).mpr hτ1)
+          exact hgt.trans h1
+        have hw1 : 0 ≤ stepLevel τ t_bar (T (k + 1)) := by
+          have hT1_pos : 0 < T (k + 1) := lt_trans (mul_pos hτ0 ht_bar) hT1_gt
+          have hnot : ¬ stepLevel τ t_bar (T (k + 1)) ≤ -1 := by
+            rw [stepLevel_le_neg_one_iff hτ0 hτ1 ht_bar hT1_pos]; exact not_le.mpr hT1_gt
+          omega
+        simp only [hSk, hle, and_false, ↓reduceIte, not_true_eq_false, false_and,
+          min_eq_left hw0, min_eq_left hw1, sub_self, le_refl]
+    · simp only [hSk, ↓reduceIte] at hsucc
+      have hw_eq : stepLevel τ t_bar (T (k + 1)) = stepLevel τ t_bar (T k) - 1 := by
+        rw [hsucc]; exact stepLevel_mul hτ0 hτ1 ht_bar hTk
+      by_cases hle : T k ≤ t_bar
+      · have hle0 : stepLevel τ t_bar (T k) ≤ 0 :=
+          (stepLevel_le_zero_iff hτ0 hτ1 ht_bar hTk).mpr hle
+        have hle1 : stepLevel τ t_bar (T (k + 1)) ≤ 0 := by omega
+        have hcond2 : ¬ S k ∧ T k ≤ t_bar := ⟨hSk, hle⟩
+        rw [min_eq_right hle0, min_eq_right hle1, hw_eq]
+        simp [hSk, hcond2]
+      · have hgt : t_bar < T k := not_le.mp hle
+        have h1 : 1 ≤ stepLevel τ t_bar (T k) :=
+          (one_le_stepLevel_iff hτ0 hτ1 ht_bar hTk).mpr hgt
+        have hw1 : 0 ≤ stepLevel τ t_bar (T (k + 1)) := by omega
+        simp only [hSk, false_and, ↓reduceIte, hle, and_false,
+          min_eq_left (by omega : 0 ≤ stepLevel τ t_bar (T k)), min_eq_left hw1, sub_self, le_refl]
+  have hsum := Finset.sum_le_sum hstep
+  rw [Finset.sum_range_sub (fun k ↦ min 0 (stepLevel τ t_bar (T k))) m,
+    Finset.sum_sub_distrib] at hsum
+  simp only [Finset.sum_boole] at hsum
+  have hnonpos : min 0 (stepLevel τ t_bar (T m)) ≤ 0 := min_le_left _ _
+  have hmax : -min 0 (stepLevel τ t_bar (T 0)) ≤ max 0 (-stepLevel τ t_bar (T 0)) := by omega
+  linarith
+
 end StepSizePotentials
 
 section TruncatedStoppingTime
@@ -684,6 +842,47 @@ theorem integral_toNat_le_of_lintegral_toENNReal_le
     exact h0
   exact ⟨hint, hint_eq ▸
     (ENNReal.toReal_mono ENNReal.ofReal_ne_top hG_le).trans_eq (ENNReal.toReal_ofReal hC)⟩
+
+/-- A `ℕ∞`-valued random variable `N` is measurable whenever every `{ω | (k : ℕ∞) < N ω}` is
+`ℱ k`-measurable. -/
+theorem measurable_of_lt_sets {Ω : Type*} [mΩ : MeasurableSpace Ω]
+    {ℱ : Filtration ℕ mΩ} {N : Ω → ℕ∞}
+    (hN_stop : ∀ k : ℕ, MeasurableSet[ℱ k] {ω | (k : ℕ∞) < N ω}) : Measurable N := by
+  have hmΩ : ∀ k : ℕ, MeasurableSet {ω | (k : ℕ∞) < N ω} := fun k ↦ ℱ.le k _ (hN_stop k)
+  have hsing : ∀ y : ℕ∞, MeasurableSet (N ⁻¹' {y}) := fun y ↦ by
+    cases y with
+    | top =>
+      have heq : N ⁻¹' {⊤} = ⋂ k : ℕ, {ω | (k : ℕ∞) < N ω} := by
+        ext ω; simp only [mem_preimage, mem_singleton_iff, mem_iInter, mem_ofPred_eq]
+        refine ⟨fun h k ↦ h ▸ ENat.natCast_lt_top k, fun h ↦ ?_⟩
+        cases hN : N ω with
+        | top => rfl
+        | coe m => exact absurd (h m) (by rw [hN]; exact lt_irrefl _)
+      exact heq ▸ MeasurableSet.iInter hmΩ
+    | coe k =>
+      cases k with
+      | zero =>
+        have heq : N ⁻¹' {(0 : ℕ∞)} = {ω | (0 : ℕ∞) < N ω}ᶜ := by
+          ext ω; simp [pos_iff_ne_zero]
+        exact heq ▸ (hmΩ 0).compl
+      | succ k =>
+        have heq : N ⁻¹' {((k + 1 : ℕ) : ℕ∞)} =
+            {ω | (k : ℕ∞) < N ω} ∩ {ω | ((k + 1 : ℕ) : ℕ∞) < N ω}ᶜ := by
+          ext ω
+          simp only [mem_preimage, mem_singleton_iff, mem_inter_iff, mem_compl_iff, mem_ofPred_eq,
+            not_lt]
+          constructor
+          · intro h; rw [h]; exact ⟨Nat.cast_lt.mpr (Nat.lt_succ_self k), le_rfl⟩
+          · rintro ⟨h1, h2⟩
+            cases hN : N ω with
+            | top => simp [hN] at h2
+            | coe m =>
+              rw [hN, Nat.cast_lt] at h1; rw [hN, Nat.cast_le] at h2
+              rw [show m = k + 1 by omega]
+        exact heq ▸ (hmΩ k).inter (hmΩ (k + 1)).compl
+  intro s _
+  rw [show N ⁻¹' s = ⋃ y ∈ s, N ⁻¹' {y} by ext ω; simp]
+  exact MeasurableSet.biUnion (Set.to_countable s) fun y _ ↦ hsing y
 
 end TruncatedStoppingTime
 

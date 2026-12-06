@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,30 +17,32 @@ public import Papers.arxiv_2210_12812.MonotoneGamesCore
 /-!
 # Unregularized $\varepsilon$-NE, Proximal Point, Extragradient, and Linear FA for Monotone Games
 
-Formalization of Corollary 5.3 and Appendices D.4–D.7 of Pattathil, Zhang, and Ozdaglar,
+Formalization of Corollary 5.5 and Appendices D.4–D.7 of Pattathil, Zhang, and Ozdaglar,
 *Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with Parameter Convergence*
-(`arXiv:2210.12812`):
+(`arXiv:2210.12812v1`):
 
-* **Unregularized $\varepsilon$-Nash equilibrium guarantee** (`Corollary 5.3`, Appendix D.4):
-  direct unilateral-gap decomposition around the
-  regularized Nash equilibrium avoiding any non-Lipschitzness of Shannon entropy at the simplex
-  boundary, yielding both per-player $\varepsilon$-NE and Nikaido–Isoda duality-gap bounds.
-* **Proximal Point NPG** (`Algorithm \ref{alg:pp_monotone}` and `Theorem \ref{prop:pp_conv_mono}`,
-  Appendix D.5): existence and uniqueness of every implicit proximal step for all $\eta \ge 0$, and
+* **Unregularized $\varepsilon$-Nash equilibrium guarantee** (Corollary 5.5, `General_Monotone.tex`
+  lines 160–172, Appendix D.4): direct unilateral-gap decomposition around the regularized Nash
+  equilibrium using only Assumption 5.1 (`IsPseudoGradientOn`, `IsMonotonePseudoGrad`,
+  `IsSmoothPseudoGrad`) and avoiding both the non-Lipschitzness of Shannon entropy at the simplex
+  boundary and any unstated Lipschitz assumption on `f_i` across opponents' strategies `g_{-i}`.
+* **Proximal Point NPG** (Algorithm 4 / Theorem D.6, `Appendix.tex` lines 1021–1044):
+  existence and uniqueness of every implicit proximal step for all $\eta \ge 0$, and
   linear KL and parameter convergence for all $0 < \eta\tau < 1$.
-* **Extragradient NPG** (`Algorithm \ref{alg:eg_monotone}` and `Theorem \ref{thm:eg_conv_mono}`,
-  Appendix D.6): linear KL and parameter convergence across the full stepsize range
+* **Extragradient NPG** (Algorithm 5 / Theorem D.7, `Appendix.tex` lines 1158–1190):
+  linear KL and parameter convergence across the full stepsize range
   $0 < \eta < 1 / (2 N L + \tau)$.
-* **Log-linear function approximation** (`Lemma \ref{lemma:func_approx_monotone}` and the FA
-  Monotone Corollary, Appendix D.7): equivalence via the orthogonal projection matrix $\Psi$,
-  existence and uniqueness of the finite-parameter regularized in-class NE, linear policy and
-  parameter convergence of FA Optimistic NPG with explicit feature-matrix left-inverse norm factor,
-  and small-$\tau$ convergence to an unregularized $\varepsilon$-in-class NE.
+* **Log-linear function approximation** (Lemma D.8 and Corollary D.9, `Appendix.tex` lines
+  1263–1282): equivalence via the orthogonal projection matrix $\Psi$, existence and uniqueness of
+  the finite-parameter regularized in-class NE, linear policy and parameter convergence of FA
+  Optimistic NPG with explicit feature-matrix left-inverse norm factor, and small-$\tau$
+  convergence to an unregularized $\varepsilon$-in-class NE.
 
 ## Main declarations
 
-* `IsLipschitzCosts`, `unilateral_gap_le_of_regNE`, `nikaidoIsodaRegretOn_le_of_regNE`,
-  `cor_small_tau_N_player`: unregularized $\varepsilon$-NE and duality-gap guarantees.
+* `nikaidoIsodaRegretOn_le_of_regNE_of_smooth`, `IsLipschitzCosts`, `unilateral_gap_le_of_regNE`,
+  `nikaidoIsodaRegretOn_le_of_regNE`, `cor_small_tau_N_player`: unregularized $\varepsilon$-NE and
+  duality-gap guarantees.
 * `IsPPMonotoneTrajectory`, `existsUnique_ppMonotoneStep`, `exists_isPPMonotoneTrajectory`,
   `prop_pp_conv_mono`: Proximal Point NPG well-posedness and linear convergence.
 * `egMonotonePair`, `egMonotoneTheta`, `egMonotoneThetaBar`, `egMonotonePolicy`,
@@ -53,42 +55,68 @@ Formalization of Corollary 5.3 and Appendices D.4–D.7 of Pattathil, Zhang, and
 
 ## Source correspondence
 
-`General_Monotone.tex` and
-`Appendix.tex` (`\label{alg:pp_monotone}`, and FA Monotone Corollary in Appendix D.7).
+`General_Monotone.tex` (Corollary 5.5) and `Appendix.tex` (Appendices D.4–D.7).
 
 ## Formalization Notes
 
-* In `Theorem \ref{prop:pp_conv_mono}` and `Theorem \ref{thm:eg_conv_mono}` (`Appendix.tex` lines
-  1040 and 1187), `V_0` prints `‖θ^t - θ⋆‖²` in place of `‖θ^0 - θ⋆‖²`; `prop_pp_conv_mono` and
-  `thm_eg_conv_mono` prove the mathematically valid bound with `θ^0`.
-* In `Lemma \ref{lemma:func_approx_monotone}` (`Appendix.tex` line 1265), a finite-parameter
-  unregularized in-class NE (`τ = 0`) need not exist when every equilibrium lies on the simplex
-  boundary; `lemma_func_approx_monotone` proves finite-parameter existence for `τ > 0` while
-  `exists_faPolicySpaceNE_unreg` proves policy-space existence in `\tilde{\Delta}^N` for `τ = 0`.
+* In Corollary 5.5 (`Appendix.tex` lines 992–994), the proof asserts that `f_i^τ` is Lipschitz on
+  `Δ^N` because it is continuous on a compact domain; this fails for `-τ H` near the simplex
+  boundary, and Assumption 5.1 (`General_Monotone.tex` lines 16–24) only bounds the partial
+  gradients `F_i = ∂f_i/∂g_i` without implying Lipschitzness of `f_i` in `g_{-i}`.
+  `unilateral_gap_le_of_regNE_of_smooth`, `cor_small_tau_N_player`, and `cor_fa_small_tau_N_player`
+  avoid both gaps via a cross-player difference / mean-value decomposition using only
+  Assumption 5.1.
+* In Theorem D.6 and Theorem D.7 (`Appendix.tex` lines 1040 and 1187), `V_0` prints
+  `‖θ^t - θ⋆‖²` in place of `‖θ^0 - θ⋆‖²`; `prop_pp_conv_mono` and `thm_eg_conv_mono` prove the
+  mathematically valid bound with `θ^0`.
+* In Lemma D.8 (`Appendix.tex` line 1265), a finite-parameter unregularized in-class NE (`τ = 0`)
+  need not exist when every equilibrium lies on the simplex boundary; `lemma_func_approx_monotone`
+  proves finite-parameter existence for `τ > 0` while `exists_faPolicySpaceNE_unreg` proves
+  policy-space existence in `\tilde{\Delta}^N` for `τ = 0`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology ProbabilityTheory InformationTheory GameTheory
 open scoped BigOperators Matrix
 
 namespace Papers.arxiv_2210_12812
 
-/-! ### 1. Corollary `cor:small_tau_N_player`: unregularized `ε`-NE and duality gap -/
+/-! ### 1. Corollary 5.5 (`General_Monotone.tex:160–172`): unregularized `ε`-NE and duality gap -/
 
 section SmallTau
 variable {ι A : Type*} [Fintype ι] [Fintype A]
 
+/-- Aggregate Nikaido–Isoda duality gap bound (`Appendix.tex`, eqs. (D.54)–(D.55)) around a
+regularized Nash equilibrium using only `IsPseudoGradientOn` and `IsSmoothPseudoGrad`. -/
+theorem nikaidoIsodaRegretOn_le_of_regNE_of_smooth [Nonempty A] [DecidableEq ι]
+    {f : ι → (ι → A → ℝ) → ℝ} {F : (ι → A → ℝ) → (ι → A → ℝ)} {L τ : ℝ}
+    (hL : 0 ≤ L) (hτ : 0 ≤ τ)
+    (hgrad : IsPseudoGradientOn f F) (hsmooth : IsSmoothPseudoGrad L F)
+    {zStar z : ι → A → ℝ} (hne : IsMonotoneGameNE (entrRegCost f τ) zStar)
+    (hz : IsProfileProbDist z) (hsupp : ∀ i a, z i a = 0 → zStar i a = 0) :
+    GameTheory.nikaidoIsodaRegretOn (fun _ ↦ {p : A → ℝ | IsProbDist p}) (fun i w ↦ -f i w) z ≤
+      (Fintype.card ι : ℝ) *
+        (monotoneGradBound F L * Real.sqrt (2 * profileKL zStar z) +
+          τ * Real.log (Fintype.card A)) := by
+  rw [GameTheory.nikaidoIsodaRegretOn_def]
+  refine csSup_le ⟨GameTheory.nikaidoIsoda (fun i w ↦ -f i w) z z, z, fun i _ ↦ hz i, rfl⟩ ?_
+  rintro _ ⟨y, hy, rfl⟩
+  simp only [GameTheory.nikaidoIsoda_apply]
+  refine (Finset.sum_le_sum fun i _ ↦ ?_).trans_eq <| by
+    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  simpa [sub_neg_eq_add, add_comm (-f i _), sub_eq_add_neg] using
+    unilateral_gap_le_of_regNE_of_smooth hL hτ hgrad hsmooth hne hz hsupp i (hy i trivial)
+
 /-- Each player's cost `f_i` is `M`-Lipschitz on the product simplex `Δ^N` with respect to the
 product Euclidean distance `√(profileL2NormSq (z - z'))`. -/
-def IsLipschitzCosts (M : ℝ) (f : ι → (ι → A → ℝ) → ℝ) : Prop :=
+@[expose] def IsLipschitzCosts (M : ℝ) (f : ι → (ι → A → ℝ) → ℝ) : Prop :=
   ∀ i z z', IsProfileProbDist z → IsProfileProbDist z' →
     |f i z - f i z'| ≤ M * Real.sqrt (profileL2NormSq (z - z'))
 
-/-- **Direct unilateral deviation bound around a regularized NE**: for any `z⋆` solving the
-`τ`-regularized game and any `z ∈ Δ^N` whose support covers `z⋆`, every player's unregularized
-unilateral regret is bounded by `2 M √(2 KL(z⋆ ‖ z)) + τ log |A|` (avoiding any Lipschitz claim on
-Shannon entropy). -/
+/-- **Direct unilateral deviation bound around a regularized NE** under an explicit Lipschitz
+cost hypothesis `IsLipschitzCosts M f`: every player's unregularized unilateral regret is bounded
+by `2 M √(2 KL(z⋆ ‖ z)) + τ log |A|` (avoiding any Lipschitz claim on Shannon entropy). -/
 theorem unilateral_gap_le_of_regNE [DecidableEq ι]
     {f : ι → (ι → A → ℝ) → ℝ} {M τ : ℝ} (hM : 0 ≤ M) (hτ : 0 ≤ τ)
     (hlip : IsLipschitzCosts M f) {zStar z : ι → A → ℝ}
@@ -100,20 +128,13 @@ theorem unilateral_gap_le_of_regNE [DecidableEq ι]
   have hpin : profileL2NormSq (zStar - z) ≤ 2 * profileKL zStar z := by
     rw [profileL2NormSq_sub_eq_sum_l2Dist_sq]
     exact sum_l2Dist_sq_le_two_mul_profileKL hzStar hz hsupp
-  have h1 : f i z - f i zStar ≤ M * Real.sqrt (2 * profileKL zStar z) := by
-    calc f i z - f i zStar
-        ≤ |f i z - f i zStar| := le_abs_self _
-      _ ≤ M * Real.sqrt (profileL2NormSq (z - zStar)) := hlip i z zStar hz hzStar
-      _ = M * Real.sqrt (profileL2NormSq (zStar - z)) := by rw [profileL2NormSq_sub_comm]
-      _ ≤ M * Real.sqrt (2 * profileKL zStar z) :=
-          mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hpin) hM
+  have h1 : f i z - f i zStar ≤ M * Real.sqrt (2 * profileKL zStar z) :=
+    (le_abs_self _).trans ((hlip i z zStar hz hzStar).trans (by
+      rw [profileL2NormSq_sub_comm]; exact mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hpin) hM))
   have h2 : f i zStar - f i (Function.update zStar i g) ≤ τ * Real.log (Fintype.card A) := by
     have hopt := (isMonotoneGameNE_iff.mp hne).2 i g hg
     simp only [entrRegCost_apply, Function.update_self] at hopt
-    have hH_le : shannonEntropy (zStar i) ≤ Real.log (Fintype.card A) :=
-      shannonEntropy_le_log_card (hzStar i)
-    have hH_nn : 0 ≤ shannonEntropy g := shannonEntropy_nonneg hg
-    nlinarith
+    nlinarith [shannonEntropy_le_log_card (hzStar i), shannonEntropy_nonneg hg]
   have hupd_prob : ∀ w, IsProfileProbDist w → IsProfileProbDist (Function.update w i g) :=
     fun w hw j ↦ by
       by_cases hji : j = i
@@ -121,17 +142,14 @@ theorem unilateral_gap_le_of_regNE [DecidableEq ι]
       · simpa [Function.update_of_ne hji] using hw j
   have hnorm_upd : profileL2NormSq (Function.update zStar i g - Function.update z i g) ≤
       profileL2NormSq (zStar - z) := Finset.sum_le_sum fun j _ ↦ by
-    by_cases hji : j = i
-    · subst hji; simp [l2NormSq_nonneg]
-    · simp [Function.update_of_ne hji]
+    by_cases hji : j = i <;> [subst hji; skip] <;> simp [Function.update_of_ne, *, l2NormSq_nonneg]
   have h3 : f i (Function.update zStar i g) - f i (Function.update z i g) ≤
       M * Real.sqrt (2 * profileKL zStar z) :=
     (le_abs_self _).trans ((hlip i _ _ (hupd_prob zStar hzStar) (hupd_prob z hz)).trans
       (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (hnorm_upd.trans hpin)) hM))
   linarith
 
-/-- Aggregate Nikaido–Isoda duality gap bound (`Appendix.tex`, eq. `\eqref{eq:ineq_1_DG}`–
-`\eqref{eq:ineq_2_DG}`) around a regularized Nash equilibrium. -/
+/-- Aggregate Nikaido–Isoda duality gap bound under an explicit Lipschitz cost hypothesis. -/
 theorem nikaidoIsodaRegretOn_le_of_regNE [DecidableEq ι]
     {f : ι → (ι → A → ℝ) → ℝ} {M τ : ℝ} (hM : 0 ≤ M) (hτ : 0 ≤ τ)
     (hlip : IsLipschitzCosts M f) {zStar z : ι → A → ℝ}
@@ -144,41 +162,39 @@ theorem nikaidoIsodaRegretOn_le_of_regNE [DecidableEq ι]
   refine csSup_le ⟨GameTheory.nikaidoIsoda (fun i w ↦ -f i w) z z, z, fun i _ ↦ hz i, rfl⟩ ?_
   rintro _ ⟨y, hy, rfl⟩
   simp only [GameTheory.nikaidoIsoda_apply]
-  calc ∑ i : ι, (-f i (Function.update z i (y i)) - -f i z)
-      = ∑ i : ι, (f i z - f i (Function.update z i (y i))) :=
-        Finset.sum_congr rfl fun _ _ ↦ by ring
-    _ ≤ ∑ _i : ι, (2 * M * Real.sqrt (2 * profileKL zStar z) + τ * Real.log (Fintype.card A)) :=
-        Finset.sum_le_sum fun i _ ↦
-          unilateral_gap_le_of_regNE hM hτ hlip hne hz hsupp i (hy i trivial)
-    _ = (Fintype.card ι : ℝ) *
-          (2 * M * Real.sqrt (2 * profileKL zStar z) + τ * Real.log (Fintype.card A)) := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  refine (Finset.sum_le_sum fun i _ ↦ ?_).trans_eq <| by
+    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  simpa [sub_neg_eq_add, add_comm (-f i _), sub_eq_add_neg] using
+    unilateral_gap_le_of_regNE hM hτ hlip hne hz hsupp i (hy i trivial)
 
-/-- **Corollary `cor:small_tau_N_player`** (`General_Monotone.tex`, Corollary 5.3):
-running Optimistic NPG (`alg:ogda_monotone`) from `θ_0 = 0` with regularization parameter
-`τ = ε / (4 N log |A|)` for `T ≥ (1 / (η τ)) log (32 M² N log |A| / ε²)` iterations (i.e.
-`T = O((N log |A| / (η ε)) log(1 / ε))`) produces an `ε`-Nash equilibrium (and `ε`-in-class NE)
-of the unregularized game `\eqref{eq:N-payer_monotone_game_unreg}`. -/
+/-- **Corollary 5.5** (`General_Monotone.tex`, lines 160–172):
+running Optimistic NPG (Algorithm 3) from `θ_0 = 0` with regularization parameter
+`τ = ε / (4 N log |A|)` for `T ≥ (1 / (η τ)) log (8 (monotoneGradBound F L)² N log |A| / ε²)`
+iterations (i.e. `T = O((N log |A| / (η ε)) log(1 / ε))`) produces an `ε`-Nash equilibrium (and
+`ε`-in-class NE) of the unregularized game (`General_Monotone.tex` eq. (5.1)), using only
+Assumption 5.1 (`IsPseudoGradientOn`, `IsMonotonePseudoGrad`, `IsSmoothPseudoGrad`). -/
 theorem cor_small_tau_N_player [Nonempty ι] [Nontrivial A] [DecidableEq ι]
-    {f : ι → (ι → A → ℝ) → ℝ} {F : (ι → A → ℝ) → (ι → A → ℝ)} {L M ε η : ℝ}
-    (hL : 0 ≤ L) (hM : 0 < M) (hε : 0 < ε)
+    {f : ι → (ι → A → ℝ) → ℝ} {F : (ι → A → ℝ) → (ι → A → ℝ)} {L ε η : ℝ}
+    (hL : 0 ≤ L) (hε : 0 < ε)
     (hgrad : IsPseudoGradientOn f F) (hmono : IsMonotonePseudoGrad F)
-    (hsmooth : IsSmoothPseudoGrad L F) (hlip : IsLipschitzCosts M f)
+    (hsmooth : IsSmoothPseudoGrad L F)
     (hη : 0 < η)
     (hstep_sz : η < 1 / (2 * ((Fintype.card ι : ℝ) + 4) * L +
       2 * (ε / (4 * (Fintype.card ι : ℝ) * Real.log (Fintype.card A)))))
     {T : ℕ}
     (hT : (1 / (η * (ε / (4 * (Fintype.card ι : ℝ) * Real.log (Fintype.card A))))) *
-        Real.log (32 * M ^ 2 * (Fintype.card ι : ℝ) * Real.log (Fintype.card A) / ε ^ 2) ≤
+        Real.log (8 * (monotoneGradBound F L) ^ 2 * (Fintype.card ι : ℝ) *
+          Real.log (Fintype.card A) / ε ^ 2) ≤
       (T : ℝ)) :
     let τ := ε / (4 * (Fintype.card ι : ℝ) * Real.log (Fintype.card A))
     IsMonotoneGameEpsNE f ε (ogdaMonotonePolicy F η τ 0 0 T) ∧
       IsInClassEpsNE f (fun _ ↦ softmax) ε (ogdaMonotoneTheta F η τ 0 0 T) := by
   intro τ
+  set B : ℝ := monotoneGradBound F L
+  have hB : 0 < B := monotoneGradBound_pos F hL
   set N : ℝ := (Fintype.card ι : ℝ)
   set logA : ℝ := Real.log (Fintype.card A)
-  have hN_ge : (1 : ℝ) ≤ N := Nat.one_le_cast.mpr Fintype.card_pos
-  have hN_pos : 0 < N := by linarith
+  have hN_pos : 0 < N := Nat.cast_pos.mpr Fintype.card_pos
   have hlogA_pos : 0 < logA := Real.log_pos (Nat.one_lt_cast.mpr Fintype.one_lt_card)
   have hτ_pos : 0 < τ := by dsimp only [τ]; positivity
   obtain ⟨zStar, hne_reg, hsm, -, -⟩ :=
@@ -189,65 +205,54 @@ theorem cor_small_tau_N_player [Nonempty ι] [Nontrivial A] [DecidableEq ι]
     have hz0 : ogdaMonotonePolicy F η τ 0 0 0 = fun _ _ ↦ (Fintype.card A : ℝ)⁻¹ := by
       ext i a; simp [ogdaMonotonePolicy_apply]
     rw [hz0, profileKL_def]
-    calc ∑ i : ι, discreteKLDiv (zStar i) (fun _ ↦ (Fintype.card A : ℝ)⁻¹)
-        ≤ ∑ _i : ι, logA :=
-          Finset.sum_le_sum fun i _ ↦ discreteKLDiv_uniform_right_le (hzStar i)
-      _ = N * logA := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    exact (Finset.sum_le_sum fun i _ ↦ discreteKLDiv_uniform_right_le (hzStar i)).trans_eq <| by
+      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   have hητ_pos : 0 < η * τ := mul_pos hη hτ_pos
-  have hdenom_pos : 0 < 2 * (N + 4) * L + 2 * τ := by nlinarith
   have hητ_lt1 : η * τ < 1 := by
-    have h1 := (lt_div_iff₀ hdenom_pos).mp hstep_sz
+    have h1 := (lt_div_iff₀ (show 0 < 2 * (N + 4) * L + 2 * τ by nlinarith)).mp hstep_sz
     nlinarith [mul_nonneg hη.le hL]
   have hpow_le : (1 - η * τ) ^ T ≤ Real.exp (-(η * τ * (T : ℝ))) := by
-    have h1 : 1 - η * τ ≤ Real.exp (-(η * τ)) := by
-      linarith [Real.add_one_le_exp (-(η * τ))]
-    calc (1 - η * τ) ^ T ≤ Real.exp (-(η * τ)) ^ T := pow_le_pow_left₀ (by linarith) h1 T
-      _ = Real.exp ((T : ℝ) * -(η * τ)) := (Real.exp_nat_mul _ T).symm
-      _ = Real.exp (-(η * τ * (T : ℝ))) := by ring_nf
-  have harg_pos : 0 < 32 * M ^ 2 * N * logA / ε ^ 2 := by positivity
-  have hexp_le : Real.exp (-(η * τ * (T : ℝ))) ≤ ε ^ 2 / (32 * M ^ 2 * N * logA) := by
-    have hmul : Real.log (32 * M ^ 2 * N * logA / ε ^ 2) ≤ η * τ * (T : ℝ) := by
+    calc (1 - η * τ) ^ T ≤ Real.exp (-(η * τ)) ^ T :=
+          pow_le_pow_left₀ (by linarith) (by linarith [Real.add_one_le_exp (-(η * τ))]) T
+      _ = Real.exp (-(η * τ * (T : ℝ))) := by rw [← Real.exp_nat_mul]; ring_nf
+  have harg_pos : 0 < 8 * B ^ 2 * N * logA / ε ^ 2 := by positivity
+  have hexp_le : Real.exp (-(η * τ * (T : ℝ))) ≤ ε ^ 2 / (8 * B ^ 2 * N * logA) := by
+    have hmul : Real.log (8 * B ^ 2 * N * logA / ε ^ 2) ≤ η * τ * (T : ℝ) := by
       have h1 := mul_le_mul_of_nonneg_left hT hητ_pos.le
       rwa [one_div, ← mul_assoc, mul_inv_cancel₀ hητ_pos.ne', one_mul] at h1
-    calc Real.exp (-(η * τ * (T : ℝ)))
-        ≤ Real.exp (-Real.log (32 * M ^ 2 * N * logA / ε ^ 2)) :=
+    calc Real.exp (-(η * τ * (T : ℝ))) ≤ Real.exp (-Real.log (8 * B ^ 2 * N * logA / ε ^ 2)) :=
           Real.exp_le_exp.mpr (by linarith)
-      _ = (Real.exp (Real.log (32 * M ^ 2 * N * logA / ε ^ 2)))⁻¹ := Real.exp_neg _
-      _ = (32 * M ^ 2 * N * logA / ε ^ 2)⁻¹ := by rw [Real.exp_log harg_pos]
-      _ = ε ^ 2 / (32 * M ^ 2 * N * logA) := inv_div _ _
-  have hklT_le : profileKL zStar (ogdaMonotonePolicy F η τ 0 0 T) ≤ ε ^ 2 / (32 * M ^ 2) := by
+      _ = ε ^ 2 / (8 * B ^ 2 * N * logA) := by
+          rw [Real.exp_neg, Real.exp_log harg_pos, inv_div]
+  have hklT_le : profileKL zStar (ogdaMonotonePolicy F η τ 0 0 T) ≤ ε ^ 2 / (8 * B ^ 2) :=
     calc profileKL zStar (ogdaMonotonePolicy F η τ 0 0 T)
         ≤ (1 - η * τ) ^ T * profileKL zStar (ogdaMonotonePolicy F η τ 0 0 0) := hkl_dec
-      _ ≤ Real.exp (-(η * τ * (T : ℝ))) * (N * logA) :=
-          mul_le_mul hpow_le hkl0_le
-            (profileKL_nonneg_softmax hzStar (ogdaMonotoneTheta F η τ 0 0 0)) (Real.exp_pos _).le
-      _ ≤ (ε ^ 2 / (32 * M ^ 2 * N * logA)) * (N * logA) :=
+      _ ≤ Real.exp (-(η * τ * (T : ℝ))) * (N * logA) := mul_le_mul hpow_le hkl0_le
+          (profileKL_nonneg_softmax hzStar (ogdaMonotoneTheta F η τ 0 0 0)) (Real.exp_pos _).le
+      _ ≤ (ε ^ 2 / (8 * B ^ 2 * N * logA)) * (N * logA) :=
           mul_le_mul_of_nonneg_right hexp_le (mul_nonneg hN_pos.le hlogA_pos.le)
-      _ = ε ^ 2 / (32 * M ^ 2) := by field_simp [hM.ne', hN_pos.ne', hlogA_pos.ne']
-  have hsqrt_le : 2 * M * Real.sqrt (2 * profileKL zStar (ogdaMonotonePolicy F η τ 0 0 T)) ≤
-      ε / 2 := by
-    have hrad : 2 * profileKL zStar (ogdaMonotonePolicy F η τ 0 0 T) ≤ (ε / (4 * M)) ^ 2 := by
-      have : (ε / (4 * M)) ^ 2 = 2 * (ε ^ 2 / (32 * M ^ 2)) := by field_simp [hM.ne']; ring
-      linarith
-    have hs : Real.sqrt (2 * profileKL zStar (ogdaMonotonePolicy F η τ 0 0 T)) ≤ ε / (4 * M) :=
-      (Real.sqrt_le_sqrt hrad).trans_eq (Real.sqrt_sq (by positivity))
-    calc 2 * M * Real.sqrt (2 * profileKL zStar (ogdaMonotonePolicy F η τ 0 0 T))
-        ≤ 2 * M * (ε / (4 * M)) := mul_le_mul_of_nonneg_left hs (by positivity)
-      _ = ε / 2 := by field_simp [hM.ne']; ring
+      _ = ε ^ 2 / (8 * B ^ 2) := by field_simp [hB.ne', hN_pos.ne', hlogA_pos.ne']
+  have hsqrt_le : B * Real.sqrt (2 * profileKL zStar (ogdaMonotonePolicy F η τ 0 0 T)) ≤ ε / 2 := by
+    have hs : Real.sqrt (2 * profileKL zStar (ogdaMonotonePolicy F η τ 0 0 T)) ≤ ε / (2 * B) :=
+      (Real.sqrt_le_sqrt (by
+        rw [show (ε / (2 * B)) ^ 2 = 2 * (ε ^ 2 / (8 * B ^ 2)) by field_simp [hB.ne']; ring]
+        linarith)).trans_eq (Real.sqrt_sq (by positivity))
+    exact (mul_le_mul_of_nonneg_left hs hB.le).trans_eq (by field_simp [hB.ne'])
   have hτ_term : τ * logA ≤ ε / 2 := by
-    have hlog_ne : Real.log (Fintype.card A) ≠ 0 := hlogA_pos.ne'
-    have hN_ne : (Fintype.card ι : ℝ) ≠ 0 := hN_pos.ne'
-    have heq : τ * logA = ε / (4 * N) := by dsimp only [τ, N, logA]; field_simp [hN_ne, hlog_ne]
+    have hlogA_ne : Real.log (Fintype.card A) ≠ 0 := hlogA_pos.ne'
+    have heq : τ * logA = ε / (4 * N) := by
+      dsimp only [τ, N, logA]; field_simp [hN_pos.ne', hlogA_ne]
+    have hN_ge : (1 : ℝ) ≤ N := Nat.one_le_cast.mpr Fintype.card_pos
     rw [heq, div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
   have hpolicy : IsMonotoneGameEpsNE f ε (ogdaMonotonePolicy F η τ 0 0 T) := by
     rw [isMonotoneGameEpsNE_iff]
     refine ⟨fun i ↦ isProbDist_softmax _, fun i g hg ↦ ?_⟩
-    have hgap := unilateral_gap_le_of_regNE hM.le hτ_pos.le hlip hne_reg
+    have hgap := unilateral_gap_le_of_regNE_of_smooth hL hτ_pos.le hgrad hsmooth hne_reg
       (z := ogdaMonotonePolicy F η τ 0 0 T) (fun j ↦ isProbDist_softmax _)
       (fun j a ha ↦ absurd ha (softmax_pos _ a).ne') i hg
     linarith
-  refine ⟨hpolicy, isInClassEpsNE_iff.mpr fun i θ_i ↦ ?_⟩
-  exact (isMonotoneGameEpsNE_iff.mp hpolicy).2 i (softmax θ_i) (isProbDist_softmax θ_i)
+  exact ⟨hpolicy, isInClassEpsNE_iff.mpr fun i θ_i ↦
+    (isMonotoneGameEpsNE_iff.mp hpolicy).2 i (softmax θ_i) (isProbDist_softmax θ_i)⟩
 
 end SmallTau
 
@@ -283,9 +288,9 @@ private lemma profile_param_decay_of_step {ι D : Type*} [Fintype ι] [Fintype D
 section ProximalPoint
 variable {ι A : Type*} [Fintype ι] [Fintype A] [Nonempty A]
 
-/-- Implicit Proximal Point NPG trajectory (`Appendix.tex`, Algorithm `\ref{alg:pp_monotone}`):
+/-- Implicit Proximal Point NPG trajectory (`Appendix.tex`, Algorithm 4):
 `θ_{t+1,i} = (1 - η τ) θ_{t,i} - η F(z_{t+1})_i` where `z_{t+1,j} = softmax (θ_{t+1,j})`. -/
-def IsPPMonotoneTrajectory (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
+@[expose] def IsPPMonotoneTrajectory (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
     (θ : ℕ → ι → A → ℝ) : Prop :=
   ∀ t i, θ (t + 1) i = (1 - η * τ) • θ t i - η • F (fun j ↦ softmax (θ (t + 1) j)) i
 
@@ -472,10 +477,10 @@ section Extragradient
 variable {ι A : Type*} [Fintype A]
 
 /-- Coupled parameter iterates `(θ_t, θ̄_t)` of Extragradient NPG (`Appendix.tex`, Algorithm
-`\ref{alg:eg_monotone}`):
+5):
 `θ̄_{t+1,i} = (1 - η τ) θ_{t,i} - η F(z_t)_i`,
 `θ_{t+1,i} = (1 - η τ) θ_{t,i} - η F(z̄_{t+1})_i`. -/
-noncomputable def egMonotonePair (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
+@[expose] noncomputable def egMonotonePair (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
     (θ₀ : ι → A → ℝ) : ℕ → (ι → A → ℝ) × (ι → A → ℝ)
   | 0 => (θ₀, θ₀)
   | t + 1 =>
@@ -485,22 +490,22 @@ noncomputable def egMonotonePair (F : (ι → A → ℝ) → (ι → A → ℝ))
     (θNext, θBarNext)
 
 /-- Main parameter sequence `θ_t` of Extragradient NPG (`alg:eg_monotone`). -/
-noncomputable def egMonotoneTheta (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
+@[expose] noncomputable def egMonotoneTheta (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
     (θ₀ : ι → A → ℝ) (t : ℕ) : ι → A → ℝ :=
   (egMonotonePair F η τ θ₀ t).1
 
 /-- Extrapolated parameter sequence `θ̄_t` of Extragradient NPG (`alg:eg_monotone`). -/
-noncomputable def egMonotoneThetaBar (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
+@[expose] noncomputable def egMonotoneThetaBar (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
     (θ₀ : ι → A → ℝ) (t : ℕ) : ι → A → ℝ :=
   (egMonotonePair F η τ θ₀ t).2
 
 /-- Main softmax policy profile `z_t` of Extragradient NPG. -/
-noncomputable def egMonotonePolicy (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
+@[expose] noncomputable def egMonotonePolicy (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
     (θ₀ : ι → A → ℝ) (t : ℕ) (i : ι) : A → ℝ :=
   softmax (egMonotoneTheta F η τ θ₀ t i)
 
 /-- Extrapolated softmax policy profile `z̄_t` of Extragradient NPG. -/
-noncomputable def egMonotonePolicyBar (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
+@[expose] noncomputable def egMonotonePolicyBar (F : (ι → A → ℝ) → (ι → A → ℝ)) (η τ : ℝ)
     (θ₀ : ι → A → ℝ) (t : ℕ) (i : ι) : A → ℝ :=
   softmax (egMonotoneThetaBar F η τ θ₀ t i)
 
@@ -522,7 +527,7 @@ theorem egMonotoneTheta_succ (F : (ι → A → ℝ) → (ι → A → ℝ)) (η
       (1 - η * τ) • egMonotoneTheta F η τ θ₀ t i -
         η • F (egMonotonePolicyBar F η τ θ₀ (t + 1)) i := rfl
 
-/-- Inner-product error bound for Extragradient NPG (`Appendix.tex`, eq. `\eqref{eq:similar_eg_ref}`
+/-- Inner-product error bound for Extragradient NPG (`Appendix.tex`, Eq. (D.71)
 and line 1225). -/
 private lemma egMonotone_inner_log_diff_le [Fintype ι] [Nonempty ι] [Nonempty A]
     {F : (ι → A → ℝ) → (ι → A → ℝ)} {L η : ℝ} (τ : ℝ) (hL : 0 ≤ L) (hη : 0 ≤ η)
@@ -797,25 +802,25 @@ section FunctionApprox
 variable {ι D R : Type*}
 
 /-- Block feature matrix `Φ = [M | 0] : Matrix D (D ⊕ R) ℝ` (`FA_Matrix.tex`, Assumption
-`\ref{ass:full_rank}`), acting on active actions `D` and tail actions `R`. -/
-def faFeatureMatrix (M : Matrix D D ℝ) : Matrix D (D ⊕ R) ℝ :=
+4.1), acting on active actions `D` and tail actions `R`. -/
+@[expose] def faFeatureMatrix (M : Matrix D D ℝ) : Matrix D (D ⊕ R) ℝ :=
   Matrix.of fun k a ↦ match a with
     | Sum.inl j => M k j
     | Sum.inr _ => 0
 
 /-- Log-linear softmax policy `g_θ = softmax (Φᵀ *ᵥ θ)` under feature matrix `Φ = [M | 0]`. -/
-noncomputable def faPolicy [Fintype D] [Fintype R] (M : Matrix D D ℝ) (θ : D → ℝ) :
+@[expose] noncomputable def faPolicy [Fintype D] [Fintype R] (M : Matrix D D ℝ) (θ : D → ℝ) :
     (D ⊕ R) → ℝ :=
   softmax ((faFeatureMatrix (R := R) M)ᵀ *ᵥ θ)
 
-/-- Constrained simplex `\tilde{\Delta} = {μ ∈ Δ : μ(inr r₁) = μ(inr r₂) ∀ r₁, r₂}`
-(`FA_Matrix.tex`, eq. `\eqref{eq:Delta_tilde_def}`). -/
-def faSimplex [Fintype D] [Fintype R] : Set ((D ⊕ R) → ℝ) :=
+/-- Constrained simplex `Δ̃ = {μ ∈ Δ : μ(inr r₁) = μ(inr r₂) ∀ r₁, r₂}`
+(`FA_Matrix.tex`, Eq. (4.5)). -/
+@[expose] def faSimplex [Fintype D] [Fintype R] : Set ((D ⊕ R) → ℝ) :=
   {μ | IsProbDist μ ∧ ∀ r₁ r₂ : R, μ (Sum.inr r₁) = μ (Sum.inr r₂)}
 
-/-- Orthogonal projection matrix `\Psi` (`FA_Matrix.tex`, eq. `\eqref{eq:psi_def}`): identity on
+/-- Orthogonal projection matrix `Ψ` (`FA_Matrix.tex`, Eq. (4.7)): identity on
 `D` and uniform averaging `(1 / |R|) · 1 1ᵀ` on `R`. -/
-noncomputable def faPsiMatrix [DecidableEq D] [Fintype R] : Matrix (D ⊕ R) (D ⊕ R) ℝ :=
+@[expose] noncomputable def faPsiMatrix [DecidableEq D] [Fintype R] : Matrix (D ⊕ R) (D ⊕ R) ℝ :=
   Matrix.of fun a b ↦ match a, b with
     | Sum.inl j₁, Sum.inl j₂ => if j₁ = j₂ then 1 else 0
     | Sum.inr _, Sum.inr _ => (Fintype.card R : ℝ)⁻¹
@@ -823,14 +828,14 @@ noncomputable def faPsiMatrix [DecidableEq D] [Fintype R] : Matrix (D ⊕ R) (D 
 
 /-- Tail-centering projection matrix `\tilde{P}` (`FA_Matrix.tex`, line 158): maps `v` to
 `(v(inl j) - avg_R(v), 0)`. -/
-noncomputable def faPTildeMatrix [DecidableEq D] [Fintype R] : Matrix (D ⊕ R) (D ⊕ R) ℝ :=
+@[expose] noncomputable def faPTildeMatrix [DecidableEq D] [Fintype R] : Matrix (D ⊕ R) (D ⊕ R) ℝ :=
   Matrix.of fun a b ↦ match a, b with
     | Sum.inl j₁, Sum.inl j₂ => if j₁ = j₂ then 1 else 0
     | Sum.inl _, Sum.inr _ => -((Fintype.card R : ℝ)⁻¹)
     | Sum.inr _, _ => 0
 
 /-- Left-inverse feature matrix `[(Mᵀ)⁻¹ | 0] : Matrix D (D ⊕ R) ℝ` (`Appendix.tex`, line 1275). -/
-noncomputable def faLeftInvMatrix [Fintype D] [DecidableEq D] (M : Matrix D D ℝ) :
+@[expose] noncomputable def faLeftInvMatrix [Fintype D] [DecidableEq D] (M : Matrix D D ℝ) :
     Matrix D (D ⊕ R) ℝ :=
   Matrix.of fun k a ↦ match a with
     | Sum.inl j => (Mᵀ)⁻¹ k j
@@ -940,19 +945,17 @@ theorem faFeatureMatrix_transpose_mulVec_leftInv_pTilde [Fintype D] [DecidableEq
     rw [faPsiMatrix_mulVec_inr]
     simp [Matrix.mulVec, dotProduct, faFeatureMatrix]
 
-/-- Induced full-simplex cost `f_Ψ(z) = f(Ψ z)` (`Appendix.tex`, Lemma
-`\ref{lemma:func_approx_monotone}`). -/
-noncomputable def faInducedCost [Fintype D] [DecidableEq D] [Fintype R]
+/-- Induced full-simplex cost `f_Ψ(z) = f(Ψ z)` (`Appendix.tex`, Lemma D.8). -/
+@[expose] noncomputable def faInducedCost [Fintype D] [DecidableEq D] [Fintype R]
     (f : ι → (ι → (D ⊕ R) → ℝ) → ℝ) (i : ι) (z : ι → (D ⊕ R) → ℝ) : ℝ :=
   f i (fun j ↦ faPsiMatrix *ᵥ z j)
 
-/-- Induced full-simplex pseudo-gradient `F_Ψ(z)_i = Ψᵀ F(Ψ z)_i` (`Appendix.tex`, eq.
-`\eqref{equ:lemma_func_approx_monotone_1}`). -/
-noncomputable def faInducedPseudoGrad [Fintype D] [DecidableEq D] [Fintype R]
+/-- Induced full-simplex pseudo-gradient `F_Ψ(z)_i = Ψᵀ F(Ψ z)_i` (`Appendix.tex`, Eq. (D.80)). -/
+@[expose] noncomputable def faInducedPseudoGrad [Fintype D] [DecidableEq D] [Fintype R]
     (F : (ι → (D ⊕ R) → ℝ) → (ι → (D ⊕ R) → ℝ)) (z : ι → (D ⊕ R) → ℝ) (i : ι) : (D ⊕ R) → ℝ :=
   faPsiMatrixᵀ *ᵥ F (fun j ↦ faPsiMatrix *ᵥ z j) i
 
-/-- Chain rule (`Appendix.tex`, eq. `\eqref{equ:lemma_func_approx_monotone_1}`):
+/-- Chain rule (`Appendix.tex`, Eq. (D.80)):
 `faInducedPseudoGrad F` is the exact pseudo-gradient of `faInducedCost f` on `Δ^N`. -/
 theorem isPseudoGradientOn_faInduced [DecidableEq ι] [Fintype D] [DecidableEq D] [Fintype R]
     [Nonempty R] {f : ι → (ι → (D ⊕ R) → ℝ) → ℝ} {F : (ι → (D ⊕ R) → ℝ) → (ι → (D ⊕ R) → ℝ)}
@@ -1024,9 +1027,9 @@ theorem isSmoothPseudoGrad_faInduced [Fintype ι] [Fintype D] [DecidableEq D] [F
         simpa only [Pi.sub_apply, Matrix.mulVec_sub] using
           l2NormSq_faPsiMatrix_mulVec_le (z i - z' i)
 
-/-- **Lemma `lemma:func_approx_monotone`** (`Appendix.tex`, Appendix D.7, regularized case `τ > 0`):
-under Assumption `\ref{ass:full_rank}` (`IsUnit M.det`), the regularized monotone game with
-log-linear function approximation `\eqref{eq:mono_func_main}` admits a finite-parameter in-class
+/-- **Lemma D.8** (`Appendix.tex`, Appendix D.7, regularized case `τ > 0`):
+under Assumption 4.1 (`IsUnit M.det`), the regularized monotone game with
+log-linear function approximation Eq. (D.78) admits a finite-parameter in-class
 Nash equilibrium `θ⋆`, whose unique policy profile `z⋆` belongs to `faSimplex` and coincides with
 the unique full-simplex Nash equilibrium of `entrRegCost (faInducedCost f) τ`. -/
 theorem lemma_func_approx_monotone [Fintype ι] [DecidableEq ι] [Fintype D] [DecidableEq D]
@@ -1200,7 +1203,7 @@ theorem exists_faPolicySpaceNE_unreg [Fintype ι] [DecidableEq ι] [Fintype D]
 (`Appendix.tex`, Appendix D.7 Corollary):
 `θ̄_{t+1,i} = (1 - η τ) θ_{t,i} - η [(Mᵀ)⁻¹ | 0] \tilde{P} F(z̄_t)_i`,
 `θ_{t+1,i} = (1 - η τ) θ_{t,i} - η [(Mᵀ)⁻¹ | 0] \tilde{P} F(z̄_{t+1})_i`. -/
-noncomputable def faOgdaMonotonePair [Fintype D] [DecidableEq D] [Fintype R]
+@[expose] noncomputable def faOgdaMonotonePair [Fintype D] [DecidableEq D] [Fintype R]
     (M : Matrix D D ℝ) (F : (ι → (D ⊕ R) → ℝ) → (ι → (D ⊕ R) → ℝ)) (η τ : ℝ)
     (θ₀ θBar₀ : ι → D → ℝ) : ℕ → (ι → D → ℝ) × (ι → D → ℝ)
   | 0 => (θ₀, θBar₀)
@@ -1216,25 +1219,25 @@ noncomputable def faOgdaMonotonePair [Fintype D] [DecidableEq D] [Fintype R]
     (θNext, θBarNext)
 
 /-- Main low-dimensional parameter sequence `θ_t` of FA Optimistic NPG. -/
-noncomputable def faOgdaMonotoneTheta [Fintype D] [DecidableEq D] [Fintype R]
+@[expose] noncomputable def faOgdaMonotoneTheta [Fintype D] [DecidableEq D] [Fintype R]
     (M : Matrix D D ℝ) (F : (ι → (D ⊕ R) → ℝ) → (ι → (D ⊕ R) → ℝ)) (η τ : ℝ)
     (θ₀ θBar₀ : ι → D → ℝ) (t : ℕ) : ι → D → ℝ :=
   (faOgdaMonotonePair M F η τ θ₀ θBar₀ t).1
 
 /-- Extrapolated low-dimensional parameter sequence `θ̄_t` of FA Optimistic NPG. -/
-noncomputable def faOgdaMonotoneThetaBar [Fintype D] [DecidableEq D] [Fintype R]
+@[expose] noncomputable def faOgdaMonotoneThetaBar [Fintype D] [DecidableEq D] [Fintype R]
     (M : Matrix D D ℝ) (F : (ι → (D ⊕ R) → ℝ) → (ι → (D ⊕ R) → ℝ)) (η τ : ℝ)
     (θ₀ θBar₀ : ι → D → ℝ) (t : ℕ) : ι → D → ℝ :=
   (faOgdaMonotonePair M F η τ θ₀ θBar₀ t).2
 
 /-- Main log-linear policy profile `z_t` of FA Optimistic NPG. -/
-noncomputable def faOgdaMonotonePolicy [Fintype D] [DecidableEq D] [Fintype R]
+@[expose] noncomputable def faOgdaMonotonePolicy [Fintype D] [DecidableEq D] [Fintype R]
     (M : Matrix D D ℝ) (F : (ι → (D ⊕ R) → ℝ) → (ι → (D ⊕ R) → ℝ)) (η τ : ℝ)
     (θ₀ θBar₀ : ι → D → ℝ) (t : ℕ) (i : ι) : (D ⊕ R) → ℝ :=
   faPolicy M (faOgdaMonotoneTheta M F η τ θ₀ θBar₀ t i)
 
 /-- Extrapolated log-linear policy profile `z̄_t` of FA Optimistic NPG. -/
-noncomputable def faOgdaMonotonePolicyBar [Fintype D] [DecidableEq D] [Fintype R]
+@[expose] noncomputable def faOgdaMonotonePolicyBar [Fintype D] [DecidableEq D] [Fintype R]
     (M : Matrix D D ℝ) (F : (ι → (D ⊕ R) → ℝ) → (ι → (D ⊕ R) → ℝ)) (η τ : ℝ)
     (θ₀ θBar₀ : ι → D → ℝ) (t : ℕ) (i : ι) : (D ⊕ R) → ℝ :=
   faPolicy M (faOgdaMonotoneThetaBar M F η τ θ₀ θBar₀ t i)
@@ -1413,58 +1416,71 @@ theorem cor_fa_ogda_monotone_conv [Fintype ι] [Nonempty ι] [Fintype D] [Decida
         dsimp only [C]; ring
 
 /-- **Small-`τ` unregularized `ε`-in-class NE guarantee under linear function approximation**
-(`Appendix.tex`, Appendix D.7, line 1278): running FA Optimistic NPG from `θ_0 = 0` with
-`τ = ε / (4 N log |D ⊕ R|)` produces an `ε`-in-class NE (`def:para_eps_NE_mono`) of the
-unregularized monotone game under `faPolicy M`. -/
+(`Appendix.tex`, Corollary D.9, lines 1272–1282): running FA Optimistic NPG from `θ_0 = 0` with
+`τ = ε / (4 N log |D ⊕ R|)` produces an `ε`-in-class NE (Definition D.3) of the unregularized
+monotone game under `faPolicy M`, using only Assumption 5.1 (`IsPseudoGradientOn`,
+`IsMonotonePseudoGrad`, `IsSmoothPseudoGrad`). -/
 theorem cor_fa_small_tau_N_player [Fintype ι] [Nonempty ι] [DecidableEq ι]
     [Fintype D] [DecidableEq D] [Fintype R] [Nonempty R] [Nontrivial (D ⊕ R)]
     {M : Matrix D D ℝ} (hM : IsUnit M.det)
     {f : ι → (ι → (D ⊕ R) → ℝ) → ℝ} {F : (ι → (D ⊕ R) → ℝ) → (ι → (D ⊕ R) → ℝ)}
-    {L M_lip ε η : ℝ} (hL : 0 ≤ L) (hMlip : 0 < M_lip) (hε : 0 < ε)
+    {L ε η : ℝ} (hL : 0 ≤ L) (hε : 0 < ε)
     (hgrad : IsPseudoGradientOn f F) (hmono : IsMonotonePseudoGrad F)
-    (hsmooth : IsSmoothPseudoGrad L F) (hlip : IsLipschitzCosts M_lip f) (hη : 0 < η)
+    (hsmooth : IsSmoothPseudoGrad L F) (hη : 0 < η)
     (hstep_sz : η < 1 / (2 * ((Fintype.card ι : ℝ) + 4) * L +
       2 * (ε / (4 * (Fintype.card ι : ℝ) * Real.log (Fintype.card (D ⊕ R))))))
     {T : ℕ}
     (hT : (1 / (η * (ε / (4 * (Fintype.card ι : ℝ) * Real.log (Fintype.card (D ⊕ R)))))) *
-        Real.log (32 * M_lip ^ 2 * (Fintype.card ι : ℝ) *
+        Real.log (8 * (monotoneGradBound F L) ^ 2 * (Fintype.card ι : ℝ) *
           Real.log (Fintype.card (D ⊕ R)) / ε ^ 2) ≤ (T : ℝ)) :
     let τ := ε / (4 * (Fintype.card ι : ℝ) * Real.log (Fintype.card (D ⊕ R)))
     IsInClassEpsNE f (fun _ ↦ faPolicy (R := R) M) ε (faOgdaMonotoneTheta M F η τ 0 0 T) := by
   intro τ
-  have hlipΨ : IsLipschitzCosts M_lip (faInducedCost (D := D) (R := R) f) := by
-    intro i z z' hz hz'
-    have h1 := hlip i (fun j ↦ faPsiMatrix *ᵥ z j) (fun j ↦ faPsiMatrix *ᵥ z' j)
-      (fun j ↦ (faPsiMatrix_mulVec_mem_faSimplex (hz j)).1)
-      (fun j ↦ (faPsiMatrix_mulVec_mem_faSimplex (hz' j)).1)
-    have hle : profileL2NormSq ((fun j ↦ faPsiMatrix *ᵥ z j) - (fun j ↦ faPsiMatrix *ᵥ z' j)) ≤
-        profileL2NormSq (z - z') := Finset.sum_le_sum fun j _ ↦ by
-      simpa only [Pi.sub_apply, Matrix.mulVec_sub] using l2NormSq_faPsiMatrix_mulVec_le (z j - z' j)
-    exact h1.trans (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hle) hMlip.le)
-  have htab := (cor_small_tau_N_player hL hMlip hε (isPseudoGradientOn_faInduced hgrad)
-    (isMonotonePseudoGrad_faInduced hmono) (isSmoothPseudoGrad_faInduced hsmooth) hlipΨ
-    hη hstep_sz hT).1
+  let zUnif : ι → (D ⊕ R) → ℝ := fun _ _ ↦ (Fintype.card (D ⊕ R) : ℝ)⁻¹
+  have hΨ_u : (fun j ↦ faPsiMatrix *ᵥ zUnif j) = zUnif := funext fun j ↦
+    faPsiMatrix_mulVec_of_mem_faSimplex ⟨GameTheory.isProbDist_uniform, fun _ _ ↦ rfl⟩
+  have hB_le : monotoneGradBound (faInducedPseudoGrad (D := D) (R := R) F) L ≤
+      monotoneGradBound F L := monotoneGradBound_le_of_uniform <| Finset.sum_le_sum fun i _ ↦ by
+    have hfu : faInducedPseudoGrad (D := D) (R := R) F zUnif i = faPsiMatrix *ᵥ F zUnif i := by
+      simp only [faInducedPseudoGrad, faPsiMatrix_transpose]
+      exact congrArg (fun g ↦ faPsiMatrix *ᵥ F g i) hΨ_u
+    change l2NormSq (faInducedPseudoGrad (D := D) (R := R) F zUnif i) ≤ l2NormSq (F zUnif i)
+    rw [hfu]; exact l2NormSq_faPsiMatrix_mulVec_le (F zUnif i)
+  have hB_pos := monotoneGradBound_pos (faInducedPseudoGrad (D := D) (R := R) F) hL
+  have hN_pos : (0 : ℝ) < (Fintype.card ι : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
+  have hlog_pos : 0 < Real.log (Fintype.card (D ⊕ R)) :=
+    Real.log_pos (Nat.one_lt_cast.mpr Fintype.one_lt_card)
+  have hτ_pos : 0 < τ := by dsimp only [τ]; positivity
+  have harg_pos : 0 < 8 * (monotoneGradBound (faInducedPseudoGrad (D := D) (R := R) F) L) ^ 2 *
+      (Fintype.card ι : ℝ) * Real.log (Fintype.card (D ⊕ R)) / ε ^ 2 := by positivity
+  have hT_ind : (1 / (η * τ)) * Real.log
+      (8 * (monotoneGradBound (faInducedPseudoGrad (D := D) (R := R) F) L) ^ 2 *
+        (Fintype.card ι : ℝ) * Real.log (Fintype.card (D ⊕ R)) / ε ^ 2) ≤ (T : ℝ) := by
+    have hsq : (monotoneGradBound (faInducedPseudoGrad (D := D) (R := R) F) L) ^ 2 ≤
+        (monotoneGradBound F L) ^ 2 := by nlinarith [hB_pos.le, hB_le]
+    exact (mul_le_mul_of_nonneg_left
+      (Real.log_le_log harg_pos (by gcongr)) (by positivity)).trans hT
+  have htab := (cor_small_tau_N_player hL hε (isPseudoGradientOn_faInduced hgrad)
+    (isMonotonePseudoGrad_faInduced hmono) (isSmoothPseudoGrad_faInduced hsmooth)
+    hη hstep_sz hT_ind).1
   have hpol_eq : faOgdaMonotonePolicy M F η τ 0 0 T =
       ogdaMonotonePolicy (faInducedPseudoGrad F) η τ 0 0 T := by
-    have h0 : (fun i : ι ↦ (faFeatureMatrix (R := R) M)ᵀ *ᵥ (0 : ι → D → ℝ) i) = 0 := by
-      ext i a; simp
-    simpa only [h0] using (faOgdaMonotonePolicy_eq_ogdaMonotonePolicy hM F η τ 0 0 T).1
+    simpa only [show (fun i : ι ↦ (faFeatureMatrix (R := R) M)ᵀ *ᵥ (0 : ι → D → ℝ) i) = 0 by
+      ext i a; simp] using (faOgdaMonotonePolicy_eq_ogdaMonotonePolicy hM F η τ 0 0 T).1
   rw [isInClassEpsNE_iff]; intro i θ_i
   have h := (isMonotoneGameEpsNE_iff.mp htab).2 i (faPolicy (R := R) M θ_i)
     (faPolicy_mem_faSimplex M θ_i).1
   rw [← hpol_eq] at h
-  have hmem_T : ∀ j, faOgdaMonotonePolicy M F η τ 0 0 T j ∈ faSimplex :=
-    fun j ↦ faPolicy_mem_faSimplex M _
   have hΨ_T : (fun j ↦ faPsiMatrix *ᵥ faOgdaMonotonePolicy M F η τ 0 0 T j) =
       faOgdaMonotonePolicy M F η τ 0 0 T :=
-    funext fun j ↦ faPsiMatrix_mulVec_of_mem_faSimplex (hmem_T j)
+    funext fun j ↦ faPsiMatrix_mulVec_of_mem_faSimplex (faPolicy_mem_faSimplex M _)
   have hΨ_upd : (fun j ↦ faPsiMatrix *ᵥ
         Function.update (faOgdaMonotonePolicy M F η τ 0 0 T) i (faPolicy (R := R) M θ_i) j) =
       Function.update (faOgdaMonotonePolicy M F η τ 0 0 T) i (faPolicy (R := R) M θ_i) := by
     ext j a
     by_cases hji : j = i
     · subst hji; simp [faPsiMatrix_mulVec_of_mem_faSimplex (faPolicy_mem_faSimplex M θ_i)]
-    · simp [Function.update_of_ne hji, faPsiMatrix_mulVec_of_mem_faSimplex (hmem_T j)]
+    · simp [Function.update_of_ne hji, congrFun hΨ_T j]
   simp only [faInducedCost, hΨ_T, hΨ_upd] at h
   exact h
 

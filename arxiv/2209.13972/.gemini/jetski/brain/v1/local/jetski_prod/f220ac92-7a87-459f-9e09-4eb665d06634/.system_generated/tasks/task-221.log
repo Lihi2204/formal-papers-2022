@@ -1,0 +1,11 @@
+ℹ [8932/9018] Replayed PaperLib.Probability.GaussianTail.BorellConcentration
+info: PaperLib/Probability/GaussianTail/BorellConcentration.lean:822:19: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Build completed successfully (9018 jobs).
+duplicate-declarations: checked 6 local modules and 6215 dependency modules; no duplicate declarations.
+axioms: audited 342 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]

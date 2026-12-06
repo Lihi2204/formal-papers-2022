@@ -636,7 +636,7 @@ theorem card_relNbrs_past_le {t t' : ℕ} (ht'1 : 1 ≤ t') (ht't : t' < t) (htT
 reads during round `t` (Part A: Step 1 reading `N_{t'}(v)` if `v` is not sleeping in round `t`,
 plus Part B: Step 2 reading `N_{t''}(v)` for every future round `t'' ∈ [t, T]` with
 `t' ∈ step2Range t t''` and `stopped t'' = false` at the start of round `t`). -/
-def messagesReadFromRound (t t' : ℕ) (v : V) : ℕ :=
+@[nolint defsWithUnderscore] def messagesReadFromRound (t t' : ℕ) (v : V) : ℕ :=
   (if (localState G cfg ρ (t - 1) v).sleeping t then 0
     else ((localState G cfg ρ (t - 1) v).relNbrs t').card) +
   ∑ t'' ∈ (Finset.Icc t cfg.rounds).filter (fun t'' =>
@@ -948,7 +948,7 @@ theorem sleeping_eq_true_iff (t : ℕ) (v : V) (s : ℕ) :
 
 /-- **Pre-round sleeping (`ℱ_{t-1}`-measurable)**: `v` was declared sleeping for round `t` by some
 earlier target `t'' < t` (either at initialization or during Step 2 of some round `a ≤ t - 1`). -/
-def PreSleeping (t : ℕ) (v : V) : Prop :=
+@[nolint defsWithUnderscore] def PreSleeping (t : ℕ) (v : V) : Prop :=
   (1 ≤ t ∧ t ≤ cfg.rounds ∧
     ∃ t'' ∈ Finset.Icc 1 (t - 1),
       2 ^ (5 * (t - 1)) + cfg.threshK < (initRelNbrs G cfg ρ v t'').card ∨
@@ -965,7 +965,7 @@ def PreSleeping (t : ℕ) (v : V) : Prop :=
 
 /-- **Own-round sleeping**: `N_t(v)` itself exceeded a sleep threshold (at initialization or in
 Step 2 of some round `a ≤ t - 1`), which is precisely `(localState G cfg ρ (t - 1) v).stopped t`. -/
-def ownSleeping (t : ℕ) (v : V) : Bool :=
+@[nolint defsWithUnderscore] def ownSleeping (t : ℕ) (v : V) : Bool :=
   (localState G cfg ρ (t - 1) v).stopped t
 
 theorem ownSleeping_eq (t : ℕ) (v : V) :
@@ -1247,4 +1247,251 @@ theorem ownSleeping_eq_of_nbr_rand_agree {ρ₁ ρ₂ : RandTape V cfg} {t : ℕ
 
 end BasicInvariants
 
+/-! ### Counterexample to Claim 2.2 under Literal `[t, t + z]` Initialization Sleeping -/
+
+section LiteralInitSleepingCounterexample
+
+/-- Literal initialization sleeping predicate (`[t, t + z]` without `2 * t - 1` extension). -/
+def initSleepingLiteral {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) (s : ℕ) : Bool :=
+  if 1 ≤ s ∧ s ≤ cfg.rounds then
+    decide ((Finset.Icc 1 s).filter (fun t =>
+      2 ^ (5 * (s - 1)) + cfg.threshK < (initRelNbrs G cfg ρ v t).card)).Nonempty
+  else false
+
+theorem initSleepingLiteral_eq_true_iff_exists_z {V : Type*} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) (s : ℕ) :
+    initSleepingLiteral G cfg ρ v s = true ↔ 1 ≤ s ∧ s ≤ cfg.rounds ∧
+      ∃ t ∈ Finset.Icc 1 s, ∃ z : ℕ,
+        2 ^ (5 * (t + z - 1)) + cfg.threshK < (initRelNbrs G cfg ρ v t).card ∧
+          t ≤ s ∧ s ≤ t + z := by
+  unfold initSleepingLiteral
+  split_ifs with hs
+  · simp only [decide_eq_true_eq, Finset.filter_nonempty_iff, Finset.mem_Icc, hs, true_and]
+    exact ⟨fun ⟨t, ht, h⟩ => ⟨t, ht, s - t, by rwa [show t + (s - t) - 1 = s - 1 by omega],
+        ht.2, by omega⟩,
+      fun ⟨t, ht, z, h, _, _⟩ => ⟨t, ht, lt_of_le_of_lt (Nat.add_le_add_right
+        (Nat.pow_le_pow_right (by decide) (by omega)) _) h⟩⟩
+  · simp only [false_iff, not_and]; exact fun h1 h2 => absurd ⟨h1, h2⟩ hs
+
+/-- Initial node state using literal `[t, t + z]` initialization sleeping. -/
+def initNodeStateLiteral {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V) : NodeState V where
+  relNbrs := initRelNbrs G cfg ρ v
+  stopped := initStopped G cfg ρ v
+  sleeping := initSleepingLiteral G cfg ρ v
+  dead := false
+  joinedAt := fun _ => false
+  pShift := cfg.initShift
+
+/-- Round-by-round state history under literal `[t, t + z]` initialization sleeping. -/
+def localHistLiteral {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (cfg : LocalConfig) (ρ : RandTape V cfg) : (t : ℕ) → (ℕ → V → NodeState V)
+  | 0 => fun _ v => initNodeStateLiteral G cfg ρ v
+  | t + 1 =>
+    let prev := localHistLiteral G cfg ρ t
+    let rCur := t + 1
+    fun s v =>
+      if s ≤ t then prev s v
+      else
+        let stPrev := prev t v
+        let d1 := deadAfterStep1 prev rCur v
+        let deadAt := fun r u => (prev r u).dead
+        let pShiftAt := fun r u => (prev (r - 1) u).pShift
+        let slp := stPrev.sleeping rCur
+        let mkSelf := !stPrev.dead && belowDyadic cfg (randVal ρ v rCur) stPrev.pShift 0
+        let anyNbrMk :=
+          decide (∃ w ∈ stPrev.relNbrs rCur, markedInRound cfg ρ prev rCur w = true)
+        let joinedNow := !d1 && !slp && mkSelf && !anyNbrMk
+        { relNbrs := fun t'' => (step2ForTarget cfg ρ deadAt pShiftAt rCur t''
+            (stPrev.relNbrs t'') (stPrev.stopped t'')).1
+          stopped := fun t'' => (step2ForTarget cfg ρ deadAt pShiftAt rCur t''
+            (stPrev.relNbrs t'') (stPrev.stopped t'')).2.1
+          sleeping := fun s' => stPrev.sleeping s' ||
+            step2NewSleep cfg ρ deadAt pShiftAt rCur stPrev.relNbrs stPrev.stopped s'
+          dead := d1 || joinedNow
+          joinedAt := fun r => if r = rCur then joinedNow else stPrev.joinedAt r
+          pShift := if slp ∨ anyNbrMk then stPrev.pShift + 1 else max (stPrev.pShift - 1) 1 }
+
+/-- Vertex state at round `t` under literal `[t, t + z]` initialization sleeping. -/
+def localStateLiteral {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (cfg : LocalConfig) (ρ : RandTape V cfg) (t : ℕ) (v : V) : NodeState V :=
+  localHistLiteral G cfg ρ t t v
+
+private theorem localStateLiteral_succ_fields {V : Type*} [Fintype V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (cfg : LocalConfig) (ρ : RandTape V cfg) (k : ℕ) (v : V) (s t'' : ℕ) :
+    let d := fun r u => (localHistLiteral G cfg ρ k r u).dead
+    let p := fun r u => (localHistLiteral G cfg ρ k (r - 1) u).pShift
+    let st := localStateLiteral G cfg ρ k v
+    (localStateLiteral G cfg ρ (k + 1) v).relNbrs t'' =
+      (step2ForTarget cfg ρ d p (k + 1) t'' (st.relNbrs t'') (st.stopped t'')).1 ∧
+    (localStateLiteral G cfg ρ (k + 1) v).stopped t'' =
+      (step2ForTarget cfg ρ d p (k + 1) t'' (st.relNbrs t'') (st.stopped t'')).2.1 ∧
+    (localStateLiteral G cfg ρ (k + 1) v).sleeping s =
+      (st.sleeping s || step2NewSleep cfg ρ d p (k + 1) st.relNbrs st.stopped s) := by
+  simp [localStateLiteral, localHistLiteral, show ¬ (k + 1 ≤ k) by omega]
+
+/-- Messages read in round `t` from round `t'` under literal `[t, t + z]` initialization sleep. -/
+def messagesReadFromRoundLiteral {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (cfg : LocalConfig) (ρ : RandTape V cfg) (t t' : ℕ) (v : V) : ℕ :=
+  (if (localStateLiteral G cfg ρ (t - 1) v).sleeping t then 0
+    else ((localStateLiteral G cfg ρ (t - 1) v).relNbrs t').card) +
+  ∑ t'' ∈ (Finset.Icc t cfg.rounds).filter (fun t'' =>
+      t' ∈ step2Range t t'' ∧ (localStateLiteral G cfg ρ (t - 1) v).stopped t'' = false),
+    ((localStateLiteral G cfg ρ (t - 1) v).relNbrs t'').card
+
+private theorem refineStep2ForRound_empty_snd {V : Type*} (cfg : LocalConfig) (ρ : RandTape V cfg)
+    (deadAt : ℕ → V → Bool) (pShiftAt : ℕ → V → ℕ) (t'' : ℕ) :
+    ∀ rs : List ℕ,
+      (refineStep2ForRound cfg ρ deadAt pShiftAt t'' rs (∅, false)).1 = ∅ ∧
+      (refineStep2ForRound cfg ρ deadAt pShiftAt t'' rs (∅, false)).2.2 = none
+  | [] => ⟨by rw [refineStep2ForRound_nil], by rw [refineStep2ForRound_nil]⟩
+  | r :: rs => by
+    rw [refineStep2ForRound_cons]
+    have hfilt : (∅ : Finset V).filter (fun u => (!deadAt r u &&
+        belowDyadic cfg (randVal ρ u t'') (pShiftAt r u) (t'' - r)) = true) = ∅ :=
+      Finset.filter_empty _
+    have hcard : ¬ (2 ^ (5 * (t'' - r)) + cfg.threshK < (∅ : Finset V).card) := by simp
+    simp only [Bool.false_eq_true, ↓reduceIte, hfilt, hcard]
+    exact refineStep2ForRound_empty_snd cfg ρ deadAt pShiftAt t'' rs
+
+private theorem refineStep2ForRound_true_snd {V : Type*} (cfg : LocalConfig) (ρ : RandTape V cfg)
+    (deadAt : ℕ → V → Bool) (pShiftAt : ℕ → V → ℕ) (t'' : ℕ) (cs : Finset V) :
+    ∀ rs : List ℕ,
+      (refineStep2ForRound cfg ρ deadAt pShiftAt t'' rs (cs, true)).1 = cs ∧
+      (refineStep2ForRound cfg ρ deadAt pShiftAt t'' rs (cs, true)).2.1 = true ∧
+      (refineStep2ForRound cfg ρ deadAt pShiftAt t'' rs (cs, true)).2.2 = none
+  | [] => ⟨by rw [refineStep2ForRound_nil], by rw [refineStep2ForRound_nil],
+      by rw [refineStep2ForRound_nil]⟩
+  | _ :: _ => by rw [refineStep2ForRound_cons]; simp
+
+/-- **Counterexample to Claim 2.2 under literal `[t, t + z]` (`main.tex:273`)**. -/
+theorem claim_2_2_counterexample_literal_initSleeping (R : ℕ) (hR : 12 ≤ R) :
+    ∃ (V : Type) (_ : Fintype V) (G : SimpleGraph V) (_ : DecidableRel G.Adj)
+      (cfg : LocalConfig) (ρ : RandTape V cfg) (v : V),
+      (∀ u, G.degree u ≤ cfg.maxDeg) ∧ 220 ≤ cfg.threshK ∧ cfg.rounds = R ∧
+      2 ^ (25 * (12 - 11 + 1)) + cfg.threshK * (12 - 11) <
+        messagesReadFromRoundLiteral G cfg ρ 12 11 v := by
+  let N : ℕ := 2 ^ 55 + 220
+  let V := Fin (N + 1)
+  let v0 : V := ⟨0, Nat.succ_pos N⟩
+  let G : SimpleGraph V :=
+    { Adj := fun u w => (u = v0 ∧ w ≠ v0) ∨ (w = v0 ∧ u ≠ v0)
+      symm := ⟨fun _ _ h => by rcases h with h | h <;> [exact Or.inr h; exact Or.inl h]⟩
+      loopless := ⟨fun _ h => by rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> exact h2 h1⟩ }
+  let cfg : LocalConfig := ⟨N, 220, R⟩
+  have hmd : cfg.maxDeg = N := rfl
+  have htk : cfg.threshK = 220 := rfl
+  have hcr : cfg.rounds = R := rfl
+  have h12_lt_init : 12 < cfg.initShift := by
+    rw [cfg.initShift_eq, hmd]
+    exact Nat.lt_succ_of_lt ((Nat.lt_clog_iff_pow_lt (by decide)).mpr (by norm_num [N]))
+  have hpow_lt : ∀ s ≤ 12,
+      2 ^ (cfg.precBits - cfg.initShift + (s - 1)) < 2 ^ cfg.precBits - 1 := fun s hs => by
+    have hpb := cfg.precBits_eq
+    have h1 := Nat.pow_le_pow_right (by decide : 1 ≤ 2)
+      (show cfg.precBits - cfg.initShift + (s - 1) ≤ cfg.precBits - 2 by omega)
+    have h2 : 2 ^ (cfg.precBits - 2) * 4 = 2 ^ cfg.precBits := by
+      rw [← show 2 ^ 2 = 4 by rfl, ← pow_add, show cfg.precBits - 2 + 2 = cfg.precBits by omega]
+    have hpos : 2 ≤ 2 ^ (cfg.precBits - 2) := Nat.le_self_pow (by omega) 2
+    omega
+  have hBpos : 0 < 2 ^ cfg.precBits := Nat.two_pow_pos _
+  let ρ : RandTape V cfg := fun _ r =>
+    if r.val + 1 = 11 then ⟨0, hBpos⟩ else ⟨2 ^ cfg.precBits - 1, Nat.sub_lt hBpos (by decide)⟩
+  have hrand_11 : ∀ u : V, randVal ρ u 11 = 0 := fun u => by
+    rw [randVal_eq_of_mem ρ u (by omega) (by omega)]; simp [ρ]
+  have hrand_ne : ∀ u : V, ∀ s, 1 ≤ s → s ≤ 12 → s ≠ 11 →
+      randVal ρ u s = 2 ^ cfg.precBits - 1 := fun u s hs1 hs12 hne => by
+    rw [randVal_eq_of_mem ρ u hs1 (by omega)]; simp [ρ, hne]
+  have hdeg : ∀ u : V, G.degree u ≤ cfg.maxDeg := fun u => by
+    rw [← G.card_neighborFinset_eq_degree]
+    have hsub : G.neighborFinset u ⊆ Finset.univ.erase u := fun w hw =>
+      Finset.mem_erase.mpr ⟨((G.mem_neighborFinset u w).mp hw).ne.symm, Finset.mem_univ _⟩
+    exact (Finset.card_le_card hsub).trans (by
+      rw [Finset.card_erase_of_mem (Finset.mem_univ u), Finset.card_fin]; exact le_rfl)
+  have hnbr0 : G.neighborFinset v0 = Finset.univ.erase v0 := by
+    ext w; simp only [SimpleGraph.mem_neighborFinset, Finset.mem_erase, Finset.mem_univ, and_true]
+    dsimp only [G]
+    exact ⟨fun h => by rcases h with ⟨_, h2⟩ | ⟨rfl, h2⟩ <;> exact h2, fun h => Or.inl ⟨rfl, h⟩⟩
+  have hnbr0_card : (G.neighborFinset v0).card = N := by
+    rw [hnbr0, Finset.card_erase_of_mem (Finset.mem_univ v0), Finset.card_fin]; omega
+  have hinit11 : initRelNbrs G cfg ρ v0 11 = G.neighborFinset v0 := by
+    ext u; rw [mem_initRelNbrs, SimpleGraph.mem_neighborFinset]
+    exact ⟨fun h => h.2.2.1, fun h => ⟨by omega, by omega, h,
+      by rw [hrand_11 u]; exact Nat.two_pow_pos _⟩⟩
+  have hinit_ne : ∀ s, s ≤ 12 → s ≠ 11 → initRelNbrs G cfg ρ v0 s = ∅ := fun s hs hne => by
+    ext u; rw [mem_initRelNbrs]; simp only [Finset.notMem_empty, iff_false]
+    rintro ⟨hs1, _, _, hlt⟩; rw [hrand_ne u s hs1 hs hne] at hlt
+    exact absurd hlt (Nat.not_lt_of_ge (hpow_lt s hs).le)
+  have hstop11_0 : (localStateLiteral G cfg ρ 0 v0).stopped 11 = true := by
+    change initStopped G cfg ρ v0 11 = true
+    rw [initStopped_eq_true_iff, hinit11, hnbr0_card]
+    exact ⟨by omega, by omega, by norm_num [N, htk]⟩
+  have hslp12_0 : (localStateLiteral G cfg ρ 0 v0).sleeping 12 = false := by
+    change initSleepingLiteral G cfg ρ v0 12 = false
+    rw [← Bool.not_eq_true, initSleepingLiteral_eq_true_iff_exists_z]
+    rintro ⟨_, _, t, ht, z, hgt, _, _⟩; rw [Finset.mem_Icc] at ht
+    by_cases ht11 : t = 11
+    · subst ht11; rw [hinit11, hnbr0_card] at hgt
+      have : 2 ^ 55 + 220 ≤ 2 ^ (5 * (11 + z - 1)) + 220 :=
+        Nat.add_le_add_right (Nat.pow_le_pow_right (by decide) (by omega)) _
+      rw [htk] at hgt; dsimp [N] at hgt; omega
+    · rw [hinit_ne t (by omega) ht11] at hgt; simp at hgt
+  have hinv : ∀ k ≤ 11, (localStateLiteral G cfg ρ k v0).relNbrs 11 = G.neighborFinset v0 ∧
+      (localStateLiteral G cfg ρ k v0).stopped 11 = true ∧
+      (localStateLiteral G cfg ρ k v0).sleeping 12 = false ∧
+      (∀ t'', t'' ≤ 12 → t'' ≠ 11 → (localStateLiteral G cfg ρ k v0).relNbrs t'' = ∅) := by
+    intro k hk; induction k with
+    | zero =>
+      exact ⟨by change initRelNbrs G cfg ρ v0 11 = _; exact hinit11, hstop11_0, hslp12_0,
+        fun t'' ht'' hne => by change initRelNbrs G cfg ρ v0 t'' = _; exact hinit_ne t'' ht'' hne⟩
+    | succ k ih =>
+      obtain ⟨ih_r11, ih_s11, ih_slp, ih_ne⟩ := ih (by omega)
+      have h11 : (step2ForTarget cfg ρ (fun r u => (localHistLiteral G cfg ρ k r u).dead)
+          (fun r u => (localHistLiteral G cfg ρ k (r - 1) u).pShift) (k + 1) 11
+          ((localStateLiteral G cfg ρ k v0).relNbrs 11)
+          ((localStateLiteral G cfg ρ k v0).stopped 11)) = (G.neighborFinset v0, true, none) := by
+        rw [step2ForTarget_eq, ih_r11, ih_s11]; split_ifs
+        · exact Prod.ext (refineStep2ForRound_true_snd _ _ _ _ _ _ _).1
+            (Prod.ext (refineStep2ForRound_true_snd _ _ _ _ _ _ _).2.1
+              (refineStep2ForRound_true_snd _ _ _ _ _ _ _).2.2)
+        · rfl
+      have hnone : ∀ t'' ≤ 12, (step2ForTarget cfg ρ
+          (fun r u => (localHistLiteral G cfg ρ k r u).dead)
+          (fun r u => (localHistLiteral G cfg ρ k (r - 1) u).pShift) (k + 1) t''
+          ((localStateLiteral G cfg ρ k v0).relNbrs t'')
+          ((localStateLiteral G cfg ρ k v0).stopped t'')).2.2 = none := fun t'' ht'' => by
+        by_cases ht11 : t'' = 11
+        · subst ht11; rw [h11]
+        · rw [step2ForTarget_eq, ih_ne t'' ht'' ht11]; split_ifs
+          · cases (localStateLiteral G cfg ρ k v0).stopped t''
+            · exact (refineStep2ForRound_empty_snd _ _ _ _ _ _).2
+            · exact (refineStep2ForRound_true_snd _ _ _ _ _ _ _).2.2
+          · rfl
+      have hnewslp : step2NewSleep cfg ρ (fun r u => (localHistLiteral G cfg ρ k r u).dead)
+          (fun r u => (localHistLiteral G cfg ρ k (r - 1) u).pShift) (k + 1)
+          (localStateLiteral G cfg ρ k v0).relNbrs
+          (localStateLiteral G cfg ρ k v0).stopped 12 = false := by
+        rw [← Bool.not_eq_true, step2NewSleep_eq_true_iff]
+        rintro ⟨t'', ht'', r, hsome, _, _⟩
+        rw [hnone t'' ((Finset.mem_Icc.mp ht'').2.trans (min_le_left _ _))] at hsome; cases hsome
+      have hf11 := localStateLiteral_succ_fields G cfg ρ k v0 12 11
+      refine ⟨by rw [hf11.1, h11], by rw [hf11.2.1, h11],
+        by rw [hf11.2.2, ih_slp, hnewslp]; rfl, fun t'' ht'' hne => ?_⟩
+      rw [(localStateLiteral_succ_fields G cfg ρ k v0 12 t'').1, step2ForTarget_eq,
+        ih_ne t'' ht'' hne]; split_ifs
+      · cases (localStateLiteral G cfg ρ k v0).stopped t''
+        · exact (refineStep2ForRound_empty_snd _ _ _ _ _ _).1
+        · exact (refineStep2ForRound_true_snd _ _ _ _ _ _ _).1
+      · rfl
+  obtain ⟨hr11, _, hslp12, _⟩ := hinv 11 le_rfl
+  refine ⟨V, inferInstance, G, inferInstance, cfg, ρ, v0, hdeg, le_rfl, rfl, ?_⟩
+  unfold messagesReadFromRoundLiteral
+  simp only [show (12 : ℕ) - 1 = 11 by rfl, hslp12, Bool.false_eq_true, ↓reduceIte,
+    hr11, hnbr0_card]
+  have hge : 2 ^ (25 * (12 - 11 + 1)) + cfg.threshK * (12 - 11) < N := by norm_num [N, htk]
+  omega
+attribute [nolint defsWithUnderscore] initSleepingLiteral initNodeStateLiteral localHistLiteral
+  localStateLiteral messagesReadFromRoundLiteral
+end LiteralInitSleepingCounterexample
 end Papers.arxiv_2210_01104

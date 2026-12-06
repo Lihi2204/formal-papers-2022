@@ -20,21 +20,21 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 import TauCeti.LinearAlgebra.Matrix.Rank
 
 /-!
-# RSVD-CUR Decomposition, DEIM/Q-DEIM Algorithms, and CUR/GCUR Connections
+# RSVD-CUR Decomposition, DEIM Algorithms, and CUR/GCUR Connections
 
-Formalization of Section 1 (CUR Frobenius optimality) and Section 4.1 (`Dfn1`, Algorithms 1–3,
-RSVD-ID, and Proposition `pp3`) of *A Restricted SVD Type CUR Decomposition for Matrix Triplets*
-(`arXiv:2204.02113v5`):
+Formalization of Section 1 (CUR Frobenius optimality) and Section 3.1 (Definition 3.1,
+Algorithm 2, Algorithm 3, RSVD-ID, and Proposition 3.2) of *A Restricted SVD Type CUR
+Decomposition for Matrix Triplets* (`arXiv:2204.02113v5`), re-exporting Q-DEIM from `QDeim.lean`:
 
 1. CUR middle-matrix formula `curMiddlePinv`, full-rank least-squares equivalence
    `curMiddlePinv_eq_curMiddleLS`, and Stewart's Frobenius optimality theorem
    (`stewart_frobenius_pythagoras`, `stewart_frobenius_optimality`).
 2. Rank-`k` RSVD-CUR (`RsvdCurSelectors`, `RsvdCurResult`, coupling invariants, full-rank middle
    formulas, and column/row RSVD-ID).
-3. DEIM (Algorithm 1: relational `IsDeimSelection`, deterministic tie-broken `detDeimIndices`,
-   unconditional diagonal-scaling invariance `detDeimIndices_mul_diagonal`), Q-DEIM
-   (Algorithm 2: `QDeimSpec`, `qdeimIndices`, `exists_qdeim`), and RSVD-CUR-DEIM (Algorithm 3).
-4. Generalized CUR (`GsvdPair`) and Proposition `\label{pp3}` (i)–(iii) connecting RSVD-CUR to
+3. DEIM (Algorithm 2: relational `IsDeimSelection`, deterministic tie-broken `detDeimIndices`,
+   unconditional diagonal-scaling invariance `detDeimIndices_mul_diagonal`) and RSVD-CUR-DEIM
+   (Algorithm 3).
+4. Generalized CUR (`GsvdPair`) and Proposition 3.2 (i)–(iii) connecting RSVD-CUR to
    DEIM-CUR of `B⁻¹ * A * G⁻¹`, standard CUR of `A`, and GCUR of `(A, G)` / `(Aᵀ, Bᵀ)`.
 -/
 
@@ -44,11 +44,12 @@ open scoped Matrix Matrix.Norms.Frobenius
 
 namespace Papers.arxiv_2204_02113
 
-/-! ### 1. CUR Middle Matrix and Stewart's Frobenius Optimality (§1, `\eqref{eq: cur}`) -/
+/-! ### 1. CUR Middle Matrix and Stewart's Frobenius Optimality (§1, Eq. (1.1)) -/
 
 section CURFrobenius
 
-/-- Canonical CUR middle matrix `M_* = C⁺ * A * R⁺` (`RSVD_CUR.tex` L144, L283, L472). -/
+/-- Canonical CUR middle matrix `M_* = C⁺ * A * R⁺` (`RSVD_CUR.tex` L153, L274, L454). -/
+@[nolint defsWithUnderscore]
 noncomputable def curMiddlePinv {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (C : Matrix (Fin m) (Fin k) ℝ) (R : Matrix (Fin k) (Fin n) ℝ) :
     Matrix (Fin k) (Fin k) ℝ :=
@@ -60,6 +61,7 @@ theorem curMiddlePinv_def {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     curMiddlePinv A C R = C.pinv * A * R.pinv := by rfl
 
 /-- Explicit normal-equation CUR middle matrix `(Cᵀ * C)⁻¹ * Cᵀ * A * Rᵀ * (R * Rᵀ)⁻¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def curMiddleLS {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (C : Matrix (Fin m) (Fin k) ℝ) (R : Matrix (Fin k) (Fin n) ℝ) :
     Matrix (Fin k) (Fin k) ℝ :=
@@ -162,12 +164,12 @@ theorem stewart_frobenius_optimality {m n k : ℕ}
 
 end CURFrobenius
 
-/-! ### 2. Rank-`k` RSVD-CUR Definition (`\label{Dfn1}`) and RSVD-ID (§4.1) -/
+/-! ### 2. Rank-`k` RSVD-CUR Definition (Definition 3.1) and RSVD-ID (§3.1) -/
 
 section RsvdCurDef
 
 /-- Index-selection tuple `(s, s_G, p, p_B)` for a rank-`k` RSVD-CUR approximation of `(A, B, G)`
-(`RSVD_CUR.tex` L271–283). -/
+(`RSVD_CUR.tex` L262–274). -/
 structure RsvdCurSelectors (m n l d k : ℕ) where
   /-- Row selection vector `s` for `A` and `B` (`m`-rows). -/
   s : Fin k → Fin m
@@ -178,7 +180,11 @@ structure RsvdCurSelectors (m n l d k : ℕ) where
   /-- Column selection vector `p_B` for `B` (`l`-cols). -/
   pB : Fin k → Fin l
 
+attribute [nolint defsWithUnderscore] RsvdCurSelectors.s RsvdCurSelectors.sG
+  RsvdCurSelectors.p RsvdCurSelectors.pB
+
 /-- Selection matrix `S = I(:, s)` (`m × k`). -/
+@[nolint defsWithUnderscore]
 def RsvdCurSelectors.S {m n l d k : ℕ} (sel : RsvdCurSelectors m n l d k) :
     Matrix (Fin m) (Fin k) ℝ := Matrix.deimSelectionMatrix sel.s
 
@@ -186,6 +192,7 @@ theorem RsvdCurSelectors.S_def {m n l d k : ℕ} (sel : RsvdCurSelectors m n l d
     sel.S = Matrix.deimSelectionMatrix sel.s := by rfl
 
 /-- Selection matrix `S_G = I(:, s_G)` (`d × k`). -/
+@[nolint defsWithUnderscore]
 def RsvdCurSelectors.SG {m n l d k : ℕ} (sel : RsvdCurSelectors m n l d k) :
     Matrix (Fin d) (Fin k) ℝ := Matrix.deimSelectionMatrix sel.sG
 
@@ -193,6 +200,7 @@ theorem RsvdCurSelectors.SG_def {m n l d k : ℕ} (sel : RsvdCurSelectors m n l 
     sel.SG = Matrix.deimSelectionMatrix sel.sG := by rfl
 
 /-- Selection matrix `P = I(:, p)` (`n × k`). -/
+@[nolint defsWithUnderscore]
 def RsvdCurSelectors.P {m n l d k : ℕ} (sel : RsvdCurSelectors m n l d k) :
     Matrix (Fin n) (Fin k) ℝ := Matrix.deimSelectionMatrix sel.p
 
@@ -200,6 +208,7 @@ theorem RsvdCurSelectors.P_def {m n l d k : ℕ} (sel : RsvdCurSelectors m n l d
     sel.P = Matrix.deimSelectionMatrix sel.p := by rfl
 
 /-- Selection matrix `P_B = I(:, p_B)` (`l × k`). -/
+@[nolint defsWithUnderscore]
 def RsvdCurSelectors.PB {m n l d k : ℕ} (sel : RsvdCurSelectors m n l d k) :
     Matrix (Fin l) (Fin k) ℝ := Matrix.deimSelectionMatrix sel.pB
 
@@ -207,7 +216,7 @@ theorem RsvdCurSelectors.PB_def {m n l d k : ℕ} (sel : RsvdCurSelectors m n l 
     sel.PB = Matrix.deimSelectionMatrix sel.pB := by rfl
 
 /-- Factors and rank-`k` approximations `(A_k, B_k, G_k)` of a coupled RSVD-CUR decomposition
-(`\eqref{eq: rsvd-cur}`). -/
+(Eq. (3.1)). -/
 structure RsvdCurResult (m n l d k : ℕ) where
   /-- Selected columns `C_A = A P`. -/
   CA : Matrix (Fin m) (Fin k) ℝ
@@ -234,8 +243,13 @@ structure RsvdCurResult (m n l d k : ℕ) where
   /-- Rank-`k` approximation `G_k = C_G M_G R_G`. -/
   Gk : Matrix (Fin d) (Fin n) ℝ
 
-/-- Construct the rank-`k` RSVD-CUR approximation (`\label{Dfn1}`) from `(A, B, G)` and selectors
+attribute [nolint defsWithUnderscore] RsvdCurResult.CA RsvdCurResult.RA RsvdCurResult.MA
+  RsvdCurResult.CB RsvdCurResult.RB RsvdCurResult.MB RsvdCurResult.CG RsvdCurResult.RG
+  RsvdCurResult.MG RsvdCurResult.Ak RsvdCurResult.Bk RsvdCurResult.Gk
+
+/-- Construct the rank-`k` RSVD-CUR approximation (Definition 3.1) from `(A, B, G)` and selectors
 `sel`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rsvdCurOf {m n l d k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (B : Matrix (Fin m) (Fin l) ℝ) (G : Matrix (Fin d) (Fin n) ℝ)
     (sel : RsvdCurSelectors m n l d k) : RsvdCurResult m n l d k :=
@@ -285,6 +299,7 @@ theorem rsvdCurOf_coupling {m n l d k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
 
 /-- Column-ID and row-ID reconstructions (`RSVD_CUR.tex` L341–345): `Mtilde = C⁺ A`,
 `Mhat = A R⁺`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rsvdColID {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (C : Matrix (Fin m) (Fin k) ℝ) : Matrix (Fin k) (Fin n) ℝ := C.pinv * A
 
@@ -293,6 +308,7 @@ theorem rsvdColID_def {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (C : Matrix (Fin m) (Fin k) ℝ) : rsvdColID A C = C.pinv * A := by rfl
 
 /-- Row-ID reconstruction `Mhat = A * R⁺` (`RSVD_CUR.tex` L343–345). -/
+@[nolint defsWithUnderscore]
 noncomputable def rsvdRowID {m n k : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (R : Matrix (Fin k) (Fin n) ℝ) : Matrix (Fin m) (Fin k) ℝ := A * R.pinv
 
@@ -319,6 +335,7 @@ section DeimAndQDeim
 /-- Exact relational specification of Algorithm 1 (greedy DEIM, `RSVD_CUR.tex` L291–303):
 for every `j : Fin k`, `p j` maximizes `|r_j i|` where `r_j` is the DEIM residual of column `j`
 with respect to the prefix `p_{<j}`. -/
+@[nolint defsWithUnderscore]
 def IsDeimSelection {n k : ℕ} (U : Matrix (Fin n) (Fin k) ℝ) (p : Fin k → Fin n) : Prop :=
   ∀ (j : Fin k) (i : Fin n),
     let U_prev := Matrix.deimPrefixMatrix U j.1 (Nat.le_of_lt j.2)
@@ -612,6 +629,7 @@ theorem isDeimSelection_mul_diagonal_iff {n k : ℕ} (U : Matrix (Fin n) (Fin k)
       mul_le_mul_iff_right₀ (abs_pos.mpr (hd j))] using h
 
 /-- Deterministic tie-broken argmax choosing the smallest index maximizing `|r i|`. -/
+@[nolint defsWithUnderscore]
 noncomputable def detDeimArgmax {n : ℕ} [NeZero n] (r : Fin n → ℝ) : Fin n :=
   let S : Finset (Fin n) := Finset.univ.filter fun i ↦ ∀ t : Fin n, |r t| ≤ |r i|
   have hne : S.Nonempty := by
@@ -640,6 +658,7 @@ theorem detDeimArgmax_smul {n : ℕ} [NeZero n] {c : ℝ} (hc : c ≠ 0) (r : Fi
   simp only [detDeimArgmax, hfilter]
 
 /-- Deterministic tie-broken greedy DEIM prefix indices (`Algorithm 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def detDeimIndicesPrefix {n k : ℕ} [NeZero n] (U : Matrix (Fin n) (Fin k) ℝ) :
     (j : ℕ) → j ≤ k → (Fin j → Fin n)
   | 0, _ => Fin.elim0
@@ -649,6 +668,7 @@ noncomputable def detDeimIndicesPrefix {n k : ℕ} [NeZero n] (U : Matrix (Fin n
       Fin.snoc p_prev (detDeimArgmax (Matrix.deimResidual U_prev p_prev (fun i ↦ U i ⟨j, hj⟩)))
 
 /-- Deterministic tie-broken greedy DEIM indices `detDeimIndices U : Fin k → Fin n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def detDeimIndices {n k : ℕ} [NeZero n] (U : Matrix (Fin n) (Fin k) ℝ) :
     Fin k → Fin n :=
   detDeimIndicesPrefix U k le_rfl
@@ -755,144 +775,10 @@ theorem detDeimIndices_mul_diagonal {n k : ℕ} [NeZero n] (U : Matrix (Fin n) (
         rw [hres, detDeimArgmax_smul (hd ⟨j, hj⟩)]
   exact hprefix k le_rfl
 
-/-- Q-DEIM (Algorithm 2, `RSVD_CUR.tex` L306–314) specification: a column permutation `σ` of `Uᵀ`
-whose QR factorization `Uᵀ * P_σ = Q * R` has invertible leading `k × k` block `R₁₁`. -/
-structure QDeimSpec {n k : ℕ} (hk : k ≤ n) (U : Matrix (Fin n) (Fin k) ℝ)
-    (σ : Equiv.Perm (Fin n)) where
-  /-- Orthogonal `k × k` factor `Q`. -/
-  Q : Matrix (Fin k) (Fin k) ℝ
-  /-- Upper-trapezoidal `k × n` factor `R`. -/
-  R : Matrix (Fin k) (Fin n) ℝ
-  /-- Orthogonality of `Q`. -/
-  hQ : Q ∈ Matrix.orthogonalGroup (Fin k) ℝ
-  /-- Upper triangularity of the leading `k × k` block `R₁₁`. -/
-  hR_tri : (leftCols hk R).IsUpperTriangular
-  /-- Invertibility (strict positivity of diagonal) of `R₁₁`. -/
-  hR_unit : IsUnit (leftCols hk R)
-  /-- QR identity `Uᵀ * P_σ = Q * R`. -/
-  hEq : Uᵀ * Matrix.permMatrixHom σ = Q * R
-
-/-- Q-DEIM selected indices `qdeimIndices hk σ = σ ∘ Fin.castLE hk` (`Algorithm 2` line 2). -/
-def qdeimIndices {n k : ℕ} (hk : k ≤ n) (σ : Equiv.Perm (Fin n)) : Fin k → Fin n :=
-  fun j ↦ σ (Fin.castLE hk j)
-
-/-- Q-DEIM yields injective indices and invertible `Eᵀ * U`. -/
-theorem qdeim_injective_and_isUnit {n k : ℕ} {hk : k ≤ n} {U : Matrix (Fin n) (Fin k) ℝ}
-    {σ : Equiv.Perm (Fin n)} (spec : QDeimSpec hk U σ) :
-    Function.Injective (qdeimIndices hk σ) ∧
-      IsUnit ((Matrix.deimSelectionMatrix (qdeimIndices hk σ))ᵀ * U) := by
-  have hinj : Function.Injective (qdeimIndices hk σ) :=
-    σ.injective.comp (Fin.castLE_injective hk)
-  have hprod : ((Matrix.deimSelectionMatrix (qdeimIndices hk σ))ᵀ * U)ᵀ =
-      spec.Q * leftCols hk spec.R := by
-    ext i j
-    rw [Matrix.transpose_apply, Matrix.transpose_deimSelectionMatrix_mul, Matrix.submatrix_apply,
-      id_eq]
-    have hmul := congrFun (congrFun spec.hEq i) (Fin.castLE hk j)
-    rw [Matrix.mul_permMatrixHom_apply] at hmul
-    simpa [qdeimIndices, leftCols_apply, Matrix.mul_apply] using hmul
-  have hunitT : IsUnit ((Matrix.deimSelectionMatrix (qdeimIndices hk σ))ᵀ * U)ᵀ := by
-    rw [hprod]
-    exact (isUnit_of_mem_orthogonalGroup spec.hQ).mul spec.hR_unit
-  exact ⟨hinj, (Matrix.isUnit_iff_isUnit_det _).mpr (by
-    rw [← Matrix.det_transpose]
-    exact (Matrix.isUnit_iff_isUnit_det _).mp hunitT)⟩
-
-/-- Existence of a Q-DEIM factorization (`Algorithm 2`) whenever `U : Fin n × Fin k` (`k ≤ n`)
-has full column rank `k`. -/
-theorem exists_qdeim {n k : ℕ} (hk : k ≤ n) {U : Matrix (Fin n) (Fin k) ℝ}
-    (hU : U.rank = k) :
-    ∃ (σ : Equiv.Perm (Fin n)), Nonempty (QDeimSpec hk U σ) := by
-  cases k with
-  | zero =>
-      exact ⟨Equiv.refl _, ⟨⟨1, 0, by simp, fun i _ _ ↦ i.elim0,
-        by rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_isEmpty]; exact isUnit_one,
-        by ext i; exact i.elim0⟩⟩⟩
-  | succ k' =>
-      let _ : NeZero n := ⟨by omega⟩
-      let p : Fin (k' + 1) → Fin n := detDeimIndices U
-      have hU_li : LinearIndependent ℝ U.col := Matrix.mulVec_injective_iff.mp
-        ((Matrix.rank_eq_card_iff_mulVec_injective U).mp (hU.trans (Fintype.card_fin _).symm))
-      obtain ⟨hp_inj, hEpU⟩ := isDeimSelection_injective_and_isUnit hU_li
-        (detDeimIndices_isDeimSelection U)
-      let e_fin := Equiv.ofInjective p hp_inj
-      classical
-      let rest : Finset (Fin n) := Finset.univ \ Finset.univ.image p
-      have hrest_card : rest.card = n - (k' + 1) := by
-        rw [Finset.card_sdiff_of_subset (Finset.subset_univ _),
-          Finset.card_image_of_injective _ hp_inj]
-        simp
-      let embRest := rest.orderEmbOfFin hrest_card
-      let σ : Equiv.Perm (Fin n) :=
-        Equiv.ofBijective (fun j : Fin n ↦ match (finSplitEquiv hk).symm j with
-          | Sum.inl a => p a
-          | Sum.inr b => embRest b) (by
-            refine (Fintype.bijective_iff_injective_and_card _).mpr ⟨fun j₁ j₂ h ↦ ?_, rfl⟩
-            cases hj₁ : (finSplitEquiv hk).symm j₁ with
-            | inl a₁ =>
-                cases hj₂ : (finSplitEquiv hk).symm j₂ with
-                | inl a₂ =>
-                    simp only [hj₁, hj₂] at h
-                    have ha := hp_inj h; subst ha
-                    exact (finSplitEquiv hk).symm.injective (hj₁.trans hj₂.symm)
-                | inr b₂ =>
-                    simp only [hj₁, hj₂] at h
-                    have hmem : embRest b₂ ∈ rest := Finset.orderEmbOfFin_mem rest hrest_card b₂
-                    rw [← h] at hmem
-                    exact absurd (Finset.mem_image_of_mem p (Finset.mem_univ a₁))
-                      (Finset.mem_sdiff.mp hmem).2
-            | inr b₁ =>
-                cases hj₂ : (finSplitEquiv hk).symm j₂ with
-                | inl a₂ =>
-                    simp only [hj₁, hj₂] at h
-                    have hmem : embRest b₁ ∈ rest := Finset.orderEmbOfFin_mem rest hrest_card b₁
-                    rw [h] at hmem
-                    exact absurd (Finset.mem_image_of_mem p (Finset.mem_univ a₂))
-                      (Finset.mem_sdiff.mp hmem).2
-                | inr b₂ =>
-                    simp only [hj₁, hj₂] at h
-                    have hb := embRest.injective h; subst hb
-                    exact (finSplitEquiv hk).symm.injective (hj₁.trans hj₂.symm))
-      let M : Matrix (Fin (k' + 1)) (Fin n) ℝ := Uᵀ * Matrix.permMatrixHom σ
-      let M₁ := leftCols hk M
-      have hM₁_eq : M₁ = ((Matrix.deimSelectionMatrix p)ᵀ * U)ᵀ := by
-        ext i j
-        have hσj : σ (Fin.castLE hk j) = p j := by
-          have heq : (finSplitEquiv hk).symm (Fin.castLE hk j) = Sum.inl j :=
-            (finSplitEquiv hk).symm_apply_eq.mpr (finSplitEquiv_inl hk j).symm
-          simp [σ, heq]
-        dsimp only [M₁, M]
-        rw [leftCols_apply, Matrix.mul_permMatrixHom_apply, hσj, Matrix.transpose_apply,
-          Matrix.transpose_apply, Matrix.transpose_deimSelectionMatrix_mul,
-          Matrix.submatrix_apply, id_eq]
-      have hM₁_rank : M₁.rank = k' + 1 := by
-        rw [hM₁_eq, Matrix.rank_transpose,
-          (Matrix.rank_eq_card_iff_mulVec_injective _).mpr
-            (Matrix.mulVec_injective_iff_isUnit.mpr hEpU), Fintype.card_fin]
-      obtain ⟨Q, R₁, hQ_u, hR₁_tri, _, hM₁_qr, hR₁_pos⟩ :=
-        Matrix.exists_thin_qr_factorization (le_refl (k' + 1)) M₁
-      have hQ_orth : Q ∈ Matrix.orthogonalGroup (Fin (k' + 1)) ℝ := by
-        rw [Matrix.mem_orthogonalGroup_iff', ← Matrix.conjTranspose_eq_transpose_of_trivial]
-        exact Matrix.isUnitaryCols_iff.mp hQ_u
-      let R : Matrix (Fin (k' + 1)) (Fin n) ℝ := Qᵀ * M
-      have hR_left : leftCols hk R = R₁ := by
-        ext i j
-        have h1 : (Qᵀ * M₁) i j = (Qᵀ * (Q * R₁)) i j := by rw [← hM₁_qr]
-        have hQQ : Qᵀ * Q = 1 := (Matrix.mem_orthogonalGroup_iff' (Fin (k' + 1)) ℝ).mp hQ_orth
-        rw [← Matrix.mul_assoc, hQQ, Matrix.one_mul] at h1
-        simpa [R, leftCols_apply, M₁, Matrix.mul_apply] using h1
-      have hR₁_unit : IsUnit R₁ := by
-        rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_of_isUpperTriangular hR₁_tri,
-          isUnit_iff_ne_zero]
-        exact Finset.prod_ne_zero_iff.mpr fun j _ ↦ (hR₁_pos hM₁_rank j).ne'
-      have hQR_eq : Uᵀ * Matrix.permMatrixHom σ = Q * R := by
-        have hQQ : Q * Qᵀ = 1 := (Matrix.mem_orthogonalGroup_iff (Fin (k' + 1)) ℝ).mp hQ_orth
-        simp only [M, R, ← Matrix.mul_assoc, hQQ, Matrix.one_mul]
-      exact ⟨σ, ⟨⟨Q, R, hQ_orth, hR_left ▸ hR₁_tri, hR_left ▸ hR₁_unit, hQR_eq⟩⟩⟩
-
 /-- **Algorithm 3 (`RSVD-CUR-DEIM`, `RSVD_CUR.tex` L319–338)**: construct the coupled rank-`k`
 RSVD-CUR selectors and decomposition using `detDeimIndices` on the leading `k` columns of
 `W, Z, U, V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rsvdCurDeimSelectors {m n l d k : ℕ} [NeZero m] [NeZero n] [NeZero l] [NeZero d]
     (hm : k ≤ m) (hn : k ≤ n) (hl : k ≤ l) (hd : k ≤ d) (R : RestrictedSVD m n l d) :
     RsvdCurSelectors m n l d k :=
@@ -974,11 +860,11 @@ theorem rsvdCurDeim_isUnit {m n l d k : ℕ} [NeZero m] [NeZero n] [NeZero l] [N
 
 end DeimAndQDeim
 
-/-! ### 4. Connections to Standard CUR and Generalized CUR (Proposition `\label{pp3}`) -/
+/-! ### 4. Connections to Standard CUR and Generalized CUR (Proposition 3.2) -/
 
 section Prop3
 
-/-- GSVD of a matrix pair `(A, G)` in the GCUR convention (`RSVD_CUR.tex` L361,
+/-- GSVD of a matrix pair `(A, G)` in the GCUR convention (`RSVD_CUR.tex` L343,
 cf. Gidisu–Hochstenbach 2021 Def. 4.1): `A = U * DA * Wᵀ`, `G = V * DG * Wᵀ` with `U, V`
 orthogonal, `W` invertible, and `DA, DG` quasi-diagonal. -/
 structure GsvdPair (m n d : ℕ) where
@@ -993,7 +879,10 @@ structure GsvdPair (m n d : ℕ) where
   /-- Quasi-diagonal `d × n` factor `DG`. -/
   DG : Matrix (Fin d) (Fin n) ℝ
 
+attribute [nolint defsWithUnderscore] GsvdPair.U GsvdPair.V GsvdPair.W GsvdPair.DA GsvdPair.DG
+
 /-- Validity predicate for a GSVD of a matrix pair `(A, G)`. -/
+@[nolint defsWithUnderscore]
 def GsvdPair.IsGsvdPair {m n d : ℕ} (P : GsvdPair m n d)
     (A : Matrix (Fin m) (Fin n) ℝ) (G : Matrix (Fin d) (Fin n) ℝ) : Prop :=
   P.U ∈ Matrix.orthogonalGroup (Fin m) ℝ ∧
@@ -1011,9 +900,10 @@ theorem GsvdPair.isGsvdPair_def {m n d : ℕ} (P : GsvdPair m n d)
       P.U ∈ Matrix.orthogonalGroup (Fin m) ℝ ∧
         P.V ∈ Matrix.orthogonalGroup (Fin d) ℝ ∧
         IsUnit P.W ∧ IsQuasiDiagonal P.DA ∧ IsQuasiDiagonal P.DG ∧
-        A = P.U * P.DA * P.Wᵀ ∧ G = P.V * P.DG * P.Wᵀ := Iff.rfl
+        A = P.U * P.DA * P.Wᵀ ∧ G = P.V * P.DG * P.Wᵀ := by rfl
 
 /-- DEIM-GCUR selectors `(s, s_G, p)` for a matrix pair `(A, G)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gcurDeimSelectors {m n d k : ℕ} [NeZero m] [NeZero n] [NeZero d]
     (hm : k ≤ m) (hn : k ≤ n) (hd : k ≤ d) (P : GsvdPair m n d) :
     (Fin k → Fin m) × (Fin k → Fin d) × (Fin k → Fin n) :=
@@ -1029,13 +919,40 @@ theorem gcurDeimSelectors_def {m n d k : ℕ} [NeZero m] [NeZero n] [NeZero d]
         detDeimIndices (leftCols hd P.V),
         detDeimIndices (leftCols hn P.W)) := by rfl
 
-private lemma isQuasiDiagonal_square_eq_diagonal {m : ℕ} {D : Matrix (Fin m) (Fin m) ℝ}
-    (hD : IsQuasiDiagonal D) : D = Matrix.diagonal (fun i ↦ D i i) := by
-  rw [isQuasiDiagonal_def] at hD
+private lemma isMainDiagonal_square_eq_diagonal {m : ℕ} {D : Matrix (Fin m) (Fin m) ℝ}
+    (hD : IsMainDiagonal D) : D = Matrix.diagonal (fun i ↦ D i i) := by
+  rw [isMainDiagonal_def] at hD
   ext i j
   by_cases hij : i = j
   · subst hij; simp
   · simp [hij, hD i j (Fin.val_ne_of_ne hij)]
+
+private lemma isMainDiagonal_of_orth_mul_eq {m : ℕ} {G V D W : Matrix (Fin m) (Fin m) ℝ}
+    (hG : IsUnit G) (hV : V ∈ Matrix.orthogonalGroup (Fin m) ℝ) (hW : IsUnit W)
+    (hD : IsQuasiDiagonal D) (heq : G = V * D * Wᵀ) : IsMainDiagonal D := by
+  have hV_unit : IsUnit V := isUnit_of_mem_orthogonalGroup hV
+  have hV_det : IsUnit V.det := (Matrix.isUnit_iff_isUnit_det _).mp hV_unit
+  have hWt_det : IsUnit Wᵀ.det := by
+    rw [Matrix.det_transpose]; exact (Matrix.isUnit_iff_isUnit_det _).mp hW
+  have hV_inv : IsUnit V⁻¹ :=
+    ⟨⟨V⁻¹, V, Matrix.nonsing_inv_mul V hV_det, Matrix.mul_nonsing_inv V hV_det⟩, rfl⟩
+  have hWt_inv : IsUnit (Wᵀ)⁻¹ :=
+    ⟨⟨(Wᵀ)⁻¹, Wᵀ, Matrix.nonsing_inv_mul Wᵀ hWt_det, Matrix.mul_nonsing_inv Wᵀ hWt_det⟩, rfl⟩
+  have hD_eq : D = V⁻¹ * G * (Wᵀ)⁻¹ := by
+    calc D = (V⁻¹ * V) * D * (Wᵀ * (Wᵀ)⁻¹) := by
+          rw [Matrix.nonsing_inv_mul V hV_det, Matrix.mul_nonsing_inv Wᵀ hWt_det,
+            Matrix.one_mul, Matrix.mul_one]
+      _ = V⁻¹ * (V * D * Wᵀ) * (Wᵀ)⁻¹ := by simp only [Matrix.mul_assoc]
+      _ = V⁻¹ * G * (Wᵀ)⁻¹ := by rw [← heq]
+  exact hD.isMainDiagonal_of_isUnit (hD_eq ▸ (hV_inv.mul hG).mul hWt_inv)
+
+private lemma isMainDiagonal_of_diag_ne_zero {m : ℕ} {D : Matrix (Fin m) (Fin m) ℝ}
+    (hD : IsQuasiDiagonal D) (hd : ∀ i : Fin m, D i i ≠ 0) : IsMainDiagonal D :=
+  (isMainDiagonal_def _).mpr fun i j hij ↦ by
+    by_contra hnz
+    have h1 : (i : ℕ) ≤ (j : ℕ) := ((isQuasiDiagonal_def _).mp hD i i i j (hd i) hnz).mp le_rfl
+    have h2 : (j : ℕ) ≤ (i : ℕ) := ((isQuasiDiagonal_def _).mp hD i i j i hnz (hd i)).mp le_rfl
+    exact hij (le_antisymm h1 h2)
 
 private lemma isUnit_square_diagonal_of_mul_orth_eq {m : ℕ}
     {B Z D U : Matrix (Fin m) (Fin m) ℝ} (hB : IsUnit B) (hZ : IsUnit Z)
@@ -1058,7 +975,8 @@ private lemma isUnit_square_diagonal_of_mul_orth_eq {m : ℕ}
   have hUt_inv : IsUnit (Uᵀ)⁻¹ :=
     ⟨⟨(Uᵀ)⁻¹, Uᵀ, Matrix.nonsing_inv_mul Uᵀ hUt_det, Matrix.mul_nonsing_inv Uᵀ hUt_det⟩, rfl⟩
   have hD_unit : IsUnit D := hD_eq ▸ (hZ_inv.mul hB).mul hUt_inv
-  have hdiag := isQuasiDiagonal_square_eq_diagonal hD
+  have hD_md : IsMainDiagonal D := hD.isMainDiagonal_of_isUnit hD_unit
+  have hdiag := isMainDiagonal_square_eq_diagonal hD_md
   have hD_ne : ∀ i : Fin m, D i i ≠ 0 := by
     have hdet : D.det ≠ 0 := ((Matrix.isUnit_iff_isUnit_det D).mp hD_unit).ne_zero
     rw [hdiag, Matrix.det_diagonal] at hdet
@@ -1103,14 +1021,14 @@ private lemma square_quasiDiagonal_inv_eq {m : ℕ} {D : Matrix (Fin m) (Fin m) 
     (hD : IsQuasiDiagonal D) (hd : ∀ i : Fin m, D i i ≠ 0) :
     D⁻¹ = Matrix.diagonal (fun i ↦ (D i i)⁻¹) := by
   apply Matrix.inv_eq_right_inv
-  conv_lhs => rw [isQuasiDiagonal_square_eq_diagonal hD]
+  conv_lhs => rw [isMainDiagonal_square_eq_diagonal (isMainDiagonal_of_diag_ne_zero hD hd)]
   rw [Matrix.diagonal_mul_diagonal]
   ext i j
   simp [Matrix.diagonal_apply, Matrix.one_apply, hd i]
 
 private lemma inv_mul_quasiDiagonal_mul_inv_eq {m n : ℕ}
     {DB : Matrix (Fin m) (Fin m) ℝ} {DA : Matrix (Fin m) (Fin n) ℝ}
-    {DG : Matrix (Fin n) (Fin n) ℝ} (hDB : IsQuasiDiagonal DB) (hDA : IsQuasiDiagonal DA)
+    {DG : Matrix (Fin n) (Fin n) ℝ} (hDB : IsQuasiDiagonal DB) (hDA : IsMainDiagonal DA)
     (hDG : IsQuasiDiagonal DG) (hDB_ne : ∀ i, DB i i ≠ 0) (hDG_ne : ∀ j, DG j j ≠ 0)
     (U : Matrix (Fin m) (Fin m) ℝ) (V : Matrix (Fin n) (Fin n) ℝ) :
     let s : Fin (min m n) → ℝ := fun t ↦
@@ -1127,8 +1045,9 @@ private lemma inv_mul_quasiDiagonal_mul_inv_eq {m n : ℕ}
   have hentry : ∀ (i : Fin m) (j : Fin n),
       (DB⁻¹ * DA * DG⁻¹) i j = (DB i i)⁻¹ * DA i j * (DG j j)⁻¹ := fun i j ↦ by
     rw [hDB_inv, hDG_inv, Matrix.mul_diagonal, Matrix.diagonal_mul]
-  have hqd : IsQuasiDiagonal (DB⁻¹ * DA * DG⁻¹) := (isQuasiDiagonal_def _).mpr fun i j hij ↦ by
-    rw [hentry, (isQuasiDiagonal_def DA).mp hDA i j hij, mul_zero, zero_mul]
+  have hqd : IsQuasiDiagonal (DB⁻¹ * DA * DG⁻¹) := by
+    rw [hDB_inv, hDG_inv]
+    exact isQuasiDiagonal_mul_diagonal (isQuasiDiagonal_diagonal_mul _ hDA.isQuasiDiagonal) _
   refine ⟨hqd, ?_⟩
   ext i j
   rw [hentry, Matrix.FullSVD.sigmaMatrix_apply]
@@ -1139,19 +1058,19 @@ private lemma inv_mul_quasiDiagonal_mul_inv_eq {m n : ℕ}
     dsimp only [s]
     rw [hi, hj]
     ring
-  · rw [(isQuasiDiagonal_def DA).mp hDA i j h, mul_zero, zero_mul]
+  · rw [(isMainDiagonal_def DA).mp hDA i j h, mul_zero, zero_mul]
 
-/-- **Proposition 1(i) (`RSVD_CUR.tex` L349, L356)**: if `B : m × m` and `G : n × n` are
-invertible, any Restricted SVD `R` of `(A, B, G)` yields explicit inverses
-`B⁻¹ = R.U * R.DB⁻¹ * R.Z⁻¹` and `G⁻¹ = (R.Wᵀ)⁻¹ * R.DG⁻¹ * R.Vᵀ`, and factorizes
-`B⁻¹ * A * G⁻¹ = R.U * (R.DB⁻¹ * R.DA * R.DG⁻¹) * R.Vᵀ` with quasi-diagonal middle factor.
-When the resulting diagonal `s t = R.DA t t / (R.DB t t * R.DG t t)` is nonnegative and
-nonincreasing (`\eqref{eq:diagmat}`), `⟨R.U, s, R.V⟩` is a full ordered SVD of `B⁻¹ * A * G⁻¹`
-whose DEIM-CUR row and column selectors coincide with `(sel.pB, sel.sG)`. -/
+/-- **Proposition 3.2(i) (`RSVD_CUR.tex` L331, L338)**: if `B : m × m` and `G : n × n` are
+invertible and `R.DA` is main-diagonal (Eq. (2.3)), any Restricted SVD `R` of `(A, B, G)`
+yields explicit inverses `B⁻¹ = R.U * R.DB⁻¹ * R.Z⁻¹` and `G⁻¹ = (R.Wᵀ)⁻¹ * R.DG⁻¹ * R.Vᵀ`, and
+factorizes `B⁻¹ * A * G⁻¹ = R.U * (R.DB⁻¹ * R.DA * R.DG⁻¹) * R.Vᵀ` with quasi-diagonal middle
+factor. When the resulting diagonal `s t = R.DA t t / (R.DB t t * R.DG t t)` is nonnegative and
+nonincreasing, `⟨R.U, s, R.V⟩` is a full ordered SVD of `B⁻¹ * A * G⁻¹` whose DEIM-CUR row and
+column selectors coincide with `(sel.pB, sel.sG)`. -/
 theorem prop1_i_cur_connection {m n k : ℕ} [NeZero m] [NeZero n] (hm : k ≤ m) (hn : k ≤ n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin m) ℝ} {G : Matrix (Fin n) (Fin n) ℝ}
     (hB : IsUnit B) (hG : IsUnit G) {R : RestrictedSVD m n m n}
-    (hR : R.IsRestrictedSVD A B G) :
+    (hR : R.IsRestrictedSVD A B G) (hDA_diag : IsMainDiagonal R.DA) :
     let s : Fin (min m n) → ℝ := fun t ↦
       R.DA (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_right m n) t) /
         (R.DB (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_left m n) t) *
@@ -1167,11 +1086,12 @@ theorem prop1_i_cur_connection {m n k : ℕ} [NeZero m] [NeZero n] (hm : k ≤ m
       detDeimIndices (leftCols hm F.U) = sel.pB ∧
       detDeimIndices (leftCols hn F.V) = sel.sG := by
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
-  rcases hR with ⟨hU, hV, hZ, hW, hDA, hDB, hDG, hA_eq, hB_eq, hG_eq⟩
+  rcases hR with ⟨hU, hV, hZ, hW, _, hDB, hDG, hA_eq, hB_eq, hG_eq⟩
   obtain ⟨hDB_unit, hDB_ne, hB_inv⟩ := isUnit_square_diagonal_of_mul_orth_eq hB hZ hU hDB hB_eq
   have hGt_unit : IsUnit Gᵀ := (Matrix.isUnit_iff_isUnit_det _).mpr <| by
     rw [Matrix.det_transpose]; exact (Matrix.isUnit_iff_isUnit_det _).mp hG
-  have hDG_diag := isQuasiDiagonal_square_eq_diagonal hDG
+  have hDG_md := isMainDiagonal_of_orth_mul_eq hG hV hW hDG hG_eq
+  have hDG_diag := isMainDiagonal_square_eq_diagonal hDG_md
   have hDG_symm : R.DGᵀ = R.DG := by rw [hDG_diag, Matrix.diagonal_transpose]
   have hGt_eq : Gᵀ = R.W * R.DG * R.Vᵀ := by
     calc Gᵀ = (R.V * R.DG * R.Wᵀ)ᵀ := by rw [hG_eq]
@@ -1198,7 +1118,7 @@ theorem prop1_i_cur_connection {m n k : ℕ} [NeZero m] [NeZero n] (hm : k ≤ m
       _ = R.U * (R.DB⁻¹ * R.DA * R.DG⁻¹) * R.Vᵀ := by
             rw [Matrix.nonsing_inv_mul R.Z hZ_det, Matrix.mul_nonsing_inv R.Wᵀ hWt_det,
               Matrix.mul_one, Matrix.mul_one]
-  obtain ⟨hqd, hsigma⟩ := inv_mul_quasiDiagonal_mul_inv_eq hDB hDA hDG hDB_ne hDG_ne R.U R.V
+  obtain ⟨hqd, hsigma⟩ := inv_mul_quasiDiagonal_mul_inv_eq hDB hDA_diag hDG hDB_ne hDG_ne R.U R.V
   intro s F sel
   have hFeval : B⁻¹ * A * G⁻¹ = F.eval := by rw [hmid, hsigma, Matrix.FullSVD.eval_def]
   refine ⟨hDB_unit, hDG_unit, hB_inv, hG_inv, hmid, hqd, hFeval, ?_, rfl, rfl⟩
@@ -1211,7 +1131,7 @@ the exact same DEIM-CUR row and column selectors `(sel.pB, sel.sG)`. -/
 theorem prop1_i_cur_selectors_eq {m n k : ℕ} [NeZero m] [NeZero n] (hm : k ≤ m) (hn : k ≤ n)
     {A : Matrix (Fin m) (Fin n) ℝ} {B : Matrix (Fin m) (Fin m) ℝ} {G : Matrix (Fin n) (Fin n) ℝ}
     (hB : IsUnit B) (hG : IsUnit G) {R : RestrictedSVD m n m n}
-    (hR : R.IsRestrictedSVD A B G)
+    (hR : R.IsRestrictedSVD A B G) (hDA_diag : IsMainDiagonal R.DA)
     (hs_nn : ∀ t : Fin (min m n), 0 ≤
       R.DA (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_right m n) t) /
         (R.DB (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_left m n) t) *
@@ -1235,7 +1155,7 @@ theorem prop1_i_cur_selectors_eq {m n k : ℕ} [NeZero m] [NeZero n] (hm : k ≤
     let sel := rsvdCurDeimSelectors hm hn hm hn R
     detDeimIndices (leftCols hm D.U) = sel.pB ∧
       detDeimIndices (leftCols hn D.V) = sel.sG := by
-  obtain ⟨_, _, _, _, _, _, _, hF_fn, _, _⟩ := prop1_i_cur_connection hm hn hB hG hR
+  obtain ⟨_, _, _, _, _, _, _, hF_fn, _, _⟩ := prop1_i_cur_connection hm hn hB hG hR hDA_diag
   let s : Fin (min m n) → ℝ := fun t ↦
     R.DA (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_right m n) t) /
       (R.DB (Fin.castLE (min_le_left m n) t) (Fin.castLE (min_le_left m n) t) *
@@ -1292,7 +1212,8 @@ theorem prop1_ii_std_cur {m n k : ℕ} [NeZero m] [NeZero n] (hm : k ≤ m) (hn 
   rw [RestrictedSVD.isRestrictedSVD_def] at hR'
   rcases hR' with ⟨hU, hV, hZ, hW, _, hDB, hDG, hA_eq, hB_eq, hG_eq⟩
   obtain ⟨hDB_unit, hDB_ne, hZ_eq⟩ := isUnit_square_diagonal_of_mul_orth_eq_one hZ hU hDB hB_eq
-  have hDG_diag := isQuasiDiagonal_square_eq_diagonal hDG
+  have hDG_md := isMainDiagonal_of_orth_mul_eq isUnit_one hV hW hDG hG_eq
+  have hDG_diag := isMainDiagonal_square_eq_diagonal hDG_md
   have hDG_symm : R.DGᵀ = R.DG := by rw [hDG_diag, Matrix.diagonal_transpose]
   have h1_G : (1 : Matrix (Fin n) (Fin n) ℝ) = R.W * R.DG * R.Vᵀ := by
     calc (1 : Matrix (Fin n) (Fin n) ℝ) = 1ᵀ := Matrix.transpose_one.symm
@@ -1347,10 +1268,9 @@ theorem prop1_iii_gcur {m n d k : ℕ} [NeZero m] [NeZero n] [NeZero d]
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
   rcases hR with ⟨hU, hV, hZ, hW, hDA, hDB, hDG, hA_eq, hB_eq, hG_eq⟩
   obtain ⟨_, hDB_ne, hZ_eq⟩ := isUnit_square_diagonal_of_mul_orth_eq_one hZ hU hDB hB_eq
-  have hDBinv_qd : IsQuasiDiagonal (R.DB⁻¹ * R.DA) :=
-    (isQuasiDiagonal_def _).mpr fun i j hij ↦ by
-      rw [square_quasiDiagonal_inv_eq hDB hDB_ne, Matrix.diagonal_mul]
-      simp [(isQuasiDiagonal_def R.DA).mp hDA i j hij]
+  have hDBinv_qd : IsQuasiDiagonal (R.DB⁻¹ * R.DA) := by
+    rw [square_quasiDiagonal_inv_eq hDB hDB_ne]
+    exact isQuasiDiagonal_diagonal_mul _ hDA
   have hA_gsvd : A = R.U * (R.DB⁻¹ * R.DA) * R.Wᵀ := by
     rw [hA_eq, hZ_eq]; simp only [Matrix.mul_assoc]
   have hs_eq : detDeimIndices (leftCols hm R.Z) = detDeimIndices (leftCols hm R.U) := by
@@ -1393,7 +1313,8 @@ theorem prop1_iii_dual_gcur {m n l k : ℕ} [NeZero m] [NeZero n] [NeZero l]
       CBt_g = res.RBᵀ ∧ RBt_g = res.CBᵀ ∧ MBt_g = res.MBᵀ ∧ CBt_g * MBt_g * RBt_g = res.Bkᵀ := by
   rw [RestrictedSVD.isRestrictedSVD_def] at hR
   rcases hR with ⟨hU, hV, hZ, hW, hDA, hDB, hDG, hA_eq, hB_eq, hG_eq⟩
-  have hDG_diag := isQuasiDiagonal_square_eq_diagonal hDG
+  have hDG_md := isMainDiagonal_of_orth_mul_eq isUnit_one hV hW hDG hG_eq
+  have hDG_diag := isMainDiagonal_square_eq_diagonal hDG_md
   have hDG_symm : R.DGᵀ = R.DG := by rw [hDG_diag, Matrix.diagonal_transpose]
   have h1_G : (1 : Matrix (Fin n) (Fin n) ℝ) = R.W * R.DG * R.Vᵀ := by
     calc (1 : Matrix (Fin n) (Fin n) ℝ) = 1ᵀ := Matrix.transpose_one.symm
@@ -1402,12 +1323,9 @@ theorem prop1_iii_dual_gcur {m n l k : ℕ} [NeZero m] [NeZero n] [NeZero l]
           simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
       _ = R.W * R.DG * R.Vᵀ := by rw [hDG_symm]
   obtain ⟨_, hDG_ne, hW_eq⟩ := isUnit_square_diagonal_of_mul_orth_eq_one hW hV hDG h1_G
-  have hDGinv_qd : IsQuasiDiagonal (R.DG⁻¹ * R.DAᵀ) :=
-    (isQuasiDiagonal_def _).mpr fun i j hij ↦ by
-      rw [square_quasiDiagonal_inv_eq hDG hDG_ne, Matrix.diagonal_mul]
-      have h0 := (isQuasiDiagonal_def _).mp (isQuasiDiagonal_transpose hDA) i j hij
-      rw [Matrix.transpose_apply] at h0
-      simp [h0]
+  have hDGinv_qd : IsQuasiDiagonal (R.DG⁻¹ * R.DAᵀ) := by
+    rw [square_quasiDiagonal_inv_eq hDG hDG_ne]
+    exact isQuasiDiagonal_diagonal_mul _ (isQuasiDiagonal_transpose hDA)
   have hAt_gsvd : Aᵀ = R.V * (R.DG⁻¹ * R.DAᵀ) * R.Zᵀ := by
     calc Aᵀ = (R.Z * R.DA * R.Wᵀ)ᵀ := by rw [hA_eq]
       _ = R.W * R.DAᵀ * R.Zᵀ := by

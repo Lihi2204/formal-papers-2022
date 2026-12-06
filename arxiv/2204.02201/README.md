@@ -1,20 +1,20 @@
 # On the Size Distribution of the Fixed-Length Levenshtein Balls with Radius One
 
-Lean 4 formalization of Geyang Wang and Qi Wang, *"On the size distribution of the fixed-length Levenshtein balls with radius one"* (arXiv metadata title: *"On the size distribution of Levenshtein balls with radius one"*; `arXiv:2204.02201v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Lean 4 formalization of Geyang Wang and Qi Wang, *"On the size distribution of the fixed-length Levenshtein balls with radius one"* (arXiv metadata title: *"On the size distribution of Levenshtein balls with radius one"*; `arXiv:2204.02201`, 2024-02-23 revision), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *On the size distribution of Levenshtein balls with radius one*
 - **Author(s)**: Geyang Wang, Qi Wang
-- **Copyright**: Copyright © 2022 Geyang Wang, Qi Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2204.02201 (`arXiv:2204.02201v1`); arXiv cs.IT (2022)
+- **Copyright**: Copyright © 2022–2024 Geyang Wang, Qi Wang (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2204.02201 (`arXiv:2204.02201`, submitted 2022-04-05, revised 2024-02-23); arXiv cs.IT
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Structure
 
-This formalization covers all mathematical definitions, examples, lemmas, corollaries, and theorems of `arXiv:2204.02201v1` (`fllball_arxiv.tex`, Sections 1–3 and Appendix A) inside `namespace Papers.arxiv_2204_02201`. Section 4 (Conclusion) summarizes open problems, and Appendix B (`Figure_1.pdf`, `fllball_arxiv.tex:722-736`) presents empirical Monte-Carlo simulation frequencies ($N = 5000$) without additional mathematical claims.
+This formalization covers all mathematical definitions, examples, lemmas, corollaries, and theorems of `arXiv:2204.02201` (2024-02-23 revision; `fllball_arxiv.tex`, Sections 1–3 and Appendix A) inside `namespace Papers.arxiv_2204_02201`. Section 4 (Conclusion) summarizes open problems, and Appendix B (`Figure_1.pdf`, `fllball_arxiv.tex:722-736`) presents empirical Monte-Carlo simulation frequencies ($N = 5000$) without additional mathematical claims.
 
 1. **`Papers/arxiv_2204_02201/WordsAndSegments.lean` (Section 2.1 — Words, Runs, and Alternating Segments)**:
    - Words $\boldsymbol{x} \in \mathbb{Z}_m^n$ modeled as `Word m n := Fin n → Fin m`, subwords $\boldsymbol{x}_{[i,j]}$ (`subword`), prefixes $\boldsymbol{x}_{[1,i]}$ (`prefixWord`), suffixes $\boldsymbol{x}_{[i+1,n]}$ (`suffixWord`), concatenation (`appendWord`, `snocWord`, `snocEquiv`), and word reversal (`revWord`, `revWordEquiv`).
@@ -59,6 +59,7 @@ This formalization covers all mathematical definitions, examples, lemmas, coroll
 
 ## Formalization Notes
 
+- **Manuscript revision metadata**: The formalized TeX source (`fllball_arxiv.tex`) is the `2024-02-23` revision (initial arXiv submission `2022-04-05`, updated `2024-02-23`), whereas the offline arXiv metadata snapshot retains `"latest_version": "v1"` alongside `"updated_date": "2024-02-23"` without recording the post-`v1` version suffix; `formalization.yaml`, `README.md`, and the Lean module headers therefore cite `arXiv:2204.02201` (2024-02-23 revision) and `2022–2024` / `2024` rather than claiming `v1` or guessing an unverified `vN` tag.
 - **Corollary 3.2 (`binaryF_sub_prefixWord_sub_one`)**: The source proof specializes Lemma 3.1 at $i = n' - 1 \in [n' - 1]$ and compares $y_{n'-1}$ with $y_{n'}$; the Lean statement makes the tacit $1 < n'$ condition explicit.
 - **Theorem 3.5 (Eqs. (14)–(15))**: The Lean declarations `mary_fllBall_one_upper_tail` and `mary_fllBall_one_lower_tail` (and their `_iid` counterparts) are named according to the mathematical upper ($\ge +c(m + 1/m)n\sqrt{n-1}$, Eq. (14)) and lower ($\le -c(m + 1/m)n\sqrt{n-1}$, Eq. (15)) tail inequalities.
 

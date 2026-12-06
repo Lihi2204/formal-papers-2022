@@ -49,16 +49,15 @@ axioms.
 ## Source correspondence
 
 * `sESAV_MBP_rev1.tex`:
-  * , ,  (lines 928–957).
-  * , ,
-    (lines 960–1007).
+  * Section 3.1.2 truncation residuals (lines 928–957).
+  * Lemma 4 (lines 960–1007).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -72,6 +71,7 @@ $$R_{1u} = \frac{I_h u_e(t_0 + \delta) - I_h u_e(t_0)}{\delta}
   - \varepsilon^2 \Delta_h I_h u_e(t_0 + \delta)
   - g_e f(I_h u_e(t_0)) + \kappa g_e \bigl(I_h u_e(t_0 + \delta) - I_h u_e(t_0)\bigr),$$
 where $s_e(t) = E_1(u_e(t))$ and $g_e = g(I_h u_e(t_0), s_e(t_0))$. -/
+@[expose]
 noncomputable def firstOrderStepTruncU (L ε κ : ℝ) (M : ℕ) [NeZero M] (F f : ℝ → ℝ)
     (uExact : ℝ → ℝ × ℝ → ℝ) (t0 δ : ℝ) : ZMod M × ZMod M → ℝ :=
   discreteTimeDiff δ (gridRestrict L M (uExact (t0 + δ))) (gridRestrict L M (uExact t0)) -
@@ -129,6 +129,7 @@ stabilized exponential-SAV discretization over $[t_0, t_0 + \delta]$:
 $$R_{1s} = \frac{s_e(t_0 + \delta) - s_e(t_0)}{\delta}
   + g_e \Bigl\langle f(I_h u_e(t_0)),
     \frac{I_h u_e(t_0 + \delta) - I_h u_e(t_0)}{\delta} \Bigr\rangle.$$ -/
+@[expose]
 noncomputable def firstOrderStepTruncS (L : ℝ) (M : ℕ) [NeZero M] (F f : ℝ → ℝ)
     (uExact : ℝ → ℝ × ℝ → ℝ) (t0 δ : ℝ) : ℝ :=
   (allenCahnPotentialEnergy L F (uExact (t0 + δ)) -
@@ -166,6 +167,7 @@ theorem firstOrderStep_exact_eqS (L : ℝ) (M : ℕ) [NeZero M] (F f : ℝ → �
 
 /-- State truncation residual $R_{1u}^n$ of `sESAV1` over the $n$-th step $[n \tau, (n + 1)\tau]$.
 -/
+@[expose]
 noncomputable def sESAV1TruncU (L ε κ τ : ℝ) (M : ℕ) [NeZero M] (F f : ℝ → ℝ)
     (uExact : ℝ → ℝ × ℝ → ℝ) (n : ℕ) : ZMod M × ZMod M → ℝ :=
   firstOrderStepTruncU L ε κ M F f uExact ((n : ℝ) * τ) τ
@@ -183,6 +185,7 @@ theorem sESAV1TruncU_apply (L ε κ τ : ℝ) (M : ℕ) [NeZero M] (F f : ℝ �
       firstOrderStepTruncU L ε κ M F f uExact ((n : ℝ) * τ) τ p := rfl
 
 /-- Auxiliary-variable truncation residual $R_{1s}^n$ of `sESAV1` over $[n \tau, (n + 1)\tau]$. -/
+@[expose]
 noncomputable def sESAV1TruncS (L τ : ℝ) (M : ℕ) [NeZero M] (F f : ℝ → ℝ)
     (uExact : ℝ → ℝ × ℝ → ℝ) (n : ℕ) : ℝ :=
   firstOrderStepTruncS L M F f uExact ((n : ℝ) * τ) τ
@@ -955,6 +958,7 @@ section NonlinearLipschitz
 difference $|g(v, s) - g(w, s_{\mathrm{ref}})|$ and the weighted reaction difference
 $\|g(v, s) f(v) - g(w, s_{\mathrm{ref}}) f(w)\|$ in terms of $\|v - w\| + |s - s_{\mathrm{ref}}|$.
 -/
+@[expose]
 noncomputable def savNonlinearLipschitzConst (L β : ℝ) (F f : ℝ → ℝ)
     (eBound gBound : ℝ) : ℝ :=
   let gEff := max gBound (Real.exp (eBound + potentialLowerBound L β F))

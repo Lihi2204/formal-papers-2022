@@ -17,8 +17,9 @@ public import Papers.arxiv_2208_06934.Preliminaries
 public import Papers.arxiv_2208_06934.SchwarzianIntegrability
 public import Papers.arxiv_2208_06934.SchwarzianNorm
 
-import all Papers.arxiv_2208_06934.Preliminaries
 import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Pi
@@ -128,6 +129,7 @@ private lemma isLocallyBiholomorphicOn_mono {n : ℕ} {f : (Fin n → ℂ) → (
 /-! ### Order of `polydiskFamily n α` -/
 
 /-- The order `λ_α = sup_{f ∈ 𝓕_α} |∇J_f(0)|` of the normalized family `polydiskFamily n α`. -/
+@[nolint defsWithUnderscore]
 def familyOrder (n : ℕ) (α : ℝ) : ℝ :=
   sSup {euclidNorm (cGrad (complexJacobian f) 0) | f ∈ polydiskFamily n α}
 
@@ -188,6 +190,7 @@ theorem familyOrder_le_iff {n : ℕ} (α C : ℝ) :
 /-! ### Möbius Normalization Maps `T_a` and Normalized Family `𝓕_{α,0}` -/
 
 /-- The Möbius normalization map `T_a(w)_m = w_m / (1 + ∑ i, a_i w_i)`. -/
+@[nolint defsWithUnderscore]
 def moebiusNormMap {n : ℕ} (a w : Fin n → ℂ) : Fin n → ℂ :=
   fun m ↦ w m / (1 + ∑ i : Fin n, a i * w i)
 
@@ -269,6 +272,7 @@ lemma one_sub_sum_mul_moebiusNormMap_eq_inv {n : ℕ} {a w : Fin n → ℂ}
   eq_inv_of_mul_eq_one_left (one_sub_sum_mul_moebiusNormMap_mul hw)
 
 /-- The `(n + 1) × (n + 1)` projective matrix representing `moebiusNormMap a`. -/
+@[nolint defsWithUnderscore]
 def moebiusNormMatrix {n : ℕ} (a : Fin n → ℂ) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ :=
   Matrix.of (Fin.cases (Fin.cases 1 a) (fun i ↦ Fin.cases 0 (fun j ↦ if i = j then 1 else 0)))
 
@@ -519,6 +523,7 @@ theorem cGrad_complexJacobian_moebiusNormMap_zero {n : ℕ} (a : Fin n → ℂ) 
   ring
 
 /-- The Möbius normalization parameter `a = (1 / (n + 1)) ∇J_f(0)`. -/
+@[nolint defsWithUnderscore]
 def normCoeff {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ)) : Fin n → ℂ :=
   (1 / ((n : ℂ) + 1)) • cGrad (complexJacobian f) 0
 
@@ -551,6 +556,7 @@ lemma euclidNorm_normCoeff_le {n : ℕ} {α : ℝ} {f : (Fin n → ℂ) → (Fin
     (by positivity)
 
 /-- The Möbius-normalized map `g = T_a ∘ f` with `a = normCoeff f`. -/
+@[nolint defsWithUnderscore]
 def normalizedMap {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ)) : (Fin n → ℂ) → (Fin n → ℂ) :=
   moebiusNormMap (normCoeff f) ∘ f
 
@@ -576,6 +582,7 @@ lemma normalizedMap_def {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ)) :
   ext z m; simp
 
 /-- The normalized family `𝓕_{α,0} = {T_a ∘ f | f ∈ 𝓕_α}`. -/
+@[nolint defsWithUnderscore]
 def normalizedPolydiskFamily (n : ℕ) (α : ℝ) : Set ((Fin n → ℂ) → (Fin n → ℂ)) :=
   normalizedMap '' polydiskFamily n α
 
@@ -821,6 +828,7 @@ theorem eq_of_isSolution_eq_zero_cGrad_eq_zero {n : ℕ} {S : SchwarzianPDE n}
 
 /-- The normalized PDE solution `u(z) = (1 + ∑ i, normCoeff f i * f z i) * u₀ z` associated to
 `f` and a global `(n + 1)`-st root `u₀` of `J_f⁻¹`. -/
+@[nolint defsWithUnderscore]
 def normalizedPDESol {n : ℕ} (f : (Fin n → ℂ) → (Fin n → ℂ)) (u₀ : (Fin n → ℂ) → ℂ)
     (z : Fin n → ℂ) : ℂ :=
   (1 + ∑ i : Fin n, normCoeff f i * f z i) * u₀ z

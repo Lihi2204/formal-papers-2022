@@ -10,41 +10,41 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_03811.Descent
-public import Papers.arxiv_2209_03811.Existence
 public import Papers.arxiv_2209_03811.Trajectory
 
+import Papers.arxiv_2209_03811.Descent
+import Papers.arxiv_2209_03811.Existence
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 /-!
-# Consensus Error Bounds (`arXiv:2209.03811v1`, Lemma 3 & Appendix C)
+# Consensus Error Bounds (`arXiv:2209.03811v1`, Lemma 4 & Appendix C)
 
-Conditional and unconditional one-step consensus-error contraction bounds (`Lemma 3`,
-`\label{lem: consens}`) under `A2`--`A6`, the tightened variant
-`consensus_lemma_tight_expectation` (with constants `9 / 2` and `6` yielding `\eqref{eq:cseerror}`
-in `Convergence.lean`), and the projected-gradient second-moment bound (`\eqref{eq:a}`) reused in
-time-varying graph and no-`A6` analyses, from Qiang Li, Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent
-Performative Prediction with Greedy Deployment and Consensus Seeking Agents* (`arXiv:2209.03811v1`,
-2022-09-08).
+Conditional and unconditional one-step consensus-error contraction bounds (`Lemma 4`,
+`main.tex:540-549`) under `A2`--`A6`, the tightened variants `consensus_lemma_tight_expectation`
+and `consensus_lemma_tight_expectation_exact` (with constants `9 / 2` and `6` yielding Eq. (17)
+at `main.tex:480` in `Convergence.lean`), and the projected-gradient second-moment bound
+(`main.tex:1044`) reused in time-varying graph and no-`A6` analyses, from Qiang Li, Chung-Yiu Yau,
+and Hoi-To Wai, *Multi-agent Performative Prediction with Greedy Deployment and Consensus Seeking
+Agents* (`arXiv:2209.03811v1`, 2022-09-08).
 
 ## Main declarations
 
-* `Papers.«arxiv-2209.03811».condExp_proj_grad_norm_sq_tight_ae_le`,
-  `Papers.«arxiv-2209.03811».condExp_proj_grad_norm_sq_ae_le`: conditional bounds on the
-  consensus-projected stochastic gradient norm squared (`\eqref{eq:a}` and its tight `(9/2, 6)`
+* `Papers.arxiv_2209_03811.condExp_proj_grad_norm_sq_tight_ae_le`,
+  `Papers.arxiv_2209_03811.condExp_proj_grad_norm_sq_ae_le`: conditional bounds on the
+  consensus-projected stochastic gradient norm squared (`main.tex:1044` and its tight `(9/2, 6)`
   two-term Young refinement).
-* `Papers.«arxiv-2209.03811».consensus_lemma`,
-  `Papers.«arxiv-2209.03811».consensus_lemma_expectation`: `Lemma 3` (`\label{lem: consens}`).
-* `Papers.«arxiv-2209.03811».consensus_lemma_tight_expectation`: refined expectation form
-  yielding `\eqref{eq:cseerror}` verbatim.
+* `Papers.arxiv_2209_03811.consensus_lemma`,
+  `Papers.arxiv_2209_03811.consensus_lemma_expectation`: `Lemma 4` (`main.tex:540-549`).
+* `Papers.arxiv_2209_03811.consensus_lemma_tight_expectation`,
+  `Papers.arxiv_2209_03811.consensus_lemma_tight_expectation_exact`: refined expectation forms
+  yielding Eq. (17) (`main.tex:480`) verbatim.
 
 ## Source correspondence
 
-* Section 3.1 (`\label{lem: consens}`, `\eqref{lem:consens_eq}`) and Appendix C (`L988-1088`,
-  `\eqref{eq:a}`).
+* Section 3.1 (`main.tex:540-549`) and Appendix C (`main.tex:988-1088`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Matrix MeasureTheory ProbabilityTheory Set
 open scoped ENNReal InnerProductSpace Matrix.Norms.L2Operator MeasureTheory ProbabilityTheory
@@ -199,7 +199,7 @@ private lemma stronglyMeasurable_consensusError_sq [StandardBorelSpace Ω] [Meas
   have hsum_ft : StronglyMeasurable[ℱ t] (fun ω ↦ ∑ j : Fin n, θ t j ω) :=
     Finset.stronglyMeasurable_fun_sum Finset.univ fun j _ ↦ htraj.1 t j
   have havg_ft : StronglyMeasurable[ℱ t] (fun ω ↦ avgIterate (fun j ↦ θ t j ω)) := by
-    change StronglyMeasurable[ℱ t] (fun ω ↦ (n : ℝ)⁻¹ • ∑ j : Fin n, θ t j ω)
+    simp_rw [avgIterate_def]
     exact hsum_ft.const_smul (n : ℝ)⁻¹
   have hsq_ft : StronglyMeasurable[ℱ t] (fun ω ↦ ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2) := by
     simp_rw [norm_consensusError_sq]
@@ -285,7 +285,7 @@ private lemma detTerm_proj_bound [NeZero n] [MeasurableSpace Z] [PseudoMetricSpa
 
 /-- Tight conditional second-moment bound on the consensus-projected stochastic gradient
 with coefficients `(9 / 2)` and `6` (using two-term Young splitting), yielding both
-`condExp_proj_grad_norm_sq_ae_le` (`\eqref{eq:a}`) and `\eqref{eq:cseerror}` in `Theorem 1`. -/
+`condExp_proj_grad_norm_sq_ae_le` (`main.tex:1044`) and Eq. (17) (`main.tex:480`) in `Theorem 1`. -/
 theorem condExp_proj_grad_norm_sq_tight_ae_le [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
     [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
@@ -437,7 +437,7 @@ theorem condExp_proj_grad_norm_sq_tight_ae_le [NeZero n] [StandardBorelSpace Ω]
     linarith only [hdet_ub]
   linarith only [hcond_le, hnoise_ub, hdet_ub', hc1, hc2, hc3]
 
-/-- Conditional second-moment bound (`\eqref{eq:a}`, Appendix C) on the consensus-projected
+/-- Conditional second-moment bound (`main.tex:1044`, Appendix C) on the consensus-projected
 stochastic gradient `kronIdMap (consensusProjMatrix _) G_t` under `A2`, `A3`, `A5`, and `A6`. -/
 theorem condExp_proj_grad_norm_sq_ae_le [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
     [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
@@ -473,9 +473,10 @@ theorem condExp_proj_grad_norm_sq_ae_le [NeZero n] [StandardBorelSpace Ω] [Meas
     nlinarith only [hns, hsq]
   linarith only [hω, h1, h2]
 
-/-- General one-step conditional consensus contraction derived from any projected-gradient
-conditional second-moment bound `hGp_ce`. -/
-theorem consensus_condExp_of_proj_bound [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
+/-- Exact one-step conditional consensus contraction derived from any projected-gradient
+conditional second-moment bound `hGp_ce`, retaining the unrelaxed contraction factor
+`(1 - ρ) + γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε) / ρ`. -/
+theorem consensus_condExp_of_proj_bound_exact [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
     [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
     {W : ℕ → Matrix (Fin n) (Fin n) ℝ} {γ : ℕ → ℝ}
@@ -490,8 +491,6 @@ theorem consensus_condExp_of_proj_bound [NeZero n] [StandardBorelSpace Ω] [Meas
     (hmom : HasLinearGrowthSecondMoment D g θps σ)
     (htraj : IsDsgdGdTrajectory P ℱ W γ D g θ Zrv)
     {t : ℕ} (hW : IsMixingMatrix (W t) ρ)
-    (hγ_nn : 0 ≤ γ (t + 1))
-    (hγ_le : γ (t + 1) ≤ ρ / Real.sqrt (2 * lyapC3 L σ (maxSensitivity ε)))
     (c₀ cΔ : ℝ)
     (hGp_ce :
       P[fun ω ↦ ‖Matrix.kronIdMap (Matrix.consensusProjMatrix (Fin n))
@@ -499,7 +498,8 @@ theorem consensus_condExp_of_proj_bound [NeZero n] [StandardBorelSpace Ω] [Meas
         fun ω ↦ c₀ * (n : ℝ) + cΔ * (n : ℝ) * ‖avgIterate (fun i ↦ θ t i ω) - θps‖ ^ 2 +
           lyapC3 L σ (maxSensitivity ε) * ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2) :
     P[fun ω ↦ (n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ (t + 1) i ω)‖ ^ 2 | ℱ t] ≤ᵐ[P]
-      fun ω ↦ (1 - ρ / 2) * ((n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2) +
+      fun ω ↦ ((1 - ρ) + γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε) / ρ) *
+          ((n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2) +
         cΔ * (γ (t + 1) ^ 2 / ρ) * ‖avgIterate (fun i ↦ θ t i ω) - θps‖ ^ 2 +
         c₀ * (γ (t + 1) ^ 2 / ρ) := by
   have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (NeZero.pos n)
@@ -543,18 +543,6 @@ theorem consensus_condExp_of_proj_bound [NeZero n] [StandardBorelSpace Ω] [Meas
   have hsm_n : P[fun ω ↦ (n : ℝ)⁻¹ * ‖Gp ω‖ ^ 2 | ℱ t] =ᵐ[P]
       fun ω ↦ (n : ℝ)⁻¹ * P[fun ω ↦ ‖Gp ω‖ ^ 2 | ℱ t] ω :=
     condExp_smul (n : ℝ)⁻¹ (fun ω ↦ ‖Gp ω‖ ^ 2) (ℱ t)
-  have hεMax_nn : 0 ≤ maxSensitivity ε := (maxSensitivity_pos fun i ↦ (hsens i).1).le
-  have hc3_pos : 0 < lyapC3 L σ (maxSensitivity ε) := lyapC3_pos hsmooth.1 hεMax_nn
-  have hγ_c3 : γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε) / ρ ≤ ρ / 2 := by
-    have hsq := pow_le_pow_left₀ hγ_nn hγ_le 2
-    rw [div_pow, Real.sq_sqrt (by positivity)] at hsq
-    have hmul := mul_le_mul_of_nonneg_right hsq hc3_pos.le
-    have hle1 : γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε) ≤ ρ ^ 2 / 2 := by
-      calc γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε)
-          ≤ ρ ^ 2 / (2 * lyapC3 L σ (maxSensitivity ε)) * lyapC3 L σ (maxSensitivity ε) := hmul
-        _ = ρ ^ 2 / 2 := by field_simp [hc3_pos.ne']
-    rw [div_le_div_iff₀ hρ0 zero_lt_two]
-    nlinarith only [hle1, hρ0]
   filter_upwards [hmono, hadd, hsm1, hsm2, hsm_n, hGp_ce] with ω hω_m hω_a hω_s1 hω_s2 hω_sn hω_gp
   have h1 :
       P[fun y ↦ (n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ (t + 1) i y)‖ ^ 2 | ℱ t] ω ≤
@@ -578,13 +566,6 @@ theorem consensus_condExp_of_proj_bound [NeZero n] [StandardBorelSpace Ω] [Meas
     exact hmul.trans_eq hrew
   have hcoeff_nn : 0 ≤ γ (t + 1) ^ 2 / ρ := div_nonneg (sq_nonneg _) hρ0.le
   have h3 := mul_le_mul_of_nonneg_left h2 hcoeff_nn
-  have h4 :
-      ((1 - ρ) + γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε) / ρ) *
-          ((n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2) ≤
-        (1 - ρ / 2) * ((n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2) := by
-    have hterm_nn : 0 ≤ (n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2 :=
-      mul_nonneg (inv_nonneg.mpr hn_pos.le) (sq_nonneg _)
-    exact mul_le_mul_of_nonneg_right (by linarith only [hγ_c3]) hterm_nn
   have halg : (1 - ρ) * ((n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2) +
       (γ (t + 1) ^ 2 / ρ) * (c₀ + cΔ * ‖avgIterate (fun i ↦ θ t i ω) - θps‖ ^ 2 +
         lyapC3 L σ (maxSensitivity ε) *
@@ -594,7 +575,59 @@ theorem consensus_condExp_of_proj_bound [NeZero n] [StandardBorelSpace Ω] [Meas
         cΔ * (γ (t + 1) ^ 2 / ρ) * ‖avgIterate (fun i ↦ θ t i ω) - θps‖ ^ 2 +
         c₀ * (γ (t + 1) ^ 2 / ρ) := by
     ring
-  linarith only [h1, h3, halg, h4]
+  linarith only [h1, h3, halg]
+
+/-- General one-step conditional consensus contraction derived from any projected-gradient
+conditional second-moment bound `hGp_ce`. -/
+theorem consensus_condExp_of_proj_bound [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
+    [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {W : ℕ → Matrix (Fin n) (Fin n) ℝ} {γ : ℕ → ℝ}
+    {D : Fin n → EuclideanSpace ℝ (Fin d) → Measure Z}
+    {ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ}
+    {g : EuclideanSpace ℝ (Fin d) → Z → EuclideanSpace ℝ (Fin d)}
+    {θ : ℕ → Fin n → Ω → EuclideanSpace ℝ (Fin d)} {Zrv : ℕ → Fin n → Ω → Z}
+    {L ρ σ : ℝ} {ε : Fin n → ℝ} (θps : EuclideanSpace ℝ (Fin d))
+    (hgrad : HasExpectedGradient D ℓ g)
+    (hsmooth : IsJointlySmoothLoss L ℓ g)
+    (hsens : IsAgentSensitive D ε)
+    (hmom : HasLinearGrowthSecondMoment D g θps σ)
+    (htraj : IsDsgdGdTrajectory P ℱ W γ D g θ Zrv)
+    {t : ℕ} (hW : IsMixingMatrix (W t) ρ)
+    (hγ_nn : 0 ≤ γ (t + 1))
+    (hγ_le : γ (t + 1) ≤ ρ / Real.sqrt (2 * lyapC3 L σ (maxSensitivity ε)))
+    (c₀ cΔ : ℝ)
+    (hGp_ce :
+      P[fun ω ↦ ‖Matrix.kronIdMap (Matrix.consensusProjMatrix (Fin n))
+          (WithLp.toLp 2 fun i ↦ g (θ t i ω) (Zrv (t + 1) i ω))‖ ^ 2 | ℱ t] ≤ᵐ[P]
+        fun ω ↦ c₀ * (n : ℝ) + cΔ * (n : ℝ) * ‖avgIterate (fun i ↦ θ t i ω) - θps‖ ^ 2 +
+          lyapC3 L σ (maxSensitivity ε) * ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2) :
+    P[fun ω ↦ (n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ (t + 1) i ω)‖ ^ 2 | ℱ t] ≤ᵐ[P]
+      fun ω ↦ (1 - ρ / 2) * ((n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2) +
+        cΔ * (γ (t + 1) ^ 2 / ρ) * ‖avgIterate (fun i ↦ θ t i ω) - θps‖ ^ 2 +
+        c₀ * (γ (t + 1) ^ 2 / ρ) := by
+  have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (NeZero.pos n)
+  have hρ0 : 0 < ρ := hW.2.1
+  have hεMax_nn : 0 ≤ maxSensitivity ε := (maxSensitivity_pos fun i ↦ (hsens i).1).le
+  have hc3_pos : 0 < lyapC3 L σ (maxSensitivity ε) := lyapC3_pos hsmooth.1 hεMax_nn
+  have hγ_c3 : γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε) / ρ ≤ ρ / 2 := by
+    have hsq := pow_le_pow_left₀ hγ_nn hγ_le 2
+    rw [div_pow, Real.sq_sqrt (by positivity)] at hsq
+    have hmul := mul_le_mul_of_nonneg_right hsq hc3_pos.le
+    have hle1 : γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε) ≤ ρ ^ 2 / 2 := by
+      calc γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε)
+          ≤ ρ ^ 2 / (2 * lyapC3 L σ (maxSensitivity ε)) * lyapC3 L σ (maxSensitivity ε) := hmul
+        _ = ρ ^ 2 / 2 := by field_simp [hc3_pos.ne']
+    rw [div_le_div_iff₀ hρ0 zero_lt_two]
+    nlinarith only [hle1, hρ0]
+  have hex := consensus_condExp_of_proj_bound_exact θps hgrad hsmooth hsens hmom htraj hW c₀ cΔ
+    hGp_ce
+  filter_upwards [hex] with ω hω
+  have hterm_nn : 0 ≤ (n : ℝ)⁻¹ * ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2 :=
+    mul_nonneg (inv_nonneg.mpr hn_pos.le) (sq_nonneg _)
+  have h4 := mul_le_mul_of_nonneg_right (by linarith only [hγ_c3] :
+    (1 - ρ) + γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε) / ρ ≤ 1 - ρ / 2) hterm_nn
+  linarith only [hω, h4]
 
 /-- Unconditional expectation bridge for one-step consensus-error inequalities. -/
 theorem consensus_expectation_of_condExp_le [StandardBorelSpace Ω] [MeasurableSpace Z]
@@ -638,10 +671,10 @@ theorem consensus_expectation_of_condExp_le [StandardBorelSpace Ω] [MeasurableS
       probReal_univ, one_smul]
   exact hint_mono.trans_eq hrhs_eq
 
-/-- **Lemma 3 (`\label{lem: consens}`, conditional expectation form)**:
+/-- **Lemma 4 (`main.tex:540-549`, conditional expectation form)**:
 under `A2`--`A6`, `IsDsgdGdTrajectory`, `IsMixingMatrix (W t) ρ` (`0 < ρ ≤ 1`), and
 `0 ≤ γ (t + 1) ≤ ρ / Real.sqrt (2 * c₃)`, the conditional expected squared consensus error
-satisfies `\eqref{lem:consens_eq}`. -/
+satisfies Eq. (23) (`main.tex:543`). -/
 theorem consensus_lemma [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
     [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
@@ -675,7 +708,7 @@ theorem consensus_lemma [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
   exact consensus_condExp_of_proj_bound θps hgrad hsmooth hsens hmom htraj hW hγ_nn hγ_le
     (9 * (σ ^ 2 + ς ^ 2)) (12 * (σ ^ 2 + ς ^ 2)) hGp'
 
-/-- Unconditional expectation version of `consensus_lemma` (`\label{lem: consens}`). -/
+/-- Unconditional expectation version of `consensus_lemma` (`Lemma 4`, `main.tex:540-549`). -/
 theorem consensus_lemma_expectation [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
     [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
@@ -702,8 +735,45 @@ theorem consensus_lemma_expectation [NeZero n] [StandardBorelSpace Ω] [Measurab
   consensus_expectation_of_condExp_le htraj θps t _ _ _
     (consensus_lemma hgrad hsmooth hsens hmom hhet htraj hW hγ_nn hγ_le)
 
-/-- Tighter unconditional expectation version of `Lemma 3` with constants `(9 / 2)` and `6`
-(instead of `9` and `12`), yielding `\eqref{eq:cseerror}` in `Theorem 1` verbatim. -/
+/-- Exact-contraction tighter unconditional expectation version of `Lemma 4` (`main.tex:540-549`)
+with constants `(9 / 2)` and `6`, retaining `(1 - ρ) + γ (t + 1) ^ 2 * c₃ / ρ` for two-phase
+unrolling in `Theorem 1` (`main.tex:467, 480`). -/
+theorem consensus_lemma_tight_expectation_exact [NeZero n] [StandardBorelSpace Ω]
+    [MeasurableSpace Z] [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {W : ℕ → Matrix (Fin n) (Fin n) ℝ} {γ : ℕ → ℝ}
+    {D : Fin n → EuclideanSpace ℝ (Fin d) → Measure Z}
+    {ℓ : EuclideanSpace ℝ (Fin d) → Z → ℝ}
+    {g : EuclideanSpace ℝ (Fin d) → Z → EuclideanSpace ℝ (Fin d)}
+    {θ : ℕ → Fin n → Ω → EuclideanSpace ℝ (Fin d)} {Zrv : ℕ → Fin n → Ω → Z}
+    {L ρ σ ς : ℝ} {ε : Fin n → ℝ} {θps : EuclideanSpace ℝ (Fin d)}
+    (hgrad : HasExpectedGradient D ℓ g)
+    (hsmooth : IsJointlySmoothLoss L ℓ g)
+    (hsens : IsAgentSensitive D ε)
+    (hmom : HasLinearGrowthSecondMoment D g θps σ)
+    (hhet : HasLinearGrowthHeterogeneity D g θps ς)
+    (htraj : IsDsgdGdTrajectory P ℱ W γ D g θ Zrv)
+    {t : ℕ} (hW : IsMixingMatrix (W t) ρ) :
+    (n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ (t + 1) i ω)‖ ^ 2 ∂P ≤
+      ((1 - ρ) + γ (t + 1) ^ 2 * lyapC3 L σ (maxSensitivity ε) / ρ) *
+          ((n : ℝ)⁻¹ * ∫ ω, ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2 ∂P) +
+        6 * (σ ^ 2 + ς ^ 2) * (γ (t + 1) ^ 2 / ρ) *
+          ∫ ω, ‖avgIterate (fun i ↦ θ t i ω) - θps‖ ^ 2 ∂P +
+        (9 / 2) * (σ ^ 2 + ς ^ 2) * (γ (t + 1) ^ 2 / ρ) := by
+  have hGp := condExp_proj_grad_norm_sq_tight_ae_le hgrad hsmooth hsens hmom hhet htraj t
+  have hGp' : P[fun ω ↦ ‖Matrix.kronIdMap (Matrix.consensusProjMatrix (Fin n))
+        (WithLp.toLp 2 fun i ↦ g (θ t i ω) (Zrv (t + 1) i ω))‖ ^ 2 | ℱ t] ≤ᵐ[P]
+      fun ω ↦ (9 / 2) * (σ ^ 2 + ς ^ 2) * (n : ℝ) +
+        6 * (σ ^ 2 + ς ^ 2) * (n : ℝ) * ‖avgIterate (fun i ↦ θ t i ω) - θps‖ ^ 2 +
+        lyapC3 L σ (maxSensitivity ε) * ‖consensusError (fun i ↦ θ t i ω)‖ ^ 2 := by
+    filter_upwards [hGp] with ω hω
+    linarith only [hω]
+  exact consensus_expectation_of_condExp_le htraj θps t _ _ _
+    (consensus_condExp_of_proj_bound_exact θps hgrad hsmooth hsens hmom htraj hW
+      ((9 / 2) * (σ ^ 2 + ς ^ 2)) (6 * (σ ^ 2 + ς ^ 2)) hGp')
+
+/-- Tighter unconditional expectation version of `Lemma 4` (`main.tex:540-549`) with constants
+`(9 / 2)` and `6` (instead of `9` and `12`), yielding Eq. (17) (`main.tex:480`) in `Theorem 1`. -/
 theorem consensus_lemma_tight_expectation [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]
     [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}

@@ -17,6 +17,11 @@ module
 
 public import Papers.arxiv_2202_00281.ModuliSpaces
 
+import Mathlib.MeasureTheory.Function.L2Space
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+
 /-!
 # Symmetries `O(2) ⋉ ℕ` and Chas–Sullivan Additivity (`Appendix A`)
 
@@ -35,8 +40,10 @@ Rabinowitz action functional in a symplectization"* (`arXiv:2202.00281`, lines 6
    `isMeanZeroLoop_reverse`, `isMeanZeroLoop_iterate` for `n ≥ 1`), and
    `restrictedAreaAction_reparam`, `restrictedAreaAction_reverse`, `restrictedAreaAction_iterate`.
 3. **Loop concatenation `u # v`, Chas–Sullivan additivity of `𝔞^H`, and failure for `𝒜^H`**:
-   `PiecewiseSmoothLoop`, `loopConcat`, `restrictedAreaActionPW_loopConcat` proving
-   `𝔞^H(u # v) = 𝔞^H(u) + 𝔞^H(v)`, `rabinowitzActionPW_loopConcat_eq_iff`, and
+   `PiecewiseSmoothLoop` (carrying a.e. differentiability, local `L²` chart velocity, and FTC
+   recovery in charts modeling `ℒ^{1,2} = W^{1,2}(S¹, N)`), `loopConcat`,
+   `restrictedAreaActionPW_loopConcat` proving `𝔞^H(u # v) = 𝔞^H(u) + 𝔞^H(v)`,
+   `rabinowitzActionPW_loopConcat_eq_iff`, and
    `not_exists_rabinowitzActionPW_loopConcat_multiplier`.
 
 ## Main declarations
@@ -57,7 +64,7 @@ Rabinowitz action functional in a symplectization"* (`arXiv:2202.00281`, lines 6
 
 ## Source correspondence
 
-* Appendix A (`arXiv:2202.00281`, lines 646–737, ): all declarations in this file.
+* Appendix A (`arXiv:2202.00281`, lines 646–737): all declarations in this file.
 
 ## Formalization Notes
 
@@ -250,18 +257,19 @@ def loopReparam (r : ℝ) (u : SmoothLoop I N) : SmoothLoop I N where
 
 @[simp]
 theorem loopReparam_apply (r : ℝ) (u : SmoothLoop I N) (t : ℝ) :
-    loopReparam r u t = u (t + r) :=
-  (rfl)
+    loopReparam r u t = u (t + r) := by rfl
 
 theorem loopReparam_zero (u : SmoothLoop I N) :
     loopReparam 0 u = u := by
-  ext t
-  simp
+  refine SmoothLoop.ext (funext fun t ↦ ?_)
+  change u.toFun (t + 0) = u.toFun t
+  rw [add_zero]
 
 theorem loopReparam_add (r₁ r₂ : ℝ) (u : SmoothLoop I N) :
     loopReparam (r₁ + r₂) u = loopReparam r₁ (loopReparam r₂ u) := by
-  ext t
-  simp [add_assoc]
+  refine SmoothLoop.ext (funext fun t ↦ ?_)
+  change u.toFun (t + (r₁ + r₂)) = u.toFun (t + r₁ + r₂)
+  rw [add_assoc]
 
 theorem loopReparam_one (u : SmoothLoop I N) :
     loopReparam 1 u = u := by
@@ -277,19 +285,20 @@ def loopReverse (u : SmoothLoop I N) : SmoothLoop I N where
 
 @[simp]
 theorem loopReverse_apply (u : SmoothLoop I N) (t : ℝ) :
-    loopReverse u t = u (-t) :=
-  (rfl)
+    loopReverse u t = u (-t) := by rfl
 
 theorem loopReverse_involutive (u : SmoothLoop I N) :
     loopReverse (loopReverse u) = u := by
-  ext t
-  simp
+  refine SmoothLoop.ext (funext fun t ↦ ?_)
+  change u.toFun (- -t) = u.toFun t
+  rw [neg_neg]
 
 /-- Semidirect product relation `I (r_* u) = (-r)_* (I u)` for `O(2) = S¹ ⋊ ℤ/2ℤ`. -/
 theorem loopReverse_loopReparam (r : ℝ) (u : SmoothLoop I N) :
     loopReverse (loopReparam r u) = loopReparam (-r) (loopReverse u) := by
-  ext t
-  simp [add_comm]
+  refine SmoothLoop.ext (funext fun t ↦ ?_)
+  change u.toFun (-t + r) = u.toFun (-(t + -r))
+  rw [neg_add, neg_neg]
 
 /-- Iteration action `(n_* u)(t) = u(n t)` of the monoid `ℕ` on `ℒ`. -/
 def loopIterate (n : ℕ) (u : SmoothLoop I N) : SmoothLoop I N where
@@ -300,29 +309,32 @@ def loopIterate (n : ℕ) (u : SmoothLoop I N) : SmoothLoop I N where
 
 @[simp]
 theorem loopIterate_apply (n : ℕ) (u : SmoothLoop I N) (t : ℝ) :
-    loopIterate n u t = u ((n : ℝ) * t) :=
-  (rfl)
+    loopIterate n u t = u ((n : ℝ) * t) := by rfl
 
 theorem loopIterate_one (u : SmoothLoop I N) :
     loopIterate 1 u = u := by
-  ext t
-  simp
+  refine SmoothLoop.ext (funext fun t ↦ ?_)
+  change u.toFun (((1 : ℕ) : ℝ) * t) = u.toFun t
+  rw [Nat.cast_one, one_mul]
 
 theorem loopIterate_mul (m n : ℕ) (u : SmoothLoop I N) :
     loopIterate (m * n) u = loopIterate m (loopIterate n u) := by
-  ext t
-  simp only [loopIterate_apply, Nat.cast_mul, mul_assoc, mul_left_comm]
+  refine SmoothLoop.ext (funext fun t ↦ ?_)
+  change u.toFun (((m * n : ℕ) : ℝ) * t) = u.toFun ((n : ℝ) * ((m : ℝ) * t))
+  rw [Nat.cast_mul, mul_assoc, mul_left_comm]
 
 /-- Semidirect product relation `r_* (n_* u) = n_* ((n r)_* u)` for `O(2) ⋉ ℕ`. -/
 theorem loopReparam_loopIterate (r : ℝ) (n : ℕ) (u : SmoothLoop I N) :
     loopReparam r (loopIterate n u) = loopIterate n (loopReparam ((n : ℝ) * r) u) := by
-  ext t
-  simp only [loopReparam_apply, loopIterate_apply, mul_add]
+  refine SmoothLoop.ext (funext fun t ↦ ?_)
+  change u.toFun ((n : ℝ) * (t + r)) = u.toFun ((n : ℝ) * t + (n : ℝ) * r)
+  rw [mul_add]
 
 theorem loopIterate_loopReverse (n : ℕ) (u : SmoothLoop I N) :
     loopIterate n (loopReverse u) = loopReverse (loopIterate n u) := by
-  ext t
-  simp
+  refine SmoothLoop.ext (funext fun t ↦ ?_)
+  change u.toFun (-((n : ℝ) * t)) = u.toFun ((n : ℝ) * (-t))
+  rw [mul_neg]
 
 theorem SmoothLoop.dt_loopReparam (r : ℝ) (u : SmoothLoop I N) (t : ℝ) :
     (loopReparam r u).dt t = u.dt (t + r) := by
@@ -508,13 +520,16 @@ theorem rabinowitzAction_reverse (α : SmoothForm I M ℝ 1)
     meanValue_loopReverse u continuous_symplectizationHam]
   ring
 
-/-- Homogeneity of Rabinowitz action `𝒜^H(n_*(u, τ)) = n 𝒜^H(u, τ)` for `n ≥ 1`. -/
+/-- Homogeneity of Rabinowitz action `𝒜^H(n_*(u, τ)) = n 𝒜^H(u, τ)` for `n ∈ ℕ`. -/
 theorem rabinowitzAction_iterate (α : SmoothForm I M ℝ 1)
-    {n : ℕ} (hn : 1 ≤ n) (u : SmoothLoop (𝓘(ℝ).prod I) (ℝ × M)) (τ : ℝ) :
+    (n : ℕ) (u : SmoothLoop (𝓘(ℝ).prod I) (ℝ × M)) (τ : ℝ) :
     rabinowitzAction I α (loopIterate n u) ((n : ℝ) * τ) = (n : ℝ) * rabinowitzAction I α u τ := by
-  rw [rabinowitzAction_def, rabinowitzAction_def, pullbackIntegral_loopIterate,
-    meanValue_loopIterate hn u continuous_symplectizationHam]
-  ring
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · rw [rabinowitzAction_def, rabinowitzAction_def, pullbackIntegral_loopIterate]
+    simp
+  · rw [rabinowitzAction_def, rabinowitzAction_def, pullbackIntegral_loopIterate,
+      meanValue_loopIterate hn u continuous_symplectizationHam]
+    ring
 
 variable (I) in
 /-- Membership predicate for the zero-mean-Hamiltonian loop space `ℒ_H = ℋ⁻¹(0)`. -/
@@ -546,19 +561,19 @@ theorem isMeanZeroLoop_iterate {n : ℕ} (hn : 1 ≤ n) {u : SmoothLoop (𝓘(�
 theorem restrictedAreaAction_reparam (α : SmoothForm I M ℝ 1)
     (r : ℝ) (u : SmoothLoop (𝓘(ℝ).prod I) (ℝ × M)) :
     restrictedAreaAction I α (loopReparam r u) = restrictedAreaAction I α u := by
-  rw [restrictedAreaAction, restrictedAreaAction, pullbackIntegral_loopReparam]
+  rw [restrictedAreaAction, restrictedAreaAction, pullbackIntegral_loopReparam r u]
 
 /-- Anti-invariance `𝔞^H(I u) = -𝔞^H(u)` under time reversal. -/
 theorem restrictedAreaAction_reverse (α : SmoothForm I M ℝ 1)
     (u : SmoothLoop (𝓘(ℝ).prod I) (ℝ × M)) :
     restrictedAreaAction I α (loopReverse u) = -restrictedAreaAction I α u := by
-  rw [restrictedAreaAction, restrictedAreaAction, pullbackIntegral_loopReverse, neg_neg]
+  rw [restrictedAreaAction, restrictedAreaAction, pullbackIntegral_loopReverse u, neg_neg]
 
 /-- Homogeneity `𝔞^H(n_* u) = n 𝔞^H(u)` under `n`-fold iteration. -/
 theorem restrictedAreaAction_iterate (α : SmoothForm I M ℝ 1)
     (n : ℕ) (u : SmoothLoop (𝓘(ℝ).prod I) (ℝ × M)) :
     restrictedAreaAction I α (loopIterate n u) = (n : ℝ) * restrictedAreaAction I α u := by
-  rw [restrictedAreaAction, restrictedAreaAction, pullbackIntegral_loopIterate]
+  rw [restrictedAreaAction, restrictedAreaAction, pullbackIntegral_loopIterate n u]
   ring
 
 end ActionSymmetries
@@ -569,8 +584,46 @@ section ConcatenationAndChasSullivan
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
 
-/-- A continuous `1`-periodic loop on `N` with integrable `L²`/piecewise-smooth velocity field
-`vel : ∀ t, T_{u(t)} N`, modeling `ℒ^{1,2} = W^{1,2}(S¹, N)` for loop concatenation. -/
+private lemma smoothLoop_hasDerivAt_in_chart {I : ModelWithCorners ℝ E H} {N : Type*}
+    [TopologicalSpace N] [ChartedSpace H N] [IsManifold I ∞ N]
+    (u : SmoothLoop I N) (x : N) {t : ℝ} (ht : u t ∈ (chartAt H x).source) :
+    HasDerivAt (fun s : ℝ ↦ extChartAt I x (u s))
+      (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (u t) (u.dt t)) t := by
+  have hx_mf := (hasMFDerivAt_extChartAt (I := I) ht).mdifferentiableAt.hasMFDerivAt
+  have hu_mf := (u.smooth.mdifferentiable (by simp) t).hasMFDerivAt
+  have hcomp := hx_mf.comp t hu_mf
+  let L : ℝ →L[ℝ] E := (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (u t)).comp
+    (mfderiv 𝓘(ℝ) I u.toFun t)
+  have hfd : HasFDerivAt (fun s : ℝ ↦ extChartAt I x (u s)) L t := hcomp.hasFDerivAt
+  have hd : HasDerivAt (fun s : ℝ ↦ extChartAt I x (u s)) (L (1 : ℝ)) t := hfd.hasDerivAt
+  have hL1 : L (1 : ℝ) = mfderiv I 𝓘(ℝ, E) (extChartAt I x) (u t) (u.dt t) := by
+    rw [SmoothLoop.dt_def]
+    rfl
+  exact hL1 ▸ hd
+
+private lemma smoothLoop_continuousOn_chart_vel {I : ModelWithCorners ℝ E H} {N : Type*}
+    [TopologicalSpace N] [ChartedSpace H N] [IsManifold I ∞ N]
+    (u : SmoothLoop I N) (x : N) {a b : ℝ}
+    (hsrc : ∀ t ∈ Icc a b, u t ∈ (chartAt H x).source) :
+    ContinuousOn (fun t : ℝ ↦ (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (u t) (u.dt t) : E))
+      (Icc a b) := by
+  let U : Set ℝ := u.toFun ⁻¹' (chartAt H x).source
+  have hU_open : IsOpen U := (chartAt H x).open_source.preimage u.smooth.continuous
+  have hsub : Icc a b ⊆ U := hsrc
+  have hmd : ContMDiffOn 𝓘(ℝ) 𝓘(ℝ, E) ∞ (fun t : ℝ ↦ extChartAt I x (u t)) U :=
+    (contMDiffOn_extChartAt (I := I) (x := x)).comp u.smooth.contMDiffOn
+      (Set.mapsTo_preimage _ _)
+  have hcd : ContDiffOn ℝ ∞ (fun t : ℝ ↦ extChartAt I x (u t)) U := hmd.contDiffOn
+  have hdw_cont : ContinuousOn (derivWithin (fun t : ℝ ↦ extChartAt I x (u t)) U) U :=
+    (hcd.derivWithin (m := 0) hU_open.uniqueDiffOn (by norm_num)).continuousOn
+  refine (hdw_cont.mono hsub).congr fun t ht ↦ ?_
+  exact ((smoothLoop_hasDerivAt_in_chart u x (hsrc t ht)).hasDerivWithinAt.derivWithin
+    (hU_open.uniqueDiffOn t (hsub ht))).symm
+
+/-- A continuous `1`-periodic loop on `N` with `W^{1,2}` velocity field
+`vel : ∀ t, T_{u(t)} N`, modeling `ℒ^{1,2} = W^{1,2}(S¹, N)` for loop concatenation:
+`vel` is a.e. the classical manifold derivative of `toFun`, locally `L²` in every coordinate
+chart, and recovers `toFun` in charts via the fundamental theorem of calculus. -/
 structure PiecewiseSmoothLoop (I : ModelWithCorners ℝ E H) (N : Type*)
     [TopologicalSpace N] [ChartedSpace H N] [IsManifold I ∞ N] where
   /-- Underlying continuous `1`-periodic curve `ℝ → N`. -/
@@ -581,6 +634,21 @@ structure PiecewiseSmoothLoop (I : ModelWithCorners ℝ E H) (N : Type*)
   periodic : ∀ t : ℝ, toFun (t + 1) = toFun t
   /-- Weak / a.e. tangent velocity field `u'(t) ∈ T_{u(t)} N`. -/
   vel : ∀ t : ℝ, TangentSpace I (toFun t)
+  /-- `vel` is almost everywhere the classical manifold derivative of `toFun`. -/
+  ae_hasMFDerivAt :
+    ∀ᵐ t ∂volume, HasMFDerivAt 𝓘(ℝ) I toFun t ((ContinuousLinearMap.id ℝ ℝ).smulRight (vel t))
+  /-- Local `L²` integrability of the chart velocity `(extChartAt I x ∘ u)'` along any interval
+  contained in a coordinate chart. -/
+  memLp_in_chart : ∀ (x : N) (a b : ℝ), a ≤ b →
+    (∀ t ∈ Icc a b, toFun t ∈ (chartAt H x).source) →
+    MemLp (fun t : ℝ ↦ (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (toFun t) (vel t) : E)) 2
+      (volume.restrict (Icc a b))
+  /-- Fundamental theorem of calculus in charts: `u` is recovered from `vel` in every chart. -/
+  integral_in_chart : ∀ [CompleteSpace E] (x : N) (a b : ℝ), a ≤ b →
+    (∀ t ∈ Icc a b, toFun t ∈ (chartAt H x).source) →
+    ∀ t₀ ∈ Icc a b, ∀ t₁ ∈ Icc a b,
+      ∫ t in t₀..t₁, (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (toFun t) (vel t) : E) =
+        extChartAt I x (toFun t₁) - extChartAt I x (toFun t₀)
   /-- Integrability of the pullback `1`-form integrand along `[0, 1]`. -/
   integrable_pullback : ∀ θ : SmoothForm I N ℝ 1,
     IntervalIntegrable (fun t : ℝ ↦ θ.1 (toFun t) ![vel t]) volume 0 1
@@ -588,8 +656,20 @@ structure PiecewiseSmoothLoop (I : ModelWithCorners ℝ E H) (N : Type*)
 variable {I : ModelWithCorners ℝ E H} {N : Type*}
   [TopologicalSpace N] [ChartedSpace H N] [IsManifold I ∞ N]
 
+@[nolint defsWithUnderscore]
 instance : CoeFun (PiecewiseSmoothLoop I N) (fun _ ↦ ℝ → N) where
   coe u := u.toFun
+
+/-- The velocity field `u.vel` agrees almost everywhere with `mfderiv 𝓘(ℝ) I u.toFun t 1`. -/
+theorem PiecewiseSmoothLoop.vel_ae_eq_mfderiv (u : PiecewiseSmoothLoop I N) :
+    ∀ᵐ t ∂volume, u.vel t = mfderiv 𝓘(ℝ) I u.toFun t (1 : ℝ) := by
+  filter_upwards [u.ae_hasMFDerivAt] with t ht
+  have hmf : mfderiv 𝓘(ℝ) I u.toFun t = (ContinuousLinearMap.id ℝ ℝ).smulRight (u.vel t) :=
+    ht.mfderiv
+  have h1 := congrArg (fun L : TangentSpace 𝓘(ℝ) t →L[ℝ] TangentSpace I (u.toFun t) ↦ L (1 : ℝ)) hmf
+  change (mfderiv 𝓘(ℝ) I u.toFun t) (1 : ℝ) = (1 : ℝ) • u.vel t at h1
+  rw [one_smul] at h1
+  exact h1.symm
 
 /-- Canonical inclusion `ℒ = C^∞(S¹, N) → ℒ^{1,2}`. -/
 def PiecewiseSmoothLoop.ofSmoothLoop (u : SmoothLoop I N) : PiecewiseSmoothLoop I N where
@@ -597,12 +677,55 @@ def PiecewiseSmoothLoop.ofSmoothLoop (u : SmoothLoop I N) : PiecewiseSmoothLoop 
   continuous := u.smooth.continuous
   periodic := u.periodic
   vel := u.dt
+  ae_hasMFDerivAt := Filter.Eventually.of_forall fun t ↦ by
+    have h := (u.smooth.mdifferentiable (by simp) t).hasMFDerivAt
+    have hEq : mfderiv 𝓘(ℝ) I u.toFun t =
+        ((ContinuousLinearMap.id ℝ ℝ).smulRight (u.dt t) :
+          TangentSpace 𝓘(ℝ) t →L[ℝ] TangentSpace I (u.toFun t)) := by
+      refine ContinuousLinearMap.ext_ring ?_
+      change mfderiv 𝓘(ℝ) I u.toFun t (1 : ℝ) = (1 : ℝ) • u.dt t
+      rw [one_smul, SmoothLoop.dt_def]
+    exact (congrArg (fun f ↦ HasMFDerivAt 𝓘(ℝ) I u.toFun t f) hEq).mp h
+  memLp_in_chart x a b hab hsrc := by
+    let g : ℝ → E := fun t ↦ mfderiv I 𝓘(ℝ, E) (extChartAt I x) (u t) (u.dt t)
+    have hg_cont : ContinuousOn g (Icc a b) := smoothLoop_continuousOn_chart_vel u x hsrc
+    have hg_meas : AEStronglyMeasurable g (volume.restrict (Icc a b)) :=
+      hg_cont.aestronglyMeasurable measurableSet_Icc
+    have hg_sq : Integrable (fun t : ℝ ↦ ‖g t‖ ^ 2) (volume.restrict (Icc a b)) :=
+      (hg_cont.norm.pow 2).integrableOn_Icc
+    exact (memLp_two_iff_integrable_sq_norm hg_meas).mpr hg_sq
+  integral_in_chart x a b _ hsrc t₀ ht₀ t₁ ht₁ := by
+    let g : ℝ → E := fun t ↦ mfderiv I 𝓘(ℝ, E) (extChartAt I x) (u t) (u.dt t)
+    have hsub : uIcc t₀ t₁ ⊆ Icc a b := uIcc_subset_Icc ht₀ ht₁
+    have hderiv : ∀ t ∈ uIcc t₀ t₁,
+        HasDerivAt (fun s : ℝ ↦ extChartAt I x (u s)) (g t) t := fun t ht ↦
+      smoothLoop_hasDerivAt_in_chart u x (hsrc t (hsub ht))
+    have hg_cont : ContinuousOn g (uIcc t₀ t₁) :=
+      (smoothLoop_continuousOn_chart_vel u x hsrc).mono hsub
+    exact intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hg_cont.intervalIntegrable
   integrable_pullback θ := (continuous_pullback_integrand u θ).intervalIntegrable 0 1
 
 /-- Pullback integral `∫₀¹ θ_{u(t)}(u'(t)) dt` on `ℒ^{1,2}`. -/
 def PiecewiseSmoothLoop.pullbackIntegral (u : PiecewiseSmoothLoop I N)
     (θ : SmoothForm I N ℝ 1) : ℝ :=
   ∫ t in (0 : ℝ)..1, θ.1 (u t) ![u.vel t]
+
+/-- `u.pullbackIntegral θ` depends only on the underlying curve `u.toFun` (uniqueness of `vel`).
+-/
+theorem PiecewiseSmoothLoop.pullbackIntegral_eq_of_toFun_eq
+    {u v : PiecewiseSmoothLoop I N} (h : u.toFun = v.toFun) (θ : SmoothForm I N ℝ 1) :
+    u.pullbackIntegral θ = v.pullbackIntegral θ := by
+  refine intervalIntegral.integral_congr_ae ?_
+  have h_ae : ∀ᵐ t ∂volume,
+      θ.1 (u.toFun t) ![u.vel t] = θ.1 (v.toFun t) ![v.vel t] := by
+    filter_upwards [u.vel_ae_eq_mfderiv, v.vel_ae_eq_mfderiv] with t hu hv
+    rw [hu, hv]
+    rcases u with ⟨uf, _, _, _, _, _, _, _⟩
+    rcases v with ⟨vf, _, _, _, _, _, _, _⟩
+    dsimp only at h ⊢
+    subst h
+    rfl
+  exact h_ae.mono fun t ht _ ↦ ht
 
 /-- Mean value `∫₀¹ f(u(t)) dt` on `ℒ^{1,2}`. -/
 def PiecewiseSmoothLoop.meanValue (u : PiecewiseSmoothLoop I N) (f : N → ℝ) : ℝ :=
@@ -612,13 +735,13 @@ def PiecewiseSmoothLoop.meanValue (u : PiecewiseSmoothLoop I N) (f : N → ℝ) 
 theorem PiecewiseSmoothLoop.pullbackIntegral_ofSmoothLoop (u : SmoothLoop I N)
     (θ : SmoothForm I N ℝ 1) :
     (PiecewiseSmoothLoop.ofSmoothLoop u).pullbackIntegral θ = u.pullbackIntegral θ := by
-  rw [SmoothLoop.pullbackIntegral_def]
+  rw [SmoothLoop.pullbackIntegral_def u θ]
   rfl
 
 @[simp]
 theorem PiecewiseSmoothLoop.meanValue_ofSmoothLoop (u : SmoothLoop I N) (f : N → ℝ) :
     (PiecewiseSmoothLoop.ofSmoothLoop u).meanValue f = u.meanValue f := by
-  rw [SmoothLoop.meanValue_def]
+  rw [SmoothLoop.meanValue_def u f]
   rfl
 
 private def concatCurve (u v : PiecewiseSmoothLoop I N) (t : ℝ) : N :=
@@ -744,6 +867,383 @@ private lemma concat_eval_pullback (u v : PiecewiseSmoothLoop I N)
     simp only [Eq.mpr]
     exact altMap_fin1_smul (θ.1 (v (2 * Int.fract t - 1))) 2 (v.vel (2 * Int.fract t - 1))
 
+omit [IsManifold I ∞ N] in
+private lemma mfderiv_extChartAt_congr_mpr
+    (x : N) {p q : N} (hp : p = q) (w : TangentSpace I q) :
+    mfderiv I 𝓘(ℝ, E) (extChartAt I x) p ((congrArg (TangentSpace I) hp).mpr w) =
+      mfderiv I 𝓘(ℝ, E) (extChartAt I x) q w := by
+  subst hp
+  rfl
+
+omit [IsManifold I ∞ N] in
+private lemma hasMFDerivAt_congr_eq_mpr
+    {f g : ℝ → N} {t : ℝ} (heq : f =ᶠ[𝓝 t] g) (ht : f t = g t)
+    {v : TangentSpace I (g t)}
+    (hg : HasMFDerivAt 𝓘(ℝ) I g t ((ContinuousLinearMap.id ℝ ℝ).smulRight v)) :
+    HasMFDerivAt 𝓘(ℝ) I f t
+      ((ContinuousLinearMap.id ℝ ℝ).smulRight ((congrArg (TangentSpace I) ht).mpr v)) := by
+  have h1 := hg.congr_of_eventuallyEq heq
+  revert ht
+  generalize f t = y
+  rintro rfl
+  exact h1
+
+private lemma qmp_two_mul_sub (d₀ : ℝ) :
+    MeasureTheory.QuasiMeasurePreserving (fun t : ℝ ↦ 2 * (t - d₀)) volume volume := by
+  have h1 := (MeasureTheory.Measure.quasiMeasurePreserving_smul (volume : Measure ℝ)
+    two_ne_zero).comp
+      (MeasureTheory.measurePreserving_sub_right (volume : Measure ℝ) d₀).quasiMeasurePreserving
+  simpa only [Function.comp_def, smul_eq_mul] using h1
+
+private lemma concatCurve_even_eq (u v : PiecewiseSmoothLoop I N) (m : ℤ) {t : ℝ}
+    (ht : t ∈ Icc (m : ℝ) ((m : ℝ) + 1 / 2)) :
+    concatCurve u v t = u (2 * (t - (m : ℝ))) := by
+  by_cases hlt : t < (m : ℝ) + 1 / 2
+  · have hfl : ⌊t⌋ = m := Int.floor_eq_iff.mpr ⟨ht.1, by linarith⟩
+    have hfr : Int.fract t = t - (m : ℝ) := by rw [Int.fract, hfl]
+    have hle : Int.fract t ≤ 1 / 2 := by linarith
+    rw [concatCurve_of_le u v hle, hfr]
+  · have heq : t = (m : ℝ) + 1 / 2 := le_antisymm ht.2 (not_lt.mp hlt)
+    subst heq
+    have hfl : ⌊(m : ℝ) + 1 / 2⌋ = m := Int.floor_eq_iff.mpr ⟨by linarith, by linarith⟩
+    have hfr : Int.fract ((m : ℝ) + 1 / 2) = 1 / 2 := by rw [Int.fract, hfl]; ring
+    rw [concatCurve_of_le u v (by linarith), hfr]
+    congr 1
+    ring
+
+private lemma concatCurve_odd_eq (u v : PiecewiseSmoothLoop I N) (huv : u 0 = v 0) (m : ℤ) {t : ℝ}
+    (ht : t ∈ Icc ((m : ℝ) + 1 / 2) ((m : ℝ) + 1)) :
+    concatCurve u v t = v (2 * (t - ((m : ℝ) + 1 / 2))) := by
+  rcases eq_or_lt_of_le ht.1 with rfl | hgt
+  · have hfl : ⌊(m : ℝ) + 1 / 2⌋ = m := Int.floor_eq_iff.mpr ⟨by linarith, by linarith⟩
+    have hfr : Int.fract ((m : ℝ) + 1 / 2) = 1 / 2 := by rw [Int.fract, hfl]; ring
+    rw [concatCurve_of_le u v (by linarith), hfr]
+    have h1 : u (2 * (1 / 2 : ℝ)) = u 0 := by simpa using u.periodic 0
+    have h2 : v (2 * ((m : ℝ) + 1 / 2 - ((m : ℝ) + 1 / 2))) = v 0 := by simp
+    rw [h1, h2, huv]
+  · rcases eq_or_lt_of_le ht.2 with rfl | hlt
+    · have hfl : Int.fract ((m : ℝ) + 1) = 0 := by
+        rw [← Int.cast_one, ← Int.cast_add, Int.fract_intCast]
+      rw [concatCurve_of_le u v (by linarith), hfl, mul_zero]
+      have hv1 : v (2 * ((m : ℝ) + 1 - ((m : ℝ) + 1 / 2))) = v (0 + 1) := by ring_nf
+      rw [hv1, v.periodic 0, huv]
+    · have hfl : ⌊t⌋ = m := Int.floor_eq_iff.mpr ⟨by linarith, hlt⟩
+      have hfr : Int.fract t = t - (m : ℝ) := by rw [Int.fract, hfl]
+      have hnle : ¬ Int.fract t ≤ 1 / 2 := by linarith
+      rw [concatCurve_of_not_le u v hnle, hfr]
+      congr 1
+      ring
+
+private lemma concat_chart_vel_even_ae (u v : PiecewiseSmoothLoop I N) (x : N) (m : ℤ)
+    {c d : ℝ} (hc : (m : ℝ) ≤ c) (hd : d ≤ (m : ℝ) + 1 / 2) :
+    ∀ᵐ t ∂(volume.restrict (Icc c d)),
+      (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (concatCurve u v t) (concatVel u v t) : E) =
+        (2 : ℝ) • (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (u (2 * (t - (m : ℝ))))
+          (u.vel (2 * (t - (m : ℝ)))) : E) := by
+  have hne : ∀ᵐ t ∂volume, t ≠ (m : ℝ) + 1 / 2 := ae_iff.mpr (by simp)
+  filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae hne] with t ht htne
+  have ht_lt : t < (m : ℝ) + 1 / 2 := lt_of_le_of_ne (ht.2.trans hd) htne
+  have hfl : ⌊t⌋ = m := Int.floor_eq_iff.mpr ⟨hc.trans ht.1, by linarith⟩
+  have hfr : Int.fract t = t - (m : ℝ) := by rw [Int.fract, hfl]
+  have hle : Int.fract t ≤ 1 / 2 := by linarith
+  simp only [concatVel, hle, ↓reduceDIte]
+  rw [mfderiv_extChartAt_congr_mpr x (concatCurve_of_le u v hle)
+    ((2 : ℝ) • u.vel (2 * Int.fract t)), map_smul, hfr]
+
+private lemma concat_chart_vel_odd_ae (u v : PiecewiseSmoothLoop I N) (x : N) (m : ℤ)
+    {c d : ℝ} (hc : (m : ℝ) + 1 / 2 ≤ c) (hd : d ≤ (m : ℝ) + 1) :
+    ∀ᵐ t ∂(volume.restrict (Icc c d)),
+      (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (concatCurve u v t) (concatVel u v t) : E) =
+        (2 : ℝ) • (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (v (2 * (t - ((m : ℝ) + 1 / 2))))
+          (v.vel (2 * (t - ((m : ℝ) + 1 / 2)))) : E) := by
+  have hne1 : ∀ᵐ t ∂volume, t ≠ (m : ℝ) + 1 / 2 := ae_iff.mpr (by simp)
+  have hne2 : ∀ᵐ t ∂volume, t ≠ (m : ℝ) + 1 := ae_iff.mpr (by simp)
+  filter_upwards [ae_restrict_mem measurableSet_Icc, ae_restrict_of_ae hne1,
+    ae_restrict_of_ae hne2] with t ht htne1 htne2
+  have ht_gt : (m : ℝ) + 1 / 2 < t := lt_of_le_of_ne (hc.trans ht.1) htne1.symm
+  have ht_lt : t < (m : ℝ) + 1 := lt_of_le_of_ne (ht.2.trans hd) htne2
+  have hfl : ⌊t⌋ = m := Int.floor_eq_iff.mpr ⟨by linarith, ht_lt⟩
+  have hfr : Int.fract t = t - (m : ℝ) := by rw [Int.fract, hfl]
+  have hnle : ¬ Int.fract t ≤ 1 / 2 := by linarith
+  simp only [concatVel, hnle, ↓reduceDIte]
+  have harg : 2 * Int.fract t - 1 = 2 * (t - ((m : ℝ) + 1 / 2)) := by rw [hfr]; ring
+  rw [mfderiv_extChartAt_congr_mpr x (concatCurve_of_not_le u v hnle)
+    ((2 : ℝ) • v.vel (2 * Int.fract t - 1)), map_smul, harg]
+
+private lemma memLp_comp_two_mul_sub {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {g : ℝ → F} {c d d₀ : ℝ} (hcd : c ≤ d)
+    (hg : MemLp g 2 (volume.restrict (Icc (2 * (c - d₀)) (2 * (d - d₀))))) :
+    MemLp (fun t : ℝ ↦ (2 : ℝ) • g (2 * (t - d₀))) 2 (volume.restrict (Icc c d)) := by
+  let φ : ℝ → ℝ := fun t ↦ 2 * (t - d₀)
+  have hmaps : MapsTo φ (Icc c d) (Icc (2 * (c - d₀)) (2 * (d - d₀))) := fun t ht ↦
+    ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  have hqmp := (qmp_two_mul_sub d₀).restrict (s := Icc c d) hmaps
+  have hmeas : AEStronglyMeasurable (fun t : ℝ ↦ (2 : ℝ) • g (2 * (t - d₀)))
+      (volume.restrict (Icc c d)) :=
+    (hg.aestronglyMeasurable.comp_quasiMeasurePreserving hqmp).const_smul (2 : ℝ)
+  have hint_sq : IntervalIntegrable (fun y : ℝ ↦ ‖g y‖ ^ 2) volume
+      (2 * (c - d₀)) (2 * (d - d₀)) := by
+    rw [intervalIntegrable_iff_integrableOn_Icc_of_le (by linarith)]
+    exact (memLp_two_iff_integrable_sq_norm hg.aestronglyMeasurable).mp hg
+  have hint_shift : IntervalIntegrable (fun t : ℝ ↦ 4 * ‖g (2 * (t - d₀))‖ ^ 2)
+      volume c d := by
+    have h1 := (hint_sq.comp_mul_left (c := (2 : ℝ))).comp_sub_right d₀
+    have heq : (fun t : ℝ ↦ 4 * ‖g (2 * (t - d₀))‖ ^ 2) =
+        fun t : ℝ ↦ (4 : ℝ) * ((fun x ↦ ‖g (2 * x)‖ ^ 2) (t - d₀)) := by
+      ext t
+      congr 1
+    rw [heq]
+    convert h1.const_mul (4 : ℝ) using 1 <;> ring
+  have hint_norm : IntegrableOn (fun t : ℝ ↦ ‖(2 : ℝ) • g (2 * (t - d₀))‖ ^ 2) (Icc c d)
+      volume := by
+    have hle : (fun t : ℝ ↦ ‖(2 : ℝ) • g (2 * (t - d₀))‖ ^ 2) =
+        fun t : ℝ ↦ 4 * ‖g (2 * (t - d₀))‖ ^ 2 := by
+      ext t
+      rw [norm_smul, Real.norm_of_nonneg (by norm_num), mul_pow]
+      ring
+    rw [hle, ← intervalIntegrable_iff_integrableOn_Icc_of_le hcd]
+    exact hint_shift
+  exact (memLp_two_iff_integrable_sq_norm hmeas).mpr hint_norm
+
+private lemma concat_chart_block (u v : PiecewiseSmoothLoop I N) (huv : u 0 = v 0) (x : N)
+    {k : ℤ} {c d : ℝ} (hcd : c ≤ d) (hc : (k : ℝ) / 2 ≤ c) (hd : d ≤ ((k : ℝ) + 1) / 2)
+    (hsrc : ∀ t ∈ Icc c d, concatCurve u v t ∈ (chartAt H x).source) :
+    MemLp (fun t : ℝ ↦
+        (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (concatCurve u v t) (concatVel u v t) : E))
+      2 (volume.restrict (Icc c d)) ∧
+    (∀ [CompleteSpace E],
+      ∫ t in c..d,
+        (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (concatCurve u v t) (concatVel u v t) : E) =
+          extChartAt I x (concatCurve u v d) - extChartAt I x (concatCurve u v c)) := by
+  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
+  · have hcm : (m : ℝ) ≤ c := by push_cast at hc; linarith
+    have hdm : d ≤ (m : ℝ) + 1 / 2 := by push_cast at hd; linarith
+    have hev_src : ∀ y ∈ Icc (2 * (c - (m : ℝ))) (2 * (d - (m : ℝ))),
+        u y ∈ (chartAt H x).source := fun y hy ↦ by
+      let t := y / 2 + (m : ℝ)
+      have ht : t ∈ Icc c d := ⟨by dsimp [t]; linarith [hy.1], by dsimp [t]; linarith [hy.2]⟩
+      have hcc := hsrc t ht
+      rwa [concatCurve_even_eq u v m ⟨hcm.trans ht.1, ht.2.trans hdm⟩,
+        show 2 * (t - (m : ℝ)) = y by dsimp [t]; ring] at hcc
+    have hae := concat_chart_vel_even_ae u v x m hcm hdm
+    have hmem : MemLp (fun t : ℝ ↦
+        (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (concatCurve u v t) (concatVel u v t) : E))
+        2 (volume.restrict (Icc c d)) := by
+      refine (memLp_comp_two_mul_sub hcd (u.memLp_in_chart x _ _ (by linarith) hev_src)).ae_eq ?_
+      exact hae.mono fun _ ht ↦ ht.symm
+    refine ⟨hmem, fun [CompleteSpace E] ↦ ?_⟩
+    let G : ℝ → E := fun t ↦ mfderiv I 𝓘(ℝ, E) (extChartAt I x)
+      (concatCurve u v t) (concatVel u v t)
+    let g : ℝ → E := fun y ↦ mfderiv I 𝓘(ℝ, E) (extChartAt I x) (u y) (u.vel y)
+    have hae_int : ∀ᵐ t ∂volume, t ∈ Ι c d → G t = (2 : ℝ) • g (2 * (t - (m : ℝ))) := by
+      have hae' : ∀ᵐ t ∂(volume.restrict (Icc c d)), _ := hae
+      rw [ae_restrict_iff' measurableSet_Icc] at hae'
+      refine hae'.mono fun t ht hmem_ioc ↦ ht ?_
+      rw [uIoc_of_le hcd] at hmem_ioc
+      exact Ioc_subset_Icc_self hmem_ioc
+    change ∫ t in c..d, G t = _
+    rw [intervalIntegral.integral_congr_ae hae_int,
+      intervalIntegral.integral_smul (2 : ℝ) (fun t : ℝ ↦ g (2 * (t - (m : ℝ)))),
+      intervalIntegral.integral_comp_sub_right (fun s ↦ g (2 * s)) (m : ℝ),
+      intervalIntegral.integral_comp_mul_left g two_ne_zero]
+    rw [smul_smul, mul_inv_cancel₀ two_ne_zero, one_smul]
+    have hint_u := u.integral_in_chart x (2 * (c - (m : ℝ))) (2 * (d - (m : ℝ)))
+      (by linarith) hev_src (2 * (c - (m : ℝ))) ⟨le_rfl, by linarith⟩
+      (2 * (d - (m : ℝ))) ⟨by linarith, le_rfl⟩
+    change ∫ y in (2 * (c - (m : ℝ)))..(2 * (d - (m : ℝ))), g y = _ at hint_u
+    rw [hint_u,
+      concatCurve_even_eq u v m ⟨hcm.trans hcd, hdm⟩,
+      concatCurve_even_eq u v m ⟨hcm, hcd.trans hdm⟩]
+  · have hcm : (m : ℝ) + 1 / 2 ≤ c := by push_cast at hc; linarith
+    have hdm : d ≤ (m : ℝ) + 1 := by push_cast at hd; linarith
+    have hodd_src : ∀ y ∈ Icc (2 * (c - ((m : ℝ) + 1 / 2))) (2 * (d - ((m : ℝ) + 1 / 2))),
+        v y ∈ (chartAt H x).source := fun y hy ↦ by
+      let t := y / 2 + ((m : ℝ) + 1 / 2)
+      have ht : t ∈ Icc c d := ⟨by dsimp [t]; linarith [hy.1], by dsimp [t]; linarith [hy.2]⟩
+      have hcc := hsrc t ht
+      rwa [concatCurve_odd_eq u v huv m ⟨hcm.trans ht.1, ht.2.trans hdm⟩,
+        show 2 * (t - ((m : ℝ) + 1 / 2)) = y by dsimp [t]; ring] at hcc
+    have hae := concat_chart_vel_odd_ae u v x m hcm hdm
+    have hmem : MemLp (fun t : ℝ ↦
+        (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (concatCurve u v t) (concatVel u v t) : E))
+        2 (volume.restrict (Icc c d)) := by
+      refine (memLp_comp_two_mul_sub hcd (v.memLp_in_chart x _ _ (by linarith) hodd_src)).ae_eq ?_
+      exact hae.mono fun _ ht ↦ ht.symm
+    refine ⟨hmem, fun [CompleteSpace E] ↦ ?_⟩
+    let G : ℝ → E := fun t ↦ mfderiv I 𝓘(ℝ, E) (extChartAt I x)
+      (concatCurve u v t) (concatVel u v t)
+    let g : ℝ → E := fun y ↦ mfderiv I 𝓘(ℝ, E) (extChartAt I x) (v y) (v.vel y)
+    have hae_int : ∀ᵐ t ∂volume, t ∈ Ι c d →
+        G t = (2 : ℝ) • g (2 * (t - ((m : ℝ) + 1 / 2))) := by
+      have hae' : ∀ᵐ t ∂(volume.restrict (Icc c d)), _ := hae
+      rw [ae_restrict_iff' measurableSet_Icc] at hae'
+      refine hae'.mono fun t ht hmem_ioc ↦ ht ?_
+      rw [uIoc_of_le hcd] at hmem_ioc
+      exact Ioc_subset_Icc_self hmem_ioc
+    change ∫ t in c..d, G t = _
+    rw [intervalIntegral.integral_congr_ae hae_int,
+      intervalIntegral.integral_smul (2 : ℝ) (fun t : ℝ ↦ g (2 * (t - ((m : ℝ) + 1 / 2)))),
+      intervalIntegral.integral_comp_sub_right (fun s ↦ g (2 * s)) ((m : ℝ) + 1 / 2),
+      intervalIntegral.integral_comp_mul_left g two_ne_zero]
+    rw [smul_smul, mul_inv_cancel₀ two_ne_zero, one_smul]
+    have hint_v := v.integral_in_chart x (2 * (c - ((m : ℝ) + 1 / 2))) (2 * (d - ((m : ℝ) + 1 / 2)))
+      (by linarith) hodd_src (2 * (c - ((m : ℝ) + 1 / 2))) ⟨le_rfl, by linarith⟩
+      (2 * (d - ((m : ℝ) + 1 / 2))) ⟨by linarith, le_rfl⟩
+    change ∫ y in (2 * (c - ((m : ℝ) + 1 / 2)))..(2 * (d - ((m : ℝ) + 1 / 2))), g y = _ at hint_v
+    rw [hint_v,
+      concatCurve_odd_eq u v huv m ⟨hcm.trans hcd, hdm⟩,
+      concatCurve_odd_eq u v huv m ⟨hcm, hcd.trans hdm⟩]
+
+private lemma concat_chart_induction (u v : PiecewiseSmoothLoop I N) (huv : u 0 = v 0) (x : N)
+    (n : ℕ) : ∀ c d : ℝ, c ≤ d → ⌈2 * d⌉ - ⌊2 * c⌋ ≤ (n : ℤ) →
+    (∀ t ∈ Icc c d, concatCurve u v t ∈ (chartAt H x).source) →
+    MemLp (fun t : ℝ ↦
+        (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (concatCurve u v t) (concatVel u v t) : E))
+      2 (volume.restrict (Icc c d)) ∧
+    (∀ [CompleteSpace E],
+      ∫ t in c..d,
+        (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (concatCurve u v t) (concatVel u v t) : E) =
+          extChartAt I x (concatCurve u v d) - extChartAt I x (concatCurve u v c)) := by
+  induction n with
+  | zero =>
+    intro c d hcd hn hsrc
+    have hc_le : (⌊2 * c⌋ : ℝ) / 2 ≤ c := by
+      linarith [Int.floor_le (2 * c)]
+    have hd_le : d ≤ ((⌊2 * c⌋ : ℝ) + 1) / 2 := by
+      have hceil : ⌈2 * d⌉ ≤ ⌊2 * c⌋ := by omega
+      have hle1 : (2 * d : ℝ) ≤ (⌈2 * d⌉ : ℝ) := Int.le_ceil (2 * d)
+      have hle2 : (⌈2 * d⌉ : ℝ) ≤ (⌊2 * c⌋ : ℝ) := by exact_mod_cast hceil
+      linarith
+    exact concat_chart_block u v huv x hcd hc_le hd_le hsrc
+  | succ n ih =>
+    intro c d hcd hn hsrc
+    let s : ℝ := ((⌊2 * c⌋ : ℝ) + 1) / 2
+    by_cases hds : d ≤ s
+    · have hc_le : (⌊2 * c⌋ : ℝ) / 2 ≤ c := by linarith [Int.floor_le (2 * c)]
+      exact concat_chart_block u v huv x hcd hc_le hds hsrc
+    · have hlt : s < d := not_le.mp hds
+      have hcs : c ≤ s := by
+        have := Int.lt_floor_add_one (2 * c)
+        dsimp [s]
+        linarith
+      have hc_le : (⌊2 * c⌋ : ℝ) / 2 ≤ c := by linarith [Int.floor_le (2 * c)]
+      have h_left := concat_chart_block u v huv x hcs hc_le le_rfl
+        fun t ht ↦ hsrc t ⟨ht.1, ht.2.trans hlt.le⟩
+      have hfl_s : ⌊2 * s⌋ = ⌊2 * c⌋ + 1 := by
+        have h2s : 2 * s = ((⌊2 * c⌋ + 1 : ℤ) : ℝ) := by dsimp [s]; push_cast; ring
+        rw [h2s, Int.floor_intCast]
+      have hn_right : ⌈2 * d⌉ - ⌊2 * s⌋ ≤ (n : ℤ) := by omega
+      have h_right := ih s d hlt.le hn_right fun t ht ↦ hsrc t ⟨hcs.trans ht.1, ht.2⟩
+      have hmem : MemLp (fun t : ℝ ↦
+          (mfderiv I 𝓘(ℝ, E) (extChartAt I x) (concatCurve u v t) (concatVel u v t) : E))
+          2 (volume.restrict (Icc c d)) := by
+        refine (MeasureTheory.memLp_add_measure.mpr ⟨h_left.1, h_right.1⟩).mono_measure ?_
+        have hunion : Icc c d = Icc c s ∪ Icc s d := (Set.Icc_union_Icc_eq_Icc hcs hlt.le).symm
+        rw [hunion]
+        exact MeasureTheory.Measure.restrict_union_le _ _
+      refine ⟨hmem, fun [CompleteSpace E] ↦ ?_⟩
+      let G : ℝ → E := fun t ↦ mfderiv I 𝓘(ℝ, E) (extChartAt I x)
+        (concatCurve u v t) (concatVel u v t)
+      have hint1 : IntervalIntegrable G volume c s := by
+        rw [intervalIntegrable_iff_integrableOn_Icc_of_le hcs]
+        exact h_left.1.integrable (by norm_num)
+      have hint2 : IntervalIntegrable G volume s d := by
+        rw [intervalIntegrable_iff_integrableOn_Icc_of_le hlt.le]
+        exact h_right.1.integrable (by norm_num)
+      rw [← intervalIntegral.integral_add_adjacent_intervals hint1 hint2, h_left.2, h_right.2]
+      abel
+
+private lemma concatCurve_ae_hasMFDerivAt (u v : PiecewiseSmoothLoop I N) (huv : u 0 = v 0) :
+    ∀ᵐ t ∂volume, HasMFDerivAt 𝓘(ℝ) I (concatCurve u v) t
+      ((ContinuousLinearMap.id ℝ ℝ).smulRight (concatVel u v t)) := by
+  have hu_all : ∀ᵐ t ∂volume, ∀ m : ℤ,
+      HasMFDerivAt 𝓘(ℝ) I u.toFun (2 * (t - (m : ℝ)))
+        ((ContinuousLinearMap.id ℝ ℝ).smulRight (u.vel (2 * (t - (m : ℝ))))) :=
+    MeasureTheory.ae_all_iff.mpr fun m ↦ (qmp_two_mul_sub (m : ℝ)).ae u.ae_hasMFDerivAt
+  have hv_all : ∀ᵐ t ∂volume, ∀ m : ℤ,
+      HasMFDerivAt 𝓘(ℝ) I v.toFun (2 * (t - ((m : ℝ) + 1 / 2)))
+        ((ContinuousLinearMap.id ℝ ℝ).smulRight (v.vel (2 * (t - ((m : ℝ) + 1 / 2))))) :=
+    MeasureTheory.ae_all_iff.mpr fun m ↦ (qmp_two_mul_sub ((m : ℝ) + 1 / 2)).ae v.ae_hasMFDerivAt
+  have hnot_half : ∀ᵐ t ∂volume, t ∉ Set.range (fun k : ℤ ↦ (k : ℝ) / 2) := by
+    rw [ae_iff]
+    have hset : {t : ℝ | ¬ t ∉ Set.range (fun k : ℤ ↦ (k : ℝ) / 2)} =
+        Set.range (fun k : ℤ ↦ (k : ℝ) / 2) := by
+      ext t
+      simp
+    rw [hset]
+    exact (Set.countable_range (fun k : ℤ ↦ (k : ℝ) / 2)).measure_zero volume
+  filter_upwards [hu_all, hv_all, hnot_half] with t hu hv hnh
+  let m : ℤ := ⌊t⌋
+  have hm_ne : t ≠ (m : ℝ) := fun h ↦ hnh ⟨2 * m, by push_cast; linarith⟩
+  have hm_half_ne : t ≠ (m : ℝ) + 1 / 2 := fun h ↦ hnh ⟨2 * m + 1, by push_cast; linarith⟩
+  have hm_lt : (m : ℝ) < t := lt_of_le_of_ne (Int.floor_le t) hm_ne.symm
+  have ht_lt : t < (m : ℝ) + 1 := Int.lt_floor_add_one t
+  rcases lt_or_gt_of_ne hm_half_ne with h_even | h_odd
+  · have hmem : Ioo (m : ℝ) ((m : ℝ) + 1 / 2) ∈ 𝓝 t :=
+      isOpen_Ioo.mem_nhds ⟨hm_lt, h_even⟩
+    have hev : concatCurve u v =ᶠ[𝓝 t] fun s ↦ u (2 * (s - (m : ℝ))) :=
+      Filter.eventually_of_mem hmem fun s hs ↦ concatCurve_even_eq u v m ⟨hs.1.le, hs.2.le⟩
+    have hfl : Int.fract t = t - (m : ℝ) := by rw [Int.fract]
+    have hle : Int.fract t ≤ 1 / 2 := by linarith
+    have hdf : HasDerivAt (fun s : ℝ ↦ 2 * (s - (m : ℝ))) 2 t := by
+      simpa using ((hasDerivAt_id t).sub_const (m : ℝ)).const_mul 2
+    have hcomp : HasMFDerivAt 𝓘(ℝ) I (fun s : ℝ ↦ u (2 * (s - (m : ℝ)))) t
+        ((ContinuousLinearMap.id ℝ ℝ).smulRight ((2 : ℝ) • u.vel (2 * (t - (m : ℝ))))) := by
+      have hc := (hu m).comp t hdf.hasFDerivAt.hasMFDerivAt
+      have heq_clm : (((ContinuousLinearMap.id ℝ ℝ).smulRight (u.vel (2 * (t - (m : ℝ))))).comp
+          (ContinuousLinearMap.toSpanSingleton ℝ (2 : ℝ))) =
+          ((ContinuousLinearMap.id ℝ ℝ).smulRight ((2 : ℝ) • u.vel (2 * (t - (m : ℝ)))) :
+            TangentSpace 𝓘(ℝ) t →L[ℝ] TangentSpace I (u (2 * (t - (m : ℝ))))) := by
+        refine ContinuousLinearMap.ext_ring ?_
+        simp [smul_comm]
+      exact (congrArg (fun f ↦ HasMFDerivAt 𝓘(ℝ) I (fun s ↦ u (2 * (s - (m : ℝ)))) t f)
+        heq_clm).mp hc
+    simp only [concatVel, hle, ↓reduceDIte]
+    have hcomp' : HasMFDerivAt 𝓘(ℝ) I (fun s : ℝ ↦ u (2 * (s - (m : ℝ)))) t
+        ((ContinuousLinearMap.id ℝ ℝ).smulRight ((2 : ℝ) • u.vel (2 * Int.fract t))) := by
+      rwa [hfl]
+    exact hasMFDerivAt_congr_eq_mpr hev (concatCurve_of_le u v hle) hcomp'
+  · have hmem : Ioo ((m : ℝ) + 1 / 2) ((m : ℝ) + 1) ∈ 𝓝 t :=
+      isOpen_Ioo.mem_nhds ⟨h_odd, ht_lt⟩
+    have hev : concatCurve u v =ᶠ[𝓝 t] fun s ↦ v (2 * (s - ((m : ℝ) + 1 / 2))) :=
+      Filter.eventually_of_mem hmem fun s hs ↦
+        concatCurve_odd_eq u v huv m ⟨hs.1.le, hs.2.le⟩
+    have hfl : Int.fract t = t - (m : ℝ) := by rw [Int.fract]
+    have hnle : ¬ Int.fract t ≤ 1 / 2 := by linarith
+    have hdf : HasDerivAt (fun s : ℝ ↦ 2 * (s - ((m : ℝ) + 1 / 2))) 2 t := by
+      simpa using ((hasDerivAt_id t).sub_const ((m : ℝ) + 1 / 2)).const_mul 2
+    have hcomp : HasMFDerivAt 𝓘(ℝ) I (fun s : ℝ ↦ v (2 * (s - ((m : ℝ) + 1 / 2)))) t
+        ((ContinuousLinearMap.id ℝ ℝ).smulRight
+          ((2 : ℝ) • v.vel (2 * (t - ((m : ℝ) + 1 / 2))))) := by
+      have hc := (hv m).comp t hdf.hasFDerivAt.hasMFDerivAt
+      have heq_clm : (((ContinuousLinearMap.id ℝ ℝ).smulRight
+            (v.vel (2 * (t - ((m : ℝ) + 1 / 2))))).comp
+          (ContinuousLinearMap.toSpanSingleton ℝ (2 : ℝ))) =
+          ((ContinuousLinearMap.id ℝ ℝ).smulRight
+            ((2 : ℝ) • v.vel (2 * (t - ((m : ℝ) + 1 / 2)))) :
+            TangentSpace 𝓘(ℝ) t →L[ℝ] TangentSpace I (v (2 * (t - ((m : ℝ) + 1 / 2))))) := by
+        refine ContinuousLinearMap.ext_ring ?_
+        simp [smul_comm]
+      exact (congrArg (fun f ↦
+        HasMFDerivAt 𝓘(ℝ) I (fun s ↦ v (2 * (s - ((m : ℝ) + 1 / 2)))) t f) heq_clm).mp hc
+    simp only [concatVel, hnle, ↓reduceDIte]
+    have harg : 2 * (t - ((m : ℝ) + 1 / 2)) = 2 * Int.fract t - 1 := by rw [hfl]; ring
+    have hcomp' : HasMFDerivAt 𝓘(ℝ) I (fun s : ℝ ↦ v (2 * (s - ((m : ℝ) + 1 / 2)))) t
+        ((ContinuousLinearMap.id ℝ ℝ).smulRight ((2 : ℝ) • v.vel (2 * Int.fract t - 1))) := by
+      rwa [← harg]
+    have hpt : concatCurve u v t = v (2 * (t - ((m : ℝ) + 1 / 2))) := by
+      rw [concatCurve_of_not_le u v hnle, harg]
+    have hfin := hasMFDerivAt_congr_eq_mpr hev hpt hcomp'
+    have heq_vel : (congrArg (TangentSpace I) hpt).mpr ((2 : ℝ) • v.vel (2 * Int.fract t - 1)) =
+        (congrArg (TangentSpace I) (concatCurve_of_not_le u v hnle)).mpr
+          ((2 : ℝ) • v.vel (2 * Int.fract t - 1)) := by
+      have aux : ∀ {q1 q2 : N} (hq : q1 = q2) (h1 : concatCurve u v t = q1)
+          (h2 : concatCurve u v t = q2) (w : E),
+          (congrArg (TangentSpace I) h1).mpr w = (congrArg (TangentSpace I) h2).mpr w := by
+        intro q1 q2 hq h1 h2 w; subst hq; rfl
+      exact aux (congrArg v harg) hpt (concatCurve_of_not_le u v hnle) _
+    exact heq_vel ▸ hfin
+
 /-- **Loop concatenation `u # v`** of two loops `u, v ∈ ℒ^{1,2}` with common basepoint
 `u(0) = v(0)`:
 `(u # v)(t) = u(2t)` for `0 ≤ t ≤ 1/2` and `v(2t - 1)` for `1/2 ≤ t ≤ 1`. -/
@@ -753,6 +1253,22 @@ def loopConcat (u v : PiecewiseSmoothLoop I N) (huv : u 0 = v 0) :
   continuous := concatCurve_continuous u v huv
   periodic := concatCurve_periodic u v
   vel := concatVel u v
+  ae_hasMFDerivAt := concatCurve_ae_hasMFDerivAt u v huv
+  memLp_in_chart x a b hab hsrc :=
+    (concat_chart_induction u v huv x (Int.toNat (⌈2 * b⌉ - ⌊2 * a⌋)) a b hab
+      (Int.self_le_toNat _) hsrc).1
+  integral_in_chart x a b _ hsrc t₀ ht₀ t₁ ht₁ := by
+    rcases le_total t₀ t₁ with h01 | h10
+    · exact (concat_chart_induction u v huv x (Int.toNat (⌈2 * t₁⌉ - ⌊2 * t₀⌋)) t₀ t₁ h01
+        (Int.self_le_toNat _) fun t ht ↦ hsrc t ⟨ht₀.1.trans ht.1, ht.2.trans ht₁.2⟩).2
+    · let G : ℝ → E := fun t ↦ mfderiv I 𝓘(ℝ, E) (extChartAt I x)
+        (concatCurve u v t) (concatVel u v t)
+      change ∫ t in t₀..t₁, G t = _
+      rw [intervalIntegral.integral_symm]
+      have h := (concat_chart_induction u v huv x (Int.toNat (⌈2 * t₀⌉ - ⌊2 * t₁⌋)) t₁ t₀ h10
+        (Int.self_le_toNat _) fun t ht ↦ hsrc t ⟨ht₁.1.trans ht.1, ht.2.trans ht₀.2⟩).2
+      change ∫ t in t₁..t₀, G t = _ at h
+      rw [h, neg_sub]
   integrable_pullback θ := by
     have h1_int : IntervalIntegrable (fun t : ℝ ↦ 2 * θ.1 (u (2 * t)) ![u.vel (2 * t)])
         volume 0 (1 / 2) := by
@@ -934,7 +1450,7 @@ theorem isMeanZeroPWLoop_loopConcat
   rw [IsMeanZeroPWLoop, meanValue_loopConcat u v huv continuous_symplectizationHam, hu, hv]
   ring
 
-/-- **Chas–Sullivan additivity of `𝔞^H` (Appendix A, )**:
+/-- **Chas–Sullivan additivity of `𝔞^H` (Appendix A)**:
 for any `u, v ∈ ℒ^{1,2}` with `u(0) = v(0)`,
 `𝔞^H(u # v) = 𝔞^H(u) + 𝔞^H(v)`. -/
 theorem restrictedAreaActionPW_loopConcat (α : SmoothForm I M ℝ 1)
@@ -958,7 +1474,7 @@ theorem rabinowitzActionPW_loopConcat_eq_iff (α : SmoothForm I M ℝ 1)
     pullbackIntegral_loopConcat, meanValue_loopConcat u v huv continuous_symplectizationHam]
   constructor <;> intro h <;> linarith
 
-/-- **Obstruction to Chas–Sullivan additivity of `𝒜^H` (Appendix A, )**:
+/-- **Obstruction to Chas–Sullivan additivity of `𝒜^H` (Appendix A)**:
 whenever `∫₀¹ H(u) dt + ∫₀¹ H(v) dt = 0` while `τ ∫₀¹ H(u) dt + σ ∫₀¹ H(v) dt ≠ 0`, there is
 no Lagrange multiplier `ρ ∈ ℝ` making `𝒜^H(u # v, ρ) = 𝒜^H(u, τ) + 𝒜^H(v, σ)`. -/
 theorem not_exists_rabinowitzActionPW_loopConcat_multiplier (α : SmoothForm I M ℝ 1)
@@ -974,4 +1490,8 @@ theorem not_exists_rabinowitzActionPW_loopConcat_multiplier (α : SmoothForm I M
 
 end ChasSullivanAction
 
+attribute [nolint defsWithUnderscore] loopReparam loopReverse loopIterate IsMeanZeroLoop
+  restrictedAreaAction PiecewiseSmoothLoop.toFun PiecewiseSmoothLoop.vel loopConcat
+  PiecewiseSmoothLoop.ofSmoothLoop PiecewiseSmoothLoop.pullbackIntegral
+  PiecewiseSmoothLoop.meanValue IsMeanZeroPWLoop restrictedAreaActionPW rabinowitzActionPW
 end Papers.arxiv_2202_00281

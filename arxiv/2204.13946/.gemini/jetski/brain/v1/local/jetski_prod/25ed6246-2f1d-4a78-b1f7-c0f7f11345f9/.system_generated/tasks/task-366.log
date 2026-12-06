@@ -1,0 +1,644 @@
+✖ [11508/11509] Building Papers.arxiv_2204_13946.RAAGWeakModules (20s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2204_13946/RAAGWeakModules.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2204_13946/RAAGWeakModules.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2204_13946/RAAGWeakModules.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2204_13946/RAAGWeakModules.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2204_13946/RAAGWeakModules.setup.json --json
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:384:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:465:19: unsolved goals
+V : Type u_1
+Γ : SimpleGraph V
+W : List (Syllable V)
+n : ℕ
+ih : ∀ (U : List (Syllable V)), U.length ≤ n → letterLength Γ (evalSyllableWord Γ U) ≤ wordLetterLength U
+U : List (Syllable V)
+hU : U.length ≤ n + 1
+i j : Fin U.length
+hij : i < j
+hv : U[i].1 = U[j].1
+hadj : ∀ (k : Fin U.length), i < k → k < j → Γ.Adj U[i].1 U[k].1
+pre : List (Syllable V) := List.take (↑i) U
+mid : List (Syllable V) := List.take (↑j - ↑i - 1) (List.drop (↑i + 1) U)
+suf : List (Syllable V) := List.drop (↑j + 1) U
+hij_nat : ↑i < ↑j
+hU_eq : U = pre ++ U[↑i] :: mid ++ U[↑j] :: suf
+hmid_adj : ∀ a ∈ mid, Γ.Adj U[↑i].1 a.1
+hcomm : Commute (Γ.raagGen U[↑i].1 ^ ↑U[↑i].2) (evalSyllableWord Γ mid)
+⊢ evalSyllableWord Γ pre * evalSyllableWord Γ mid * Γ.raagGen U[↑i].1 ^ (↑U[↑i].2 + ↑U[↑j].2) * evalSyllableWord Γ suf =
+    ?m.1005
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:458:13: invalid 'calc' step, left-hand side is
+  evalSyllableWord Γ pre * (Γ.raagGen U[↑i].1 ^ ↑U[↑i].2 * evalSyllableWord Γ mid) *
+    (Γ.raagGen U[↑i].1 ^ ↑U[↑j].2 * evalSyllableWord Γ suf) : @RightAngledArtinGroup V Γ
+but is expected to be
+  evalSyllableWord Γ pre * (Γ.raagGen U[↑i].1 ^ ↑U[↑i].2 * evalSyllableWord Γ mid) *
+    (Γ.raagGen U[↑j].1 ^ ↑U[↑j].2 * evalSyllableWord Γ suf) : @RightAngledArtinGroup V Γ
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:457:67: This simp argument is unused:
+  hv.symm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [evalSyllableWord_append, evalSyllableWord_cons, zpow_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:524:40: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (M ++ [u])[i].1
+in the target expression
+  (M ++ [u])[↑i].1 = (M ++ [u])[↑j].1
+
+V : Type u_1
+Γ : SimpleGraph V
+M : List (Syllable V)
+t u : Syllable V
+hv : t.1 = u.1
+hred :
+  ∀ (i j : Fin (M ++ [t]).length),
+    i < j → (M ++ [t])[i].1 = (M ++ [t])[j].1 → ∃ k, i < k ∧ k < j ∧ ¬Γ.Adj (M ++ [t])[i].1 (M ++ [t])[k].1
+hlen : (M ++ [u]).length = (M ++ [t]).length
+hfst : ∀ (idx : ℕ) (hidx : idx < (M ++ [u]).length), (M ++ [u])[idx].1 = (M ++ [t])[idx].1
+i j : Fin (M ++ [u]).length
+hij : i < j
+hveq : (M ++ [u])[i].1 = (M ++ [u])[j].1
+hi' : ↑i < (M ++ [t]).length
+hj' : ↑j < (M ++ [t]).length
+⊢ (M ++ [u])[↑i].1 = (M ++ [u])[↑j].1
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:577:68: unsolved goals
+V : Type u_1
+Γ : SimpleGraph V
+g : Γ.RightAngledArtinGroup
+hg : IsLetterCyclicallyReduced Γ g
+n : ℕ
+ih :
+  ∀ (x : Γ.RightAngledArtinGroup),
+    x.syllableLength ≤ n →
+      IsLetterCyclicallyReduced Γ x →
+        ∃ p ∈ parabolicSubgroup Γ ↑x.support, IsCyclicallyReduced Γ (p⁻¹ * x * p) ∧ (p⁻¹ * x * p).support = x.support
+x : Γ.RightAngledArtinGroup
+hx : x.syllableLength ≤ n + 1
+hlcr : IsLetterCyclicallyReduced Γ x
+W : List (Syllable V)
+hW : IsReducedSyllableWord Γ W
+hWx : evalSyllableWord Γ W = x
+hcyc : IsReducedSyllableWord Γ W → ∃ W', SyllableShuffleEquiv Γ W W' ∧ ∃ s t M, W' = s :: M ++ [t] ∧ s.1 = t.1
+W' : List (Syllable V)
+hsh : SyllableShuffleEquiv Γ W W'
+s t : Syllable V
+M : List (Syllable V)
+hW' : W' = s :: M ++ [t]
+hst : s.1 = t.1
+hW'_red : IsReducedSyllableWord Γ W'
+hW'_eval : evalSyllableWord Γ W' = x
+p₁ : Γ.RightAngledArtinGroup := Γ.raagGen s.1 ^ ↑s.2
+hp₁_mem : p₁ ∈ parabolicSubgroup Γ ↑x.support
+⊢ evalSyllableWord Γ M * Γ.raagGen t.1 ^ ↑t.2 * evalSyllableWord Γ [] * Γ.raagGen t.1 ^ ↑s.2 =
+    evalSyllableWord Γ M * Γ.raagGen t.1 ^ (↑t.2 + ↑s.2)
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:603:65: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  l ≤ -1
+  k ≥ 0
+  k + l ≤ -1
+  h ≥ 0
+  f ≥ 0
+  f - h ≥ 1
+  e ≥ 0
+  e - f ≥ 1
+  d ≥ 0
+  d - e ≥ 1
+  d - f ≥ 1
+  c ≥ 0
+  c + k - l ≥ 0
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ -1
+where
+ a := ↑n
+ b := ↑x.syllableLength
+ c := ↑(wordLetterLength M)
+ d := ↑(M ++ [t]).length
+ e := ↑↑j
+ f := ↑↑i
+ h := ↑M.length
+ k := ↑t.2
+ l := ↑s.2
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:604:65: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  l ≤ -1
+  k ≥ 0
+  k + l ≤ -1
+  h ≥ 0
+  f ≥ 0
+  e ≥ 0
+  e - f ≥ 1
+  e - h ≥ 1
+  d ≥ 0
+  d - e ≥ 1
+  d - f ≥ 1
+  c ≥ 0
+  c + k - l ≥ 0
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ -1
+where
+ a := ↑n
+ b := ↑x.syllableLength
+ c := ↑(wordLetterLength M)
+ d := ↑(M ++ [t]).length
+ e := ↑↑j
+ f := ↑↑i
+ h := ↑M.length
+ k := ↑t.2
+ l := ↑s.2
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:606:14: Tactic `simp` failed with a nested error:
+maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:609:23: `simp` made no progress
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:614:10: Type mismatch: After simplification, term
+  hna
+ has type
+  ¬Γ.Adj (M ++ [t])[↑i].1 (s :: (M ++ [t]))[↑k].1
+but is expected to have type
+  ¬Γ.Adj (M ++ [t])[↑i].1 (M ++ [t])[↑k - 1].1
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:646:29: Application type mismatch: The argument
+  Or.inl ha
+has type
+  a ∈ M ∨ ?m.1196
+but is expected to have type
+  a = t
+in the application
+  Or.inr (Or.inl ha)
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:647:29: Application type mismatch: The argument
+  rfl
+has type
+  ?m.1206 = ?m.1206
+but is expected to have type
+  s = s ∨ s ∈ M
+in the application
+  Or.inl rfl
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:648:21: Tactic `subst` failed: invalid equality proof, it is not of the form (x = t) or (t = x)
+  a = s ∨ a ∈ M
+
+case mpr.inl
+V : Type u_1
+Γ : SimpleGraph V
+g : Γ.RightAngledArtinGroup
+hg : IsLetterCyclicallyReduced Γ g
+n : ℕ
+ih :
+  ∀ (x : Γ.RightAngledArtinGroup),
+    x.syllableLength ≤ n →
+      IsLetterCyclicallyReduced Γ x →
+        ∃ p ∈ parabolicSubgroup Γ ↑x.support, IsCyclicallyReduced Γ (p⁻¹ * x * p) ∧ (p⁻¹ * x * p).support = x.support
+x : Γ.RightAngledArtinGroup
+hx : x.syllableLength ≤ n + 1
+hlcr : IsLetterCyclicallyReduced Γ x
+W : List (Syllable V)
+hW : IsReducedSyllableWord Γ W
+hWx : evalSyllableWord Γ W = x
+hcyc : IsReducedSyllableWord Γ W → ∃ W', SyllableShuffleEquiv Γ W W' ∧ ∃ s t M, W' = s :: M ++ [t] ∧ s.1 = t.1
+W' : List (Syllable V)
+hsh : SyllableShuffleEquiv Γ W W'
+s t : Syllable V
+M : List (Syllable V)
+hW' : W' = s :: M ++ [t]
+hst : s.1 = t.1
+hW'_red : IsReducedSyllableWord Γ W'
+hW'_eval : evalSyllableWord Γ W' = x
+p₁ : Γ.RightAngledArtinGroup := Γ.raagGen s.1 ^ ↑s.2
+hp₁_mem : p₁ ∈ parabolicSubgroup Γ ↑x.support
+hconj_eval : p₁⁻¹ * x * p₁ = evalSyllableWord Γ M * Γ.raagGen s.1 ^ (↑t.2 + ↑s.2)
+hx_llen : letterLength Γ x = (↑s.2).natAbs + wordLetterLength M + (↑t.2).natAbs
+hsum_ne : ↑t.2 + ↑s.2 ≠ 0
+u : Syllable V := (s.1, ⟨↑t.2 + ↑s.2, hsum_ne⟩)
+U : List (Syllable V) := M ++ [u]
+hU_eval : evalSyllableWord Γ U = p₁⁻¹ * x * p₁
+hMt_red : IsReducedSyllableWord Γ (M ++ [t])
+hU_red : IsReducedSyllableWord Γ U
+hU_llen : letterLength Γ (p₁⁻¹ * x * p₁) = wordLetterLength U
+hlen_eq : letterLength Γ (p₁⁻¹ * x * p₁) = letterLength Γ x
+hlcr' : IsLetterCyclicallyReduced Γ (p₁⁻¹ * x * p₁)
+hsyl' : (p₁⁻¹ * x * p₁).syllableLength ≤ n
+v : V
+a : Syllable V
+right✝ : a.1 = v
+h✝ : a = s ∨ a ∈ M
+⊢ ∃ s_1, (s_1 ∈ M ∨ s_1 = (s.1, ⟨↑t.2 + ↑s.2, hsum_ne⟩)) ∧ s_1.1 = v
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:655:8: Type mismatch: After simplification, term
+  hp₂_supp
+ has type
+  (p₂⁻¹ * (p₁⁻¹ * (x * (p₁ * p₂)))).support = (p₁⁻¹ * (x * p₁)).support
+but is expected to have type
+  (p₂⁻¹ * (p₁⁻¹ * (x * (p₁ * p₂)))).support = x.support
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  RightAngledArtinGroup.support ↦ 8
+  raagGen ↦ 5
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:579:67: This simp argument is unused:
+  evalSyllableWord_singleton
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [evalSyllableWord_cons, evalSyllableWord_append, p₁, hst, zpow_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:597:45: This simp argument is unused:
+  evalSyllableWord_singleton
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [U, u, evalSyllableWord_append]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:690:65: failed to synthesize instance of type class
+  MulHomClass (Multiplicative ℤ ≃ ℤ) (Multiplicative ℤ) ℤ
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:691:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  Multiplicative.toAdd (?x * ?y)
+in the target expression
+  (Multiplicative.toAdd ((expSumHom Γ 0) (Γ.raagGen a.1 ^ ↑a.2)) *
+          Multiplicative.toAdd ((expSumHom Γ 0) (evalSyllableWord Γ U))).natAbs +
+      (Multiplicative.toAdd ((expSumHom Γ 1) (Γ.raagGen a.1 ^ ↑a.2 * evalSyllableWord Γ U))).natAbs ≤
+    (↑a.2).natAbs + wordLetterLength U
+
+case cons
+Γ : SimpleGraph (Fin 2) := ⊥
+g : Γ.RightAngledArtinGroup := Γ.raagGen 0 * Γ.raagGen 1 * Γ.raagGen 0
+s0 : Syllable (Fin 2) := (0, ⟨1, ⋯⟩)
+s1 : Syllable (Fin 2) := (1, ⟨1, ⋯⟩)
+W : List (Syllable (Fin 2)) := [s0, s1, s0]
+hW_red : IsReducedSyllableWord Γ W
+hW_eval : evalSyllableWord Γ W = g
+a : Syllable (Fin 2)
+U : List (Syllable (Fin 2))
+ih :
+  (Multiplicative.toAdd ((expSumHom Γ 0) (evalSyllableWord Γ U))).natAbs +
+      (Multiplicative.toAdd ((expSumHom Γ 1) (evalSyllableWord Γ U))).natAbs ≤
+    wordLetterLength U
+⊢ (Multiplicative.toAdd ((expSumHom Γ 0) (Γ.raagGen a.1 ^ ↑a.2)) *
+          Multiplicative.toAdd ((expSumHom Γ 0) (evalSyllableWord Γ U))).natAbs +
+      (Multiplicative.toAdd ((expSumHom Γ 1) (Γ.raagGen a.1 ^ ↑a.2 * evalSyllableWord Γ U))).natAbs ≤
+    (↑a.2).natAbs + wordLetterLength U
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:716:6: Expected type must not contain free variables
+  Multiplicative.toAdd (if True then Multiplicative.ofAdd 1 else 1) +
+      (Multiplicative.toAdd (if 1 = 0 then Multiplicative.ofAdd 1 else 1) +
+        (Multiplicative.toAdd (if True then Multiplicative.ofAdd 1 else 1) +
+          (Multiplicative.toAdd ((expSumHom ⊥ 0) h) + Multiplicative.toAdd ((expSumHom ⊥ 0) h)⁻¹))) =
+    2
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:720:6: Expected type must not contain free variables
+  Multiplicative.toAdd (if 0 = 1 then Multiplicative.ofAdd 1 else 1) +
+      (Multiplicative.toAdd (if True then Multiplicative.ofAdd 1 else 1) +
+        (Multiplicative.toAdd (if 0 = 1 then Multiplicative.ofAdd 1 else 1) +
+          (Multiplicative.toAdd ((expSumHom ⊥ 1) h) + Multiplicative.toAdd ((expSumHom ⊥ 1) h)⁻¹))) =
+    1
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:673:67: This simp argument is unused:
+  false_implies
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Fin.mk_lt_mk, Nat.lt_irrefl, not_lt_zero, W, s0, s1, List.getElem_cons_zero,
+    List.getElem_cons_succ] at hij hv ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:674:17: This simp argument is unused:
+  List.getElem_cons_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Fin.mk_lt_mk, Nat.lt_irrefl, not_lt_zero, false_implies, W, s0, s1,
+    List.getElem_cons_succ] at hij hv ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:674:41: This simp argument is unused:
+  List.getElem_cons_succ
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Fin.mk_lt_mk, Nat.lt_irrefl, not_lt_zero, false_implies, W, s0, s1,
+    List.getElem_cons_zero] at hij hv ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:715:8: This simp argument is unused:
+  inv_mul_cancel
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_mul, map_inv, mul_comm (expSumHom Γ 0 h)⁻¹, mul_assoc, mul_one, g, expSumHom_raagGen,
+    toAdd_mul, toAdd_ofAdd, toAdd_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:715:24: This simp argument is unused:
+  mul_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_mul, map_inv, mul_comm (expSumHom Γ 0 h)⁻¹, mul_assoc, inv_mul_cancel, g, expSumHom_raagGen,
+    toAdd_mul, toAdd_ofAdd, toAdd_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:715:66: This simp argument is unused:
+  toAdd_ofAdd
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_mul, map_inv, mul_comm (expSumHom Γ 0 h)⁻¹, mul_assoc, inv_mul_cancel, mul_one, g,
+    expSumHom_raagGen, toAdd_mul, toAdd_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:715:79: This simp argument is unused:
+  toAdd_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_mul, map_inv, mul_comm (expSumHom Γ 0 h)⁻¹, mul_assoc, inv_mul_cancel, mul_one, g,
+    expSumHom_raagGen, toAdd_mul, toAdd_ofAdd]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:719:8: This simp argument is unused:
+  inv_mul_cancel
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_mul, map_inv, mul_comm (expSumHom Γ 1 h)⁻¹, mul_assoc, mul_one, g, expSumHom_raagGen,
+    toAdd_mul, toAdd_ofAdd, toAdd_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:719:24: This simp argument is unused:
+  mul_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_mul, map_inv, mul_comm (expSumHom Γ 1 h)⁻¹, mul_assoc, inv_mul_cancel, g, expSumHom_raagGen,
+    toAdd_mul, toAdd_ofAdd, toAdd_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:719:66: This simp argument is unused:
+  toAdd_ofAdd
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_mul, map_inv, mul_comm (expSumHom Γ 1 h)⁻¹, mul_assoc, inv_mul_cancel, mul_one, g,
+    expSumHom_raagGen, toAdd_mul, toAdd_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:719:79: This simp argument is unused:
+  toAdd_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [map_mul, map_inv, mul_comm (expSumHom Γ 1 h)⁻¹, mul_assoc, inv_mul_cancel, mul_one, g,
+    expSumHom_raagGen, toAdd_mul, toAdd_ofAdd]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:747:57: No goals to be solved
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:747:83: No goals to be solved
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:748:12: Tactic `simp` failed with a nested error:
+maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:756:8: Type mismatch: After simplification, term
+  hna
+ has type
+  ¬Γ.Adj W[↑a].1 (s :: W)[↑k].1
+but is expected to have type
+  ¬Γ.Adj W[↑a].1 W[↑k - 1].1
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:784:14: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  x * Γ.raagGen s.1 ^ ↑s.2
+in the target expression
+  (Γ.raagGen s.1 ^ ↑s.2)⁻¹ * x * Γ.raagGen s.1 ^ ↑s.2 = x
+
+V : Type u_1
+Γ : SimpleGraph V
+ℓ : ℕ
+b : Fin ℓ → Γ.RightAngledArtinGroup
+hb_adj : ∀ (i j : Fin ℓ), i ≠ j → ∀ u ∈ (b i).support, ∀ v ∈ (b j).support, Γ.Adj u v
+i : Fin ℓ
+s : Syllable V
+W : List (Syllable V)
+ih :
+  IsReducedSyllableWord Γ W →
+    ↑(evalSyllableWord Γ W).support ⊆ ⋃ j, ↑(b j).support →
+      ∀ (x : Γ.RightAngledArtinGroup),
+        ↑x.support ⊆ ↑(b i).support → ↑((evalSyllableWord Γ W)⁻¹ * x * evalSyllableWord Γ W).support ⊆ ↑(b i).support
+hW : IsReducedSyllableWord Γ (s :: W)
+hp : ↑(evalSyllableWord Γ (s :: W)).support ⊆ ⋃ j, ↑(b j).support
+x : Γ.RightAngledArtinGroup
+hx : ↑x.support ⊆ ↑(b i).support
+hW_tail : IsReducedSyllableWord Γ W
+hs_mem : s.1 ∈ ⋃ j, ↑(b j).support
+htail_sub : ↑(evalSyllableWord Γ W).support ⊆ ⋃ j, ↑(b j).support
+j : Fin ℓ
+hj : s.1 ∈ ↑(b j).support
+hji : ¬j = i
+hcomm : Commute (Γ.raagGen s.1 ^ ↑s.2) x
+⊢ (Γ.raagGen s.1 ^ ↑s.2)⁻¹ * x * Γ.raagGen s.1 ^ ↑s.2 = x
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:797:31: Unknown constant `MulAut.coe_toMonoidHom`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:802:4: Type mismatch: After simplification, term
+  h1
+ has type
+  h * (y * (h⁻¹ * g)) = g * (h * (y * h⁻¹))
+but is expected to have type
+  Commute (h * (y * h⁻¹)) g
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:804:29: unsolved goals
+G : Type u_2
+inst✝ : Group G
+g h x : G
+hx : Commute x g
+⊢ (MulEquiv.toMonoidHom (MulAut.conj h)) (h ^ (-1) * x * h) = x
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:806:4: Type mismatch: After simplification, term
+  h1
+ has type
+  x * (g * h) = g * (x * h)
+but is expected to have type
+  Commute (h⁻¹ * (x * h)) (h⁻¹ * (g * h))
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:797:55: This simp argument is unused:
+  MulAut.conj_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Subgroup.mem_map, MulAut.coe_toMonoidHom, Subgroup.mem_centralizer_singleton_iff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:849:69: Invalid argument name `n` for function `conj_zpow`
+
+Hint: Perhaps you meant one of the following parameter names:
+  • `α`: n̵α̲
+  • `i`: n̵i̲
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:876:18: Type mismatch: After simplification, term
+  hb_conn i
+ has type
+  (induce (↑(b i).support) Γᶜ).Connected
+but is expected to have type
+  (induce (↑(b' i).support) Γᶜ).Connected
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  RightAngledArtinGroup.support ↦ 36
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:888:77: unsolved goals
+V : Type u_1
+Γ : SimpleGraph V
+g h : Γ.RightAngledArtinGroup
+hg : IsLetterCyclicallyReduced Γ (h⁻¹ * g * h)
+ℓ : ℕ
+b : Fin ℓ → Γ.RightAngledArtinGroup
+t : Fin ℓ → ℤ
+ht : ∀ (i : Fin ℓ), t i ≠ 0
+hb_root : ∀ (i : Fin ℓ), IsRootElement Γ (b i)
+hb_conn : ∀ (i : Fin ℓ), (induce (↑(b i).support) Γᶜ).Connected
+hb_disj : ∀ (i j : Fin ℓ), i ≠ j → Disjoint (b i).support (b j).support
+hb_supp : ⋃ i, ↑(b i).support = ↑(h⁻¹ * g * h).support
+hb_adj : ∀ (i j : Fin ℓ), i ≠ j → ∀ u ∈ (b i).support, ∀ v ∈ (b j).support, Γ.Adj u v
+hb_comm : ∀ (i j : Fin ℓ), Commute (b i) (b j)
+hg_eq : h⁻¹ * g * h = (List.map (fun i ↦ b i ^ t i) (List.finRange ℓ)).prod
+g₀ : Γ.RightAngledArtinGroup := h⁻¹ * g * h
+p : Γ.RightAngledArtinGroup
+hp_mem : p ∈ parabolicSubgroup Γ ↑(h⁻¹ * g * h).support
+hp_cyc : IsCyclicallyReduced Γ (p⁻¹ * (h⁻¹ * g * h) * p)
+hp_supp : (p⁻¹ * (h⁻¹ * g * h) * p).support = (h⁻¹ * g * h).support
+hp_sub : ↑p.support ⊆ ⋃ j, ↑(b j).support
+b' : Fin ℓ → Γ.RightAngledArtinGroup := fun i ↦ p⁻¹ * b i * p
+hb'_sub : ∀ (i : Fin ℓ), ↑(b' i).support ⊆ ↑(b i).support
+hprod_conj : p⁻¹ * g₀ * p = (List.map (fun i ↦ b' i ^ t i) (List.finRange ℓ)).prod
+hb'_supp_union : ↑(p⁻¹ * g₀ * p).support ⊆ ⋃ i, ↑(b' i).support
+hb'_supp_eq : ∀ (i : Fin ℓ), (b' i).support = (b i).support
+hcent_p :
+  Subgroup.centralizer {p⁻¹ * g₀ * p} =
+    Subgroup.closure (Set.range b') ⊔ parabolicSubgroup Γ (centralizerVerts Γ (p⁻¹ * g₀ * p))
+v : V
+⊢ (∀ u ∈ (p⁻¹ * g₀ * p).support, Γ.Adj u v) ↔ ∀ u ∈ g₀.support, Γ.Adj u v
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:894:4: unsolved goals
+case e_a
+V : Type u_1
+Γ : SimpleGraph V
+g h : Γ.RightAngledArtinGroup
+hg : IsLetterCyclicallyReduced Γ (h⁻¹ * g * h)
+ℓ : ℕ
+b : Fin ℓ → Γ.RightAngledArtinGroup
+t : Fin ℓ → ℤ
+ht : ∀ (i : Fin ℓ), t i ≠ 0
+hb_root : ∀ (i : Fin ℓ), IsRootElement Γ (b i)
+hb_conn : ∀ (i : Fin ℓ), (induce (↑(b i).support) Γᶜ).Connected
+hb_disj : ∀ (i j : Fin ℓ), i ≠ j → Disjoint (b i).support (b j).support
+hb_supp : ⋃ i, ↑(b i).support = ↑(h⁻¹ * g * h).support
+hb_adj : ∀ (i j : Fin ℓ), i ≠ j → ∀ u ∈ (b i).support, ∀ v ∈ (b j).support, Γ.Adj u v
+hb_comm : ∀ (i j : Fin ℓ), Commute (b i) (b j)
+hg_eq : h⁻¹ * g * h = (List.map (fun i ↦ b i ^ t i) (List.finRange ℓ)).prod
+g₀ : Γ.RightAngledArtinGroup := h⁻¹ * g * h
+p : Γ.RightAngledArtinGroup
+hp_mem : p ∈ parabolicSubgroup Γ ↑(h⁻¹ * g * h).support
+hp_cyc : IsCyclicallyReduced Γ (p⁻¹ * (h⁻¹ * g * h) * p)
+hp_supp : (p⁻¹ * (h⁻¹ * g * h) * p).support = (h⁻¹ * g * h).support
+hp_sub : ↑p.support ⊆ ⋃ j, ↑(b j).support
+b' : Fin ℓ → Γ.RightAngledArtinGroup := fun i ↦ p⁻¹ * b i * p
+hb'_sub : ∀ (i : Fin ℓ), ↑(b' i).support ⊆ ↑(b i).support
+hprod_conj : p⁻¹ * g₀ * p = (List.map (fun i ↦ b' i ^ t i) (List.finRange ℓ)).prod
+hb'_supp_union : ↑(p⁻¹ * g₀ * p).support ⊆ ⋃ i, ↑(b' i).support
+hb'_supp_eq : ∀ (i : Fin ℓ), (b' i).support = (b i).support
+hcent_p :
+  Subgroup.centralizer {p⁻¹ * g₀ * p} =
+    Subgroup.closure (Set.range b') ⊔ parabolicSubgroup Γ (centralizerVerts Γ (p⁻¹ * g₀ * p))
+hcv_eq : centralizerVerts Γ (p⁻¹ * g₀ * p) = centralizerVerts Γ g₀
+x : Γ.RightAngledArtinGroup
+⊢ (∃ y, p * (p⁻¹ * b y * p) * p⁻¹ = x) ↔ ∃ y, b y = x
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:899:35: Unknown constant `MulAut.coe_toMonoidHom`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:903:10: Function expected at
+  mem_parabolicSubgroup_iff_support_subset.mp hy hv
+but this term has type
+  v ∈ centralizerVerts Γ g₀
+
+Note: Expected a function because this term is being applied to the argument
+  u
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:905:13: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  p * y
+in the target expression
+  (MulEquiv.toMonoidHom (MulAut.conj p)) y ∈ parabolicSubgroup Γ (centralizerVerts Γ g₀)
+
+case e_a.mp
+V : Type u_1
+Γ : SimpleGraph V
+g h : Γ.RightAngledArtinGroup
+hg : IsLetterCyclicallyReduced Γ (h⁻¹ * g * h)
+ℓ : ℕ
+b : Fin ℓ → Γ.RightAngledArtinGroup
+t : Fin ℓ → ℤ
+ht : ∀ (i : Fin ℓ), t i ≠ 0
+hb_root : ∀ (i : Fin ℓ), IsRootElement Γ (b i)
+hb_conn : ∀ (i : Fin ℓ), (induce (↑(b i).support) Γᶜ).Connected
+hb_disj : ∀ (i j : Fin ℓ), i ≠ j → Disjoint (b i).support (b j).support
+hb_supp : ⋃ i, ↑(b i).support = ↑(h⁻¹ * g * h).support
+hb_adj : ∀ (i j : Fin ℓ), i ≠ j → ∀ u ∈ (b i).support, ∀ v ∈ (b j).support, Γ.Adj u v
+hb_comm : ∀ (i j : Fin ℓ), Commute (b i) (b j)
+hg_eq : h⁻¹ * g * h = (List.map (fun i ↦ b i ^ t i) (List.finRange ℓ)).prod
+g₀ : Γ.RightAngledArtinGroup := h⁻¹ * g * h
+p : Γ.RightAngledArtinGroup
+hp_mem : p ∈ parabolicSubgroup Γ ↑(h⁻¹ * g * h).support
+hp_cyc : IsCyclicallyReduced Γ (p⁻¹ * (h⁻¹ * g * h) * p)
+hp_supp : (p⁻¹ * (h⁻¹ * g * h) * p).support = (h⁻¹ * g * h).support
+hp_sub : ↑p.support ⊆ ⋃ j, ↑(b j).support
+b' : Fin ℓ → Γ.RightAngledArtinGroup := fun i ↦ p⁻¹ * b i * p
+hb'_sub : ∀ (i : Fin ℓ), ↑(b' i).support ⊆ ↑(b i).support
+hprod_conj : p⁻¹ * g₀ * p = (List.map (fun i ↦ b' i ^ t i) (List.finRange ℓ)).prod
+hb'_supp_union : ↑(p⁻¹ * g₀ * p).support ⊆ ⋃ i, ↑(b' i).support
+hb'_supp_eq : ∀ (i : Fin ℓ), (b' i).support = (b i).support
+hcent_p :
+  Subgroup.centralizer {p⁻¹ * g₀ * p} =
+    Subgroup.closure (Set.range b') ⊔ parabolicSubgroup Γ (centralizerVerts Γ (p⁻¹ * g₀ * p))
+hcv_eq : centralizerVerts Γ (p⁻¹ * g₀ * p) = centralizerVerts Γ g₀
+y : Γ.RightAngledArtinGroup
+hy : y ∈ parabolicSubgroup Γ (centralizerVerts Γ g₀)
+hcomm_py : Commute p y
+⊢ (MulEquiv.toMonoidHom (MulAut.conj p)) y ∈ parabolicSubgroup Γ (centralizerVerts Γ g₀)
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:908:10: Function expected at
+  mem_parabolicSubgroup_iff_support_subset.mp hx hv
+but this term has type
+  v ∈ centralizerVerts Γ g₀
+
+Note: Expected a function because this term is being applied to the argument
+  u
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:910:29: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  p * x
+in the target expression
+  (MulEquiv.toMonoidHom (MulAut.conj p)) x = x
+
+V : Type u_1
+Γ : SimpleGraph V
+g h : Γ.RightAngledArtinGroup
+hg : IsLetterCyclicallyReduced Γ (h⁻¹ * g * h)
+ℓ : ℕ
+b : Fin ℓ → Γ.RightAngledArtinGroup
+t : Fin ℓ → ℤ
+ht : ∀ (i : Fin ℓ), t i ≠ 0
+hb_root : ∀ (i : Fin ℓ), IsRootElement Γ (b i)
+hb_conn : ∀ (i : Fin ℓ), (induce (↑(b i).support) Γᶜ).Connected
+hb_disj : ∀ (i j : Fin ℓ), i ≠ j → Disjoint (b i).support (b j).support
+hb_supp : ⋃ i, ↑(b i).support = ↑(h⁻¹ * g * h).support
+hb_adj : ∀ (i j : Fin ℓ), i ≠ j → ∀ u ∈ (b i).support, ∀ v ∈ (b j).support, Γ.Adj u v
+hb_comm : ∀ (i j : Fin ℓ), Commute (b i) (b j)
+hg_eq : h⁻¹ * g * h = (List.map (fun i ↦ b i ^ t i) (List.finRange ℓ)).prod
+g₀ : Γ.RightAngledArtinGroup := h⁻¹ * g * h
+p : Γ.RightAngledArtinGroup
+hp_mem : p ∈ parabolicSubgroup Γ ↑(h⁻¹ * g * h).support
+hp_cyc : IsCyclicallyReduced Γ (p⁻¹ * (h⁻¹ * g * h) * p)
+hp_supp : (p⁻¹ * (h⁻¹ * g * h) * p).support = (h⁻¹ * g * h).support
+hp_sub : ↑p.support ⊆ ⋃ j, ↑(b j).support
+b' : Fin ℓ → Γ.RightAngledArtinGroup := fun i ↦ p⁻¹ * b i * p
+hb'_sub : ∀ (i : Fin ℓ), ↑(b' i).support ⊆ ↑(b i).support
+hprod_conj : p⁻¹ * g₀ * p = (List.map (fun i ↦ b' i ^ t i) (List.finRange ℓ)).prod
+hb'_supp_union : ↑(p⁻¹ * g₀ * p).support ⊆ ⋃ i, ↑(b' i).support
+hb'_supp_eq : ∀ (i : Fin ℓ), (b' i).support = (b i).support
+hcent_p :
+  Subgroup.centralizer {p⁻¹ * g₀ * p} =
+    Subgroup.closure (Set.range b') ⊔ parabolicSubgroup Γ (centralizerVerts Γ (p⁻¹ * g₀ * p))
+hcv_eq : centralizerVerts Γ (p⁻¹ * g₀ * p) = centralizerVerts Γ g₀
+x : Γ.RightAngledArtinGroup
+hx : x ∈ parabolicSubgroup Γ (centralizerVerts Γ g₀)
+hcomm_px : Commute p x
+⊢ (MulEquiv.toMonoidHom (MulAut.conj p)) x = x
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:889:43: This simp argument is unused:
+  hp_supp
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [mem_centralizerVerts_iff]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:899:59: This simp argument is unused:
+  MulAut.conj_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Subgroup.mem_map, MulAut.coe_toMonoidHom]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2204_13946/RAAGWeakModules.lean:1508:0: This file is 1508 lines long, but the limit is 1500.
+
+You can extend the allowed length of the file using `set_option linter.style.longFile 1700`.
+You can completely disable this linter by setting the length limit to `0`.
+
+Note: This linter can be disabled with `set_option linter.style.longFile 0`
+Some required targets logged failures:
+- Papers.arxiv_2204_13946.RAAGWeakModules
+error: build failed

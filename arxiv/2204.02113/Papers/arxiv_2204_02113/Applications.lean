@@ -20,15 +20,16 @@ import Mathlib.Algebra.Order.Chebyshev
 # Canonical Correlation Analysis, Constrained Gauss–Markov, and Covariance Models
 
 Formalization of the motivating and covariance sections of *A Restricted SVD Type CUR
-Decomposition for Matrix Triplets* (`arXiv:2204.02113v5`, Sections 1, 2, 3, and 5):
+Decomposition for Matrix Triplets* (`arXiv:2204.02113v5`, Sections 1, 2, and 4):
 
 1. Canonical Correlation Analysis (`ccaRatio`, `cca_scale_invariant`,
-   `cca_lagrange_stationary_eq_eig`, `cca_rsvd_connection` connecting `\eqref{eq: CCA-Eig}` and
-   variational optimality `\eqref{eqn:cca}` to the RSVD of `(Gᵀ * B, Gᵀ, B)`).
-2. Constrained generalized Gauss–Markov linear model `\eqref{eq:guass-markov}` (`gaussMarkovObj`,
+   `cca_lagrange_stationary_eq_eig`, `cca_rsvd_connection` connecting the block generalized
+   eigenvalue problem and variational optimality in §2, `RSVD_CUR.tex` L250–254 to the RSVD of
+   `(Gᵀ * B, Gᵀ, B)`).
+2. Constrained generalized Gauss–Markov linear model (Eq. (1.2); `gaussMarkovObj`,
    `IsGaussMarkovFeasible`, `gaussMarkov_consistent_iff`, `gaussMarkov_rsvd_equiv`,
    `gaussMarkov_reduced_feasible`).
-3. Homogeneous compound symmetry `\eqref{cov:CS}` and first-order autoregressive `\eqref{cov:AR}`
+3. Homogeneous compound symmetry (Eq. (4.1)) and first-order autoregressive (Eq. (4.2))
    covariance matrices and their sharp positive-definiteness characterizations
    (`csCovariance_posDef_one`, `csCovariance_posDef_iff`, `ar1Covariance_posDef`).
 -/
@@ -39,17 +40,18 @@ open scoped Matrix InnerProductSpace
 
 namespace Papers.arxiv_2204_02113
 
-/-! ### 1. Canonical Correlation Analysis and RSVD Equivalence (§2, §3 L259–263) -/
+/-! ### 1. Canonical Correlation Analysis and RSVD Equivalence (§2, L250–254) -/
 
 section CCA
 
-/-- Sample canonical correlation coefficient `\rho(G z, B w)` (`\eqref{eqn:cca}`, L169). -/
+/-- Sample canonical correlation coefficient `\rho(G z, B w)` (§2, `RSVD_CUR.tex` L250–254). -/
+@[nolint defsWithUnderscore]
 noncomputable def ccaRatio {m l n : ℕ} (B : Matrix (Fin m) (Fin l) ℝ)
     (G : Matrix (Fin m) (Fin n) ℝ) (w : Fin l → ℝ) (z : Fin n → ℝ) : ℝ :=
   dotProduct z ((Gᵀ * B) *ᵥ w) /
     (Real.sqrt (dotProduct (G *ᵥ z) (G *ᵥ z)) * Real.sqrt (dotProduct (B *ᵥ w) (B *ᵥ w)))
 
-/-- Positive scale invariance of `ccaRatio` (`RSVD_CUR.tex` L174). -/
+/-- Positive scale invariance of `ccaRatio`. -/
 theorem cca_scale_invariant {m l n : ℕ} (B : Matrix (Fin m) (Fin l) ℝ)
     (G : Matrix (Fin m) (Fin n) ℝ) (w : Fin l → ℝ) (z : Fin n → ℝ)
     {c d : ℝ} (hc : 0 < c) (hd : 0 < d) :
@@ -77,10 +79,10 @@ theorem cca_scale_invariant {m l n : ℕ} (B : Matrix (Fin m) (Fin l) ℝ)
     rw [hdenom, hdenom', div_zero, div_zero]
   · field_simp [hc.ne', hd.ne', hdenom]
 
-/-- Lagrange multiplier equations (`RSVD_CUR.tex` L176–196): stationary conditions
+/-- Lagrange multiplier equations (§2, `RSVD_CUR.tex` L250–254): stationary conditions
 `(Gᵀ * B) *ᵥ w = μ • ((Gᵀ * G) *ᵥ z)` and `(Bᵀ * G) *ᵥ z = lam • ((Bᵀ * B) *ᵥ w)` under
 unit-norm constraints `‖B w‖² = 1`, `‖G z‖² = 1` force `lam = μ = ccaRatio B G w z` and solve
-the block generalized eigenvalue equation `\eqref{eq: CCA-Eig}`. -/
+the block generalized eigenvalue equation. -/
 theorem cca_lagrange_stationary_eq_eig {m l n : ℕ} (B : Matrix (Fin m) (Fin l) ℝ)
     (G : Matrix (Fin m) (Fin n) ℝ) (w : Fin l → ℝ) (z : Fin n → ℝ) (μ lam : ℝ)
     (hz : dotProduct z ((Gᵀ * G) *ᵥ z) = 1)
@@ -141,22 +143,34 @@ private lemma extend_isOrthonormalCols_to_orthogonal {m k : ℕ} (hk : k ≤ m)
     rw [Matrix.mem_orthogonalGroup_iff, mul_transpose_split hk Q Q, hleft, hright, hsum]
   exact ⟨Q, hQ_orth, hleft⟩
 
-/-- **Connection between CCA and RSVD (`RSVD_CUR.tex` §3, L259–263)**: when `B : m × l` and
-`G : m × n` have full column rank (`l ≤ m`, `n ≤ m`), thin QR + SVD yields an explicit
-`RestrictedSVD` of `(Gᵀ * B, Gᵀ, B)` whose factors generate exact solutions `(z_i, w_i)` to the
-CCA generalized eigenvalue problem `\eqref{eq: CCA-Eig}` with canonical correlation equal to the
-`i`-th singular value of `Q_Gᵀ * Q_B`, together with sequential Courant–Fischer variational
-optimality `\eqref{eqn:cca}`. -/
-theorem cca_rsvd_connection {m l n : ℕ} (hl : l ≤ m) (hn : n ≤ m)
-    (B : Matrix (Fin m) (Fin l) ℝ) (G : Matrix (Fin m) (Fin n) ℝ)
-    (hB : B.rank = l) (hG : G.rank = n) :
-    ∃ (R : RestrictedSVD n l m m) (σ : Fin (min n l) → ℝ),
-      R.IsRestrictedSVD (Gᵀ * B) Gᵀ B ∧ Antitone σ ∧ (∀ i, 0 ≤ σ i) ∧
-        (let zOf : Fin (min n l) → (Fin n → ℝ) := fun i ↦
-          (R.Z⁻¹)ᵀ *ᵥ Pi.single (Fin.castLE (min_le_left n l) i) 1
-         let wOf : Fin (min n l) → (Fin l → ℝ) := fun i ↦
-          (R.W⁻¹)ᵀ *ᵥ Pi.single (Fin.castLE (min_le_right n l) i) 1
-         (∀ i : Fin (min n l),
+private lemma fromBlocksPad_mem_orthogonalGroup' {n r : ℕ} (hr : r ≤ n)
+    {U : Matrix (Fin r) (Fin r) ℝ} (hU : U ∈ Matrix.orthogonalGroup (Fin r) ℝ) :
+    Matrix.fromBlocksPad hr U ∈ Matrix.orthogonalGroup (Fin n) ℝ := by
+  rw [Matrix.mem_orthogonalGroup_iff, Matrix.fromBlocksPad_transpose, Matrix.fromBlocksPad_mul,
+    (Matrix.mem_orthogonalGroup_iff (Fin r) ℝ).mp hU, Matrix.fromBlocksPad_one]
+
+/-- **Connection between CCA and RSVD (`RSVD_CUR.tex` §2, L250–254)**: for *any* matrices
+`B : m × l` and `G : m × n` (including rank-deficient / singular-covariance cases where `Bᵀ * B`
+or `Gᵀ * G` is singular, as noted at `RSVD_CUR.tex` L254), full SVD of `B` and `G` together with
+an SVD of the subspace-basis overlap `Q_Gᵀ * Q_B` yields an explicit `RestrictedSVD` of
+`(Gᵀ * B, Gᵀ, B)` with main-diagonal (and hence quasi-diagonal) factors `(DA, DB, DG)`, whose
+factors generate `min G.rank B.rank` exact canonical pairs `(z_i, w_i)` solving the CCA
+generalized eigenvalue problem with sequential Courant–Fischer variational optimality. -/
+theorem cca_rsvd_connection {m l n : ℕ}
+    (B : Matrix (Fin m) (Fin l) ℝ) (G : Matrix (Fin m) (Fin n) ℝ) :
+    ∃ (R : RestrictedSVD n l m m) (σ : Fin (min G.rank B.rank) → ℝ),
+      R.IsRestrictedSVD (Gᵀ * B) Gᵀ B ∧
+        IsMainDiagonal R.DA ∧ IsMainDiagonal R.DB ∧ IsMainDiagonal R.DG ∧
+        Antitone σ ∧ (∀ i, 0 ≤ σ i) ∧
+        (let zOf : Fin (min G.rank B.rank) → (Fin n → ℝ) := fun i ↦
+          (R.Z⁻¹)ᵀ *ᵥ
+            Pi.single (Fin.castLE (le_trans (min_le_left _ _)
+              (by simpa using G.rank_le_card_width)) i) 1
+         let wOf : Fin (min G.rank B.rank) → (Fin l → ℝ) := fun i ↦
+          (R.W⁻¹)ᵀ *ᵥ
+            Pi.single (Fin.castLE (le_trans (min_le_right _ _)
+              (by simpa using B.rank_le_card_width)) i) 1
+         (∀ i : Fin (min G.rank B.rank),
             dotProduct (zOf i) ((Gᵀ * G) *ᵥ zOf i) = 1 ∧
               dotProduct (wOf i) ((Bᵀ * B) *ᵥ wOf i) = 1 ∧
               ccaRatio B G (wOf i) (zOf i) = σ i ∧
@@ -164,32 +178,54 @@ theorem cca_rsvd_connection {m l n : ℕ} (hl : l ≤ m) (hn : n ≤ m)
                 Sum.elim (zOf i) (wOf i) =
                 σ i • (Matrix.fromBlocks (Gᵀ * G) 0 0 (Bᵀ * B) *ᵥ
                   Sum.elim (zOf i) (wOf i))) ∧
-          (∀ i j : Fin (min n l), i ≠ j →
+          (∀ i j : Fin (min G.rank B.rank), i ≠ j →
             dotProduct (G *ᵥ zOf i) (G *ᵥ zOf j) = 0 ∧
               dotProduct (B *ᵥ wOf i) (B *ᵥ wOf j) = 0) ∧
-          (∀ (i : Fin (min n l)) (w : Fin l → ℝ) (z : Fin n → ℝ),
+          (∀ (i : Fin (min G.rank B.rank)) (w : Fin l → ℝ) (z : Fin n → ℝ),
             B *ᵥ w ≠ 0 → G *ᵥ z ≠ 0 →
-            (∀ j : Fin (min n l), j < i → dotProduct (B *ᵥ w) (B *ᵥ wOf j) = 0) →
-            (∀ j : Fin (min n l), j < i → dotProduct (G *ᵥ z) (G *ᵥ zOf j) = 0) →
+            (∀ j : Fin (min G.rank B.rank), j < i → dotProduct (B *ᵥ w) (B *ᵥ wOf j) = 0) →
+            (∀ j : Fin (min G.rank B.rank), j < i → dotProduct (G *ᵥ z) (G *ᵥ zOf j) = 0) →
             ccaRatio B G w z ≤ σ i)) := by
-  obtain ⟨Q_G, R_G, hQ_G_u, hR_G_tri, _, hG_eq, hR_G_pos⟩ :=
-    Matrix.exists_thin_qr_factorization hn G
-  obtain ⟨Q_B, R_B, hQ_B_u, hR_B_tri, _, hB_eq, hR_B_pos⟩ :=
-    Matrix.exists_thin_qr_factorization hl B
-  have hQ_G_on : Q_G.IsOrthonormalCols := by
-    rw [Matrix.isOrthonormalCols_iff]
-    simpa [Matrix.isUnitaryCols_iff] using hQ_G_u
-  have hQ_B_on : Q_B.IsOrthonormalCols := by
-    rw [Matrix.isOrthonormalCols_iff]
-    simpa [Matrix.isUnitaryCols_iff] using hQ_B_u
-  have hR_G_unit : IsUnit R_G := by
-    rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_of_isUpperTriangular hR_G_tri,
-      isUnit_iff_ne_zero]
-    exact Finset.prod_ne_zero_iff.mpr fun j _ ↦ (hR_G_pos hG j).ne'
-  have hR_B_unit : IsUnit R_B := by
-    rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_of_isUpperTriangular hR_B_tri,
-      isUnit_iff_ne_zero]
-    exact Finset.prod_ne_zero_iff.mpr fun j _ ↦ (hR_B_pos hB j).ne'
+  let rG : ℕ := G.rank
+  let rB : ℕ := B.rank
+  have hrGm : rG ≤ m := by simpa [rG] using G.rank_le_card_height
+  have hrGn : rG ≤ n := by simpa [rG] using G.rank_le_card_width
+  have hrBm : rB ≤ m := by simpa [rB] using B.rank_le_card_height
+  have hrBl : rB ≤ l := by simpa [rB] using B.rank_le_card_width
+  obtain ⟨FG, hFG⟩ := Matrix.exists_fullSVD G
+  have hFG_thin := hFG.toOrderedThinSVD
+  rw [Matrix.FullSVD.isFullSVD_def] at hFG
+  rcases hFG with ⟨hFGU, hFGV, hFGs_nn, _, hFG_eval⟩
+  obtain ⟨FB, hFB⟩ := Matrix.exists_fullSVD B
+  have hFB_thin := hFB.toOrderedThinSVD
+  rw [Matrix.FullSVD.isFullSVD_def] at hFB
+  rcases hFB with ⟨hFBU, hFBV, hFBs_nn, _, hFB_eval⟩
+  let Q_G : Matrix (Fin m) (Fin rG) ℝ := leftCols hrGm FG.U
+  let Q_B : Matrix (Fin m) (Fin rB) ℝ := leftCols hrBm FB.U
+  have hQ_G_on : Q_G.IsOrthonormalCols := leftCols_isOrthonormalCols hrGm hFGU
+  have hQ_B_on : Q_B.IsOrthonormalCols := leftCols_isOrthonormalCols hrBm hFBU
+  let dG : Fin n → ℝ := fun j ↦
+    if h : (j : ℕ) < rG then FG.s ⟨j, lt_of_lt_of_le h (le_min hrGm hrGn)⟩ else 1
+  let dB : Fin l → ℝ := fun j ↦
+    if h : (j : ℕ) < rB then FB.s ⟨j, lt_of_lt_of_le h (le_min hrBm hrBl)⟩ else 1
+  have hdG_pos : ∀ j : Fin n, 0 < dG j := fun j ↦ by
+    dsimp only [dG]
+    split_ifs with h
+    · exact (hFG_thin.singularValues_pos_iff_lt_rank
+        ⟨j, lt_of_lt_of_le h (le_min hrGm hrGn)⟩).mpr h
+    · exact zero_lt_one
+  have hdB_pos : ∀ j : Fin l, 0 < dB j := fun j ↦ by
+    dsimp only [dB]
+    split_ifs with h
+    · exact (hFB_thin.singularValues_pos_iff_lt_rank
+        ⟨j, lt_of_lt_of_le h (le_min hrBm hrBl)⟩).mpr h
+    · exact zero_lt_one
+  have hdG_unit : IsUnit (Matrix.diagonal dG) := by
+    rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_diagonal, isUnit_iff_ne_zero]
+    exact Finset.prod_ne_zero_iff.mpr fun j _ ↦ (hdG_pos j).ne'
+  have hdB_unit : IsUnit (Matrix.diagonal dB) := by
+    rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_diagonal, isUnit_iff_ne_zero]
+    exact Finset.prod_ne_zero_iff.mpr fun j _ ↦ (hdB_pos j).ne'
   obtain ⟨F, hF⟩ := Matrix.exists_fullSVD (Q_Gᵀ * Q_B)
   rw [Matrix.FullSVD.isFullSVD_def] at hF
   rcases hF with ⟨hFU, hFV, hFs_nonneg, hFs_anti, hF_eval⟩
@@ -203,130 +239,404 @@ theorem cca_rsvd_connection {m l n : ℕ} (hl : l ≤ m) (hn : n ≤ m)
     rw [Matrix.isOrthonormalCols_iff, Matrix.transpose_mul, Matrix.mul_assoc,
       ← Matrix.mul_assoc Q_Bᵀ, (Matrix.isOrthonormalCols_iff).mp hQ_B_on, Matrix.one_mul,
       (Matrix.isOrthonormalCols_iff).mp hFV_on]
-  obtain ⟨U_r, hU_r_orth, hU_r_left⟩ := extend_isOrthonormalCols_to_orthogonal hn hQGU_on
-  obtain ⟨V_r, hV_r_orth, hV_r_left⟩ := extend_isOrthonormalCols_to_orthogonal hl hQBV_on
-  let Z : Matrix (Fin n) (Fin n) ℝ := R_Gᵀ * F.U
-  let W : Matrix (Fin l) (Fin l) ℝ := R_Bᵀ * F.V
-  let DA : Matrix (Fin n) (Fin l) ℝ := F.sigmaMatrix
-  let DB : Matrix (Fin n) (Fin m) ℝ := Matrix.of fun i j ↦ if i.1 = j.1 then 1 else 0
-  let DG : Matrix (Fin m) (Fin l) ℝ := Matrix.of fun i j ↦ if i.1 = j.1 then 1 else 0
+  obtain ⟨U_r, hU_r_orth, hU_r_left⟩ := extend_isOrthonormalCols_to_orthogonal hrGm hQGU_on
+  obtain ⟨V_r, hV_r_orth, hV_r_left⟩ := extend_isOrthonormalCols_to_orthogonal hrBm hQBV_on
+  let FUpad : Matrix (Fin n) (Fin n) ℝ := Matrix.fromBlocksPad hrGn F.U
+  let FVpad : Matrix (Fin l) (Fin l) ℝ := Matrix.fromBlocksPad hrBl F.V
+  have hFUpad_orth : FUpad ∈ Matrix.orthogonalGroup (Fin n) ℝ :=
+    fromBlocksPad_mem_orthogonalGroup' hrGn hFU
+  have hFVpad_orth : FVpad ∈ Matrix.orthogonalGroup (Fin l) ℝ :=
+    fromBlocksPad_mem_orthogonalGroup' hrBl hFV
+  let Z : Matrix (Fin n) (Fin n) ℝ := FG.V * Matrix.diagonal dG * FUpad
+  let W : Matrix (Fin l) (Fin l) ℝ := FB.V * Matrix.diagonal dB * FVpad
+  let DA : Matrix (Fin n) (Fin l) ℝ := Matrix.of fun i j ↦
+    if h : i.1 = j.1 ∧ i.1 < min rG rB then F.s ⟨i.1, h.2⟩ else 0
+  let DB : Matrix (Fin n) (Fin m) ℝ := Matrix.of fun i j ↦
+    if i.1 = j.1 ∧ i.1 < rG then 1 else 0
+  let DG : Matrix (Fin m) (Fin l) ℝ := Matrix.of fun i j ↦
+    if i.1 = j.1 ∧ i.1 < rB then 1 else 0
   let R : RestrictedSVD n l m m := ⟨U_r, V_r, Z, W, DA, DB, DG⟩
   have hZ_unit : IsUnit Z :=
-    ((Matrix.isUnit_iff_isUnit_det _).mpr (by
-      rw [Matrix.det_transpose]
-      exact (Matrix.isUnit_iff_isUnit_det _).mp hR_G_unit)).mul
-      (isUnit_of_mem_orthogonalGroup hFU)
+    ((isUnit_of_mem_orthogonalGroup hFGV).mul hdG_unit).mul
+      (isUnit_of_mem_orthogonalGroup hFUpad_orth)
   have hW_unit : IsUnit W :=
-    ((Matrix.isUnit_iff_isUnit_det _).mpr (by
-      rw [Matrix.det_transpose]
-      exact (Matrix.isUnit_iff_isUnit_det _).mp hR_B_unit)).mul
-      (isUnit_of_mem_orthogonalGroup hFV)
-  have hDA_qd : IsQuasiDiagonal DA := (isQuasiDiagonal_def DA).mpr fun i j hij ↦ by
-    simp [DA, Matrix.FullSVD.sigmaMatrix_apply, hij]
-  have hDB_qd : IsQuasiDiagonal DB := (isQuasiDiagonal_def DB).mpr fun i j hij ↦ by
-    simp [DB, hij]
-  have hDG_qd : IsQuasiDiagonal DG := (isQuasiDiagonal_def DG).mpr fun i j hij ↦ by
-    simp [DG, hij]
-  have hA_eq : Gᵀ * B = Z * DA * Wᵀ := by
-    calc Gᵀ * B = (R_Gᵀ * Q_Gᵀ) * (Q_B * R_B) := by
-          rw [hG_eq, hB_eq, Matrix.transpose_mul]
-      _ = R_Gᵀ * (Q_Gᵀ * Q_B) * R_B := by simp only [Matrix.mul_assoc]
-      _ = R_Gᵀ * (F.U * F.sigmaMatrix * F.Vᵀ) * R_B := by
-          rw [hF_eval, Matrix.FullSVD.eval_def]
-      _ = Z * DA * Wᵀ := by
-          simp only [Z, DA, W, Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
-  have hDB_mul : DB * U_rᵀ = (Q_G * F.U)ᵀ := by
-    rw [← hU_r_left, topRows_transpose]
-    ext i j
-    rw [Matrix.mul_apply, topRows_apply, Finset.sum_eq_single (Fin.castLE hn i)]
-    · simp [DB]
-    · intro k _ hk
-      have hne : i.1 ≠ k.1 := fun h ↦ hk (Fin.ext (by simpa using h.symm))
-      simp [DB, hne]
-    · intro h; exact absurd (Finset.mem_univ _) h
+    ((isUnit_of_mem_orthogonalGroup hFBV).mul hdB_unit).mul
+      (isUnit_of_mem_orthogonalGroup hFVpad_orth)
+  have hDA_md : IsMainDiagonal DA := (isMainDiagonal_def _).mpr fun i j hij ↦ by simp [DA, hij]
+  have hDB_md : IsMainDiagonal DB := (isMainDiagonal_def _).mpr fun i j hij ↦ by simp [DB, hij]
+  have hDG_md : IsMainDiagonal DG := (isMainDiagonal_def _).mpr fun i j hij ↦ by simp [DG, hij]
+  have hFU_orth : F.U * F.Uᵀ = 1 := (Matrix.mem_orthogonalGroup_iff (Fin rG) ℝ).mp hFU
+  have hFV_orth : F.V * F.Vᵀ = 1 := (Matrix.mem_orthogonalGroup_iff (Fin rB) ℝ).mp hFV
+  have hFU_orth' : F.Uᵀ * F.U = 1 := (Matrix.mem_orthogonalGroup_iff' (Fin rG) ℝ).mp hFU
+  have hFV_orth' : F.Vᵀ * F.V = 1 := (Matrix.mem_orthogonalGroup_iff' (Fin rB) ℝ).mp hFV
+  have hUr_orth' : U_rᵀ * U_r = 1 := (Matrix.mem_orthogonalGroup_iff' (Fin m) ℝ).mp hU_r_orth
+  have hVr_orth' : V_rᵀ * V_r = 1 := (Matrix.mem_orthogonalGroup_iff' (Fin m) ℝ).mp hV_r_orth
   have hB_G : Gᵀ = Z * DB * U_rᵀ := by
-    calc Gᵀ = R_Gᵀ * Q_Gᵀ := by rw [hG_eq, Matrix.transpose_mul]
-      _ = R_Gᵀ * (F.U * F.Uᵀ) * Q_Gᵀ := by
-          rw [(Matrix.mem_orthogonalGroup_iff (Fin n) ℝ).mp hFU, Matrix.mul_one]
-      _ = Z * (Q_G * F.U)ᵀ := by
-          simp only [Z, Matrix.transpose_mul, Matrix.mul_assoc]
-      _ = Z * DB * U_rᵀ := by rw [← hDB_mul]; simp only [Z, Matrix.mul_assoc]
-  have hDG_mul : V_r * DG = Q_B * F.V := by
-    rw [← hV_r_left]
-    ext i j
-    rw [Matrix.mul_apply, leftCols_apply, Finset.sum_eq_single (Fin.castLE hl j)]
-    · simp [DG]
-    · intro k _ hk
-      have hne : k.1 ≠ j.1 := fun h ↦ hk (Fin.ext (by simpa using h))
-      simp [DG, hne]
-    · intro h; exact absurd (Finset.mem_univ _) h
+    have hGt : Gᵀ = FG.V * (FG.sigmaMatrixᵀ * FG.Uᵀ) := by
+      rw [hFG_eval, Matrix.FullSVD.eval_def]
+      simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
+    have hmid : Matrix.diagonal dG * (FUpad * DB * U_rᵀ) = FG.sigmaMatrixᵀ * FG.Uᵀ := by
+      have hDBU : ∀ (a : Fin n) (j : Fin m),
+          (DB * U_rᵀ) a j = if h : a.1 < rG then (Q_G * F.U) j ⟨a.1, h⟩ else 0 := fun a j ↦ by
+        rw [Matrix.mul_apply]
+        by_cases ha : a.1 < rG
+        · simp only [ha, ↓reduceDIte]
+          have ham : a.1 < m := lt_of_lt_of_le ha hrGm
+          rw [Finset.sum_eq_single (⟨a.1, ham⟩ : Fin m)]
+          · simp only [DB, Matrix.of_apply, ha, and_self, ↓reduceIte, one_mul,
+              Matrix.transpose_apply]
+            have hcol : U_r j ⟨a.1, ham⟩ = (leftCols hrGm U_r) j ⟨a.1, ha⟩ := by
+              rw [leftCols_apply]; rfl
+            rw [hcol, hU_r_left]
+          · intro b _ hb
+            have hne : a.1 ≠ b.1 := fun heq ↦ hb (Fin.ext heq.symm)
+            simp [DB, hne]
+          · intro hmem; exact absurd (Finset.mem_univ _) hmem
+        · simp only [ha, ↓reduceDIte]
+          refine Finset.sum_eq_zero fun b _ ↦ ?_
+          simp [DB, ha]
+      have hFDBU : ∀ (i : Fin n) (j : Fin m),
+          (FUpad * DB * U_rᵀ) i j =
+            if h : i.1 < rG then FG.U j ⟨i.1, lt_of_lt_of_le h hrGm⟩ else 0 := fun i j ↦ by
+        rw [Matrix.mul_assoc, Matrix.mul_apply]
+        simp_rw [hDBU]
+        by_cases hi : i.1 < rG
+        · simp only [hi, ↓reduceDIte]
+          calc ∑ a : Fin n, FUpad i a * (if h : a.1 < rG then (Q_G * F.U) j ⟨a.1, h⟩ else 0)
+              = ∑ a : Fin n, (if h : a.1 < rG then FUpad i a * (Q_G * F.U) j ⟨a.1, h⟩ else 0) := by
+                refine Finset.sum_congr rfl fun a _ ↦ ?_
+                split_ifs <;> simp
+            _ = ∑ a : Fin rG, F.U ⟨i.1, hi⟩ a * (Q_G * F.U) j a := by
+                refine (Finset.sum_of_injOn (Fin.castLE hrGn)
+                  (fun _ _ _ _ h ↦ Fin.castLE_injective _ h)
+                  (fun _ _ ↦ Finset.mem_univ _)
+                  (fun b _ hb ↦ ?_)
+                  (fun a _ ↦ ?_)).symm
+                · have hnb : ¬ b.1 < rG := fun hlt ↦ hb ⟨⟨b.1, hlt⟩, by simp, Fin.ext rfl⟩
+                  simp [hnb]
+                · simp only [FUpad, Matrix.fromBlocksPad_apply, hi, a.2, ↓reduceDIte,
+                    Fin.val_castLE]
+            _ = ∑ a : Fin rG, F.U ⟨i.1, hi⟩ a * (∑ k : Fin rG, Q_G j k * F.U k a) := by
+                simp only [Matrix.mul_apply]
+            _ = ∑ k : Fin rG, Q_G j k * ∑ a : Fin rG, F.U ⟨i.1, hi⟩ a * F.Uᵀ a k := by
+                simp_rw [Finset.mul_sum]
+                rw [Finset.sum_comm]
+                refine Finset.sum_congr rfl fun k _ ↦ ?_
+                refine Finset.sum_congr rfl fun a _ ↦ ?_
+                rw [Matrix.transpose_apply]; ring
+            _ = ∑ k : Fin rG, Q_G j k * (F.U * F.Uᵀ) ⟨i.1, hi⟩ k := by
+                simp only [Matrix.mul_apply]
+            _ = Q_G j ⟨i.1, hi⟩ := by
+                rw [hFU_orth, Finset.sum_eq_single ⟨i.1, hi⟩]
+                · simp
+                · intro k _ hk; simp [hk.symm]
+                · intro hmem; exact absurd (Finset.mem_univ _) hmem
+            _ = FG.U j ⟨i.1, lt_of_lt_of_le hi hrGm⟩ := by simp [Q_G, leftCols_apply]
+        · simp only [hi, ↓reduceDIte]
+          refine Finset.sum_eq_zero fun a _ ↦ ?_
+          by_cases ha : a.1 < rG
+          · have hia : i ≠ a := fun h ↦ hi (h ▸ ha)
+            simp [FUpad, Matrix.fromBlocksPad_apply, hi, hia]
+          · simp [ha]
+      ext i j
+      rw [Matrix.diagonal_mul, hFDBU, Matrix.mul_apply]
+      by_cases hi : i.1 < rG
+      · have him : i.1 < m := lt_of_lt_of_le hi hrGm
+        rw [Finset.sum_eq_single (⟨i.1, him⟩ : Fin m)]
+        · simp [dG, hi, Matrix.FullSVD.sigmaMatrix_apply]
+        · intro k _ hk
+          have hne : k.1 ≠ i.1 := fun heq ↦ hk (Fin.ext heq)
+          simp [Matrix.FullSVD.sigmaMatrix_apply, hne]
+        · intro hmem; exact absurd (Finset.mem_univ _) hmem
+      · simp only [hi, ↓reduceDIte, mul_zero]
+        symm
+        refine Finset.sum_eq_zero fun k _ ↦ ?_
+        by_cases hki : k.1 = i.1
+        · have hsig : FG.sigmaMatrix k i = 0 := by
+            simp only [Matrix.FullSVD.sigmaMatrix_apply, hki, ↓reduceDIte]
+            have him : i.1 < m := hki ▸ k.2
+            have hle := hFGs_nn ⟨i.1, Nat.lt_min.2 ⟨him, i.2⟩⟩
+            have hnot_pos : ¬ 0 < FG.toThin.s ⟨i.1, Nat.lt_min.2 ⟨him, i.2⟩⟩ := by
+              rw [hFG_thin.singularValues_pos_iff_lt_rank]
+              exact hi
+            exact le_antisymm (le_of_not_gt hnot_pos) hle
+          rw [Matrix.transpose_apply, hsig, zero_mul]
+        · simp [Matrix.FullSVD.sigmaMatrix_apply, hki]
+    calc Gᵀ = FG.V * (FG.sigmaMatrixᵀ * FG.Uᵀ) := hGt
+      _ = FG.V * (Matrix.diagonal dG * (FUpad * DB * U_rᵀ)) := by rw [hmid]
+      _ = Z * DB * U_rᵀ := by simp only [Z, Matrix.mul_assoc]
   have hG_B : B = V_r * DG * Wᵀ := by
-    calc B = Q_B * R_B := hB_eq
-      _ = Q_B * (F.V * F.Vᵀ) * R_B := by
-          rw [(Matrix.mem_orthogonalGroup_iff (Fin l) ℝ).mp hFV, Matrix.mul_one]
-      _ = (Q_B * F.V) * Wᵀ := by
-          simp only [W, Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
-      _ = V_r * DG * Wᵀ := by rw [← hDG_mul]
-  have hR_G_det : IsUnit R_G.det := (Matrix.isUnit_iff_isUnit_det _).mp hR_G_unit
-  have hR_B_det : IsUnit R_B.det := (Matrix.isUnit_iff_isUnit_det _).mp hR_B_unit
+    have hmid : (V_r * DG * FVpadᵀ) * Matrix.diagonal dB = FB.U * FB.sigmaMatrix := by
+      have hVDG : ∀ (i : Fin m) (a : Fin l),
+          (V_r * DG) i a = if h : a.1 < rB then (Q_B * F.V) i ⟨a.1, h⟩ else 0 := fun i a ↦ by
+        rw [Matrix.mul_apply]
+        by_cases ha : a.1 < rB
+        · simp only [ha, ↓reduceDIte]
+          have ham : a.1 < m := lt_of_lt_of_le ha hrBm
+          rw [Finset.sum_eq_single (⟨a.1, ham⟩ : Fin m)]
+          · simp only [DG, Matrix.of_apply, ha, and_self, ↓reduceIte, mul_one]
+            have hcol : V_r i ⟨a.1, ham⟩ = (leftCols hrBm V_r) i ⟨a.1, ha⟩ := by
+              rw [leftCols_apply]; rfl
+            rw [hcol, hV_r_left]
+          · intro b _ hb
+            have hne : b.1 ≠ a.1 := fun heq ↦ hb (Fin.ext heq)
+            simp [DG, hne]
+          · intro hmem; exact absurd (Finset.mem_univ _) hmem
+        · simp only [ha, ↓reduceDIte]
+          refine Finset.sum_eq_zero fun b _ ↦ ?_
+          simp only [DG, Matrix.of_apply]
+          split_ifs with h
+          · exact absurd (h.1 ▸ h.2) ha
+          · simp
+      have hVDGF : ∀ (i : Fin m) (j : Fin l),
+          (V_r * DG * FVpadᵀ) i j =
+            if h : j.1 < rB then FB.U i ⟨j.1, lt_of_lt_of_le h hrBm⟩ else 0 := fun i j ↦ by
+        rw [Matrix.mul_apply]
+        simp_rw [hVDG, Matrix.transpose_apply]
+        by_cases hj : j.1 < rB
+        · simp only [hj, ↓reduceDIte]
+          calc ∑ a : Fin l, (if h : a.1 < rB then (Q_B * F.V) i ⟨a.1, h⟩ else 0) * FVpad j a
+              = ∑ a : Fin l, (if h : a.1 < rB then (Q_B * F.V) i ⟨a.1, h⟩ * FVpad j a else 0) := by
+                refine Finset.sum_congr rfl fun a _ ↦ ?_
+                split_ifs <;> simp
+            _ = ∑ a : Fin rB, (Q_B * F.V) i a * F.V ⟨j.1, hj⟩ a := by
+                refine (Finset.sum_of_injOn (Fin.castLE hrBl)
+                  (fun _ _ _ _ h ↦ Fin.castLE_injective _ h)
+                  (fun _ _ ↦ Finset.mem_univ _)
+                  (fun b _ hb ↦ ?_)
+                  (fun a _ ↦ ?_)).symm
+                · have hnb : ¬ b.1 < rB := fun hlt ↦ hb ⟨⟨b.1, hlt⟩, by simp, Fin.ext rfl⟩
+                  simp [hnb]
+                · simp only [FVpad, Matrix.fromBlocksPad_apply, hj, a.2, ↓reduceDIte,
+                    Fin.val_castLE]
+            _ = ∑ a : Fin rB, (∑ k : Fin rB, Q_B i k * F.V k a) * F.V ⟨j.1, hj⟩ a := by
+                simp only [Matrix.mul_apply]
+            _ = ∑ k : Fin rB, Q_B i k * ∑ a : Fin rB, F.V k a * F.Vᵀ a ⟨j.1, hj⟩ := by
+                simp_rw [Finset.sum_mul]
+                rw [Finset.sum_comm]
+                refine Finset.sum_congr rfl fun k _ ↦ ?_
+                simp_rw [Finset.mul_sum]
+                refine Finset.sum_congr rfl fun a _ ↦ ?_
+                rw [Matrix.transpose_apply]; ring
+            _ = ∑ k : Fin rB, Q_B i k * (F.V * F.Vᵀ) k ⟨j.1, hj⟩ := by
+                simp only [Matrix.mul_apply]
+            _ = Q_B i ⟨j.1, hj⟩ := by
+                rw [hFV_orth, Finset.sum_eq_single ⟨j.1, hj⟩]
+                · simp
+                · intro k _ hk; simp [hk]
+                · intro hmem; exact absurd (Finset.mem_univ _) hmem
+            _ = FB.U i ⟨j.1, lt_of_lt_of_le hj hrBm⟩ := by simp [Q_B, leftCols_apply]
+        · simp only [hj, ↓reduceDIte]
+          refine Finset.sum_eq_zero fun a _ ↦ ?_
+          by_cases ha : a.1 < rB
+          · have hja : j ≠ a := fun h ↦ hj (h ▸ ha)
+            simp [FVpad, Matrix.fromBlocksPad_apply, hj, hja]
+          · simp [ha]
+      ext i j
+      rw [Matrix.mul_diagonal, hVDGF, Matrix.mul_apply]
+      by_cases hj : j.1 < rB
+      · have hjm : j.1 < m := lt_of_lt_of_le hj hrBm
+        rw [Finset.sum_eq_single (⟨j.1, hjm⟩ : Fin m)]
+        · simp [dB, hj, Matrix.FullSVD.sigmaMatrix_apply]
+        · intro k _ hk
+          have hne : k.1 ≠ j.1 := fun heq ↦ hk (Fin.ext heq)
+          simp [Matrix.FullSVD.sigmaMatrix_apply, hne]
+        · intro hmem; exact absurd (Finset.mem_univ _) hmem
+      · simp only [hj, ↓reduceDIte, zero_mul]
+        symm
+        refine Finset.sum_eq_zero fun k _ ↦ ?_
+        by_cases hkj : k.1 = j.1
+        · have hsig : FB.sigmaMatrix k j = 0 := by
+            simp only [Matrix.FullSVD.sigmaMatrix_apply, hkj, ↓reduceDIte]
+            have hjm : j.1 < m := hkj ▸ k.2
+            have hle := hFBs_nn ⟨j.1, Nat.lt_min.2 ⟨hjm, j.2⟩⟩
+            have hnot_pos : ¬ 0 < FB.toThin.s ⟨j.1, Nat.lt_min.2 ⟨hjm, j.2⟩⟩ := by
+              rw [hFB_thin.singularValues_pos_iff_lt_rank]
+              exact hj
+            exact le_antisymm (le_of_not_gt hnot_pos) hle
+          rw [hsig, mul_zero]
+        · simp [Matrix.FullSVD.sigmaMatrix_apply, hkj]
+    calc B = (FB.U * FB.sigmaMatrix) * FB.Vᵀ := by rw [hFB_eval, Matrix.FullSVD.eval_def]
+      _ = ((V_r * DG * FVpadᵀ) * Matrix.diagonal dB) * FB.Vᵀ := by rw [hmid]
+      _ = V_r * DG * Wᵀ := by
+          simp only [W, Matrix.transpose_mul, Matrix.diagonal_transpose, Matrix.mul_assoc]
+  have hA_eq : Gᵀ * B = Z * DA * Wᵀ := by
+    have hDA_mid : DB * (U_rᵀ * V_r) * DG = DA := by
+      ext i j
+      rw [Matrix.mul_apply]
+      by_cases hj : j.1 < rB
+      · have hjm : j.1 < m := lt_of_lt_of_le hj hrBm
+        rw [Finset.sum_eq_single (⟨j.1, hjm⟩ : Fin m)]
+        · simp only [DG, Matrix.of_apply, hj, and_self, ↓reduceIte, mul_one]
+          by_cases hi : i.1 < rG
+          · have him : i.1 < m := lt_of_lt_of_le hi hrGm
+            rw [Matrix.mul_apply, Finset.sum_eq_single (⟨i.1, him⟩ : Fin m)]
+            · simp only [DB, Matrix.of_apply, hi, and_self, ↓reduceIte, one_mul]
+              have hUV : (U_rᵀ * V_r) ⟨i.1, him⟩ ⟨j.1, hjm⟩ =
+                  ((Q_G * F.U)ᵀ * (Q_B * F.V)) ⟨i.1, hi⟩ ⟨j.1, hj⟩ := by
+                rw [Matrix.mul_apply, Matrix.mul_apply]
+                refine Finset.sum_congr rfl fun k _ ↦ ?_
+                have hu : U_r k ⟨i.1, him⟩ = (leftCols hrGm U_r) k ⟨i.1, hi⟩ := by
+                  rw [leftCols_apply]; rfl
+                have hv : V_r k ⟨j.1, hjm⟩ = (leftCols hrBm V_r) k ⟨j.1, hj⟩ := by
+                  rw [leftCols_apply]; rfl
+                rw [Matrix.transpose_apply, Matrix.transpose_apply, hu, hv, hU_r_left, hV_r_left]
+              have hmid : (Q_G * F.U)ᵀ * (Q_B * F.V) = F.sigmaMatrix := by
+                calc (Q_G * F.U)ᵀ * (Q_B * F.V)
+                    = F.Uᵀ * (Q_Gᵀ * Q_B) * F.V := by
+                        simp only [Matrix.transpose_mul, Matrix.mul_assoc]
+                  _ = F.Uᵀ * (F.U * F.sigmaMatrix * F.Vᵀ) * F.V := by
+                        rw [hF_eval, Matrix.FullSVD.eval_def]
+                  _ = (F.Uᵀ * F.U) * F.sigmaMatrix * (F.Vᵀ * F.V) := by
+                        simp only [Matrix.mul_assoc]
+                  _ = F.sigmaMatrix := by
+                        rw [hFU_orth', hFV_orth', Matrix.one_mul, Matrix.mul_one]
+              rw [hUV, hmid, Matrix.FullSVD.sigmaMatrix_apply]
+              simp only [DA, Matrix.of_apply]
+              by_cases hij : i.1 = j.1
+              · have hjg : j.1 < rG := hij ▸ hi
+                simp [hij, hjg, hj]
+              · simp [hij]
+            · intro k _ hk
+              have hne : i.1 ≠ k.1 := fun heq ↦ hk (Fin.ext heq.symm)
+              simp [DB, hne]
+            · intro hmem; exact absurd (Finset.mem_univ _) hmem
+          · have h0 : (DB * (U_rᵀ * V_r)) i ⟨j.1, hjm⟩ = 0 := by
+              rw [Matrix.mul_apply]
+              exact Finset.sum_eq_zero fun k _ ↦ by simp [DB, hi]
+            rw [h0]
+            simp only [DA, Matrix.of_apply]
+            split_ifs with h
+            · exact absurd (lt_of_lt_of_le h.2 (min_le_left _ _)) hi
+            · rfl
+        · intro b _ hb
+          have hne : b.1 ≠ j.1 := fun heq ↦ hb (Fin.ext heq)
+          simp [DG, hne]
+        · intro hmem; exact absurd (Finset.mem_univ _) hmem
+      · have h0 : ∑ x : Fin m, (DB * (U_rᵀ * V_r)) i x * DG x j = 0 :=
+          Finset.sum_eq_zero fun x _ ↦ by
+            simp only [DG, Matrix.of_apply]
+            split_ifs with hcond
+            · exact absurd (hcond.1 ▸ hcond.2) hj
+            · simp
+        rw [h0]
+        simp only [DA, Matrix.of_apply]
+        split_ifs with h
+        · exact absurd (h.1 ▸ lt_of_lt_of_le h.2 (min_le_right _ _)) hj
+        · rfl
+    calc Gᵀ * B = (Z * DB * U_rᵀ) * (V_r * DG * Wᵀ) := by rw [hB_G, hG_B]
+      _ = Z * (DB * (U_rᵀ * V_r) * DG) * Wᵀ := by simp only [Matrix.mul_assoc]
+      _ = Z * DA * Wᵀ := by rw [hDA_mid]
   have hZ_det : IsUnit Z.det := (Matrix.isUnit_iff_isUnit_det _).mp hZ_unit
   have hW_det : IsUnit W.det := (Matrix.isUnit_iff_isUnit_det _).mp hW_unit
-  have hFU_orth : F.U * F.Uᵀ = 1 := (Matrix.mem_orthogonalGroup_iff (Fin n) ℝ).mp hFU
-  have hFV_orth : F.V * F.Vᵀ = 1 := (Matrix.mem_orthogonalGroup_iff (Fin l) ℝ).mp hFV
-  have hFU_orth' : F.Uᵀ * F.U = 1 := (Matrix.mem_orthogonalGroup_iff' (Fin n) ℝ).mp hFU
-  have hFV_orth' : F.Vᵀ * F.V = 1 := (Matrix.mem_orthogonalGroup_iff' (Fin l) ℝ).mp hFV
-  have hZ_inv_t : (Z⁻¹)ᵀ = R_G⁻¹ * F.U := by
-    have hmul : Zᵀ * (R_G⁻¹ * F.U) = 1 := by
-      calc Zᵀ * (R_G⁻¹ * F.U) = (F.Uᵀ * R_G) * (R_G⁻¹ * F.U) := by
-            simp [Z, Matrix.transpose_mul]
-        _ = F.Uᵀ * (R_G * R_G⁻¹) * F.U := by simp only [Matrix.mul_assoc]
-        _ = 1 := by rw [Matrix.mul_nonsing_inv R_G hR_G_det, Matrix.mul_one, hFU_orth']
-    have hZ_t_det : IsUnit Zᵀ.det := by rwa [Matrix.det_transpose]
-    rw [Matrix.transpose_nonsing_inv]
-    exact Matrix.inv_eq_right_inv hmul
-  have hW_inv_t : (W⁻¹)ᵀ = R_B⁻¹ * F.V := by
-    have hmul : Wᵀ * (R_B⁻¹ * F.V) = 1 := by
-      calc Wᵀ * (R_B⁻¹ * F.V) = (F.Vᵀ * R_B) * (R_B⁻¹ * F.V) := by
-            simp [W, Matrix.transpose_mul]
-        _ = F.Vᵀ * (R_B * R_B⁻¹) * F.V := by simp only [Matrix.mul_assoc]
-        _ = 1 := by rw [Matrix.mul_nonsing_inv R_B hR_B_det, Matrix.mul_one, hFV_orth']
-    have hW_t_det : IsUnit Wᵀ.det := by rwa [Matrix.det_transpose]
-    rw [Matrix.transpose_nonsing_inv]
-    exact Matrix.inv_eq_right_inv hmul
-  have hGz_basis : ∀ i : Fin (min n l),
-      G *ᵥ ((R.Z⁻¹)ᵀ *ᵥ Pi.single (Fin.castLE (min_le_left n l) i) 1) =
-        (Q_G * F.U) *ᵥ Pi.single (Fin.castLE (min_le_left n l) i) 1 := fun i ↦ by
-    have hz' : ((Z⁻¹)ᵀ *ᵥ Pi.single (Fin.castLE (min_le_left n l) i) 1) =
-        R_G⁻¹ *ᵥ (F.U *ᵥ Pi.single (Fin.castLE (min_le_left n l) i) 1) := by
-      rw [hZ_inv_t, Matrix.mulVec_mulVec]
-    change G *ᵥ ((Z⁻¹)ᵀ *ᵥ Pi.single (Fin.castLE (min_le_left n l) i) 1) = _
-    rw [hz', Matrix.mulVec_mulVec, hG_eq, Matrix.mul_assoc,
-      Matrix.mul_nonsing_inv R_G hR_G_det, Matrix.mul_one, Matrix.mulVec_mulVec]
-  have hBw_basis : ∀ i : Fin (min n l),
-      B *ᵥ ((R.W⁻¹)ᵀ *ᵥ Pi.single (Fin.castLE (min_le_right n l) i) 1) =
-        (Q_B * F.V) *ᵥ Pi.single (Fin.castLE (min_le_right n l) i) 1 := fun i ↦ by
-    have hw' : ((W⁻¹)ᵀ *ᵥ Pi.single (Fin.castLE (min_le_right n l) i) 1) =
-        R_B⁻¹ *ᵥ (F.V *ᵥ Pi.single (Fin.castLE (min_le_right n l) i) 1) := by
-      rw [hW_inv_t, Matrix.mulVec_mulVec]
-    change B *ᵥ ((W⁻¹)ᵀ *ᵥ Pi.single (Fin.castLE (min_le_right n l) i) 1) = _
-    rw [hw', Matrix.mulVec_mulVec, hB_eq, Matrix.mul_assoc,
-      Matrix.mul_nonsing_inv R_B hR_B_det, Matrix.mul_one, Matrix.mulVec_mulVec]
+  have hG_from_rsvd : G = U_r * DBᵀ * Zᵀ := by
+    calc G = (Gᵀ)ᵀ := Matrix.transpose_transpose G |>.symm
+      _ = (Z * DB * U_rᵀ)ᵀ := by rw [hB_G]
+      _ = U_r * DBᵀ * Zᵀ := by
+          simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
+  have hGz_basis : ∀ i : Fin (min rG rB),
+      G *ᵥ ((R.Z⁻¹)ᵀ *ᵥ
+        Pi.single (Fin.castLE (le_trans (min_le_left _ _) hrGn) i) 1) =
+        (Q_G * F.U) *ᵥ Pi.single (Fin.castLE (min_le_left rG rB) i) 1 := fun i ↦ by
+    let jL : Fin n := Fin.castLE (le_trans (min_le_left rG rB) hrGn) i
+    have hZt : R.Zᵀ *ᵥ ((R.Z⁻¹)ᵀ *ᵥ Pi.single jL 1) = Pi.single jL 1 := by
+      change Zᵀ *ᵥ ((Z⁻¹)ᵀ *ᵥ Pi.single jL 1) = Pi.single jL 1
+      rw [Matrix.mulVec_mulVec, ← Matrix.transpose_mul,
+        Matrix.nonsing_inv_mul Z hZ_det, Matrix.transpose_one, Matrix.one_mulVec]
+    have hDBt : DBᵀ *ᵥ Pi.single jL 1 =
+        Pi.single (Fin.castLE (le_trans (min_le_left rG rB) hrGm) i) 1 := by
+      ext a
+      rw [Matrix.mulVec, dotProduct, Finset.sum_eq_single jL]
+      · simp only [Matrix.transpose_apply, DB, Matrix.of_apply, Pi.single_apply, jL]
+        have hi_lt : i.1 < rG := lt_of_lt_of_le i.2 (min_le_left _ _)
+        by_cases ha_eq : a = Fin.castLE (le_trans (min_le_left rG rB) hrGm) i
+        · subst ha_eq; simp [hi_lt]
+        · have hne : (i : ℕ) ≠ (a : ℕ) := fun h ↦ ha_eq (Fin.ext h.symm)
+          simp [ha_eq, hne]
+      · intro b _ hb; simp [Pi.single_eq_of_ne hb]
+      · intro hmem; exact absurd (Finset.mem_univ _) hmem
+    calc G *ᵥ ((R.Z⁻¹)ᵀ *ᵥ Pi.single jL 1)
+        = (U_r * DBᵀ * R.Zᵀ) *ᵥ ((R.Z⁻¹)ᵀ *ᵥ Pi.single jL 1) := by rw [hG_from_rsvd]
+      _ = (U_r * DBᵀ) *ᵥ (R.Zᵀ *ᵥ ((R.Z⁻¹)ᵀ *ᵥ Pi.single jL 1)) := by
+            rw [← Matrix.mulVec_mulVec]
+      _ = U_r *ᵥ (DBᵀ *ᵥ Pi.single jL 1) := by rw [hZt, ← Matrix.mulVec_mulVec]
+      _ = U_r *ᵥ Pi.single (Fin.castLE (le_trans (min_le_left rG rB) hrGm) i) 1 := by rw [hDBt]
+      _ = (Q_G * F.U) *ᵥ Pi.single (Fin.castLE (min_le_left rG rB) i) 1 := by
+          ext a
+          simp only [Matrix.mulVec, dotProduct]
+          rw [Finset.sum_eq_single (Fin.castLE (le_trans (min_le_left rG rB) hrGm) i),
+            Finset.sum_eq_single (Fin.castLE (min_le_left rG rB) i)]
+          · simp only [Pi.single_eq_same, mul_one]
+            have hcol : U_r a (Fin.castLE (le_trans (min_le_left rG rB) hrGm) i) =
+                (leftCols hrGm U_r) a (Fin.castLE (min_le_left rG rB) i) := by
+              rw [leftCols_apply]; rfl
+            rw [hcol, hU_r_left]
+          · intro b _ hb; simp [Pi.single_eq_of_ne hb]
+          · intro hmem; exact absurd (Finset.mem_univ _) hmem
+          · intro b _ hb; simp [Pi.single_eq_of_ne hb]
+          · intro hmem; exact absurd (Finset.mem_univ _) hmem
+  have hBw_basis : ∀ i : Fin (min rG rB),
+      B *ᵥ ((R.W⁻¹)ᵀ *ᵥ
+        Pi.single (Fin.castLE (le_trans (min_le_right _ _) hrBl) i) 1) =
+        (Q_B * F.V) *ᵥ Pi.single (Fin.castLE (min_le_right rG rB) i) 1 := fun i ↦ by
+    let jR : Fin l := Fin.castLE (le_trans (min_le_right rG rB) hrBl) i
+    have hWt : R.Wᵀ *ᵥ ((R.W⁻¹)ᵀ *ᵥ Pi.single jR 1) = Pi.single jR 1 := by
+      change Wᵀ *ᵥ ((W⁻¹)ᵀ *ᵥ Pi.single jR 1) = Pi.single jR 1
+      rw [Matrix.mulVec_mulVec, ← Matrix.transpose_mul,
+        Matrix.nonsing_inv_mul W hW_det, Matrix.transpose_one, Matrix.one_mulVec]
+    have hDG : DG *ᵥ Pi.single jR 1 =
+        Pi.single (Fin.castLE (le_trans (min_le_right rG rB) hrBm) i) 1 := by
+      ext a
+      rw [Matrix.mulVec, dotProduct, Finset.sum_eq_single jR]
+      · simp only [DG, Matrix.of_apply, Pi.single_apply, jR]
+        have hi_lt : i.1 < rB := lt_of_lt_of_le i.2 (min_le_right _ _)
+        by_cases ha_eq : a = Fin.castLE (le_trans (min_le_right rG rB) hrBm) i
+        · subst ha_eq; simp [hi_lt]
+        · have hne : (a : ℕ) ≠ (i : ℕ) := fun h ↦ ha_eq (Fin.ext h)
+          simp [ha_eq, hne]
+      · intro b _ hb; simp [Pi.single_eq_of_ne hb]
+      · intro hmem; exact absurd (Finset.mem_univ _) hmem
+    calc B *ᵥ ((R.W⁻¹)ᵀ *ᵥ Pi.single jR 1)
+        = (V_r * DG * R.Wᵀ) *ᵥ ((R.W⁻¹)ᵀ *ᵥ Pi.single jR 1) := by rw [hG_B]
+      _ = (V_r * DG) *ᵥ (R.Wᵀ *ᵥ ((R.W⁻¹)ᵀ *ᵥ Pi.single jR 1)) := by
+            rw [← Matrix.mulVec_mulVec]
+      _ = V_r *ᵥ (DG *ᵥ Pi.single jR 1) := by rw [hWt, ← Matrix.mulVec_mulVec]
+      _ = V_r *ᵥ Pi.single (Fin.castLE (le_trans (min_le_right rG rB) hrBm) i) 1 := by rw [hDG]
+      _ = (Q_B * F.V) *ᵥ Pi.single (Fin.castLE (min_le_right rG rB) i) 1 := by
+          ext a
+          simp only [Matrix.mulVec, dotProduct]
+          rw [Finset.sum_eq_single (Fin.castLE (le_trans (min_le_right rG rB) hrBm) i),
+            Finset.sum_eq_single (Fin.castLE (min_le_right rG rB) i)]
+          · simp only [Pi.single_eq_same, mul_one]
+            have hcol : V_r a (Fin.castLE (le_trans (min_le_right rG rB) hrBm) i) =
+                (leftCols hrBm V_r) a (Fin.castLE (min_le_right rG rB) i) := by
+              rw [leftCols_apply]; rfl
+            rw [hcol, hV_r_left]
+          · intro b _ hb; simp [Pi.single_eq_of_ne hb]
+          · intro hmem; exact absurd (Finset.mem_univ _) hmem
+          · intro b _ hb; simp [Pi.single_eq_of_ne hb]
+          · intro hmem; exact absurd (Finset.mem_univ _) hmem
   refine ⟨R, F.s, (RestrictedSVD.isRestrictedSVD_def R _ _ _).mpr
-      ⟨hU_r_orth, hV_r_orth, hZ_unit, hW_unit, hDA_qd, hDB_qd, hDG_qd, hA_eq, hB_G, hG_B⟩,
-    hFs_anti, hFs_nonneg, ⟨?_, ?_, ?_⟩⟩
+      ⟨hU_r_orth, hV_r_orth, hZ_unit, hW_unit, hDA_md.isQuasiDiagonal, hDB_md.isQuasiDiagonal,
+        hDG_md.isQuasiDiagonal, hA_eq, hB_G, hG_B⟩,
+    hDA_md, hDB_md, hDG_md, hFs_anti, hFs_nonneg, ⟨?_, ?_, ?_⟩⟩
   · intro i
     dsimp only
-    let jL : Fin n := Fin.castLE (min_le_left n l) i
-    let jR : Fin l := Fin.castLE (min_le_right n l) i
+    let jL : Fin n := Fin.castLE (le_trans (min_le_left rG rB) hrGn) i
+    let jR : Fin l := Fin.castLE (le_trans (min_le_right rG rB) hrBl) i
+    let jLm : Fin m := Fin.castLE (le_trans (min_le_left rG rB) hrGm) i
+    let jRm : Fin m := Fin.castLE (le_trans (min_le_right rG rB) hrBm) i
+    let jLG : Fin rG := Fin.castLE (min_le_left rG rB) i
+    let jRB : Fin rB := Fin.castLE (min_le_right rG rB) i
     let z : Fin n → ℝ := (R.Z⁻¹)ᵀ *ᵥ Pi.single jL 1
     let w : Fin l → ℝ := (R.W⁻¹)ᵀ *ᵥ Pi.single jR 1
-    have hGz : G *ᵥ z = (Q_G * F.U) *ᵥ Pi.single jL 1 := hGz_basis i
-    have hBw : B *ᵥ w = (Q_B * F.V) *ᵥ Pi.single jR 1 := hBw_basis i
+    have hGz : G *ᵥ z = (Q_G * F.U) *ᵥ Pi.single jLG 1 := hGz_basis i
+    have hBw : B *ᵥ w = (Q_B * F.V) *ᵥ Pi.single jRB 1 := hBw_basis i
     have hz_unit : dotProduct z ((Gᵀ * G) *ᵥ z) = 1 := by
       rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
         Matrix.transpose_transpose, hGz, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
         Matrix.mulVec_mulVec, (Matrix.isOrthonormalCols_iff).mp hQGU_on, Matrix.one_mulVec]
-      rw [dotProduct, Finset.sum_eq_single jL]
+      rw [dotProduct, Finset.sum_eq_single jLG]
       · simp
       · intro k _ hk; simp [hk.symm]
       · intro h; exact absurd (Finset.mem_univ _) h
@@ -334,34 +644,101 @@ theorem cca_rsvd_connection {m l n : ℕ} (hl : l ≤ m) (hn : n ≤ m)
       rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
         Matrix.transpose_transpose, hBw, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
         Matrix.mulVec_mulVec, (Matrix.isOrthonormalCols_iff).mp hQBV_on, Matrix.one_mulVec]
-      rw [dotProduct, Finset.sum_eq_single jR]
+      rw [dotProduct, Finset.sum_eq_single jRB]
       · simp
       · intro k _ hk; simp [hk.symm]
       · intro h; exact absurd (Finset.mem_univ _) h
     have hGtGz : (Gᵀ * G) *ᵥ z = Z *ᵥ Pi.single jL 1 := by
-      rw [← Matrix.mulVec_mulVec, hGz, Matrix.mulVec_mulVec, hG_eq, Matrix.transpose_mul,
-        Matrix.mul_assoc, ← Matrix.mul_assoc Q_Gᵀ Q_G F.U,
-        (Matrix.isOrthonormalCols_iff).mp hQ_G_on, Matrix.one_mul]
+      have hUr_mul : U_rᵀ *ᵥ ((Q_G * F.U) *ᵥ Pi.single jLG 1) = Pi.single jLm 1 := by
+        calc U_rᵀ *ᵥ ((Q_G * F.U) *ᵥ Pi.single jLG 1)
+            = U_rᵀ *ᵥ (U_r *ᵥ Pi.single jLm 1) := by
+                congr 1
+                ext a
+                simp only [Matrix.mulVec, dotProduct]
+                rw [Finset.sum_eq_single jLG, Finset.sum_eq_single jLm]
+                · simp only [Pi.single_eq_same, mul_one]
+                  have hcol : U_r a jLm = (leftCols hrGm U_r) a jLG := by
+                    rw [leftCols_apply]; rfl
+                  rw [hcol, hU_r_left]
+                · intro b _ hb; simp [Pi.single_eq_of_ne hb]
+                · intro hmem; exact absurd (Finset.mem_univ _) hmem
+                · intro b _ hb; simp [Pi.single_eq_of_ne hb]
+                · intro hmem; exact absurd (Finset.mem_univ _) hmem
+          _ = Pi.single jLm 1 := by
+              rw [Matrix.mulVec_mulVec, hUr_orth', Matrix.one_mulVec]
+      have hDB_e : DB *ᵥ Pi.single jLm 1 = Pi.single jL 1 := by
+        ext a
+        rw [Matrix.mulVec, dotProduct, Finset.sum_eq_single jLm]
+        · simp only [DB, Matrix.of_apply, Pi.single_apply, jL, jLm]
+          have hi_lt : i.1 < rG := lt_of_lt_of_le i.2 (min_le_left _ _)
+          by_cases ha_eq : a = Fin.castLE (le_trans (min_le_left rG rB) hrGn) i
+          · subst ha_eq; simp [hi_lt]
+          · have hne : (a : ℕ) ≠ (i : ℕ) := fun h ↦ ha_eq (Fin.ext h)
+            simp [hne, ha_eq]
+        · intro b _ hb; simp [Pi.single_eq_of_ne hb]
+        · intro hmem; exact absurd (Finset.mem_univ _) hmem
+      calc (Gᵀ * G) *ᵥ z = Gᵀ *ᵥ (G *ᵥ z) := by rw [← Matrix.mulVec_mulVec]
+        _ = (Z * DB * U_rᵀ) *ᵥ ((Q_G * F.U) *ᵥ Pi.single jLG 1) := by rw [hGz, hB_G]
+        _ = (Z * DB) *ᵥ (U_rᵀ *ᵥ ((Q_G * F.U) *ᵥ Pi.single jLG 1)) := by
+              rw [← Matrix.mulVec_mulVec]
+        _ = Z *ᵥ (DB *ᵥ Pi.single jLm 1) := by rw [hUr_mul, ← Matrix.mulVec_mulVec]
+        _ = Z *ᵥ Pi.single jL 1 := by rw [hDB_e]
     have hBtBw : (Bᵀ * B) *ᵥ w = W *ᵥ Pi.single jR 1 := by
-      rw [← Matrix.mulVec_mulVec, hBw, Matrix.mulVec_mulVec, hB_eq, Matrix.transpose_mul,
-        Matrix.mul_assoc, ← Matrix.mul_assoc Q_Bᵀ Q_B F.V,
-        (Matrix.isOrthonormalCols_iff).mp hQ_B_on, Matrix.one_mul]
+      have hVr_mul : V_rᵀ *ᵥ ((Q_B * F.V) *ᵥ Pi.single jRB 1) = Pi.single jRm 1 := by
+        calc V_rᵀ *ᵥ ((Q_B * F.V) *ᵥ Pi.single jRB 1)
+            = V_rᵀ *ᵥ (V_r *ᵥ Pi.single jRm 1) := by
+                congr 1
+                ext a
+                simp only [Matrix.mulVec, dotProduct]
+                rw [Finset.sum_eq_single jRB, Finset.sum_eq_single jRm]
+                · simp only [Pi.single_eq_same, mul_one]
+                  have hcol : V_r a jRm = (leftCols hrBm V_r) a jRB := by
+                    rw [leftCols_apply]; rfl
+                  rw [hcol, hV_r_left]
+                · intro b _ hb; simp [Pi.single_eq_of_ne hb]
+                · intro hmem; exact absurd (Finset.mem_univ _) hmem
+                · intro b _ hb; simp [Pi.single_eq_of_ne hb]
+                · intro hmem; exact absurd (Finset.mem_univ _) hmem
+          _ = Pi.single jRm 1 := by
+              rw [Matrix.mulVec_mulVec, hVr_orth', Matrix.one_mulVec]
+      have hDGt_e : DGᵀ *ᵥ Pi.single jRm 1 = Pi.single jR 1 := by
+        ext a
+        rw [Matrix.mulVec, dotProduct, Finset.sum_eq_single jRm]
+        · simp only [Matrix.transpose_apply, DG, Matrix.of_apply, Pi.single_apply, jR, jRm]
+          have hi_lt : i.1 < rB := lt_of_lt_of_le i.2 (min_le_right _ _)
+          by_cases ha_eq : a = Fin.castLE (le_trans (min_le_right rG rB) hrBl) i
+          · subst ha_eq; simp [hi_lt]
+          · have hne : (i : ℕ) ≠ (a : ℕ) := fun h ↦ ha_eq (Fin.ext h.symm)
+            simp [hne, ha_eq]
+        · intro b _ hb; simp [Pi.single_eq_of_ne hb]
+        · intro hmem; exact absurd (Finset.mem_univ _) hmem
+      have hBt : Bᵀ = W * DGᵀ * V_rᵀ := by
+        rw [hG_B]
+        simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
+      calc (Bᵀ * B) *ᵥ w = Bᵀ *ᵥ (B *ᵥ w) := by rw [← Matrix.mulVec_mulVec]
+        _ = (W * DGᵀ * V_rᵀ) *ᵥ ((Q_B * F.V) *ᵥ Pi.single jRB 1) := by rw [hBw, hBt]
+        _ = (W * DGᵀ) *ᵥ (V_rᵀ *ᵥ ((Q_B * F.V) *ᵥ Pi.single jRB 1)) := by
+              rw [← Matrix.mulVec_mulVec]
+        _ = W *ᵥ (DGᵀ *ᵥ Pi.single jRm 1) := by rw [hVr_mul, ← Matrix.mulVec_mulVec]
+        _ = W *ᵥ Pi.single jR 1 := by rw [hDGt_e]
     have hDA_e : DA *ᵥ Pi.single jR 1 = F.s i • Pi.single jL 1 := by
       ext k
-      simp only [Matrix.mulVec, dotProduct, DA, Matrix.FullSVD.sigmaMatrix_apply,
+      simp only [Matrix.mulVec, dotProduct, DA, Matrix.of_apply,
         Pi.smul_apply, Pi.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
         Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+      have hi_lt : i.1 < min rG rB := i.2
       by_cases hkj : k = jL
-      · subst hkj; simp [jL, jR]
+      · subst hkj; simp [jL, jR, hi_lt]
       · have hne : (k : ℕ) ≠ (jR : ℕ) := fun h ↦ hkj (Fin.ext (by simpa [jL, jR] using h))
         simp [hne, hkj]
     have hDAt_e : DAᵀ *ᵥ Pi.single jL 1 = F.s i • Pi.single jR 1 := by
       ext k
-      simp only [Matrix.mulVec, dotProduct, DA, Matrix.transpose_apply,
-        Matrix.FullSVD.sigmaMatrix_apply, Pi.smul_apply, Pi.single_apply, smul_eq_mul,
+      simp only [Matrix.mulVec, dotProduct, DA, Matrix.transpose_apply, Matrix.of_apply,
+        Pi.smul_apply, Pi.single_apply, smul_eq_mul,
         mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+      have hi_lt : i.1 < min rG rB := i.2
       by_cases hkj : k = jR
-      · subst hkj; simp [jL, jR]
+      · subst hkj; simp [jL, jR, hi_lt]
       · have hne : (jL : ℕ) ≠ (k : ℕ) := fun h ↦ hkj (Fin.ext (by simpa [jL, jR] using h.symm))
         simp [hne, hkj]
     have hstat1 : (Gᵀ * B) *ᵥ w = F.s i • ((Gᵀ * G) *ᵥ z) := by
@@ -395,9 +772,9 @@ theorem cca_rsvd_connection {m l n : ℕ} (hl : l ≤ m) (hn : n ≤ m)
     exact ⟨hz_unit, hw_unit, hrat.symm, heig⟩
   · intro i j hij
     dsimp only
-    have hijL : Fin.castLE (min_le_left n l) i ≠ Fin.castLE (min_le_left n l) j :=
+    have hijL : Fin.castLE (min_le_left rG rB) i ≠ Fin.castLE (min_le_left rG rB) j :=
       fun h ↦ hij ((Fin.castLE_injective _) h)
-    have hijR : Fin.castLE (min_le_right n l) i ≠ Fin.castLE (min_le_right n l) j :=
+    have hijR : Fin.castLE (min_le_right rG rB) i ≠ Fin.castLE (min_le_right rG rB) j :=
       fun h ↦ hij ((Fin.castLE_injective _) h)
     refine ⟨?_, ?_⟩
     · rw [hGz_basis i, hGz_basis j, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
@@ -419,25 +796,113 @@ theorem cca_rsvd_connection {m l n : ℕ} (hl : l ≤ m) (hn : n ≤ m)
         · simp
         · simp
   · intro i w z hBw_ne hGz_ne hw_orth hz_orth
-    let c : Fin n → ℝ := F.Uᵀ *ᵥ (R_G *ᵥ z)
-    let d : Fin l → ℝ := F.Vᵀ *ᵥ (R_B *ᵥ w)
+    let c : Fin rG → ℝ := (Q_G * F.U)ᵀ *ᵥ (G *ᵥ z)
+    let d : Fin rB → ℝ := (Q_B * F.V)ᵀ *ᵥ (B *ᵥ w)
     have hGz_c : G *ᵥ z = (Q_G * F.U) *ᵥ c := by
-      calc G *ᵥ z = Q_G *ᵥ (R_G *ᵥ z) := by rw [hG_eq, Matrix.mulVec_mulVec]
-        _ = Q_G *ᵥ ((F.U * F.Uᵀ) *ᵥ (R_G *ᵥ z)) := by rw [hFU_orth, Matrix.one_mulVec]
-        _ = (Q_G * F.U) *ᵥ c := by simp only [c, Matrix.mulVec_mulVec, Matrix.mul_assoc]
+      let y : Fin n → ℝ := Zᵀ *ᵥ z
+      let v : Fin m → ℝ := DBᵀ *ᵥ y
+      have hGzv : G *ᵥ z = U_r *ᵥ v := by
+        rw [hG_from_rsvd, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+      have hv_zero : ∀ k : Fin m, rG ≤ k.1 → v k = 0 := fun k hk ↦ by
+        simp only [v, Matrix.mulVec, dotProduct, Matrix.transpose_apply, DB, Matrix.of_apply]
+        refine Finset.sum_eq_zero fun a _ ↦ ?_
+        split_ifs with hcond
+        · exfalso; have := hcond.1; have := hcond.2; omega
+        · simp
+      have hUr_proj : U_r *ᵥ v = (Q_G * F.U) *ᵥ ((Q_G * F.U)ᵀ *ᵥ (U_r *ᵥ v)) := by
+        have h1 : (Q_G * F.U)ᵀ *ᵥ (U_r *ᵥ v) = fun t : Fin rG ↦ v (Fin.castLE hrGm t) := by
+          ext t
+          rw [Matrix.mulVec_mulVec, Matrix.mulVec, dotProduct]
+          rw [Finset.sum_eq_single (Fin.castLE hrGm t)]
+          · have hcol : ((Q_G * F.U)ᵀ * U_r) t (Fin.castLE hrGm t) =
+                ((leftCols hrGm U_r)ᵀ * (leftCols hrGm U_r)) t t := by
+              rw [Matrix.mul_apply, Matrix.mul_apply]
+              refine Finset.sum_congr rfl fun k _ ↦ ?_
+              rw [Matrix.transpose_apply, Matrix.transpose_apply, ← hU_r_left]
+              simp [leftCols_apply]
+            rw [hcol, (Matrix.isOrthonormalCols_iff).mp (leftCols_isOrthonormalCols hrGm hU_r_orth),
+              Matrix.one_apply_eq, one_mul]
+          · intro b _ hb
+            have hcol : ((Q_G * F.U)ᵀ * U_r) t b = (U_rᵀ * U_r) (Fin.castLE hrGm t) b := by
+              rw [Matrix.mul_apply, Matrix.mul_apply]
+              refine Finset.sum_congr rfl fun k _ ↦ ?_
+              rw [Matrix.transpose_apply, Matrix.transpose_apply, ← hU_r_left]
+              simp [leftCols_apply]
+            rw [hcol, hUr_orth', Matrix.one_apply_ne (fun h ↦ hb h.symm), zero_mul]
+          · intro hmem; exact absurd (Finset.mem_univ _) hmem
+        rw [h1]
+        ext a
+        rw [Matrix.mulVec, Matrix.mulVec, dotProduct, dotProduct,
+          ← Equiv.sum_comp (finSplitEquiv hrGm), Fintype.sum_sum_type]
+        have hzero : (∑ b : Fin (m - rG),
+            U_r a (finSplitEquiv hrGm (Sum.inr b)) * v (finSplitEquiv hrGm (Sum.inr b))) = 0 :=
+          Finset.sum_eq_zero fun b _ ↦ by
+            rw [hv_zero _ (by simp [finSplitEquiv_inr]), mul_zero]
+        rw [hzero, add_zero]
+        refine Finset.sum_congr rfl fun t _ ↦ ?_
+        have hu : U_r a (finSplitEquiv hrGm (Sum.inl t)) = (leftCols hrGm U_r) a t := by
+          simp [finSplitEquiv_inl, leftCols_apply]
+        rw [hu, hU_r_left, finSplitEquiv_inl]
+      calc G *ᵥ z = U_r *ᵥ v := hGzv
+        _ = (Q_G * F.U) *ᵥ ((Q_G * F.U)ᵀ *ᵥ (U_r *ᵥ v)) := hUr_proj
+        _ = (Q_G * F.U) *ᵥ c := by rw [← hGzv]
     have hBw_d : B *ᵥ w = (Q_B * F.V) *ᵥ d := by
-      calc B *ᵥ w = Q_B *ᵥ (R_B *ᵥ w) := by rw [hB_eq, Matrix.mulVec_mulVec]
-        _ = Q_B *ᵥ ((F.V * F.Vᵀ) *ᵥ (R_B *ᵥ w)) := by rw [hFV_orth, Matrix.one_mulVec]
-        _ = (Q_B * F.V) *ᵥ d := by simp only [d, Matrix.mulVec_mulVec, Matrix.mul_assoc]
-    have hc_sq : dotProduct (G *ᵥ z) (G *ᵥ z) = ∑ a : Fin n, c a ^ 2 := by
+      let y : Fin l → ℝ := Wᵀ *ᵥ w
+      let v : Fin m → ℝ := DG *ᵥ y
+      have hBwv : B *ᵥ w = V_r *ᵥ v := by
+        rw [hG_B, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
+      have hv_zero : ∀ k : Fin m, rB ≤ k.1 → v k = 0 := fun k hk ↦ by
+        simp only [v, Matrix.mulVec, dotProduct, DG, Matrix.of_apply]
+        refine Finset.sum_eq_zero fun a _ ↦ ?_
+        split_ifs with hcond
+        · exfalso; have := hcond.1; have := hcond.2; omega
+        · simp
+      have hVr_proj : V_r *ᵥ v = (Q_B * F.V) *ᵥ ((Q_B * F.V)ᵀ *ᵥ (V_r *ᵥ v)) := by
+        have h1 : (Q_B * F.V)ᵀ *ᵥ (V_r *ᵥ v) = fun t : Fin rB ↦ v (Fin.castLE hrBm t) := by
+          ext t
+          rw [Matrix.mulVec_mulVec, Matrix.mulVec, dotProduct]
+          rw [Finset.sum_eq_single (Fin.castLE hrBm t)]
+          · have hcol : ((Q_B * F.V)ᵀ * V_r) t (Fin.castLE hrBm t) =
+                ((leftCols hrBm V_r)ᵀ * (leftCols hrBm V_r)) t t := by
+              rw [Matrix.mul_apply, Matrix.mul_apply]
+              refine Finset.sum_congr rfl fun k _ ↦ ?_
+              rw [Matrix.transpose_apply, Matrix.transpose_apply, ← hV_r_left]
+              simp [leftCols_apply]
+            rw [hcol, (Matrix.isOrthonormalCols_iff).mp (leftCols_isOrthonormalCols hrBm hV_r_orth),
+              Matrix.one_apply_eq, one_mul]
+          · intro b _ hb
+            have hcol : ((Q_B * F.V)ᵀ * V_r) t b = (V_rᵀ * V_r) (Fin.castLE hrBm t) b := by
+              rw [Matrix.mul_apply, Matrix.mul_apply]
+              refine Finset.sum_congr rfl fun k _ ↦ ?_
+              rw [Matrix.transpose_apply, Matrix.transpose_apply, ← hV_r_left]
+              simp [leftCols_apply]
+            rw [hcol, hVr_orth', Matrix.one_apply_ne (fun h ↦ hb h.symm), zero_mul]
+          · intro hmem; exact absurd (Finset.mem_univ _) hmem
+        rw [h1]
+        ext a
+        rw [Matrix.mulVec, Matrix.mulVec, dotProduct, dotProduct,
+          ← Equiv.sum_comp (finSplitEquiv hrBm), Fintype.sum_sum_type]
+        have hzero : (∑ b : Fin (m - rB), V_r a (finSplitEquiv hrBm (Sum.inr b)) *
+            v (finSplitEquiv hrBm (Sum.inr b))) = 0 :=
+          Finset.sum_eq_zero fun b _ ↦ by
+            rw [hv_zero _ (by simp [finSplitEquiv_inr]), mul_zero]
+        rw [hzero, add_zero]
+        refine Finset.sum_congr rfl fun t _ ↦ ?_
+        have hv : V_r a (finSplitEquiv hrBm (Sum.inl t)) = (leftCols hrBm V_r) a t := by
+          simp [finSplitEquiv_inl, leftCols_apply]
+        rw [hv, hV_r_left, finSplitEquiv_inl]
+      calc B *ᵥ w = V_r *ᵥ v := hBwv
+        _ = (Q_B * F.V) *ᵥ ((Q_B * F.V)ᵀ *ᵥ (V_r *ᵥ v)) := hVr_proj
+        _ = (Q_B * F.V) *ᵥ d := by rw [← hBwv]
+    have hc_sq : dotProduct (G *ᵥ z) (G *ᵥ z) = ∑ a : Fin rG, c a ^ 2 := by
       rw [hGz_c, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
         Matrix.mulVec_mulVec, (Matrix.isOrthonormalCols_iff).mp hQGU_on, Matrix.one_mulVec]
       simp only [dotProduct, sq]
-    have hd_sq : dotProduct (B *ᵥ w) (B *ᵥ w) = ∑ b : Fin l, d b ^ 2 := by
+    have hd_sq : dotProduct (B *ᵥ w) (B *ᵥ w) = ∑ b : Fin rB, d b ^ 2 := by
       rw [hBw_d, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
         Matrix.mulVec_mulVec, (Matrix.isOrthonormalCols_iff).mp hQBV_on, Matrix.one_mulVec]
       simp only [dotProduct, sq]
-    have hc_zero : ∀ j : Fin (min n l), j < i → c (Fin.castLE (min_le_left n l) j) = 0 := by
+    have hc_zero : ∀ j : Fin (min rG rB), j < i → c (Fin.castLE (min_le_left rG rB) j) = 0 := by
       intro j hj
       have ho := hz_orth j hj
       rw [hGz_c, hGz_basis j, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
@@ -445,7 +910,7 @@ theorem cca_rsvd_connection {m l n : ℕ} (hl : l ≤ m) (hn : n ≤ m)
       simp only [dotProduct, Pi.single_apply, mul_ite, mul_one, mul_zero,
         Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at ho
       exact ho
-    have hd_zero : ∀ j : Fin (min n l), j < i → d (Fin.castLE (min_le_right n l) j) = 0 := by
+    have hd_zero : ∀ j : Fin (min rG rB), j < i → d (Fin.castLE (min_le_right rG rB) j) = 0 := by
       intro j hj
       have ho := hw_orth j hj
       rw [hBw_d, hBw_basis j, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose,
@@ -454,8 +919,8 @@ theorem cca_rsvd_connection {m l n : ℕ} (hl : l ≤ m) (hn : n ≤ m)
         Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at ho
       exact ho
     have hnum_eq : dotProduct z ((Gᵀ * B) *ᵥ w) =
-        ∑ t : Fin (min n l), F.s t * c (Fin.castLE (min_le_left n l) t) *
-          d (Fin.castLE (min_le_right n l) t) := by
+        ∑ t : Fin (min rG rB), F.s t * c (Fin.castLE (min_le_left rG rB) t) *
+          d (Fin.castLE (min_le_right rG rB) t) := by
       have hmid : F.Uᵀ * (Q_Gᵀ * Q_B) * F.V = F.sigmaMatrix := by
         rw [hF_eval, Matrix.FullSVD.eval_def]
         calc F.Uᵀ * (F.U * F.sigmaMatrix * F.Vᵀ) * F.V
@@ -476,8 +941,8 @@ theorem cca_rsvd_connection {m l n : ℕ} (hl : l ≤ m) (hn : n ≤ m)
                   simpa only [Matrix.transpose_mul, Matrix.mul_assoc] using hmid
                 rw [he]
       rw [hdot, dotProduct]
-      calc ∑ a : Fin n, c a * (F.sigmaMatrix *ᵥ d) a
-          = ∑ a ∈ Finset.univ.filter (fun a : Fin n ↦ a.1 < min n l),
+      calc ∑ a : Fin rG, c a * (F.sigmaMatrix *ᵥ d) a
+          = ∑ a ∈ Finset.univ.filter (fun a : Fin rG ↦ a.1 < min rG rB),
               c a * (F.sigmaMatrix *ᵥ d) a := by
             rw [Finset.sum_filter]
             refine Finset.sum_congr rfl fun a _ ↦ ?_
@@ -489,17 +954,17 @@ theorem cca_rsvd_connection {m l n : ℕ} (hl : l ≤ m) (hn : n ≤ m)
                 have hne : a.1 ≠ b.1 := fun h ↦ ha (Nat.lt_min.mpr ⟨a.2, h ▸ b.2⟩)
                 simp [Matrix.FullSVD.sigmaMatrix_apply, hne]
               rw [hrow, mul_zero]
-        _ = ∑ t : Fin (min n l), F.s t * c (Fin.castLE (min_le_left n l) t) *
-              d (Fin.castLE (min_le_right n l) t) := by
-            refine (Finset.sum_bij (fun t _ ↦ Fin.castLE (min_le_left n l) t)
+        _ = ∑ t : Fin (min rG rB), F.s t * c (Fin.castLE (min_le_left rG rB) t) *
+              d (Fin.castLE (min_le_right rG rB) t) := by
+            refine (Finset.sum_bij (fun t _ ↦ Fin.castLE (min_le_left rG rB) t)
               (fun t _ ↦ Finset.mem_filter.mpr ⟨Finset.mem_univ _, t.2⟩)
               (fun _ _ _ _ h ↦ Fin.castLE_injective _ h)
               (fun a ha ↦ ⟨⟨a.1, (Finset.mem_filter.mp ha).2⟩, Finset.mem_univ _, Fin.ext rfl⟩)
               (fun t _ ↦ ?_)).symm
-            have hsumd : (F.sigmaMatrix *ᵥ d) (Fin.castLE (min_le_left n l) t) =
-                F.s t * d (Fin.castLE (min_le_right n l) t) := by
+            have hsumd : (F.sigmaMatrix *ᵥ d) (Fin.castLE (min_le_left rG rB) t) =
+                F.s t * d (Fin.castLE (min_le_right rG rB) t) := by
               rw [Matrix.mulVec, dotProduct,
-                Finset.sum_eq_single (Fin.castLE (min_le_right n l) t)]
+                Finset.sum_eq_single (Fin.castLE (min_le_right rG rB) t)]
               · simp [Matrix.FullSVD.sigmaMatrix_apply]
               · intro b _ hb
                 have hne : (t : ℕ) ≠ (b : ℕ) := fun h ↦ hb (Fin.ext h.symm)
@@ -507,55 +972,55 @@ theorem cca_rsvd_connection {m l n : ℕ} (hl : l ≤ m) (hn : n ≤ m)
               · intro h; exact absurd (Finset.mem_univ _) h
             rw [hsumd]
             ring
-    have hterm_le : ∀ t : Fin (min n l),
-        F.s t * c (Fin.castLE (min_le_left n l) t) * d (Fin.castLE (min_le_right n l) t) ≤
-          F.s i * (|c (Fin.castLE (min_le_left n l) t)| *
-            |d (Fin.castLE (min_le_right n l) t)|) := fun t ↦ by
+    have hterm_le : ∀ t : Fin (min rG rB),
+        F.s t * c (Fin.castLE (min_le_left rG rB) t) * d (Fin.castLE (min_le_right rG rB) t) ≤
+          F.s i * (|c (Fin.castLE (min_le_left rG rB) t)| *
+            |d (Fin.castLE (min_le_right rG rB) t)|) := fun t ↦ by
       by_cases hti : t < i
       · rw [hc_zero t hti, mul_zero, zero_mul, abs_zero, zero_mul, mul_zero]
       · have hit : i ≤ t := le_of_not_gt hti
-        have hcd : c (Fin.castLE (min_le_left n l) t) * d (Fin.castLE (min_le_right n l) t) ≤
-            |c (Fin.castLE (min_le_left n l) t)| * |d (Fin.castLE (min_le_right n l) t)| := by
+        have hcd : c (Fin.castLE (min_le_left rG rB) t) * d (Fin.castLE (min_le_right rG rB) t) ≤
+            |c (Fin.castLE (min_le_left rG rB) t)| * |d (Fin.castLE (min_le_right rG rB) t)| := by
           rw [← abs_mul]
           exact le_abs_self _
-        have h1 : F.s t * (c (Fin.castLE (min_le_left n l) t) *
-              d (Fin.castLE (min_le_right n l) t)) ≤
-            F.s t * (|c (Fin.castLE (min_le_left n l) t)| *
-              |d (Fin.castLE (min_le_right n l) t)|) :=
+        have h1 : F.s t * (c (Fin.castLE (min_le_left rG rB) t) *
+              d (Fin.castLE (min_le_right rG rB) t)) ≤
+            F.s t * (|c (Fin.castLE (min_le_left rG rB) t)| *
+              |d (Fin.castLE (min_le_right rG rB) t)|) :=
           mul_le_mul_of_nonneg_left hcd (hFs_nonneg t)
-        have h2 : F.s t * (|c (Fin.castLE (min_le_left n l) t)| *
-              |d (Fin.castLE (min_le_right n l) t)|) ≤
-            F.s i * (|c (Fin.castLE (min_le_left n l) t)| *
-              |d (Fin.castLE (min_le_right n l) t)|) :=
+        have h2 : F.s t * (|c (Fin.castLE (min_le_left rG rB) t)| *
+              |d (Fin.castLE (min_le_right rG rB) t)|) ≤
+            F.s i * (|c (Fin.castLE (min_le_left rG rB) t)| *
+              |d (Fin.castLE (min_le_right rG rB) t)|) :=
           mul_le_mul_of_nonneg_right (hFs_anti hit) (by positivity)
-        calc F.s t * c (Fin.castLE (min_le_left n l) t) * d (Fin.castLE (min_le_right n l) t)
-            = F.s t * (c (Fin.castLE (min_le_left n l) t) *
-                d (Fin.castLE (min_le_right n l) t)) := by ring
-          _ ≤ F.s i * (|c (Fin.castLE (min_le_left n l) t)| *
-                |d (Fin.castLE (min_le_right n l) t)|) := h1.trans h2
-    have hcs_abs : (∑ t : Fin (min n l), |c (Fin.castLE (min_le_left n l) t)| *
-          |d (Fin.castLE (min_le_right n l) t)|) ^ 2 ≤
+        calc F.s t * c (Fin.castLE (min_le_left rG rB) t) * d (Fin.castLE (min_le_right rG rB) t)
+            = F.s t * (c (Fin.castLE (min_le_left rG rB) t) *
+                d (Fin.castLE (min_le_right rG rB) t)) := by ring
+          _ ≤ F.s i * (|c (Fin.castLE (min_le_left rG rB) t)| *
+                |d (Fin.castLE (min_le_right rG rB) t)|) := h1.trans h2
+    have hcs_abs : (∑ t : Fin (min rG rB), |c (Fin.castLE (min_le_left rG rB) t)| *
+          |d (Fin.castLE (min_le_right rG rB) t)|) ^ 2 ≤
         dotProduct (G *ᵥ z) (G *ᵥ z) * dotProduct (B *ᵥ w) (B *ᵥ w) := by
-      have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin (min n l)))
-        (fun t ↦ |c (Fin.castLE (min_le_left n l) t)|)
-        (fun t ↦ |d (Fin.castLE (min_le_right n l) t)|)
-      have hc_le : (∑ t : Fin (min n l), |c (Fin.castLE (min_le_left n l) t)| ^ 2) ≤
-          ∑ a : Fin n, c a ^ 2 := by
+      have hcs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin (min rG rB)))
+        (fun t ↦ |c (Fin.castLE (min_le_left rG rB) t)|)
+        (fun t ↦ |d (Fin.castLE (min_le_right rG rB) t)|)
+      have hc_le : (∑ t : Fin (min rG rB), |c (Fin.castLE (min_le_left rG rB) t)| ^ 2) ≤
+          ∑ a : Fin rG, c a ^ 2 := by
         simp_rw [sq_abs]
-        rw [← Finset.sum_image (f := fun a : Fin n ↦ c a ^ 2)
-          (g := Fin.castLE (min_le_left n l)) (fun x _ y _ h ↦ Fin.castLE_injective _ h)]
+        rw [← Finset.sum_image (f := fun a : Fin rG ↦ c a ^ 2)
+          (g := Fin.castLE (min_le_left rG rB)) (fun x _ y _ h ↦ Fin.castLE_injective _ h)]
         exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ ↦ sq_nonneg _
-      have hd_le : (∑ t : Fin (min n l), |d (Fin.castLE (min_le_right n l) t)| ^ 2) ≤
-          ∑ b : Fin l, d b ^ 2 := by
+      have hd_le : (∑ t : Fin (min rG rB), |d (Fin.castLE (min_le_right rG rB) t)| ^ 2) ≤
+          ∑ b : Fin rB, d b ^ 2 := by
         simp_rw [sq_abs]
-        rw [← Finset.sum_image (f := fun b : Fin l ↦ d b ^ 2)
-          (g := Fin.castLE (min_le_right n l)) (fun x _ y _ h ↦ Fin.castLE_injective _ h)]
+        rw [← Finset.sum_image (f := fun b : Fin rB ↦ d b ^ 2)
+          (g := Fin.castLE (min_le_right rG rB)) (fun x _ y _ h ↦ Fin.castLE_injective _ h)]
         exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun _ _ _ ↦ sq_nonneg _
       rw [hc_sq, hd_sq]
       exact hcs.trans (mul_le_mul hc_le hd_le (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
         (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
-    have hsum_le : ∑ t : Fin (min n l), |c (Fin.castLE (min_le_left n l) t)| *
-          |d (Fin.castLE (min_le_right n l) t)| ≤
+    have hsum_le : ∑ t : Fin (min rG rB), |c (Fin.castLE (min_le_left rG rB) t)| *
+          |d (Fin.castLE (min_le_right rG rB) t)| ≤
         Real.sqrt (dotProduct (G *ᵥ z) (G *ᵥ z)) * Real.sqrt (dotProduct (B *ᵥ w) (B *ᵥ w)) := by
       have hGz_nn : 0 ≤ dotProduct (G *ᵥ z) (G *ᵥ z) :=
         Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
@@ -565,12 +1030,12 @@ theorem cca_rsvd_connection {m l n : ℕ} (hl : l ≤ m) (hn : n ≤ m)
         F.s i * (Real.sqrt (dotProduct (G *ᵥ z) (G *ᵥ z)) *
           Real.sqrt (dotProduct (B *ᵥ w) (B *ᵥ w))) := by
       calc dotProduct z ((Gᵀ * B) *ᵥ w)
-          = ∑ t : Fin (min n l), F.s t * c (Fin.castLE (min_le_left n l) t) *
-              d (Fin.castLE (min_le_right n l) t) := hnum_eq
-        _ ≤ ∑ t : Fin (min n l), F.s i * (|c (Fin.castLE (min_le_left n l) t)| *
-              |d (Fin.castLE (min_le_right n l) t)|) := Finset.sum_le_sum fun t _ ↦ hterm_le t
-        _ = F.s i * ∑ t : Fin (min n l), |c (Fin.castLE (min_le_left n l) t)| *
-              |d (Fin.castLE (min_le_right n l) t)| := (Finset.mul_sum ..).symm
+          = ∑ t : Fin (min rG rB), F.s t * c (Fin.castLE (min_le_left rG rB) t) *
+              d (Fin.castLE (min_le_right rG rB) t) := hnum_eq
+        _ ≤ ∑ t : Fin (min rG rB), F.s i * (|c (Fin.castLE (min_le_left rG rB) t)| *
+              |d (Fin.castLE (min_le_right rG rB) t)|) := Finset.sum_le_sum fun t _ ↦ hterm_le t
+        _ = F.s i * ∑ t : Fin (min rG rB), |c (Fin.castLE (min_le_left rG rB) t)| *
+              |d (Fin.castLE (min_le_right rG rB) t)| := (Finset.mul_sum ..).symm
         _ ≤ F.s i * (Real.sqrt (dotProduct (G *ᵥ z) (G *ᵥ z)) *
               Real.sqrt (dotProduct (B *ᵥ w) (B *ᵥ w))) :=
             mul_le_mul_of_nonneg_left hsum_le (hFs_nonneg i)
@@ -586,23 +1051,25 @@ theorem cca_rsvd_connection {m l n : ℕ} (hl : l ≤ m) (hn : n ≤ m)
 
 end CCA
 
-/-! ### 2. Constrained Generalized Gauss–Markov Model (§1 L156, §5 L777–785) -/
+/-! ### 2. Constrained Generalized Gauss–Markov Model (§1 L167, §4 Example 1 L685–704) -/
 
 section GaussMarkov
 
 /-- Objective function `‖y‖² + ‖f‖²` in the constrained generalized Gauss–Markov problem
-`\eqref{eq:guass-markov}` (`RSVD_CUR.tex` L156). -/
+(Eq. (1.2), `RSVD_CUR.tex` L167). -/
+@[nolint defsWithUnderscore]
 def gaussMarkovObj {l d : ℕ} (y : Fin l → ℝ) (f : Fin d → ℝ) : ℝ :=
   dotProduct y y + dotProduct f f
 
-/-- Feasibility predicate for `\eqref{eq:guass-markov}`: `b = A x + B y` and `f = G x`. -/
+/-- Feasibility predicate for Eq. (1.2): `b = A x + B y` and `f = G x`. -/
+@[nolint defsWithUnderscore]
 def IsGaussMarkovFeasible {m n l d : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (B : Matrix (Fin m) (Fin l) ℝ) (G : Matrix (Fin d) (Fin n) ℝ)
     (b : Fin m → ℝ) (x : Fin n → ℝ) (y : Fin l → ℝ) (f : Fin d → ℝ) : Prop :=
   b = A *ᵥ x + B *ᵥ y ∧ f = G *ᵥ x
 
-/-- Block-system consistency equivalence (`RSVD_CUR.tex` L779): `(x, y, f)` is feasible for
-`\eqref{eq:guass-markov}` if and only if `[A, B; G, 0] *ᵥ [x; y] = [b; f]`. -/
+/-- Block-system consistency equivalence (`RSVD_CUR.tex` §4, L685–704): `(x, y, f)` is feasible
+for Eq. (1.2) if and only if `[A, B; G, 0] *ᵥ [x; y] = [b; f]`. -/
 theorem gaussMarkov_consistent_iff {m n l d : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (B : Matrix (Fin m) (Fin l) ℝ) (G : Matrix (Fin d) (Fin n) ℝ)
     (b : Fin m → ℝ) (x : Fin n → ℝ) (y : Fin l → ℝ) (f : Fin d → ℝ) :
@@ -619,7 +1086,7 @@ theorem gaussMarkov_consistent_iff {m n l d : ℕ} (A : Matrix (Fin m) (Fin n) �
     · ext i; simpa [Matrix.fromBlocks_mulVec] using (congrFun h (Sum.inl i)).symm
     · ext j; simpa [Matrix.fromBlocks_mulVec] using (congrFun h (Sum.inr j)).symm
 
-/-- RSVD decoupling of `\eqref{eq:guass-markov}`: orthogonal transformations `U, V` preserve the
+/-- RSVD decoupling of Eq. (1.2): orthogonal transformations `U, V` preserve the
 objective `‖y‖² + ‖f‖²` while `Z, W` transform the linear constraints into quasi-diagonal
 coordinates. -/
 theorem gaussMarkov_rsvd_equiv {m n l d : ℕ} {R : RestrictedSVD m n l d}
@@ -713,12 +1180,13 @@ theorem gaussMarkov_reduced_feasible {m n l d k : ℕ} (A : Matrix (Fin m) (Fin 
 
 end GaussMarkov
 
-/-! ### 3. Compound Symmetry and AR(1) Covariance Matrices (§5) -/
+/-! ### 3. Compound Symmetry and AR(1) Covariance Matrices (§4) -/
 
 section CovarianceStructures
 
 /-- Homogeneous compound symmetry covariance matrix
-`\nu^2 ((1 - \xi) I + \xi \mathbf{1}\mathbf{1}^T)` (`\eqref{cov:CS}`, `RSVD_CUR.tex` L502). -/
+`\nu^2 ((1 - \xi) I + \xi \mathbf{1}\mathbf{1}^T)` (Eq. (4.1), `RSVD_CUR.tex` L483). -/
+@[nolint defsWithUnderscore]
 def csCovariance (n : ℕ) (ν ξ : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ ν ^ 2 * if i = j then 1 else ξ
 
@@ -783,7 +1251,7 @@ theorem csCovariance_posDef_one (ν ξ : ℝ) : (csCovariance 1 ν ξ).PosDef �
     exact mul_pos (sq_pos_of_ne_zero hν) (sq_pos_of_ne_zero hx0)
 
 /-- Sharp positive-definiteness characterization of the homogeneous compound symmetry matrix
-(`\eqref{cov:CS}`) for `2 ≤ n`: positive definite iff `ν ≠ 0` and `-1 / (n - 1) < ξ < 1`. -/
+(Eq. (4.1)) for `2 ≤ n`: positive definite iff `ν ≠ 0` and `-1 / (n - 1) < ξ < 1`. -/
 theorem csCovariance_posDef_iff {n : ℕ} (hn : 2 ≤ n) (ν ξ : ℝ) :
     (csCovariance n ν ξ).PosDef ↔ ν ≠ 0 ∧ -(1 : ℝ) / ((n : ℝ) - 1) < ξ ∧ ξ < 1 := by
   have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by
@@ -867,7 +1335,8 @@ theorem csCovariance_posDef_iff {n : ℕ} (hn : 2 ≤ n) (ν ξ : ℝ) :
     exact mul_pos (sq_pos_of_ne_zero hν) hinner_pos
 
 /-- Homogeneous first-order autoregressive AR(1) covariance matrix
-`(\mathrm{AR}(1)_{\mathrm{cov}})_{i,j} = \nu^2 \xi^{|i - j|}` (`\eqref{cov:AR}`, L510). -/
+`(\mathrm{AR}(1)_{\mathrm{cov}})_{i,j} = \nu^2 \xi^{|i - j|}` (Eq. (4.2), `RSVD_CUR.tex` L491). -/
+@[nolint defsWithUnderscore]
 def ar1Covariance (n : ℕ) (ν ξ : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ ν ^ 2 * ξ ^ Int.natAbs ((i : ℤ) - (j : ℤ))
 
@@ -876,6 +1345,7 @@ def ar1Covariance (n : ℕ) (ν ξ : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   rw [ar1Covariance]; rfl
 
 /-- Explicit lower-triangular Cholesky factor `L` for `ar1Covariance n ν ξ` (`|ξ| < 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ar1CholeskyFactor (n : ℕ) (ν ξ : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦
     if i.1 < j.1 then 0
@@ -988,7 +1458,7 @@ theorem ar1CholeskyFactor_mul_transpose (n : ℕ) (ν : ℝ) {ξ : ℝ} (hξ : |
       rw [← Int.natAbs_neg, neg_sub]
     rw [htr, hsymm j i hji, ha_symm]
 
-/-- Positive definiteness of the homogeneous AR(1) covariance matrix (`\eqref{cov:AR}`) for every
+/-- Positive definiteness of the homogeneous AR(1) covariance matrix (Eq. (4.2)) for every
 `ν ≠ 0` and `|ξ| < 1`. -/
 theorem ar1Covariance_posDef (n : ℕ) {ν ξ : ℝ} (hν : ν ≠ 0) (hξ : |ξ| < 1) :
     (ar1Covariance n ν ξ).PosDef := by

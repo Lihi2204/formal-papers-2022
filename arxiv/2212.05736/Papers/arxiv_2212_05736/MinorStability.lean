@@ -2,28 +2,18 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of
-   mean field type control system with major agent", arXiv:2212.05736,
-   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 the author(s), licensed
+   mean field type control system with major agent", arXiv:2212.05736v1,
+   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of mean
-field type control system with major agent", arXiv:2212.05736 (v1),
-https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
-under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-statements and proofs translated and formalized in Lean 4; no endorsement by the original author
-is implied. See README.md.
+   (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2212_05736.MajorStability
 
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Papers.arxiv_2212_05736.Appendix
 
 /-!
 # Convergence of Minor-Agent Control Discrepancies under Couplings
@@ -42,7 +32,7 @@ Yurii Averboukh, *"Stability analysis of mean field type control system with maj
 
 Source file: `averboukh-stability_DI_ab.tex` (`arXiv:2212.05736v1`).
 
-* Subsection 6.2 (`\label{prop:integral_convergence}`, Proposition 6.2):
+* Subsection 6.2 (Proposition 6.2, `averboukh-stability_DI_ab.tex:410-418`):
   `tendsto_integral_minor_coupling`.
 -/
 
@@ -99,7 +89,9 @@ private lemma exists_narrowDist_bound_on_ball {T : ℝ} {p : ℝ≥0∞} [Fact (
       linarith
     linarith [show (0 : ℝ) < ε / 6 by positivity]
   let B_C := stateBall d (C : ℝ)
-  have hBC_comp : CompactSpace B_C := isCompact_iff_compactSpace.mp (isCompact_closedBall 0 _)
+  have hBC_comp : CompactSpace B_C := isCompact_iff_compactSpace.mp
+    (by rw [show B_C = Metric.closedBall 0 (C : ℝ) from stateBall_def d (C : ℝ)]
+        exact isCompact_closedBall 0 _)
   let W_prod := TimeInterval T × B_C × RelaxedControl T U × U
   let Φ_scale : Fin (N + 1) → Fin d → C(W_prod, ℝ) := fun n i ↦
     ⟨fun w : W_prod ↦ (K_C + 1)⁻¹ *
@@ -264,17 +256,23 @@ private lemma exists_narrowDist_bound_on_ball {T : ℝ} {p : ℝ≥0∞} [Fact (
           hΦ_bound n i (q.1, w₁, ξ, q.2)
         have hΦU_mod :
             Metric.IsModulusOfContinuity Φ_U (Metric.modulusOfContinuity (Φ_scale n i)) := by
+          rw [Metric.isModulusOfContinuity_iff]
           intro δ hδ q₁ q₂ hdist
           rw [Prod.dist_eq, max_le_iff] at hdist
           obtain ⟨h1, h2⟩ := hdist
           have hprod_dist : dist (q₁.1, w₁, ξ, q₁.2) (q₂.1, w₁, ξ, q₂.2) ≤ δ := by
             simp only [Prod.dist_eq, dist_self, max_le_iff]
             exact ⟨h1, hδ, hδ, h2⟩
-          exact Metric.isModulusOfContinuity_modulusOfContinuity (Φ_scale n i) hδ _ _ hprod_dist
+          exact (Metric.isModulusOfContinuity_iff.mp
+            (Metric.isModulusOfContinuity_modulusOfContinuity (Φ_scale n i))) hδ _ _ hprod_dist
         let g_lip : C(TimeInterval T × U, ℝ) := Metric.lipschitzApproxContinuousMap L_lip Φ_U
         have hg_mem : g_lip ∈ MeasureTheory.unitLipschitzBall (TimeInterval T × U) L_lip :=
-          ⟨Metric.lipschitzWith_lipschitzApproxContinuousMap L_lip Φ_U,
-            fun q ↦ Metric.abs_lipschitzApprox_le Φ_U.continuous hΦU_bound L_lip q⟩
+          MeasureTheory.mem_unitLipschitzBall_iff.mpr
+            ⟨Metric.lipschitzWith_lipschitzApproxContinuousMap L_lip Φ_U,
+              fun q ↦ by
+                dsimp only [g_lip]
+                rw [Metric.lipschitzApproxContinuousMap_apply]
+                exact Metric.abs_lipschitzApprox_le Φ_U.continuous hΦU_bound L_lip q⟩
         obtain ⟨g_net, hg_net_mem, hg_net_err⟩ := net_U.exists_norm_sub_le l₀ g_lip hg_mem
         have hg_err : ∀ q : TimeInterval T × U,
             |Φ_U q - g_net q| ≤ ε / (12 * (d_pos * (K_C + 1) + 1) * (T + 1)) := by
@@ -283,7 +281,8 @@ private lemma exists_narrowDist_bound_on_ball {T : ℝ} {p : ℝ≥0∞} [Fact (
               Metric.modulusOfContinuity (Φ_scale n i) (2 / (L_lip : ℝ)) := by
             have hraw := Metric.abs_sub_lipschitzApprox_le_modulus Φ_U.continuous hΦU_bound
               hΦU_mod hL_lip_pos q
-            change |Φ_U q - Metric.lipschitzApprox L_lip Φ_U q| ≤ _
+            dsimp only [g_lip]
+            rw [Metric.lipschitzApproxContinuousMap_apply]
             simpa only [mul_one] using hraw
           calc |Φ_U q - g_net q|
               ≤ |Φ_U q - g_lip q| + |g_lip q - g_net q| := abs_sub_le _ _ _

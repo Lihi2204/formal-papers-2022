@@ -39,13 +39,13 @@ search.
 
 ## Source correspondence
 
-- `proof-search.tex` ( and
-   item 2): `SearchSequent.IsSaturated`, `SearchSequent.counterModel`,
+- `proof-search.tex` (Definition 8, lines 43--56, and Theorem 3,
+  item 2, lines 243--282): `SearchSequent.IsSaturated`, `SearchSequent.counterModel`,
   `SearchSequent.counterModel_satisfiesAntecedent`, `SearchSequent.not_satisfies_counterModel`.
-- `alg2.tex` and
-  `alg3.tex`: `RawSearchRule`, `SearchStep`, `selectRawRule`,
+- `alg2.tex` (lines 1--42) and
+  `alg3.tex` (lines 1--36): `RawSearchRule`, `SearchStep`, `selectRawRule`,
   `nextSearchStep`, `proofSearchAux`.
-- `proof-search.tex` (, lines 84--92):
+- `proof-search.tex` (Lemma 2 proof, lines 84--92):
   `SearchRuleTag.IsLeftConjunctive`, `SearchRuleTag.IsRightConjunctive`,
   `SearchRuleTag.IsConjunctive`.
 
@@ -128,7 +128,7 @@ theorem subformulaList_mapStandpoints {P : Type u} {S : Type v} {S' : Type*}
     (f : S → S') (φ : Formula P S) :
     (φ.mapStandpoints f).subformulaList = φ.subformulaList.map (mapStandpoints f) := by
   induction φ with
-  | atom _ | negAtom _ => rfl
+  | atom _ | negAtom _ => simp
   | or _ _ iha ihb => simp [iha, ihb]
   | and _ _ iha ihb => simp [iha, ihb]
   | box _ _ ih => simp [ih]

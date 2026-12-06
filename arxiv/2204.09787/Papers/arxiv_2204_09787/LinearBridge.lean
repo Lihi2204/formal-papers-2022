@@ -20,12 +20,12 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
-# Verification of Assumption 2 via RKHS Bridge Construction
+# Verification of Assumption 2.2 via RKHS Bridge Construction
 
 This module constructs the RKHS bridge kernel $\mathcal{Z}^\theta_h$ and verifies the invertible
-observation operator assumption (`HasInvertibleEmission`, Assumption 2) for linear kernel POMDPs
-under the RKHS Gram positive-definiteness assumption (`HasBridgeRKHSKernel`, Assumption 4,
-`appendix.tex` §A.2, `Lemma \ref{22520303}`), and inhabits all assumptions simultaneously on a
+observation operator assumption (`HasInvertibleEmission`, Assumption 2.2) for linear kernel POMDPs
+under the RKHS Gram positive-definiteness assumption (`HasBridgeRKHSKernel`, Assumption A.4,
+`appendix.tex` §A.2, Lemma A.5), and inhabits all assumptions simultaneously on a
 non-uniform two-state, two-observation, two-action tabular witness, under standard Lean axioms.
 
 ## Main declarations
@@ -33,11 +33,11 @@ non-uniform two-state, two-observation, two-action tabular witness, under standa
 * `Papers.arxiv_2204_09787.LinearKernelPOMDP.nu`,
   `Papers.arxiv_2204_09787.LinearKernelPOMDP.Lambda`: induced observation densities
   $\nu^\theta_{h, i} = \mathbb{O}^\theta_h \psi_i$ and their RKHS Gram matrix $\Lambda^\theta_h$.
-* `Papers.arxiv_2204_09787.LinearKernelPOMDP.HasBridgeRKHSKernel`: Assumption 4.
+* `Papers.arxiv_2204_09787.LinearKernelPOMDP.HasBridgeRKHSKernel`: Assumption A.4.
 * `Papers.arxiv_2204_09787.LinearKernelPOMDP.linearKernelZ`,
   `Papers.arxiv_2204_09787.LinearKernelPOMDP.gammaBound`,
   `Papers.arxiv_2204_09787.LinearKernelPOMDP.hasInvertibleEmission`: explicit bridge kernel,
-  uniform $L^1$ bound, and Assumption 2 witnesses (`Lemma \ref{22520303}`).
+  uniform $L^1$ bound, and Assumption 2.2 witnesses (Lemma A.5).
 * `Papers.arxiv_2204_09787.exists_linearKernelPOMDP_asmp1_asmp4`: concrete non-uniform
   two-state, two-observation, two-action, horizon-two tabular witness jointly satisfying
   `HasLinearApprox`, `HasBridgeRKHSKernel`, and `HasInvertibleEmission`.
@@ -48,7 +48,7 @@ non-uniform two-state, two-observation, two-action tabular witness, under standa
 
 ## Source correspondence
 
-* `appendix.tex` §A.2 (Assumption `\ref{asmp4}`, Lemma `\ref{22520303}`).
+* `appendix.tex` §A.2 (Assumption A.4, Lemma A.5).
 
 ## Formalization notes
 
@@ -73,7 +73,7 @@ namespace Papers.arxiv_2204_09787
 
 open scoped EpisodicPOMDP
 
-/-! ### Assumption 4 and Verification of Assumption 2 (`Lemma \ref{22520303}`) -/
+/-! ### Assumption A.4 and Verification of Assumption 2.2 (Lemma A.5) -/
 
 namespace LinearKernelPOMDP
 
@@ -471,7 +471,7 @@ lemma gammaBound_pos {ds do_ : ℕ} {A1 : LK.M.HasLinearApprox ds do_}
       (le_csSup hbdd ⟨LK.M.thetaStar, 1, le_rfl, LK.M.H_pos, ⟨0, A1.ds_pos⟩, rfl⟩)
   exact mul_pos (Nat.cast_pos.mpr A1.ds_pos) (lt_of_lt_of_le zero_lt_one h1)
 
-/-- Verification of Assumption 2 (`HasInvertibleEmission`) under `HasBridgeRKHSKernel` and
+/-- Verification of Assumption 2.2 (`HasInvertibleEmission`) under `HasBridgeRKHSKernel` and
 uniform boundedness of the column $L^1$ norms of $(\Lambda^\theta_h)^{-1}$. -/
 def hasInvertibleEmission {ds do_ : ℕ} {A1 : LK.M.HasLinearApprox ds do_}
     [TopologicalSpace O] [OpensMeasurableSpace O] [TopologicalSpace.SeparableSpace O]
@@ -561,7 +561,7 @@ end Asmp2Verification
 
 end LinearKernelPOMDP
 
-/-! ### Concrete Joint Witness for Assumptions 1, 2, and 4 -/
+/-! ### Concrete Joint Witness for Assumptions 2.1, 2.2, and A.4 -/
 
 section ConcreteWitness
 
@@ -647,8 +647,8 @@ private lemma mem_bool_basis_hull (ψ : Fin 2 → Bool → ℝ)
     (fun i _ ↦ subset_convexHull ℝ _ ⟨i, rfl⟩)
 
 /-- Concrete non-uniform two-state, two-observation, two-action, horizon-two tabular linear
-kernel POMDP jointly satisfying Assumption 1 (`HasLinearApprox`), Assumption 4
-(`HasBridgeRKHSKernel`), and Assumption 2 (`HasInvertibleEmission`). -/
+kernel POMDP jointly satisfying Assumption 2.1 (`HasLinearApprox`), Assumption A.4
+(`HasBridgeRKHSKernel`), and Assumption 2.2 (`HasInvertibleEmission`). -/
 theorem exists_linearKernelPOMDP_asmp1_asmp4 :
     ∃ (T₁ : Bool → Bool → Bool → ℝ) (E₁ : Bool → Bool → ℝ)
       (initDensity : Bool → ℝ) (init_nonneg : ∀ s, 0 ≤ initDensity s)
@@ -793,9 +793,9 @@ theorem exists_linearKernelPOMDP_asmp1_asmp4 :
 
 end ConcreteWitness
 
-/-! ### Counterexample for Unguarded Lemma `\ref{22520303}` with Infinite $\Theta$ -/
+/-! ### Counterexample for Unguarded Lemma A.5 with Infinite $\Theta$ -/
 
-section Case1Counterexample
+section Counterexample
 
 private def ceEmitDensity (θ h : ℕ) (o s : Bool) : ℝ :=
   if h = 3 then
@@ -955,9 +955,9 @@ private def ceA4 : ceLK.HasBridgeRKHSKernel ceA1 where
       exact hx (funext fun i ↦ by fin_cases i <;> assumption)
     rwa [hquad]
 
-/-- Concrete horizon-three linear kernel POMDP with $\Theta = \mathbb{N}$ satisfying Assumptions 1
-and 4 (`HasLinearApprox` and `HasBridgeRKHSKernel`) for which the inverse-Gram column $L^1$ norms
-are unbounded (`¬ BddAbove (LK.invLambdaNormSet A1 A4)`) and Assumption 2 fails
+/-- Concrete horizon-three linear kernel POMDP with $\Theta = \mathbb{N}$ satisfying Assumptions 2.1
+and A.4 (`HasLinearApprox` and `HasBridgeRKHSKernel`) for which the inverse-Gram column $L^1$ norms
+are unbounded (`¬ BddAbove (LK.invLambdaNormSet A1 A4)`) and Assumption 2.2 fails
 (`IsEmpty (LK.M.HasInvertibleEmission A1)`). -/
 theorem exists_linearKernelPOMDP_hasBridgeRKHSKernel_not_hasInvertibleEmission :
     ∃ (S O A Θ : Type) (_ : MeasurableSpace S) (_ : MeasurableSpace O)
@@ -1054,6 +1054,6 @@ theorem exists_linearKernelPOMDP_hasBridgeRKHSKernel_not_hasInvertibleEmission :
     have habs_nn : 0 ≤ |A2.Z θ 3 true false| := abs_nonneg _
     linarith
 
-end Case1Counterexample
+end Counterexample
 
 end Papers.arxiv_2204_09787

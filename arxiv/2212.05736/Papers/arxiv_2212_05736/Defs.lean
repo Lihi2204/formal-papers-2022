@@ -2,23 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of
-   mean field type control system with major agent", arXiv:2212.05736,
-   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 the author(s), licensed
+   mean field type control system with major agent", arXiv:2212.05736v1,
+   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of mean
-field type control system with major agent", arXiv:2212.05736 (v1),
-https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
-under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-statements and proofs translated and formalized in Lean 4; no endorsement by the original author
-is implied. See README.md.
+   (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original author is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -52,7 +41,7 @@ This module formalizes the foundational objects of Sections 2–4 of Yurii Averb
    `MinorDynamics`, `IsSLLL0`, `MajorDynamics`, `IsSLLL0Major`, trajectory predicates
    `IsMinorTraj` ($\mathscr{T}_0$) and `IsMajorTraj` ($\mathscr{T}^0$), motion predicate
    `IsMotion` (Definition 3.1), restricted dynamics distances `edistMinor`, `edistMajor`,
-   `distMajor` (Definition 4.2), and growth bounds `growthBound` / `paperGrowthBound` `(5)`.
+   `distMajor` (Definition 4.2), and growth bounds `growthBound` / `paperGrowthBound` `(6)`.
 
 ## Main declarations
 
@@ -65,7 +54,7 @@ This module formalizes the foundational objects of Sections 2–4 of Yurii Averb
 * `IsMinorTraj`, `IsMajorTraj`, `IsMotion`: auxiliary trajectory equations $\mathscr{T}_0$,
   $\mathscr{T}^0$ and motion definition (Definition 3.1).
 * `edistMinor`, `edistMajor`, `distMajor`, `growthBound`, `paperGrowthBound`: restricted dynamics
-  distances (Definition 4.2) and growth function `(5)`.
+  distances (Definition 4.2) and growth function `(6)`.
 
 ## Source correspondence
 
@@ -74,23 +63,24 @@ Source file: `averboukh-stability_DI_ab.tex` (`arXiv:2212.05736v1`).
 * Section 2: `MarginalSet`, `WassSpace`, `momentNorm`, `CurveSpace`,
   `evalAt`, `stateBall`, `wassersteinBall`.
 * Section 3: `RelaxedControl`, `MinorControlDist`, `IsMinorTraj`,
-  `IsMajorTraj`, `IsMotion` (Definition 3.1).
+  `IsMajorTraj`, `IsMotion` (Definition 3.1, `averboukh-stability_DI_ab.tex:132-139`).
 * Section 4: `IsSLLL0`, `IsSLLL0Major`, `edistMinor`, `edistMajor`,
-  `distMajor` (Definition 4.2), `growthBound`.
+  `distMajor` (Definition 4.2, `averboukh-stability_DI_ab.tex:175-182`), `growthBound` (Eq. `(6)`,
+  `averboukh-stability_DI_ab.tex:185-186`).
 
 ## Formalization Notes
 
-* In `arXiv:2212.05736v1`, equation `(5)` (`\label{intro:growth}`, line 186) defines
+* In `arXiv:2212.05736v1`, equation `(6)` (`averboukh-stability_DI_ab.tex:185-186`) defines
   $\mathscr{G}(c_1, c_2, c_3) \triangleq (1 + c_1 + c_2) e^{2 c_3 T}$ with exponent $2 c_3 T$,
   whereas coupling minor-agent moments and major-agent states yields the sharp exponent $3 c_3 T$.
   `growthBound` uses $3 c_3 T$, while `paperGrowthBound` preserves $(1 + c_1 + c_2) e^{2 c_3 T}$ for
   counterexamples.
-* Definition 4.2 (`\label{def:convergence}`, line 177) takes a maximum of
+* Definition 4.2 (`averboukh-stability_DI_ab.tex:175-182`) takes a maximum of
   $\|f(t, x, m, y, u, v) - f'(t, x, m, y, u, v)\|$ over unbounded $x \in \mathbb{R}^d$; `edistMinor`
   uses `ℝ≥0∞` supremum so unbounded differences evaluate to `⊤` rather than totalized `0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2212_05736
 
@@ -120,7 +110,7 @@ namespace Papers.arxiv_2212_05736
 section BasicCarriers
 
 /-- Evaluation map $e_t(x(\cdot)) = x(t)$ from $\Gamma_T$ to $\mathbb{R}^d$. -/
-def evalAt {T : ℝ} {d : ℕ} (t : TimeInterval T) (x : CurveSpace T d) : StateSpace d :=
+@[expose] def evalAt {T : ℝ} {d : ℕ} (t : TimeInterval T) (x : CurveSpace T d) : StateSpace d :=
   x t
 
 theorem evalAt_def {T : ℝ} {d : ℕ} (t : TimeInterval T) :
@@ -238,7 +228,7 @@ end BasicCarriers
 section MarginalsAndControls
 
 /-- The set $\Lambda(X, m, Y)$ of finite Borel measures on $X \times Y$ with first marginal `m`. -/
-def MarginalSet {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+@[expose] def MarginalSet {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (m : FiniteMeasure X) : Set (FiniteMeasure (X × Y)) :=
   {α : FiniteMeasure (X × Y) | α.map Prod.fst = m}
 
@@ -291,7 +281,7 @@ theorem nonempty_marginalSet {X Y : Type*} [MeasurableSpace X] [MeasurableSpace 
   rfl
 
 /-- Lebesgue measure $\lambda$ on $[0, T]$ as a `FiniteMeasure (TimeInterval T)`. -/
-noncomputable def timeLebesgue (T : ℝ) : FiniteMeasure (TimeInterval T) :=
+@[expose] noncomputable def timeLebesgue (T : ℝ) : FiniteMeasure (TimeInterval T) :=
   ⟨volume.comap Subtype.val, by
     refine ⟨?_⟩
     have hle : volume.comap (Subtype.val : TimeInterval T → ℝ) univ ≤
@@ -301,7 +291,7 @@ noncomputable def timeLebesgue (T : ℝ) : FiniteMeasure (TimeInterval T) :=
     exact lt_of_le_of_lt hle measure_Icc_lt_top⟩
 
 /-- The set $\mathcal{U} = \Lambda([0, T], \lambda, U)$ of relaxed controls. -/
-def RelaxedControlSet (T : ℝ) (U : Type*) [MeasurableSpace U] :
+@[expose] def RelaxedControlSet (T : ℝ) (U : Type*) [MeasurableSpace U] :
     Set (FiniteMeasure (TimeInterval T × U)) :=
   MarginalSet (timeLebesgue T)
 
@@ -316,7 +306,7 @@ theorem mem_relaxedControlSet_iff {T : ℝ} {U : Type*} [MeasurableSpace U]
   unfold RelaxedControlSet; rfl
 
 /-- A relaxed control $\xi \in \mathcal{U} = \Lambda([0, T], \lambda, U)$. -/
-def RelaxedControl (T : ℝ) (U : Type*) [MeasurableSpace U] :=
+@[expose] def RelaxedControl (T : ℝ) (U : Type*) [MeasurableSpace U] :=
   {ξ : FiniteMeasure (TimeInterval T × U) // ξ ∈ RelaxedControlSet T U}
 
 namespace RelaxedControl
@@ -324,7 +314,7 @@ namespace RelaxedControl
 variable {T : ℝ} {U : Type*} [MeasurableSpace U]
 
 /-- Underlying finite measure of a relaxed control. -/
-@[coe]
+@[expose, coe]
 def toFiniteMeasure (ξ : RelaxedControl T U) : FiniteMeasure (TimeInterval T × U) := ξ.1
 
 instance : CoeOut (RelaxedControl T U) (FiniteMeasure (TimeInterval T × U)) :=
@@ -344,7 +334,8 @@ theorem fst_eq (ξ : RelaxedControl T U) :
     (ξ : FiniteMeasure (TimeInterval T × U)).map Prod.fst = timeLebesgue T :=
   ξ.2
 
-instance [TopologicalSpace U] [OpensMeasurableSpace U] : TopologicalSpace (RelaxedControl T U) :=
+instance [TopologicalSpace U] [OpensMeasurableSpace U] :
+    TopologicalSpace (RelaxedControl T U) :=
   TopologicalSpace.induced toFiniteMeasure inferInstance
 
 instance : MeasurableSpace (RelaxedControl T U) :=
@@ -361,18 +352,24 @@ theorem isCompact_relaxedControlSet : IsCompact (RelaxedControlSet T U) :=
   isCompact_marginalSet (timeLebesgue T)
 
 /-- `RelaxedControl T U` is a compact topological space. -/
-instance instCompactSpaceRelaxedControl : CompactSpace (RelaxedControl T U) :=
+@[expose] instance instCompactSpaceRelaxedControl : CompactSpace (RelaxedControl T U) :=
   isCompact_iff_compactSpace.mp isCompact_relaxedControlSet
 
-/-- Canonical narrow metric on `RelaxedControl T U` induced by `narrowDistMetricSpace`. -/
-noncomputable instance instMetricSpaceRelaxedControl : MetricSpace (RelaxedControl T U) :=
+/-- Auxiliary exposed narrow metric on `RelaxedControl T U` induced by `narrowDistMetricSpace`. -/
+@[expose, instance_reducible] noncomputable def RelaxedControl.metricSpace :
+    MetricSpace (RelaxedControl T U) :=
   @MetricSpace.induced (RelaxedControl T U) (FiniteMeasure (TimeInterval T × U))
     RelaxedControl.toFiniteMeasure RelaxedControl.toFiniteMeasure_injective
     (Papers.arxiv_2212_05736.MeasureTheory.narrowDistMetricSpace
       (Papers.arxiv_2212_05736.MeasureTheory.defaultUnitLipschitzNet (TimeInterval T × U)))
 
+/-- Canonical narrow metric on `RelaxedControl T U` induced by `narrowDistMetricSpace`. -/
+noncomputable instance instMetricSpaceRelaxedControl :
+    MetricSpace (RelaxedControl T U) :=
+  RelaxedControl.metricSpace
+
 /-- `RelaxedControl T U` is nonempty whenever `U` is nonempty. -/
-instance instNonemptyRelaxedControl [Nonempty U] : Nonempty (RelaxedControl T U) := by
+@[expose] instance instNonemptyRelaxedControl [Nonempty U] : Nonempty (RelaxedControl T U) := by
   obtain ⟨ξ, hξ⟩ := nonempty_marginalSet (Y := U) (timeLebesgue T)
   exact ⟨⟨ξ, hξ⟩⟩
 
@@ -380,7 +377,7 @@ end RelaxedControlCompact
 
 /-- The set $\mathcal{A}[m_0] = \Lambda(\mathbb{R}^d, m_0, \mathcal{U})$ of minor-agent control
 distributions compatible with initial distribution $m_0 \in \mathcal{P}^p(\mathbb{R}^d)$. -/
-def MinorControlDistSet (T : ℝ) (p : ℝ≥0∞) (d : ℕ) (U : Type*)
+@[expose] def MinorControlDistSet (T : ℝ) (p : ℝ≥0∞) (d : ℕ) (U : Type*)
     [MeasurableSpace U]
     (m₀ : WassSpace p d) : Set (ProbabilityMeasure (StateSpace d × RelaxedControl T U)) :=
   {α : ProbabilityMeasure (StateSpace d × RelaxedControl T U) |
@@ -403,7 +400,7 @@ theorem mem_minorControlDistSet_iff {T : ℝ} {p : ℝ≥0∞} {d : ℕ} {U : Ty
   unfold MinorControlDistSet; rfl
 
 /-- A distribution $\alpha \in \mathcal{A}[m_0]$ of minor-agent relaxed controls. -/
-def MinorControlDist (T : ℝ) (p : ℝ≥0∞) (d : ℕ) (U : Type*)
+@[expose] def MinorControlDist (T : ℝ) (p : ℝ≥0∞) (d : ℕ) (U : Type*)
     [MeasurableSpace U]
     (m₀ : WassSpace p d) :=
   {α : ProbabilityMeasure (StateSpace d × RelaxedControl T U) //
@@ -416,7 +413,7 @@ variable {T : ℝ} {p : ℝ≥0∞} {d : ℕ} {U : Type*}
   {m₀ : WassSpace p d}
 
 /-- Underlying probability measure on $\mathbb{R}^d \times \mathcal{U}$. -/
-@[coe]
+@[expose, coe]
 def toProbabilityMeasure (α : MinorControlDist T p d U m₀) :
     ProbabilityMeasure (StateSpace d × RelaxedControl T U) := α.1
 
@@ -476,7 +473,7 @@ structure MinorDynamics (T : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (d d' : ℕ)
 
 /-- Combined minor-agent drift $f(t, x, m, y, u, v) = f_I(t, x, m, y, u) + f_{II}(t, x, m, y, v)$.
 -/
-def MinorDynamics.eval {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
+@[expose] def MinorDynamics.eval {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
     [TopologicalSpace U] [TopologicalSpace V] (f : MinorDynamics T p d d' U V)
     (t : TimeInterval T) (x : StateSpace d) (m : WassSpace p d) (y : StateSpace d')
     (u : U) (v : V) : StateSpace d :=
@@ -487,12 +484,12 @@ theorem MinorDynamics.eval_apply {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d 
     [TopologicalSpace U] [TopologicalSpace V] (f : MinorDynamics T p d d' U V)
     (t : TimeInterval T) (x : StateSpace d) (m : WassSpace p d) (y : StateSpace d')
     (u : U) (v : V) :
-    f.eval t x m y u v = f.fI t x m y u + f.fII t x m y v := by
-  unfold MinorDynamics.eval; rfl
+    f.eval t x m y u v = f.fI t x m y u + f.fII t x m y v :=
+  rfl
 
 /-- The class $\mathrm{SLLL}_0[A]$ of sublinear-growth, ball-locally Lipschitz minor-agent
 dynamics. -/
-def IsSLLL0 {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
+@[expose] def IsSLLL0 {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
     [TopologicalSpace U] [TopologicalSpace V] (A : ℝ) (f : MinorDynamics T p d d' U V) : Prop :=
   (∀ t x m y u v,
     ‖f.fI t x m y u‖ + ‖f.fII t x m y v‖ ≤ A * (1 + ‖x‖ + momentNorm p m + ‖y‖)) ∧
@@ -518,8 +515,8 @@ structure MajorDynamics (T : ℝ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (d d' : ℕ)
 
 /-- The class $\mathrm{SLLL}^0[A]$ of sublinear-growth, ball-locally Lipschitz major-agent
 dynamics. -/
-def IsSLLL0Major {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Type*} [TopologicalSpace V]
-    (A : ℝ) (g : MajorDynamics T p d d' V) : Prop :=
+@[expose] def IsSLLL0Major {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Type*}
+    [TopologicalSpace V] (A : ℝ) (g : MajorDynamics T p d d' V) : Prop :=
   (∀ t y m v, ‖g.g t y m v‖ ≤ A * (1 + ‖y‖ + momentNorm p m)) ∧
   (∀ c : ℝ, ∃ B' : ℝ, 0 ≤ B' ∧
     ∀ t y₁ y₂ m₁ m₂ v,
@@ -528,7 +525,7 @@ def IsSLLL0Major {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : T
 
 /-- Integral equation defining the minor-agent trajectory
 $x = \mathscr{T}_0[f, m, y, x_0, \xi, \zeta]$ on $[0, T]$. -/
-def IsMinorTraj {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
+@[expose] def IsMinorTraj {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
     [TopologicalSpace U] [TopologicalSpace V] [MeasurableSpace U] [MeasurableSpace V]
     (f : MinorDynamics T p d d' U V) (m : C(TimeInterval T, WassSpace p d))
     (y : CurveSpace T d') (x₀ : StateSpace d)
@@ -544,7 +541,7 @@ def IsMinorTraj {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : 
 
 /-- Integral equation defining the major-agent trajectory $y = \mathscr{T}^0[g, m, y_0, \zeta]$
 on $[0, T]$. -/
-def IsMajorTraj {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Type*}
+@[expose] def IsMajorTraj {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Type*}
     [TopologicalSpace V] [MeasurableSpace V]
     (g : MajorDynamics T p d d' V) (m : C(TimeInterval T, WassSpace p d))
     (y₀ : StateSpace d') (ζ : RelaxedControl T V) (y : CurveSpace T d') : Prop :=
@@ -558,7 +555,7 @@ def IsMajorTraj {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Ty
 $(f, g, m_0, y_0, \alpha, \zeta)$ if there exists $\chi \in \mathcal{P}^p(\Gamma)$ such that
 $y = \mathscr{T}^0[g, m, y_0, \zeta]$, $m(t) = e_t \sharp \chi$, and
 $\chi = \mathscr{T}_0[f, m, y, \cdot, \cdot, \zeta] \sharp \alpha$. -/
-def IsMotion {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
+@[expose] def IsMotion {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
     [TopologicalSpace U] [MeasurableSpace U]
     [TopologicalSpace V] [MeasurableSpace V]
     (f : MinorDynamics T p d d' U V) (g : MajorDynamics T p d d' V)
@@ -580,7 +577,7 @@ def IsMotion {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Typ
 /-- Extended restricted distance $\mathrm{dist}_c(f, f') \in [0, \infty]$ on
 $[0, T] \times \mathbb{R}^d \times \mathbb{B}_{p,c} \times \mathbb{B}^{d'}_c \times U \times V$
 (Definition 4.2). -/
-noncomputable def edistMinor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
+@[expose] noncomputable def edistMinor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {U V : Type*}
     [TopologicalSpace U] [TopologicalSpace V]
     (c : ℝ) (f f' : MinorDynamics T p d d' U V) : ℝ≥0∞ :=
   ⨆ (t : TimeInterval T) (x : StateSpace d)
@@ -592,7 +589,7 @@ noncomputable def edistMinor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' :
 /-- Extended restricted distance $\mathrm{dist}_c(g, g') \in [0, \infty]$ on
 $[0, T] \times \mathbb{B}^{d'}_c \times \mathbb{B}_{p,c} \times V$
 (Definition 4.2). -/
-noncomputable def edistMajor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Type*}
+@[expose] noncomputable def edistMajor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Type*}
     [TopologicalSpace V]
     (c : ℝ) (g g' : MajorDynamics T p d d' V) : ℝ≥0∞ :=
   ⨆ (t : TimeInterval T) (y : StateSpace d') (_ : y ∈ stateBall d' c)
@@ -600,21 +597,34 @@ noncomputable def edistMajor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' :
     ‖g.g t y m v - g'.g t y m v‖ₑ
 
 /-- Real-valued restricted distance $\mathrm{dist}_c(g, g')$. -/
-noncomputable def distMajor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Type*}
+@[expose] noncomputable def distMajor {T : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] {d d' : ℕ} {V : Type*}
     [TopologicalSpace V]
     (c : ℝ) (g g' : MajorDynamics T p d d' V) : ℝ :=
   (edistMajor c g g').toReal
 
 /-- Repaired growth function $\mathscr{G}(c_1, c_2, c_3) = (1 + c_1 + c_2) e^{3 c_3 T}$
-corresponding to equation `(5)`. -/
-def growthBound (c₁ c₂ c₃ T : ℝ) : ℝ :=
+corresponding to equation `(6)`. -/
+@[expose] def growthBound (c₁ c₂ c₃ T : ℝ) : ℝ :=
   (1 + c₁ + c₂) * Real.exp (3 * c₃ * T)
 
-/-- Original growth expression $(1 + c_1 + c_2) e^{2 c_3 T}$ from `(5)`,
+/-- Original growth expression $(1 + c_1 + c_2) e^{2 c_3 T}$ from `(6)`,
 retained for counterexamples demonstrating why exponent `2` is insufficient. -/
-def paperGrowthBound (c₁ c₂ c₃ T : ℝ) : ℝ :=
+@[expose] def paperGrowthBound (c₁ c₂ c₃ T : ℝ) : ℝ :=
   (1 + c₁ + c₂) * Real.exp (2 * c₃ * T)
 
 end DynamicsAndMotion
+
+attribute [nolint defsWithUnderscore] StateSpace TimeInterval CurveSpace WassSpace evalAt diracWass
+  momentNorm stateBall wassersteinBall MarginalSet timeLebesgue RelaxedControlSet RelaxedControl
+  RelaxedControl.toFiniteMeasure
+  RelaxedControl.instCoeOutFiniteMeasureProdElemRealTimeInterval
+  RelaxedControl.instTopologicalSpaceOfOpensMeasurableSpace
+  RelaxedControl.instMeasurableSpace
+  RelaxedControl.metricSpace instMetricSpaceRelaxedControl MinorControlDistSet MinorControlDist
+  MinorControlDist.toProbabilityMeasure
+  MinorControlDist.instCoeOutProbabilityMeasureProdStateSpaceRelaxedControl
+  MinorControlDist.prodDirac MinorDynamics.fI MinorDynamics.fII MinorDynamics.eval IsSLLL0
+  MajorDynamics.g IsSLLL0Major IsMinorTraj IsMajorTraj IsMotion edistMinor edistMajor distMajor
+  growthBound paperGrowthBound
 
 end Papers.arxiv_2212_05736

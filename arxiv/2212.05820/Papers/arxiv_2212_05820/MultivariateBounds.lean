@@ -44,7 +44,7 @@ See `Papers/arxiv_2212_05820/README.md` (`## Formalization Notes`) for the squar
 covariance entries in Eqs. (4)–(5) of Proposition 1's proof.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,6 +63,7 @@ theorem coord_abs_moment_sq_le {d : ℕ} {mP mQ : EuclideanSpace ℝ (Fin d)}
     (hmem : (P, Q) ∈ mvMomentPairSet mP covP mQ covQ) (k : Fin d) :
     (mP k - mQ k) ^ 2 ≤
       2 * probTvDist P Q * (covP k k + covQ k k + (mP k - mQ k) ^ 2 / 2) := by
+  rw [mem_mvMomentPairSet_iff] at hmem
   rcases hmem with ⟨hP_prob, hQ_prob, hP, hQ, hmP_eq, hmQ_eq, hcovP_eq, hcovQ_eq⟩
   let m := (1 / 2 : ℝ) • (mP + mQ)
   let e : EuclideanSpace ℝ (Fin d) ≃ᵐ EuclideanSpace ℝ (Fin d) :=
@@ -303,6 +304,7 @@ theorem proposition_1 {d : ℕ} {mP mQ : EuclideanSpace ℝ (Fin d)}
               ← Finset.sum_div]
             dsimp [S]
             ring
+    rw [mem_mvMomentPairSet_iff] at hmem
     rcases hmem with ⟨hPp, hQp, hPlp, hQlp, _, _, hcovP, hcovQ⟩
     have htrP : 0 ≤ Matrix.trace covP := by
       rw [← hcovP]; exact (TauCeti.posSemidef_covMatrix P hPlp).trace_nonneg
@@ -420,7 +422,7 @@ theorem prop1_proof_display_counterexample :
         norm_num
       linarith
   refine ⟨mP, mQ, cov, cov, P, Q,
-    ⟨hP_prob, hQ_prob, hP_lp, hQ_lp, hmP, hmQ, hcovP, hcovQ⟩, ?_⟩
+    mem_mvMomentPairSet_iff.mpr ⟨hP_prob, hQ_prob, hP_lp, hQ_lp, hmP, hmQ, hcovP, hcovQ⟩, ?_⟩
   rw [htv]
   simp [mP, mQ, cov]
   norm_num

@@ -30,7 +30,7 @@ Distance Given Means and Variances of Distributions"* (`arXiv:2212.05820v2`):
   `KKTSupportConds x' p' q' lam nu s`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -365,14 +365,16 @@ private lemma restricted_system_alpha_zero {m : ℕ} {x' p' q' : Fin m → ℝ}
             exact (mul_eq_zero.mp hm).resolve_right
               (pow_ne_zero 2 (sub_ne_zero.mpr (hx'_inj.ne hj2k)))
           have hlam0 : α 0 = 0 ∧ α 1 = 0 ∧ α 2 = 0 := by
-            have h1 : α 1 + 2 * α 2 * x' j = 0 := hd_lam
-            have h0 : α 0 + α 1 * x' j + α 2 * x' j ^ 2 = 0 := hv_lam
+            have h1 : α 1 + 2 * α 2 * x' j = 0 := by simpa [qPolyDeriv_apply, lam] using hd_lam
+            have h0 : α 0 + α 1 * x' j + α 2 * x' j ^ 2 = 0 := by
+              simpa [qPoly_apply, lam] using hv_lam
             have ha1 : α 1 = 0 := by rw [ha2] at h1; linarith
             have ha0 : α 0 = 0 := by rw [ha2, ha1] at h0; linarith
             exact ⟨ha0, ha1, ha2⟩
           have hnu0 : α 3 = 0 ∧ α 4 = 0 ∧ α 5 = 0 := by
-            have h1 : α 4 + 2 * α 5 * x' k = 0 := hd_nu
-            have h0 : α 3 + α 4 * x' k + α 5 * x' k ^ 2 = 0 := hv_nu
+            have h1 : α 4 + 2 * α 5 * x' k = 0 := by simpa [qPolyDeriv_apply, nu] using hd_nu
+            have h0 : α 3 + α 4 * x' k + α 5 * x' k ^ 2 = 0 := by
+              simpa [qPoly_apply, nu] using hv_nu
             have ha4 : α 4 = 0 := by rw [ha5] at h1; linarith
             have ha3 : α 3 = 0 := by rw [ha5, ha4] at h0; linarith
             exact ⟨ha3, ha4, ha5⟩
@@ -628,6 +630,7 @@ theorem extract_kkt_of_activeSupport_isLocalMinOn {m : ℕ} {mP σP mQ σQ : ℝ
       (activeMomentSimplex m mP σP mQ σQ) (x', p', q')) :
     ∃ (lam nu : Fin 3 → ℝ) (s : Fin m → ℝ), KKTSupportConds x' p' q' lam nu s := by
   classical
+  rw [mem_activeMomentSimplex_iff] at hfeas
   rcases hfeas with ⟨hp_nn, hp_sum, hq_nn, hq_sum, hmP, hsP, hmQ, hsQ⟩
   dsimp only at hp_nn hp_sum hq_nn hq_sum hmP hsP hmQ hsQ
   have hpq_ne : p' ≠ q' := fun heq ↦ hm_ne (by rw [← hmP, ← hmQ, heq])
@@ -824,6 +827,7 @@ theorem extract_kkt_of_activeSupport_isLocalMinOn {m : ℕ} {mP σP mQ σQ : ℝ
         · exact hineq_z (Sum.inr ⟨i, hp_pos, hqz.symm⟩)
       · exact (hpv i hq_pos).le
     have hunpack_feas : unpack z ∈ activeMomentSimplex m mP σP mQ σQ := by
+      rw [mem_activeMomentSimplex_iff]
       refine ⟨hu_nn_z, ?_, hv_nn_z, ?_, ?_, ?_, ?_, ?_⟩
       · have h := heq_z (Sum.inl 0); dsimp [P, eqFn, unpack] at h ⊢; linarith
       · have h := heq_z (Sum.inl 3); dsimp [P, eqFn, unpack] at h ⊢; linarith

@@ -14,6 +14,7 @@ public import Papers.arxiv_2209_11921.Solitons
 public import TauCeti.Geometry.Manifold.Riemannian.Hyperbolic.UpperHalfSpace.Curvature
 
 import Mathlib.Tactic.FinCases
+import TauCeti.Analysis.InnerProductSpace.KulkarniNomizu
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.VectorSpace
 
 /-!
@@ -31,7 +32,7 @@ the source statement discrepancies documented in `README.md#formalization-notes`
      Riemannian manifold with $\mathrm{Ric} = -2 g \ne 0$ satisfying equation (2.4) with nonzero
      constants $a_1 = -4$ and $a_2 = -1/4$, yet it is not an extended quasi-Einstein manifold.
 2. **Section 2.4 Parallel Generators (`main.tex:270–291`)**:
-   - `euclideanThree_parallelForm` and `euclideanThree_parallel_generators_not_ricciRecurrent`: on
+   - `euclideanThreeParallelForm` and `euclideanThree_parallel_generators_not_ricciRecurrent`: on
      Euclidean $3$-space $\mathbb{R}^3$, the standard coordinate basis fields $e_0, e_1, e_2$ are
      smooth, parallel, orthonormal unit fields with $B \ne D$ and satisfy
      `ExtendedQuasiEinsteinForm` with $a = b = c = 0$, yet $\mathrm{Ric} \equiv 0$, so
@@ -42,34 +43,50 @@ the source statement discrepancies documented in `README.md#formalization-notes`
    - `concurrent_coeff_denominator_counterexample`: exhibits $b = 2, \alpha = 1, c = 1, \beta = 1$,
      $\gamma = 1$ for which the repaired coefficient $(c \gamma)^2 / (b \alpha^2) = 1/2$ differs
      from the paper's $(c \gamma)^2 / (b \alpha)^2 = 1/4$.
-4. **Section 3.1 Proposition 3 Divergence Formula (`main.tex:445–453`)**:
+4. **Section 3.1 Proposition 3 and Theorem (`main.tex:445–473`)**:
    - `upperHalfSpace_three_dilation_isGeneralisedRicciSoliton` and
      `upperHalfSpace_three_divergence_counterexample`: on $H^3$ ($n = 3, r = -6$) equipped with the
      unit vertical dilation field $V(x, t) = (0, t)$ and $a = -2, b = c = 0$, $(g, V)$ is a
      generalised Ricci soliton with $(c_1, c_2, \lambda) = (-1, 1, 1)$ and $\mathrm{div}\,V = -2 =
      (n - 1) c_1 + (r - n a) c_2$, whereas the paper's formula gives $n (2 r - a) c_2 = -30 \ne -2$.
+   - `euclideanThree_parallelForm_generalisedRicciSoliton_and_isPhiRicciField`: witnesses both
+     branches of `quasiEinstein_or_steady_of_generalisedRicciSoliton_of_isPhiRicci` on
+     $\mathbb{R}^3$.
 5. **Section 3.2 Proposition 3 Constant (`main.tex:520–530`)**:
    - `riemannSoliton_mu_constant_counterexample`: for $n = 3$, $-1 / (n - 2) = -1 \ne 1/5 =
      -1 / (1 - 2n)$.
+   - `euclideanThree_parallelForm_isRiemannSoliton_and_isPhiRicciField`: on $\mathbb{R}^3$,
+     `euclideanThreeParallelForm.V` is a Riemann soliton ($\lambda = 0$) and a
+     $V(\mathrm{Ric})$-field for both $\mu = -(n - 2)^{-1}$ and $\mu = 0$ (with $c = 0$),
+     witnessing the $\mu = -(n - 2)^{-1}$ branch of the repaired Proposition 3 dichotomies.
+   - `h3EinsteinForm` and `upperHalfSpace_three_zero_isRiemannSoliton_and_isPhiRicciField`: on
+     hyperbolic $3$-space $H^3$ ($\mathrm{Ric} = -2g \ne 0$, $c = 0$), the zero field is a Riemann
+     soliton ($\lambda = -1$) and a $V(\mathrm{Ric})$-field with $\mu = 0 \ne -(n - 2)^{-1}$,
+     witnessing the Einstein / $c = 0$ branch of the unit-norm-free Proposition 3 dichotomies.
 
 ## Main declarations
 
 - `not_isExtendedQuasiEinstein_of_isEinsteinManifold`,
   `upperHalfSpace_three_satisfies_four_point_relation`,
   `upperHalfSpace_three_not_isExtendedQuasiEinstein`: Section 2.1 counterexample on $H^3$.
-- `euclideanThree_parallelForm`, `euclideanThree_parallel_generators_not_ricciRecurrent`:
+- `euclideanThreeParallelForm`, `euclideanThree_parallel_generators_not_ricciRecurrent`:
   Section 2.4 counterexample on $\mathbb{R}^3$.
 - `euclideanThree_not_isConcurrentField_of_norm_eq_one`,
   `concurrent_coeff_denominator_counterexample`: Section 2.5–2.6 counterexamples.
 - `upperHalfSpace_three_dilation_isGeneralisedRicciSoliton`,
-  `upperHalfSpace_three_divergence_counterexample`: Section 3.1 Proposition 3 counterexample on
-  $H^3$.
-- `riemannSoliton_mu_constant_counterexample`: Section 3.2 Proposition 3 arithmetic counterexample.
+  `upperHalfSpace_three_divergence_counterexample`,
+  `euclideanThree_parallelForm_generalisedRicciSoliton_and_isPhiRicciField`:
+  Section 3.1 counterexample on $H^3$ and joint non-vacuity witness on $\mathbb{R}^3$.
+- `riemannSoliton_mu_constant_counterexample`,
+  `euclideanThree_parallelForm_isRiemannSoliton_and_isPhiRicciField`,
+  `h3EinsteinForm`,
+  `upperHalfSpace_three_zero_isRiemannSoliton_and_isPhiRicciField`: Section 3.2 Proposition 3
+  arithmetic counterexample and joint non-vacuity witnesses.
 
 ## Source correspondence
 
 - `README.md#formalization-notes` and `main.tex` (Sections 2.1,
-  2.4, 2.5, 2.6, 3.1 Proposition 3, and 3.2 Proposition 3).
+  2.4, 2.5, 2.6, 3.1, and 3.2 Proposition 3).
 -/
 
 public section
@@ -100,16 +117,16 @@ theorem not_isExtendedQuasiEinstein_of_isEinsteinManifold
   exact h.c_ne_zero x h1
 
 /-- Horizontal coordinate space $\mathbb{R}^2$ for hyperbolic $3$-space $H^3$. -/
-abbrev H3Horiz := EuclideanSpace ℝ (Fin 2)
+@[nolint defsWithUnderscore] abbrev H3Horiz := EuclideanSpace ℝ (Fin 2)
 
 /-- Ambient model space $\mathbb{R}^2 \times \mathbb{R}$ for $H^3$. -/
-abbrev H3Model := WithLp 2 (H3Horiz × ℝ)
+@[nolint defsWithUnderscore] abbrev H3Model := WithLp 2 (H3Horiz × ℝ)
 
 /-- Model with corners on $H^3$. -/
-abbrev H3Chart := 𝓘(ℝ, H3Model)
+@[nolint defsWithUnderscore] abbrev H3Chart := 𝓘(ℝ, H3Model)
 
 /-- Upper half-space model of hyperbolic $3$-space $H^3$. -/
-abbrev H3Space := UpperHalfSpace H3Horiz
+@[nolint defsWithUnderscore] abbrev H3Space := UpperHalfSpace H3Horiz
 
 /-- Hyperbolic $3$-space $H^3 = \mathrm{UpperHalfSpace}(\mathbb{R}^2)$ has $\mathrm{Ric} = -2 g
 \ne 0$ and satisfies the four-point curvature relation (2.4) identically with nonzero constants
@@ -182,10 +199,10 @@ end Section2_1Counterexample
 section Section2_4To2_6Counterexamples
 
 /-- Standard $3$-dimensional Euclidean space $\mathbb{R}^3$. -/
-abbrev Euc3 := EuclideanSpace ℝ (Fin 3)
+@[nolint defsWithUnderscore] abbrev Euc3 := EuclideanSpace ℝ (Fin 3)
 
 /-- Model with corners on $\mathbb{R}^3$. -/
-abbrev Euc3Chart := 𝓘(ℝ, Euc3)
+@[nolint defsWithUnderscore] abbrev Euc3Chart := 𝓘(ℝ, Euc3)
 
 private def euc3BasisField (i : Fin 3) (x : Euc3) : TangentSpace Euc3Chart x :=
   (tangentSpaceCastModel Euc3Chart x).symm (EuclideanSpace.single i 1)
@@ -211,7 +228,8 @@ private theorem inner_euc3BasisField (i j : Fin 3) (x : Euc3) :
 
 /-- On Euclidean $3$-space $\mathbb{R}^3$, the standard coordinate basis fields $e_0, e_1, e_2$
 form a smooth `ExtendedQuasiEinsteinForm` with parallel generators and $a = b = c = 0$. -/
-def euclideanThree_parallelForm : ExtendedQuasiEinsteinForm Euc3Chart Euc3 where
+@[nolint defsWithUnderscore]
+def euclideanThreeParallelForm : ExtendedQuasiEinsteinForm Euc3Chart Euc3 where
   a := fun _ ↦ 0
   b := fun _ ↦ 0
   c := fun _ ↦ 0
@@ -232,23 +250,23 @@ def euclideanThree_parallelForm : ExtendedQuasiEinsteinForm Euc3Chart Euc3 where
     simp
 
 /-- **Section 2.4 Counterexample**: on $\mathbb{R}^3$, the generators $U = e_0, V = e_1, T = e_2$
-of `euclideanThree_parallelForm` are parallel with $B \ne D$, yet $\mathrm{Ric} \equiv 0$, so
+of `euclideanThreeParallelForm` are parallel with $B \ne D$, yet $\mathrm{Ric} \equiv 0$, so
 $\mathbb{R}^3$ is neither `IsRicciRecurrent` nor `IsExtendedQuasiEinstein`. -/
 theorem euclideanThree_parallel_generators_not_ricciRecurrent :
-    IsParallelField Euc3Chart Euc3 euclideanThree_parallelForm.U ∧
-    IsParallelField Euc3Chart Euc3 euclideanThree_parallelForm.V ∧
-    IsParallelField Euc3Chart Euc3 euclideanThree_parallelForm.T ∧
-    euclideanThree_parallelForm.B 0 ≠ euclideanThree_parallelForm.D 0 ∧
+    IsParallelField Euc3Chart Euc3 euclideanThreeParallelForm.U ∧
+    IsParallelField Euc3Chart Euc3 euclideanThreeParallelForm.V ∧
+    IsParallelField Euc3Chart Euc3 euclideanThreeParallelForm.T ∧
+    euclideanThreeParallelForm.B 0 ≠ euclideanThreeParallelForm.D 0 ∧
     ¬ IsRicciRecurrent Euc3Chart Euc3 ∧
     ¬ IsExtendedQuasiEinstein Euc3Chart Euc3 := by
   refine ⟨isParallelField_euc3BasisField 0, isParallelField_euc3BasisField 1,
     isParallelField_euc3BasisField 2, ?_, ?_, ?_⟩
   · intro hBD
     have hval := congrArg (fun (L : TangentSpace Euc3Chart (0 : Euc3) →L[ℝ] ℝ) ↦
-      L (euclideanThree_parallelForm.V 0)) hBD
+      L (euclideanThreeParallelForm.V 0)) hBD
     simp only [ExtendedQuasiEinsteinForm.B_apply, ExtendedQuasiEinsteinForm.D_apply] at hval
-    rw [euclideanThree_parallelForm.inner_V_V 0,
-      euclideanThree_parallelForm.inner_V_T 0] at hval
+    rw [euclideanThreeParallelForm.inner_V_V 0,
+      euclideanThreeParallelForm.inner_V_T 0] at hval
     norm_num at hval
   · rintro ⟨⟨x, hx⟩, _⟩
     exact hx (ricciTensor_leviCivitaConnection_model_space x)
@@ -283,6 +301,7 @@ end Section2_4To2_6Counterexamples
 section Section3Counterexamples
 
 /-- Unit vertical dilation field $V(x, t) = (0, t)$ on hyperbolic $3$-space $H^3$. -/
+@[nolint defsWithUnderscore]
 def h3DilationField (x : H3Space) : TangentSpace H3Chart x :=
   UpperHalfSpace.height x •
     UpperHalfSpace.constantField (WithLp.toLp 2 (0, (1 : ℝ))) x
@@ -440,6 +459,242 @@ theorem riemannSoliton_mu_constant_counterexample :
     (-(1 - 2 * n)⁻¹ = (1 / 5 : ℝ)) ∧
     (-(n - 2)⁻¹ ≠ -(1 - 2 * n)⁻¹) := by
   norm_num
+
+/-- **Section 3.2, Proposition 3 non-vacuity witness** on $\mathbb{R}^3$:
+`euclideanThreeParallelForm` has $c \equiv 0$, and its generator $V = e_1$ is a Riemann soliton
+($\lambda = 0$) and a $V(\mathrm{Ric})$-field for both $\mu = -(n - 2)^{-1}$ and $\mu = 0$,
+witnessing both branches of
+`ExtendedQuasiEinsteinForm.mu_eq_neg_inv_finrank_sub_two_of_isRiemannSoliton_of_isPhiRicci` as well
+as the $\mu = -(n - 2)^{-1}$ branch of
+`mu_eq_neg_inv_finrank_sub_two_or_isEinsteinAt_of_isRiemannSoliton_of_isPhiRicci`. -/
+theorem euclideanThree_parallelForm_isRiemannSoliton_and_isPhiRicciField :
+    IsRiemannSoliton Euc3Chart Euc3 euclideanThreeParallelForm.V 0 ∧
+    IsPhiRicciFieldWith Euc3Chart Euc3 euclideanThreeParallelForm.V
+      (-((Module.finrank ℝ Euc3 : ℝ) - 2)⁻¹) ∧
+    IsPhiRicciFieldWith Euc3Chart Euc3 euclideanThreeParallelForm.V 0 := by
+  have hL : ∀ (x : Euc3) (u v : TangentSpace Euc3Chart x),
+      lieDerivMetric Euc3Chart euclideanThreeParallelForm.V x u v = 0 := by
+    intro x u v
+    rw [lieDerivMetric_apply]
+    change inner ℝ ((leviCivitaConnection Euc3Chart Euc3) (euc3BasisField 1) x u) v +
+      inner ℝ u ((leviCivitaConnection Euc3Chart Euc3) (euc3BasisField 1) x v) = 0
+    rw [isParallelField_euc3BasisField 1 x u, isParallelField_euc3BasisField 1 x v,
+      inner_zero_left, inner_zero_right, add_zero]
+  have hsol : IsRiemannSoliton Euc3Chart Euc3 euclideanThreeParallelForm.V 0 := by
+    refine ⟨euclideanThreeParallelForm.smooth_V, fun x u v w z ↦ ?_⟩
+    have hRm : (leviCivitaConnection Euc3Chart Euc3).riemannCurvatureTensor x u v w z = 0 := by
+      have hct : (leviCivitaConnection Euc3Chart Euc3).curvatureTensor x = 0 :=
+        curvatureTensor_leviCivitaConnection_model_space x
+      rw [CovariantDerivative.riemannCurvatureTensor_apply, hct]
+      simp
+    have hKN : LinearMap.BilinForm.kulkarniNomizu
+        (lieDerivMetric Euc3Chart euclideanThreeParallelForm.V x).toBilinForm
+        (innerₗ (TangentSpace Euc3Chart x)) u v w z = 0 := by
+      rw [LinearMap.BilinForm.kulkarniNomizu_apply]
+      change lieDerivMetric Euc3Chart euclideanThreeParallelForm.V x u z * inner ℝ v w +
+          lieDerivMetric Euc3Chart euclideanThreeParallelForm.V x v w * inner ℝ u z -
+        lieDerivMetric Euc3Chart euclideanThreeParallelForm.V x u w * inner ℝ v z -
+        lieDerivMetric Euc3Chart euclideanThreeParallelForm.V x v z * inner ℝ u w = 0
+      rw [hL x u z, hL x v w, hL x u w, hL x v z]
+      ring
+    calc 2 * (leviCivitaConnection Euc3Chart Euc3).riemannCurvatureTensor x u v w z +
+          LinearMap.BilinForm.kulkarniNomizu
+            (lieDerivMetric Euc3Chart euclideanThreeParallelForm.V x).toBilinForm
+            (innerₗ (TangentSpace Euc3Chart x)) u v w z
+        = 2 * 0 + 0 := congrArg₂ (· + ·) (congrArg (2 * ·) hRm) hKN
+      _ = 0 * LinearMap.BilinForm.kulkarniNomizu (innerₗ (TangentSpace Euc3Chart x))
+            (innerₗ (TangentSpace Euc3Chart x)) u v w z := by ring
+  have hphi : ∀ μ : ℝ, IsPhiRicciFieldWith Euc3Chart Euc3 euclideanThreeParallelForm.V μ := by
+    intro μ
+    refine ⟨euclideanThreeParallelForm.smooth_V, fun x u ↦ ?_⟩
+    have hricciOp : ricciOperator Euc3Chart Euc3 x u = 0 := by
+      refine ext_inner_right ℝ fun v ↦ ?_
+      rw [inner_ricciOperator,
+        IsMetricCompatible.ricciTensor_comm (leviCivitaConnection Euc3Chart Euc3)
+          (isMetricCompatible_leviCivitaConnection (I := Euc3Chart) (M := Euc3))
+          (torsion_leviCivitaConnection_eq_zero (I := Euc3Chart) (M := Euc3)) x u v,
+        ricciTensor_leviCivitaConnection_model_space]
+      simp
+    change (leviCivitaConnection Euc3Chart Euc3) (euc3BasisField 1) x u =
+      μ • ricciOperator Euc3Chart Euc3 x u
+    rw [isParallelField_euc3BasisField 1 x u, hricciOp, smul_zero]
+  exact ⟨hsol, hphi _, hphi 0⟩
+
+/-- **Section 3.2, Proposition 3 Einstein-branch witness** on $H^3$: the zero vector field $V_0 = 0$
+on hyperbolic $3$-space $H^3$ (which is Einstein with $\mathrm{Ric} = -2g \ne 0$) is a Riemann
+soliton ($\lambda = -1$) and a $V(\mathrm{Ric})$-field with $\mu = 0 \ne -(n - 2)^{-1}$, witnessing
+the Einstein branch of
+`mu_eq_neg_inv_finrank_sub_two_or_isEinsteinAt_of_isRiemannSoliton_of_isPhiRicci`. -/
+theorem upperHalfSpace_three_zero_isRiemannSoliton_and_isPhiRicciField :
+    let V₀ : Π x : H3Space, TangentSpace H3Chart x := 0
+    IsRiemannSoliton H3Chart H3Space V₀ (-1) ∧
+    IsPhiRicciFieldWith H3Chart H3Space V₀ 0 ∧
+    (∀ x : H3Space, (leviCivitaConnection H3Chart H3Space).IsEinsteinAt x) ∧
+    (0 : ℝ) ≠ -((Module.finrank ℝ H3Model : ℝ) - 2)⁻¹ := by
+  intro V₀
+  have hV₀smooth : ContMDiff H3Chart H3Chart.tangent ∞
+      (fun y : H3Space ↦ (⟨y, V₀ y⟩ : TangentBundle H3Chart H3Space)) :=
+    contMDiff_zeroSection ℝ (fun y : H3Space ↦ TangentSpace H3Chart y)
+  have hcov0 : ∀ (x : H3Space) (u : TangentSpace H3Chart x),
+      (leviCivitaConnection H3Chart H3Space) V₀ x u = 0 := by
+    intro x u
+    have hs : MDifferentiableAt H3Chart H3Chart.tangent
+        (fun y : H3Space ↦ (⟨y, V₀ y⟩ : TangentBundle H3Chart H3Space)) x :=
+      (hV₀smooth x).mdifferentiableAt (by simp)
+    have hadd := (leviCivitaConnection H3Chart H3Space).isCovariantDerivativeOnUniv.add
+      (σ := V₀) (σ' := V₀) hs hs trivial
+    have hsum : V₀ + V₀ = V₀ := add_zero V₀
+    rw [hsum] at hadd
+    have hpt : (leviCivitaConnection H3Chart H3Space) V₀ x u +
+        (leviCivitaConnection H3Chart H3Space) V₀ x u =
+        (leviCivitaConnection H3Chart H3Space) V₀ x u + 0 := by
+      simpa only [add_apply, add_zero] using congrArg (fun L ↦ L u) hadd.symm
+    exact add_left_cancel hpt
+  have hsol : IsRiemannSoliton H3Chart H3Space V₀ (-1) := by
+    refine ⟨hV₀smooth, fun x u v w z ↦ ?_⟩
+    have hLB (a b : TangentSpace H3Chart x) :
+        lieDerivMetric H3Chart V₀ x a b = 0 := by
+      rw [lieDerivMetric_apply, hcov0 x a, hcov0 x b, inner_zero_left, inner_zero_right, add_zero]
+    have hRm : (leviCivitaConnection H3Chart H3Space).riemannCurvatureTensor x u v w z =
+        -(inner ℝ v w * inner ℝ u z - inner ℝ u w * inner ℝ v z) := by
+      have hct : (leviCivitaConnection H3Chart H3Space).curvatureTensor x u v w =
+          (-1 : ℝ) • (inner ℝ v w • u - inner ℝ u w • v) :=
+        UpperHalfSpace.curvatureTensor_eq x u v w
+      rw [CovariantDerivative.riemannCurvatureTensor_apply, hct,
+        real_inner_smul_left, inner_sub_left, real_inner_smul_left, real_inner_smul_left]
+      ring
+    have hKN : LinearMap.BilinForm.kulkarniNomizu (lieDerivMetric H3Chart V₀ x).toBilinForm
+        (innerₗ (TangentSpace H3Chart x)) u v w z = 0 := by
+      rw [LinearMap.BilinForm.kulkarniNomizu_apply]
+      change lieDerivMetric H3Chart V₀ x u z * inner ℝ v w +
+          lieDerivMetric H3Chart V₀ x v w * inner ℝ u z -
+        lieDerivMetric H3Chart V₀ x u w * inner ℝ v z -
+        lieDerivMetric H3Chart V₀ x v z * inner ℝ u w = 0
+      rw [hLB u z, hLB v w, hLB u w, hLB v z]
+      ring
+    have hGG : LinearMap.BilinForm.kulkarniNomizu (innerₗ (TangentSpace H3Chart x))
+        (innerₗ (TangentSpace H3Chart x)) u v w z =
+        2 * (inner ℝ u z * inner ℝ v w - inner ℝ u w * inner ℝ v z) := by
+      simp only [LinearMap.BilinForm.kulkarniNomizu_apply, innerₗ_apply_apply]
+      ring
+    calc 2 * (leviCivitaConnection H3Chart H3Space).riemannCurvatureTensor x u v w z +
+          LinearMap.BilinForm.kulkarniNomizu (lieDerivMetric H3Chart V₀ x).toBilinForm
+            (innerₗ (TangentSpace H3Chart x)) u v w z
+        = 2 * -(inner ℝ v w * inner ℝ u z - inner ℝ u w * inner ℝ v z) + 0 :=
+          congrArg₂ (· + ·) (congrArg (2 * ·) hRm) hKN
+      _ = (-1) * (2 * (inner ℝ u z * inner ℝ v w - inner ℝ u w * inner ℝ v z)) := by ring
+      _ = (-1) * LinearMap.BilinForm.kulkarniNomizu (innerₗ (TangentSpace H3Chart x))
+            (innerₗ (TangentSpace H3Chart x)) u v w z := (congrArg ((-1) * ·) hGG).symm
+  have hphi : IsPhiRicciFieldWith H3Chart H3Space V₀ 0 := by
+    refine ⟨hV₀smooth, fun x u ↦ ?_⟩
+    rw [hcov0 x u, zero_smul]
+  have hE : ∀ x : H3Space, (leviCivitaConnection H3Chart H3Space).IsEinsteinAt x := by
+    intro x
+    have hdim : 1 ≤ Module.finrank ℝ (TangentSpace H3Chart x) := by
+      rw [(tangentSpaceCastModel H3Chart x).toLinearEquiv.finrank_eq,
+        (WithLp.linearEquiv 2 ℝ (H3Horiz × ℝ)).finrank_eq,
+        Module.finrank_prod, Module.finrank_self, finrank_euclideanSpace_fin]
+      norm_num
+    rw [(leviCivitaConnection H3Chart H3Space).isEinsteinAt_iff_exists_ricciTensor_eq_smul x hdim]
+    refine ⟨-2, ?_⟩
+    ext u v
+    have hfin : (Module.finrank ℝ H3Horiz : ℝ) = 2 := by simp [H3Horiz]
+    rw [UpperHalfSpace.ricciTensor_eq, hfin]
+    simp
+  have hne : (0 : ℝ) ≠ -((Module.finrank ℝ H3Model : ℝ) - 2)⁻¹ := by
+    have hfin : Module.finrank ℝ H3Model = 3 := by
+      rw [(WithLp.linearEquiv 2 ℝ (H3Horiz × ℝ)).finrank_eq, Module.finrank_prod,
+        Module.finrank_self, finrank_euclideanSpace_fin]
+    rw [hfin]
+    norm_num
+  exact ⟨hsol, hphi, hE, hne⟩
+
+/-- **Section 3.1, Theorem non-vacuity witness** on $\mathbb{R}^3$: `euclideanThreeParallelForm.V`
+is a generalised Ricci soliton for both $(c_1, c_2, \lambda) = (0, 0, 0)$ and $(0, 1, 0)$ and a
+$V(\mathrm{Ric})$-field with $\mu = 1$, witnessing both branches of
+`quasiEinstein_or_steady_of_generalisedRicciSoliton_of_isPhiRicci` without mutual overlap. -/
+theorem euclideanThree_parallelForm_generalisedRicciSoliton_and_isPhiRicciField :
+    IsGeneralisedRicciSoliton Euc3Chart Euc3 euclideanThreeParallelForm.V 0 0 0 ∧
+    IsGeneralisedRicciSoliton Euc3Chart Euc3 euclideanThreeParallelForm.V 0 1 0 ∧
+    IsPhiRicciFieldWith Euc3Chart Euc3 euclideanThreeParallelForm.V 1 := by
+  have hne : ∃ x : Euc3, euclideanThreeParallelForm.V x ≠ 0 := by
+    refine ⟨0, fun h0 ↦ ?_⟩
+    have h1 := euclideanThreeParallelForm.inner_V_V 0
+    rw [h0, inner_zero_left] at h1
+    norm_num at h1
+  have hL : ∀ (x : Euc3) (u v : TangentSpace Euc3Chart x),
+      lieDerivMetric Euc3Chart euclideanThreeParallelForm.V x u v = 0 := by
+    intro x u v
+    rw [lieDerivMetric_apply]
+    change inner ℝ ((leviCivitaConnection Euc3Chart Euc3) (euc3BasisField 1) x u) v +
+      inner ℝ u ((leviCivitaConnection Euc3Chart Euc3) (euc3BasisField 1) x v) = 0
+    rw [isParallelField_euc3BasisField 1 x u, isParallelField_euc3BasisField 1 x v,
+      inner_zero_left, inner_zero_right, add_zero]
+  have hsol0 : IsGeneralisedRicciSoliton Euc3Chart Euc3 euclideanThreeParallelForm.V 0 0 0 := by
+    refine ⟨euclideanThreeParallelForm.smooth_V, hne, fun x u v ↦ ?_⟩
+    rw [hL x u v, ricciTensor_leviCivitaConnection_model_space]
+    simp
+  have hsol1 : IsGeneralisedRicciSoliton Euc3Chart Euc3 euclideanThreeParallelForm.V 0 1 0 := by
+    refine ⟨euclideanThreeParallelForm.smooth_V, hne, fun x u v ↦ ?_⟩
+    rw [hL x u v, ricciTensor_leviCivitaConnection_model_space]
+    simp
+  exact ⟨hsol0, hsol1,
+    ⟨euclideanThree_parallelForm_isRiemannSoliton_and_isPhiRicciField.2.1.1, fun x u ↦ by
+      have hpar := isParallelField_euc3BasisField 1 x u
+      have hricOp : ricciOperator Euc3Chart Euc3 x u = 0 := by
+        refine ext_inner_right ℝ fun v ↦ ?_
+        rw [inner_ricciOperator,
+          IsMetricCompatible.ricciTensor_comm (leviCivitaConnection Euc3Chart Euc3)
+            (isMetricCompatible_leviCivitaConnection (I := Euc3Chart) (M := Euc3))
+            (torsion_leviCivitaConnection_eq_zero (I := Euc3Chart) (M := Euc3)) x u v,
+          ricciTensor_leviCivitaConnection_model_space]
+        simp
+      change (leviCivitaConnection Euc3Chart Euc3) (euc3BasisField 1) x u =
+        (1 : ℝ) • ricciOperator Euc3Chart Euc3 x u
+      rw [hpar, hricOp, smul_zero]⟩⟩
+
+private def h3ConstantFrame (v : H3Model) (x : H3Space) : TangentSpace H3Chart x :=
+  UpperHalfSpace.height x • UpperHalfSpace.constantField v x
+
+private theorem contMDiff_h3ConstantFrame (v : H3Model) :
+    ContMDiff H3Chart H3Chart.tangent ∞
+      (fun x : H3Space ↦ (⟨x, h3ConstantFrame v x⟩ : TangentBundle H3Chart H3Space)) :=
+  contMDiff_height.smul_section (UpperHalfSpace.contMDiff_constantField v)
+
+private theorem inner_h3ConstantFrame (v w : H3Model) (x : H3Space) :
+    inner ℝ (h3ConstantFrame v x) (h3ConstantFrame w x) = inner ℝ v w := by
+  have hpos : UpperHalfSpace.height x ≠ 0 := (UpperHalfSpace.height_pos x).ne'
+  rw [h3ConstantFrame, h3ConstantFrame, UpperHalfSpace.inner_def]
+  simp only [UpperHalfSpace.constantField_apply, map_smul, ContinuousLinearEquiv.apply_symm_apply,
+    real_inner_smul_left, real_inner_smul_right]
+  field_simp [hpos]
+
+/-- On hyperbolic $3$-space $H^3$ ($\mathrm{Ric} = -2g$), the global orthonormal frame fields
+$(t \partial_{x_0}, t \partial_{x_1}, t \partial_t)$ form a smooth `ExtendedQuasiEinsteinForm`
+with $a = -2, b = 0, c = 0$, witnessing the $c(x) = 0$ ($\mu \ne -(n - 2)^{-1}$) branch of
+`ExtendedQuasiEinsteinForm.mu_eq_neg_inv_finrank_sub_two_of_isRiemannSoliton_of_isPhiRicci`
+alongside `upperHalfSpace_three_zero_isRiemannSoliton_and_isPhiRicciField`. -/
+@[nolint defsWithUnderscore]
+def h3EinsteinForm : ExtendedQuasiEinsteinForm H3Chart H3Space where
+  a := fun _ ↦ -2
+  b := fun _ ↦ 0
+  c := fun _ ↦ 0
+  U := h3ConstantFrame (WithLp.toLp 2 (EuclideanSpace.single 0 1, 0))
+  V := h3ConstantFrame (WithLp.toLp 2 (EuclideanSpace.single 1 1, 0))
+  T := h3ConstantFrame (WithLp.toLp 2 (0, 1))
+  smooth_U := contMDiff_h3ConstantFrame _
+  smooth_V := contMDiff_h3ConstantFrame _
+  smooth_T := contMDiff_h3ConstantFrame _
+  inner_U_U x := by rw [inner_h3ConstantFrame]; simp
+  inner_V_V x := by rw [inner_h3ConstantFrame]; simp
+  inner_T_T x := by rw [inner_h3ConstantFrame]; simp
+  inner_U_V x := by rw [inner_h3ConstantFrame]; simp [EuclideanSpace.inner_single_left]
+  inner_U_T x := by rw [inner_h3ConstantFrame]; simp
+  inner_V_T x := by rw [inner_h3ConstantFrame]; simp
+  ricci_eq x u v := by
+    have hfin : (Module.finrank ℝ H3Horiz : ℝ) = 2 := by simp [H3Horiz]
+    rw [UpperHalfSpace.ricciTensor_eq, hfin]
+    ring
 
 end Section3Counterexamples
 

@@ -69,7 +69,8 @@ private lemma exists_pnat_ps_color (c : ℕ+ → Fin 2) :
       ⋃ col ∈ (Finset.univ : Finset (Fin 2)),
         {a : PolySpace 0 | c (polySpaceZeroEquiv.symm a) = col} :=
     fun a _ ↦ Set.mem_iUnion₂.mpr ⟨c (polySpaceZeroEquiv.symm a), Finset.mem_univ _, rfl⟩
-  obtain ⟨col, _, hcol⟩ := lemma_tech Set.isAddCentralSet_univ.isAddPiecewiseSyndeticSet hcov
+  obtain ⟨col, _, hcol⟩ :=
+    lemma_tech PaperLib.Set.isAddCentralSet_univ.isAddPiecewiseSyndeticSet hcov
   exact ⟨col, by rwa [Set.univ_inter] at hcol⟩
 
 private lemma poly0_mul_add (a b c : PolySpace 0) : a * (b + c) = a * b + a * c := by
@@ -106,7 +107,7 @@ private lemma schurPolyFamily_ramsey : IsFinsetRamseyOn schurPolyFamily := by
   have hmul : t 0 * t 1 = t 2 := by
     apply Subtype.ext
     apply ambientToFrac_injective 1
-    have hi := (RadoSystem.geomTuplePred_iff schurRado).mp ht 0
+    have hi := ((RadoSystem.geomTuplePred_iff schurRado).mp ht).2 0
     have hmul_eq : (∏ j : Fin 3, (ambientToFrac 1 (t j).1) ^ schurRado.mat 0 j) =
         (ambientToFrac 1 (t 0).1) * (ambientToFrac 1 (t 1).1) *
           (ambientToFrac 1 (t 2).1)⁻¹ := by
@@ -605,7 +606,7 @@ theorem mor (F : Finset ℕ+) {r : ℕ} (hr : 1 ≤ r) (c : PolySpace 1 → Fin 
     { ramsey_succ := fun m _ _ c' ↦
         ⟨fun _ ↦ varXPos m, Set.mem_univ _, c' (varXPos m), fun _ ↦ rfl⟩
       mul_mem := fun _ _ _ _ _ ↦ Set.mem_univ _
-      eval_mem := fun _ _ _ _ _ _ ↦ Set.mem_univ _ }
+      eval_mem := fun _ _ _ _ _ _ _ ↦ Set.mem_univ _ }
   let P : Finset (PolySpace 2) := F.image fun (f : ℕ+) ↦
     smulFracPos (((f : ℕ) : PolyFrac 1)⁻¹) (isPosFrac_natCast 1 f).inv (varXPos 1)
   obtain ⟨X, b, col, evP, hX, _, _, hXbc, hEv, hAdd⟩ := geo_proof hℬ P hr c

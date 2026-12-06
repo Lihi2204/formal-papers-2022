@@ -15,9 +15,11 @@ module
    authors is implied. See README.md.
 -/
 
+import Papers.arxiv_2202_00281.KazdanWarnerSmooth
 public import Papers.arxiv_2202_00281.PsiMap
 
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
@@ -26,9 +28,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 Formalizes Section 4 of Urs Frauenfelder, *"The Gradient flow equation of Rabinowitz action
 functional in a symplectization"* (`arXiv:2202.00281`, lines 494–567):
 
-1. **Lagrange multiplier formula (`Lemma 4.1`, )**:
+1. **Lagrange multiplier formula (`Lemma 5`)**:
    `lagrangeMultiplier_eq_area` proving `τ(s) = ∫₀¹ v_s^* λ` for every solution `(v, τ)` of
-   .
+   equation `(4)`.
 2. **Area slope `b_v(s) = ∂_s ∫₀¹ v_s^* λ` and `L¹`-energy identity**:
    `areaSlope`, `areaSlope_eq_sliceEnergy`, `areaSlope_nonneg`, `contDiff_areaSlope`,
    `integrable_areaSlope`, and `integral_areaSlope_eq_energy` (`‖b_v‖_{L¹} = E(v)`).
@@ -49,21 +51,22 @@ functional in a symplectization"* (`arXiv:2202.00281`, lines 494–567):
 
 ## Source correspondence
 
-* Section 4 (`arXiv:2202.00281`, lines 494–567, `Lemma 4.1` , ):
+* Section 4 (`arXiv:2202.00281`, lines 494–567, `Lemma 5`):
   `lagrangeMultiplier_eq_area`, `areaSlope`, `integral_areaSlope_eq_energy`, `phiMap`.
 
 ## Formalization Notes
 
-* Section 3 (lines 306–307, 354–355) asserts smoothness and `b_v ∈ L¹(ℝ)` imply `b_v ∈ L²(ℝ)`.
-  On unbounded `ℝ`, `phiRadius` and `phiMap` take `hb2 : MemLp (areaSlope I α v.v) 2 volume`
-  explicitly; see `README.md#formalization-notes`.
+* While `W^{2,2}(ℝ)` regularity of `ρ_v` in Section 3 requires `b_v ∈ L²(ℝ)`, `phiRadius` and
+  `phiMap : ℳ₂ → ℳ₁` are constructed unconditionally on all of `ℳ₂` via the unique smooth
+  `H¹(ℝ) ∩ C_0(ℝ)` Kazdan–Warner solution (`existsUnique_kazdanWarner_smooth`); see
+  `README.md#formalization-notes`.
 -/
 
 public section
 
 noncomputable section
 
-open Filter Manifold MeasureTheory RealLineElliptic Set TauCeti intervalIntegral
+open Filter Manifold MeasureTheory Set TauCeti intervalIntegral
 open scoped ContDiff ENNReal Interval Manifold NNReal Topology
 
 namespace Papers.arxiv_2202_00281
@@ -202,7 +205,7 @@ private lemma integral_eval₂_symplectizationHamField_eq_zero_of_meanZero [Fini
 
 end Helpers
 
-/-! ### Lemma 4.1: Lagrange multiplier equals area -/
+/-! ### Lemma 5: Lagrange multiplier equals area -/
 
 section AreaAndSlope
 
@@ -233,8 +236,8 @@ theorem eval₂_symplectizationOmega_liouvilleTangent_right (α : SmoothForm I M
   rw [h1, h2]
   ring
 
-/-- **Lemma 4.1**: for every solution `(v, τ)` of the constrained area gradient
-flow equation , the Lagrange multiplier equals the symplectic area
+/-- **Lemma 5**: for every solution `(v, τ)` of the constrained area gradient
+flow equation `(4)`, the Lagrange multiplier equals the symplectic area
 `τ(s) = ∫₀¹ v_s^* λ` for all `s ∈ ℝ`. -/
 theorem lagrangeMultiplier_eq_area
     {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
@@ -348,7 +351,7 @@ theorem contDiff_areaSlope (α : SmoothForm I M ℝ 1)
   rw [heq]
   exact (contDiff_eval₂_ds_dt v (symplectizationOmega I α)).parametric_intervalIntegral
 
-/-- Along any solution `(v, τ)` of , `b_v(s) = ∫₀¹ ω(∂_s v, J_t ∂_s v) dt`. -/
+/-- Along any solution `(v, τ)` of equation `(4)`, `b_v(s) = ∫₀¹ ω(∂_s v, J_t ∂_s v) dt`. -/
 theorem areaSlope_eq_sliceEnergy
     {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
@@ -406,7 +409,7 @@ theorem areaSlope_eq_sliceEnergy
     integral_eval₂_symplectizationHamField_eq_zero_of_meanZero hα hsol.mean_zero s,
     mul_zero, add_zero]
 
-/-- Nonnegativity `b_v(s) ≥ 0` for every solution `(v, τ)` of . -/
+/-- Nonnegativity `b_v(s) ≥ 0` for every solution `(v, τ)` of equation `(4)`. -/
 theorem areaSlope_nonneg
     {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
@@ -455,128 +458,118 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 
 variable (I) in
-/-- Unique `W^{2,2}(ℝ)` solution `ρ_v` of the Kazdan–Warner ODE :
+/-- Unique smooth `C_0(ℝ)` solution `ρ_v` of the Kazdan–Warner ODE
 `∂_s^2 ρ_v = 1 - e^{-ρ_v} - b_v` (`ρ_v ≥ 0`). -/
 def phiRadius (α : SmoothForm I M ℝ 1) (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) : ℝ → ℝ :=
-  h2ContCLM (Classical.choose (existsUnique_kazdanWarner
+    (v : ModuliSpace2 I α J) : ℝ → ℝ :=
+  Classical.choose (existsUnique_kazdanWarner_smooth
     (contDiff_areaSlope α v.v)
     (areaSlope_nonneg hα hJ v.isSol)
-    (integrable_areaSlope hα hJ v.isSol v.finiteEnergy)
-    hb2).exists)
+    (integrable_areaSlope hα hJ v.isSol v.finiteEnergy)).exists
 
 private lemma phiRadius_spec {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) :
-    IsKazdanWarnerSol (areaSlope I α v.v) (Classical.choose (existsUnique_kazdanWarner
-      (contDiff_areaSlope α v.v)
-      (areaSlope_nonneg hα hJ v.isSol)
-      (integrable_areaSlope hα hJ v.isSol v.finiteEnergy)
-      hb2).exists) ∧
-    ∀ s : ℝ, 0 ≤ h2ContCLM (Classical.choose (existsUnique_kazdanWarner
-      (contDiff_areaSlope α v.v)
-      (areaSlope_nonneg hα hJ v.isSol)
-      (integrable_areaSlope hα hJ v.isSol v.finiteEnergy)
-      hb2).exists) s :=
-  Classical.choose_spec (existsUnique_kazdanWarner
+    (v : ModuliSpace2 I α J) :
+    ContDiff ℝ ∞ (phiRadius I α hα hJ v) ∧
+      (∀ s : ℝ, iteratedDeriv 2 (phiRadius I α hα hJ v) s =
+        1 - Real.exp (-phiRadius I α hα hJ v s) - areaSlope I α v.v s) ∧
+      Tendsto (phiRadius I α hα hJ v) atTop (𝓝 0) ∧
+      Tendsto (phiRadius I α hα hJ v) atBot (𝓝 0) :=
+  Classical.choose_spec (existsUnique_kazdanWarner_smooth
     (contDiff_areaSlope α v.v)
     (areaSlope_nonneg hα hJ v.isSol)
-    (integrable_areaSlope hα hJ v.isSol v.finiteEnergy)
-    hb2).exists
+    (integrable_areaSlope hα hJ v.isSol v.finiteEnergy)).exists
 
 variable (I) in
 theorem contDiff_phiRadius (α : SmoothForm I M ℝ 1) (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) :
-    ContDiff ℝ ∞ (phiRadius I α hα hJ v hb2) := by
-  rw [phiRadius]
-  exact contDiff_h2ContCLM_of_isKazdanWarnerSol (contDiff_areaSlope α v.v)
-    (phiRadius_spec hα hJ v hb2).1
+    (v : ModuliSpace2 I α J) :
+    ContDiff ℝ ∞ (phiRadius I α hα hJ v) :=
+  (phiRadius_spec hα hJ v).1
 
 theorem iteratedDeriv_two_phiRadius {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) (s : ℝ) :
-    iteratedDeriv 2 (phiRadius I α hα hJ v hb2) s =
-      1 - Real.exp (-phiRadius I α hα hJ v hb2 s) - areaSlope I α v.v s := by
-  rw [phiRadius]
-  exact (phiRadius_spec hα hJ v hb2).1.iteratedDeriv_two s
-
-theorem phiRadius_nonneg {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
-    {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
-    (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) (s : ℝ) :
-    0 ≤ phiRadius I α hα hJ v hb2 s := by
-  rw [phiRadius]
-  exact (phiRadius_spec hα hJ v hb2).2 s
+    (v : ModuliSpace2 I α J) (s : ℝ) :
+    iteratedDeriv 2 (phiRadius I α hα hJ v) s =
+      1 - Real.exp (-phiRadius I α hα hJ v s) - areaSlope I α v.v s :=
+  (phiRadius_spec hα hJ v).2.1 s
 
 theorem tendsto_phiRadius_atTop {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) :
-    Tendsto (phiRadius I α hα hJ v hb2) atTop (𝓝 0) :=
-  tendsto_h2ContCLM_atTop _
+    (v : ModuliSpace2 I α J) :
+    Tendsto (phiRadius I α hα hJ v) atTop (𝓝 0) :=
+  (phiRadius_spec hα hJ v).2.2.1
 
 theorem tendsto_phiRadius_atBot {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) :
-    Tendsto (phiRadius I α hα hJ v hb2) atBot (𝓝 0) :=
-  tendsto_h2ContCLM_atBot _
+    (v : ModuliSpace2 I α J) :
+    Tendsto (phiRadius I α hα hJ v) atBot (𝓝 0) :=
+  (phiRadius_spec hα hJ v).2.2.2
+
+theorem phiRadius_nonneg {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
+    {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
+    (hJ : IsSFTLikeFamily I α hα J)
+    (v : ModuliSpace2 I α J) (s : ℝ) :
+    0 ≤ phiRadius I α hα hJ v s :=
+  kazdanWarner_smooth_nonneg (areaSlope_nonneg hα hJ v.isSol)
+    ((contDiff_phiRadius I α hα hJ v).of_le (by norm_num))
+    (iteratedDeriv_two_phiRadius hα hJ v)
+    (tendsto_phiRadius_atTop hα hJ v)
+    (tendsto_phiRadius_atBot hα hJ v) s
 
 variable (I) in
 /-- Cylinder component `u_v = (-ρ_v)_* v` of `Φ(v)`. -/
 def phiCylinder (α : SmoothForm I M ℝ 1) (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) :
+    (v : ModuliSpace2 I α J) :
     SmoothCylinder (𝓘(ℝ).prod I) (ℝ × M) :=
-  rShiftCylinder I (fun s ↦ -phiRadius I α hα hJ v hb2 s)
-    (contDiff_phiRadius I α hα hJ v hb2).neg v.v
+  rShiftCylinder I (fun s ↦ -phiRadius I α hα hJ v s)
+    (contDiff_phiRadius I α hα hJ v).neg v.v
 
 /-- Definitional expansion of `phiCylinder`. -/
 theorem phiCylinder_def (α : SmoothForm I M ℝ 1) (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) :
-    phiCylinder I α hα hJ v hb2 =
-      rShiftCylinder I (fun s ↦ -phiRadius I α hα hJ v hb2 s)
-        (contDiff_phiRadius I α hα hJ v hb2).neg v.v :=
-  (rfl)
+    (v : ModuliSpace2 I α J) :
+    phiCylinder I α hα hJ v =
+      rShiftCylinder I (fun s ↦ -phiRadius I α hα hJ v s)
+        (contDiff_phiRadius I α hα hJ v).neg v.v := by rfl
 
 variable (I) in
 /-- Lagrange multiplier `∫₀¹ v_s^* λ + ∂_s ρ_v` of `Φ(v)`. -/
 def phiMultiplier (α : SmoothForm I M ℝ 1) (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) (s : ℝ) : ℝ :=
+    (v : ModuliSpace2 I α J) (s : ℝ) : ℝ :=
   (v.v.slice s).pullbackIntegral α.symplectization +
-    deriv (phiRadius I α hα hJ v hb2) s
+    deriv (phiRadius I α hα hJ v) s
 
 /-- Definitional expansion of `phiMultiplier`. -/
 theorem phiMultiplier_def (α : SmoothForm I M ℝ 1) (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) (s : ℝ) :
-    phiMultiplier I α hα hJ v hb2 s =
+    (v : ModuliSpace2 I α J) (s : ℝ) :
+    phiMultiplier I α hα hJ v s =
       (v.v.slice s).pullbackIntegral α.symplectization +
-        deriv (phiRadius I α hα hJ v hb2) s :=
-  (rfl)
+        deriv (phiRadius I α hα hJ v) s := by rfl
 
-/-- `(phiCylinder ..., phiMultiplier ...)` solves the Rabinowitz gradient flow equation
-. -/
+/-- `(phiCylinder ..., phiMultiplier ...)` solves the Rabinowitz gradient flow equation `(3)`. -/
 theorem isRabinowitzFlowSol_phiMap {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) :
+    (v : ModuliSpace2 I α J) :
     IsRabinowitzFlowSol I α J
-      (phiCylinder I α hα hJ v hb2) (phiMultiplier I α hα hJ v hb2) := by
-  let ρ := phiRadius I α hα hJ v hb2
-  have hρ_cd : ContDiff ℝ ∞ ρ := contDiff_phiRadius I α hα hJ v hb2
+      (phiCylinder I α hα hJ v) (phiMultiplier I α hα hJ v) := by
+  let ρ := phiRadius I α hα hJ v
+  have hρ_cd : ContDiff ℝ ∞ ρ := contDiff_phiRadius I α hα hJ v
   have harea_cd : ContDiff ℝ ∞ (fun s : ℝ ↦ (v.v.slice s).pullbackIntegral α.symplectization) := by
     have h1 : ContDiff ℝ 1 (fun s : ℝ ↦ (v.v.slice s).pullbackIntegral α.symplectization) :=
       contDiff_one_iff_deriv.mpr
@@ -590,7 +583,7 @@ theorem isRabinowitzFlowSol_phiMap {α : SmoothForm I M ℝ 1} (hα : α.IsConta
     have hτ_eq : v.τ s = (v.v.slice s).pullbackIntegral α.symplectization :=
       lagrangeMultiplier_eq_area hα hJ v.isSol s
     have hder_neg : deriv (fun σ ↦ -ρ σ) s = -deriv ρ s := deriv.neg
-    have hscal : v.τ s - deriv (fun σ ↦ -ρ σ) s = phiMultiplier I α hα hJ v hb2 s := by
+    have hscal : v.τ s - deriv (fun σ ↦ -ρ σ) s = phiMultiplier I α hα hJ v s := by
       rw [hτ_eq, hder_neg]
       dsimp only [phiMultiplier]
       ring
@@ -606,11 +599,11 @@ theorem isRabinowitzFlowSol_phiMap {α : SmoothForm I M ℝ 1} (hα : α.IsConta
       have h2 : iteratedDeriv 2 ρ s = deriv (deriv ρ) s := by
         rw [iteratedDeriv_succ, iteratedDeriv_one]
       rwa [h2]
-    have hder : deriv (phiMultiplier I α hα hJ v hb2) s =
+    have hder : deriv (phiMultiplier I α hα hJ v) s =
         areaSlope I α v.v s + iteratedDeriv 2 ρ s :=
       (hd1.add hd2).deriv
-    rw [hder, iteratedDeriv_two_phiRadius hα hJ v hb2 s]
-    have hmean : ((phiCylinder I α hα hJ v hb2).slice s).meanValue symplectizationHam =
+    rw [hder, iteratedDeriv_two_phiRadius hα hJ v s]
+    have hmean : ((phiCylinder I α hα hJ v).slice s).meanValue symplectizationHam =
         Real.exp (-ρ s) - 1 := by
       rw [phiCylinder, meanValue_symplectizationHam_rShift, v.isSol.mean_zero s, zero_add, mul_one]
     rw [hmean]
@@ -621,14 +614,14 @@ theorem isRabinowitzFlowSol_phiMap {α : SmoothForm I M ℝ 1} (hα : α.IsConta
 theorem sliceEnergy_phiCylinder {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) (s : ℝ) :
-    symplectizationSliceEnergy I α J (phiCylinder I α hα hJ v hb2) s =
-      Real.exp (-phiRadius I α hα hJ v hb2 s) *
+    (v : ModuliSpace2 I α J) (s : ℝ) :
+    symplectizationSliceEnergy I α J (phiCylinder I α hα hJ v) s =
+      Real.exp (-phiRadius I α hα hJ v s) *
         (symplectizationSliceEnergy I α J v.v s +
-          (deriv (phiRadius I α hα hJ v hb2) s) ^ 2) := by
-  let c : ℝ → ℝ := fun σ ↦ -phiRadius I α hα hJ v hb2 σ
-  let hc : ContDiff ℝ ∞ c := (contDiff_phiRadius I α hα hJ v hb2).neg
-  let u := phiCylinder I α hα hJ v hb2
+          (deriv (phiRadius I α hα hJ v) s) ^ 2) := by
+  let c : ℝ → ℝ := fun σ ↦ -phiRadius I α hα hJ v σ
+  let hc : ContDiff ℝ ∞ c := (contDiff_phiRadius I α hα hJ v).neg
+  let u := phiCylinder I α hα hJ v
   let p := fun t : ℝ ↦ v.v (s, t)
   let q := fun t : ℝ ↦ rShift (c s) (p t)
   let A : ∀ t : ℝ, TangentSpace (𝓘(ℝ).prod I) (q t) :=
@@ -788,47 +781,43 @@ theorem sliceEnergy_phiCylinder {α : SmoothForm I M ℝ 1} (hα : α.IsContactF
     intervalIntegral.integral_add h12_int h3_int,
     intervalIntegral.integral_add h1_int h2_int,
     intervalIntegral.integral_const_mul, hT1_int, hT2_int, hT3_int]
-  have hder_c : deriv c s = -deriv (phiRadius I α hα hJ v hb2) s := deriv.neg
+  have hder_c : deriv c s = -deriv (phiRadius I α hα hJ v) s := deriv.neg
   dsimp only [c] at hder_c ⊢
   rw [hder_c]
   ring
 
-/-- Finite energy `E(Φ(v)) < ∞` for every `v ∈ ℳ₂` with `b_v ∈ L²(ℝ)`. -/
+/-- Finite energy `E(Φ(v)) < ∞` unconditionally for every `v ∈ ℳ₂`. -/
 theorem hasFiniteRabinowitzEnergy_phiMap {α : SmoothForm I M ℝ 1} (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) :
+    (v : ModuliSpace2 I α J) :
     HasFiniteRabinowitzEnergy I α J
-      (phiCylinder I α hα hJ v hb2) (phiMultiplier I α hα hJ v hb2) := by
-  let ρWkp := Classical.choose (existsUnique_kazdanWarner
+      (phiCylinder I α hα hJ v) (phiMultiplier I α hα hJ v) := by
+  let ρ := phiRadius I α hα hJ v
+  have hρ_cd : ContDiff ℝ ∞ ρ := contDiff_phiRadius I α hα hJ v
+  have hsol_u := isRabinowitzFlowSol_phiMap hα hJ v
+  have hmem := memLp_of_kazdanWarner_smooth
     (contDiff_areaSlope α v.v)
     (areaSlope_nonneg hα hJ v.isSol)
     (integrable_areaSlope hα hJ v.isSol v.finiteEnergy)
-    hb2).exists
-  let ρ := phiRadius I α hα hJ v hb2
-  have hρ_cd : ContDiff ℝ ∞ ρ := contDiff_phiRadius I α hα hJ v hb2
-  have hsol_u := isRabinowitzFlowSol_phiMap hα hJ v hb2
+    (hρ_cd.of_le (by norm_num))
+    (iteratedDeriv_two_phiRadius hα hJ v)
+    (tendsto_phiRadius_atTop hα hJ v)
+    (tendsto_phiRadius_atBot hα hJ v)
   have hρ_sq_int : Integrable (fun s : ℝ ↦ (ρ s) ^ 2) volume := by
-    have hmem : MemLp ρ 2 volume :=
-      (Lp.memLp (h2ValueL ρWkp)).ae_eq (h2ContCLM_ae_eq ρWkp).symm
     simpa [Real.norm_eq_abs, sq_abs] using
-      (memLp_two_iff_integrable_sq_norm hρ_cd.continuous.aestronglyMeasurable).mp hmem
+      (memLp_two_iff_integrable_sq_norm hρ_cd.continuous.aestronglyMeasurable).mp hmem.1
   have hdρ_sq_int : Integrable (fun s : ℝ ↦ (deriv ρ s) ^ 2) volume := by
-    have hmem : MemLp (deriv ρ) 2 volume := by
-      have h1 : deriv (h2ContCLM ρWkp) = h2DerivContCLM ρWkp := deriv_h2ContCLM ρWkp
-      change MemLp (deriv (h2ContCLM ρWkp)) 2 volume
-      rw [h1]
-      exact (Lp.memLp (h2DerivL ρWkp)).ae_eq (h2DerivContCLM_ae_eq ρWkp).symm
     simpa [Real.norm_eq_abs, sq_abs] using
       (memLp_two_iff_integrable_sq_norm
         (hρ_cd.continuous_deriv
-          (by norm_num : (1 : ℕ∞ω) ≤ (∞ : ℕ∞ω))).aestronglyMeasurable).mp hmem
+          (by norm_num : (1 : ℕ∞ω) ≤ (∞ : ℕ∞ω))).aestronglyMeasurable).mp hmem.2
   refine ⟨?_, ?_⟩
-  · have hcont_u : Continuous (symplectizationSliceEnergy I α J (phiCylinder I α hα hJ v hb2)) :=
+  · have hcont_u : Continuous (symplectizationSliceEnergy I α J (phiCylinder I α hα hJ v)) :=
       (hJ.contDiff_sliceEnergy_of_pde hsol_u.smooth_tau hsol_u.pde).continuous
     refine (v.finiteEnergy.integrable_slice.add hdρ_sq_int).mono' hcont_u.aestronglyMeasurable
       (Filter.Eventually.of_forall fun s ↦ ?_)
-    have hnn : 0 ≤ symplectizationSliceEnergy I α J (phiCylinder I α hα hJ v hb2) s := by
+    have hnn : 0 ≤ symplectizationSliceEnergy I α J (phiCylinder I α hα hJ v) s := by
       rw [symplectizationSliceEnergy_def]
       refine intervalIntegral.integral_nonneg zero_le_one fun t _ ↦ ?_
       exact hJ.eval₂_symplectizationOmega_J_self_nonneg t _ _
@@ -837,27 +826,27 @@ theorem hasFiniteRabinowitzEnergy_phiMap {α : SmoothForm I M ℝ 1} (hα : α.I
       refine intervalIntegral.integral_nonneg zero_le_one fun t _ ↦ ?_
       exact hJ.eval₂_symplectizationOmega_J_self_nonneg t _ _
     have hexp_le : Real.exp (-ρ s) ≤ 1 :=
-      Real.exp_le_one_iff.mpr (by linarith [phiRadius_nonneg hα hJ v hb2 s])
+      Real.exp_le_one_iff.mpr (by linarith [phiRadius_nonneg hα hJ v s])
     rw [Real.norm_eq_abs, abs_of_nonneg hnn, Pi.add_apply,
-      sliceEnergy_phiCylinder hα hJ v hb2 s]
+      sliceEnergy_phiCylinder hα hJ v s]
     nlinarith [sq_nonneg (deriv ρ s)]
-  · have hcont_dτ : Continuous (deriv (phiMultiplier I α hα hJ v hb2)) :=
+  · have hcont_dτ : Continuous (deriv (phiMultiplier I α hα hJ v)) :=
       hsol_u.smooth_tau.continuous_deriv (by norm_num : (1 : ℕ∞ω) ≤ (∞ : ℕ∞ω))
     have hmeas_sq :
-        AEStronglyMeasurable (fun s ↦ deriv (phiMultiplier I α hα hJ v hb2) s ^ 2) volume :=
-      (Continuous.pow (f := fun s ↦ deriv (phiMultiplier I α hα hJ v hb2) s)
+        AEStronglyMeasurable (fun s ↦ deriv (phiMultiplier I α hα hJ v) s ^ 2) volume :=
+      (Continuous.pow (f := fun s ↦ deriv (phiMultiplier I α hα hJ v) s)
         hcont_dτ 2).aestronglyMeasurable
     refine hρ_sq_int.mono' hmeas_sq (Filter.Eventually.of_forall fun s ↦ ?_)
-    have hder : deriv (phiMultiplier I α hα hJ v hb2) s = 1 - Real.exp (-ρ s) := by
+    have hder : deriv (phiMultiplier I α hα hJ v) s = 1 - Real.exp (-ρ s) := by
       have h := hsol_u.mean_eq s
-      have hmean : ((phiCylinder I α hα hJ v hb2).slice s).meanValue symplectizationHam =
+      have hmean : ((phiCylinder I α hα hJ v).slice s).meanValue symplectizationHam =
           Real.exp (-ρ s) - 1 := by
         rw [phiCylinder, meanValue_symplectizationHam_rShift, v.isSol.mean_zero s, zero_add,
           mul_one]
       rw [hmean] at h
       linarith
     rw [Real.norm_eq_abs, abs_pow, sq_abs, hder]
-    have hρ_nn : 0 ≤ ρ s := phiRadius_nonneg hα hJ v hb2 s
+    have hρ_nn : 0 ≤ ρ s := phiRadius_nonneg hα hJ v s
     have h1 : 0 ≤ 1 - Real.exp (-ρ s) := by
       linarith [Real.exp_le_one_iff.mpr (by linarith : -ρ s ≤ 0)]
     have h2 : 1 - Real.exp (-ρ s) ≤ ρ s := by
@@ -865,33 +854,38 @@ theorem hasFiniteRabinowitzEnergy_phiMap {α : SmoothForm I M ℝ 1} (hα : α.I
     nlinarith
 
 variable (I) in
-/-- **The inverse map `Φ : ℳ₂ → ℳ₁`** constructed via the Kazdan–Warner ODE :
+/-- **The inverse map `Φ : ℳ₂ → ℳ₁`** constructed via the Kazdan–Warner ODE `(6)`:
 `Φ(v) = ((-ρ_v)_* v, ∫₀¹ v^* λ + ∂_s ρ_v)`. -/
 def phiMap (α : SmoothForm I M ℝ 1) (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) : ModuliSpace1 I α J where
-  u := phiCylinder I α hα hJ v hb2
-  τ := phiMultiplier I α hα hJ v hb2
-  isSol := isRabinowitzFlowSol_phiMap hα hJ v hb2
-  finiteEnergy := hasFiniteRabinowitzEnergy_phiMap hα hJ v hb2
+    (v : ModuliSpace2 I α J) : ModuliSpace1 I α J where
+  u := phiCylinder I α hα hJ v
+  τ := phiMultiplier I α hα hJ v
+  isSol := isRabinowitzFlowSol_phiMap hα hJ v
+  finiteEnergy := hasFiniteRabinowitzEnergy_phiMap hα hJ v
 
 @[simp]
 theorem phiMap_u (α : SmoothForm I M ℝ 1) (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) :
-    (phiMap I α hα hJ v hb2).u = phiCylinder I α hα hJ v hb2 :=
-  (rfl)
+    (v : ModuliSpace2 I α J) :
+    (phiMap I α hα hJ v).u = phiCylinder I α hα hJ v := by rfl
 
 @[simp]
 theorem phiMap_τ (α : SmoothForm I M ℝ 1) (hα : α.IsContactForm)
     {J : ℝ → SmoothAlmostComplexStructure (𝓘(ℝ).prod I) (ℝ × M)}
     (hJ : IsSFTLikeFamily I α hα J)
-    (v : ModuliSpace2 I α J) (hb2 : MemLp (areaSlope I α v.v) 2 volume) :
-    (phiMap I α hα hJ v hb2).τ = phiMultiplier I α hα hJ v hb2 :=
-  (rfl)
+    (v : ModuliSpace2 I α J) :
+    (phiMap I α hα hJ v).τ = phiMultiplier I α hα hJ v := by rfl
 
 end PhiMapConstruction
+
+attribute [nolint defsWithUnderscore]
+  areaSlope
+  phiRadius
+  phiCylinder
+  phiMultiplier
+  phiMap
 
 end Papers.arxiv_2202_00281

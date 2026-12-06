@@ -23,12 +23,14 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 /-!
 # Pinelis's Maximal Inequality in Real Hilbert Spaces
 
-Self-contained proof of Pinelis's finite-horizon maximal exponential inequality for martingales
-taking values in a complete real inner product space, building on Ville's maximal inequality from
-`PaperLib.Statistics.Sequential.Ville`, under standard Lean axioms.
+Self-contained proof of Pinelis's infinite- and finite-horizon maximal exponential inequalities
+for martingales taking values in a complete real inner product space, building on Ville's maximal
+inequality from `PaperLib.Statistics.Sequential.Ville`, under standard Lean axioms.
 
 ## Main declarations
 
+* `Papers.arxiv_2204_09787.martingale_measureReal_exists_norm_ge_le`: infinite-horizon Pinelis
+  maximal martingale tail bound in a complete real inner product space.
 * `Papers.arxiv_2204_09787.martingale_measureReal_exists_le_norm_ge_le`: finite-horizon Pinelis
   maximal martingale tail bound in a complete real inner product space.
 -/
@@ -468,7 +470,11 @@ private lemma ae_norm_eq_zero_of_sum_range_sq_le_zero
   rw [hsum0] at hω
   exact le_antisymm hω (norm_nonneg _)
 
-private lemma martingale_measureReal_exists_norm_ge_le
+/-- **Infinite-horizon Pinelis maximal martingale inequality in a real inner product space**: for
+uniformly square-summable deterministic increment bounds `∀ n, ∑ k ∈ Finset.range n, b k ^ 2 ≤
+b_star ^ 2` and `r ≥ 0`,
+`μ.real {ω | ∃ n : ℕ, r ≤ ‖M n ω‖} ≤ 2 * Real.exp (-r ^ 2 / (2 * b_star ^ 2))`. -/
+theorem martingale_measureReal_exists_norm_ge_le
     {Ω E : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
     {ℱ : Filtration ℕ m0} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     {M : ℕ → Ω → E} (hM : Martingale M ℱ μ) (hM0 : M 0 =ᵐ[μ] 0)

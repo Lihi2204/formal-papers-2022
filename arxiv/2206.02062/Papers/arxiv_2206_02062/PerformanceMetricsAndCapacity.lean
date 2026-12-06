@@ -12,9 +12,16 @@ module
 -/
 
 public import Papers.arxiv_2206_02062.DistortionAndShotNoise
+public import PaperLib.InformationTheory.Entropy.Differential
+public import PaperLib.InformationTheory.KullbackLeibler.MutualInformation
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Probability.Independence.Basic
+public import TauCeti.Probability.Distributions.Gaussian.Multivariate
 
+import PaperLib.InformationTheory.KullbackLeibler.AdditiveGaussianChannel
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.Order.Compact
 
 /-!
@@ -27,12 +34,11 @@ axioms.
 
 ## Source correspondence
 
-`SPAD_OFDM.tex` (Section 3, lines 390–406, Eqs. (57)–(60),
-`\label{SEupper}`, `\label{gamma}`, `\label{BER}`; Section 4, lines 407–503, `\label{NumRes}`,
-`\label{table}`, Figs. 4–10).
+`SPAD_OFDM.tex` (Section 3, lines 390–406, Eqs. (57)–(60);
+Section 4, lines 407–503, Table I, Figs. 4–10).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -47,29 +53,32 @@ section SnrAndCapacity
 
 /-- Signal-to-distortion-noise ratio
 $\gamma_{\mathrm{d}} = \alpha^2 \frac{K}{K-2} / \sigma_{W_{\mathrm{d}}}^2$ (Eq. (59)). -/
+@[nolint defsWithUnderscore]
 public def ofdmSDNR (α σWd2 : ℝ) (K : ℕ) : ℝ := α ^ 2 * ((K : ℝ) / ((K : ℝ) - 2)) / σWd2
 
 /-- Definitional formula for `ofdmSDNR`. -/
 public theorem ofdmSDNR_def (α σWd2 : ℝ) (K : ℕ) :
-    ofdmSDNR α σWd2 K = α ^ 2 * ((K : ℝ) / ((K : ℝ) - 2)) / σWd2 := rfl
+    ofdmSDNR α σWd2 K = α ^ 2 * ((K : ℝ) / ((K : ℝ) - 2)) / σWd2 := by rfl
 
 /-- Signal-to-shot-noise ratio
 $\gamma_{\mathrm{s}} = \alpha^2 \frac{K}{K-2} / \sigma_{W_{\mathrm{s}}}^2$ (Eq. (59)). -/
+@[nolint defsWithUnderscore]
 public def ofdmSSNR (α σWs2 : ℝ) (K : ℕ) : ℝ := α ^ 2 * ((K : ℝ) / ((K : ℝ) - 2)) / σWs2
 
 /-- Definitional formula for `ofdmSSNR`. -/
 public theorem ofdmSSNR_def (α σWs2 : ℝ) (K : ℕ) :
-    ofdmSSNR α σWs2 K = α ^ 2 * ((K : ℝ) / ((K : ℝ) - 2)) / σWs2 := rfl
+    ofdmSSNR α σWs2 K = α ^ 2 * ((K : ℝ) / ((K : ℝ) - 2)) / σWs2 := by rfl
 
 /-- Total frequency-domain signal-to-noise ratio
 $\gamma = \alpha^2 \frac{K}{K-2} / (\sigma_{W_{\mathrm{d}}}^2 + \sigma_{W_{\mathrm{s}}}^2)$
 (Eq. (58)). -/
+@[nolint defsWithUnderscore]
 public def ofdmSNR (α σWd2 σWs2 : ℝ) (K : ℕ) : ℝ :=
   α ^ 2 * ((K : ℝ) / ((K : ℝ) - 2)) / (σWd2 + σWs2)
 
 /-- Definitional formula for `ofdmSNR`. -/
 public theorem ofdmSNR_def (α σWd2 σWs2 : ℝ) (K : ℕ) :
-    ofdmSNR α σWd2 σWs2 K = α ^ 2 * ((K : ℝ) / ((K : ℝ) - 2)) / (σWd2 + σWs2) := rfl
+    ofdmSNR α σWd2 σWs2 K = α ^ 2 * ((K : ℝ) / ((K : ℝ) - 2)) / (σWd2 + σWs2) := by rfl
 
 /-- Harmonic combination identity
 $\gamma = (\gamma_{\mathrm{d}}^{-1} + \gamma_{\mathrm{s}}^{-1})^{-1}$ (Eq. (58)). -/
@@ -151,11 +160,12 @@ public theorem ofdmSDNR_ideal_eq_normalized {cs δ κb κt Ts : ℝ} {K : ℕ}
 
 /-- Achievable spectral efficiency upper bound $\varsigma_{\mathrm{upper}} = \log_2(1 + \gamma)$
 for the equivalent additive Gaussian noise subcarrier channel (Eq. (57)). -/
+@[nolint defsWithUnderscore]
 public def ofdmSpectralEfficiencyUpper (γ : ℝ) : ℝ := Real.logb 2 (1 + γ)
 
 /-- Definitional formula for `ofdmSpectralEfficiencyUpper`. -/
 public theorem ofdmSpectralEfficiencyUpper_def (γ : ℝ) :
-    ofdmSpectralEfficiencyUpper γ = Real.logb 2 (1 + γ) := rfl
+    ofdmSpectralEfficiencyUpper γ = Real.logb 2 (1 + γ) := by rfl
 
 /-- Real-channel Gaussian maximum-entropy upper bound: if `P_Y` is a square-integrable
 probability measure on `ℝ` with `Var[id; P_Y] ≤ P_sig + σ2` (`0 ≤ P_sig`, `0 < σ2`), then its
@@ -183,32 +193,240 @@ public theorem diffEntropy_sub_gaussianReal_le {P_Y : Measure ℝ} [IsProbabilit
     rw [← Real.log_mul (by positivity) (by positivity), hratio]
   linarith
 
-/-- Complex-subcarrier capacity upper bound: for independent real and imaginary channel output laws
-`P_YI, P_YQ` with variance at most `P_sig / 2 + σ2 / 2` (`0 ≤ P_sig`, `0 < σ2`), the total I+Q
-differential entropy excess over complex additive Gaussian noise of total variance `σ2` is bounded
-by `Real.log 2 * ofdmSpectralEfficiencyUpper (P_sig / σ2)`. -/
+/-- Isometric identification of $\mathbb{C}$ with `EuclideanSpace ℝ (Fin 2)` via real and
+imaginary parts. -/
+@[nolint defsWithUnderscore]
+public def complexToR2 : ℂ ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2) where
+  toFun z := WithLp.toLp 2 ![z.re, z.im]
+  invFun v := ⟨v 0, v 1⟩
+  map_add' z w := by ext i; fin_cases i <;> simp
+  map_smul' r z := by ext i; fin_cases i <;> simp
+  left_inv z := Complex.ext rfl rfl
+  right_inv v := by ext i; fin_cases i <;> simp
+  norm_map' z := by
+    rw [EuclideanSpace.norm_eq]
+    simp [Fin.sum_univ_two, Complex.norm_def, Complex.normSq_apply, ← sq]
+
+private lemma aemeasurable_complexToR2_of_multivariateGaussian {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {W : Ω → ℂ} {SigmaW : Matrix (Fin 2) (Fin 2) ℝ}
+    (hSigmaW : SigmaW.PosDef)
+    (hW : P.map (fun ω ↦ complexToR2 (W ω)) = multivariateGaussian 0 SigmaW) :
+    AEMeasurable (fun ω ↦ complexToR2 (W ω)) P := by
+  by_contra hnot
+  have hmap : P.map (fun ω ↦ complexToR2 (W ω)) =
+      Measure.dirac (Classical.ofNonempty : EuclideanSpace ℝ (Fin 2)) := by
+    simp [hnot, IsProbabilityMeasure.ne_zero P]
+  have h1 : multivariateGaussian (0 : EuclideanSpace ℝ (Fin 2)) SigmaW
+      ({(Classical.ofNonempty : EuclideanSpace ℝ (Fin 2))} :
+        Set (EuclideanSpace ℝ (Fin 2))) = 1 := by
+    rw [← hW, hmap, Measure.dirac_apply' _ (MeasurableSet.singleton _)]; simp
+  have : Nontrivial (EuclideanSpace ℝ (Fin 2)) := ⟨⟨0, EuclideanSpace.single 0 1, fun h0 ↦ by
+    have h := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 0) h0; simp at h⟩⟩
+  exact one_ne_zero (h1.symm.trans
+    (InformationTheory.multivariateGaussian_absolutelyContinuous_volume 0 hSigmaW
+      (measure_singleton _)))
+
+/-- Complex-subcarrier capacity upper bound (Eq. (57)): for a square-integrable complex channel
+input `X : Ω → ℂ` with total average power `∫ ω, ‖X ω‖ ^ 2 ∂P ≤ P_sig` (`0 ≤ P_sig`) and
+independent circularly symmetric complex additive Gaussian noise `W : Ω → ℂ` of total variance
+`σ2 > 0` (`P.map (complexToR2 ∘ W) = multivariateGaussian 0 ((σ2 / 2) • 1)`), the mutual
+information `I(X; X + W)` (in nats) is bounded above by
+`ENNReal.ofReal (Real.log 2 * ofdmSpectralEfficiencyUpper (P_sig / σ2))`. -/
 public theorem complexSubcarrier_mutualInfo_le_ofdmSpectralEfficiencyUpper
-    {P_YI P_YQ : Measure ℝ} [IsProbabilityMeasure P_YI] [IsProbabilityMeasure P_YQ]
-    (hI : MemLp id 2 P_YI) (hQ : MemLp id 2 P_YQ) {P_sig σ2 : ℝ} (hP : 0 ≤ P_sig) (hσ : 0 < σ2)
-    (hvarI : Var[id; P_YI] ≤ P_sig / 2 + σ2 / 2)
-    (hvarQ : Var[id; P_YQ] ≤ P_sig / 2 + σ2 / 2) :
-    (InformationTheory.diffEntropy P_YI -
-        InformationTheory.diffEntropy (gaussianReal 0 (σ2 / 2).toNNReal)) +
-      (InformationTheory.diffEntropy P_YQ -
-        InformationTheory.diffEntropy (gaussianReal 0 (σ2 / 2).toNNReal)) ≤
-      ((Real.log 2 * ofdmSpectralEfficiencyUpper (P_sig / σ2) : ℝ) : EReal) := by
-  have hP2 : 0 ≤ P_sig / 2 := by positivity
-  have hσ2 : 0 < σ2 / 2 := by positivity
-  have h1 := diffEntropy_sub_gaussianReal_le hI hP2 hσ2 hvarI
-  have h2 := diffEntropy_sub_gaussianReal_le hQ hP2 hσ2 hvarQ
-  have hsum := add_le_add h1 h2
-  refine hsum.trans_eq ?_
-  rw [← EReal.coe_add]
-  congr 1
-  have hdiv : (P_sig / 2) / (σ2 / 2) = P_sig / σ2 := by field_simp [hσ.ne']
-  have hlog2 : Real.log 2 ≠ 0 := (Real.log_pos one_lt_two).ne'
-  rw [hdiv, ofdmSpectralEfficiencyUpper_def, Real.logb, mul_div_cancel₀ _ hlog2]
-  ring
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X W : Ω → ℂ} (hX2 : MemLp X 2 P) (hindep : IndepFun X W P)
+    {P_sig σ2 : ℝ} (hP : 0 ≤ P_sig) (hσ : 0 < σ2)
+    (hpow : ∫ ω, ‖X ω‖ ^ 2 ∂P ≤ P_sig)
+    (hW : P.map (fun ω ↦ complexToR2 (W ω)) =
+      multivariateGaussian 0 ((σ2 / 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ))) :
+    InformationTheory.mutualInfoRV X (fun ω ↦ X ω + W ω) P ≤
+      ENNReal.ofReal (Real.log 2 * ofdmSpectralEfficiencyUpper (P_sig / σ2)) := by
+  let Xv : Ω → EuclideanSpace ℝ (Fin 2) := fun ω ↦ complexToR2 (X ω)
+  let Wv : Ω → EuclideanSpace ℝ (Fin 2) := fun ω ↦ complexToR2 (W ω)
+  let SigmaW : Matrix (Fin 2) (Fin 2) ℝ := (σ2 / 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
+  let SigmaX : Matrix (Fin 2) (Fin 2) ℝ := TauCeti.covMatrix (P.map Xv)
+  have hXv2 : MemLp Xv 2 P :=
+    hX2.mono (complexToR2.continuous.aestronglyMeasurable.comp_aemeasurable
+      hX2.aestronglyMeasurable.aemeasurable) (.of_forall fun ω ↦ by
+        change ‖complexToR2 (X ω)‖ ≤ ‖X ω‖
+        rw [complexToR2.norm_map])
+  have hSigmaW : SigmaW.PosDef := Matrix.PosDef.one.smul (by positivity)
+  have hWm : AEMeasurable Wv P := aemeasurable_complexToR2_of_multivariateGaussian hSigmaW hW
+  have hind_v : IndepFun Xv Wv P :=
+    hindep.comp complexToR2.continuous.measurable complexToR2.continuous.measurable
+  have hmi_eq : InformationTheory.mutualInfoRV X (fun ω ↦ X ω + W ω) P ≤
+      InformationTheory.mutualInfoRV Xv (fun ω ↦ Xv ω + Wv ω) P := by
+    have h1 : X = complexToR2.symm ∘ Xv := by ext ω; simp [Xv]
+    have h2 : (fun ω ↦ X ω + W ω) = complexToR2.symm ∘ (fun ω ↦ Xv ω + Wv ω) := by
+      ext ω; simp [Xv, Wv, ← map_add]
+    calc InformationTheory.mutualInfoRV X (fun ω ↦ X ω + W ω) P
+        = InformationTheory.mutualInfoRV (complexToR2.symm ∘ Xv)
+            (complexToR2.symm ∘ (fun ω ↦ Xv ω + Wv ω)) P := by rw [← h1, ← h2]
+      _ ≤ InformationTheory.mutualInfoRV Xv (fun ω ↦ Xv ω + Wv ω) P :=
+        InformationTheory.mutualInfoRV_comp_le hXv2.aestronglyMeasurable.aemeasurable
+          (hXv2.aestronglyMeasurable.aemeasurable.add hWm)
+          complexToR2.symm.continuous.measurable complexToR2.symm.continuous.measurable
+  have hmi_bound := InformationTheory.mutualInfoRV_add_gaussian_le hind_v hXv2 hSigmaW hW
+  have hmapX : MemLp id 2 (P.map Xv) :=
+    (memLp_map_measure_iff aestronglyMeasurable_id hXv2.aestronglyMeasurable.aemeasurable).2 hXv2
+  have hSigmaX_psd : SigmaX.PosSemidef := TauCeti.posSemidef_covMatrix (P.map Xv) hmapX
+  have hSigmaX_symm : SigmaX 1 0 = SigmaX 0 1 :=
+    (hSigmaX_psd.isHermitian.apply 1 0).symm
+  have hcoord_mem : ∀ i : Fin 2, MemLp (fun ω ↦ Xv ω i) 2 P := fun i ↦ by
+    refine hXv2.mono ((EuclideanSpace.proj i).continuous.aestronglyMeasurable.comp_aemeasurable
+      hXv2.aestronglyMeasurable.aemeasurable) (.of_forall fun ω ↦ ?_)
+    exact PiLp.norm_apply_le (Xv ω) i
+  have hdiag_var : ∀ i : Fin 2,
+      SigmaX i i = ProbabilityTheory.covariance (fun ω ↦ Xv ω i) (fun ω ↦ Xv ω i) P :=
+    fun i ↦ by
+      change TauCeti.covMatrix (P.map Xv) i i =
+        ProbabilityTheory.covariance (fun ω ↦ Xv ω i) (fun ω ↦ Xv ω i) P
+      rw [TauCeti.covMatrix_apply (P.map Xv) i i]
+      exact covariance_map (μ := P) (EuclideanSpace.proj i).continuous.aestronglyMeasurable
+        (EuclideanSpace.proj i).continuous.aestronglyMeasurable
+        hXv2.aestronglyMeasurable.aemeasurable
+  have hdiag_le : ∀ i : Fin 2,
+      SigmaX i i ≤ ∫ ω, (Xv ω i) ^ 2 ∂P := fun i ↦ by
+    rw [hdiag_var i, ProbabilityTheory.covariance_eq_sub (hcoord_mem i) (hcoord_mem i)]
+    have hsq : ∀ ω, ((fun ω ↦ Xv ω i) * fun ω ↦ Xv ω i) ω = (Xv ω i) ^ 2 :=
+      fun ω ↦ (sq _).symm
+    simp_rw [hsq]
+    exact sub_le_self _ (mul_self_nonneg _)
+  have htrace_le : SigmaX 0 0 + SigmaX 1 1 ≤ P_sig := by
+    have h0 := hdiag_le 0
+    have h1 := hdiag_le 1
+    have hsum_int :
+        (∫ ω, (Xv ω 0) ^ 2 ∂P) + (∫ ω, (Xv ω 1) ^ 2 ∂P) = ∫ ω, ‖X ω‖ ^ 2 ∂P := by
+      have hi0 : Integrable (fun ω ↦ (Xv ω 0) ^ 2) P := (hcoord_mem 0).integrable_sq
+      have hi1 : Integrable (fun ω ↦ (Xv ω 1) ^ 2) P := (hcoord_mem 1).integrable_sq
+      rw [← integral_add hi0 hi1]
+      refine integral_congr_ae (.of_forall fun ω ↦ ?_)
+      dsimp only
+      rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply, ← sq, ← sq]
+      rfl
+    linarith
+  have h00_nn : 0 ≤ SigmaX 0 0 := hSigmaX_psd.diag_nonneg
+  have h11_nn : 0 ≤ SigmaX 1 1 := hSigmaX_psd.diag_nonneg
+  have hdet_W : SigmaW.det = (σ2 / 2) ^ 2 := by
+    rw [Matrix.det_fin_two]
+    simp [SigmaW]
+    ring
+  have hdet_XW_le : (SigmaX + SigmaW).det ≤ ((P_sig + σ2) / 2) ^ 2 := by
+    rw [Matrix.det_fin_two]
+    simp only [Matrix.add_apply, SigmaW, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
+      Fin.isValue]
+    simp only [Fin.reduceEq, ↓reduceIte, mul_zero, mul_one, add_zero, hSigmaX_symm]
+    have h1 : (SigmaX 0 0 + σ2 / 2) * (SigmaX 1 1 + σ2 / 2) - SigmaX 0 1 * SigmaX 0 1 ≤
+        (SigmaX 0 0 + σ2 / 2) * (SigmaX 1 1 + σ2 / 2) :=
+      sub_le_self _ (mul_self_nonneg _)
+    have h2 : (SigmaX 0 0 + σ2 / 2) * (SigmaX 1 1 + σ2 / 2) ≤
+        ((SigmaX 0 0 + SigmaX 1 1 + σ2) / 2) ^ 2 := by
+      have hdiff : ((SigmaX 0 0 + SigmaX 1 1 + σ2) / 2) ^ 2 -
+          (SigmaX 0 0 + σ2 / 2) * (SigmaX 1 1 + σ2 / 2) =
+          ((SigmaX 0 0 - SigmaX 1 1) / 2) ^ 2 := by ring
+      linarith [sq_nonneg ((SigmaX 0 0 - SigmaX 1 1) / 2)]
+    have h3 : ((SigmaX 0 0 + SigmaX 1 1 + σ2) / 2) ^ 2 ≤ ((P_sig + σ2) / 2) ^ 2 := by
+      have ha : 0 ≤ (SigmaX 0 0 + SigmaX 1 1 + σ2) / 2 := by linarith
+      have hb : (SigmaX 0 0 + SigmaX 1 1 + σ2) / 2 ≤ (P_sig + σ2) / 2 := by linarith
+      nlinarith
+    linarith
+  have hdet_XW_pos : 0 < (SigmaX + SigmaW).det :=
+    (InformationTheory.posDef_covMatrix_add_of_posDef hXv2 hSigmaW).det_pos
+  have hdet_W_pos : 0 < SigmaW.det := hSigmaW.det_pos
+  have hratio_le : (SigmaX + SigmaW).det / SigmaW.det ≤ (1 + P_sig / σ2) ^ 2 := by
+    have hdiv_eq : ((P_sig + σ2) / 2) ^ 2 / (σ2 / 2) ^ 2 = (1 + P_sig / σ2) ^ 2 := by
+      field_simp [hσ.ne']
+      ring
+    rw [← hdiv_eq, ← hdet_W]
+    exact div_le_div_of_nonneg_right hdet_XW_le hdet_W_pos.le
+  have hlog_le : 2⁻¹ * Real.log ((SigmaX + SigmaW).det / SigmaW.det) ≤
+      Real.log 2 * ofdmSpectralEfficiencyUpper (P_sig / σ2) := by
+    have hlog1 : Real.log ((SigmaX + SigmaW).det / SigmaW.det) ≤
+        Real.log ((1 + P_sig / σ2) ^ 2) :=
+      Real.log_le_log (div_pos hdet_XW_pos hdet_W_pos) hratio_le
+    rw [Real.log_pow, Nat.cast_ofNat] at hlog1
+    have hlog2 : Real.log 2 ≠ 0 := (Real.log_pos one_lt_two).ne'
+    have hse : Real.log 2 * ofdmSpectralEfficiencyUpper (P_sig / σ2) =
+        Real.log (1 + P_sig / σ2) := by
+      rw [ofdmSpectralEfficiencyUpper_def, Real.logb, mul_div_cancel₀ _ hlog2]
+    rw [hse]
+    linarith
+  exact hmi_eq.trans (hmi_bound.trans (ENNReal.ofReal_le_ofReal hlog_le))
+
+/-- Real-valued bit-rate form of the complex-subcarrier Gaussian capacity upper bound (Eq. (57)):
+under the hypotheses of `complexSubcarrier_mutualInfo_le_ofdmSpectralEfficiencyUpper`, the mutual
+information in bits satisfies
+`I(X; X + W).toReal / Real.log 2 ≤ ofdmSpectralEfficiencyUpper (P_sig / σ2)`. -/
+public theorem complexSubcarrier_toReal_mutualInfo_le_ofdmSpectralEfficiencyUpper
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X W : Ω → ℂ} (hX2 : MemLp X 2 P) (hindep : IndepFun X W P)
+    {P_sig σ2 : ℝ} (hP : 0 ≤ P_sig) (hσ : 0 < σ2)
+    (hpow : ∫ ω, ‖X ω‖ ^ 2 ∂P ≤ P_sig)
+    (hW : P.map (fun ω ↦ complexToR2 (W ω)) =
+      multivariateGaussian 0 ((σ2 / 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ))) :
+    (InformationTheory.mutualInfoRV X (fun ω ↦ X ω + W ω) P).toReal / Real.log 2 ≤
+      ofdmSpectralEfficiencyUpper (P_sig / σ2) := by
+  have hmi := complexSubcarrier_mutualInfo_le_ofdmSpectralEfficiencyUpper
+    hX2 hindep hP hσ hpow hW
+  have htoReal : (InformationTheory.mutualInfoRV X (fun ω ↦ X ω + W ω) P).toReal ≤
+      Real.log 2 * ofdmSpectralEfficiencyUpper (P_sig / σ2) := by
+    have h1 := ENNReal.toReal_mono ENNReal.ofReal_ne_top hmi
+    have hnn : 0 ≤ Real.log 2 * ofdmSpectralEfficiencyUpper (P_sig / σ2) := by
+      have hlog : 0 ≤ ofdmSpectralEfficiencyUpper (P_sig / σ2) := by
+        rw [ofdmSpectralEfficiencyUpper_def]
+        exact Real.logb_nonneg one_lt_two (by linarith [div_nonneg hP hσ.le])
+      exact mul_nonneg (Real.log_pos one_lt_two).le hlog
+    rwa [ENNReal.toReal_ofReal hnn] at h1
+  exact (div_le_iff₀' (Real.log_pos one_lt_two)).mpr htoReal
+
+/-- Scaled complex-subcarrier capacity upper bound for channel $Y = \alpha X + W$: for
+square-integrable `X : Ω → ℂ` with `∫ ω, ‖X ω‖ ^ 2 ∂P ≤ P_sig` and independent circularly
+symmetric Gaussian noise `W` of total variance `σ2 > 0`,
+`I(X; α • X + W) ≤ ENNReal.ofReal (Real.log 2 * ofdmSpectralEfficiencyUpper (α ^ 2 * P_sig / σ2))`.
+-/
+public theorem complexSubcarrier_scaled_mutualInfo_le_ofdmSpectralEfficiencyUpper
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X W : Ω → ℂ} (hX2 : MemLp X 2 P) (hindep : IndepFun X W P)
+    (α : ℝ) {P_sig σ2 : ℝ} (hP : 0 ≤ P_sig) (hσ : 0 < σ2)
+    (hpow : ∫ ω, ‖X ω‖ ^ 2 ∂P ≤ P_sig)
+    (hW : P.map (fun ω ↦ complexToR2 (W ω)) =
+      multivariateGaussian 0 ((σ2 / 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ))) :
+    InformationTheory.mutualInfoRV X (fun ω ↦ (α : ℂ) * X ω + W ω) P ≤
+      ENNReal.ofReal (Real.log 2 * ofdmSpectralEfficiencyUpper (α ^ 2 * P_sig / σ2)) := by
+  have hSigmaW : ((σ2 / 2) • (1 : Matrix (Fin 2) (Fin 2) ℝ)).PosDef :=
+    Matrix.PosDef.one.smul (by positivity)
+  have hWvm : AEMeasurable (fun ω ↦ complexToR2 (W ω)) P :=
+    aemeasurable_complexToR2_of_multivariateGaussian hSigmaW hW
+  have hWm : AEMeasurable W P := by
+    have hcomp : W = complexToR2.symm ∘ (fun ω ↦ complexToR2 (W ω)) := by ext ω; simp
+    rw [hcomp]
+    exact complexToR2.symm.continuous.measurable.comp_aemeasurable hWvm
+  by_cases hα : α = 0
+  · subst hα
+    have hzero : (fun ω ↦ (0 : ℂ) * X ω + W ω) = W := by ext ω; simp
+    simp only [Complex.ofReal_zero]
+    rw [hzero, (InformationTheory.mutualInfoRV_eq_zero_iff_indepFun
+      hX2.aestronglyMeasurable.aemeasurable hWm).mpr hindep]
+    positivity
+  · let S : Ω → ℂ := fun ω ↦ (α : ℂ) * X ω
+    have hS2 : MemLp S 2 P := hX2.const_mul (α : ℂ)
+    have hind_S : IndepFun S W P := hindep.comp (measurable_const_mul _) measurable_id
+    have hpow_S : ∫ ω, ‖S ω‖ ^ 2 ∂P ≤ α ^ 2 * P_sig := by
+      have hnorm : ∀ ω, ‖S ω‖ ^ 2 = α ^ 2 * ‖X ω‖ ^ 2 := fun ω ↦ by
+        simp [S, Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs]
+      simp_rw [hnorm]
+      rw [integral_const_mul]
+      exact mul_le_mul_of_nonneg_left hpow (sq_nonneg α)
+    have hmi_S := complexSubcarrier_mutualInfo_le_ofdmSpectralEfficiencyUpper
+      hS2 hind_S (mul_nonneg (sq_nonneg α) hP) hσ hpow_S hW
+    have hmi_le : InformationTheory.mutualInfoRV X (fun ω ↦ S ω + W ω) P ≤
+        InformationTheory.mutualInfoRV S (fun ω ↦ S ω + W ω) P := by
+      have hX_eq : X = (fun z : ℂ ↦ ((α : ℂ)⁻¹) * z) ∘ S := by
+        ext ω; simp [S, ← mul_assoc, inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr hα)]
+      rw [hX_eq]
+      exact InformationTheory.mutualInfoRV_comp_le hS2.aestronglyMeasurable.aemeasurable
+        (hS2.aestronglyMeasurable.aemeasurable.add hWm) (measurable_const_mul _) measurable_id
+    exact hmi_le.trans hmi_S
 
 end SnrAndCapacity
 
@@ -218,6 +436,7 @@ section BerAndOptimization
 
 /-- Analytical bit error rate (BER) formula for $M$-QAM transmission at SNR $\gamma$
 (Eq. (60)). -/
+@[nolint defsWithUnderscore]
 public def qamBER (M : ℕ) (γ : ℝ) : ℝ :=
   4 * (Real.sqrt M - 1) / (Real.sqrt M * Real.logb 2 M) *
       gaussianQ (Real.sqrt (3 * γ / ((M : ℝ) - 1))) +
@@ -230,7 +449,7 @@ public theorem qamBER_def (M : ℕ) (γ : ℝ) :
       4 * (Real.sqrt M - 1) / (Real.sqrt M * Real.logb 2 M) *
           gaussianQ (Real.sqrt (3 * γ / ((M : ℝ) - 1))) +
         4 * (Real.sqrt M - 2) / (Real.sqrt M * Real.logb 2 M) *
-          gaussianQ (3 * Real.sqrt (3 * γ / ((M : ℝ) - 1))) := rfl
+          gaussianQ (3 * Real.sqrt (3 * γ / ((M : ℝ) - 1))) := by rfl
 
 /-- Specialization of `qamBER` to $4$-QAM: $P_e(4, \gamma) = Q(\sqrt{\gamma})$. -/
 public theorem qamBER_four (γ : ℝ) : qamBER 4 γ = gaussianQ (Real.sqrt γ) := by
@@ -430,6 +649,7 @@ public theorem qamBER_16_lt_32_of_one_le {γ : ℝ} (hγ : 1 ≤ γ) : qamBER 16
 
 /-- System SNR as a function of symmetric clipping level $\kappa$ ($\kappa_{\mathrm{t}} =
 -\kappa_{\mathrm{b}} = \kappa$). -/
+@[nolint defsWithUnderscore]
 public def symmClippingSNR (cs cn pMin pMax Ts τd : ℝ) (Na K : ℕ) (κ : ℝ) : ℝ :=
   let δ := txScale pMin pMax (-κ) κ
   let pBias := txBias pMin pMax (-κ) κ
@@ -452,7 +672,7 @@ public theorem symmClippingSNR_def (cs cn pMin pMax Ts τd : ℝ) (Na K : ℕ) (
         (spadGainClosed ψ₁ ψ₂ (-κ) κ Ts τd Na)
         (spadDistortNoiseVar ψ₁ ψ₂ (-κ) κ Ts τd Na)
         (spadShotNoiseVarClosed ψ₁ ψ₂ (-κ) κ Ts τd Na)
-        K := rfl
+        K := by rfl
 
 private lemma continuous_spadGainClosed_comp {s : Set ℝ} {ψ₁ ψ₂ κb κt : ℝ → ℝ}
     (hψ₁ : ContinuousOn ψ₁ s) (hψ₂ : ContinuousOn ψ₂ s)
@@ -482,38 +702,79 @@ private lemma continuous_spadShotNoiseVarClosed_comp {s : Set ℝ} {ψ₁ ψ₂ 
   simp_rw [spadShotNoiseVarClosed_def, spadCondVarCore_apply]
   fun_prop
 
-/-- **Existence of an optimal symmetric clipping level $\kappa^*$**: on any compact positive
-clipping range $[\kappa_{\min}, \kappa_{\max}]$, the symmetric-clipping SNR is continuous and
-attains its maximum at some $\kappa^* \in [\kappa_{\min}, \kappa_{\max}]$. -/
-public theorem exists_optimal_symm_clipping_snr {cs cn pMin pMax Ts τd κMin κMax : ℝ} {Na K : ℕ}
+/-- Hard-switching limit $L_0 = \lim_{\kappa \to 0^+} \gamma(\kappa)$ of the symmetric-clipping
+SNR as the clipping window collapses to $0$. -/
+@[nolint defsWithUnderscore]
+public def symmClippingSNRLimitZero (cs cn pMin pMax Ts τd : ℝ) (Na K : ℕ) : ℝ :=
+  let mMin := pqArraySpadMean (incidentPhotonRate cs cn pMin) Ts τd Na
+  let mMax := pqArraySpadMean (incidentPhotonRate cs cn pMax) Ts τd Na
+  let vMin := pqArraySpadVar (incidentPhotonRate cs cn pMin) Ts τd Na
+  let vMax := pqArraySpadVar (incidentPhotonRate cs cn pMax) Ts τd Na
+  ofdmSNR ((mMax - mMin) / Real.sqrt (2 * Real.pi))
+    ((mMax - mMin) ^ 2 * (1 / 4 - 1 / (2 * Real.pi))) ((vMin + vMax) / 2) K
+
+/-- Definitional formula for `symmClippingSNRLimitZero`. -/
+public theorem symmClippingSNRLimitZero_def (cs cn pMin pMax Ts τd : ℝ) (Na K : ℕ) :
+    symmClippingSNRLimitZero cs cn pMin pMax Ts τd Na K =
+      let mMin := pqArraySpadMean (incidentPhotonRate cs cn pMin) Ts τd Na
+      let mMax := pqArraySpadMean (incidentPhotonRate cs cn pMax) Ts τd Na
+      let vMin := pqArraySpadVar (incidentPhotonRate cs cn pMin) Ts τd Na
+      let vMax := pqArraySpadVar (incidentPhotonRate cs cn pMax) Ts τd Na
+      ofdmSNR ((mMax - mMin) / Real.sqrt (2 * Real.pi))
+        ((mMax - mMin) ^ 2 * (1 / 4 - 1 / (2 * Real.pi))) ((vMin + vMax) / 2) K := by rfl
+
+private lemma symmClippingSNR_den_pos {cs cn pMin pMax Ts τd κ : ℝ} {Na : ℕ}
     (hNa : 0 < Na) (hτ0 : 0 ≤ τd) (hτTs : τd ≤ Ts) (hTs : 0 < Ts) (hp0 : 0 ≤ pMin)
-    (hp : pMin < pMax) (hcs : 0 < cs) (hcn : 0 ≤ cn) (hK : 2 < K)
-    (hκ0 : 0 < κMin) (hκ : κMin ≤ κMax) :
-    ∃ κOpt ∈ Set.Icc κMin κMax,
-      IsMaxOn (symmClippingSNR cs cn pMin pMax Ts τd Na K) (Set.Icc κMin κMax) κOpt ∧
-        0 ≤ symmClippingSNR cs cn pMin pMax Ts τd Na K κOpt := by
-  have hδ_cont : ContinuousOn (fun κ : ℝ ↦ txScale pMin pMax (-κ) κ) (Set.Icc κMin κMax) := by
+    (hp : pMin < pMax) (hcs : 0 < cs) (hcn : 0 ≤ cn) (hκ : 0 < κ) :
+    0 < spadDistortNoiseVar (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
+        (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ Ts τd Na +
+      spadShotNoiseVarClosed (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
+        (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ Ts τd Na := by
+  have hκlt : -κ < κ := by linarith
+  have hδp : 0 < txScale pMin pMax (-κ) κ := by
+    rw [txScale_def]; exact div_pos (sub_pos.mpr hp) (sub_pos.mpr hκlt)
+  have hψ₁p : spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ) ≠ 0 := by
+    rw [spadCoeffPsi1_def]; exact (mul_pos hcs hδp).ne'
+  have hb0 : 0 ≤ spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ) * (-κ) +
+      spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn := by
+    rw [spadCoeffPsi1_def, spadCoeffPsi2_def,
+      show cs * txScale pMin pMax (-κ) κ * (-κ) + (cs * txBias pMin pMax (-κ) κ + cn) =
+        cs * (txScale pMin pMax (-κ) κ * (-κ) + txBias pMin pMax (-κ) κ) + cn by ring,
+      txScale_mul_bot_add_txBias hκlt.ne]
+    positivity
+  have hpMax : 0 ≤ pMax := hp0.trans hp.le
+  have ht0 : 0 ≤ spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ) * κ +
+      spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn := by
+    rw [spadCoeffPsi1_def, spadCoeffPsi2_def,
+      show cs * txScale pMin pMax (-κ) κ * κ + (cs * txBias pMin pMax (-κ) κ + cn) =
+        cs * (txScale pMin pMax (-κ) κ * κ + txBias pMin pMax (-κ) κ) + cn by ring,
+      txScale_mul_top_add_txBias hκlt.ne]
+    positivity
+  exact add_pos
+    (spadDistortNoiseVar_pos (ψ₂ := spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn)
+      (τd := τd) hκlt hψ₁p hTs.ne' hNa)
+    (spadShotNoiseVarClosed_pos hκlt hψ₁p hb0 ht0 hτ0 hτTs hTs hNa)
+
+/-- Continuity of `symmClippingSNR` on the entire positive half-line `(0, \infty)`. -/
+public theorem continuousOn_symmClippingSNR {cs cn pMin pMax Ts τd : ℝ} {Na K : ℕ}
+    (hNa : 0 < Na) (hτ0 : 0 ≤ τd) (hτTs : τd ≤ Ts) (hTs : 0 < Ts) (hp0 : 0 ≤ pMin)
+    (hp : pMin < pMax) (hcs : 0 < cs) (hcn : 0 ≤ cn) :
+    ContinuousOn (symmClippingSNR cs cn pMin pMax Ts τd Na K) (Set.Ioi 0) := by
+  have hδ_cont : ContinuousOn (fun κ : ℝ ↦ txScale pMin pMax (-κ) κ) (Set.Ioi 0) := by
     simp_rw [txScale_def]
-    refine ContinuousOn.div continuousOn_const (continuousOn_id.sub continuousOn_id.neg) ?_
-    intro κ hκm
-    have hκp : 0 < κ := hκ0.trans_le hκm.1
-    linarith
-  have hbias_cont : ContinuousOn (fun κ : ℝ ↦ txBias pMin pMax (-κ) κ) (Set.Icc κMin κMax) := by
+    exact ContinuousOn.div continuousOn_const (continuousOn_id.sub continuousOn_id.neg)
+      (fun κ (hκp : 0 < κ) ↦ by linarith)
+  have hbias_cont : ContinuousOn (fun κ : ℝ ↦ txBias pMin pMax (-κ) κ) (Set.Ioi 0) := by
     simp_rw [txBias_def]
-    refine ContinuousOn.div
+    exact ContinuousOn.div
       ((continuousOn_const.mul continuousOn_id).sub (continuousOn_const.mul continuousOn_id.neg))
-      (continuousOn_id.sub continuousOn_id.neg) ?_
-    intro κ hκm
-    have hκp : 0 < κ := hκ0.trans_le hκm.1
-    linarith
+      (continuousOn_id.sub continuousOn_id.neg) (fun κ (hκp : 0 < κ) ↦ by linarith)
   have hψ₁_cont : ContinuousOn (fun κ : ℝ ↦ spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
-      (Set.Icc κMin κMax) := by
-    simp_rw [spadCoeffPsi1_def]
-    exact continuousOn_const.mul hδ_cont
+      (Set.Ioi 0) := by
+    simp_rw [spadCoeffPsi1_def]; exact continuousOn_const.mul hδ_cont
   have hψ₂_cont : ContinuousOn (fun κ : ℝ ↦ spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn)
-      (Set.Icc κMin κMax) := by
-    simp_rw [spadCoeffPsi2_def]
-    exact (continuousOn_const.mul hbias_cont).add continuousOn_const
+      (Set.Ioi 0) := by
+    simp_rw [spadCoeffPsi2_def]; exact (continuousOn_const.mul hbias_cont).add continuousOn_const
   have hg_cont := continuous_spadGainClosed_comp hψ₁_cont hψ₂_cont continuousOn_id.neg
     continuousOn_id Ts τd Na
   have hm_cont := continuous_spadMeanClosed_comp hψ₁_cont hψ₂_cont continuousOn_id.neg
@@ -522,84 +783,199 @@ public theorem exists_optimal_symm_clipping_snr {cs cn pMin pMax Ts τd κMin κ
     continuousOn_id Ts τd Na
   have hwd_cont : ContinuousOn (fun κ : ℝ ↦
       spadDistortNoiseVar (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
-        (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ Ts τd Na)
-      (Set.Icc κMin κMax) := by
-    simp_rw [spadDistortNoiseVar_def]
-    exact (hu_cont.sub (hm_cont.pow 2)).sub (hg_cont.pow 2)
+        (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ Ts τd Na) (Set.Ioi 0) := by
+    simp_rw [spadDistortNoiseVar_def]; exact (hu_cont.sub (hm_cont.pow 2)).sub (hg_cont.pow 2)
   have hws_cont := continuous_spadShotNoiseVarClosed_comp hψ₁_cont hψ₂_cont continuousOn_id.neg
     continuousOn_id Ts τd Na
-  have hden_pos : ∀ κ ∈ Set.Icc κMin κMax,
-      0 < spadDistortNoiseVar (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
+  have hfun : symmClippingSNR cs cn pMin pMax Ts τd Na K = fun κ ↦
+      (spadGainClosed (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
+        (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ Ts τd Na) ^ 2 *
+        ((K : ℝ) / ((K : ℝ) - 2)) /
+        (spadDistortNoiseVar (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
           (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ Ts τd Na +
         spadShotNoiseVarClosed (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
-          (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ Ts τd Na := by
-    intro κ hκm
-    have hκp : 0 < κ := hκ0.trans_le hκm.1
-    have hκlt : -κ < κ := by linarith
-    have hδp : 0 < txScale pMin pMax (-κ) κ := by
-      rw [txScale_def]
-      exact div_pos (sub_pos.mpr hp) (sub_pos.mpr hκlt)
-    have hψ₁p : spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ) ≠ 0 := by
-      rw [spadCoeffPsi1_def]
-      exact (mul_pos hcs hδp).ne'
-    have hb_eq : spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ) * (-κ) +
-        spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn = cs * pMin + cn := by
-      rw [spadCoeffPsi1_def, spadCoeffPsi2_def,
-        show cs * txScale pMin pMax (-κ) κ * (-κ) + (cs * txBias pMin pMax (-κ) κ + cn) =
-          cs * (txScale pMin pMax (-κ) κ * (-κ) + txBias pMin pMax (-κ) κ) + cn by ring,
-        txScale_mul_bot_add_txBias hκlt.ne]
-    have ht_eq : spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ) * κ +
-        spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn = cs * pMax + cn := by
-      rw [spadCoeffPsi1_def, spadCoeffPsi2_def,
-        show cs * txScale pMin pMax (-κ) κ * κ + (cs * txBias pMin pMax (-κ) κ + cn) =
-          cs * (txScale pMin pMax (-κ) κ * κ + txBias pMin pMax (-κ) κ) + cn by ring,
-        txScale_mul_top_add_txBias hκlt.ne]
-    have hb0 : 0 ≤ spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ) * (-κ) +
-        spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn := by
-      rw [hb_eq]; positivity
-    have hpMax : 0 ≤ pMax := hp0.trans hp.le
-    have ht0 : 0 ≤ spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ) * κ +
-        spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn := by
-      rw [ht_eq]; positivity
-    have hwd_pos := spadDistortNoiseVar_pos
-      (ψ₂ := spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (τd := τd) hκlt hψ₁p hTs.ne' hNa
-    have hws_pos := spadShotNoiseVarClosed_pos hκlt hψ₁p hb0 ht0 hτ0 hτTs hTs hNa
-    exact add_pos hwd_pos hws_pos
-  have hsnr_cont : ContinuousOn (symmClippingSNR cs cn pMin pMax Ts τd Na K)
-      (Set.Icc κMin κMax) := by
-    have hfun : symmClippingSNR cs cn pMin pMax Ts τd Na K = fun κ ↦
-        (spadGainClosed (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
-          (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ Ts τd Na) ^ 2 *
-          ((K : ℝ) / ((K : ℝ) - 2)) /
-          (spadDistortNoiseVar (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
-            (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ Ts τd Na +
-          spadShotNoiseVarClosed (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
-            (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ Ts τd Na) := by
-      ext κ
-      rw [symmClippingSNR_def, ofdmSNR_def]
-    rw [hfun]
-    exact ((hg_cont.pow 2).mul continuousOn_const).div (hwd_cont.add hws_cont)
-      (fun κ hκm ↦ (hden_pos κ hκm).ne')
-  obtain ⟨κOpt, hκOpt_mem, hκOpt_max⟩ :=
-    isCompact_Icc.exists_isMaxOn (Set.nonempty_Icc.mpr hκ) hsnr_cont
+          (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ Ts τd Na) := by
+    ext κ; rw [symmClippingSNR_def, ofdmSNR_def]
+  rw [hfun]
+  exact ((hg_cont.pow 2).mul continuousOn_const).div (hwd_cont.add hws_cont)
+    (fun κ (hκp : 0 < κ) ↦ (symmClippingSNR_den_pos hNa hτ0 hτTs hTs hp0 hp hcs hcn hκp).ne')
+
+/-- Nonnegativity of `symmClippingSNR` for every positive clipping level $\kappa > 0$. -/
+public theorem symmClippingSNR_nonneg_of_pos {cs cn pMin pMax Ts τd κ : ℝ} {Na K : ℕ}
+    (hNa : 0 < Na) (hτ0 : 0 ≤ τd) (hτTs : τd ≤ Ts) (hTs : 0 < Ts) (hp0 : 0 ≤ pMin)
+    (hp : pMin < pMax) (hcs : 0 < cs) (hcn : 0 ≤ cn) (hK : 2 < K) (hκ : 0 < κ) :
+    0 ≤ symmClippingSNR cs cn pMin pMax Ts τd Na K κ := by
+  have hden := symmClippingSNR_den_pos hNa hτ0 hτTs hTs hp0 hp hcs hcn hκ
   have hKR : (0 : ℝ) < K := Nat.cast_pos.mpr (by omega)
   have hK2 : 0 < (K : ℝ) - 2 := by
     have : (2 : ℝ) < K := by exact_mod_cast hK
     linarith
-  have hnonneg : 0 ≤ symmClippingSNR cs cn pMin pMax Ts τd Na K κOpt := by
-    rw [symmClippingSNR_def, ofdmSNR_def]
-    have hden_opt := hden_pos κOpt hκOpt_mem
-    positivity
-  exact ⟨κOpt, hκOpt_mem, hκOpt_max, hnonneg⟩
+  rw [symmClippingSNR_def, ofdmSNR_def]
+  positivity
+
+/-- **Existence of an optimal symmetric clipping level $\kappa^*$**: on any compact positive
+clipping range $[\kappa_{\min}, \kappa_{\max}]$, the symmetric-clipping SNR is continuous and
+attains its maximum at some $\kappa^* \in [\kappa_{\min}, \kappa_{\max}]$ (corresponding to the
+bounded exhaustive search in Section 4). See `exists_global_optimal_symm_clipping_snr_of_lt` and
+`exists_global_optimal_symm_clipping_snr_ideal` in `OperatingRegimesAndWitnesses` for the global
+analysis over all $\kappa \in (0, \infty)$. -/
+public theorem exists_optimal_symm_clipping_snr {cs cn pMin pMax Ts τd κMin κMax : ℝ} {Na K : ℕ}
+    (hNa : 0 < Na) (hτ0 : 0 ≤ τd) (hτTs : τd ≤ Ts) (hTs : 0 < Ts) (hp0 : 0 ≤ pMin)
+    (hp : pMin < pMax) (hcs : 0 < cs) (hcn : 0 ≤ cn) (hK : 2 < K)
+    (hκ0 : 0 < κMin) (hκ : κMin ≤ κMax) :
+    ∃ κOpt ∈ Set.Icc κMin κMax,
+      IsMaxOn (symmClippingSNR cs cn pMin pMax Ts τd Na K) (Set.Icc κMin κMax) κOpt ∧
+        0 ≤ symmClippingSNR cs cn pMin pMax Ts τd Na K κOpt := by
+  have hsnr_cont := (continuousOn_symmClippingSNR (K := K) hNa hτ0 hτTs hTs hp0 hp hcs hcn).mono
+    (fun κ (hκm : κ ∈ Set.Icc κMin κMax) ↦ (hκ0.trans_le hκm.1 : κ ∈ Set.Ioi 0))
+  obtain ⟨κOpt, hκOpt_mem, hκOpt_max⟩ :=
+    isCompact_Icc.exists_isMaxOn (Set.nonempty_Icc.mpr hκ) hsnr_cont
+  exact ⟨κOpt, hκOpt_mem, hκOpt_max, symmClippingSNR_nonneg_of_pos hNa hτ0 hτTs hTs hp0 hp hcs
+    hcn hK (hκ0.trans_le hκOpt_mem.1)⟩
+
+/-- Integral representations of the closed-form symmetric-clipping SPAD moments for $\kappa > 0$
+using `symmOptSig`. -/
+public theorem symmClip_integral_eq {cs cn pMin pMax Ts τd : ℝ} {Na : ℕ}
+    (hNa : 0 < Na) (hTs : Ts ≠ 0) {κ : ℝ} (hκ : 0 < κ) :
+    let ψ₁ := spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ)
+    let ψ₂ := spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn
+    let fM := fun x ↦
+      pqArraySpadMean (incidentPhotonRate cs cn (symmOptSig pMin pMax κ x)) Ts τd Na
+    let fV := fun x ↦
+      pqArraySpadVar (incidentPhotonRate cs cn (symmOptSig pMin pMax κ x)) Ts τd Na
+    spadMeanClosed ψ₁ ψ₂ (-κ) κ Ts τd Na = ∫ x, fM x ∂(gaussianReal 0 1) ∧
+      spadGainClosed ψ₁ ψ₂ (-κ) κ Ts τd Na = ∫ x, x * fM x ∂(gaussianReal 0 1) ∧
+      spadSecondMomentClosed ψ₁ ψ₂ (-κ) κ Ts τd Na = ∫ x, fM x ^ 2 ∂(gaussianReal 0 1) ∧
+      spadShotNoiseVarClosed ψ₁ ψ₂ (-κ) κ Ts τd Na = ∫ x, fV x ∂(gaussianReal 0 1) := by
+  intro ψ₁ ψ₂ fM fV
+  have hκle : -κ ≤ κ := by linarith
+  have hfM_eq : fM = spadDistort ψ₁ ψ₂ (-κ) κ hκle Ts τd Na := by
+    ext x
+    change pqArraySpadMean (incidentPhotonRate cs cn (symmOptSig pMin pMax κ x)) Ts τd Na =
+      spadDistort (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
+        (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ hκle Ts τd Na x
+    rw [symmOptSig_eq_txOpticalSignal hκ,
+      ← spadDistort_eq_pqArraySpadMean cs cn pMin pMax (-κ) κ hκle Ts τd Na x]
+  have hfV_eq : fV = spadCondVar ψ₁ ψ₂ (-κ) κ hκle Ts τd Na := by
+    ext x
+    change pqArraySpadVar (incidentPhotonRate cs cn (symmOptSig pMin pMax κ x)) Ts τd Na =
+      spadCondVar (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
+        (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ hκle Ts τd Na x
+    rw [symmOptSig_eq_txOpticalSignal hκ,
+      ← spadCondVar_eq_pqArraySpadVar cs cn pMin pMax (-κ) κ hκle Ts τd Na x]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [hfM_eq, integral_spadDistort_eq_spadMeanClosed ψ₁ ψ₂ hκle Ts τd hNa]
+  · rw [hfM_eq, ← spadBussgangGain_eq_spadGainClosed ψ₁ ψ₂ hκle Ts τd hNa, spadBussgangGain_def]
+    exact ProbabilityTheory.bussgangGain_def _
+  · rw [hfM_eq, integral_spadDistort_sq_eq_spadSecondMomentClosed ψ₁ ψ₂ hκle Ts τd hNa]
+  · rw [hfV_eq, integral_spadCondVar_eq_spadShotNoiseVarClosed ψ₁ ψ₂ hκle hTs τd hNa]
+
+/-- Dominated convergence of the symmetric-clipping SPAD moments along any countably generated
+filter `l` where `0 < κ` eventually holds and `symmOptSig` converges a.e. to `optLim`. -/
+public theorem tendsto_symmClip_integrals {l : Filter ℝ} [l.IsCountablyGenerated]
+    {cs cn pMin pMax Ts τd : ℝ} {Na : ℕ} (hNa : 0 < Na) (hTs : Ts ≠ 0) (hp : pMin ≤ pMax)
+    (hl0 : ∀ᶠ κ in l, (0 : ℝ) < κ) {optLim : ℝ → ℝ}
+    (hopt_lim : ∀ᵐ x ∂(gaussianReal 0 1),
+      Tendsto (fun κ ↦ symmOptSig pMin pMax κ x) l (𝓝 (optLim x))) :
+    let mLim := fun x ↦ pqArraySpadMean (incidentPhotonRate cs cn (optLim x)) Ts τd Na
+    let vLim := fun x ↦ pqArraySpadVar (incidentPhotonRate cs cn (optLim x)) Ts τd Na
+    Tendsto (fun κ ↦ spadMeanClosed (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
+        (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ Ts τd Na) l
+      (𝓝 (∫ x, mLim x ∂(gaussianReal 0 1))) ∧
+    Tendsto (fun κ ↦ spadGainClosed (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
+        (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ Ts τd Na) l
+      (𝓝 (∫ x, x * mLim x ∂(gaussianReal 0 1))) ∧
+    Tendsto (fun κ ↦ spadSecondMomentClosed (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
+        (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ Ts τd Na) l
+      (𝓝 (∫ x, mLim x ^ 2 ∂(gaussianReal 0 1))) ∧
+    Tendsto (fun κ ↦ spadShotNoiseVarClosed (spadCoeffPsi1 cs (txScale pMin pMax (-κ) κ))
+        (spadCoeffPsi2 cs (txBias pMin pMax (-κ) κ) cn) (-κ) κ Ts τd Na) l
+      (𝓝 (∫ x, vLim x ∂(gaussianReal 0 1))) := by
+  intro mLim vLim
+  let gM : ℝ → ℝ := fun u ↦ pqArraySpadMean (incidentPhotonRate cs cn u) Ts τd Na
+  let gV : ℝ → ℝ := fun u ↦ pqArraySpadVar (incidentPhotonRate cs cn u) Ts τd Na
+  have hcM : Continuous gM := by simp_rw [gM, pqArraySpadMean_def, incidentPhotonRate_def]; fun_prop
+  have hcV : Continuous gV := by simp_rw [gV, pqArraySpadVar_def, incidentPhotonRate_def]; fun_prop
+  obtain ⟨Cm0, hCm0⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (hcM.continuousOn (s := Set.Icc pMin pMax))
+  obtain ⟨Cv0, hCv0⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (hcV.continuousOn (s := Set.Icc pMin pMax))
+  let Cm := max Cm0 0
+  let Cv := max Cv0 0
+  have hBdd : ∀ {κ : ℝ}, 0 < κ → ∀ x : ℝ,
+      |gM (symmOptSig pMin pMax κ x)| ≤ Cm ∧ |gV (symmOptSig pMin pMax κ x)| ≤ Cv := by
+    intro κ hκ x
+    have hmem := symmOptSig_mem_Icc hp hκ x
+    exact ⟨le_trans (by simpa [Real.norm_eq_abs] using hCm0 _ hmem) (le_max_left _ _),
+      le_trans (by simpa [Real.norm_eq_abs] using hCv0 _ hmem) (le_max_left _ _)⟩
+  let FM : ℝ → ℝ → ℝ := fun κ x ↦ gM (symmOptSig pMin pMax κ x)
+  let FG : ℝ → ℝ → ℝ := fun κ x ↦ x * FM κ x
+  let FS : ℝ → ℝ → ℝ := fun κ x ↦ FM κ x ^ 2
+  let FV : ℝ → ℝ → ℝ := fun κ x ↦ gV (symmOptSig pMin pMax κ x)
+  have hsig_meas : ∀ {κ : ℝ}, 0 < κ → Continuous (fun x ↦ symmOptSig pMin pMax κ x) := by
+    intro κ hκ
+    rw [show (fun x ↦ symmOptSig pMin pMax κ x) =
+        txOpticalSignal pMin pMax (-κ) κ (by linarith) from
+      funext (symmOptSig_eq_txOpticalSignal hκ)]
+    simp_rw [txOpticalSignal_def]
+    exact (continuous_const.mul (continuous_ofdmClip (-κ) κ (by linarith))).add continuous_const
+  have hFM_meas : ∀ᶠ κ in l, AEStronglyMeasurable (FM κ) (gaussianReal 0 1) := by
+    filter_upwards [hl0] with κ hκ; exact (hcM.comp (hsig_meas hκ)).aestronglyMeasurable
+  have hFV_meas : ∀ᶠ κ in l, AEStronglyMeasurable (FV κ) (gaussianReal 0 1) := by
+    filter_upwards [hl0] with κ hκ; exact (hcV.comp (hsig_meas hκ)).aestronglyMeasurable
+  have hFM_lim : ∀ᵐ x ∂(gaussianReal 0 1), Tendsto (fun κ ↦ FM κ x) l (𝓝 (mLim x)) := by
+    filter_upwards [hopt_lim] with x hx; exact hcM.continuousAt.tendsto.comp hx
+  have hFV_lim : ∀ᵐ x ∂(gaussianReal 0 1), Tendsto (fun κ ↦ FV κ x) l (𝓝 (vLim x)) := by
+    filter_upwards [hopt_lim] with x hx; exact hcV.continuousAt.tendsto.comp hx
+  have htM : Tendsto (fun κ ↦ ∫ x, FM κ x ∂(gaussianReal 0 1)) l
+      (𝓝 (∫ x, mLim x ∂(gaussianReal 0 1))) := by
+    refine tendsto_integral_filter_of_dominated_convergence (fun _ ↦ Cm) hFM_meas ?_
+      (integrable_const Cm) hFM_lim
+    filter_upwards [hl0] with κ hκ
+    exact .of_forall fun x ↦ by simpa only [Real.norm_eq_abs] using (hBdd hκ x).1
+  have htG : Tendsto (fun κ ↦ ∫ x, FG κ x ∂(gaussianReal 0 1)) l
+      (𝓝 (∫ x, x * mLim x ∂(gaussianReal 0 1))) := by
+    refine tendsto_integral_filter_of_dominated_convergence (fun x ↦ Cm * |x|) ?_ ?_
+      (((memLp_id_gaussianReal 1).integrable le_rfl).abs.const_mul Cm) ?_
+    · filter_upwards [hFM_meas] with κ hκ; exact continuous_id.aestronglyMeasurable.mul hκ
+    · filter_upwards [hl0] with κ hκ
+      exact .of_forall fun x ↦ by
+        dsimp only [FG]; rw [Real.norm_eq_abs, abs_mul, mul_comm |x|]
+        exact mul_le_mul_of_nonneg_right (hBdd hκ x).1 (abs_nonneg _)
+    · filter_upwards [hFM_lim] with x hx; exact tendsto_const_nhds.mul hx
+  have htS : Tendsto (fun κ ↦ ∫ x, FS κ x ∂(gaussianReal 0 1)) l
+      (𝓝 (∫ x, mLim x ^ 2 ∂(gaussianReal 0 1))) := by
+    refine tendsto_integral_filter_of_dominated_convergence (fun _ ↦ Cm ^ 2) ?_ ?_
+      (integrable_const (Cm ^ 2)) ?_
+    · filter_upwards [hFM_meas] with κ hκ; exact hκ.pow 2
+    · filter_upwards [hl0] with κ hκ
+      exact .of_forall fun x ↦ by
+        dsimp only [FS]; rw [Real.norm_eq_abs, abs_pow]
+        exact pow_le_pow_left₀ (abs_nonneg _) (hBdd hκ x).1 2
+    · filter_upwards [hFM_lim] with x hx; exact hx.pow 2
+  have htV : Tendsto (fun κ ↦ ∫ x, FV κ x ∂(gaussianReal 0 1)) l
+      (𝓝 (∫ x, vLim x ∂(gaussianReal 0 1))) := by
+    refine tendsto_integral_filter_of_dominated_convergence (fun _ ↦ Cv) hFV_meas ?_
+      (integrable_const Cv) hFV_lim
+    filter_upwards [hl0] with κ hκ
+    exact .of_forall fun x ↦ by simpa only [Real.norm_eq_abs] using (hBdd hκ x).2
+  refine ⟨htM.congr' ?_, htG.congr' ?_, htS.congr' ?_, htV.congr' ?_⟩
+  all_goals filter_upwards [hl0] with κ hκ
+  · exact (symmClip_integral_eq hNa hTs hκ).1.symm
+  · exact (symmClip_integral_eq hNa hTs hκ).2.1.symm
+  · exact (symmClip_integral_eq hNa hTs hκ).2.2.1.symm
+  · exact (symmClip_integral_eq hNa hTs hκ).2.2.2.symm
 
 /-- Adaptive QAM constellation sizes $[4, 8, 16, 32, 64]$ (Section 4). -/
+@[nolint defsWithUnderscore]
 public def qamModulationOrders : List ℕ := [4, 8, 16, 32, 64]
 
 /-- Definitional formula for `qamModulationOrders`. -/
-public theorem qamModulationOrders_def : qamModulationOrders = [4, 8, 16, 32, 64] := rfl
+public theorem qamModulationOrders_def : qamModulationOrders = [4, 8, 16, 32, 64] := by rfl
 
 /-- Achievable adaptive $M$-QAM spectral efficiency at SNR $\gamma$ under a BER threshold
 `berTarget`. -/
+@[nolint defsWithUnderscore]
 public def achievableQamSE (γ berTarget : ℝ) : ℝ :=
   qamModulationOrders.foldl
     (fun acc M ↦ if qamBER M γ < berTarget then max acc (Real.logb 2 M) else acc) 0
@@ -608,7 +984,7 @@ public def achievableQamSE (γ berTarget : ℝ) : ℝ :=
 public theorem achievableQamSE_def (γ berTarget : ℝ) :
     achievableQamSE γ berTarget =
       qamModulationOrders.foldl
-        (fun acc M ↦ if qamBER M γ < berTarget then max acc (Real.logb 2 M) else acc) 0 := rfl
+        (fun acc M ↦ if qamBER M γ < berTarget then max acc (Real.logb 2 M) else acc) 0 := by rfl
 
 private lemma foldl_max_nonneg (l : List ℕ) (p : ℕ → Prop) [DecidablePred p]
     {acc : ℝ} (hacc : 0 ≤ acc) (hl : ∀ M ∈ l, 0 ≤ Real.logb 2 M) :
@@ -827,6 +1203,7 @@ section BenchmarkSystem
 
 /-- Effective benchmark signal photon-rate slope $\psi_1(\zeta)$ as a function of channel path loss
 $\zeta$. -/
+@[nolint defsWithUnderscore]
 public def benchmarkPsi1 (ζ : ℝ) : ℝ :=
   spadCoeffPsi1
     (signalCoeffCs benchmarkSpadReceiver.pde ζ benchmarkSpadReceiver.afterpulsingProb
@@ -841,10 +1218,11 @@ public theorem benchmarkPsi1_def (ζ : ℝ) :
         (signalCoeffCs benchmarkSpadReceiver.pde ζ benchmarkSpadReceiver.afterpulsingProb
           benchmarkSpadReceiver.crosstalkProb benchmarkSpadReceiver.photonEnergy)
         (txScale benchmarkTransmitter.pMin benchmarkTransmitter.pMax
-          benchmarkTransmitter.κb benchmarkTransmitter.κt) := rfl
+          benchmarkTransmitter.κb benchmarkTransmitter.κt) := by rfl
 
 /-- Effective benchmark photon-rate offset $\psi_2(\zeta)$ as a function of channel path loss
 $\zeta$. -/
+@[nolint defsWithUnderscore]
 public def benchmarkPsi2 (ζ : ℝ) : ℝ :=
   spadCoeffPsi2
     (signalCoeffCs benchmarkSpadReceiver.pde ζ benchmarkSpadReceiver.afterpulsingProb
@@ -863,9 +1241,10 @@ public theorem benchmarkPsi2_def (ζ : ℝ) :
         (txBias benchmarkTransmitter.pMin benchmarkTransmitter.pMax
           benchmarkTransmitter.κb benchmarkTransmitter.κt)
         (noiseCoeffCn benchmarkSpadReceiver.dcr benchmarkSpadReceiver.bgPhotonRate
-          benchmarkSpadReceiver.afterpulsingProb benchmarkSpadReceiver.crosstalkProb) := rfl
+          benchmarkSpadReceiver.afterpulsingProb benchmarkSpadReceiver.crosstalkProb) := by rfl
 
 /-- Full benchmark system SNR as a function of optical channel path loss $\zeta$. -/
+@[nolint defsWithUnderscore]
 public def benchmarkSystemSNR (ζ : ℝ) : ℝ :=
   ofdmSNR
     (spadGainClosed (benchmarkPsi1 ζ) (benchmarkPsi2 ζ) benchmarkTransmitter.κb
@@ -892,12 +1271,12 @@ public theorem benchmarkSystemSNR_def (ζ : ℝ) :
         (spadShotNoiseVarClosed (benchmarkPsi1 ζ) (benchmarkPsi2 ζ) benchmarkTransmitter.κb
           benchmarkTransmitter.κt benchmarkSpadReceiver.sampleDuration
           benchmarkSpadReceiver.deadTime benchmarkSpadReceiver.arraySize)
-        benchmarkTransmitter.fftSize := rfl
+        benchmarkTransmitter.fftSize := by rfl
 
 private lemma benchmarkPsi1_pos {ζ : ℝ} (hζ : 0 < ζ) : 0 < benchmarkPsi1 ζ := by
   rw [benchmarkPsi1_def, benchmarkTransmitter_def, benchmarkSpadReceiver_def]
   dsimp only
-  rw [spadCoeffPsi1_def, signalCoeffCs_def, txScale_def]
+  rw [spadCoeffPsi1_def, signalCoeffCs_def, txScale_def, benchmarkPhotonEnergy_def]
   positivity
 
 private lemma benchmarkPsi_endpoints_nonneg {ζ : ℝ} (hζ : 0 < ζ) :
@@ -906,13 +1285,17 @@ private lemma benchmarkPsi_endpoints_nonneg {ζ : ℝ} (hζ : 0 < ζ) :
   rw [benchmarkPsi1_def, benchmarkPsi2_def, benchmarkTransmitter_def, benchmarkSpadReceiver_def]
   dsimp only
   rw [spadCoeffPsi1_def, spadCoeffPsi2_def, signalCoeffCs_def, noiseCoeffCn_def,
-    txScale_def, txBias_def]
+    txScale_def, txBias_def, benchmarkPhotonEnergy_def]
   constructor
   · have hlin :
-        (0.35 * ζ * (1 + 0.0075 + 0.025) / 4.414e-19) * ((0.01 - 0) / (3 - -3)) * (-3) +
-          ((0.35 * ζ * (1 + 0.0075 + 0.025) / 4.414e-19) * ((0 * 3 - 0.01 * -3) / (3 - -3)) +
-            (5e5 + 0.35 * 1e-8 / 4.414e-19) * (1 + 0.0075 + 0.025)) =
-          (5e5 + 0.35 * 1e-8 / 4.414e-19) * (1 + 0.0075 + 0.025) := by ring
+        (0.35 * ζ * (1 + 0.0075 + 0.025) / (6.62607015e-34 * 299792458 / 450e-9)) *
+            ((0.01 - 0) / (3 - -3)) * (-3) +
+          ((0.35 * ζ * (1 + 0.0075 + 0.025) / (6.62607015e-34 * 299792458 / 450e-9)) *
+              ((0 * 3 - 0.01 * -3) / (3 - -3)) +
+            (5e5 + 0.35 * 1e-8 / (6.62607015e-34 * 299792458 / 450e-9)) *
+              (1 + 0.0075 + 0.025)) =
+          (5e5 + 0.35 * 1e-8 / (6.62607015e-34 * 299792458 / 450e-9)) *
+            (1 + 0.0075 + 0.025) := by ring
     rw [hlin]
     norm_num
   · positivity
@@ -971,14 +1354,18 @@ public theorem benchmarkSystem_wellPosed {ζ : ℝ} (hζ0 : 0 < ζ) (hζ_hi : ζ
     rw [benchmarkPsi1_def, benchmarkPsi2_def, benchmarkTransmitter_def, benchmarkSpadReceiver_def]
     dsimp only
     rw [spadCoeffPsi1_def, spadCoeffPsi2_def, signalCoeffCs_def, noiseCoeffCn_def,
-      txScale_def, txBias_def]
-    have hlin : (0.35 * ζ * (1 + 0.0075 + 0.025) / 4.414e-19) * ((0.01 - 0) / (3 - -3)) * 3 +
-        ((0.35 * ζ * (1 + 0.0075 + 0.025) / 4.414e-19) * ((0 * 3 - 0.01 * -3) / (3 - -3)) +
-          (5e5 + 0.35 * 1e-8 / 4.414e-19) * (1 + 0.0075 + 0.025)) =
-        (0.35 * ζ * (1 + 0.0075 + 0.025) / 4.414e-19) * 0.01 +
-          (5e5 + 0.35 * 1e-8 / 4.414e-19) * (1 + 0.0075 + 0.025) := by ring
-    have hcs_ub : 0.35 * ζ * (1 + 0.0075 + 0.025) / 4.414e-19 ≤
-        0.35 * 5e-5 * (1 + 0.0075 + 0.025) / 4.414e-19 := by gcongr
+      txScale_def, txBias_def, benchmarkPhotonEnergy_def]
+    have hlin : (0.35 * ζ * (1 + 0.0075 + 0.025) / (6.62607015e-34 * 299792458 / 450e-9)) *
+          ((0.01 - 0) / (3 - -3)) * 3 +
+        ((0.35 * ζ * (1 + 0.0075 + 0.025) / (6.62607015e-34 * 299792458 / 450e-9)) *
+            ((0 * 3 - 0.01 * -3) / (3 - -3)) +
+          (5e5 + 0.35 * 1e-8 / (6.62607015e-34 * 299792458 / 450e-9)) *
+            (1 + 0.0075 + 0.025)) =
+        (0.35 * ζ * (1 + 0.0075 + 0.025) / (6.62607015e-34 * 299792458 / 450e-9)) * 0.01 +
+          (5e5 + 0.35 * 1e-8 / (6.62607015e-34 * 299792458 / 450e-9)) *
+            (1 + 0.0075 + 0.025) := by ring
+    have hcs_ub : 0.35 * ζ * (1 + 0.0075 + 0.025) / (6.62607015e-34 * 299792458 / 450e-9) ≤
+        0.35 * 5e-5 * (1 + 0.0075 + 0.025) / (6.62607015e-34 * 299792458 / 450e-9) := by gcongr
     rw [hlin]
     norm_num at hcs_ub ⊢
     nlinarith
@@ -1037,6 +1424,7 @@ public theorem benchmarkSystem_wellPosed_of_gain_ne_zero {ζ : ℝ} (hζ0 : 0 < 
 
 /-- Maximal average detected photon count $N_{\mathrm{a}} T_{\mathrm{s}} / (e \tau_{\mathrm{d}})$
 for `benchmarkSpadReceiver`. -/
+@[nolint defsWithUnderscore]
 public def benchmarkSpadPeakCount : ℝ :=
   (benchmarkSpadReceiver.arraySize : ℝ) * benchmarkSpadReceiver.sampleDuration /
     (Real.exp 1 * benchmarkSpadReceiver.deadTime)
@@ -1045,7 +1433,7 @@ public def benchmarkSpadPeakCount : ℝ :=
 public theorem benchmarkSpadPeakCount_def :
     benchmarkSpadPeakCount =
       (benchmarkSpadReceiver.arraySize : ℝ) * benchmarkSpadReceiver.sampleDuration /
-        (Real.exp 1 * benchmarkSpadReceiver.deadTime) := rfl
+        (Real.exp 1 * benchmarkSpadReceiver.deadTime) := by rfl
 
 /-- Verification that the benchmark peak photon count satisfies
 $6000 < N_{\mathrm{a}} T_{\mathrm{s}} / (e \tau_{\mathrm{d}}) < 6050$. -/

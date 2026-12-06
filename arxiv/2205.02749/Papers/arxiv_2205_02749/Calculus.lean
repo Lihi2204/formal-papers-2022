@@ -53,19 +53,18 @@ analyticity (subformula preservation) of derivations.
 
 - `calculus.tex` (lines 3--23): `Nesting`, `NestedSequent`,
   `NestedSequent.IsFresh`, `NestedSequent.freshLabel`.
-- `calculus.tex`:
+- `calculus.tex` (Definition 5, lines 25--30):
   `SharpeningClosure`, `SharpeningClosure.minimal`,
   `sharpeningClosure_iff_eq_star_or_reachInGamma`.
-- `calculus.tex`:
+- `calculus.tex` (Definition 6, lines 40--45):
   `Formula.disjMultiset`, `NestedSequent.formulaInterpretation`, `NestedSequent.Valid`.
-- `proofsystemFig.tex` and
-  `calculus.tex` (lines 51--70): `NSDeriv`,
-  `NestedSequent.Derivable`.
-- `calculus.tex` (lines 74--90): `example2Implication`,
+- `proofsystemFig.tex` (Figure 2, lines 1--70) and
+  `calculus.tex` (lines 51--70): `NSDeriv`, `NestedSequent.Derivable`.
+- `calculus.tex` (Example 2, lines 74--90): `example2Implication`,
   `example2Sequent`, `example2Deriv`.
-- `calculus.tex`:
+- `calculus.tex` (Lemma 1, lines 96--98):
   `sharpeningClosure_implies_satisfies`.
-- `calculus.tex`: `NSDeriv.soundUniv`,
+- `calculus.tex` (Theorem 1, lines 109--111): `NSDeriv.soundUniv`,
   `NestedSequent.Derivable.validUniv`, `NestedSequent.Derivable.valid`.
 - `introduction.tex` (lines 72--76): `NSDeriv.premises_subformula`,
   `NSDeriv.analytic`.
@@ -211,6 +210,7 @@ lemma mem_standpoints_iff [DecidableEq S] (Φ : NestedSequent P S) (s : S) :
 @[simp, grind =]
 lemma standpoints_ofImplication [DecidableEq S] (I : StandpointImplication P S) :
     (ofImplication I).standpoints = I.standpoints := by
+  cases I
   ext s
   simp [StandpointImplication.standpoints_def]
 
@@ -344,7 +344,7 @@ lemma disjMultiset_def {P : Type u} {S : Type v} [Nonempty P]
 theorem satisfies_disjMultiset {P : Type u} {S : Type v} [Nonempty P] {star : S} {Ω : Type w}
     (Δ : Multiset (Formula P S)) (M : StandpointModel P S star Ω) (π : Ω) :
     (Formula.disjMultiset Δ).Satisfies M π ↔ ∃ φ ∈ Δ, φ.Satisfies M π := by
-  rw [disjMultiset_def, Formula.satisfies_disjList]
+  rw [disjMultiset_def, Formula.satisfies_disjList _ M]
   simp [Multiset.mem_toList]
 
 end Formula
@@ -384,7 +384,7 @@ theorem formulaInterpretation_satisfiesAt_iff {P : Type u} {S : Type v} [Nonempt
         (∃ φ ∈ Φ.root, φ.Satisfies M π) ∨
         (∃ N ∈ Φ.nestings,
           ∀ π' ∈ M.standpoints N.standpoint, ∃ ψ ∈ N.formulas, ψ.Satisfies M π')) := by
-  rw [formulaInterpretation_def, StandpointImplication.satisfiesAt_iff]
+  rw [formulaInterpretation_def, StandpointImplication.satisfiesAt_iff _ M]
   simp only [Formula.satisfies_or, Formula.satisfies_disjMultiset, Multiset.mem_map,
     exists_exists_and_eq_and, Formula.satisfies_box]
 
@@ -448,9 +448,9 @@ theorem valid_of_validUniv {P : Type u} {S : Type v} [Nonempty P] {star : S}
 theorem validInModel_ofImplication_iff {P : Type u} {S : Type v} [Nonempty P]
     {star : S} {Ω : Type w} (I : StandpointImplication P S) (M : StandpointModel P S star Ω) :
     (ofImplication I).ValidInModel M ↔ I.ValidInModel M := by
-  rw [validInModel_iff, StandpointImplication.validInModel_iff]
+  rw [validInModel_iff, StandpointImplication.validInModel_iff I]
   refine forall_congr' fun π ↦ ?_
-  rw [StandpointImplication.satisfiesAt_iff]
+  rw [StandpointImplication.satisfiesAt_iff I]
   simp
 
 /-- Validity of `NestedSequent.ofImplication I` in `Type w` coincides with `I.ValidUniv star`. -/
@@ -458,7 +458,7 @@ theorem validInModel_ofImplication_iff {P : Type u} {S : Type v} [Nonempty P]
 theorem validUniv_ofImplication_iff {P : Type u} {S : Type v} [Nonempty P]
     (star : S) (I : StandpointImplication P S) :
     (ofImplication I).ValidUniv.{u, v, w} star ↔ I.ValidUniv.{u, v, w} star := by
-  rw [validUniv_iff, StandpointImplication.validUniv_iff]
+  rw [validUniv_iff, StandpointImplication.validUniv_iff star I]
   simp
 
 /-- Small-model validity of `NestedSequent.ofImplication I` coincides with `I.Valid star`. -/
@@ -466,7 +466,7 @@ theorem validUniv_ofImplication_iff {P : Type u} {S : Type v} [Nonempty P]
 theorem valid_ofImplication_iff {P : Type u} {S : Type v} [Nonempty P]
     (star : S) (I : StandpointImplication P S) :
     (ofImplication I).Valid star ↔ I.Valid star := by
-  rw [valid_iff, StandpointImplication.valid_iff, validUniv_ofImplication_iff]
+  rw [valid_iff, StandpointImplication.valid_iff star I, validUniv_ofImplication_iff]
 
 end NestedSequent
 

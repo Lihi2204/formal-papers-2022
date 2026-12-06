@@ -11,13 +11,15 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_06986.ReducedEscape
+public import Papers.arxiv_2209_06986.ReducedSystem
 
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Connected.Basic
 import Mathlib.Topology.Maps.Basic
+import Papers.arxiv_2209_06986.DisplacementMonotonicity
+import Papers.arxiv_2209_06986.ReducedEscape
 
 /-!
 # Uniqueness of the Isochronous Periodic Surface for the Reduced System (13)

@@ -30,7 +30,7 @@ total variation error estimate:
    `|probTvDist P Q - probTvDist Pd Qd| ≤ 1 / 2 * ((P + Q) (Ico (-M) M)ᶜ).toReal`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,6 +70,7 @@ private lemma setIntegral_biUnion_finset_real {ι : Type*} (s : Finset ι)
 and shift `δ ∈ (0, 2^{-(M+1)})` (unnumbered dyadic display, lines 496–503 of `arXiv:2212.05820v2`),
 splitting each cell `[k / 2^M, (k + 1) / 2^M)` across `S = {x ∈ [-M, M) | (dP/dμ)(x) > (dQ/dμ)(x)}`
 where `μ = P + Q`. -/
+@[nolint defsWithUnderscore]
 def dyadicGridDiscretization (P Q : Measure ℝ) (M : ℕ) (δ : ℝ) :
     Measure ℝ × Measure ℝ :=
   let μ : Measure ℝ := P + Q
@@ -104,7 +105,7 @@ theorem dyadicGridDiscretization_def (P Q : Measure ℝ) (M : ℕ) (δ : ℝ) :
          P ((Ico (-(M : ℝ)) (M : ℝ) \ S) ∩ cell k) • Measure.dirac (y1 k)),
        ∑ k ∈ ks,
         (Q (S ∩ cell k) • Measure.dirac (y0 k) +
-         Q ((Ico (-(M : ℝ)) (M : ℝ) \ S) ∩ cell k) • Measure.dirac (y1 k))) := rfl
+         Q ((Ico (-(M : ℝ)) (M : ℝ) \ S) ∩ cell k) • Measure.dirac (y1 k))) := by rfl
 
 /-- On `[-M, M)`, the signed cell masses of `dyadicGridDiscretization P Q M δ` preserve the
 total variation integral `1 / 2 * ∫ x in Ico (-M) M, |p x - q x| ∂(P + Q)` without sign

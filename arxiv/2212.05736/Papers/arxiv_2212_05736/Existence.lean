@@ -2,23 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of
-   mean field type control system with major agent", arXiv:2212.05736,
-   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 the author(s), licensed
+   mean field type control system with major agent", arXiv:2212.05736v1,
+   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of mean
-field type control system with major agent", arXiv:2212.05736 (v1),
-https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
-under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-statements and proofs translated and formalized in Lean 4; no endorsement by the original author
-is implied. See README.md.
+   (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2212_05736.PicardTrajectories
@@ -59,8 +48,9 @@ type control system with major agent"* (`arXiv:2212.05736v1`,
 
 Source file: `averboukh-stability_DI_ab.tex` (`arXiv:2212.05736v1`).
 
-* Section 4 / Section 5 (`\label{th:existence}`, Theorem 4.1 Existence): `exists_isMotion`.
-* Section 4 / Section 7 (`\label{th:Stackelberg}`, Theorem 7.2 unconditional):
+* Section 4 / Section 5 (Theorem 4.1 Existence, `averboukh-stability_DI_ab.tex:170-171,284-319`):
+  `exists_isMotion`.
+* Section 4 / Section 7 (Theorem 7.2 unconditional, `averboukh-stability_DI_ab.tex:587-595`):
   `exists_stackelbergSolution_of_SLLL0`.
 -/
 
@@ -1162,5 +1152,7 @@ theorem exists_stackelbergSolution_of_SLLL0 [Nonempty U] [Nonempty V]
   exact exists_stackelbergSolution hT hσF hσL hX_cont
 
 end MotionExistence
+
+attribute [nolint defsWithUnderscore] motionPair
 
 end Papers.arxiv_2212_05736

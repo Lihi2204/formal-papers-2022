@@ -932,6 +932,11 @@ theorem lemma_2_14_shattering (cfg : LocalConfig)
       _ ≤ (B : ℝ) * 1 := mul_le_mul_of_nonneg_left (hgeom (N + 1)) (Nat.cast_nonneg B)
       _ = ((cfg.maxDeg + 1 : ℕ) : ℝ) ^ 4 := by dsimp only [B]; push_cast; ring
 
+attribute [nolint defsWithUnderscore]
+  ReachableIn inducedComp Dist5Tree.size Dist5Tree.sizeList Dist5Tree.verts Dist5Tree.vertsList
+  Dist5Tree.root Dist5Tree.Valid Dist5Tree.ValidList Dist5Tree.insertChild
+  Dist5Tree.insertChildList ball5List runEuler TreeCode decodeTreeCode validTreeSets
+
 end ShatteringCore
 
 end Papers.arxiv_2210_01104

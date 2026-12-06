@@ -32,7 +32,7 @@ in `Papers/arxiv_2203_06829/SecondOrderScheme.lean`.
 ## Source correspondence
 
 * `sESAV_MBP_rev1.tex`:
-  *  (lines 1402, 1424):
+  * Theorem 3.5, Eq. (3.36) (lines 1402, 1424):
     `not_sESAV2_mbp_under_unamended_cfl`.
 
 ## Formalization Notes
@@ -45,7 +45,7 @@ On the two-dimensional periodic five-point mesh (`ZMod M × ZMod M`), diagonal e
 `τ ≤ (κ G^* / 2 + 2 ε² / h²)⁻¹` (`sESAV2TimeStepBound`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Matrix.Norms.Operator
 

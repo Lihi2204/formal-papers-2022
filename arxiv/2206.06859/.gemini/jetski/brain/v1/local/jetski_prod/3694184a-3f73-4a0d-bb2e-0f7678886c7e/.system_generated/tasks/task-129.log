@@ -1,0 +1,11 @@
+✔ [3224/3238] Built Papers.arxiv_2206_06859.Delta03Approximations (1.9s)
+✔ [3226/3238] Built Papers.arxiv_2206_06859.Pi03Approximations (4.1s)
+✖ [3228/3238] Building Papers.arxiv_2206_06859.Delta03Unsolvability (4.0s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2206_06859/Delta03Unsolvability.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2206_06859/Delta03Unsolvability.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2206_06859/Delta03Unsolvability.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2206_06859/Delta03Unsolvability.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2206_06859/Delta03Unsolvability.setup.json --json
+error: Papers/arxiv_2206_06859/Delta03Unsolvability.lean:749:4: Unknown identifier `Computability.exists_strictMono_computableIn_apartness_finiteSums_subset`
+error: Papers/arxiv_2206_06859/Delta03Unsolvability.lean:748:9: Tactic `rcases` failed: `x✝ : ?m.11` is not an inductive datatype
+✔ [3230/3238] Built Papers.arxiv_2206_06859.Pi03Priority (8.0s)
+✔ [3232/3238] Built Papers.arxiv_2206_06859.Pi03WeakApartness (7.4s)
+Some required targets logged failures:
+- Papers.arxiv_2206_06859.Delta03Unsolvability
+error: build failed

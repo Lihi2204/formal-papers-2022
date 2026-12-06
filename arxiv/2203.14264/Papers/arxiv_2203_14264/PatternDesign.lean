@@ -59,14 +59,16 @@ under standard Lean axioms.
 - `reconstructOptPattern`, `memLp_two_reconstructOptPattern`,
   `totalTransmitPower_reconstructOptPattern_eq_qcqpTotalPower`,
   `isPowerFeasible_reconstructOptPattern_iff`, `sumRate_le_of_alternating_step`,
-  `sumRate_le_reconstructOptPattern_of_kkt`: Pattern reconstruction from optimal Fourier vectors,
-  $L^2$ square-integrability and power-feasibility equivalence on finite-measure apertures, and
-  sum-rate monotonicity across each alternating optimization iteration of Algorithm 1.
+  `sumRate_le_reconstructOptPattern_of_kkt`, `wmmseObjective_le_of_printed_alternating_step`:
+  Pattern reconstruction from optimal Fourier vectors, $L^2$ square-integrability and
+  power-feasibility equivalence on finite-measure apertures, sum-rate monotonicity in the standard
+  WMMSE update order ($\bm{\psi}$ before $\bm{\rho}$), and WMMSE surrogate monotonicity in the
+  literal printed Algorithm 1 update order ($\bm{\rho}$ before $\bm{\psi}$).
 
 ## Source correspondence
 
 - Section III-B, Algorithm 1: `sumRate_le_of_alternating_step`,
-  `sumRate_le_reconstructOptPattern_of_kkt`.
+  `sumRate_le_reconstructOptPattern_of_kkt`, `wmmseObjective_le_of_printed_alternating_step`.
 - Section III-B.3, Eqs. (23a)–(23b) and (24): `effChannelMode`,
   `modeInner`, `discreteSubObjGHat`, `totalTruncatedPower`,
   `patternSubObjG_truncatedPattern_eq_discreteSubObjGHat`,
@@ -83,6 +85,20 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
+- **Section III-B, Algorithm 1 (lines 308–309)**: Algorithm 1 in `CAP-MIMO-conference.tex` prints
+  `Update ρ` (line 308) before `Update ψ` (line 309), and then updates $\mathbf{w}$ and
+  $\bm{\theta}(\mathbf{s})$. In that literal printed order, the WMMSE surrogate objective
+  $R_{\mathrm{sum}}'$ is monotonically nondecreasing across each iteration
+  (`wmmseObjective_le_of_printed_alternating_step`), whereas single-step monotonicity of the
+  original sum-rate $R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{curr}}) \le
+  R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{next}})$ can fail when $\bm{\psi}^{\mathrm{curr}} \neq
+  \bm{\psi}^{\mathrm{mmse}}(\bm{\theta}^{\mathrm{curr}})$ (see
+  `errata_alg1_printed_order_sumRate_decrease_counterexample` in `LagrangeMultiplier`). Updating
+  $\bm{\psi}$ before $\bm{\rho}$ (the standard WMMSE order, swapping lines 308–309) ensures
+  $R_{\mathrm{sum}}'(\bm{\rho}^{\mathrm{next}}, \bm{\psi}^{\mathrm{next}},
+  \bm{\theta}^{\mathrm{curr}}) = R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{curr}})$ and restores
+  single-step sum-rate monotonicity (`sumRate_le_of_alternating_step`,
+  `sumRate_le_reconstructOptPattern_of_kkt`).
 - **Section III-B.3, Eqs. (23a) and (25a)**:
   Inheriting the sign convention of Eq. (21a), Eqs. (23a) and (25a) write $\max_{\mathbf{w}}$ for
   $\sum_{k=1}^K \rho_k \hat{g}_k(\mathbf{w})$, whereas maximizing $R_{\mathrm{sum}}'$ in Eq. (17a)
@@ -107,7 +123,7 @@ under standard Lean axioms.
   weights $\rho_j$ are distinct (`errata_eq26_distinct_rho_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_14264
 
@@ -119,6 +135,7 @@ open scoped ComplexOrder InnerProductSpace
 /-- Effective Fourier-domain channel vector
 $\mathbf{h}_{k,\mathbf{n}} := \bm{\Omega}_{k,\mathbf{n}}^{\mathrm{H}}\bm{\psi}_k \in \mathbb{C}^3$
 for receiver $k$ and spatial frequency index $\mathbf{n} \in \mathbb{Z}^3$. -/
+@[nolint defsWithUnderscore]
 noncomputable def effChannelMode {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3))) (A_T : ℝ) (L : Fin 3 → ℝ)
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -130,7 +147,7 @@ theorem effChannelMode_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
     (ψ : Fin K → EuclideanSpace ℂ (Fin 3)) (k : Fin K) (n : Fin 3 → ℤ) :
     effChannelMode μ S_T A_T L G ψ k n =
-      matVecMul (greenFourierCoeff μ S_T A_T L (G k) n).conjTranspose (ψ k) := rfl
+      matVecMul (greenFourierCoeff μ S_T A_T L (G k) n).conjTranspose (ψ k) := by rfl
 /-- Adjoint identity $\langle \mathbf{h}_{k,\mathbf{n}}, \mathbf{w} \rangle_{\mathbb{C}} =
 \langle \bm{\psi}_k, \bm{\Omega}_{k,\mathbf{n}}\mathbf{w} \rangle_{\mathbb{C}}$. -/
 theorem inner_effChannelMode_eq {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
@@ -144,33 +161,36 @@ theorem inner_effChannelMode_eq {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin
 
 /-- Mode-summed inner product $\sum_{\mathbf{n}}^{\mathbf{N}} \mathbf{h}_{k,\mathbf{n}}^{\mathrm{H}}
 \mathbf{w}_{j,\mathbf{n}}$ over the reserved 3D frequency box `modeBox3D N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def modeInner (N : Fin 3 → ℕ)
     (h_k w_j : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3)) : ℂ :=
   ∑ n ∈ modeBox3D N, ⟪h_k n, w_j n⟫_ℂ
 theorem modeInner_def (N : Fin 3 → ℕ) (h_k w_j : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3)) :
-    modeInner N h_k w_j = ∑ n ∈ modeBox3D N, ⟪h_k n, w_j n⟫_ℂ := rfl
+    modeInner N h_k w_j = ∑ n ∈ modeBox3D N, ⟪h_k n, w_j n⟫_ℂ := by rfl
 
 /-- Discrete pattern subproblem objective functional
 $\hat{g}_k(\mathbf{w}) = \sum_{j=1}^K |\sum_{\mathbf{n}}^{\mathbf{N}}
 \mathbf{h}_{k,\mathbf{n}}^{\mathrm{H}}\mathbf{w}_{j,\mathbf{n}}|^2 -
 2\,\mathrm{Re}\{\sum_{\mathbf{n}}^{\mathbf{N}}
 \mathbf{h}_{k,\mathbf{n}}^{\mathrm{H}}\mathbf{w}_{k,\mathbf{n}}\}$ in subproblem $\mathcal{P}_4$. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteSubObjGHat {K : ℕ} (N : Fin 3 → ℕ)
     (h w : Fin K → (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3)) (k : Fin K) : ℝ :=
   (∑ j : Fin K, ‖modeInner N (h k) (w j)‖ ^ 2) - 2 * (modeInner N (h k) (w k)).re
 theorem discreteSubObjGHat_def {K : ℕ} (N : Fin 3 → ℕ)
     (h w : Fin K → (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3)) (k : Fin K) :
     discreteSubObjGHat N h w k =
-      (∑ j : Fin K, ‖modeInner N (h k) (w j)‖ ^ 2) - 2 * (modeInner N (h k) (w k)).re := rfl
+      (∑ j : Fin K, ‖modeInner N (h k) (w j)‖ ^ 2) - 2 * (modeInner N (h k) (w k)).re := by rfl
 
 /-- Total discrete transmit power $\sum_{k=1}^K \sum_{\mathbf{n}}^{\mathbf{N}}
 \|\mathbf{w}_{k,\mathbf{n}}\|^2$ across all $K$ patterns in subproblem $\mathcal{P}_4$. -/
+@[nolint defsWithUnderscore]
 noncomputable def totalTruncatedPower {K : ℕ} (N : Fin 3 → ℕ)
     (w : Fin K → (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3)) : ℝ :=
   ∑ k : Fin K, truncatedPower N (w k)
 theorem totalTruncatedPower_def {K : ℕ} (N : Fin 3 → ℕ)
     (w : Fin K → (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3)) :
-    totalTruncatedPower N w = ∑ k : Fin K, truncatedPower N (w k) := rfl
+    totalTruncatedPower N w = ∑ k : Fin K, truncatedPower N (w k) := by rfl
 /-- Total discrete transmit power is always nonnegative. -/
 theorem totalTruncatedPower_nonneg {K : ℕ} (N : Fin 3 → ℕ)
     (w : Fin K → (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3)) : 0 ≤ totalTruncatedPower N w :=
@@ -248,10 +268,13 @@ theorem wmmseObjective_truncatedPattern_eq {K : ℕ}
 /-! ### Section III-B.3: Vectorized QCQP Subproblem $\mathcal{P}_5$ -/
 
 /-- Flattened index type `↥(modeBox3D N) × Fin 3` for the $3N_F$-dimensional vectorized space. -/
+@[nolint defsWithUnderscore]
 abbrev FourierVecIdx (N : Fin 3 → ℕ) : Type := ↥(modeBox3D N) × Fin 3
 /-- Vectorized $3N_F$-dimensional complex Euclidean space $\mathbb{C}^{3N_F}$ of Fourier modes. -/
+@[nolint defsWithUnderscore]
 abbrev FourierVec (N : Fin 3 → ℕ) : Type := EuclideanSpace ℂ (FourierVecIdx N)
 /-- $3N_F \times 3N_F$ complex matrix type $\mathbb{C}^{3N_F \times 3N_F}$ on `FourierVec N`. -/
+@[nolint defsWithUnderscore]
 abbrev FourierMat (N : Fin 3 → ℕ) : Type := Matrix (FourierVecIdx N) (FourierVecIdx N) ℂ
 /-- The dimension of `FourierVec N` is $3N_F = 3 \cdot \mathrm{numFourierModes}(\mathbf{N})$. -/
 theorem card_fourierVecIdx (N : Fin 3 → ℕ) :
@@ -260,23 +283,25 @@ theorem card_fourierVecIdx (N : Fin 3 → ℕ) :
 
 /-- Vectorization map stacking a mode-indexed family $\{\mathbf{v}_{\mathbf{n}}\}_{\mathbf{n} \in
 \mathrm{modeBox3D}(\mathbf{N})}$ into a single vector $\mathbf{v} \in \mathbb{C}^{3N_F}$. -/
+@[nolint defsWithUnderscore]
 def packFourierVec (N : Fin 3 → ℕ) (v : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3)) : FourierVec N :=
   WithLp.toLp 2 (fun p ↦ v p.1.1 p.2)
 theorem packFourierVec_def (N : Fin 3 → ℕ) (v : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3)) :
-    packFourierVec N v = WithLp.toLp 2 (fun p ↦ v p.1.1 p.2) := rfl
+    packFourierVec N v = WithLp.toLp 2 (fun p ↦ v p.1.1 p.2) := by rfl
 @[simp, grind =]
 theorem packFourierVec_apply (N : Fin 3 → ℕ)
     (v : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3)) (p : FourierVecIdx N) :
-    packFourierVec N v p = v p.1.1 p.2 := rfl
+    packFourierVec N v p = v p.1.1 p.2 := by rfl
 
 /-- Unvectorization map extracting the 3D mode coefficient vectors $\mathbf{v}_{\mathbf{n}} \in
 \mathbb{C}^3$ (extended by zero outside `modeBox3D N`) from $\mathbf{V} \in \mathbb{C}^{3N_F}$. -/
+@[nolint defsWithUnderscore]
 def unpackFourierVec (N : Fin 3 → ℕ) (V : FourierVec N) (n : Fin 3 → ℤ) :
     EuclideanSpace ℂ (Fin 3) :=
   if hn : n ∈ modeBox3D N then WithLp.toLp 2 (fun i ↦ V (⟨n, hn⟩, i)) else 0
 theorem unpackFourierVec_def (N : Fin 3 → ℕ) (V : FourierVec N) (n : Fin 3 → ℤ) :
     unpackFourierVec N V n =
-      if hn : n ∈ modeBox3D N then WithLp.toLp 2 (fun i ↦ V (⟨n, hn⟩, i)) else 0 := rfl
+      if hn : n ∈ modeBox3D N then WithLp.toLp 2 (fun i ↦ V (⟨n, hn⟩, i)) else 0 := by rfl
 @[simp]
 theorem unpackFourierVec_of_mem (N : Fin 3 → ℕ) (V : FourierVec N)
     {n : Fin 3 → ℤ} (hn : n ∈ modeBox3D N) :
@@ -328,28 +353,31 @@ theorem norm_packFourierVec_sq (N : Fin 3 → ℕ)
 /-- Per-user quadratic objective term $\sum_{j=1}^K |\mathbf{h}_k^{\mathrm{H}}\mathbf{w}_j|^2 -
 2\,\mathrm{Re}\{\mathbf{h}_k^{\mathrm{H}}\mathbf{w}_k\}$ for receiver $k$ in subproblem
 $\mathcal{P}_5$. -/
+@[nolint defsWithUnderscore]
 noncomputable def qcqpUserObj {K : ℕ} (N : Fin 3 → ℕ)
     (H W : Fin K → FourierVec N) (k : Fin K) : ℝ :=
   (∑ j : Fin K, ‖⟪H k, W j⟫_ℂ‖ ^ 2) - 2 * (⟪H k, W k⟫_ℂ).re
 theorem qcqpUserObj_def {K : ℕ} (N : Fin 3 → ℕ) (H W : Fin K → FourierVec N) (k : Fin K) :
-    qcqpUserObj N H W k = (∑ j : Fin K, ‖⟪H k, W j⟫_ℂ‖ ^ 2) - 2 * (⟪H k, W k⟫_ℂ).re := rfl
+    qcqpUserObj N H W k = (∑ j : Fin K, ‖⟪H k, W j⟫_ℂ‖ ^ 2) - 2 * (⟪H k, W k⟫_ℂ).re := by rfl
 
 /-- Weighted multi-user objective $\sum_{k=1}^K \rho_k (\sum_{j=1}^K
 |\mathbf{h}_k^{\mathrm{H}}\mathbf{w}_j|^2 - 2\,\mathrm{Re}\{\mathbf{h}_k^{\mathrm{H}}
 \mathbf{w}_k\})$ of subproblem $\mathcal{P}_5$. -/
+@[nolint defsWithUnderscore]
 noncomputable def qcqpObjective {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H W : Fin K → FourierVec N) : ℝ :=
   ∑ k : Fin K, ρ k * qcqpUserObj N H W k
 theorem qcqpObjective_def {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H W : Fin K → FourierVec N) :
-    qcqpObjective N ρ H W = ∑ k : Fin K, ρ k * qcqpUserObj N H W k := rfl
+    qcqpObjective N ρ H W = ∑ k : Fin K, ρ k * qcqpUserObj N H W k := by rfl
 
 /-- Total vectorized transmit power $\sum_{k=1}^K \|\mathbf{w}_k\|^2$ in subproblem
 $\mathcal{P}_5$. -/
+@[nolint defsWithUnderscore]
 noncomputable def qcqpTotalPower {K : ℕ} (N : Fin 3 → ℕ) (W : Fin K → FourierVec N) : ℝ :=
   ∑ k : Fin K, ‖W k‖ ^ 2
 theorem qcqpTotalPower_def {K : ℕ} (N : Fin 3 → ℕ) (W : Fin K → FourierVec N) :
-    qcqpTotalPower N W = ∑ k : Fin K, ‖W k‖ ^ 2 := rfl
+    qcqpTotalPower N W = ∑ k : Fin K, ‖W k‖ ^ 2 := by rfl
 /-- Total vectorized transmit power is always nonnegative. -/
 theorem qcqpTotalPower_nonneg {K : ℕ} (N : Fin 3 → ℕ) (W : Fin K → FourierVec N) :
     0 ≤ qcqpTotalPower N W :=
@@ -381,13 +409,14 @@ theorem qcqpTotalPower_packFourierVec_eq {K : ℕ} (N : Fin 3 → ℕ)
 
 /-- Action of a $3N_F \times 3N_F$ complex matrix on a vectorized Fourier coefficient vector
 $\mathbf{M}\mathbf{v} \in \mathbb{C}^{3N_F}$. -/
+@[nolint defsWithUnderscore]
 def fourierMatVecMul (N : Fin 3 → ℕ) (M : FourierMat N) (v : FourierVec N) : FourierVec N :=
   WithLp.toLp 2 (M *ᵥ v.ofLp)
 theorem fourierMatVecMul_def (N : Fin 3 → ℕ) (M : FourierMat N) (v : FourierVec N) :
-    fourierMatVecMul N M v = WithLp.toLp 2 (M *ᵥ v.ofLp) := rfl
+    fourierMatVecMul N M v = WithLp.toLp 2 (M *ᵥ v.ofLp) := by rfl
 @[simp, grind =]
 theorem fourierMatVecMul_apply (N : Fin 3 → ℕ) (M : FourierMat N) (v : FourierVec N)
-    (p : FourierVecIdx N) : fourierMatVecMul N M v p = (M *ᵥ v.ofLp) p := rfl
+    (p : FourierVecIdx N) : fourierMatVecMul N M v p = (M *ᵥ v.ofLp) p := by rfl
 @[simp]
 theorem fourierMatVecMul_zero (N : Fin 3 → ℕ) (M : FourierMat N) :
     fourierMatVecMul N M 0 = 0 := by ext p; simp [fourierMatVecMul]
@@ -455,13 +484,14 @@ private theorem re_inner_fourierHermitian_symm {N : Fin 3 → ℕ} {M : FourierM
 
 /-- Rank-one outer product $\mathbf{u}\mathbf{v}^{\mathrm{H}} \in \mathbb{C}^{3N_F \times 3N_F}$
 on `FourierVec N`. -/
+@[nolint defsWithUnderscore]
 def fourierOuterProd (N : Fin 3 → ℕ) (u v : FourierVec N) : FourierMat N :=
   Matrix.vecMulVec u.ofLp (star v.ofLp)
 theorem fourierOuterProd_def (N : Fin 3 → ℕ) (u v : FourierVec N) :
-    fourierOuterProd N u v = Matrix.vecMulVec u.ofLp (star v.ofLp) := rfl
+    fourierOuterProd N u v = Matrix.vecMulVec u.ofLp (star v.ofLp) := by rfl
 @[simp, grind =]
 theorem fourierOuterProd_apply (N : Fin 3 → ℕ) (u v : FourierVec N) (p q : FourierVecIdx N) :
-    fourierOuterProd N u v p q = u p * star (v q) := rfl
+    fourierOuterProd N u v p q = u p * star (v q) := by rfl
 @[simp]
 theorem fourierOuterProd_conjTranspose (N : Fin 3 → ℕ) (u v : FourierVec N) :
     (fourierOuterProd N u v).conjTranspose = fourierOuterProd N v u := by
@@ -488,6 +518,7 @@ theorem inner_fourierMatVecMul_fourierOuterProd_self (N : Fin 3 → ℕ) (u v : 
 
 /-- True WMMSE Hessian matrix $\sum_{j=1}^K \rho_j \mathbf{h}_j\mathbf{h}_j^{\mathrm{H}} +
 \zeta \mathbf{I}_{3N_F} \in \mathbb{C}^{3N_F \times 3N_F}$ of subproblem $\mathcal{P}_5$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wmmseQcqpMatrix {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (ζ : ℝ) : FourierMat N :=
   (∑ j : Fin K, (ρ j : ℂ) • fourierOuterProd N (H j) (H j)) + (ζ : ℂ) • (1 : FourierMat N)
@@ -495,21 +526,23 @@ theorem wmmseQcqpMatrix_def {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (ζ : ℝ) :
     wmmseQcqpMatrix N ρ H ζ =
       (∑ j : Fin K, (ρ j : ℂ) • fourierOuterProd N (H j) (H j)) +
-        (ζ : ℂ) • (1 : FourierMat N) := rfl
+        (ζ : ℂ) • (1 : FourierMat N) := by rfl
 
 /-- True WMMSE stationary-point Fourier coefficient vector $\mathbf{w}_k^{\mathrm{opt}} =
 \rho_k (\sum_{j=1}^K \rho_j \mathbf{h}_j\mathbf{h}_j^{\mathrm{H}} +
 \zeta \mathbf{I}_{3N_F})^{-1}\mathbf{h}_k \in \mathbb{C}^{3N_F}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def optWmmseFourierVec {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (ζ : ℝ) (k : Fin K) : FourierVec N :=
   (ρ k : ℂ) • fourierMatVecMul N (wmmseQcqpMatrix N ρ H ζ)⁻¹ (H k)
 theorem optWmmseFourierVec_def {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (ζ : ℝ) (k : Fin K) :
     optWmmseFourierVec N ρ H ζ k =
-      (ρ k : ℂ) • fourierMatVecMul N (wmmseQcqpMatrix N ρ H ζ)⁻¹ (H k) := rfl
+      (ρ k : ℂ) • fourierMatVecMul N (wmmseQcqpMatrix N ρ H ζ)⁻¹ (H k) := by rfl
 
 /-- Literal matrix $\rho_k \sum_{j=1}^K \mathbf{h}_j\mathbf{h}_j^{\mathrm{H}} +
 \zeta \mathbf{I}_{3N_F} \in \mathbb{C}^{3N_F \times 3N_F}$ with $\rho_k$ factored outside. -/
+@[nolint defsWithUnderscore]
 noncomputable def paperQcqpMatrix {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (ζ : ℝ) (k : Fin K) : FourierMat N :=
   (ρ k : ℂ) • (∑ j : Fin K, fourierOuterProd N (H j) (H j)) + (ζ : ℂ) • (1 : FourierMat N)
@@ -517,18 +550,19 @@ theorem paperQcqpMatrix_def {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (ζ : ℝ) (k : Fin K) :
     paperQcqpMatrix N ρ H ζ k =
       (ρ k : ℂ) • (∑ j : Fin K, fourierOuterProd N (H j) (H j)) +
-        (ζ : ℂ) • (1 : FourierMat N) := rfl
+        (ζ : ℂ) • (1 : FourierMat N) := by rfl
 
 /-- Literal Fourier coefficient update vector $\rho_k (\rho_k \sum_{j=1}^K
 \mathbf{h}_j\mathbf{h}_j^{\mathrm{H}} + \zeta \mathbf{I}_{3N_F})^{-1}\mathbf{h}_k \in
 \mathbb{C}^{3N_F}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def optPaperFourierVec {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (ζ : ℝ) (k : Fin K) : FourierVec N :=
   (ρ k : ℂ) • fourierMatVecMul N (paperQcqpMatrix N ρ H ζ k)⁻¹ (H k)
 theorem optPaperFourierVec_def {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (ζ : ℝ) (k : Fin K) :
     optPaperFourierVec N ρ H ζ k =
-      (ρ k : ℂ) • fourierMatVecMul N (paperQcqpMatrix N ρ H ζ k)⁻¹ (H k) := rfl
+      (ρ k : ℂ) • fourierMatVecMul N (paperQcqpMatrix N ρ H ζ k)⁻¹ (H k) := by rfl
 
 private theorem eq_real_smul_fourierMat (N : Fin 3 → ℕ) (c : ℝ) (M : FourierMat N) :
     (c : ℂ) • M = c • M := by ext p q; simp [Complex.real_smul]
@@ -575,16 +609,22 @@ theorem posDef_paperQcqpMatrix {K : ℕ} (N : Fin 3 → ℕ)
   unfold paperQcqpMatrix; rw [eq_real_smul_fourierMat N (ρ k), eq_real_smul_fourierMat N ζ 1]
   exact Matrix.PosDef.posSemidef_add
     ((posSemidef_sum_fourierOuterProd N Finset.univ H).smul hρ) (Matrix.PosDef.one.smul hζ)
-/-- For $\rho_j \ge 0$ and $\zeta \ge 0$, `wmmseQcqpMatrix` is Hermitian. -/
+/-- For all real weights $\rho_j \in \mathbb{R}$ and $\zeta \in \mathbb{R}$, `wmmseQcqpMatrix`
+is Hermitian. -/
 theorem isHermitian_wmmseQcqpMatrix {K : ℕ} (N : Fin 3 → ℕ)
-    (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) {ζ : ℝ} (hρ : ∀ j, 0 ≤ ρ j) (hζ : 0 ≤ ζ) :
-    (wmmseQcqpMatrix N ρ H ζ).IsHermitian :=
-  (posSemidef_wmmseQcqpMatrix N ρ H hρ hζ).isHermitian
-/-- For $\rho_k \ge 0$ and $\zeta \ge 0$, `paperQcqpMatrix` is Hermitian. -/
+    (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (ζ : ℝ) :
+    (wmmseQcqpMatrix N ρ H ζ).IsHermitian := by
+  unfold wmmseQcqpMatrix
+  simp [Matrix.IsHermitian, Matrix.conjTranspose_add, Matrix.conjTranspose_sum,
+    Matrix.conjTranspose_smul, fourierOuterProd_conjTranspose]
+/-- For all real weights $\rho_k \in \mathbb{R}$ and $\zeta \in \mathbb{R}$, `paperQcqpMatrix` is
+Hermitian. -/
 theorem isHermitian_paperQcqpMatrix {K : ℕ} (N : Fin 3 → ℕ)
-    (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) {ζ : ℝ} (k : Fin K)
-    (hρ : 0 ≤ ρ k) (hζ : 0 ≤ ζ) : (paperQcqpMatrix N ρ H ζ k).IsHermitian :=
-  (posSemidef_paperQcqpMatrix N ρ H k hρ hζ).isHermitian
+    (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (ζ : ℝ) (k : Fin K) :
+    (paperQcqpMatrix N ρ H ζ k).IsHermitian := by
+  unfold paperQcqpMatrix
+  simp [Matrix.IsHermitian, Matrix.conjTranspose_add, Matrix.conjTranspose_sum,
+    Matrix.conjTranspose_smul, fourierOuterProd_conjTranspose]
 /-- For $\rho_j \ge 0$ and $\zeta > 0$, `wmmseQcqpMatrix` is invertible (`IsUnit`). -/
 theorem isUnit_wmmseQcqpMatrix {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) {ζ : ℝ} (hρ : ∀ j, 0 ≤ ρ j) (hζ : 0 < ζ) :
@@ -693,12 +733,13 @@ $\mathcal{L}(\mathbf{w}, \zeta) = \sum_{k=1}^K \rho_k (\sum_{j=1}^K
 |\mathbf{h}_k^{\mathrm{H}}\mathbf{w}_j|^2 - 2\,\mathrm{Re}\{\mathbf{h}_k^{\mathrm{H}}
 \mathbf{w}_k\}) + \zeta (\sum_{k=1}^K \|\mathbf{w}_k\|^2 - P_{\mathrm{T}})$
 of subproblem $\mathcal{P}_5$. -/
+@[nolint defsWithUnderscore]
 noncomputable def qcqpLagrangian {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (P_T ζ : ℝ) (W : Fin K → FourierVec N) : ℝ :=
   qcqpObjective N ρ H W + ζ * (qcqpTotalPower N W - P_T)
 theorem qcqpLagrangian_def {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (P_T ζ : ℝ) (W : Fin K → FourierVec N) :
-    qcqpLagrangian N ρ H P_T ζ W = qcqpObjective N ρ H W + ζ * (qcqpTotalPower N W - P_T) := rfl
+    qcqpLagrangian N ρ H P_T ζ W = qcqpObjective N ρ H W + ζ * (qcqpTotalPower N W - P_T) := by rfl
 /-- Separable quadratic-form decomposition of `qcqpLagrangian` in terms of `wmmseQcqpMatrix`. -/
 theorem qcqpLagrangian_eq_sum_quadratic {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (P_T ζ : ℝ) (W : Fin K → FourierVec N) :
@@ -745,7 +786,7 @@ theorem qcqpLagrangian_eq_min_add_quad {K : ℕ} (N : Fin 3 → ℕ)
               (W k - optWmmseFourierVec N ρ H ζ k)⟫_ℂ).re := by
   rw [qcqpLagrangian_eq_sum_quadratic N ρ H P_T ζ W,
     qcqpLagrangian_eq_sum_quadratic N ρ H P_T ζ (optWmmseFourierVec N ρ H ζ)]
-  have hM : (wmmseQcqpMatrix N ρ H ζ).IsHermitian := isHermitian_wmmseQcqpMatrix N ρ H hρ hζ.le
+  have hM : (wmmseQcqpMatrix N ρ H ζ).IsHermitian := isHermitian_wmmseQcqpMatrix N ρ H ζ
   have hsum :
       (∑ k : Fin K, ((⟪W k, fourierMatVecMul N (wmmseQcqpMatrix N ρ H ζ) (W k)⟫_ℂ).re -
         2 * ρ k * (⟪H k, W k⟫_ℂ).re)) =
@@ -828,6 +869,7 @@ theorem qcqpObjective_optWmmseFourierVec_le_of_kkt {K : ℕ} (N : Fin 3 → ℕ)
   exact (hL_opt.symm.trans_le (qcqpLagrangian_optWmmseFourierVec_le N ρ H P_T hρ hζ W)).trans hL_W
 
 /-- Unswapped separable Lagrangian minimized by the literal printed formula `optPaperFourierVec`. -/
+@[nolint defsWithUnderscore]
 noncomputable def paperSeparableLagrangian {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (P_T ζ : ℝ) (W : Fin K → FourierVec N) : ℝ :=
   (∑ k : Fin K, (ρ k * (∑ j : Fin K, ‖⟪H j, W k⟫_ℂ‖ ^ 2) - 2 * ρ k * (⟪H k, W k⟫_ℂ).re)) +
@@ -836,7 +878,7 @@ theorem paperSeparableLagrangian_def {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (P_T ζ : ℝ) (W : Fin K → FourierVec N) :
     paperSeparableLagrangian N ρ H P_T ζ W =
       (∑ k : Fin K, (ρ k * (∑ j : Fin K, ‖⟪H j, W k⟫_ℂ‖ ^ 2) - 2 * ρ k * (⟪H k, W k⟫_ℂ).re)) +
-        ζ * (qcqpTotalPower N W - P_T) := rfl
+        ζ * (qcqpTotalPower N W - P_T) := by rfl
 private theorem paperSeparableLagrangian_eq_sum_quadratic {K : ℕ} (N : Fin 3 → ℕ)
     (ρ : Fin K → ℝ) (H : Fin K → FourierVec N) (P_T ζ : ℝ) (W : Fin K → FourierVec N) :
     paperSeparableLagrangian N ρ H P_T ζ W =
@@ -867,7 +909,7 @@ theorem paperSeparableLagrangian_optPaperFourierVec_le {K : ℕ} (N : Fin 3 → 
     paperSeparableLagrangian_eq_sum_quadratic N ρ H P_T ζ (optPaperFourierVec N ρ H ζ)]
   refine sub_le_sub_right (Finset.sum_le_sum fun k _ ↦ ?_) (ζ * P_T)
   have hMk : (paperQcqpMatrix N ρ H ζ k).IsHermitian :=
-    isHermitian_paperQcqpMatrix N ρ H k (hρ k) hζ.le
+    isHermitian_paperQcqpMatrix N ρ H ζ k
   have hsq := fourierQuad_complete_square (w := W k) hMk
     (fourierMatVecMul_paperQcqpMatrix_optPaperFourierVec N ρ H k (hρ k) hζ)
   have hnonneg : 0 ≤ (⟪W k - optPaperFourierVec N ρ H ζ k,
@@ -955,6 +997,7 @@ theorem errata_eq26_distinct_rho_counterexample :
 $\bm{\theta}_k^{\mathrm{opt}}(\mathbf{s}) = \sum_{\mathbf{n}}^{\mathbf{N}}
 \Psi_{\mathbf{n}}(\mathbf{s})\mathbf{w}_{k,\mathbf{n}}^{\mathrm{opt}}$ synthesized from the
 vectorized Fourier coefficient vectors $\mathbf{W}_{\mathrm{opt}}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def reconstructOptPattern {K : ℕ} (A_T : ℝ) (L : Fin 3 → ℝ) (N : Fin 3 → ℕ)
     (W_opt : Fin K → FourierVec N) (k : Fin K)
     (s : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℂ (Fin 3) :=
@@ -962,7 +1005,7 @@ noncomputable def reconstructOptPattern {K : ℕ} (A_T : ℝ) (L : Fin 3 → ℝ
 theorem reconstructOptPattern_def {K : ℕ} (A_T : ℝ) (L : Fin 3 → ℝ) (N : Fin 3 → ℕ)
     (W_opt : Fin K → FourierVec N) (k : Fin K) (s : EuclideanSpace ℝ (Fin 3)) :
     reconstructOptPattern A_T L N W_opt k s =
-      truncatedPattern A_T L N (unpackFourierVec N (W_opt k)) s := rfl
+      truncatedPattern A_T L N (unpackFourierVec N (W_opt k)) s := by rfl
 
 private theorem continuous_fourierBasis3D (A_T : ℝ) (L : Fin 3 → ℝ) (n : Fin 3 → ℤ) :
     Continuous (fourierBasis3D A_T L n) := by
@@ -1070,16 +1113,19 @@ theorem patternSubObjG_reconstructOptPattern_eq_qcqpUserObj {K : ℕ}
   rw [patternSubObjG_truncatedPattern_eq_discreteSubObjGHat μ S_T A_T L N G ψ _ k hInt,
     ← qcqpUserObj_packFourierVec_eq]; simp
 
-/-- **Algorithm 1 Alternating Optimization Monotonicity**:
+/-- **Algorithm 1 Alternating Optimization Monotonicity (Standard WMMSE Order)**:
 In any iteration of Algorithm 1 with $\sigma \neq 0$, updating the receiver combiners to the MMSE
-combiners $\bm{\psi}^{\mathrm{next}} = \bm{\psi}^{\mathrm{mmse}}(\bm{\theta}^{\mathrm{curr}})$,
-updating the weights to
+combiners $\bm{\psi}^{\mathrm{next}} = \bm{\psi}^{\mathrm{mmse}}(\bm{\theta}^{\mathrm{curr}})$
+first, then updating the weights to
 $\bm{\rho}^{\mathrm{next}} = \bm{\rho}^{\mathrm{opt}}(\bm{\theta}^{\mathrm{curr}},
-\bm{\psi}^{\mathrm{next}})$, and updating the patterns to any $\bm{\theta}^{\mathrm{next}}$ that
-does not increase $\sum_{k=1}^K \rho_k^{\mathrm{next}} g_k(\bm{\theta})$ guarantees
+\bm{\psi}^{\mathrm{next}})$ (swapping the printed order of `CAP-MIMO-conference.tex`, lines
+308–309, which updates $\bm{\rho}$ before $\bm{\psi}$), and finally updating the patterns to any
+$\bm{\theta}^{\mathrm{next}}$ that does not increase
+$\sum_{k=1}^K \rho_k^{\mathrm{next}} g_k(\bm{\theta})$ guarantees
 $R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{curr}}) \le
 R_{\mathrm{sum}}'(\bm{\rho}^{\mathrm{next}}, \bm{\psi}^{\mathrm{next}}, \bm{\theta}^{\mathrm{next}})
-\le R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{next}})$. -/
+\le R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{next}})$. (For the literal printed order, see
+`wmmseObjective_le_of_printed_alternating_step`.) -/
 theorem sumRate_le_of_alternating_step {K : ℕ}
     (μ : Measure (EuclideanSpace ℝ (Fin 3))) (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -1107,12 +1153,13 @@ theorem sumRate_le_of_alternating_step {K : ℕ}
       (optWeight_pos μ S_T G θ_curr hσ ψ_next) ψ_next
   exact ⟨h1.trans_le h2, (h1.trans_le h2).trans h3⟩
 
-/-- **Full Algorithm 1 KKT Step Monotonicity and Power Feasibility**:
+/-- **Full Algorithm 1 KKT Step Monotonicity and Power Feasibility (Standard WMMSE Order)**:
 When the current pattern profile $\bm{\theta}^{\mathrm{curr}} =
 \mathrm{reconstructOptPattern}(\mathbf{W}^{\mathrm{curr}})$ satisfies
 $\sum_{k=1}^K \|\mathbf{W}_k^{\mathrm{curr}}\|^2 \le P_{\mathrm{T}}$ and the Lagrange multiplier
 $\zeta > 0$ satisfies the KKT power-feasibility and complementary slackness conditions for the
-updated weights $\bm{\rho}^{\mathrm{next}}$ and effective channels $\mathbf{H}^{\mathrm{next}}$ on
+standard WMMSE update order ($\bm{\psi}^{\mathrm{next}}$ before $\bm{\rho}^{\mathrm{next}}$,
+swapping Algorithm 1 lines 308–309) and effective channels $\mathbf{H}^{\mathrm{next}}$ on
 a finite-measure aperture $(\mathcal{S}_{\mathrm{T}}, \mu)$, the reconstructed pattern profile
 $\bm{\theta}^{\mathrm{next}}$ is power-feasible (`IsPowerFeasible`) and achieves
 $R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{curr}}) \le
@@ -1166,5 +1213,58 @@ theorem sumRate_le_reconstructOptPattern_of_kkt {K : ℕ}
     rw [hobj_eq W_next, hobj_eq W_curr]
     exact qcqpObjective_optWmmseFourierVec_le_of_kkt N ρ_next H hρ_nonneg hζ hslack hW_curr
   exact ⟨hpow, (sumRate_le_of_alternating_step μ S_T G θ_curr θ_next hσ hstep).2⟩
+
+/-- **Literal Printed Algorithm 1 WMMSE Surrogate Monotonicity**:
+In the literal update order printed in Algorithm 1 (`CAP-MIMO-conference.tex`, lines 308–311),
+where $\bm{\rho}^{\mathrm{next}} = \bm{\rho}^{\mathrm{opt}}(\bm{\theta}^{\mathrm{curr}},
+\bm{\psi}^{\mathrm{curr}})$ is updated before $\bm{\psi}^{\mathrm{next}} =
+\bm{\psi}^{\mathrm{mmse}}(\bm{\theta}^{\mathrm{curr}})$ and $\bm{\theta}^{\mathrm{next}}$ does
+not increase $\sum_{k=1}^K \rho_k^{\mathrm{next}} g_k(\bm{\theta})$, the WMMSE surrogate
+objective $R_{\mathrm{sum}}'$ is monotonically nondecreasing:
+$R_{\mathrm{sum}}'(\bm{\rho}^{\mathrm{curr}}, \bm{\psi}^{\mathrm{curr}},
+\bm{\theta}^{\mathrm{curr}}) \le R_{\mathrm{sum}}'(\bm{\rho}^{\mathrm{next}},
+\bm{\psi}^{\mathrm{next}}, \bm{\theta}^{\mathrm{next}}) \le
+R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{next}})$. Unlike the swapped order of
+`sumRate_le_of_alternating_step`, single-step monotonicity of $R_{\mathrm{sum}}$ itself can fail
+in this printed order when $\bm{\psi}^{\mathrm{curr}} \neq
+\bm{\psi}^{\mathrm{mmse}}(\bm{\theta}^{\mathrm{curr}})$. -/
+theorem wmmseObjective_le_of_printed_alternating_step {K : ℕ}
+    (μ : Measure (EuclideanSpace ℝ (Fin 3))) (S_T : Set (EuclideanSpace ℝ (Fin 3)))
+    (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
+    (θ_curr θ_next : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
+    {σ : ℝ} (hσ : σ ≠ 0)
+    (ρ_curr : Fin K → ℝ) (hρ_curr : ∀ k, 0 < ρ_curr k)
+    (ψ_curr : Fin K → EuclideanSpace ℂ (Fin 3))
+    (hstep :
+      (∑ k : Fin K, optWeight μ S_T G θ_curr σ ψ_curr k *
+        patternSubObjG μ S_T G (mmseCombiner μ S_T G θ_curr σ) θ_next k) ≤
+      ∑ k : Fin K, optWeight μ S_T G θ_curr σ ψ_curr k *
+        patternSubObjG μ S_T G (mmseCombiner μ S_T G θ_curr σ) θ_curr k) :
+    let ρ_next := optWeight μ S_T G θ_curr σ ψ_curr
+    let ψ_next := mmseCombiner μ S_T G θ_curr σ
+    wmmseObjective μ S_T G θ_curr σ ρ_curr ψ_curr ≤
+      wmmseObjective μ S_T G θ_next σ ρ_next ψ_next ∧
+      wmmseObjective μ S_T G θ_next σ ρ_next ψ_next ≤ sumRate μ S_T G θ_next σ := by
+  dsimp only
+  let ρ_next := optWeight μ S_T G θ_curr σ ψ_curr
+  let ψ_next := mmseCombiner μ S_T G θ_curr σ
+  have hρ_next : ∀ k, 0 < ρ_next k := optWeight_pos μ S_T G θ_curr hσ ψ_curr
+  have h1 : wmmseObjective μ S_T G θ_curr σ ρ_curr ψ_curr ≤
+      wmmseObjective μ S_T G θ_curr σ ρ_next ψ_curr :=
+    wmmseObjective_le_optWeight μ S_T G θ_curr hσ ρ_curr hρ_curr ψ_curr
+  have hopt_comb : optCombiner μ S_T G θ_curr σ ρ_next = ψ_next := by
+    funext k
+    exact optCombiner_eq_mmseCombiner μ S_T G θ_curr σ ρ_next (hρ_next k).ne'
+  have h2 : wmmseObjective μ S_T G θ_curr σ ρ_next ψ_curr ≤
+      wmmseObjective μ S_T G θ_curr σ ρ_next ψ_next := by
+    rw [← hopt_comb]
+    exact wmmseObjective_le_optCombiner μ S_T G θ_curr hσ ρ_next hρ_next ψ_curr
+  have h3 : wmmseObjective μ S_T G θ_curr σ ρ_next ψ_next ≤
+      wmmseObjective μ S_T G θ_next σ ρ_next ψ_next :=
+    (wmmseObjective_le_wmmseObjective_iff_sum_patternSubObjG_le
+      μ S_T G θ_curr θ_next σ ρ_next ψ_next).mpr hstep
+  have h4 : wmmseObjective μ S_T G θ_next σ ρ_next ψ_next ≤ sumRate μ S_T G θ_next σ :=
+    wmmseObjective_le_sumRate μ S_T G θ_next hσ ρ_next hρ_next ψ_next
+  exact ⟨(h1.trans h2).trans h3, h4⟩
 
 end Papers.arxiv_2203_14264

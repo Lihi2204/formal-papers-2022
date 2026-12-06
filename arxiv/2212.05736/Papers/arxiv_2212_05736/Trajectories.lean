@@ -2,23 +2,12 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of
-   mean field type control system with major agent", arXiv:2212.05736,
-   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 the author(s), licensed
+   mean field type control system with major agent", arXiv:2212.05736v1,
+   https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Yurii Averboukh, "Stability analysis of mean
-field type control system with major agent", arXiv:2212.05736 (v1),
-https://arxiv.org/abs/2212.05736. Original paper copyright (c) 2022 Yurii Averboukh, licensed
-under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
-Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-statements and proofs translated and formalized in Lean 4; no endorsement by the original author
-is implied. See README.md.
+   (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
+   mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
+   original author is implied. See README.md.
 -/
 
 public import Papers.arxiv_2212_05736.Defs
@@ -61,15 +50,17 @@ This module provides the shared analytic infrastructure for Sections 3–7 of Yu
 * `momentNorm_eq_eLpNorm_toReal`, `momentNorm_of_map_le_eLpNorm`, `dist_map_le_eLpNorm_coupling`:
   Wasserstein moment and coupling inequalities.
 * `isCompact_minorControlDistSet`, `continuous_ciSup_compact`, `eLpNorm_intervalIntegral_le`,
-  `growthBound_of_isMotion`: compactness and a priori motion growth bound `(18)`–`(19)`.
+  `growthBound_of_isMotion`: compactness and a priori motion growth bound (Eqs. `(6)`, `(15)`).
 
 ## Source correspondence
 
 Source file: `averboukh-stability_DI_ab.tex` (`arXiv:2212.05736v1`).
 
 * Section 3: relaxed-control integration identities.
-* Section 5 (`\label{sect:existence}`, `(18)`–`(19)`): `growthBound_of_isMotion`.
-* Section 7 (`\label{sect:Stackelberg}`, proof of Theorem 7.2): `isCompact_minorControlDistSet`.
+* Section 4 / Section 5 (Eqs. `(6)`, `(15)`, `averboukh-stability_DI_ab.tex:185-186,295-296`):
+  `growthBound_of_isMotion`.
+* Section 7 (`averboukh-stability_DI_ab.tex:590-592`, proof of Theorem 7.2):
+  `isCompact_minorControlDistSet`.
 -/
 
 public section
@@ -972,5 +963,8 @@ theorem growthBound_of_isMotion {T A : ℝ} {p : ℝ≥0∞} [Fact (1 ≤ p)] (h
     linarith
 
 end MotionGrowthBound
+
+attribute [nolint defsWithUnderscore] clampTime RelaxedControl.measure
+  instTopologicalSpaceMinorControlDist
 
 end Papers.arxiv_2212_05736

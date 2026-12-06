@@ -1,0 +1,11 @@
+✖ [7904/7906] Building Papers.arxiv_2202_06118.LoopedCoxeter (6.8s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2202_06118/LoopedCoxeter.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2202_06118/LoopedCoxeter.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2202_06118/LoopedCoxeter.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2202_06118/LoopedCoxeter.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2202_06118/LoopedCoxeter.setup.json --json
+error: Papers/arxiv_2202_06118/LoopedCoxeter.lean:1130:72: typeclass instance problem is stuck
+  CommRing ?m.27
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `CommRing` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+Some required targets logged failures:
+- Papers.arxiv_2202_06118.LoopedCoxeter
+error: build failed

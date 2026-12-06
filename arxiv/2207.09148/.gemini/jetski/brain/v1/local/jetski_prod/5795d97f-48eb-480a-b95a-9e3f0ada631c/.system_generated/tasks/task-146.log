@@ -1,0 +1,10 @@
+✔ [6972/6980] Built Papers.arxiv_2207_09148.DaceyLattice (8.0s)
+✔ [6974/6980] Built Papers.arxiv_2207_09148.SasakiProjections (2.8s)
+✔ [6976/6980] Built Papers.arxiv_2207_09148.SasakiLattice (3.3s)
+✔ [6978/6980] Built Papers.arxiv_2207_09148.ClassicalHilbert (3.6s)
+Build completed successfully (6980 jobs).
+duplicate-declarations: checked 5 local modules and 5197 dependency modules; no duplicate declarations.
+axioms: audited 936 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+[«arxiv-2207-09148»/Papers_arxiv_2207_09148:default] Axiom audit: 5321 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
+-- Linting passed for «arxiv-2207-09148»/Papers_arxiv_2207_09148:default.

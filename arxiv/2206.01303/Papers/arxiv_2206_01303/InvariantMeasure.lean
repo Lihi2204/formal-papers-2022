@@ -53,21 +53,21 @@ Under a Group Action* (`arXiv:2206.01303v1`), Sections 2, 3, and 5.
 
 ## Source correspondence
 
-- Standing invariant probability measure Eq. `\label{measinv}` (`main.tex:115-120`):
+- Standing invariant probability measure Eq. (2.1) (`main.tex:115-120`):
   `haarOrbitMeasure`, `integral_precomp_smul_haarOrbitMeasure`,
   `eq_haarOrbitMeasure_of_regular_isProbabilityMeasure`,
   `existsUnique_regular_isProbabilityMeasure_forall_integral_precomp_smul`,
   `integral_eq_integral_haarProb_orbit_real`, `integral_eq_integral_haarProb_orbit_complex`.
-- Remark 2.2 `\label{switcher-mu}` (`main.tex:132-134`): `LpSpace.integrable_precompSMul_mul`,
+- Remark 2.2 (`main.tex:132-134`): `LpSpace.integrable_precompSMul_mul`,
   `LpSpace.integral_precompSMul_mul_eq`.
-- Remark 2.5 `\label{reminv}` (`main.tex:163-165`):
+- Remark 2.5 (`main.tex:163-165`):
   `smulInvariantMeasure_iff_forall_integral_precomp_smul`,
   `forall_measure_smul_eq_iff_forall_integral_precomp_smul`, `MemLp.precomp_smul`,
   `LpSpace.integral_precompSMul_eq`, `LpSpace.IsActionInvariant.top`.
-- Theorem 3.1 `\label{Lalpha bli}` (`main.tex:285-293`, `L^p` case): `LpSpace.precompSMul`.
-- Corollary 3.2 `\label{Lp and C G-inv closure}` (`main.tex:295-297`, `L^p` case):
+- Theorem 3.1 (`main.tex:285-293`, `L^p` case): `LpSpace.precompSMul`.
+- Corollary 3.2 (`main.tex:295-297`, `L^p` case):
   `LpSpace.IsActionInvariantSet.closure`, `LpSpace.IsActionInvariant.topologicalClosure`.
-- Section 5 (`main.tex:389`, citing Lemma 6.2 of `\cite{hokampconti}`):
+- Section 5 (`main.tex:389`, citing Lemma 6.2 of Hokamp, `arXiv:2110.12060`):
   `LpSpace.continuous_precompSMul`.
 
 ## Formalization Notes
@@ -108,7 +108,7 @@ variable (G X : Type*) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [Co
 
 /-- Positive linear functional `f ↦ ∫ α : G, f (α • x₀) ∂haarProb G` on `C_c(X, ℝ)`, equipping `G`
 internally with its Borel `σ`-algebra. -/
-@[expose] noncomputable def haarOrbitFunctional : C_c(X, ℝ) →ₚ[ℝ] ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def haarOrbitFunctional : C_c(X, ℝ) →ₚ[ℝ] ℝ :=
   let _ : MeasurableSpace G := borel G
   have _ : BorelSpace G := ⟨rfl⟩
   let x₀ : X := Classical.arbitrary X
@@ -142,7 +142,7 @@ variable [CompactSpace X] [T2Space X] [MeasurableSpace X] [BorelSpace X]
 /-- Weil's `G`-invariant regular Borel probability measure on a nonempty compact Hausdorff space
 `X` acted upon continuously by a compact group `G`, constructed as the Riesz–Markov–Kakutani
 measure of `haarOrbitFunctional G X`. -/
-@[expose] noncomputable def haarOrbitMeasure : Measure X :=
+@[expose, nolint defsWithUnderscore] noncomputable def haarOrbitMeasure : Measure X :=
   RealRMK.rieszMeasure (haarOrbitFunctional G X)
 
 /-- Unfolding equation for `haarOrbitMeasure`. -/
@@ -419,7 +419,8 @@ variable {G X : Type*} [Group G] [MeasurableSpace X] [MulAction G X] [Measurable
 
 /-- Precomposition `f ↦ f ∘ (α • ·)` as a `𝕜`-linear isometric equivalence on `Lp E p μ` for all
 `1 ≤ p ≤ ∞`. -/
-@[expose] noncomputable def precompSMul (α : G) : Lp E p μ ≃ₗᵢ[𝕜] Lp E p μ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def precompSMul (α : G) : Lp E p μ ≃ₗᵢ[𝕜] Lp E p μ :=
   LinearIsometryEquiv.ofBounds
     { toFun := fun f ↦ Lp.compMeasurePreserving (fun x ↦ α • x) (measurePreserving_smul α μ) f
       invFun := fun f ↦ Lp.compMeasurePreserving (fun x ↦ α⁻¹ • x) (measurePreserving_smul α⁻¹ μ) f
@@ -579,7 +580,7 @@ variable (G : Type*) [Group G] {X : Type*} [MeasurableSpace X] [MulAction G X]
 
 /-- A subset `Y` of `Lp ℂ p μ` (`1 ≤ p ≤ ∞`) is `G`-invariant if `precompSMul p μ α f ∈ Y` for all
 `f ∈ Y` and `α : G`. -/
-@[expose] def IsActionInvariantSet (Y : Set (Lp ℂ p μ)) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsActionInvariantSet (Y : Set (Lp ℂ p μ)) : Prop :=
   ∀ ⦃f : Lp ℂ p μ⦄, f ∈ Y → ∀ α : G, precompSMul (𝕜 := ℂ) p μ α f ∈ Y
 
 /-- Unfolding equation for `LpSpace.IsActionInvariantSet`. -/
@@ -597,7 +598,7 @@ theorem IsActionInvariantSet.closure {Y : Set (Lp ℂ p μ)} (hY : IsActionInvar
 
 /-- A `ℂ`-linear subspace `Y` of `Lp ℂ p μ` (`1 ≤ p ≤ ∞`) is `G`-invariant if
 `precompSMul p μ α f ∈ Y` for all `f ∈ Y` and `α : G`. -/
-@[expose] def IsActionInvariant (Y : Submodule ℂ (Lp ℂ p μ)) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsActionInvariant (Y : Submodule ℂ (Lp ℂ p μ)) : Prop :=
   ∀ ⦃f : Lp ℂ p μ⦄, f ∈ Y → ∀ α : G, precompSMul (𝕜 := ℂ) p μ α f ∈ Y
 
 /-- Unfolding equation for `LpSpace.IsActionInvariant`. -/

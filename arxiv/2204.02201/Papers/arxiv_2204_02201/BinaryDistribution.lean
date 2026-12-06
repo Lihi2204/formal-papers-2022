@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Geyang Wang, Qi Wang, "On the size
-   distribution of Levenshtein balls with radius one", arXiv:2204.02201 (v1),
-   https://arxiv.org/abs/2204.02201. Original paper copyright (c) 2022 the author(s), licensed
+   distribution of Levenshtein balls with radius one", arXiv:2204.02201 (2024-02-23 revision),
+   https://arxiv.org/abs/2204.02201. Original paper copyright (c) 2022–2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,15 +22,15 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 3.1 of Geyang Wang and Qi Wang,
 *"On the size distribution of the fixed-length Levenshtein balls with radius one"*
-(`arXiv:2204.02201v1`):
+(`arXiv:2204.02201`, 2024-02-23 revision):
 
-1. **Auxiliary function $f_n(\boldsymbol{y})$ (`binaryF`, Eq. (6) )**:
+1. **Auxiliary function $f_n(\boldsymbol{y})$ (`binaryF`, Eq. (6))**:
    for $n, n' \in \mathbb{N}$ and $\boldsymbol{y} \in \mathbb{Z}_2^{n'}$,
    $$f_n(\boldsymbol{y}) = \rho(\boldsymbol{y}) n -
      \frac{1}{2}\sum_{i=1}^{a(\boldsymbol{y})} s_i^2,$$
    satisfying $|L_1(\boldsymbol{x})| = f_n(\boldsymbol{x}) + \frac{n}{2} + 1$ for every
    $\boldsymbol{x} \in \mathbb{Z}_2^n$ (`card_fllBall_one_binary_eq`).
-2. **Lemma 3.1 (, `binaryF_partition_of_eq`,
+2. **Lemma 3.1 (`binaryF_partition_of_eq`,
    `binaryF_partition_of_ne`, `binaryF_partition`)**:
    for $i \in [n' - 1]$ and $\boldsymbol{y} \in \mathbb{Z}_2^{n'}$,
    $$f_n(\boldsymbol{y}) = \begin{cases}
@@ -40,15 +40,15 @@ This module formalizes Section 3.1 of Geyang Wang and Qi Wang,
        t(\boldsymbol{y}_{[1, i]}) h(\boldsymbol{y}_{[i+1, n']}), &
        \text{if } y_i \ne y_{i+1}.
    \end{cases}$$
-3. **Corollary 3.2 (, `binaryF_sub_prefixWord_sub_one`)**:
+3. **Corollary 3.2 (`binaryF_sub_prefixWord_sub_one`)**:
    for $\boldsymbol{y} \in \mathbb{Z}_2^{n'}$ ($n' \ge 2$),
    $$f_n(\boldsymbol{y}) - f_n(\boldsymbol{y}_{[1, n'-1]}) = \begin{cases}
      -\frac{1}{2}, & \text{if } y_{n'-1} = y_{n'}, \\
      n - \frac{1}{2} - t(\boldsymbol{y}_{[1, n'-1]}), & \text{if } y_{n'-1} \ne y_{n'}.
    \end{cases}$$
-4. **Doob martingale closed-form Eq. (9) (, `wordDoobMartingale_binaryF_eq`),
-   step difference (, `wordDoobMartingale_binaryF_sub_prev`), and
-   Theorem 3.3 (, `binary_fllBall_one_tail_ge_lambda`,
+4. **Doob martingale closed-form Eq. (9) (`wordDoobMartingale_binaryF_eq`),
+   step difference (`wordDoobMartingale_binaryF_sub_prev`), and
+   Theorem 3.3 (`binary_fllBall_one_tail_ge_lambda`,
    `binary_fllBall_one_tail_le_lambda`, `binary_fllBall_one_upper_tail`,
    `binary_fllBall_one_lower_tail`)**:
    for $n > 3$ and $c > 0$,
@@ -81,7 +81,7 @@ This module formalizes Section 3.1 of Geyang Wang and Qi Wang,
 * `fllball_arxiv.tex`, Section 3.1, lines 265–405.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2204_02201
 
@@ -115,6 +115,7 @@ theorem firstAltLen_of_len_eq_one {m k : ℕ} (hk : k = 1) (y : Word m k) :
 $\boldsymbol{y} \in \mathbb{Z}_2^{n'}$,
 $$f_n(\boldsymbol{y}) = \rho(\boldsymbol{y}) n -
   \frac{1}{2}\sum_{i=1}^{a(\boldsymbol{y})} s_i^2.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def binaryF (n : ℕ) {n' : ℕ} (y : Word 2 n') : ℝ :=
   (numRuns y : ℝ) * (n : ℝ) - (sumAltSegLenSq y : ℝ) / 2
 
@@ -167,7 +168,7 @@ theorem card_fllBall_one_binary_eq {n : ℕ} (hn : 0 < n) (x : Word 2 n) :
 
 /-! ### 2. Lemma 3.1 and Corollary 3.2 -/
 
-/-- **Lemma 3.1 (, Case 1: $y_i = y_{i+1}$)**: for $n \in \mathbb{N}$,
+/-- **Lemma 3.1 (Case 1: $y_i = y_{i+1}$)**: for $n \in \mathbb{N}$,
 $n' \ge 2$, any cut index $0 < i < n'$, and $\boldsymbol{y} \in \mathbb{Z}_2^{n'}$ with
 $y_{i-1} = y_i$,
 $$f_n(\boldsymbol{y}) = f_n(\boldsymbol{y}_{[1, i]}) + f_n(\boldsymbol{y}_{[i+1, n']}) - n.$$ -/
@@ -208,7 +209,7 @@ theorem binaryF_partition_of_eq (n : ℕ) {n' : ℕ} (y : Word 2 n') {i : ℕ}
   rw [hlen, halt]
   linarith
 
-/-- **Lemma 3.1 (, Case 2: $y_i \ne y_{i+1}$)**: for
+/-- **Lemma 3.1 (Case 2: $y_i \ne y_{i+1}$)**: for
 $n \in \mathbb{N}$, $n' \ge 2$, any cut index $0 < i < n'$, and
 $\boldsymbol{y} \in \mathbb{Z}_2^{n'}$ with $y_{i-1} \ne y_i$,
 $$f_n(\boldsymbol{y}) = f_n(\boldsymbol{y}_{[1, i]}) + f_n(\boldsymbol{y}_{[i+1, n']})
@@ -263,7 +264,7 @@ theorem binaryF_partition_of_ne (n : ℕ) {n' : ℕ} (y : Word 2 n') {i : ℕ}
   rw [hlen]
   linarith
 
-/-- **Lemma 3.1 (, unified form)**: for $n \in \mathbb{N}$,
+/-- **Lemma 3.1 (unified form)**: for $n \in \mathbb{N}$,
 $n' \ge 2$, $0 < i < n'$, and $\boldsymbol{y} \in \mathbb{Z}_2^{n'}$,
 $$f_n(\boldsymbol{y}) = f_n(\boldsymbol{y}_{[1, i]}) + f_n(\boldsymbol{y}_{[i+1, n']}) -
   \begin{cases}
@@ -485,7 +486,7 @@ theorem wordDoobMartingale_binaryF_one_sub_zero {n : ℕ} (hn : 0 < n) (x : Word
   field_simp
   ring
 
-/-- **Doob martingale increment formula (, lines 381–385)**: for $1 \le k < n$
+/-- **Doob martingale increment formula (lines 381–385)**: for $1 \le k < n$
 and $\boldsymbol{x} \in \mathbb{Z}_2^n$,
 $$Z_{k+1}(\boldsymbol{x}) - Z_k(\boldsymbol{x}) = \begin{cases}
   -\frac{n}{2} + t(\boldsymbol{x}_{[1, k]})\left(1 - \frac{1}{2^{n-k}}\right), &
@@ -712,7 +713,7 @@ theorem binary_fllBall_one_tail_le_lambda {n : ℕ} (hn : 1 < n) {lam : ℝ} (hl
   congr 1
   field_simp
 
-/-- **Theorem 3.3 (, Eq. (7) )**:
+/-- **Theorem 3.3 (Eq. (7))**:
 for any integer $n > 3$ and real constant $c > 0$, under the uniform distribution on
 $\mathbb{Z}_2^n$,
 $$\Pr\!\left(|L_1(\boldsymbol{x})| - \underset{\boldsymbol{x} \in \mathbb{Z}_2^n}{\mathbb{E}}
@@ -739,7 +740,7 @@ theorem binary_fllBall_one_upper_tail {n : ℕ} (hn : 3 < n) {c : ℝ} (hc : 0 <
   rw [hsq]
   field_simp
 
-/-- **Theorem 3.3 (, Eq. (8) )**:
+/-- **Theorem 3.3 (Eq. (8))**:
 for any integer $n > 3$ and real constant $c > 0$, under the uniform distribution on
 $\mathbb{Z}_2^n$,
 $$\Pr\!\left(|L_1(\boldsymbol{x})| - \underset{\boldsymbol{x} \in \mathbb{Z}_2^n}{\mathbb{E}}

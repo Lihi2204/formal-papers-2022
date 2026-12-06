@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Geyang Wang, Qi Wang, "On the size
-   distribution of Levenshtein balls with radius one", arXiv:2204.02201 (v1),
-   https://arxiv.org/abs/2204.02201. Original paper copyright (c) 2022 the author(s), licensed
+   distribution of Levenshtein balls with radius one", arXiv:2204.02201 (2024-02-23 revision),
+   https://arxiv.org/abs/2204.02201. Original paper copyright (c) 2022–2024 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 This module bridges the paper-specific finite word structures in `Papers.arxiv_2204_02201` to
 canonical `PaperLib` and `Mathlib` carriers and proves the structural distance properties from
 Section 2 of Geyang Wang and Qi Wang, *"On the size distribution of the fixed-length Levenshtein
-balls with radius one"* (`arXiv:2204.02201v1`):
+balls with radius one"* (`arXiv:2204.02201`, 2024-02-23 revision):
 
 1. **Combinatorial word bridges (`PaperLib.Combinatorics.Words.DeletionBall`,
    `PaperLib.Combinatorics.Words.EditDistance`)**:
@@ -369,6 +369,7 @@ theorem fllDist_triangle {m n : ℕ} (x y z : Word m n) :
 /-! ### 3. Measure-Theoretic and Conditional-Expectation Bridges -/
 
 /-- The uniform probability measure on the finite alphabet `Fin m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformSymbolMeasure (m : ℕ) : Measure (Fin m) :=
   ((m : ℝ≥0∞)⁻¹) • (Measure.count : Measure (Fin m))
 
@@ -611,7 +612,7 @@ theorem condUniformExpectLast_eq_condExp {m n : ℕ} [NeZero m] (hn : 0 < n)
         MeasurableSpace.comap (fun y : Word m n ↦ y ⟨n - 1, by omega⟩) inferInstance]) x := by
   exact congrFun (condUniformCoord_eq_condExp hn ⟨n - 1, by omega⟩ g) x
 
-/-- **Lemma 2.2(1) (, Eq. (1)) in canonical `MeasureTheory.condExp`
+/-- **Lemma 2.2(1) (Eq. (1)) in canonical `MeasureTheory.condExp`
 form**: for $m > 1$ and $n > 0$, $\mathbb{E}[h(\boldsymbol{x}) \mid x_1] = 2 - m^{-(n-1)}$. -/
 theorem condExp_firstAltLen_eq {m n : ℕ} (hm : 1 < m) (hn : 0 < n) :
     (uniformWordMeasure m n)[fun y : Word m n ↦ (firstAltLen y : ℝ) |
@@ -622,7 +623,7 @@ theorem condExp_firstAltLen_eq {m n : ℕ} (hm : 1 < m) (hn : 0 < n) :
   rw [← condUniformExpectFirst_eq_condExp hn (fun y : Word m n ↦ (firstAltLen y : ℝ)) x]
   exact (condExpect_firstAltLen hm hn (x ⟨0, hn⟩)).2
 
-/-- **Lemma 2.2(2) (, Eq. (2)) in canonical `MeasureTheory.condExp`
+/-- **Lemma 2.2(2) (Eq. (2)) in canonical `MeasureTheory.condExp`
 form**: for $m > 1$ and $n > 0$, $\mathbb{E}[t(\boldsymbol{x}) \mid x_n] = 2 - m^{-(n-1)}$. -/
 theorem condExp_lastAltLen_eq {m n : ℕ} (hm : 1 < m) (hn : 0 < n) :
     (uniformWordMeasure m n)[fun y : Word m n ↦ (lastAltLen y : ℝ) |

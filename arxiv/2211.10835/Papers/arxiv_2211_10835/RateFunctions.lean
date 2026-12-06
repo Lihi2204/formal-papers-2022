@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Ionut-Gabriel Farcas, Benjamin
    Peherstorfer, Tobias Neckel, Frank Jenko, Hans-Joachim Bungartz, "Context-aware learning of
    hierarchies of low-fidelity models for multi-fidelity uncertainty quantification",
-   arXiv:2211.10835, https://arxiv.org/abs/2211.10835. Original paper copyright (c) 2022 the
+   arXiv:2211.10835v1, https://arxiv.org/abs/2211.10835. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -73,18 +73,19 @@ context-aware multi-fidelity Monte Carlo (CA-MFMC) estimation under standard Lea
 
 ## Source correspondence
 
-* `\label{assump:acc_rates}`: `IsAccuracyRateFunction`, `SatisfiesAccuracyRateBound`,
-  `HasAccuracyRate`.
-* `\label{assump:cost_rates}`: `IsCostRateFunction`, `SatisfiesCostRateBound`, `HasCostRate`.
+* Assumption 1 (`sections/03_ca_mfmc.tex`): `IsAccuracyRateFunction`,
+  `SatisfiesAccuracyRateBound`, `HasAccuracyRate`.
+* Assumption 2 (`sections/03_ca_mfmc.tex`): `IsCostRateFunction`, `SatisfiesCostRateBound`,
+  `HasCostRate`.
 * Canonical rate examples: `isAccuracyRateFunction_algebraicDecayRate`,
   `strictConvexOn_algebraicDecayRate`, `isAccuracyRateFunction_expDecayRate`,
   `strictConvexOn_expDecayRate`, `isCostRateFunction_algebraicGrowthRate`,
   `strictConvexOn_algebraicGrowthRate`, `convexOn_algebraicGrowthRate`,
   `strictConcaveOn_algebraicGrowthRate`, `isCostRateFunction_expGrowthRate`,
   `strictConvexOn_expGrowthRate`.
-* `\label{eq:CAMFMC_obj_1D}`, `\label{prop:BoundMulti}`
-  (general ratio-objective calculus engine): `ratioObjective`, `deriv_ratioObjective`,
-  `iteratedDeriv_two_ratioObjective`, `existsUnique_isMinOn_ratioObjective_of_strictConvexOn`,
+* Eq. (3.5) and Proposition 4 (general ratio-objective calculus engine): `ratioObjective`,
+  `deriv_ratioObjective`, `iteratedDeriv_two_ratioObjective`,
+  `existsUnique_isMinOn_ratioObjective_of_strictConvexOn`,
   `existsUnique_isMinOn_ratioObjective_of_iteratedDeriv_two_pos`,
   `existsUnique_stationary_point_of_iteratedDeriv_two_pos`,
   `le_max_one_of_isMinOn_ratioObjective`, `existsUnique_isMinOn_ratioObjective_and_le_max_one`.
@@ -94,7 +95,7 @@ context-aware multi-fidelity Monte Carlo (CA-MFMC) estimation under standard Lea
 
 ## Formalization Notes
 
-* In the single-model convexity subsection, the remark following `\label{prop:obj_1D_convexity}`
+* In the single-model convexity subsection, Remark 1 following Proposition 1
   states that strict convexity of $r_{a,1}$ together with convexity of $r_{c,1}$ suffices for the
   strict second-derivative inequality $c_{a,1} r_{a,1}''(n_1) + c_{c,1} r_{c,1}''(n_1) > 0$ on
   $[1, p - 1]$. For general twice continuously differentiable strictly convex accuracy rates,
@@ -133,6 +134,7 @@ private lemma continuousOn_deriv_of_contDiffOn_two {f : ℝ → ℝ}
 
 /-- An accuracy rate function on $(0, \infty)$ is twice continuously differentiable, strictly
 positive, and decreasing (`AntitoneOn`) on $(0, \infty)$. -/
+@[nolint defsWithUnderscore]
 def IsAccuracyRateFunction (r : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 r (Set.Ioi 0) ∧ (∀ x ∈ Set.Ioi (0 : ℝ), 0 < r x) ∧ AntitoneOn r (Set.Ioi 0)
 
@@ -189,6 +191,7 @@ theorem IsAccuracyRateFunction.deriv_nonpos {r : ℝ → ℝ} (hr : IsAccuracyRa
 
 /-- A correlation function $\rho : \mathbb{R} \to \mathbb{R}$ satisfies an accuracy rate bound with
 constant $c > 0$ and accuracy rate function $r$ if $1 - \rho(n)^2 \le c \, r(n)$ for all $n > 0$. -/
+@[nolint defsWithUnderscore]
 def SatisfiesAccuracyRateBound (ρ : ℝ → ℝ) (c : ℝ) (r : ℝ → ℝ) : Prop :=
   0 < c ∧ IsAccuracyRateFunction r ∧ ∀ n ∈ Set.Ioi (0 : ℝ), 1 - ρ n ^ 2 ≤ c * r n
 
@@ -216,6 +219,7 @@ theorem SatisfiesAccuracyRateBound.bound {ρ : ℝ → ℝ} {c : ℝ} {r : ℝ �
 
 /-- Existential accuracy rate predicate asserting the existence of $c > 0$ and an accuracy rate
 function $r$ bounding $1 - \rho(n)^2 \le c \, r(n)$ on $(0, \infty)$. -/
+@[nolint defsWithUnderscore]
 def HasAccuracyRate (ρ : ℝ → ℝ) : Prop := ∃ c r, SatisfiesAccuracyRateBound ρ c r
 
 theorem hasAccuracyRate_def (ρ : ℝ → ℝ) :
@@ -227,6 +231,7 @@ theorem hasAccuracyRate_iff {ρ : ℝ → ℝ} :
 
 /-- An evaluation cost rate function on $(0, \infty)$ is twice continuously differentiable,
 strictly positive, and increasing (`MonotoneOn`) on $(0, \infty)$. -/
+@[nolint defsWithUnderscore]
 def IsCostRateFunction (r : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 2 r (Set.Ioi 0) ∧ (∀ x ∈ Set.Ioi (0 : ℝ), 0 < r x) ∧ MonotoneOn r (Set.Ioi 0)
 
@@ -283,6 +288,7 @@ theorem IsCostRateFunction.deriv_nonneg {r : ℝ → ℝ} (hr : IsCostRateFuncti
 
 /-- An evaluation cost function $w : \mathbb{R} \to \mathbb{R}$ satisfies a cost rate bound with
 constant $c > 0$ and cost rate function $r$ if $w(n) \le c \, r(n)$ for all $n > 0$. -/
+@[nolint defsWithUnderscore]
 def SatisfiesCostRateBound (w : ℝ → ℝ) (c : ℝ) (r : ℝ → ℝ) : Prop :=
   0 < c ∧ IsCostRateFunction r ∧ ∀ n ∈ Set.Ioi (0 : ℝ), w n ≤ c * r n
 
@@ -309,6 +315,7 @@ theorem SatisfiesCostRateBound.bound {w : ℝ → ℝ} {c : ℝ} {r : ℝ → �
 
 /-- Existential evaluation cost rate predicate asserting the existence of $c > 0$ and a cost rate
 function $r$ bounding $w(n) \le c \, r(n)$ on $(0, \infty)$. -/
+@[nolint defsWithUnderscore]
 def HasCostRate (w : ℝ → ℝ) : Prop := ∃ c r, SatisfiesCostRateBound w c r
 
 theorem hasCostRate_def (w : ℝ → ℝ) :
@@ -321,6 +328,7 @@ theorem hasCostRate_iff {w : ℝ → ℝ} :
 /-! ### Canonical algebraic and exponential rate families -/
 
 /-- Canonical algebraic accuracy decay rate $r_{a}(n) = n^{-\alpha}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def algebraicDecayRate (α : ℝ) (n : ℝ) : ℝ := n ^ (-α)
 
 theorem algebraicDecayRate_def (α : ℝ) : algebraicDecayRate α = fun n ↦ n ^ (-α) := by rfl
@@ -329,6 +337,7 @@ theorem algebraicDecayRate_def (α : ℝ) : algebraicDecayRate α = fun n ↦ n 
 theorem algebraicDecayRate_apply (α n : ℝ) : algebraicDecayRate α n = n ^ (-α) := by rfl
 
 /-- Canonical exponential accuracy decay rate $r_{a}(n) = \exp(-\alpha n)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def expDecayRate (α : ℝ) (n : ℝ) : ℝ := Real.exp (-α * n)
 
 theorem expDecayRate_def (α : ℝ) : expDecayRate α = fun n ↦ Real.exp (-α * n) := by rfl
@@ -337,6 +346,7 @@ theorem expDecayRate_def (α : ℝ) : expDecayRate α = fun n ↦ Real.exp (-α 
 theorem expDecayRate_apply (α n : ℝ) : expDecayRate α n = Real.exp (-α * n) := by rfl
 
 /-- Canonical algebraic evaluation cost growth rate $r_{c}(n) = n^{\beta}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def algebraicGrowthRate (β : ℝ) (n : ℝ) : ℝ := n ^ β
 
 theorem algebraicGrowthRate_def (β : ℝ) : algebraicGrowthRate β = fun n ↦ n ^ β := by rfl
@@ -345,6 +355,7 @@ theorem algebraicGrowthRate_def (β : ℝ) : algebraicGrowthRate β = fun n ↦ 
 theorem algebraicGrowthRate_apply (β n : ℝ) : algebraicGrowthRate β n = n ^ β := by rfl
 
 /-- Canonical exponential evaluation cost growth rate $r_{c}(n) = \exp(\beta n)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def expGrowthRate (β : ℝ) (n : ℝ) : ℝ := Real.exp (β * n)
 
 theorem expGrowthRate_def (β : ℝ) : expGrowthRate β = fun n ↦ Real.exp (β * n) := by rfl
@@ -556,6 +567,7 @@ theorem strictConvexOn_expGrowthRate {β : ℝ} (hβ : 0 < β) :
 $\bar{n} = \left(\frac{c_a \alpha}{c_c \beta}\right)^{1/(\alpha+\beta)}$ for combining algebraic
 decay $n^{-\alpha}$ ($\alpha > 0$) and algebraic growth $n^{\beta}$ ($\beta > 0$) with weights
 $c_a, c_c > 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def algebraicPairStationaryPoint (c_a α c_c β : ℝ) : ℝ :=
   (c_a * α / (c_c * β)) ^ (1 / (α + β))
 
@@ -735,6 +747,7 @@ theorem iteratedDeriv_two_comb {r_a r_c : ℝ → ℝ} (κ c_a c_c : ℝ)
 
 /-- Univariate perspective-ratio objective $u(n) = \frac{1}{P - n} h(n)$ used across single-model
 and sequential multi-model context-aware multi-fidelity Monte Carlo optimization. -/
+@[nolint defsWithUnderscore]
 noncomputable def ratioObjective (P : ℝ) (h : ℝ → ℝ) (n : ℝ) : ℝ := 1 / (P - n) * h n
 
 theorem ratioObjective_def (P : ℝ) (h : ℝ → ℝ) :
@@ -974,6 +987,7 @@ theorem existsUnique_isMinOn_ratioObjective_and_le_max_one {P : ℝ} {h : ℝ �
 
 /-- Smooth strictly convex accuracy rate function $r_a(n) = (n^2 + 2) \exp(-n)$ whose second
 derivative $(n - 2)^2 \exp(-n)$ vanishes at $n = 2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def polyExpAccuracyRate (n : ℝ) : ℝ := (n ^ 2 + 2) * Real.exp (-n)
 
 theorem polyExpAccuracyRate_def :

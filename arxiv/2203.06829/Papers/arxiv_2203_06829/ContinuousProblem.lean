@@ -68,13 +68,13 @@ witnesses.
 ## Source correspondence
 
 - `sESAV_MBP_rev1.tex`:
-   (`IsClassicalAllenCahnSolution`),
-  (`allenCahnPotentialEnergy`, `allenCahnEnergy`, `hasDerivAt_allenCahnEnergy_on_open`,
+  Eq. (1.1) (`IsClassicalAllenCahnSolution`),
+  Eq. (1.2) (`allenCahnPotentialEnergy`, `allenCahnEnergy`, `hasDerivAt_allenCahnEnergy_on_open`,
   `hasDerivAt_allenCahnEnergy`, `allenCahnEnergy_antitone_on_open`, `allenCahnEnergy_antitone`),
-   (`SatisfiesMBPCondition`),  (`continuous_allenCahn_mbp_on_interval`,
-  `continuous_allenCahn_mbp`),  (`supNormIcc`, `derivSupNorm`, `c1NormIcc`,
+  Eq. (1.3) (`SatisfiesMBPCondition`), Eq. (1.4) (`continuous_allenCahn_mbp_on_interval`,
+  `continuous_allenCahn_mbp`), Lemma 2 (`supNormIcc`, `derivSupNorm`, `c1NormIcc`,
   `abs_reaction_add_smul_le`, `abs_inv_dt_add_weight_reaction_le`),
-  (`allenCahnSplitEnergy`), and Section 3 lines 566–575 (`potentialLowerBound`,
+  Eq. (2.4) (`allenCahnSplitEnergy`), and Section 3 lines 566–575 (`potentialLowerBound`,
   `allenCahnPotentialEnergy_ge_neg_potentialLowerBound`, `savContinuousEnergy`).
 
 ## Formalization Notes
@@ -82,7 +82,7 @@ witnesses.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_06829
 
@@ -96,6 +96,7 @@ section PeriodicCalculus
 /-- A scalar function $\varphi : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ is $L$-periodic in
 both spatial coordinates if $\varphi(x + L, y) = \varphi(x, y)$ and
 $\varphi(x, y + L) = \varphi(x, y)$ for all $x, y \in \mathbb{R}$. -/
+@[expose]
 def IsPeriodic2D (L : ℝ) (φ : ℝ × ℝ → ℝ) : Prop :=
   ∀ x y : ℝ, φ (x + L, y) = φ (x, y) ∧ φ (x, y + L) = φ (x, y)
 
@@ -172,6 +173,7 @@ theorem IsPeriodic2D.exists_mem_Icc {L : ℝ} {φ : ℝ × ℝ → ℝ}
   · simpa only [sub_add_cancel] using (hφ.add_int_mul (p.1 - m * L) (p.2 - n * L) m n).symm
 
 /-- First-coordinate partial derivative $\partial_x \varphi(p)$ via the 1D slice derivative. -/
+@[expose]
 noncomputable def partialX (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (fun x ↦ φ (x, p.2)) p.1
 
@@ -180,6 +182,7 @@ theorem partialX_def (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     partialX φ p = deriv (fun x ↦ φ (x, p.2)) p.1 := rfl
 
 /-- Second-coordinate partial derivative $\partial_y \varphi(p)$ via the 1D slice derivative. -/
+@[expose]
 noncomputable def partialY (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (fun y ↦ φ (p.1, y)) p.2
 
@@ -188,6 +191,7 @@ theorem partialY_def (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     partialY φ p = deriv (fun y ↦ φ (p.1, y)) p.2 := rfl
 
 /-- Second-order first-coordinate partial derivative $\partial_{xx} \varphi(p)$. -/
+@[expose]
 noncomputable def partialXX (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (fun x ↦ partialX φ (x, p.2)) p.1
 
@@ -196,6 +200,7 @@ theorem partialXX_def (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
     partialXX φ p = deriv (fun x ↦ partialX φ (x, p.2)) p.1 := rfl
 
 /-- Second-order second-coordinate partial derivative $\partial_{yy} \varphi(p)$. -/
+@[expose]
 noncomputable def partialYY (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (fun y ↦ partialY φ (p.1, y)) p.2
 
@@ -205,6 +210,7 @@ theorem partialYY_def (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
 
 /-- Continuous spatial gradient $\nabla \varphi(p) = (\partial_x \varphi(p),
 \partial_y \varphi(p))$. -/
+@[expose]
 noncomputable def continuousGrad (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   (partialX φ p, partialY φ p)
 
@@ -218,6 +224,7 @@ theorem continuousGrad_def (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) :
 
 /-- Continuous two-dimensional Laplacian
 $\Delta \varphi(p) = \partial_{xx} \varphi(p) + \partial_{yy} \varphi(p)$. -/
+@[expose]
 noncomputable def continuousLaplacian (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   partialXX φ p + partialYY φ p
 
@@ -347,6 +354,7 @@ theorem Continuous.continuousLaplacian_of_contDiff {φ : ℝ × ℝ → ℝ} (h�
 
 /-- Iterated box integral $\int_0^L \int_0^L \varphi(x, y)\, \mathrm{d}y\, \mathrm{d}x$ over
 $\Omega = (0, L)^2$. -/
+@[expose]
 noncomputable def boxIntegral (L : ℝ) (φ : ℝ × ℝ → ℝ) : ℝ :=
   ∫ x in (0 : ℝ)..L, ∫ y in (0 : ℝ)..L, φ (x, y)
 
@@ -356,6 +364,7 @@ theorem boxIntegral_def (L : ℝ) (φ : ℝ × ℝ → ℝ) :
 
 /-- Continuous squared $L^2(\Omega)$ norm $\int_0^L \int_0^L \varphi(x, y)^2\, \mathrm{d}y\,
 \mathrm{d}x$. -/
+@[expose]
 noncomputable def continuousL2NormSq (L : ℝ) (φ : ℝ × ℝ → ℝ) : ℝ :=
   boxIntegral L (fun p ↦ (φ p) ^ 2)
 
@@ -364,6 +373,7 @@ theorem continuousL2NormSq_def (L : ℝ) (φ : ℝ × ℝ → ℝ) :
     continuousL2NormSq L φ = boxIntegral L (fun p ↦ (φ p) ^ 2) := rfl
 
 /-- Continuous $L^2(\Omega)$ norm $\sqrt{\|\varphi\|_{L^2(\Omega)}^2}$. -/
+@[expose]
 noncomputable def continuousL2Norm (L : ℝ) (φ : ℝ × ℝ → ℝ) : ℝ :=
   Real.sqrt (continuousL2NormSq L φ)
 
@@ -536,6 +546,7 @@ section ContinuousAllenCahn
 
 /-- Nonlinear potential energy functional $E_1(\varphi) = \int_\Omega F(\varphi(\mathbf{x}))\,
 \mathrm{d}\mathbf{x}$ on $\Omega = (0, L)^2$. -/
+@[expose]
 noncomputable def allenCahnPotentialEnergy (L : ℝ) (F : ℝ → ℝ) (φ : ℝ × ℝ → ℝ) : ℝ :=
   boxIntegral L (fun p ↦ F (φ p))
 
@@ -546,6 +557,7 @@ theorem allenCahnPotentialEnergy_def (L : ℝ) (F : ℝ → ℝ) (φ : ℝ × �
 /-- Total Ginzburg–Landau / Allen–Cahn free-energy functional
 $$E(\varphi) = \frac{\varepsilon^2}{2} \int_\Omega |\nabla \varphi|^2\, \mathrm{d}\mathbf{x}
   + \int_\Omega F(\varphi)\, \mathrm{d}\mathbf{x}.$$ -/
+@[expose]
 noncomputable def allenCahnEnergy (L ε : ℝ) (F : ℝ → ℝ) (φ : ℝ × ℝ → ℝ) : ℝ :=
   (ε ^ 2 / 2) * boxIntegral L (fun p ↦ (partialX φ p) ^ 2 + (partialY φ p) ^ 2) +
     allenCahnPotentialEnergy L F φ
@@ -559,6 +571,7 @@ theorem allenCahnEnergy_def (L ε : ℝ) (F : ℝ → ℝ) (φ : ℝ × ℝ → 
 /-- Stabilized split potential energy
 $E_2(\varphi) = \int_\Omega \left(F(\varphi) - \frac{\kappa}{2} \varphi^2\right)
 \mathrm{d}\mathbf{x}$ used in classic SAV and ESAV reformulations. -/
+@[expose]
 noncomputable def allenCahnSplitEnergy (L κ : ℝ) (F : ℝ → ℝ) (φ : ℝ × ℝ → ℝ) : ℝ :=
   boxIntegral L (fun p ↦ F (φ p) - (κ / 2) * (φ p) ^ 2)
 
@@ -570,6 +583,7 @@ theorem allenCahnSplitEnergy_def (L κ : ℝ) (F : ℝ → ℝ) (φ : ℝ × ℝ
 /-- Continuous auxiliary-variable modified energy
 $\widehat{E}(\varphi, s) = \frac{\varepsilon^2}{2} \|\nabla \varphi\|_{L^2(\Omega)}^2 + s$,
 which coincides with `allenCahnEnergy` when $s = E_1(\varphi)$. -/
+@[expose]
 noncomputable def savContinuousEnergy (L ε : ℝ) (φ : ℝ × ℝ → ℝ) (s : ℝ) : ℝ :=
   (ε ^ 2 / 2) * boxIntegral L (fun p ↦ (partialX φ p) ^ 2 + (partialY φ p) ^ 2) + s
 
@@ -960,6 +974,7 @@ theorem allenCahnEnergy_antitone
 
 /-- Reaction sign hypothesis $f(\beta) \le 0 \le f(-\beta)$ governing the continuous and discrete
 maximum bound principle. -/
+@[expose]
 def SatisfiesMBPCondition (β : ℝ) (f : ℝ → ℝ) : Prop :=
   f β ≤ 0 ∧ 0 ≤ f (-β)
 
@@ -1149,6 +1164,7 @@ end ContinuousAllenCahn
 section NonlinearBounds
 
 /-- Uniform supremum norm $\|f\|_{C[-\beta, \beta]} = \sup_{x \in [-\beta, \beta]} |f(x)|$. -/
+@[expose]
 noncomputable def supNormIcc (β : ℝ) (f : ℝ → ℝ) : ℝ :=
   sSup ((fun x ↦ |f x|) '' Set.Icc (-β) β)
 
@@ -1158,6 +1174,7 @@ theorem supNormIcc_def (β : ℝ) (f : ℝ → ℝ) :
 
 /-- Uniform derivative supremum norm $\|f'\|_{C[-\beta, \beta]} =
 \sup_{x \in [-\beta, \beta]} |f'(x)|$. -/
+@[expose]
 noncomputable def derivSupNorm (β : ℝ) (f : ℝ → ℝ) : ℝ :=
   sSup ((fun x ↦ |deriv f x|) '' Set.Icc (-β) β)
 
@@ -1167,6 +1184,7 @@ theorem derivSupNorm_def (β : ℝ) (f : ℝ → ℝ) :
 
 /-- Compact-interval $C^1[-\beta, \beta]$ norm $\|f\|_{C[-\beta, \beta]} +
 \|f'\|_{C[-\beta, \beta]}$. -/
+@[expose]
 noncomputable def c1NormIcc (β : ℝ) (f : ℝ → ℝ) : ℝ :=
   supNormIcc β f + derivSupNorm β f
 
@@ -1177,6 +1195,7 @@ theorem c1NormIcc_def (β : ℝ) (f : ℝ → ℝ) :
 /-- Nonnegative potential lower-bound constant
 $C_* = L^2 \max\!\left(0, \sup_{x \in [-\beta, \beta]} (-F(x))\right) \ge 0$ such that
 $E_1(\varphi) \ge -C_*$ whenever $|\varphi| \le \beta$. -/
+@[expose]
 noncomputable def potentialLowerBound (L β : ℝ) (F : ℝ → ℝ) : ℝ :=
   L ^ 2 * max 0 (sSup ((fun x ↦ -F x) '' Set.Icc (-β) β))
 
@@ -1306,6 +1325,7 @@ $$u(t, x, y) = \frac{1}{2} \exp\!\left(-\frac{8 \pi^2 \varepsilon^2 t}{L^2}\righ
   \cos\!\left(\frac{2 \pi x}{L}\right) \cos\!\left(\frac{2 \pi y}{L}\right)$$
 solving the linear limit ($f \equiv 0$, $F \equiv 0$) of the Allen–Cahn PDE on $\Omega = (0, L)^2$.
 -/
+@[expose]
 noncomputable def decayingMode2D (L ε : ℝ) (t : ℝ) (p : ℝ × ℝ) : ℝ :=
   (1 / 2) * Real.exp (-8 * Real.pi ^ 2 * ε ^ 2 * t / L ^ 2) *
     Real.cos (2 * Real.pi * p.1 / L) * Real.cos (2 * Real.pi * p.2 / L)

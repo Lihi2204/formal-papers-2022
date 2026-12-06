@@ -61,7 +61,8 @@ private lemma focusing_core {n R : ℕ} (hR : 1 ≤ R)
       stepInv (iterDenomSet P ev j') S_j' (q_fin ⟨j', hj'R⟩) ∧
       (∀ u : Fin R, q_fin u ∈ P u.1) ∧
       (i < j' → prefixProd ev q_fin i (j' - 1) ∈ iterDenomSet P ev j') ∧
-      (∀ x ∈ W j', evalFrac x.1 (d j').1 = ambientToFrac n (ev j' x).1) ∧
+      (∀ x ∈ W j', evalFrac x.1 (d j').1 = ambientToFrac n (ev j' x).1 ∧
+        ambientToFrac n (ev j' x).1 ≠ 1) ∧
       Set.InjOn (ev j') (W j' : Set (PolySpace (n + 1))) ∧
       X_out.Infinite ∧
       (∀ x ∈ X_out, c x = col) ∧
@@ -75,7 +76,7 @@ private lemma focusing_core {n R : ℕ} (hR : 1 ≤ R)
         ∃ y : PolySpace n, y.1 = x.1 + evP p (scale (ev j' s)) ∧ c y = col)) := by
   classical
   obtain ⟨col₀, P, W, d, ev, w, A, A', hPW, hA'_ps, hA'_col, hA'_sub, hA'_A, hev_eq, hev_inj,
-    hw_eq, hA_shift, hA'_mono⟩ := buildFocusingTree hR hR P_ext c stepPair
+    hw_eq, hA_shift, hA'_mono⟩ := buildFocusingTree_ne_one hR hR P_ext c stepPair
   let A_root : Set (PolySpace n) := A' (R - 1)
   have hA_root_inf : A_root.Infinite := isAddPiecewiseSyndeticSet_infinite hA'_ps
   let a₀ : PolySpace n := hA_root_inf.nonempty.some
@@ -207,7 +208,7 @@ private lemma focusing_core {n R : ℕ} (hR : 1 ≤ R)
     have hsP : s ∈ P j' := (hsp j' hj'R).2.1 hs
     have hsW : s ∈ W j' :=
       (hPW j' hj'R ▸ hPair_sub (iterDenomSet P ev j')) hsP
-    have hev_s : evalFrac s.1 (d j').1 = ambientToFrac n (ev j' s).1 := hev_eq j' hj'R s hsW
+    have hev_s : evalFrac s.1 (d j').1 = ambientToFrac n (ev j' s).1 := (hev_eq j' hj'R s hsW).1
     have hterm_eq := evalFrac_iterClearedTerm ev hev_s p q_pre (a := i)
     have ht_mem : iterClearedTerm ev j' p s i q_pre ∈ iterClearedSet P_ext P W ev j' :=
       mem_iterClearedSet_right ‹p ∈ P_ext› hsP hij hq_pre_mem
@@ -438,6 +439,7 @@ theorem prop_iterated_full_ambient
       X.card = (k : ℕ) ∧ q ∈ X ∧ B ∈ ℬ (n + 1) ∧ B ⊆ W_B ∧ W_B ⊆ (stepPair 𝒟).2 ∧
       (∀ [DecidableEq (PolySpace n)] {d : PolySpace n} {f : PolySpace (n + 1) → PolySpace n},
         (∀ w ∈ W_B, evalFrac w.1 d.1 = ambientToFrac n (f w).1) →
+        (∀ w ∈ W_B, ambientToFrac n (f w).1 ≠ 1) →
         Set.InjOn f (W_B : Set (PolySpace (n + 1))) → B.image f ∈ ℬ n) ∧
       (∀ q' ∈ Q_of 𝒟, ∀ b ∈ B, evalFrac q' b.1 = ambientToFrac (n + 1) (evQ q' b)) ∧
       (∀ x ∈ X, ∀ b ∈ B, ∀ q' ∈ Q_of 𝒟, IsPosPoly (x.1 + evQ q' b)) ∧
@@ -463,9 +465,11 @@ theorem prop_iterated_full_ambient
     exact ⟨S, hSP, q, hqS, γ, hS_col,
       ⟨X, B, getWB S hS_fam, evQ, hXcard, hqX, hB, hBW, hW_sub, hWB, hEvQ, hpos, hS_eq⟩⟩
   obtain ⟨P_f, W_f, d, ev, i, j', _, _, q_fin, S_j', col, X_out, evP,
-    hPW, hj'_sub, hSj'_sub, hWit, _, hM_mem, hev_eq, hev_inj,
+    hPW, hj'_sub, hSj'_sub, hWit, _, hM_mem, hev_eq_ne, hev_inj,
     hX_inf, hX_col, hMul_col, hEvP, hAdd_col⟩ :=
     focusing_core hR P c stepPair hPair_sub stepInv hPick
+  have hev_eq : ∀ x ∈ W_f j', evalFrac x.1 (d j').1 = ambientToFrac n (ev j' x).1 :=
+    fun x hx ↦ (hev_eq_ne x hx).1
   obtain ⟨X_j, B_j, W_B, evQ, hXj_card, _, _, hBW, hWB_sub, hWB_eval, hEvQ, hPosQ, hSj'_eq⟩ := hWit
   have hWf_eq : W_f j' = (stepPair (iterDenomSet P_f ev j')).2 := congrArg Prod.snd hPW
   have hWB_W : W_B ⊆ W_f j' := hWf_eq ▸ hWB_sub
@@ -479,7 +483,8 @@ theorem prop_iterated_full_ambient
     intro x₁ hx₁ x₂ hx₂ heq
     exact hev_inj (hXj_W hx₁) (hXj_W hx₂) (iterScale_injective ev q_fin i j' heq)
   have hB_out : B_out ∈ ℬ n :=
-    hWB_eval (fun w hw ↦ hev_eq w (hWB_W hw)) (hev_inj.mono (Finset.coe_subset.mpr hWB_W))
+    hWB_eval (fun w hw ↦ hev_eq w (hWB_W hw)) (fun w hw ↦ (hev_eq_ne w (hWB_W hw)).2)
+      (hev_inj.mono (Finset.coe_subset.mpr hWB_W))
   have hAdd_match : ∀ x ∈ X_j, ∀ b ∈ B_j, ∀ p₀ ∈ P₀, ∃ s ∈ S_j',
       (sc (ev j' s)).1 = (sc (ev j' x)).1 + evalIntAmbient p₀.1 (ev j' b) := by
     intro x hx b hb p₀ hp₀

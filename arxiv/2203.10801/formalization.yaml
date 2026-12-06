@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2203_10801"
+  description: "Lean 4 formalization of \"Towards the standard Majorana representations of 3-transposition groups\" (arxiv:2203.10801)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Towards the standard Majorana representations of 3-transposition groups"
+    authors:
+      - "Albert Gevorgyan"
+    id: "arxiv:2203.10801"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2022
+    url: "https://arxiv.org/abs/2203.10801"
+    source_category: "arxiv"
+    arxiv: "2203.10801"
+    arxiv_version: "v1"
+    submitted_date: "2022-03-21"
+
+classification:
+  arxiv:
+    - "math.RT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.Group.fi24_doubleCentralizer_triality_equiv
+    - PaperLib.Group.fischer_classification_threeTransposition_iff
+    - PaperLib.Group.fischer_nonSymplectic_centralizerQuot_equiv
+    - PaperLib.GroupTheory.FiniteSimpleGroup.finite_isSimpleGroup_and_natCard_eq_iff
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

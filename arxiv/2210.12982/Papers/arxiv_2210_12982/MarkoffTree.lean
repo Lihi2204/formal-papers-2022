@@ -30,8 +30,8 @@ import Mathlib.Tactic.Ring
 /-!
 # The Oriented Markoff Tree, Stern-Brocot Bijection, and Fibonacci/Pell Branches
 
-Formalization of Section 2, Section 3.2 (`\label{frobenius}` Stern-Brocot
-bijection and Frobenius uniqueness equivalence), and Section 4 (`\label{cantor}` path spaces) of
+Formalization of Section 2, Section 3.2 (Stern-Brocot
+bijection and Frobenius uniqueness equivalence), and Section 4 (path spaces) of
 Markus Perling, *Unfocused notes on the Markoff equation and T-Singularities*
 (`arXiv:2210.12982v1`).
 
@@ -51,7 +51,7 @@ Markus Perling, *Unfocused notes on the Markoff equation and T-Singularities*
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_12982
 
@@ -62,21 +62,22 @@ inductive TreeDir | L | R deriving DecidableEq, Repr, Inhabited
 
 namespace TreeDir
 /-- Swap left and right directions. -/
-def flip : TreeDir → TreeDir | L => R | R => L
+@[expose] def flip : TreeDir → TreeDir | L => R | R => L
 @[simp] theorem flip_L : flip L = R := rfl
 @[simp] theorem flip_R : flip R = L := rfl
 @[simp] theorem flip_flip (d : TreeDir) : flip (flip d) = d := by cases d <;> rfl
 /-- Boolean encoding sending `L ↦ false` and `R ↦ true`. -/
-def toBool : TreeDir → Bool | L => false | R => true
+@[expose] def toBool : TreeDir → Bool | L => false | R => true
 /-- Inverse decoding from `Bool` to `TreeDir`. -/
-def ofBool : Bool → TreeDir | false => L | true => R
+@[expose] def ofBool : Bool → TreeDir | false => L | true => R
 /-- Canonical equivalence between `TreeDir` and `Bool`. -/
-def equivBool : TreeDir ≃ Bool :=
+@[expose] def equivBool : TreeDir ≃ Bool :=
   ⟨toBool, ofBool, fun d ↦ by cases d <;> rfl, fun b ↦ by cases b <;> rfl⟩
 /-- `Encodable` instance on `TreeDir` transported from `Bool`. -/
 instance instEncodable : Encodable TreeDir := Encodable.ofEquiv Bool equivBool
 /-- Linear order on `TreeDir` with `L < R`. -/
-instance instLinearOrder : LinearOrder TreeDir := LinearOrder.lift' toBool equivBool.injective
+instance instLinearOrder : LinearOrder TreeDir :=
+  LinearOrder.lift' toBool equivBool.injective
 @[simp] theorem lt_iff (a b : TreeDir) : a < b ↔ a = L ∧ b = R := by cases a <;> cases b <;> decide
 /-- Strict inequality `L < R` in `TreeDir`. -/
 theorem L_lt_R : (L : TreeDir) < R := by decide
@@ -91,13 +92,16 @@ abbrev InfPath := ℕ → TreeDir
 namespace InfPath
 /-- Finite prefix of length `k` of an infinite path. -/
 def prefixPath (p : InfPath) (k : ℕ) : TreePath := (List.range k).map p
+/-- Defining equation for `InfPath.prefixPath`. -/
+theorem prefixPath_def (p : InfPath) (k : ℕ) : p.prefixPath k = (List.range k).map p := by rfl
 /-- Infinite path obtained by extending a finite path `p` with constant direction `d`. -/
 def repeatTail (p : TreePath) (d : TreeDir) : InfPath := fun k ↦ p.getD k d
 /-- An infinite path is eventually constant if it has the form `repeatTail q d`. -/
-def IsEventuallyConst (p : InfPath) : Prop := ∃ (q : TreePath) (d : TreeDir), p = repeatTail q d
+@[expose] def IsEventuallyConst (p : InfPath) : Prop :=
+  ∃ (q : TreePath) (d : TreeDir), p = repeatTail q d
 @[simp] theorem isEventuallyConst_iff (p : InfPath) :
     p.IsEventuallyConst ↔ ∃ (q : TreePath) (d : TreeDir), p = repeatTail q d := Iff.rfl
-@[simp] theorem prefixPath_zero (p : InfPath) : p.prefixPath 0 = [] := rfl
+@[simp] theorem prefixPath_zero (p : InfPath) : p.prefixPath 0 = [] := by rfl
 /-- Extending `prefixPath p k` by one step appends `[p k]`. -/
 theorem prefixPath_succ (p : InfPath) (k : ℕ) :
     p.prefixPath (k + 1) = p.prefixPath k ++ [p k] := by simp [prefixPath, List.range_succ]
@@ -111,6 +115,10 @@ theorem repeatTail_ge {p : TreePath} {d : TreeDir} {k : ℕ} (hk : p.length ≤ 
 def eventuallyConstOfNonempty (p : {p : TreePath // p ≠ []}) :
     {p : InfPath // p.IsEventuallyConst} :=
   ⟨repeatTail p.1.dropLast (p.1.getLast p.2), p.1.dropLast, p.1.getLast p.2, rfl⟩
+/-- Underlying infinite path of `eventuallyConstOfNonempty p`. -/
+@[simp] theorem eventuallyConstOfNonempty_coe (p : {p : TreePath // p ≠ []}) :
+    (eventuallyConstOfNonempty p : InfPath) = repeatTail p.1.dropLast (p.1.getLast p.2) := by
+  rfl
 private lemma surjective_eventuallyConstOfNonempty :
     Function.Surjective eventuallyConstOfNonempty := fun ⟨_, q, d, h⟩ ↦
   ⟨⟨q ++ [d], List.append_ne_nil_of_right_ne_nil q (List.cons_ne_nil d [])⟩,
@@ -307,7 +315,7 @@ structure RegularMarkoffTriple where
 
 namespace RegularMarkoffTriple
 /-- Construct a `RegularMarkoffTriple` directly from an `InMarkoffTree` proof. -/
-def ofInMarkoffTree {e g f : ℤ} (h : InMarkoffTree e g f) : RegularMarkoffTriple :=
+@[expose] def ofInMarkoffTree {e g f : ℤ} (h : InMarkoffTree e g f) : RegularMarkoffTriple :=
   ⟨e, g, f, h.bounds.1, h.bounds.2.1, h.bounds.2.2.1, h.bounds.2.2.2.1,
     h.bounds.2.2.2.2.1, h.bounds.2.2.2.2.2, h⟩
 @[simp] theorem ofInMarkoffTree_e {e g f : ℤ} (h : InMarkoffTree e g f) :
@@ -320,9 +328,9 @@ def ofInMarkoffTree {e g f : ℤ} (h : InMarkoffTree e g f) : RegularMarkoffTrip
 def toFin3 (T : RegularMarkoffTriple) : Fin 3 → ℤ := ![T.e, T.g, T.f]
 section
 variable (T : RegularMarkoffTriple)
-@[simp] theorem toFin3_zero : T.toFin3 0 = T.e := rfl
-@[simp] theorem toFin3_one : T.toFin3 1 = T.g := rfl
-@[simp] theorem toFin3_two : T.toFin3 2 = T.f := rfl
+@[simp] theorem toFin3_zero : T.toFin3 0 = T.e := by rfl
+@[simp] theorem toFin3_one : T.toFin3 1 = T.g := by rfl
+@[simp] theorem toFin3_two : T.toFin3 2 = T.f := by rfl
 /-- Positivity `0 < g` of the middle coordinate. -/
 theorem g_pos : 0 < T.g := T.e_pos.trans T.e_lt_g
 /-- `T.toFin3` belongs to `TauCeti.positiveMarkoffTriples`. -/
@@ -366,7 +374,7 @@ theorem not_three_dvd_f : ¬ (3 : ℤ) ∣ T.f :=
   TauCeti.not_three_dvd_of_mem_positiveMarkoffTriples T.mem_positiveMarkoffTriples 2
 /-- The opposite root `G = 3ef - g` obtained by mutating `g`. -/
 def parentG : ℤ := 3 * T.e * T.f - T.g
-@[simp] theorem parentG_def : T.parentG = 3 * T.e * T.f - T.g := rfl
+theorem parentG_def : T.parentG = 3 * T.e * T.f - T.g := by rfl
 /-- Vieta product identity `g * (3ef - g) = e² + f²`. -/
 theorem g_mul_parentG : T.g * T.parentG = T.e ^ 2 + T.f ^ 2 :=
   (parentG_bounds_of_markoff T.e_pos T.f_pos T.e_lt_g T.f_lt_g T.two_lt_g T.markoff_eq).1
@@ -383,13 +391,15 @@ theorem five_mul_ef_le_two_g : 5 * T.e * T.f ≤ 2 * T.g :=
   five_mul_ef_le_two_g_of_markoff T.e_pos T.f_pos T.e_lt_g T.f_lt_g T.two_lt_g T.markoff_eq
 end
 /-- Root triple `(1, 5, 2)` of the regular Markoff tree. -/
-def rootTriple : RegularMarkoffTriple := ofInMarkoffTree .root
+@[expose] def rootTriple : RegularMarkoffTriple := ofInMarkoffTree .root
 /-- Left mutation `(e, g, f) ↦ (e, 3eg - f, g)`. -/
-def leftMut (T : RegularMarkoffTriple) : RegularMarkoffTriple := ofInMarkoffTree T.in_tree.left
+@[expose] def leftMut (T : RegularMarkoffTriple) : RegularMarkoffTriple :=
+  ofInMarkoffTree T.in_tree.left
 /-- Right mutation `(e, g, f) ↦ (g, 3gf - e, f)`. -/
-def rightMut (T : RegularMarkoffTriple) : RegularMarkoffTriple := ofInMarkoffTree T.in_tree.right
+@[expose] def rightMut (T : RegularMarkoffTriple) : RegularMarkoffTriple :=
+  ofInMarkoffTree T.in_tree.right
 /-- Step along a `TreeDir` in the Markoff tree. -/
-def stepMut (T : RegularMarkoffTriple) : TreeDir → RegularMarkoffTriple
+@[expose] def stepMut (T : RegularMarkoffTriple) : TreeDir → RegularMarkoffTriple
   | .L => T.leftMut | .R => T.rightMut
 @[simp] theorem stepMut_L (T : RegularMarkoffTriple) : T.stepMut .L = T.leftMut := rfl
 @[simp] theorem stepMut_R (T : RegularMarkoffTriple) : T.stepMut .R = T.rightMut := rfl
@@ -408,7 +418,7 @@ end RegularMarkoffTriple
 theorem not_inMarkoffTree_swap (T : RegularMarkoffTriple) : ¬ InMarkoffTree T.f T.g T.e :=
   T.not_inMarkoffTree_swap
 /-- Regular Markoff triple at path `p : TreePath` in the binary Markoff tree. -/
-def markoffAt (p : TreePath) : RegularMarkoffTriple :=
+@[expose] def markoffAt (p : TreePath) : RegularMarkoffTriple :=
   p.foldl RegularMarkoffTriple.stepMut RegularMarkoffTriple.rootTriple
 @[simp] theorem markoffAt_nil : markoffAt [] = RegularMarkoffTriple.rootTriple := rfl
 private lemma markoffAt_append (p q : TreePath) :
@@ -470,9 +480,9 @@ private lemma pathOfTriple_rightMut (T : RegularMarkoffTriple) :
 /-- Canonical equivalence between finite binary paths `TreePath` and `RegularMarkoffTriple`. -/
 def markoffEquiv : TreePath ≃ RegularMarkoffTriple :=
   ⟨markoffAt, pathOfTriple, pathOfTriple_markoffAt, markoffAt_pathOfTriple⟩
-@[simp] theorem markoffEquiv_apply (p : TreePath) : markoffEquiv p = markoffAt p := rfl
+@[simp] theorem markoffEquiv_apply (p : TreePath) : markoffEquiv p = markoffAt p := by rfl
 @[simp] theorem markoffEquiv_symm_apply (T : RegularMarkoffTriple) :
-    markoffEquiv.symm T = pathOfTriple T := rfl
+    markoffEquiv.symm T = pathOfTriple T := by rfl
 /-- `markoffAt` is bijective onto `RegularMarkoffTriple`. -/
 theorem markoffAt_bijective : Function.Bijective markoffAt := markoffEquiv.bijective
 /-- `RegularMarkoffTriple` is countable. -/
@@ -616,16 +626,17 @@ structure SBTriple where
   right : ℕ × ℕ
   deriving DecidableEq, Repr
 /-- Root `((1, 0), (1, 1), (0, 1))` of the Stern-Brocot tree. -/
-def sbRoot : SBTriple := ⟨(1, 0), (1, 1), (0, 1)⟩
+@[expose] def sbRoot : SBTriple := ⟨(1, 0), (1, 1), (0, 1)⟩
 /-- Left child in the Stern-Brocot tree. -/
-def sbLeft (S : SBTriple) : SBTriple := ⟨S.left, (S.left.1 + S.mid.1, S.left.2 + S.mid.2), S.mid⟩
+@[expose] def sbLeft (S : SBTriple) : SBTriple :=
+  ⟨S.left, (S.left.1 + S.mid.1, S.left.2 + S.mid.2), S.mid⟩
 /-- Right child in the Stern-Brocot tree. -/
-def sbRight (S : SBTriple) : SBTriple :=
+@[expose] def sbRight (S : SBTriple) : SBTriple :=
   ⟨S.mid, (S.mid.1 + S.right.1, S.mid.2 + S.right.2), S.right⟩
 /-- Step in the Stern-Brocot tree along `TreeDir`. -/
-def sbStep (S : SBTriple) : TreeDir → SBTriple | .L => sbLeft S | .R => sbRight S
+@[expose] def sbStep (S : SBTriple) : TreeDir → SBTriple | .L => sbLeft S | .R => sbRight S
 /-- Stern-Brocot triple at finite path `p`. -/
-def sbAt (p : TreePath) : SBTriple := p.foldl sbStep sbRoot
+@[expose] def sbAt (p : TreePath) : SBTriple := p.foldl sbStep sbRoot
 @[simp] theorem sbAt_nil : sbAt [] = sbRoot := rfl
 private lemma sbAt_append (p q : TreePath) : sbAt (p ++ q) = q.foldl sbStep (sbAt p) := by
   simp [sbAt, List.foldl_append]
@@ -659,6 +670,14 @@ def sbMap : TreeDir → SBTriple → SBTriple
       (S.right.1 + S.right.2, S.right.2)⟩
   | .R, S => ⟨(S.left.1, S.left.1 + S.left.2), (S.mid.1, S.mid.1 + S.mid.2),
       (S.right.1, S.right.1 + S.right.2)⟩
+/-- Explicit coordinates of `sbMap .L S`. -/
+theorem sbMap_L (S : SBTriple) : sbMap .L S =
+    ⟨(S.left.1 + S.left.2, S.left.2), (S.mid.1 + S.mid.2, S.mid.2),
+      (S.right.1 + S.right.2, S.right.2)⟩ := by rfl
+/-- Explicit coordinates of `sbMap .R S`. -/
+theorem sbMap_R (S : SBTriple) : sbMap .R S =
+    ⟨(S.left.1, S.left.1 + S.left.2), (S.mid.1, S.mid.1 + S.mid.2),
+      (S.right.1, S.right.1 + S.right.2)⟩ := by rfl
 /-- Prepending `d` at the head of `p` acts on `sbAt p` via `sbMap d`. -/
 theorem sbAt_cons (d : TreeDir) (p : TreePath) : sbAt (d :: p) = sbMap d (sbAt p) := by
   have hstep : ∀ S d', sbMap d (sbStep S d') = sbStep (sbMap d S) d' := fun S d' ↦ by
@@ -725,7 +744,10 @@ def sbEquiv : TreePath ≃ {q : ℚ // 0 < q} where
     rw [hmid]; dsimp only
     rw [← Int.cast_natCast, Int.natAbs_of_nonneg hnum_pos.le]; exact q.1.num_div_den
 @[simp] theorem sbEquiv_apply (p : TreePath) :
-    (sbEquiv p : ℚ) = ((sbAt p).mid.1 : ℚ) / (sbAt p).mid.2 := rfl
+    (sbEquiv p : ℚ) = ((sbAt p).mid.1 : ℚ) / (sbAt p).mid.2 := by rfl
+/-- Explicit formula for `sbEquiv.symm q`. -/
+theorem sbEquiv_symm_apply (q : {q : ℚ // 0 < q}) :
+    sbEquiv.symm q = pathOfPair q.1.num.natAbs q.1.den := by rfl
 private def sbFlip (S : SBTriple) : SBTriple := ⟨S.right.swap, S.mid.swap, S.left.swap⟩
 /-- Flipping every direction in `p` swaps the numerator and denominator of `sbAt p`. -/
 theorem sbAt_map_flip (p : TreePath) :
@@ -747,7 +769,7 @@ theorem sbEquiv_map_flip (p : TreePath) :
 /-! ### 5. Fibonacci and Pell branches -/
 
 /-- The Pell sequence `P₀ = 0`, `P₁ = 1`, `P_{n+2} = 2 P_{n+1} + P_n`. -/
-def pell : ℕ → ℕ | 0 => 0 | 1 => 1 | n + 2 => 2 * pell (n + 1) + pell n
+@[expose] def pell : ℕ → ℕ | 0 => 0 | 1 => 1 | n + 2 => 2 * pell (n + 1) + pell n
 @[simp] theorem pell_zero : pell 0 = 0 := rfl
 @[simp] theorem pell_one : pell 1 = 1 := rfl
 /-- Defining two-step recurrence `P_{n+2} = 2 P_{n+1} + P_n`. -/

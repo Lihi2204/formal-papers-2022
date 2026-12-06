@@ -80,6 +80,7 @@ variable {𝕜 : Type*} [RCLike 𝕜] {α : Type*} [MeasurableSpace α]
 variable (𝕜) in
 /-- The canonical bilinear integral pairing `(f, g) ↦ ∫ x, f x * g x ∂μ` between `Lp 𝕜 ∞ μ`
 and `Lp 𝕜 1 μ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def integralPairing (μ : Measure α) :
     Lp 𝕜 ∞ μ →ₗ[𝕜] Lp 𝕜 1 μ →ₗ[𝕜] 𝕜 :=
   (ContinuousLinearMap.coeLM 𝕜).comp
@@ -120,25 +121,29 @@ theorem integralPairing_injective {μ : Measure α} [SigmaFinite μ] :
 variable (𝕜) in
 /-- The space `Lp 𝕜 ∞ μ` equipped with the weak*-topology induced by integration against
 elements of `Lp 𝕜 1 μ`. -/
-@[expose] def WeakStarLp (μ : Measure α) : Type _ :=
+@[expose, nolint defsWithUnderscore] def WeakStarLp (μ : Measure α) : Type _ :=
   WeakBilin (integralPairing 𝕜 μ)
 
 /-- Additive group structure on `WeakStarLp 𝕜 μ`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instAddCommGroupWeakStarLp {μ : Measure α} :
     AddCommGroup (WeakStarLp 𝕜 μ) :=
   inferInstanceAs (AddCommGroup (WeakBilin (integralPairing 𝕜 μ)))
 
 /-- Inhabited instance on `WeakStarLp 𝕜 μ`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instInhabitedWeakStarLp {μ : Measure α} :
     Inhabited (WeakStarLp 𝕜 μ) :=
   ⟨0⟩
 
 /-- Scalar `𝕜`-module structure on `WeakStarLp 𝕜 μ`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instModuleWeakStarLp {μ : Measure α} :
     Module 𝕜 (WeakStarLp 𝕜 μ) :=
   inferInstanceAs (Module 𝕜 (WeakBilin (integralPairing 𝕜 μ)))
 
 /-- Real vector space structure on `WeakStarLp 𝕜 μ`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instModuleRealWeakStarLp {μ : Measure α} :
     Module ℝ (WeakStarLp 𝕜 μ) :=
   inferInstanceAs (Module ℝ (WeakBilin (integralPairing 𝕜 μ)))
@@ -149,6 +154,7 @@ instance instIsScalarTowerRealWeakStarLp {μ : Measure α} :
   inferInstanceAs (IsScalarTower ℝ 𝕜 (WeakBilin (integralPairing 𝕜 μ)))
 
 /-- The weak*-topology on `WeakStarLp 𝕜 μ` induced by `integralPairing 𝕜 μ`. -/
+@[nolint defsWithUnderscore]
 instance instTopologicalSpaceWeakStarLp {μ : Measure α} :
     TopologicalSpace (WeakStarLp 𝕜 μ) :=
   inferInstanceAs (TopologicalSpace (WeakBilin (integralPairing 𝕜 μ)))
@@ -180,6 +186,7 @@ instance instT2SpaceWeakStarLp {μ : Measure α} [SigmaFinite μ] :
 
 variable (𝕜) in
 /-- The canonical `𝕜`-linear equivalence identifying `Lp 𝕜 ∞ μ` with `WeakStarLp 𝕜 μ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def toWeakStarLp (μ : Measure α) :
     Lp 𝕜 ∞ μ ≃ₗ[𝕜] WeakStarLp 𝕜 μ :=
   LinearEquiv.refl 𝕜 (Lp 𝕜 ∞ μ)
@@ -240,6 +247,7 @@ theorem tendsto_toWeakStarLp_iff {μ : Measure α} [SigmaFinite μ] {ι : Type*}
 variable (𝕜) in
 /-- On a finite measure space, the Riesz–Radon–Nikodym theorem induces a topological `𝕜`-linear
 isomorphism between `WeakStarLp 𝕜 μ` and `WeakDual 𝕜 (Lp 𝕜 1 μ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def weakStarLpEquivWeakDual (μ : Measure α) [IsFiniteMeasure μ] :
     WeakStarLp 𝕜 μ ≃L[𝕜] WeakDual 𝕜 (Lp 𝕜 1 μ) where
   toLinearEquiv := (toWeakStarLp 𝕜 μ).symm.trans

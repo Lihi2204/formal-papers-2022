@@ -41,8 +41,9 @@ B. J. Manjunatha, *Reciprocal distance energy of complete multipartite graphs*,
 
 ## Source correspondence
 
-- `\label{thm1}`(iii): `traceNorm_partitionedMatrix_eq_sum_sub_two_mul_min`.
-- `\label{cor}` and Section 2 corollaries: `distanceEnergy_completeMultipartiteGraphFin`,
+- Theorem 2.3(iii) (line 121): `traceNorm_partitionedMatrix_eq_sum_sub_two_mul_min`.
+- Corollary 2.5 (lines 257–259) and Section 2 corollaries:
+  `distanceEnergy_completeMultipartiteGraphFin`,
   `reciprocalDistanceEnergy_completeMultipartiteGraphFin`,
   `reciprocalDistanceEnergy_eq_two_mul_max_of_iso_completeMultipartite`,
   `seidelEnergy_completeMultipartiteGraphFin`, `energy_completeMultipartiteGraphFin`,
@@ -54,7 +55,7 @@ B. J. Manjunatha, *Reciprocal distance energy of complete multipartite graphs*,
 In the proof of Case III of the partitioned matrix energy theorem (`arXiv:2204.09872v1`, p. 6,
 lines 241–249), the proof text replaces $\frac{r_k}{n_k} = \min_j \frac{r_j}{n_j}$ by
 $\frac{r_1}{n_1} = \max_j \frac{r_j}{n_j}$ when bounding $\lambda_k(a J_k - a I_k + D)$. The
-compiled theorem statement itself (`\label{thm1}`(iii), line 121) with $\frac{r_k}{n_k}$ holds
+compiled theorem statement itself (Theorem 2.3(iii), line 121) with $\frac{r_k}{n_k}$ holds
 verbatim and is proved directly via the Rayleigh quotient of $M'' - \Lambda I_k$ on the vector
 $x_i = 1 / \sqrt{n_i}$ combined with the trace-zero condition $\mathrm{trace}(M_i) = 0$;
 `partitionedMatrix_caseIII_max_bound_counterexample` exhibits an explicit $k = 2$ partitioned
@@ -62,7 +63,7 @@ matrix satisfying all stated Case (iii) hypotheses for which the proof's $\max_j
 lower bound fails.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix Polynomial InnerProductSpace ComplexOrder
 

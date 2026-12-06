@@ -11,9 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2210_12982.Continuants
-public import Papers.arxiv_2210_12982.TSingularities
 public import Papers.arxiv_2210_12982.TWeights
 
+import Papers.arxiv_2210_12982.TSingularities
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Continued Fractions of Markoff T-Singularities and Mutation Juxtaposition
 
-Formalization of Section 7, Part IA (`\label{finalchapter}`, lines 1738–1845) of Markus Perling,
+Formalization of Section 7, Part IA (lines 1738–1845) of Markus Perling,
 *Unfocused notes on the Markoff equation and T-Singularities* (`arXiv:2210.12982v1`), under
 standard Lean axioms.
 
@@ -42,7 +42,7 @@ standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_12982
 
@@ -196,7 +196,7 @@ def tSingCF (T : RegularMarkoffTriple) : List ℕ :=
   canonicalCFNat ((T.g : ℚ) ^ 2 / (T.g * T.wG - 1))
 /-- Defining equation for `tSingCF`. -/
 theorem tSingCF_def (T : RegularMarkoffTriple) :
-    tSingCF T = canonicalCFNat ((T.g : ℚ) ^ 2 / (T.g * T.wG - 1)) := rfl
+    tSingCF T = canonicalCFNat ((T.g : ℚ) ^ 2 / (T.g * T.wG - 1)) := by rfl
 /-- Expression of `tSingCF T` via `T.g.natAbs` and `T.wG.natAbs`. -/
 theorem tSingCF_eq_canonicalCFNat_natAbs (T : RegularMarkoffTriple) :
     tSingCF T = canonicalCFNat
@@ -213,13 +213,13 @@ def tSingCFE (T : RegularMarkoffTriple) : List ℕ :=
   canonicalCFNat ((T.e : ℚ) ^ 2 / (T.e * T.wE - 1))
 /-- Defining equation for `tSingCFE`. -/
 theorem tSingCFE_def (T : RegularMarkoffTriple) :
-    tSingCFE T = canonicalCFNat ((T.e : ℚ) ^ 2 / (T.e * T.wE - 1)) := rfl
+    tSingCFE T = canonicalCFNat ((T.e : ℚ) ^ 2 / (T.e * T.wE - 1)) := by rfl
 /-- Canonical finite continued fraction expansion of `f² / (f w_f - 1)` (for `2 < T.f`). -/
 def tSingCFF (T : RegularMarkoffTriple) : List ℕ :=
   canonicalCFNat ((T.f : ℚ) ^ 2 / (T.f * T.wF - 1))
 /-- Defining equation for `tSingCFF`. -/
 theorem tSingCFF_def (T : RegularMarkoffTriple) :
-    tSingCFF T = canonicalCFNat ((T.f : ℚ) ^ 2 / (T.f * T.wF - 1)) := rfl
+    tSingCFF T = canonicalCFNat ((T.f : ℚ) ^ 2 / (T.f * T.wF - 1)) := by rfl
 
 /-- Every `tSingCF T` is a canonical finite continued fraction. -/
 theorem isCanonicalCF_tSingCF (T : RegularMarkoffTriple) : IsCanonicalCF (tSingCF T) :=
@@ -599,7 +599,7 @@ def juxtaposeCF (a b : List ℕ) : List ℕ :=
   a.reverse ++ [8, 1, b.getLast! - 1] ++ b.reverse.tail
 /-- Defining equation for `juxtaposeCF`. -/
 theorem juxtaposeCF_def (a b : List ℕ) :
-    juxtaposeCF a b = a.reverse ++ [8, 1, b.getLast! - 1] ++ b.reverse.tail := rfl
+    juxtaposeCF a b = a.reverse ++ [8, 1, b.getLast! - 1] ++ b.reverse.tail := by rfl
 
 private lemma isCanonicalCF_juxtaposeCF {a b : List ℕ} (ha_pos : ∀ x ∈ a, 0 < x)
     (hb_len : 2 ≤ b.length) (hb_pos : ∀ x ∈ b, 0 < x) (hb_head : 2 ≤ b.head!)

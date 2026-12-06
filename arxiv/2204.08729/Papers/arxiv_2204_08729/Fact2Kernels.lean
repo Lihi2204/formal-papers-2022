@@ -31,7 +31,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Construction and analytic properties of the retarded fundamental matrix `fundMat` and the
 exponential-dichotomy Green's kernel `greenKernel` for linearized delay differential systems
 $x'(t) = A x(t) + B x(t - \tau)$ supporting Fact 2 of Kapica and Zawiski (`arXiv:2204.08729`,
-`\label{eq:characteristic_equation_general_linearized}`): Bromwich inversion of $(z + 1)^{-2}$,
+Eq. (5)): Bromwich inversion of $(z + 1)^{-2}$,
 Cauchy strip shifting, second-order resolvent subtraction `resRem`, stable exponential decay of
 `fundMat`, and unstable dichotomy bounds and jump identities for `greenKernel`.
 -/
@@ -389,6 +389,7 @@ private noncomputable abbrev CharDet {n : ℕ} (A B : MatR n) (τ : ℝ) (s : �
   characteristicDet (toComplexMatrix A) (toComplexMatrix B) τ s
 
 /-- Characteristic resolvent matrix `R(s) = (sI - A - e^{-sτ} B)⁻¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def resMat {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (τ : ℝ) (s : ℂ) :
     Matrix (Fin n) (Fin n) ℂ :=
   (characteristicMatrix (toComplexMatrix A) (toComplexMatrix B) τ s)⁻¹
@@ -425,6 +426,7 @@ private lemma resMat_mul_charMatrix {n : ℕ} (A B : MatR n) (τ : ℝ) {s : ℂ
 
 /-- Second-order subtracted resolvent remainder
 `(s + 1)⁻² R(s) (A + I + e^{-sτ} B)²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def resRem {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (τ : ℝ) (s : ℂ) :
     Matrix (Fin n) (Fin n) ℂ :=
   (s + 1)⁻¹ ^ 2 • (resMat A B τ s * (shiftMat A B τ s) ^ 2)
@@ -625,6 +627,7 @@ private lemma smoothExplicit_zero {n : ℕ} (A B : MatR n) {τ : ℝ} (hτ : 0 <
   rw [smoothExplicit, max_eq_right (by linarith : 0 - τ ≤ 0)]; simp
 
 /-- Fundamental matrix $\Phi(t)$ for $x'(t) = A x(t) + B x(t - \tau)$, zero for $t < 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fundMat {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (τ t : ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   if t < 0 then 0 else (Real.exp (-t) + t * Real.exp (-t)) • (1 : MatR n) +
@@ -1033,6 +1036,7 @@ section GreenKernel
 
 /-- Exponential-dichotomy Green's kernel `G(u)` for the totally unstable delay system
 `x'(t) = A x(t) + B x(t - τ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def greenKernel {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) (τ u : ℝ) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of (fun i j ↦ bromwichHalfPlaneReal 0 (fun s ↦ resRem A B τ s i j) u) +

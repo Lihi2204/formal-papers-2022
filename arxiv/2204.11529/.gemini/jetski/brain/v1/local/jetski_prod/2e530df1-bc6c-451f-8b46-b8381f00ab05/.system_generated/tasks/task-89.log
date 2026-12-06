@@ -1,0 +1,11 @@
+✔ [5433/5453] Built PaperLib.Meta.Megatheorem (2.4s)
+✔ [5435/5453] Built PaperLib.Geometry.HypercubeTiling.Basic (5.8s)
+✔ [5437/5453] Built Papers.arxiv_2204_11529.Defs (3.3s)
+✔ [5439/5453] Built PaperLib.Geometry.Convex.HypercubeTiling.MinkowskiHajos (4.3s)
+✔ [5441/5453] Built Papers.arxiv_2204_11529.Existence (5.8s)
+✔ [5443/5453] Built Papers.arxiv_2204_11529.UniquenessLocal (9.6s)
+✔ [5445/5453] Built Papers.arxiv_2204_11529.Periodicity (7.7s)
+✔ [5447/5453] Built Papers.arxiv_2204_11529.Symmetry (9.1s)
+✔ [5449/5453] Built Papers.arxiv_2204_11529.UniquenessNeighbour (38s)
+✔ [5451/5453] Built Papers.arxiv_2204_11529.UniquenessGlobal (9.9s)
+Build completed successfully (5453 jobs).

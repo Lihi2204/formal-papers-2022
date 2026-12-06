@@ -42,26 +42,32 @@ single-object-move neighborhood descent under standard Lean axioms.
   `Papers.arxiv_2209_01052.IsNeighborClassification`,
   `Papers.arxiv_2209_01052.neighborClassifications`,
   `Papers.arxiv_2209_01052.IsLocalMinClassification`,
+  `Papers.arxiv_2209_01052.IsSteepestNeighborStep`,
+  `Papers.arxiv_2209_01052.exists_isLeast_neighborClassificationProximity`,
   `Papers.arxiv_2209_01052.strict_neighbor_descent_len_lt_stirling`,
-  `Papers.arxiv_2209_01052.exists_strict_neighbor_descent_to_localMin`: single-object
-  reassignment neighborhood structure and Stirling-bounded finite termination at a local minimum.
+  `Papers.arxiv_2209_01052.exists_strict_neighbor_descent_to_localMin`,
+  `Papers.arxiv_2209_01052.exists_steepest_neighbor_descent_to_localMin`: single-object
+  reassignment neighborhood structure, steepest-descent neighbor selection, and Stirling-bounded
+  finite termination at a local minimum.
 
 ## Source correspondence
 
-- Section 4 (`\label{sec-classification}`, lines 790–844): `initObjectRadius`, `initDistance`,
-  `uniqueSizes`, `sizeMult`, `IsLiteralSPMedianFeasible`,
+- Section 4 (`Classifying_with_Uncertain_Data_Envelopment.tex:790–844`): `initObjectRadius`,
+  `initDistance`, `uniqueSizes`, `sizeMult`, `IsLiteralSPMedianFeasible`,
   `not_isLiteralSPMedianFeasible_of_sum_gt`, `IsAdaptedPMedianFeasible`, `adaptedPMedianObj`,
   `partitionOfAdaptedPMedian`, `partitionOfAdaptedPMedian_spec`,
   `exists_isAdaptedPMedianFeasible_of_finpartition`, `exists_isLeast_adaptedPMedianObj`.
-- Section 4, single-object-move neighborhood search (Eq. `\eqref{eq-swapandseek}`, lines 853–879):
+- Section 4, single-object-move neighborhood search (Eq. (10), lines 853–879):
   `moveObjectParts`, `moveObjectFinpartition`, `IsNeighborClassification`,
-  `neighborClassifications`, `IsLocalMinClassification`,
-  `strict_neighbor_descent_len_lt_stirling`, `exists_strict_neighbor_descent_to_localMin`.
+  `neighborClassifications`, `IsLocalMinClassification`, `IsSteepestNeighborStep`,
+  `exists_isLeast_neighborClassificationProximity`,
+  `strict_neighbor_descent_len_lt_stirling`, `exists_strict_neighbor_descent_to_localMin`,
+  `exists_steepest_neighbor_descent_to_localMin`.
 
 ## Formalization Notes
 
-- In `arXiv:2209.01052v1`, Section 4 (`\label{sec-classification}`, line 840), the adapted
-  $p$-median binary integer program (lines 823–838) states that $i$ and $j$ index over
+- In `arXiv:2209.01052v1`, Section 4 (`Classifying_with_Uncertain_Data_Envelopment.tex:840`), the
+  adapted $p$-median binary integer program (lines 823–838) states that $i$ and $j$ index over
   $\{1, 2, \dots, S\}$. Summing $\sum_j \zeta_{ij} = 1$ over $i \in \{1, \dots, S\}$ yields
   $\sum_{i,j} \zeta_{ij} = S$, whereas summing $\sum_i \zeta_{ij} = \sum_k p'_k \omega_{jk}$ and
   $\sum_j \omega_{jk} = |\{q : p_q = p'_k\}|$ yields $\sum_{i,j} \zeta_{ij} = \sum_{q=1}^S p_q$.
@@ -69,7 +75,8 @@ single-object-move neighborhood descent under standard Lean axioms.
   with $S = 3$ on line 821), the literal system over $\{1, \dots, S\}$ is infeasible
   (`not_isLiteralSPMedianFeasible_of_sum_gt`, `not_isLiteralSPMedianFeasible_example_2_2_26`).
   Indexing $i$ and $j$ over the $T$ objects of $\mathcal{O}$ (`IsAdaptedPMedianFeasible`) restores
-  exact correspondence with size-constrained $S$-partitions of $\mathcal{O}$.
+  exact correspondence with size-constrained $S$-partitions of $\mathcal{O}$ (under the
+  standing nonempty-category condition `∀ q, 1 ≤ p q`).
 -/
 
 public section
@@ -80,6 +87,7 @@ namespace Papers.arxiv_2209_01052
 
 /-- Single-object proximity radius $\|\sigma^t\|_2$ of object `t : ↥O` evaluated relative to the
 entire collection `O` (`\mathcal{C} = \{\mathcal{O}\}`). -/
+@[nolint defsWithUnderscore]
 noncomputable def initObjectRadius {M N : ℕ} {Obj : Type*}
     (X : Matrix (Fin N) Obj ℝ) (Y : Matrix (Fin M) Obj ℝ)
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
@@ -96,6 +104,7 @@ theorem initObjectRadius_def {M N : ℕ} {Obj : Type*}
 
 /-- Initialization pseudometric $d(t_1, t_2) = |\|\sigma^{t_1}\|_2 - \|\sigma^{t_2}\|_2|$
 between two objects `t₁, t₂ : ↥O` evaluated relative to the entire collection `O`. -/
+@[nolint defsWithUnderscore]
 noncomputable def initDistance {M N : ℕ} {Obj : Type*}
     (X : Matrix (Fin N) Obj ℝ) (Y : Matrix (Fin M) Obj ℝ)
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
@@ -144,6 +153,7 @@ theorem initDistance_triangle {M N : ℕ} {Obj : Type*}
 
 /-- Distinct category sizes `(p'₁, …, p'_{S'})` extracted from a target size tuple
 `p : Fin S → ℕ`. -/
+@[nolint defsWithUnderscore]
 def uniqueSizes {S : ℕ} (p : Fin S → ℕ) : Finset ℕ :=
   Finset.univ.image p
 
@@ -152,6 +162,7 @@ theorem uniqueSizes_def {S : ℕ} (p : Fin S → ℕ) :
     uniqueSizes p = Finset.univ.image p := by rfl
 
 /-- Multiplicity `|{q : Fin S | p q = u}|` of a target category size `u` in `p : Fin S → ℕ`. -/
+@[nolint defsWithUnderscore]
 def sizeMult {S : ℕ} (p : Fin S → ℕ) (u : ℕ) : ℕ :=
   (Finset.univ.filter fun q : Fin S ↦ p q = u).card
 
@@ -236,6 +247,7 @@ private lemma existsUnique_eq_one_of_sum_eq_one {ι : Type*} [Fintype ι]
 
 /-- Literal reading of the adapted $p$-median integer program constraints with `i, j : Fin S`
 as stated on line 840 of `arXiv:2209.01052v1`. -/
+@[nolint defsWithUnderscore]
 def IsLiteralSPMedianFeasible (S : ℕ) (p : Fin S → ℕ)
     (ζ : Fin S → Fin S → ℕ) (ω : Fin S → ↥(uniqueSizes p) → ℕ) : Prop :=
   (∀ i : Fin S, (∑ j : Fin S, ζ i j) = 1) ∧
@@ -260,7 +272,7 @@ theorem isLiteralSPMedianFeasible_def (S : ℕ) (p : Fin S → ℕ)
       (∀ i j : Fin S, ζ i j = 0 ∨ ζ i j = 1) ∧
       (∀ j : Fin S, ∀ k : ↥(uniqueSizes p), ω j k = 0 ∨ ω j k = 1) := by rfl
 
-/-- **Errata disproof for literal `Fin S` indexing**: whenever `S < ∑ q, p q`, the literal
+/-- **Infeasibility disproof for literal `Fin S` indexing**: whenever `S < ∑ q, p q`, the literal
 system `IsLiteralSPMedianFeasible S p ζ ω` has no feasible solution `(ζ, ω)`. -/
 theorem not_isLiteralSPMedianFeasible_of_sum_gt {S : ℕ} {p : Fin S → ℕ}
     (hlt : S < ∑ q : Fin S, p q) :
@@ -289,6 +301,7 @@ theorem not_isLiteralSPMedianFeasible_example_2_2_26 :
 /-- Repaired **adapted $p$-median binary integer program** over the objects `↥O`, imposing all
 eight binary assignment, median-opening, size-selection, and multiplicity constraints from
 Section 4 (`lines 823–838`). -/
+@[nolint defsWithUnderscore]
 def IsAdaptedPMedianFeasible {Obj : Type*} (O : Finset Obj) (S : ℕ) (p : Fin S → ℕ)
     (ζ : ↥O → ↥O → ℕ) (ω : ↥O → ↥(uniqueSizes p) → ℕ) : Prop :=
   (∀ i : ↥O, (∑ j : ↥O, ζ i j) = 1) ∧
@@ -315,6 +328,7 @@ theorem isAdaptedPMedianFeasible_def {Obj : Type*} (O : Finset Obj) (S : ℕ) (p
 
 /-- Linear objective $\sum_{i,j \in \mathcal{O}} d(i, j)\,\zeta_{ij}$ of the adapted $p$-median
 integer program. -/
+@[nolint defsWithUnderscore]
 def adaptedPMedianObj {Obj : Type*} (O : Finset Obj) (d : ↥O → ↥O → ℝ)
     (ζ : ↥O → ↥O → ℕ) : ℝ :=
   ∑ i : ↥O, ∑ j : ↥O, d i j * (ζ i j : ℝ)
@@ -347,6 +361,7 @@ private lemma mem_clusterOfMedian_iff {Obj : Type*} {O : Finset Obj}
 
 /-- Partition of `O` induced by a feasible adapted $p$-median solution `(ζ, ω)`, forming one
 cluster `{x ∈ O | ζ x j = 1}` for each chosen median `j : ↥O` with `ζ j j = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def partitionOfAdaptedPMedian {Obj : Type*} [DecidableEq Obj] (O : Finset Obj)
     (S : ℕ) (p : Fin S → ℕ) (ζ : ↥O → ↥O → ℕ) (ω : ↥O → ↥(uniqueSizes p) → ℕ)
     (hfeas : IsAdaptedPMedianFeasible O S p ζ ω) : Finpartition O :=
@@ -865,7 +880,8 @@ theorem exists_isLeast_adaptedPMedianObj {Obj : Type*}
 /-! ### Single-object-move neighborhood search and finite termination -/
 
 /-- Part family obtained from `C.parts` by moving object `t` out of `Cs'` into `Cs''`
-(`Eq. \eqref{eq-swapandseek}`). -/
+(Eq. (10)). -/
+@[nolint defsWithUnderscore]
 def moveObjectParts {Obj : Type*} [DecidableEq Obj] {O : Finset Obj}
     (C : Finpartition O) (Cs' Cs'' : Finset Obj) (t : Obj) : Finset (Finset Obj) :=
   (C.parts.erase Cs').erase Cs'' ∪ {Cs'.erase t, insert t Cs''}
@@ -878,6 +894,7 @@ theorem moveObjectParts_def {Obj : Type*} [DecidableEq Obj] {O : Finset Obj}
 
 /-- Moving an object `t ∈ Cs'` from a part `Cs'` of cardinality at least `2` into a distinct part
 `Cs''` yields a valid `Finpartition O` with the same number of categories as `C`. -/
+@[nolint defsWithUnderscore]
 def moveObjectFinpartition {Obj : Type*} [DecidableEq Obj] {O : Finset Obj}
     (C : Finpartition O) {Cs' Cs'' : Finset Obj} (hCs' : Cs' ∈ C.parts) (hCs'' : Cs'' ∈ C.parts)
     (hne : Cs' ≠ Cs'') {t : Obj} (ht : t ∈ Cs') (hcard : 2 ≤ Cs'.card) :
@@ -1008,9 +1025,10 @@ def moveObjectFinpartition {Obj : Type*} [DecidableEq Obj] {O : Finset Obj}
       _ ≤ C.parts.card := Finset.card_le_card hpair
   omega
 
-/-- Single-object reassignment neighborhood relation (`Eq. \eqref{eq-swapandseek}`): `C'` is a
+/-- Single-object reassignment neighborhood relation (Eq. (10)): `C'` is a
 neighbor of `C` if `C'` arises from moving a single object `t ∈ Cs'` from a category `Cs'` of
 size at least `2` into a distinct category `Cs''`. -/
+@[nolint defsWithUnderscore]
 def IsNeighborClassification {Obj : Type*} [DecidableEq Obj] {O : Finset Obj}
     (C C' : Finpartition O) : Prop :=
   ∃ Cs' ∈ C.parts, ∃ Cs'' ∈ C.parts, ∃ t ∈ Cs',
@@ -1041,6 +1059,7 @@ theorem card_parts_eq_of_isNeighborClassification {Obj : Type*} [DecidableEq Obj
   exact card_moveObjectFinpartition C hCs' hCs'' hne ht hcard
 
 /-- Finite set of all neighbors of `C` in `classificationsOfSize O C.parts.card`. -/
+@[nolint defsWithUnderscore]
 noncomputable def neighborClassifications {Obj : Type*} [DecidableEq Obj] {O : Finset Obj}
     (C : Finpartition O) : Finset (Finpartition O) :=
   let _ : DecidablePred (IsNeighborClassification C) := Classical.decPred _
@@ -1062,8 +1081,9 @@ theorem neighborClassifications_def {Obj : Type*} [DecidableEq Obj] {O : Finset 
   rw [mem_classificationsOfSize_iff]
   exact card_parts_eq_of_isNeighborClassification h
 
-/-- Local optimality with respect to single-object reassignment (`Eq. \eqref{eq-swapandseek}`):
+/-- Local optimality with respect to single-object reassignment (Eq. (10)):
 `C` is a local minimum if no neighbor `C'` has strictly smaller `classificationProximity`. -/
+@[nolint defsWithUnderscore]
 def IsLocalMinClassification {M N : ℕ} {Obj : Type*} [DecidableEq Obj]
     (X : Matrix (Fin N) Obj ℝ) (Y : Matrix (Fin M) Obj ℝ)
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
@@ -1091,6 +1111,63 @@ theorem isLocalMinClassification_def {M N : ℕ} {Obj : Type*} [DecidableEq Obj]
     IsLocalMinClassification X Y G C ↔
       ∀ C', IsNeighborClassification C C' →
         classificationProximity X Y G C ≤ classificationProximity X Y G C' := by rfl
+
+/-- Steepest-descent neighbor selection for Eq. (10): `C'` is a neighbor of `C` attaining the
+minimum of `classificationProximity X Y G` over all neighbors of `C`. -/
+@[nolint defsWithUnderscore]
+def IsSteepestNeighborStep {M N : ℕ} {Obj : Type*} [DecidableEq Obj]
+    (X : Matrix (Fin N) Obj ℝ) (Y : Matrix (Fin M) Obj ℝ)
+    {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
+    (G : ∀ i : Fin M ⊕ Fin N, Matrix (ρ i) Obj ℝ)
+    {O : Finset Obj} (C C' : Finpartition O) : Prop :=
+  IsNeighborClassification C C' ∧
+    IsLeast ((fun C'' : Finpartition O ↦ classificationProximity X Y G C'') ''
+        (neighborClassifications C : Set (Finpartition O)))
+      (classificationProximity X Y G C')
+
+/-- Definitional unfolding of `IsSteepestNeighborStep`. -/
+theorem isSteepestNeighborStep_def {M N : ℕ} {Obj : Type*} [DecidableEq Obj]
+    (X : Matrix (Fin N) Obj ℝ) (Y : Matrix (Fin M) Obj ℝ)
+    {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
+    (G : ∀ i : Fin M ⊕ Fin N, Matrix (ρ i) Obj ℝ)
+    {O : Finset Obj} (C C' : Finpartition O) :
+    IsSteepestNeighborStep X Y G C C' =
+      (IsNeighborClassification C C' ∧
+        IsLeast ((fun C'' : Finpartition O ↦ classificationProximity X Y G C'') ''
+            (neighborClassifications C : Set (Finpartition O)))
+          (classificationProximity X Y G C')) := by rfl
+
+/-- Characterization of `IsSteepestNeighborStep`: `C'` is a neighbor of `C` whose
+`classificationProximity` is at most that of every neighbor `C''`. -/
+theorem isSteepestNeighborStep_iff {M N : ℕ} {Obj : Type*} [DecidableEq Obj]
+    {X : Matrix (Fin N) Obj ℝ} {Y : Matrix (Fin M) Obj ℝ}
+    {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
+    {G : ∀ i : Fin M ⊕ Fin N, Matrix (ρ i) Obj ℝ}
+    {O : Finset Obj} {C C' : Finpartition O} :
+    IsSteepestNeighborStep X Y G C C' ↔
+      IsNeighborClassification C C' ∧
+        ∀ C'', IsNeighborClassification C C'' →
+          classificationProximity X Y G C' ≤ classificationProximity X Y G C'' := by
+  refine ⟨fun ⟨hnb, _, hlb⟩ ↦ ⟨hnb, fun C'' hC'' ↦
+      hlb ⟨C'', mem_neighborClassifications_iff.mpr hC'', rfl⟩⟩,
+    fun ⟨hnb, hmin⟩ ↦ ⟨hnb, ⟨C', mem_neighborClassifications_iff.mpr hnb, rfl⟩, ?_⟩⟩
+  rintro _ ⟨C'', hC'', rfl⟩
+  exact hmin C'' (mem_neighborClassifications_iff.mp hC'')
+
+/-- **Attainment of the neighbor-search subproblem (Eq. (10))**: whenever `C` has at least one
+neighbor classification, there exists a steepest-descent neighbor `C'` solving
+$\min \{ \mathcal{P}(\mathcal{C}'') \mid \mathcal{C}'' \text{ is a neighbor of } \mathcal{C} \}$. -/
+theorem exists_isLeast_neighborClassificationProximity {M N : ℕ} {Obj : Type*} [DecidableEq Obj]
+    (X : Matrix (Fin N) Obj ℝ) (Y : Matrix (Fin M) Obj ℝ)
+    {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
+    (G : ∀ i : Fin M ⊕ Fin N, Matrix (ρ i) Obj ℝ)
+    {O : Finset Obj} (C : Finpartition O) (hne : (neighborClassifications C).Nonempty) :
+    ∃ C', IsSteepestNeighborStep X Y G C C' := by
+  obtain ⟨C', hC'mem, hmin⟩ :=
+    Finset.exists_min_image (neighborClassifications C) (classificationProximity X Y G) hne
+  exact ⟨C', isSteepestNeighborStep_iff.mpr
+    ⟨mem_neighborClassifications_iff.mp hC'mem,
+      fun C'' hC'' ↦ hmin C'' (mem_neighborClassifications_iff.mpr hC'')⟩⟩
 
 /-- **Finite-iteration bound on strict neighbor descent**: any strictly decreasing sequence of
 `L + 1` partitions in `classificationsOfSize O S` linked by single-object moves must have length
@@ -1214,6 +1291,96 @@ theorem exists_strict_neighbor_descent_to_localMin {M N : ℕ} {Obj : Type*} [De
         · exact hstep₁ k (Nat.succ_lt_succ_iff.mp hk)
   obtain ⟨L, seq, h0, hstep, hL, hloc, hle⟩ := hwf (below C₀).card C₀ hC₀ le_rfl
   exact ⟨L, seq, h0, strict_neighbor_descent_len_lt_stirling X Y G seq (h0 ▸ hC₀) hstep,
+    hstep, hL, hloc, hle⟩
+
+/-- **Finite termination of steepest-descent neighbor search (Eq. (10))**: starting from any
+initial classification `C₀ ∈ classificationsOfSize O S`, iteratively selecting a minimizer of
+$\min \{ \mathcal{P}(\mathcal{C}') \mid \mathcal{C}' \text{ is a neighbor of } \mathcal{C} \}$
+while it strictly improves the objective terminates in `L` iterations
+(`L + 1 ≤ Nat.stirlingSecond O.card S`) at a local minimum `seq L`. -/
+theorem exists_steepest_neighbor_descent_to_localMin {M N : ℕ} {Obj : Type*} [DecidableEq Obj]
+    (X : Matrix (Fin N) Obj ℝ) (Y : Matrix (Fin M) Obj ℝ)
+    {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
+    (G : ∀ i : Fin M ⊕ Fin N, Matrix (ρ i) Obj ℝ)
+    {O : Finset Obj} {S : ℕ} (C₀ : Finpartition O)
+    (hC₀ : C₀ ∈ classificationsOfSize O S) :
+    ∃ (L : ℕ) (seq : ℕ → Finpartition O),
+      seq 0 = C₀ ∧
+      L + 1 ≤ Nat.stirlingSecond O.card S ∧
+      (∀ k < L, IsSteepestNeighborStep X Y G (seq k) (seq (k + 1)) ∧
+        classificationProximity X Y G (seq (k + 1)) <
+          classificationProximity X Y G (seq k)) ∧
+      seq L ∈ classificationsOfSize O S ∧
+      IsLocalMinClassification X Y G (seq L) ∧
+      classificationProximity X Y G (seq L) ≤ classificationProximity X Y G C₀ := by
+  classical
+  let below : Finpartition O → Finset (Finpartition O) := fun C ↦
+    (classificationsOfSize O S).filter fun C' ↦
+      classificationProximity X Y G C' < classificationProximity X Y G C
+  have hwf : ∀ n : ℕ, ∀ C ∈ classificationsOfSize O S, (below C).card ≤ n →
+      ∃ (L : ℕ) (seq : ℕ → Finpartition O),
+        seq 0 = C ∧
+        (∀ k < L, IsSteepestNeighborStep X Y G (seq k) (seq (k + 1)) ∧
+          classificationProximity X Y G (seq (k + 1)) <
+            classificationProximity X Y G (seq k)) ∧
+        seq L ∈ classificationsOfSize O S ∧
+        IsLocalMinClassification X Y G (seq L) ∧
+        classificationProximity X Y G (seq L) ≤ classificationProximity X Y G C := by
+    intro n
+    induction n with
+    | zero =>
+      intro C hC hcard
+      refine ⟨0, fun _ ↦ C, rfl, fun _ hk ↦ absurd hk (Nat.not_lt_zero _), hC, ?_, le_rfl⟩
+      intro C' hnb
+      by_contra hlt
+      push Not at hlt
+      have hC'S : C' ∈ classificationsOfSize O S := by
+        rw [mem_classificationsOfSize_iff] at hC ⊢
+        rw [← hC]
+        exact card_parts_eq_of_isNeighborClassification hnb
+      have hpos : 0 < (below C).card :=
+        Finset.card_pos.mpr ⟨C', Finset.mem_filter.mpr ⟨hC'S, hlt⟩⟩
+      omega
+    | succ n ih =>
+      intro C hC hcard
+      by_cases hloc : IsLocalMinClassification X Y G C
+      · exact ⟨0, fun _ ↦ C, rfl, fun _ hk ↦ absurd hk (Nat.not_lt_zero _), hC, hloc, le_rfl⟩
+      · rw [isLocalMinClassification_iff] at hloc
+        push Not at hloc
+        obtain ⟨C₁, hnb₁, hlt₁⟩ := hloc
+        have hne : (neighborClassifications C).Nonempty :=
+          ⟨C₁, mem_neighborClassifications_iff.mpr hnb₁⟩
+        obtain ⟨CStar, hstepStar⟩ := exists_isLeast_neighborClassificationProximity X Y G C hne
+        obtain ⟨hnbStar, hminStar⟩ := isSteepestNeighborStep_iff.mp hstepStar
+        have hltStar : classificationProximity X Y G CStar < classificationProximity X Y G C :=
+          (hminStar C₁ hnb₁).trans_lt hlt₁
+        have hCStarS : CStar ∈ classificationsOfSize O S := by
+          rw [mem_classificationsOfSize_iff] at hC ⊢
+          rw [← hC]
+          exact card_parts_eq_of_isNeighborClassification hnbStar
+        have hsub : below CStar ⊂ below C := by
+          rw [Finset.ssubset_iff_of_subset]
+          · refine ⟨CStar, Finset.mem_filter.mpr ⟨hCStarS, hltStar⟩, ?_⟩
+            intro hmem
+            exact lt_irrefl _ (Finset.mem_filter.mp hmem).2
+          · intro C₂ hC₂
+            obtain ⟨hC₂S, hlt₂⟩ := Finset.mem_filter.mp hC₂
+            exact Finset.mem_filter.mpr ⟨hC₂S, hlt₂.trans hltStar⟩
+        have hcardStar : (below CStar).card ≤ n := by
+          have := Finset.card_lt_card hsub
+          omega
+        obtain ⟨L₁, seq₁, h0₁, hstep₁, hL₁, hloc₁, hle₁⟩ := ih CStar hCStarS hcardStar
+        let seq : ℕ → Finpartition O
+          | 0 => C
+          | k + 1 => seq₁ k
+        refine ⟨L₁ + 1, seq, rfl, fun k hk ↦ ?_, hL₁, hloc₁, hle₁.trans hltStar.le⟩
+        rcases k with _ | k
+        · simpa [seq, h0₁] using And.intro hstepStar hltStar
+        · exact hstep₁ k (Nat.succ_lt_succ_iff.mp hk)
+  obtain ⟨L, seq, h0, hstep, hL, hloc, hle⟩ := hwf (below C₀).card C₀ hC₀ le_rfl
+  exact ⟨L, seq, h0,
+    strict_neighbor_descent_len_lt_stirling X Y G seq (h0 ▸ hC₀)
+      (fun k hk ↦ ⟨(hstep k hk).1.1, (hstep k hk).2⟩),
     hstep, hL, hloc, hle⟩
 
 end Papers.arxiv_2209_01052

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gora Adj, Jesús-Javier Chi-Domínguez,
    Víctor Mateu, Francisco Rodríguez-Henríquez, "Faulty isogenies: a new kind of leakage",
-   arXiv:2202.04896, https://arxiv.org/abs/2202.04896. Original paper copyright (c) 2022 the
+   arXiv:2202.04896v1, https://arxiv.org/abs/2202.04896. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,13 +13,13 @@ module
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.FieldTheory.SeparableClosure
 public import Mathlib.GroupTheory.OrderOfElement
-public import Papers.arxiv_2202_04896.Backtracking
 public import Papers.arxiv_2202_04896.Montgomery3Isogeny
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.Dual.WeilPairing
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.MulByInt.Hom
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.MulByInt.Torsion.Structure
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.Velu.Isogeny
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Montgomery.Basic
+import Papers.arxiv_2202_04896.Backtracking
 import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.Dual.Separability
 import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.MulByInt.Degree
 import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.MulByInt.Separability

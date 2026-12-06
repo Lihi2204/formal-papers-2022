@@ -1,0 +1,21 @@
+=== LinksAndJones ===
+axioms: audited 73 declaration(s) in [Papers.arxiv_2202_06118.LinksAndJones]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","KnotTheory.reidemeisterEquiv_toOrientedPDCode_iff"]
+=== JonesPolynomial ===
+axioms: audited 33 declaration(s) in [Papers.arxiv_2202_06118.JonesPolynomial]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+=== BraidGroups ===
+axioms: audited 44 declaration(s) in [Papers.arxiv_2202_06118.BraidGroups]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+=== BraidsAndHecke ===
+axioms: audited 92 declaration(s) in [Papers.arxiv_2202_06118.BraidsAndHecke]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.MarkovEquiv.of_reidemeisterEquiv_closure"]
+=== PolygonalHomfly ===
+axioms: audited 11 declaration(s) in [Papers.arxiv_2202_06118.PolygonalHomfly]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 2 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","KnotTheory.reidemeisterEquiv_toOrientedPDCode_iff","PaperLib.MarkovEquiv.of_reidemeisterEquiv_closure"]
+=== LoopedCoxeter ===
+axioms: audited 245 declaration(s) in [Papers.arxiv_2202_06118.LoopedCoxeter]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+=== UniversalTrace ===
+axioms: audited 44 declaration(s) in [Papers.arxiv_2202_06118.UniversalTrace]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]

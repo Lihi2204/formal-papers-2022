@@ -1,0 +1,9 @@
+Build completed successfully (8990 jobs).
+duplicate-declarations: checked 2 local modules and 6908 dependency modules; no duplicate declarations.
+axioms: audited 52 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","ToricArrangement.IsComplexified.isMinimalCWSpace_complement"]
+[«arxiv-2209-03044»/Papers_arxiv_2209_03044:default] Axiom audit: 1065 declarations checked; axioms used: [Quot.sound, _private.PaperLib.Geometry.ToricArrangement.Minimality.0.ToricArrangement.IsComplexified.isMinimalCWSpace_complement.megatheoremAx, Classical.choice, propext]
+-- Linting passed for «arxiv-2209-03044»/Papers_arxiv_2209_03044:default.
+OK   /work/paper/formalization.yaml
+eligible for public
+{"paper_id": "formal-papers-2022/arxiv/2209.03044", "status": "fixed_ready", "resolved_issues": [], "summary": "Updated Basics.lean and Centering.lean to open PaperLib.TopologicalSpace for IsMinimalCWSpace under PaperLib@9207e598ef4a and cleaned up README.md and module docstrings (arXiv:2209.03044v5 tag, PaperLib.AlgebraicTopology.Cellular.MinimalSpace paths, and section labels). Verified clean lake build, runLinter, and kernel axiom check, stamped canonical status.axioms in formalization.yaml, and recorded the 2026-12-06-mega-repair audit with use: [public]."}

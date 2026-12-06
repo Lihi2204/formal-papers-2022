@@ -20,11 +20,11 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Verification of Assumption 1 for Linear Kernel POMDPs
+# Verification of Assumption 2.1 for Linear Kernel POMDPs
 
-This module verifies the linear function approximation assumption (`HasLinearApprox`, Assumption 1)
-for any `LinearKernelPOMDP` with finite action space (`appendix.tex` §A.1,
-`Lemma \ref{asmp1-ver}`), constructing explicit state and observation-triple basis densities with
+This module verifies the linear function approximation assumption (`HasLinearApprox`,
+Assumption 2.1) for any `LinearKernelPOMDP` with finite action space (`appendix.tex` §A.1,
+Lemma A.3), constructing explicit state and observation-triple basis densities with
 dimensions $d_{\rm s} \le d_u (d_v + 1)$ and $d_{\rm o} = d_q^3$, under standard Lean axioms.
 
 ## Main declarations
@@ -44,11 +44,14 @@ dimensions $d_{\rm s} \le d_u (d_v + 1)$ and $d_{\rm o} = d_q^3$, under standard
 
 ## Source correspondence
 
-* `appendix.tex` §A.1 (, Lemma `\ref{asmp1-ver}`).
+* `appendix.tex` §A.1 (Lemma A.3).
 
 ## Formalization notes
 
-None for this module.
+* `backward_ae_mem_hull`, `backward_mem_hull_stateBasis`, and `asmp1_ver` establish
+  $\mathcal{F}'_{\rm s} \subset \mathrm{conh}(\psi)$ up to $\mu_{\mathcal{S}}$-null sets
+  (`f =ᵐ[M.μS] g`), matching $L^1(\mu_{\mathcal{S}})$ densities unconditionally on arbitrary
+  measurable state spaces.
 -/
 
 public section
@@ -62,7 +65,7 @@ namespace Papers.arxiv_2204_09787
 
 open scoped EpisodicPOMDP
 
-/-! ### Verification of Assumption 1 (`Lemma \ref{asmp1-ver}`) -/
+/-! ### Verification of Assumption 2.1 (Lemma A.3) -/
 
 namespace LinearKernelPOMDP
 
@@ -821,7 +824,7 @@ def hasLinearApprox [Finite A] [MeasurableSingletonClass A] :
   backward_mem_hull := LK.backward_mem_hull_stateBasis
   obsTriple_mem_hull := LK.obsTriple_mem_hull_obsBasis
 
-/-- Verification of Assumption 1 for linear kernel POMDPs with dimensions
+/-- Verification of Assumption 2.1 for linear kernel POMDPs with dimensions
 $d_{\rm s} \le d_u (d_v + 1)$ and $d_{\rm o} \le d_q^3$. -/
 theorem asmp1_ver [Finite A] [MeasurableSingletonClass A] :
     ∃ (ds do_ : ℕ) (_ : LK.M.HasLinearApprox ds do_),

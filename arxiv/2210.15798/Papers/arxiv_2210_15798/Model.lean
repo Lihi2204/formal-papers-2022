@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruigang Wang, Armaghan Zafar, Ian R.
    Manchester, "Model Predictive Control of Spreading Processes via Sparse Resource Allocation",
-   arXiv:2210.15798, https://arxiv.org/abs/2210.15798. Original paper copyright (c) 2022 the
+   arXiv:2210.15798v1, https://arxiv.org/abs/2210.15798. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section I notation (`Introduction.tex:19`), Section II (`problem.tex`),
 and the objective/constraint formulations of Section III (`theory.tex`) of Wang, Zafar, and
-Manchester (`arXiv:2210.15798`), including:
+Manchester (`arXiv:2210.15798v1`), including:
 
 ## Main declarations
 - `EntrywiseLe`, `EntrywiseLt`, `VecLe`, `VecLt`: elementwise matrix and vector inequalities.
@@ -52,7 +52,7 @@ Manchester (`arXiv:2210.15798`), including:
   (see `Papers/arxiv_2210_15798/Errata.lean` for a three-node counterexample).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_15798
 
@@ -61,20 +61,20 @@ section ElementwiseOrder
 variable {ι : Type*}
 
 /-- Elementwise weak inequality `A ≤ B` on matrices (`Introduction.tex:19`). -/
-def EntrywiseLe (A B : Matrix ι ι ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def EntrywiseLe (A B : Matrix ι ι ℝ) : Prop :=
   ∀ i j : ι, A i j ≤ B i j
 
 /-- Elementwise strict inequality `A \lneqq B` (`B \gneqq A`) on matrices (`Introduction.tex:19`):
 `A i j ≤ B i j` for all `(i, j)` and `A i j < B i j` for at least one `(i, j)`. -/
-def EntrywiseLt (A B : Matrix ι ι ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def EntrywiseLt (A B : Matrix ι ι ℝ) : Prop :=
   EntrywiseLe A B ∧ ∃ i j : ι, A i j < B i j
 
 /-- Elementwise weak inequality `x ≤ y` on vectors (`Introduction.tex:19`). -/
-def VecLe (x y : ι → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def VecLe (x y : ι → ℝ) : Prop :=
   ∀ i : ι, x i ≤ y i
 
 /-- Elementwise strict inequality `x \lneqq y` (`y \gneqq x`) on vectors (`Introduction.tex:19`). -/
-def VecLt (x y : ι → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def VecLt (x y : ι → ℝ) : Prop :=
   VecLe x y ∧ ∃ i : ι, x i < y i
 
 /-- Reflexivity of `EntrywiseLe`. -/
@@ -118,8 +118,9 @@ section SpreadingDynamics
 
 variable {ι : Type*}
 
-/-- Linearized discrete-time SIS transition matrix `A` from `eq:AB`: diagonal entries
+/-- Linearized discrete-time SIS transition matrix `A` from Eq. (3): diagonal entries
 `1 - h * δ i` and off-diagonal edge entries `h * β i j` for `(i, j) ∈ E`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sysMatrix (E : Finset (ι × ι)) (h : ℝ) (β : ι → ι → ℝ) (δ : ι → ℝ) :
     Matrix ι ι ℝ :=
   Matrix.of fun i j ↦
@@ -131,10 +132,11 @@ noncomputable def sysMatrix (E : Finset (ι × ι)) (h : ℝ) (β : ι → ι �
 lemma sysMatrix_apply (E : Finset (ι × ι)) (h : ℝ) (β : ι → ι → ℝ) (δ : ι → ℝ) (i j : ι) :
     sysMatrix E h β δ i j =
       @ite _ (i = j) (Classical.propDecidable _) (1 - h * δ i)
-        (@ite _ ((i, j) ∈ E) (Classical.propDecidable _) (h * β i j) 0) := rfl
+        (@ite _ ((i, j) ∈ E) (Classical.propDecidable _) (h * β i j) 0) := by rfl
 
-/-- State-dependent nonlinear saturation matrix `B(x)` from `eq:AB` with entries
+/-- State-dependent nonlinear saturation matrix `B(x)` from Eq. (3) with entries
 `h * x i * β i j` on edges `(i, j) ∈ E`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nlMatrix (E : Finset (ι × ι)) (h : ℝ) (β : ι → ι → ℝ) (x : ι → ℝ) :
     Matrix ι ι ℝ :=
   Matrix.of fun i j ↦ @ite _ ((i, j) ∈ E) (Classical.propDecidable _) (h * x i * β i j) 0
@@ -143,9 +145,10 @@ noncomputable def nlMatrix (E : Finset (ι × ι)) (h : ℝ) (β : ι → ι →
 @[simp, grind =]
 lemma nlMatrix_apply (E : Finset (ι × ι)) (h : ℝ) (β : ι → ι → ℝ) (x : ι → ℝ) (i j : ι) :
     nlMatrix E h β x i j =
-      @ite _ ((i, j) ∈ E) (Classical.propDecidable _) (h * x i * β i j) 0 := rfl
+      @ite _ ((i, j) ∈ E) (Classical.propDecidable _) (h * x i * β i j) 0 := by rfl
 
-/-- One-step nonlinear Euler-forward update `[A - B(x)] x` from `eq:sys`. -/
+/-- One-step nonlinear Euler-forward update `[A - B(x)] x` from Eq. (2). -/
+@[nolint defsWithUnderscore]
 noncomputable def nlStep [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (β : ι → ι → ℝ) (δ : ι → ℝ)
     (x : ι → ℝ) : ι → ℝ :=
   Matrix.mulVec (sysMatrix E h β δ - nlMatrix E h β x) x
@@ -153,7 +156,7 @@ noncomputable def nlStep [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (β : ι
 /-- Definitional formula for `nlStep`. -/
 lemma nlStep_def [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (β : ι → ι → ℝ) (δ : ι → ℝ)
     (x : ι → ℝ) :
-    nlStep E h β δ x = Matrix.mulVec (sysMatrix E h β δ - nlMatrix E h β x) x := rfl
+    nlStep E h β δ x = Matrix.mulVec (sysMatrix E h β δ - nlMatrix E h β x) x := by rfl
 
 /-- Coordinatewise formula for `nlStep` on a loopless edge set `E`. -/
 lemma nlStep_apply [Fintype ι] {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠ e.2)
@@ -182,6 +185,7 @@ lemma nlStep_apply [Fintype ι] {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 �
 
 /-- Nonlinear discrete-time trajectory `x(k)` starting from `x(0) = x0` under time-varying
 rates `(β_seq k, δ_seq k)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nlTraj [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (β_seq : ℕ → ι → ι → ℝ)
     (δ_seq : ℕ → ι → ℝ) (x0 : ι → ℝ) : ℕ → ι → ℝ
   | 0 => x0
@@ -190,16 +194,17 @@ noncomputable def nlTraj [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (β_seq 
 /-- Initial condition of `nlTraj`. -/
 @[simp, grind =]
 lemma nlTraj_zero [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (β_seq : ℕ → ι → ι → ℝ)
-    (δ_seq : ℕ → ι → ℝ) (x0 : ι → ℝ) : nlTraj E h β_seq δ_seq x0 0 = x0 := rfl
+    (δ_seq : ℕ → ι → ℝ) (x0 : ι → ℝ) : nlTraj E h β_seq δ_seq x0 0 = x0 := by rfl
 
 /-- Step recurrence of `nlTraj`. -/
 @[simp, grind =]
 lemma nlTraj_succ [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (β_seq : ℕ → ι → ι → ℝ)
     (δ_seq : ℕ → ι → ℝ) (x0 : ι → ℝ) (k : ℕ) :
     nlTraj E h β_seq δ_seq x0 (k + 1) =
-      nlStep E h (β_seq k) (δ_seq k) (nlTraj E h β_seq δ_seq x0 k) := rfl
+      nlStep E h (β_seq k) (δ_seq k) (nlTraj E h β_seq δ_seq x0 k) := by rfl
 
-/-- Linearized discrete-time trajectory `\hat{x}(k)` (`eq:sys-lin`) starting from `x0`. -/
+/-- Linearized discrete-time trajectory `\hat{x}(k)` (Eq. (11)) starting from `x0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def linTraj [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (β_seq : ℕ → ι → ι → ℝ)
     (δ_seq : ℕ → ι → ℝ) (x0 : ι → ℝ) : ℕ → ι → ℝ
   | 0 => x0
@@ -208,17 +213,18 @@ noncomputable def linTraj [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (β_seq
 /-- Initial condition of `linTraj`. -/
 @[simp, grind =]
 lemma linTraj_zero [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (β_seq : ℕ → ι → ι → ℝ)
-    (δ_seq : ℕ → ι → ℝ) (x0 : ι → ℝ) : linTraj E h β_seq δ_seq x0 0 = x0 := rfl
+    (δ_seq : ℕ → ι → ℝ) (x0 : ι → ℝ) : linTraj E h β_seq δ_seq x0 0 = x0 := by rfl
 
 /-- Step recurrence of `linTraj`. -/
 @[simp, grind =]
 lemma linTraj_succ [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (β_seq : ℕ → ι → ι → ℝ)
     (δ_seq : ℕ → ι → ℝ) (x0 : ι → ℝ) (k : ℕ) :
     linTraj E h β_seq δ_seq x0 (k + 1) =
-      Matrix.mulVec (sysMatrix E h (β_seq k) (δ_seq k)) (linTraj E h β_seq δ_seq x0 k) := rfl
+      Matrix.mulVec (sysMatrix E h (β_seq k) (δ_seq k)) (linTraj E h β_seq δ_seq x0 k) := by rfl
 
 /-- Standing admissibility conditions on network rate bounds `(β_low, β_high, δ_low, δ_high)`,
 recovery capacity `Δ_bar`, and discretization step `h`. -/
+@[expose, nolint defsWithUnderscore]
 def IsValidRateBounds [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (β_low β_high : ι → ι → ℝ)
     (δ_low δ_high Δ_bar : ι → ℝ) : Prop :=
   0 < h ∧
@@ -228,6 +234,7 @@ def IsValidRateBounds [Fintype ι] (E : Finset (ι × ι)) (h : ℝ) (β_low β_
   (∀ i, h * ∑ j : ι, β_high i j ≤ 1)
 
 /-- Admissibility of a single rate pair `(β, δ)` within `[β_low, β_high] × [δ_low, δ_high]`. -/
+@[expose, nolint defsWithUnderscore]
 def IsAdmissibleRate (E : Finset (ι × ι)) (β_low β_high : ι → ι → ℝ)
     (δ_low δ_high : ι → ℝ) (β : ι → ι → ℝ) (δ : ι → ℝ) : Prop :=
   (∀ e ∈ E, β_low e.1 e.2 ≤ β e.1 e.2 ∧ β e.1 e.2 ≤ β_high e.1 e.2) ∧
@@ -416,21 +423,23 @@ section RiskModel
 variable {ι : Type*} [Fintype ι]
 
 /-- Finite-horizon discounted cumulative risk `\sum_{k=0}^{T-1} \alpha^k C x(k)`. -/
+@[expose, nolint defsWithUnderscore]
 def partialRisk (c : ι → ℝ) (α : ℝ) (traj : ℕ → ι → ℝ) (T : ℕ) : ℝ :=
   ∑ k ∈ Finset.range T, α ^ k * (∑ i : ι, c i * traj k i)
 
 /-- Definitional formula for `partialRisk`. -/
 lemma partialRisk_def (c : ι → ℝ) (α : ℝ) (traj : ℕ → ι → ℝ) (T : ℕ) :
-    partialRisk c α traj T = ∑ k ∈ Finset.range T, α ^ k * (∑ i : ι, c i * traj k i) := rfl
+    partialRisk c α traj T = ∑ k ∈ Finset.range T, α ^ k * (∑ i : ι, c i * traj k i) := by rfl
 
 /-- Infinite-horizon discounted outbreak risk `R(x) = \sum_{k=0}^\infty \alpha^k C x(k)`
-(`eq:risk`). -/
+(Eq. (4)). -/
+@[nolint defsWithUnderscore]
 noncomputable def risk (c : ι → ℝ) (α : ℝ) (traj : ℕ → ι → ℝ) : ℝ :=
   ∑' k : ℕ, α ^ k * (∑ i : ι, c i * traj k i)
 
 /-- Definitional formula for `risk`. -/
 lemma risk_def (c : ι → ℝ) (α : ℝ) (traj : ℕ → ι → ℝ) :
-    risk c α traj = ∑' k : ℕ, α ^ k * (∑ i : ι, c i * traj k i) := rfl
+    risk c α traj = ∑' k : ℕ, α ^ k * (∑ i : ι, c i * traj k i) := by rfl
 
 /-- If `0 ≤ c`, `0 ≤ α`, `0 ≤ traj`, and every finite partial sum `partialRisk c α traj T` is
 bounded above by `B`, then the risk series is summable and `risk c α traj ≤ B`. -/
@@ -450,7 +459,8 @@ section ResourceModel
 
 variable {ι : Type*}
 
-/-- Logarithmic resource allocation matrix `U(A^1, A^2)` from `eq:resource`. -/
+/-- Logarithmic resource allocation matrix `U(A^1, A^2)` from Eq. (7). -/
+@[nolint defsWithUnderscore]
 noncomputable def resourceAlloc (E : Finset (ι × ι)) (Δ_bar : ι → ℝ)
     (β₁ : ι → ι → ℝ) (δ₁ : ι → ℝ) (β₂ : ι → ι → ℝ) (δ₂ : ι → ℝ) : Matrix ι ι ℝ :=
   Matrix.of fun i j ↦
@@ -465,10 +475,11 @@ lemma resourceAlloc_apply (E : Finset (ι × ι)) (Δ_bar : ι → ℝ)
     resourceAlloc E Δ_bar β₁ δ₁ β₂ δ₂ i j =
       @ite _ (i = j) (Classical.propDecidable _)
         (Real.log ((Δ_bar i - δ₁ i) / (Δ_bar i - δ₂ i)))
-        (@ite _ ((i, j) ∈ E) (Classical.propDecidable _) (Real.log (β₁ i j / β₂ i j)) 0) := rfl
+        (@ite _ ((i, j) ∈ E) (Classical.propDecidable _) (Real.log (β₁ i j / β₂ i j)) 0) := by rfl
 
 /-- Weighted resource cost `\Gamma(A^1, A^2) = \sum_{ij} W_{ij} U_{ij}(A^1, A^2)` from
-`eq:resource`. -/
+Eq. (6). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def resourceCost [Fintype ι] (E : Finset (ι × ι)) (W : ι → ι → ℝ) (Δ_bar : ι → ℝ)
     (β₁ : ι → ι → ℝ) (δ₁ : ι → ℝ) (β₂ : ι → ι → ℝ) (δ₂ : ι → ℝ) : ℝ :=
   ∑ i : ι, ∑ j : ι, W i j * resourceAlloc E Δ_bar β₁ δ₁ β₂ δ₂ i j
@@ -477,10 +488,11 @@ noncomputable def resourceCost [Fintype ι] (E : Finset (ι × ι)) (W : ι → 
 lemma resourceCost_def [Fintype ι] (E : Finset (ι × ι)) (W : ι → ι → ℝ) (Δ_bar : ι → ℝ)
     (β₁ : ι → ι → ℝ) (δ₁ : ι → ℝ) (β₂ : ι → ι → ℝ) (δ₂ : ι → ℝ) :
     resourceCost E W Δ_bar β₁ δ₁ β₂ δ₂ =
-      ∑ i : ι, ∑ j : ι, W i j * resourceAlloc E Δ_bar β₁ δ₁ β₂ δ₂ i j := rfl
+      ∑ i : ι, ∑ j : ι, W i j * resourceAlloc E Δ_bar β₁ δ₁ β₂ δ₂ i j := by rfl
 
 /-- Exponential rate update `f(A^1, U)` from `problem.tex:65-73`: updates `\beta` and `\delta`
 from a resource allocation matrix `U`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def applyResource (E : Finset (ι × ι)) (Δ_bar : ι → ℝ)
     (β₁ : ι → ι → ℝ) (δ₁ : ι → ℝ) (U : Matrix ι ι ℝ) : (ι → ι → ℝ) × (ι → ℝ) :=
   (fun i j ↦ @ite _ ((i, j) ∈ E) (Classical.propDecidable _) (β₁ i j * Real.exp (-U i j)) 0,
@@ -491,7 +503,7 @@ noncomputable def applyResource (E : Finset (ι × ι)) (Δ_bar : ι → ℝ)
 lemma applyResource_fst (E : Finset (ι × ι)) (Δ_bar : ι → ℝ)
     (β₁ : ι → ι → ℝ) (δ₁ : ι → ℝ) (U : Matrix ι ι ℝ) :
     (applyResource E Δ_bar β₁ δ₁ U).1 =
-      fun i j ↦ @ite _ ((i, j) ∈ E) (Classical.propDecidable _) (β₁ i j * Real.exp (-U i j)) 0 :=
+      fun i j ↦ @ite _ ((i, j) ∈ E) (Classical.propDecidable _) (β₁ i j * Real.exp (-U i j)) 0 := by
   rfl
 
 /-- Second component (recovery-rate update) of `applyResource`. -/
@@ -499,7 +511,7 @@ lemma applyResource_fst (E : Finset (ι × ι)) (Δ_bar : ι → ℝ)
 lemma applyResource_snd (E : Finset (ι × ι)) (Δ_bar : ι → ℝ)
     (β₁ : ι → ι → ℝ) (δ₁ : ι → ℝ) (U : Matrix ι ι ℝ) :
     (applyResource E Δ_bar β₁ δ₁ U).2 =
-      fun i ↦ (1 - Real.exp (-U i i)) * Δ_bar i + Real.exp (-U i i) * δ₁ i :=
+      fun i ↦ (1 - Real.exp (-U i i)) * Δ_bar i + Real.exp (-U i i) * δ₁ i := by
   rfl
 
 /-- Left-inverse identity `applyResource ... (resourceAlloc ... β₁ δ₁ β₂ δ₂) = (β₂, δ₂)` for
@@ -652,8 +664,9 @@ section ProblemFormulations
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Feasibility predicate for the original non-convex optimal control problem `eq:ocp` over a
+/-- Feasibility predicate for the original non-convex optimal control problem Eq. (9) over a
 planning horizon `L` starting from previous rates `(β_prev, δ_prev)` and budget `Γ_bar`. -/
+@[expose, nolint defsWithUnderscore]
 def IsOcpFeasible (E : Finset (ι × ι)) (W : ι → ι → ℝ) (Δ_bar : ι → ℝ)
     (β_low : ι → ι → ℝ) (δ_high : ι → ℝ) (Γ_bar : ℝ) (L : ℕ)
     (β_prev : ι → ι → ℝ) (δ_prev : ι → ℝ)
@@ -671,8 +684,9 @@ def IsOcpFeasible (E : Finset (ι × ι)) (W : ι → ι → ℝ) (Δ_bar : ι �
       (if ℓ = 0 then δ_prev else δ_plan (ℓ - 1))
       (β_plan ℓ) (δ_plan ℓ) ≤ Γ_bar)
 
-/-- Bellman superharmonicity condition `eq:cond-p-k` for a sequence of nonnegative priority
+/-- Bellman superharmonicity condition Eq. (10) for a sequence of nonnegative priority
 vectors `p(0), ..., p(L)` with terminal boundary condition `p(L) = p(L - 1)`. -/
+@[expose, nolint defsWithUnderscore]
 def IsBellmanSuperharmonic (E : Finset (ι × ι)) (h : ℝ) (c : ι → ℝ) (α : ℝ) (L : ℕ)
     (β_plan : ℕ → ι → ι → ℝ) (δ_plan : ℕ → ι → ℝ) (p : ℕ → ι → ℝ) : Prop :=
   1 ≤ L ∧
@@ -682,21 +696,23 @@ def IsBellmanSuperharmonic (E : Finset (ι × ι)) (h : ℝ) (c : ι → ℝ) (�
   p L = p (L - 1)
 
 /-- Linear risk upper bound `\bar{R}(x) = p(0) x` from `theory.tex:16`. -/
+@[expose, nolint defsWithUnderscore]
 def riskBound (p : ℕ → ι → ℝ) (x : ι → ℝ) : ℝ :=
   ∑ i : ι, p 0 i * x i
 
 /-- Definitional formula for `riskBound`. -/
 lemma riskBound_def (p : ℕ → ι → ℝ) (x : ι → ℝ) :
-    riskBound p x = ∑ i : ι, p 0 i * x i := rfl
+    riskBound p x = ∑ i : ι, p 0 i * x i := by rfl
 
 /-- Regularized objective `\bar{R}_\epsilon(p, x) = p(0) x + \epsilon \sum_i p_i(0)` of the
-relaxed optimal control problem `eq:dp`. -/
+relaxed optimal control problem Eq. (12). -/
+@[expose, nolint defsWithUnderscore]
 def regRiskBound (ε : ℝ) (p : ℕ → ι → ℝ) (x : ι → ℝ) : ℝ :=
   ∑ i : ι, p 0 i * (x i + ε)
 
 /-- Definitional formula for `regRiskBound`. -/
 lemma regRiskBound_def (ε : ℝ) (p : ℕ → ι → ℝ) (x : ι → ℝ) :
-    regRiskBound ε p x = ∑ i : ι, p 0 i * (x i + ε) := rfl
+    regRiskBound ε p x = ∑ i : ι, p 0 i * (x i + ε) := by rfl
 
 /-- Decomposition `regRiskBound ε p x = riskBound p x + ε * ∑ i, p 0 i`. -/
 lemma regRiskBound_eq_riskBound_add (ε : ℝ) (p : ℕ → ι → ℝ) (x : ι → ℝ) :
@@ -704,7 +720,8 @@ lemma regRiskBound_eq_riskBound_add (ε : ℝ) (p : ℕ → ι → ℝ) (x : ι 
   simp only [regRiskBound_def, riskBound_def, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ ↦ by ring
 
-/-- Feasibility predicate for the relaxed optimal control problem `eq:dp`. -/
+/-- Feasibility predicate for the relaxed optimal control problem Eq. (12). -/
+@[expose, nolint defsWithUnderscore]
 def IsRelaxedOcpFeasible (E : Finset (ι × ι)) (h : ℝ) (W : ι → ι → ℝ)
     (Δ_bar : ι → ℝ) (β_low : ι → ι → ℝ) (δ_high : ι → ℝ) (c : ι → ℝ) (α Γ_bar : ℝ) (L : ℕ)
     (β_prev : ι → ι → ℝ) (δ_prev : ι → ℝ)
@@ -713,7 +730,8 @@ def IsRelaxedOcpFeasible (E : Finset (ι × ι)) (h : ℝ) (W : ι → ι → �
   IsBellmanSuperharmonic E h c α L β_plan δ_plan p
 
 /-- Global optimality predicate for `(p_star, β_star, δ_star)` in the relaxed optimal control
-problem `eq:dp`. -/
+problem Eq. (12). -/
+@[expose, nolint defsWithUnderscore]
 def IsRelaxedOcpOptimal (E : Finset (ι × ι)) (h : ℝ) (W : ι → ι → ℝ)
     (Δ_bar : ι → ℝ) (β_low : ι → ι → ℝ) (δ_high : ι → ℝ) (c : ι → ℝ) (α ε Γ_bar : ℝ) (L : ℕ)
     (β_prev : ι → ι → ℝ) (δ_prev : ι → ℝ) (x : ι → ℝ)

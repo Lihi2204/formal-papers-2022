@@ -800,8 +800,8 @@ def filter (S : Subpresheaf F) (Q : ∀ U : P, F.obj (op U) → Prop) : Subpresh
 
 theorem filter_le (S : Subpresheaf F) (Q : ∀ U : P, F.obj (op U) → Prop) :
     S.filter Q ≤ S := by
-  intro _ _ hs
-  exact hs.1
+  intro U s hs
+  exact (hs.1 : s ∈ S.sections U)
 
 theorem le_filter_iff {T S : Subpresheaf F} {Q : ∀ U : P, F.obj (op U) → Prop} :
     T ≤ S.filter Q ↔ T ≤ S ∧ ∀ U s, s ∈ T.sections U → Q U s := by
@@ -1044,8 +1044,7 @@ def ZExt {P : Type u} [Preorder P] {F : Pᵒᵖ ⥤ Type w}
 theorem zExt_iff {P : Type u} [Preorder P] {F : Pᵒᵖ ⥤ Type w}
     {S : Subpresheaf F} {C : P} {s : F.obj (op C)} :
     ZExt S s ↔
-      ∃ (hs : s ∈ S.sections C) (r : ZGlobalSection S), r.val C = Finsupp.single ⟨s, hs⟩ 1 := by
-  rfl
+      ∃ (hs : s ∈ S.sections C) (r : ZGlobalSection S), r.val C = Finsupp.single ⟨s, hs⟩ 1 := by rfl
 
 theorem ZExt.mono {P : Type u} [Preorder P] {F : Pᵒᵖ ⥤ Type w}
     {S T : Subpresheaf F} (hST : S ≤ T) {C : P} {s : F.obj (op C)} (h : ZExt S s) :
@@ -1260,5 +1259,21 @@ theorem cohomKWLEquiv_iff {L : Language.{u, v}} {A : Type w} {B : Type w'}
     [L.Structure A] [L.Structure B] {k : ℕ} :
     CohomKWLEquiv L k A B ↔
       (cohomWLFixpoint (⊤ : Subpresheaf (localIsoPresheaf L A B k))).Nonempty := by rfl
+
+attribute [nolint defsWithUnderscore]
+  BijForth CohomKConsistent CohomKWLEquiv Forth GlobalSection HasArityLE KConsistent KWLEquiv
+  PartialHom.castDom PartialHom.comp PartialHom.id PartialHom.imageSubsetsLE
+  PartialHom.instFunLikeElem PartialHom.ofHom PartialHom.restrict PartialHom.toFun
+  PartialIso.castDom PartialIso.comp PartialIso.id PartialIso.imageSubsetsLE
+  PartialIso.instFunLikeElem PartialIso.ofEquiv PartialIso.restrict PartialIso.symm
+  PartialIso.symmOnImage Subpresheaf.HasGlobalSection Subpresheaf.IsFlasque Subpresheaf.Nonempty
+  Subpresheaf.filter Subpresheaf.freeAbelianPresheaf Subpresheaf.homVal
+  Subpresheaf.instCompleteLattice Subpresheaf.inv Subpresheaf.isoVal Subpresheaf.mkGlobalSection
+  Subpresheaf.restrictMap Subpresheaf.sections Subpresheaf.toFunctor Subpresheaf.toLocalHom
+  SubsetsLE.carrier SubsetsLE.castLE SubsetsLE.empty SubsetsLE.insert SubsetsLE.instOrderBot
+  SubsetsLE.instPartialOrder SubsetsLE.inter SubsetsLE.ofTuple SubsetsLE.pair SubsetsLE.singleton
+  ZBext ZExt ZGlobalSection.val bijForthStep coflasquification cohomConsistencyFixpoint
+  cohomForthStep cohomWLFixpoint cohomWLStep forthStep globalSectionEquiv homPresheaf isoPresheaf
+  localHomPresheaf localIsoPresheaf wlFixpoint
 
 end Papers.lipics_mfcs_2022_75

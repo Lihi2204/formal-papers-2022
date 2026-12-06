@@ -41,7 +41,7 @@ Section 3.1 of Markus Perling (`arXiv:2210.12982v1`).
 ## Formalization Notes
 None.
 -/
-@[expose] public section
+public section
 namespace Papers.arxiv_2210_12982
 
 /-! ### 1. Modular inverse multiplication and Frobenius weights/coweights -/
@@ -85,10 +85,16 @@ private lemma eq_zero_of_dvd_of_dvd_of_lt {a b X : ℤ} (hcop : IsCoprime a b) (
 namespace RegularMarkoffTriple
 /-- Frobenius weight `r_e` (`0` when `e = 1`, else `f⁻¹ g mod e`). -/
 def rE (T : RegularMarkoffTriple) : ℤ := modInvMul T.f T.g T.e
+/-- Defining equation for `rE`. -/
+theorem rE_def (T : RegularMarkoffTriple) : T.rE = modInvMul T.f T.g T.e := by rfl
 /-- Frobenius weight `r_g = e⁻¹ f mod g`. -/
 def rG (T : RegularMarkoffTriple) : ℤ := modInvMul T.e T.f T.g
+/-- Defining equation for `rG`. -/
+theorem rG_def (T : RegularMarkoffTriple) : T.rG = modInvMul T.e T.f T.g := by rfl
 /-- Frobenius weight `r_f = g⁻¹ e mod f`. -/
 def rF (T : RegularMarkoffTriple) : ℤ := modInvMul T.g T.e T.f
+/-- Defining equation for `rF`. -/
+theorem rF_def (T : RegularMarkoffTriple) : T.rF = modInvMul T.g T.e T.f := by rfl
 @[simp] theorem rE_of_e_eq_one {T : RegularMarkoffTriple} (he : T.e = 1) : T.rE = 0 := by
   simp [rE, he]
 /-- Frobenius coweight `s_e = (r_e² + 1) / e`. -/
@@ -422,10 +428,10 @@ theorem left_mutation_tfae {m₁ m₂ m₃ : ℤ} (hm1 : 2 < m₁) (hm12 : m₁ 
 
 /-! ### 3. Bi-infinite Fibonacci/Pell sequences and outer branch weights -/
 /-- Forward two-step recurrence `x_{n+2} = c x_{n+1} + x_n` on `ℕ`. -/
-def recNat (c a₀ a₁ : ℤ) : ℕ → ℤ
+@[expose] def recNat (c a₀ a₁ : ℤ) : ℕ → ℤ
   | 0 => a₀ | 1 => a₁ | n + 2 => c * recNat c a₀ a₁ (n + 1) + recNat c a₀ a₁ n
 /-- Bi-infinite linear recurrence `x_{k+2} = c x_{k+1} + x_k` on `ℤ` from `a₀, a₁`. -/
-def recSeq (c a₀ a₁ : ℤ) : ℤ → ℤ
+@[expose] def recSeq (c a₀ a₁ : ℤ) : ℤ → ℤ
   | Int.ofNat n => recNat c a₀ a₁ n | Int.negSucc n => recNat (-c) a₀ (a₁ - c * a₀) (n + 1)
 @[simp] theorem recSeq_zero (c a₀ a₁ : ℤ) : recSeq c a₀ a₁ 0 = a₀ := rfl
 @[simp] theorem recSeq_one (c a₀ a₁ : ℤ) : recSeq c a₀ a₁ 1 = a₁ := rfl
@@ -459,17 +465,17 @@ theorem eq_of_two_step_rec {c : ℤ} {f g : ℤ → ℤ}
     (h0 : f 0 = g 0) (h1 : f 1 = g 1) (k : ℤ) : f k = g k :=
   (eq_recSeq_of_rec hf k).trans (by rw [h0, h1, ← eq_recSeq_of_rec hg k])
 /-- Bi-infinite Fibonacci sequence `F_k` on `ℤ`. -/
-def fibInt (k : ℤ) : ℤ := recSeq 1 0 1 k
+@[expose] def fibInt (k : ℤ) : ℤ := recSeq 1 0 1 k
 /-- Bi-infinite Lucas sequence `L_k` on `ℤ` (`L₀ = 2, L₁ = 1`). -/
-def lucasInt (k : ℤ) : ℤ := recSeq 1 2 1 k
+@[expose] def lucasInt (k : ℤ) : ℤ := recSeq 1 2 1 k
 /-- Bi-infinite Pell sequence `P_k` on `ℤ`. -/
-def pellInt (k : ℤ) : ℤ := recSeq 2 0 1 k
+@[expose] def pellInt (k : ℤ) : ℤ := recSeq 2 0 1 k
 /-- Companion sequence `Q_k` (`Q₀ = 1, Q₁ = 4, Q_{k+2} = 2 Q_{k+1} + Q_k`). -/
-def pellQ (k : ℤ) : ℤ := recSeq 2 1 4 k
+@[expose] def pellQ (k : ℤ) : ℤ := recSeq 2 1 4 k
 /-- Companion sequence `R_k` (`R₀ = 0, R₁ = 2, R_{k+2} = 2 R_{k+1} + R_k`). -/
-def pellR (k : ℤ) : ℤ := recSeq 2 0 2 k
+@[expose] def pellR (k : ℤ) : ℤ := recSeq 2 0 2 k
 /-- Companion NSW/Pell-Lucas half-sequence `S_k` (`S₀ = 1, S₁ = 1, S_{k+2} = 2 S_{k+1} + S_k`). -/
-def pellS (k : ℤ) : ℤ := recSeq 2 1 1 k
+@[expose] def pellS (k : ℤ) : ℤ := recSeq 2 1 1 k
 /-- Two-step Fibonacci recurrence on `ℤ`. -/
 theorem fibInt_add_two (k : ℤ) : fibInt (k + 2) = fibInt (k + 1) + fibInt k := by
   simpa [fibInt] using recSeq_add_two 1 0 1 k
@@ -570,8 +576,13 @@ theorem markoffAt_replicate_R_weights (n : ℕ) :
 /-! ### 4. Sharp bounds and growth recurrences -/
 /-- Discriminant `Δ_x = 9x² - 4`. -/
 noncomputable def delta1 (x : ℝ) : ℝ := 9 * x ^ 2 - 4
+/-- Defining equation for `delta1`. -/
+theorem delta1_def (x : ℝ) : delta1 x = 9 * x ^ 2 - 4 := by rfl
 /-- Two-variable Markoff bound `Δ_{x,y} = (x √Δ_y + y √Δ_x) / 2`. -/
 noncomputable def delta2 (x y : ℝ) : ℝ := (x * Real.sqrt (delta1 y) + y * Real.sqrt (delta1 x)) / 2
+/-- Defining equation for `delta2`. -/
+theorem delta2_def (x y : ℝ) :
+    delta2 x y = (x * Real.sqrt (delta1 y) + y * Real.sqrt (delta1 x)) / 2 := by rfl
 private lemma delta1_ge_five {x : ℝ} (hx : 1 ≤ x) : 5 ≤ delta1 x := by rw [delta1]; nlinarith
 private lemma somewhat_sharp_bound_aux {e g f G : ℝ} (he1 : 1 ≤ e) (hf1 : 1 ≤ f)
     (hg5 : 5 ≤ g) (hG0 : 0 < G) (h5ef : 5 * e * f ≤ 2 * g)
@@ -692,11 +703,12 @@ theorem somewhat_sharp_bound (T : RegularMarkoffTriple) :
 /-- Linear recurrence `x_{i+2} = 3n x_{i+1} - x_i` along outer subtree branches. -/
 def branchSeq (n x₀ x₁ : ℤ) : ℕ → ℤ
   | 0 => x₀ | 1 => x₁ | i + 2 => 3 * n * branchSeq n x₀ x₁ (i + 1) - branchSeq n x₀ x₁ i
-@[simp] theorem branchSeq_zero (n x₀ x₁ : ℤ) : branchSeq n x₀ x₁ 0 = x₀ := rfl
-@[simp] theorem branchSeq_one (n x₀ x₁ : ℤ) : branchSeq n x₀ x₁ 1 = x₁ := rfl
+@[simp] theorem branchSeq_zero (n x₀ x₁ : ℤ) : branchSeq n x₀ x₁ 0 = x₀ := by rfl
+@[simp] theorem branchSeq_one (n x₀ x₁ : ℤ) : branchSeq n x₀ x₁ 1 = x₁ := by rfl
 /-- Two-step recurrence for `branchSeq`. -/
 theorem branchSeq_add_two (n x₀ x₁ : ℤ) (i : ℕ) :
-    branchSeq n x₀ x₁ (i + 2) = 3 * n * branchSeq n x₀ x₁ (i + 1) - branchSeq n x₀ x₁ i := rfl
+    branchSeq n x₀ x₁ (i + 2) = 3 * n * branchSeq n x₀ x₁ (i + 1) - branchSeq n x₀ x₁ i := by
+  rfl
 /-- Right-branch Markoff numbers `E_i` starting at `T`. -/
 def branchE (T : RegularMarkoffTriple) : ℕ → ℤ := branchSeq T.f T.g T.rightMut.g
 /-- Left-branch Markoff numbers `F_i` starting at `T`. -/

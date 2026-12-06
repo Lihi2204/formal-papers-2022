@@ -74,7 +74,7 @@ Lean axioms via `UnitAddTorus`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_14264
 
@@ -89,6 +89,7 @@ $\mathbf{w}_{\mathbf{n}} = \int_{\mathcal{S}_{\mathrm{T}}}
 \overline{\Psi_{\mathbf{n}}(\mathbf{s})}\mathbf{f}(\mathbf{s})\,\mathrm{d}\mu(\mathbf{s})$
 of a function $\mathbf{f} : \mathbb{R}^3 \to E$ on the transmit aperture
 $(\mathcal{S}_{\mathrm{T}}, \mu)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierProj3D {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (μ : Measure (EuclideanSpace ℝ (Fin 3))) (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (A_T : ℝ) (L : Fin 3 → ℝ) (f : EuclideanSpace ℝ (Fin 3) → E)
@@ -100,7 +101,7 @@ theorem fourierProj3D_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (A_T : ℝ) (L : Fin 3 → ℝ) (f : EuclideanSpace ℝ (Fin 3) → E)
     (n : Fin 3 → ℤ) :
     fourierProj3D μ S_T A_T L f n =
-      ∫ s in S_T, star (fourierBasis3D A_T L n s) • f s ∂μ :=
+      ∫ s in S_T, star (fourierBasis3D A_T L n s) • f s ∂μ := by
   rfl
 
 private theorem continuous_fourierBasis3D' (A_T : ℝ) (L : Fin 3 → ℝ) (n : Fin 3 → ℤ) :
@@ -218,23 +219,24 @@ private theorem memLp_star_matrixEntry_of_memLp
 
 /-- Canonical isometric embedding $(u_x, u_y) \mapsto (u_x, u_y, 0)$ of the 2D coordinate plane
 into $\mathbb{R}^3$. -/
+@[nolint defsWithUnderscore]
 def embedXY (u : Fin 2 → ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![u 0, u 1, 0]
 
 theorem embedXY_def (u : Fin 2 → ℝ) :
-    embedXY u = WithLp.toLp 2 ![u 0, u 1, 0] :=
+    embedXY u = WithLp.toLp 2 ![u 0, u 1, 0] := by
   rfl
 
 @[simp, grind =]
-theorem embedXY_zero_apply (u : Fin 2 → ℝ) : embedXY u 0 = u 0 :=
+theorem embedXY_zero_apply (u : Fin 2 → ℝ) : embedXY u 0 = u 0 := by
   rfl
 
 @[simp, grind =]
-theorem embedXY_one_apply (u : Fin 2 → ℝ) : embedXY u 1 = u 1 :=
+theorem embedXY_one_apply (u : Fin 2 → ℝ) : embedXY u 1 = u 1 := by
   rfl
 
 @[simp, grind =]
-theorem embedXY_two_apply (u : Fin 2 → ℝ) : embedXY u 2 = 0 :=
+theorem embedXY_two_apply (u : Fin 2 → ℝ) : embedXY u 2 = 0 := by
   rfl
 
 theorem continuous_embedXY : Continuous embedXY := by
@@ -249,6 +251,7 @@ theorem measurable_embedXY : Measurable embedXY :=
   continuous_embedXY.measurable
 
 /-- Centered 2D rectangle $[-L_x/2, L_x/2] \times [-L_y/2, L_y/2] \subset \mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 def rect2D (L_x L_y : ℝ) : Set (Fin 2 → ℝ) :=
   {u | |u 0| ≤ L_x / 2 ∧ |u 1| ≤ L_y / 2}
 
@@ -317,13 +320,14 @@ theorem isCompact_planarAperture2D (L_x L_y : ℝ) :
 /-- Genuine 2D Lebesgue surface area measure on the $xy$-plane transmit aperture
 $\mathrm{planarAperture2D}(L_x, L_y)$, defined as the pushforward along `embedXY` of 2D Lebesgue
 measure restricted to $[-L_x/2, L_x/2] \times [-L_y/2, L_y/2]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def planarApertureMeasure (L_x L_y : ℝ) :
     Measure (EuclideanSpace ℝ (Fin 3)) :=
   Measure.map embedXY ((volume : Measure (Fin 2 → ℝ)).restrict (rect2D L_x L_y))
 
 theorem planarApertureMeasure_def (L_x L_y : ℝ) :
     planarApertureMeasure L_x L_y =
-      Measure.map embedXY ((volume : Measure (Fin 2 → ℝ)).restrict (rect2D L_x L_y)) :=
+      Measure.map embedXY ((volume : Measure (Fin 2 → ℝ)).restrict (rect2D L_x L_y)) := by
   rfl
 
 private theorem volume_rect2D_of_nonneg {L_x L_y : ℝ} (hLx : 0 ≤ L_x) :
@@ -850,8 +854,8 @@ private theorem hasSum_channelGainVec_of_torusPushforward {d : Type*} [Fintype d
       change ∑ l : Fin 3, G_k s i l * θ_j s l = (matVecMul (G_k s) (θ_j s)) i
       rw [matVecMul_apply]
       rfl
-    rw [hint_eq] at hsum
-    exact hsum.congr_fun fun n ↦ congrFun hfun n
+    rw [hint_eq, hfun] at hsum
+    exact hsum
   have hvec : ∀ i : Fin 3,
       HasSum
         (fun n : d → ℤ ↦
@@ -1020,6 +1024,7 @@ theorem isOrthonormalModeSet_volume_apertureBox3D {A_T : ℝ} {L : Fin 3 → ℝ
     IsOrthonormalModeSet (volume : Measure (EuclideanSpace ℝ (Fin 3))) (apertureBox3D L)
       A_T L univ := by
   have hA_pos : 0 < A_T := by rw [hA]; exact mul_pos (mul_pos (hL 0) (hL 1)) (hL 2)
+  rw [isOrthonormalModeSet_def]
   intro m _ n _
   exact orthonormal_of_torusPushforward hA_pos L id (measurable_torusToBox3D L)
     (restrict_volume_apertureBox3D_eq hL hA) (fourierBasis3D_torusToBox3D A_T hL) m n
@@ -1106,19 +1111,21 @@ theorem channelGainVec_eq_tsum_greenFourierCoeff_apertureBox3D {A_T : ℝ} {L : 
 
 /-- Canonical lift $(n_x, n_y) \mapsto (n_x, n_y, 0)$ of 2D planar Fourier mode indices into
 $\mathbb{Z}^3$. -/
+@[nolint defsWithUnderscore]
 def liftModeXY (n : Fin 2 → ℤ) : Fin 3 → ℤ :=
   ![n 0, n 1, 0]
 
 theorem liftModeXY_def (n : Fin 2 → ℤ) :
-    liftModeXY n = ![n 0, n 1, 0] :=
+    liftModeXY n = ![n 0, n 1, 0] := by
   rfl
 
 @[simp, grind =]
-theorem liftModeXY_two (n : Fin 2 → ℤ) : liftModeXY n 2 = 0 :=
+theorem liftModeXY_two (n : Fin 2 → ℤ) : liftModeXY n 2 = 0 := by
   rfl
 
 /-- Equivalence between `Fin 2 → ℤ` and the $n_z = 0$ planar mode slice
 $\{\mathbf{n} \in \mathbb{Z}^3 \mid n_z = 0\}$. -/
+@[nolint defsWithUnderscore]
 def liftModeXYEquiv : (Fin 2 → ℤ) ≃ {n : Fin 3 → ℤ // n 2 = 0} where
   toFun n := ⟨liftModeXY n, rfl⟩
   invFun m := ![m.1 0, m.1 1]
@@ -1131,6 +1138,16 @@ def liftModeXYEquiv : (Fin 2 → ℤ) ≃ {n : Fin 3 → ℤ // n 2 = 0} where
     · rfl
     · rfl
     · exact m.2.symm
+
+@[simp]
+theorem liftModeXYEquiv_apply (n : Fin 2 → ℤ) :
+    (liftModeXYEquiv n).1 = liftModeXY n := by
+  rfl
+
+@[simp]
+theorem liftModeXYEquiv_symm_apply (m : {n : Fin 3 → ℤ // n 2 = 0}) :
+    liftModeXYEquiv.symm m = ![m.1 0, m.1 1] := by
+  rfl
 
 /-- Every mode in a zero-thickness box `modeBox3D ![N_x, N_y, 0]` satisfies $n_z = 0$. -/
 theorem mem_modeBox3D_xy_eq_zero {N_x N_y : ℕ} {n : Fin 3 → ℤ}
@@ -1250,6 +1267,7 @@ theorem isOrthonormalModeSet_planarApertureMeasure {A_T L_x L_y L_z : ℝ}
     IsOrthonormalModeSet (planarApertureMeasure L_x L_y) (planarAperture2D L_x L_y)
       A_T ![L_x, L_y, L_z] {n : Fin 3 → ℤ | n 2 = 0} := by
   have hA_pos : 0 < A_T := hA.symm ▸ mul_pos hLx hLy
+  rw [isOrthonormalModeSet_def]
   intro m hm n hn
   let m' : Fin 2 → ℤ := ![m 0, m 1]
   let n' : Fin 2 → ℤ := ![n 0, n 1]

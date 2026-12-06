@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Muhammad Umar B. Niazi, Philip E. Paré,
 and Karl H. Johansson, "Feedback Design for Devising Optimal Epidemic Control Policies",
-arXiv:2211.11258 (source file arXiv_-_01Apr23.tex, 2023-04-01; initial arXiv 2022-11-21),
+arXiv:2211.11258v2 (source file arXiv_-_01Apr23.tex, 2023-04-01; initial arXiv 2022-11-21),
 https://arxiv.org/abs/2211.11258.
 Original paper copyright (c) 2022-2023 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -21,14 +21,14 @@ import Mathlib.Analysis.Calculus.FDeriv.WithLp
 /-!
 # SIDHER Epidemic Model, Vector Form, Invariance, Lipschitz Bound, and Observability
 
-This module formalizes Section 6.1 (Model Design) and Remark 1 (SIR embedding) of Niazi, Paré,
-and Johansson, *Feedback Design for Devising Optimal Epidemic Control Policies* (`arXiv:2211.11258`,
-source file `arXiv_-_01Apr23.tex`):
+This module formalizes Section 6.1 (Model Design) and Remark 2.1 (SIR embedding) of Niazi, Paré,
+and Johansson, *Feedback Design for Devising Optimal Epidemic Control Policies*
+(`arXiv:2211.11258v2`, source file `arXiv_-_01Apr23.tex`):
 
 1. **Parameters and tables**: `Papers.arxiv_2211_11258.SidherParams`, admissibility
    `Papers.arxiv_2211_11258.SidherParams.IsAdmissible`, and Table 3 parameter instances
    `Papers.arxiv_2211_11258.sidherTrueParams` and `Papers.arxiv_2211_11258.sidherEstParams`.
-2. **SIDHER compartments, vector field, and matrix form `(11)`**: state and control domains
+2. **SIDHER compartments, vector field, and matrix form `(14)`**: state and control domains
    (`Papers.arxiv_2211_11258.sidherStateDomain`, `Papers.arxiv_2211_11258.sidherStateBox`,
    `Papers.arxiv_2211_11258.sidherControlBox`), the 6-compartment ODE vector field
    `Papers.arxiv_2211_11258.sidherRHS`, classical trajectory predicate
@@ -38,7 +38,7 @@ source file `arXiv_-_01Apr23.tex`):
    `Papers.arxiv_2211_11258.isZeroOneMatrix_sidherH`, and vector-form equivalence
    `Papers.arxiv_2211_11258.sidher_vector_form_eq` and
    `Papers.arxiv_2211_11258.isSidherTrajectoryOn_iff_isSystemTrajectoryOn`.
-3. **Total population conservation `(12)`, simplex invariance, and well-posedness**:
+3. **Total population conservation `(15)`, simplex invariance, and well-posedness**:
    `Papers.arxiv_2211_11258.sidherRHS_sum_eq_zero`, inward-pointing boundary condition
    `Papers.arxiv_2211_11258.sidherRHS_inward`, hypercube Lipschitz bound
    `Papers.arxiv_2211_11258.lipschitzOnWith_sidherRHS_boxCube`, simplex forward invariance
@@ -54,9 +54,9 @@ source file `arXiv_-_01Apr23.tex`):
 5. **Kalman observability of `(A, C)`**: exact algebraic characterization
    `Papers.arxiv_2211_11258.isObservable_sidher_iff` (`ν ≠ 0 ∧ (τ ≠ 0 ∨ lam ≠ 0)`),
    verification on `sidherTrueParams` and `sidherEstParams`, unobservability counterexamples when
-   `ν = 0`, and local trajectory observability via
+   `ν = 0` or `τ = lam = 0`, and local trajectory observability via
    `Papers.arxiv_2211_11258.isLocallyObservable_linear_of_isObservable`.
-6. **Remark 1 controlled SIR embedding**: `Papers.arxiv_2211_11258.sirRHS`,
+6. **Remark 2.1 controlled SIR embedding**: `Papers.arxiv_2211_11258.sirRHS`,
    `(sirA, sirG, sirH, sirC, sirNonlin)`, `Papers.arxiv_2211_11258.IsSirTrajectoryOn`,
    `Papers.arxiv_2211_11258.isZeroOneMatrix_sirH`, `Papers.arxiv_2211_11258.sir_vector_form_eq`,
    `Papers.arxiv_2211_11258.isSirTrajectoryOn_iff_isSystemTrajectoryOn`, and
@@ -93,6 +93,7 @@ source file `arXiv_-_01Apr23.tex`):
   `Papers.arxiv_2211_11258.isObservable_sidher_estParams`,
   `Papers.arxiv_2211_11258.not_isObservable_sidher_of_nu_eq_zero`,
   `Papers.arxiv_2211_11258.exists_unobservable_admissible_sidherParams`,
+  `Papers.arxiv_2211_11258.exists_unobservable_admissible_sidherParams_tau_lam_zero`,
   `Papers.arxiv_2211_11258.isLocallyObservable_sidher_linear`.
 - `Papers.arxiv_2211_11258.sirRHS`,
   `Papers.arxiv_2211_11258.sirA`, `Papers.arxiv_2211_11258.sirG`,
@@ -105,10 +106,10 @@ source file `arXiv_-_01Apr23.tex`):
 
 ## Source correspondence
 
-- Source file: `arXiv_-_01Apr23.tex` (`arXiv:2211.11258`).
+- Source file: `arXiv_-_01Apr23.tex` (`arXiv:2211.11258v2`).
 - Section 2:
-  - Remark 1 (SIR model in form ): `Papers.arxiv_2211_11258.sirRHS`,
-    `Papers.arxiv_2211_11258.sirA`,
+  - Remark 2.1 (SIR model in form `(1)`, `arXiv_-_01Apr23.tex:194-196`):
+    `Papers.arxiv_2211_11258.sirRHS`, `Papers.arxiv_2211_11258.sirA`,
     `Papers.arxiv_2211_11258.sirG`, `Papers.arxiv_2211_11258.sirH`,
     `Papers.arxiv_2211_11258.sirC`, `Papers.arxiv_2211_11258.sirNonlin`,
     `Papers.arxiv_2211_11258.IsSirTrajectoryOn`,
@@ -116,25 +117,26 @@ source file `arXiv_-_01Apr23.tex`):
     `Papers.arxiv_2211_11258.sir_vector_form_eq`,
     `Papers.arxiv_2211_11258.isSirTrajectoryOn_iff_isSystemTrajectoryOn`,
     `Papers.arxiv_2211_11258.sirRHS_sum_eq_zero`.
-  - ,  applied to SIDHER:
+  - Eqs. `(2)`–`(3)` (`arXiv_-_01Apr23.tex:184-190`) applied to SIDHER:
     `Papers.arxiv_2211_11258.sidherJacobian`,
     `Papers.arxiv_2211_11258.hasFDerivAt_sidherNonlin`,
     `Papers.arxiv_2211_11258.sigmaMax_sidherJacobian_le_sqrt_five`,
     `Papers.arxiv_2211_11258.jacobianLipschitzConst_sidherNonlin_eq`,
     `Papers.arxiv_2211_11258.isOutputLipschitzOn_sidherNonlin_sqrt_five`,
     `Papers.arxiv_2211_11258.isOutputLipschitzOn_sidherNonlin`.
-- Section 6.1 (, Model design):
-  - : `Papers.arxiv_2211_11258.sidherRHS`,
+- Section 6.1 (Model design, `arXiv_-_01Apr23.tex:457-626`):
+  - Eqs. `(14a)`–`(14f)` (`arXiv_-_01Apr23.tex:460-470`): `Papers.arxiv_2211_11258.sidherRHS`,
     `Papers.arxiv_2211_11258.IsSidherTrajectoryOn`.
-  - : `Papers.arxiv_2211_11258.sidherRHS_sum_eq_zero`,
+  - Eq. `(15)` (`arXiv_-_01Apr23.tex:472-474`): `Papers.arxiv_2211_11258.sidherRHS_sum_eq_zero`,
     `Papers.arxiv_2211_11258.sidher_mem_massSimplex`,
     `Papers.arxiv_2211_11258.sidher_total_population_eq_one`,
     `Papers.arxiv_2211_11258.existsUnique_sidher_sol_on_Icc`.
-  - Table 2, control/parameter bounds:
+  - Table 2, control/parameter bounds (`arXiv_-_01Apr23.tex:516-557`):
     `Papers.arxiv_2211_11258.SidherParams`,
     `Papers.arxiv_2211_11258.SidherParams.IsAdmissible`,
     `Papers.arxiv_2211_11258.sidherControlBox`.
-  - Model in vector form (`A, G, H, C, f`) & observability of `(A, C)`:
+  - Model in vector form (`A, G, H, C, f`) & observability of `(A, C)`
+    (`arXiv_-_01Apr23.tex:575-615`):
     `Papers.arxiv_2211_11258.sidherA`,
     `Papers.arxiv_2211_11258.sidherG`, `Papers.arxiv_2211_11258.sidherH`,
     `Papers.arxiv_2211_11258.sidherC`, `Papers.arxiv_2211_11258.sidherNonlin`,
@@ -142,7 +144,7 @@ source file `arXiv_-_01Apr23.tex`):
     `Papers.arxiv_2211_11258.isSidherTrajectoryOn_iff_isSystemTrajectoryOn`,
     `Papers.arxiv_2211_11258.isObservable_sidher_iff`,
     `Papers.arxiv_2211_11258.isLocallyObservable_sidher_linear`.
-- Section 6.2 Table 3:
+- Section 6.2 Table 3 (`arXiv_-_01Apr23.tex:650-669`):
   `Papers.arxiv_2211_11258.sidherTrueParams`, `Papers.arxiv_2211_11258.sidherEstParams`,
   `Papers.arxiv_2211_11258.isAdmissible_sidherTrueParams`,
   `Papers.arxiv_2211_11258.isAdmissible_sidherEstParams`,
@@ -151,13 +153,13 @@ source file `arXiv_-_01Apr23.tex`):
 
 ## Formalization Notes
 
-Section 6.1 states that `(A, C)` is an observable pair;
+Section 6.1 (`arXiv_-_01Apr23.tex:615`) states that `(A, C)` is an observable pair;
 `Papers.arxiv_2211_11258.isObservable_sidher_iff` shows that Kalman observability holds if and
 only if `p.ν ≠ 0 ∧ (p.τ ≠ 0 ∨ p.lam ≠ 0)` (which is satisfied by both Table 3 parameter sets
-and fails when `p.ν = 0`).
+and fails when `p.ν = 0` or `p.τ = 0 ∧ p.lam = 0`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped Matrix NNReal
@@ -197,7 +199,7 @@ def SidherParams.IsAdmissible (p : SidherParams) : Prop :=
     p.ξ ∈ Icc 0 1 ∧ p.lam ∈ Icc 0 1 ∧ p.φ ∈ Icc 0 1 ∧ p.τ ∈ Icc 0 1 ∧ p.ν ∈ Icc 0 1
 
 /-- Definitional characterization of `Papers.arxiv_2211_11258.SidherParams.IsAdmissible`. -/
-@[simp, grind =]
+@[grind =]
 theorem SidherParams.isAdmissible_iff {p : SidherParams} :
     p.IsAdmissible ↔
       0 ≤ p.β ∧ p.γ ∈ Icc 0 1 ∧ p.ρ ∈ Icc 0 1 ∧ p.σ ∈ Icc 0 1 ∧
@@ -219,7 +221,7 @@ def sidherTrueParams : SidherParams where
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sidherTrueParams`. -/
 theorem sidherTrueParams_def :
     sidherTrueParams =
-      ⟨0.35, 0.1, 0.05, 0.04, 0.02, 0.0167, 0.1429, 0.3, 0.01⟩ := rfl
+      ⟨0.35, 0.1, 0.05, 0.04, 0.02, 0.0167, 0.1429, 0.3, 0.01⟩ := by rfl
 
 /-- Estimated SIDHER parameter values from Table 3 (Section 6.2). -/
 def sidherEstParams : SidherParams where
@@ -236,7 +238,7 @@ def sidherEstParams : SidherParams where
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sidherEstParams`. -/
 theorem sidherEstParams_def :
     sidherEstParams =
-      ⟨0.353, 0.0981, 0.0501, 0.0399, 0.0202, 0.0383, 0.1428, 0.2757, 0.01⟩ := rfl
+      ⟨0.353, 0.0981, 0.0501, 0.0399, 0.0202, 0.0383, 0.1428, 0.2757, 0.01⟩ := by rfl
 
 /-- The Table 3 true SIDHER parameters are admissible. -/
 theorem isAdmissible_sidherTrueParams : sidherTrueParams.IsAdmissible := by
@@ -250,7 +252,7 @@ theorem isAdmissible_sidherEstParams : sidherEstParams.IsAdmissible := by
 
 end Parameters
 
-/-! ### 2. Domains, ODE `(11)`, and Vector Form `(A, G, H, C, f)` -/
+/-! ### 2. Domains, ODE `(14)`, and Vector Form `(A, G, H, C, f)` -/
 
 section ModelAndVectorForm
 
@@ -259,10 +261,10 @@ with nonnegative compartments). -/
 def sidherStateDomain : Set (EuclideanSpace ℝ (Fin 6)) := ODE.massSimplex (Fin 6) 1
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sidherStateDomain`. -/
-theorem sidherStateDomain_def : sidherStateDomain = ODE.massSimplex (Fin 6) 1 := rfl
+theorem sidherStateDomain_def : sidherStateDomain = ODE.massSimplex (Fin 6) 1 := by rfl
 
 /-- Coordinatewise characterization of `Papers.arxiv_2211_11258.sidherStateDomain`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_sidherStateDomain_iff {x : EuclideanSpace ℝ (Fin 6)} :
     x ∈ sidherStateDomain ↔ (∀ i, 0 ≤ x i) ∧ ∑ i, x i = 1 :=
   ODE.mem_massSimplex_iff
@@ -271,7 +273,7 @@ theorem mem_sidherStateDomain_iff {x : EuclideanSpace ℝ (Fin 6)} :
 def sidherStateBox : Set (EuclideanSpace ℝ (Fin 6)) := ODE.boxCube (Fin 6) 0 1
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sidherStateBox`. -/
-theorem sidherStateBox_def : sidherStateBox = ODE.boxCube (Fin 6) 0 1 := rfl
+theorem sidherStateBox_def : sidherStateBox = ODE.boxCube (Fin 6) 0 1 := by rfl
 
 /-- Coordinatewise characterization of `Papers.arxiv_2211_11258.sidherStateBox`. -/
 @[simp, grind =]
@@ -288,7 +290,7 @@ theorem sidherStateDomain_subset_sidherStateBox :
 def sidherControlBox : Set (EuclideanSpace ℝ (Fin 4)) := ODE.boxCube (Fin 4) 0 1
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sidherControlBox`. -/
-theorem sidherControlBox_def : sidherControlBox = ODE.boxCube (Fin 4) 0 1 := rfl
+theorem sidherControlBox_def : sidherControlBox = ODE.boxCube (Fin 4) 0 1 := by rfl
 
 /-- Coordinatewise characterization of `Papers.arxiv_2211_11258.sidherControlBox`. -/
 @[simp, grind =]
@@ -296,7 +298,7 @@ theorem mem_sidherControlBox_iff {u : EuclideanSpace ℝ (Fin 4)} :
     u ∈ sidherControlBox ↔ ∀ i, 0 ≤ u i ∧ u i ≤ 1 :=
   ODE.mem_boxCube_iff
 
-/-- Right-hand side of the SIDHER differential equations `(11a)`–`(11f)` for state
+/-- Right-hand side of the SIDHER differential equations `(14a)`–`(14f)` for state
 `x = (S, I, D, H, E, R)` and control `u = (u₁, u₂, u₃, u₄)`. -/
 def sidherRHS (p : SidherParams) (x : EuclideanSpace ℝ (Fin 6))
     (u : EuclideanSpace ℝ (Fin 4)) : EuclideanSpace ℝ (Fin 6) :=
@@ -320,38 +322,38 @@ theorem sidherRHS_def (p : SidherParams) (x : EuclideanSpace ℝ (Fin 6))
         -p.ξ * x 3 * (1 - u 1) + p.φ * x 2 - p.σ * x 3 * u 1,
         p.ξ * x 3 * (1 - u 1),
         -p.lam * x 5 + p.γ * x 1 + p.ρ * x 2 + p.ν * x 0 * u 3 + p.σ * x 3 * u 1
-      ] := rfl
+      ] := by rfl
 
 @[simp, grind =]
 theorem sidherRHS_apply_zero (p : SidherParams) (x : EuclideanSpace ℝ (Fin 6))
     (u : EuclideanSpace ℝ (Fin 4)) :
-    sidherRHS p x u 0 = p.lam * x 5 - p.β * x 0 * x 1 * (1 - u 0) - p.ν * x 0 * u 3 := rfl
+    sidherRHS p x u 0 = p.lam * x 5 - p.β * x 0 * x 1 * (1 - u 0) - p.ν * x 0 * u 3 := by rfl
 
 @[simp, grind =]
 theorem sidherRHS_apply_one (p : SidherParams) (x : EuclideanSpace ℝ (Fin 6))
     (u : EuclideanSpace ℝ (Fin 4)) :
-    sidherRHS p x u 1 = -p.γ * x 1 + p.β * x 0 * x 1 * (1 - u 0) - p.τ * x 1 * u 2 := rfl
+    sidherRHS p x u 1 = -p.γ * x 1 + p.β * x 0 * x 1 * (1 - u 0) - p.τ * x 1 * u 2 := by rfl
 
 @[simp, grind =]
 theorem sidherRHS_apply_two (p : SidherParams) (x : EuclideanSpace ℝ (Fin 6))
     (u : EuclideanSpace ℝ (Fin 4)) :
-    sidherRHS p x u 2 = -(p.ρ + p.φ) * x 2 + p.τ * x 1 * u 2 := rfl
+    sidherRHS p x u 2 = -(p.ρ + p.φ) * x 2 + p.τ * x 1 * u 2 := by rfl
 
 @[simp, grind =]
 theorem sidherRHS_apply_three (p : SidherParams) (x : EuclideanSpace ℝ (Fin 6))
     (u : EuclideanSpace ℝ (Fin 4)) :
-    sidherRHS p x u 3 = -p.ξ * x 3 * (1 - u 1) + p.φ * x 2 - p.σ * x 3 * u 1 := rfl
+    sidherRHS p x u 3 = -p.ξ * x 3 * (1 - u 1) + p.φ * x 2 - p.σ * x 3 * u 1 := by rfl
 
 @[simp, grind =]
 theorem sidherRHS_apply_four (p : SidherParams) (x : EuclideanSpace ℝ (Fin 6))
     (u : EuclideanSpace ℝ (Fin 4)) :
-    sidherRHS p x u 4 = p.ξ * x 3 * (1 - u 1) := rfl
+    sidherRHS p x u 4 = p.ξ * x 3 * (1 - u 1) := by rfl
 
 @[simp, grind =]
 theorem sidherRHS_apply_five (p : SidherParams) (x : EuclideanSpace ℝ (Fin 6))
     (u : EuclideanSpace ℝ (Fin 4)) :
     sidherRHS p x u 5 =
-      -p.lam * x 5 + p.γ * x 1 + p.ρ * x 2 + p.ν * x 0 * u 3 + p.σ * x 3 * u 1 := rfl
+      -p.lam * x 5 + p.γ * x 1 + p.ρ * x 2 + p.ν * x 0 * u 3 + p.σ * x 3 * u 1 := by rfl
 
 /-- Linear state matrix `A` in the vector form of the SIDHER model (Section 6.1). -/
 def sidherA (p : SidherParams) : Matrix (Fin 6) (Fin 6) ℝ :=
@@ -369,7 +371,7 @@ theorem sidherA_def (p : SidherParams) :
     sidherA p = Matrix.of ![
       ![0, 0, 0, 0, 0, p.lam], ![0, -p.γ, 0, 0, 0, 0], ![0, 0, -(p.ρ + p.φ), 0, 0, 0],
       ![0, 0, p.φ, -p.ξ, 0, 0], ![0, 0, 0, p.ξ, 0, 0], ![0, p.γ, p.ρ, 0, 0, -p.lam]
-    ] := rfl
+    ] := by rfl
 
 @[simp, grind =]
 theorem sidherA_apply (p : SidherParams) (i j : Fin 6) :
@@ -377,7 +379,7 @@ theorem sidherA_apply (p : SidherParams) (i j : Fin 6) :
       (![
         ![0, 0, 0, 0, 0, p.lam], ![0, -p.γ, 0, 0, 0, 0], ![0, 0, -(p.ρ + p.φ), 0, 0, 0],
         ![0, 0, p.φ, -p.ξ, 0, 0], ![0, 0, 0, p.ξ, 0, 0], ![0, p.γ, p.ρ, 0, 0, -p.lam]
-      ] : Fin 6 → Fin 6 → ℝ) i j := rfl
+      ] : Fin 6 → Fin 6 → ℝ) i j := by rfl
 
 /-- Nonlinear coupling matrix `G` in the vector form of the SIDHER model (Section 6.1). -/
 def sidherG (p : SidherParams) : Matrix (Fin 6) (Fin 5) ℝ :=
@@ -395,7 +397,7 @@ theorem sidherG_def (p : SidherParams) :
     sidherG p = Matrix.of ![
       ![-p.β, p.β, 0, 0, -p.ν], ![p.β, -p.β, 0, -p.τ, 0], ![0, 0, 0, p.τ, 0],
       ![0, 0, -p.σ + p.ξ, 0, 0], ![0, 0, -p.ξ, 0, 0], ![0, 0, p.σ, 0, p.ν]
-    ] := rfl
+    ] := by rfl
 
 @[simp, grind =]
 theorem sidherG_apply (p : SidherParams) (i : Fin 6) (j : Fin 5) :
@@ -403,7 +405,7 @@ theorem sidherG_apply (p : SidherParams) (i : Fin 6) (j : Fin 5) :
       (![
         ![-p.β, p.β, 0, 0, -p.ν], ![p.β, -p.β, 0, -p.τ, 0], ![0, 0, 0, p.τ, 0],
         ![0, 0, -p.σ + p.ξ, 0, 0], ![0, 0, -p.ξ, 0, 0], ![0, 0, p.σ, 0, p.ν]
-      ] : Fin 6 → Fin 5 → ℝ) i j := rfl
+      ] : Fin 6 → Fin 5 → ℝ) i j := by rfl
 
 /-- Selector matrix `H` extracting `(S, I, H)` from `(S, I, D, H, E, R)` (Section 6.1). -/
 def sidherH : Matrix (Fin 3) (Fin 6) ℝ :=
@@ -416,13 +418,13 @@ def sidherH : Matrix (Fin 3) (Fin 6) ℝ :=
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sidherH`. -/
 theorem sidherH_def :
     sidherH = Matrix.of
-      ![![1, 0, 0, 0, 0, 0], ![0, 1, 0, 0, 0, 0], ![0, 0, 0, 1, 0, 0]] := rfl
+      ![![1, 0, 0, 0, 0, 0], ![0, 1, 0, 0, 0, 0], ![0, 0, 0, 1, 0, 0]] := by rfl
 
 @[simp, grind =]
 theorem sidherH_apply (i : Fin 3) (j : Fin 6) :
     sidherH i j =
       (![![1, 0, 0, 0, 0, 0], ![0, 1, 0, 0, 0, 0],
-        ![0, 0, 0, 1, 0, 0]] : Fin 3 → Fin 6 → ℝ) i j := rfl
+        ![0, 0, 0, 1, 0, 0]] : Fin 3 → Fin 6 → ℝ) i j := by rfl
 
 /-- Output matrix `C` for the 10 measured SIDHER outputs `(y₁, …, y₁₀)` (Section 6.1). -/
 def sidherC (p : SidherParams) : Matrix (Fin 10) (Fin 6) ℝ :=
@@ -446,7 +448,7 @@ theorem sidherC_def (p : SidherParams) :
       ![0, 0, p.ρ, 0, 0, 0], ![0, 0, p.φ, 0, 0, 0], ![0, 0, 0, 1, 0, 0],
       ![0, 0, 0, p.σ, 0, 0], ![0, 0, 0, p.ξ, 0, 0], ![0, 0, 0, 0, 1, 0],
       ![1, 1, 0, 0, 0, 1]
-    ] := rfl
+    ] := by rfl
 
 @[simp, grind =]
 theorem sidherC_apply (p : SidherParams) (i : Fin 10) (j : Fin 6) :
@@ -456,7 +458,7 @@ theorem sidherC_apply (p : SidherParams) (i : Fin 10) (j : Fin 6) :
         ![0, 0, p.ρ, 0, 0, 0], ![0, 0, p.φ, 0, 0, 0], ![0, 0, 0, 1, 0, 0],
         ![0, 0, 0, p.σ, 0, 0], ![0, 0, 0, p.ξ, 0, 0], ![0, 0, 0, 0, 1, 0],
         ![1, 1, 0, 0, 0, 1]
-      ] : Fin 10 → Fin 6 → ℝ) i j := rfl
+      ] : Fin 10 → Fin 6 → ℝ) i j := by rfl
 
 /-- Nonlinearity `f(z, u) = (z₀ z₁, z₀ z₁ u₀, z₂ u₁, z₁ u₂, z₀ u₃)` of the SIDHER model, where
 `z = H x = (S, I, H)` and `u = (u₁, u₂, u₃, u₄)`. -/
@@ -467,29 +469,29 @@ def sidherNonlin (z : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 4
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sidherNonlin`. -/
 theorem sidherNonlin_def (z : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 4)) :
     sidherNonlin z u =
-      WithLp.toLp 2 ![z 0 * z 1, z 0 * z 1 * u 0, z 2 * u 1, z 1 * u 2, z 0 * u 3] := rfl
+      WithLp.toLp 2 ![z 0 * z 1, z 0 * z 1 * u 0, z 2 * u 1, z 1 * u 2, z 0 * u 3] := by rfl
 
 @[simp, grind =]
 theorem sidherNonlin_apply_zero (z : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 4)) :
-    sidherNonlin z u 0 = z 0 * z 1 := rfl
+    sidherNonlin z u 0 = z 0 * z 1 := by rfl
 
 @[simp, grind =]
 theorem sidherNonlin_apply_one (z : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 4)) :
-    sidherNonlin z u 1 = z 0 * z 1 * u 0 := rfl
+    sidherNonlin z u 1 = z 0 * z 1 * u 0 := by rfl
 
 @[simp, grind =]
 theorem sidherNonlin_apply_two (z : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 4)) :
-    sidherNonlin z u 2 = z 2 * u 1 := rfl
+    sidherNonlin z u 2 = z 2 * u 1 := by rfl
 
 @[simp, grind =]
 theorem sidherNonlin_apply_three (z : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 4)) :
-    sidherNonlin z u 3 = z 1 * u 2 := rfl
+    sidherNonlin z u 3 = z 1 * u 2 := by rfl
 
 @[simp, grind =]
 theorem sidherNonlin_apply_four (z : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 4)) :
-    sidherNonlin z u 4 = z 0 * u 3 := rfl
+    sidherNonlin z u 4 = z 0 * u 3 := by rfl
 
-/-- Classical trajectory predicate for the SIDHER model `(11)` with measured output `y = C x` on
+/-- Classical trajectory predicate for the SIDHER model `(14)` with measured output `y = C x` on
 `[t₀, t₁]`. -/
 def IsSidherTrajectoryOn (p : SidherParams) (u : ℝ → EuclideanSpace ℝ (Fin 4))
     (x : ℝ → EuclideanSpace ℝ (Fin 6)) (y : ℝ → EuclideanSpace ℝ (Fin 10))
@@ -499,7 +501,7 @@ def IsSidherTrajectoryOn (p : SidherParams) (u : ℝ → EuclideanSpace ℝ (Fin
     (∀ t ∈ Icc t₀ t₁, y t = (sidherC p).toEuclideanLin (x t))
 
 /-- Definitional characterization of `Papers.arxiv_2211_11258.IsSidherTrajectoryOn`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSidherTrajectoryOn_iff {p : SidherParams} {u : ℝ → EuclideanSpace ℝ (Fin 4)}
     {x : ℝ → EuclideanSpace ℝ (Fin 6)} {y : ℝ → EuclideanSpace ℝ (Fin 10)} {t₀ t₁ : ℝ} :
     IsSidherTrajectoryOn p u x y t₀ t₁ ↔
@@ -538,7 +540,7 @@ theorem sidher_vector_form_eq (p : SidherParams) (x : EuclideanSpace ℝ (Fin 6)
     simp [h0, h1, h2] <;>
     ring
 
-/-- **Equivalence between the componentwise SIDHER trajectory predicate `(11)` and the generic
+/-- **Equivalence between the componentwise SIDHER trajectory predicate `(14)` and the generic
 epidemic system `(1)`** (`Papers.arxiv_2211_11258.IsSystemTrajectoryOn`). -/
 theorem isSidherTrajectoryOn_iff_isSystemTrajectoryOn (p : SidherParams)
     (u : ℝ → EuclideanSpace ℝ (Fin 4)) (x : ℝ → EuclideanSpace ℝ (Fin 6))
@@ -551,11 +553,11 @@ theorem isSidherTrajectoryOn_iff_isSystemTrajectoryOn (p : SidherParams)
 
 end ModelAndVectorForm
 
-/-! ### 3. Conservation `(12)`, Forward Invariance, and Global Well-Posedness -/
+/-! ### 3. Conservation `(15)`, Forward Invariance, and Global Well-Posedness -/
 
 section InvarianceAndWellPosedness
 
-/-- **Total-population conservation identity `(12)`**: the coordinate sum of `sidherRHS p x u`
+/-- **Total-population conservation identity `(15)`**: the coordinate sum of `sidherRHS p x u`
 vanishes identically for all parameters, states, and controls. -/
 theorem sidherRHS_sum_eq_zero (p : SidherParams) (x : EuclideanSpace ℝ (Fin 6))
     (u : EuclideanSpace ℝ (Fin 4)) :
@@ -750,7 +752,7 @@ noncomputable def sidherBoxLipschitz (p : SidherParams) : ℝ≥0 :=
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sidherBoxLipschitz`. -/
 theorem sidherBoxLipschitz_def (p : SidherParams) :
-    sidherBoxLipschitz p = (sigmaMax (sidherA p) + 3 * sigmaMax (sidherG p)).toNNReal := rfl
+    sidherBoxLipschitz p = (sigmaMax (sidherA p) + 3 * sigmaMax (sidherG p)).toNNReal := by rfl
 
 /-- **Uniform Lipschitz bound on `ODE.boxCube (Fin 6) 0 1`**: for every control
 `u ∈ sidherControlBox`, `x ↦ sidherRHS p x u` is `sidherBoxLipschitz p`-Lipschitz on
@@ -843,7 +845,7 @@ theorem sidher_mem_massSimplex {p : SidherParams} (hp : p.IsAdmissible)
   · intro t ht
     exact absurd (ht.1.trans ht.2) (not_le_of_gt ht₁₀)
 
-/-- **Equation `(12)`**: along any SIDHER trajectory starting in
+/-- **Equation `(15)`**: along any SIDHER trajectory starting in
 `sidherStateDomain` with controls in `sidherControlBox`, total population `∑ i, x t i = 1` is
 conserved and every compartment stays in `[0, 1]`. -/
 theorem sidher_total_population_eq_one {p : SidherParams} (hp : p.IsAdmissible)
@@ -940,7 +942,7 @@ theorem sidherJacobian_def (z : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace 
       ![0, 0, u 1],
       ![0, u 2, 0],
       ![u 3, 0, 0]
-    ] := rfl
+    ] := by rfl
 
 @[simp, grind =]
 theorem sidherJacobian_apply (z : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpace ℝ (Fin 4))
@@ -952,7 +954,7 @@ theorem sidherJacobian_apply (z : EuclideanSpace ℝ (Fin 3)) (u : EuclideanSpac
         ![0, 0, u 1],
         ![0, u 2, 0],
         ![u 3, 0, 0]
-      ] : Fin 5 → Fin 3 → ℝ) i j := rfl
+      ] : Fin 5 → Fin 3 → ℝ) i j := by rfl
 
 private theorem sidherJacobian_mulVec_coords (z : EuclideanSpace ℝ (Fin 3))
     (u : EuclideanSpace ℝ (Fin 4)) (v : EuclideanSpace ℝ (Fin 3)) :
@@ -1241,6 +1243,19 @@ theorem exists_unobservable_admissible_sidherParams :
     norm_num
   exact ⟨p, hp_adm, rfl, not_isObservable_sidher_of_nu_eq_zero rfl⟩
 
+/-- Admissible sharpness witness: setting `τ := 0` and `lam := 0` in `sidherTrueParams` also
+yields an admissible SIDHER parameter set whose `(A, C)` pair fails Kalman observability. -/
+theorem exists_unobservable_admissible_sidherParams_tau_lam_zero :
+    ∃ p : SidherParams, p.IsAdmissible ∧ p.τ = 0 ∧ p.lam = 0 ∧
+      ¬ Matrix.IsObservable (sidherA p) (sidherC p) := by
+  let p : SidherParams := { sidherTrueParams with τ := 0, lam := 0 }
+  have hp_adm : p.IsAdmissible := by
+    simp only [SidherParams.isAdmissible_iff, p, sidherTrueParams, mem_Icc]
+    norm_num
+  exact ⟨p, hp_adm, rfl, rfl, fun h ↦ by
+    have hcond := (isObservable_sidher_iff p).mp h
+    exact (by simp [p] : ¬ (p.τ ≠ 0 ∨ p.lam ≠ 0)) hcond.2⟩
+
 /-- Local observability bridge for linearizations `x'(t) = (sidherA p) *ᵥ x(t)` with measured
 output `y(t) = (sidherC p) x(t)` via
 `Papers.arxiv_2211_11258.isLocallyObservable_linear_of_isObservable`. -/
@@ -1258,7 +1273,7 @@ theorem isLocallyObservable_sidher_linear {p : SidherParams}
 
 end Observability
 
-/-! ### 6. Remark 1: Controlled SIR Model in Generic Form `(1)` -/
+/-! ### 6. Remark 2.1: Controlled SIR Model in Generic Form `(1)` -/
 
 section SirEmbedding
 
@@ -1280,24 +1295,24 @@ theorem sirRHS_def (β γ : ℝ) (x : EuclideanSpace ℝ (Fin 3)) (u : Euclidean
         -β * x 0 * x 1 * (1 - u 0),
         β * x 0 * x 1 * (1 - u 0) - γ * x 1,
         γ * x 1
-      ] := rfl
+      ] := by rfl
 
 @[simp, grind =]
 theorem sirRHS_apply_zero (β γ : ℝ) (x : EuclideanSpace ℝ (Fin 3))
     (u : EuclideanSpace ℝ (Fin 1)) :
-    sirRHS β γ x u 0 = -β * x 0 * x 1 * (1 - u 0) := rfl
+    sirRHS β γ x u 0 = -β * x 0 * x 1 * (1 - u 0) := by rfl
 
 @[simp, grind =]
 theorem sirRHS_apply_one (β γ : ℝ) (x : EuclideanSpace ℝ (Fin 3))
     (u : EuclideanSpace ℝ (Fin 1)) :
-    sirRHS β γ x u 1 = β * x 0 * x 1 * (1 - u 0) - γ * x 1 := rfl
+    sirRHS β γ x u 1 = β * x 0 * x 1 * (1 - u 0) - γ * x 1 := by rfl
 
 @[simp, grind =]
 theorem sirRHS_apply_two (β γ : ℝ) (x : EuclideanSpace ℝ (Fin 3))
     (u : EuclideanSpace ℝ (Fin 1)) :
-    sirRHS β γ x u 2 = γ * x 1 := rfl
+    sirRHS β γ x u 2 = γ * x 1 := by rfl
 
-/-- Linear state matrix `A` of the controlled SIR model (Remark 1). -/
+/-- Linear state matrix `A` of the controlled SIR model (Remark 2.1). -/
 def sirA (γ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![
     ![0, 0, 0],
@@ -1307,13 +1322,13 @@ def sirA (γ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sirA`. -/
 theorem sirA_def (γ : ℝ) :
-    sirA γ = Matrix.of ![![0, 0, 0], ![0, -γ, 0], ![0, γ, 0]] := rfl
+    sirA γ = Matrix.of ![![0, 0, 0], ![0, -γ, 0], ![0, γ, 0]] := by rfl
 
 @[simp, grind =]
 theorem sirA_apply (γ : ℝ) (i j : Fin 3) :
-    sirA γ i j = (![![0, 0, 0], ![0, -γ, 0], ![0, γ, 0]] : Fin 3 → Fin 3 → ℝ) i j := rfl
+    sirA γ i j = (![![0, 0, 0], ![0, -γ, 0], ![0, γ, 0]] : Fin 3 → Fin 3 → ℝ) i j := by rfl
 
-/-- Nonlinear coupling matrix `G` of the controlled SIR model (Remark 1). -/
+/-- Nonlinear coupling matrix `G` of the controlled SIR model (Remark 2.1). -/
 def sirG (β : ℝ) : Matrix (Fin 3) (Fin 2) ℝ :=
   Matrix.of ![
     ![-β, β],
@@ -1323,13 +1338,13 @@ def sirG (β : ℝ) : Matrix (Fin 3) (Fin 2) ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sirG`. -/
 theorem sirG_def (β : ℝ) :
-    sirG β = Matrix.of ![![-β, β], ![β, -β], ![0, 0]] := rfl
+    sirG β = Matrix.of ![![-β, β], ![β, -β], ![0, 0]] := by rfl
 
 @[simp, grind =]
 theorem sirG_apply (β : ℝ) (i : Fin 3) (j : Fin 2) :
-    sirG β i j = (![![-β, β], ![β, -β], ![0, 0]] : Fin 3 → Fin 2 → ℝ) i j := rfl
+    sirG β i j = (![![-β, β], ![β, -β], ![0, 0]] : Fin 3 → Fin 2 → ℝ) i j := by rfl
 
-/-- Selector matrix `H` extracting `(S, I)` from `(S, I, R)` in the SIR model (Remark 1). -/
+/-- Selector matrix `H` extracting `(S, I)` from `(S, I, R)` in the SIR model (Remark 2.1). -/
 def sirH : Matrix (Fin 2) (Fin 3) ℝ :=
   Matrix.of ![
     ![1, 0, 0],
@@ -1338,14 +1353,14 @@ def sirH : Matrix (Fin 2) (Fin 3) ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sirH`. -/
 theorem sirH_def :
-    sirH = Matrix.of ![![1, 0, 0], ![0, 1, 0]] := rfl
+    sirH = Matrix.of ![![1, 0, 0], ![0, 1, 0]] := by rfl
 
 @[simp, grind =]
 theorem sirH_apply (i : Fin 2) (j : Fin 3) :
-    sirH i j = (![![1, 0, 0], ![0, 1, 0]] : Fin 2 → Fin 3 → ℝ) i j := rfl
+    sirH i j = (![![1, 0, 0], ![0, 1, 0]] : Fin 2 → Fin 3 → ℝ) i j := by rfl
 
 /-- Output matrix `C` observing infected and recovered compartments `(I, R)` in the SIR model
-(Remark 1). -/
+(Remark 2.1). -/
 def sirC : Matrix (Fin 2) (Fin 3) ℝ :=
   Matrix.of ![
     ![0, 1, 0],
@@ -1354,28 +1369,28 @@ def sirC : Matrix (Fin 2) (Fin 3) ℝ :=
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sirC`. -/
 theorem sirC_def :
-    sirC = Matrix.of ![![0, 1, 0], ![0, 0, 1]] := rfl
+    sirC = Matrix.of ![![0, 1, 0], ![0, 0, 1]] := by rfl
 
 @[simp, grind =]
 theorem sirC_apply (i : Fin 2) (j : Fin 3) :
-    sirC i j = (![![0, 1, 0], ![0, 0, 1]] : Fin 2 → Fin 3 → ℝ) i j := rfl
+    sirC i j = (![![0, 1, 0], ![0, 0, 1]] : Fin 2 → Fin 3 → ℝ) i j := by rfl
 
-/-- Nonlinearity `f(z, u) = (z₀ z₁, z₀ z₁ u₀)` of the controlled SIR model (Remark 1). -/
+/-- Nonlinearity `f(z, u) = (z₀ z₁, z₀ z₁ u₀)` of the controlled SIR model (Remark 2.1). -/
 def sirNonlin (z : EuclideanSpace ℝ (Fin 2)) (u : EuclideanSpace ℝ (Fin 1)) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![z 0 * z 1, z 0 * z 1 * u 0]
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.sirNonlin`. -/
 theorem sirNonlin_def (z : EuclideanSpace ℝ (Fin 2)) (u : EuclideanSpace ℝ (Fin 1)) :
-    sirNonlin z u = WithLp.toLp 2 ![z 0 * z 1, z 0 * z 1 * u 0] := rfl
+    sirNonlin z u = WithLp.toLp 2 ![z 0 * z 1, z 0 * z 1 * u 0] := by rfl
 
 @[simp, grind =]
 theorem sirNonlin_apply_zero (z : EuclideanSpace ℝ (Fin 2)) (u : EuclideanSpace ℝ (Fin 1)) :
-    sirNonlin z u 0 = z 0 * z 1 := rfl
+    sirNonlin z u 0 = z 0 * z 1 := by rfl
 
 @[simp, grind =]
 theorem sirNonlin_apply_one (z : EuclideanSpace ℝ (Fin 2)) (u : EuclideanSpace ℝ (Fin 1)) :
-    sirNonlin z u 1 = z 0 * z 1 * u 0 := rfl
+    sirNonlin z u 1 = z 0 * z 1 * u 0 := by rfl
 
 /-- Classical trajectory predicate for the controlled SIR model with output `y = sirC x` on
 `[t₀, t₁]`. -/
@@ -1387,7 +1402,7 @@ def IsSirTrajectoryOn (β γ : ℝ) (u : ℝ → EuclideanSpace ℝ (Fin 1))
     (∀ t ∈ Icc t₀ t₁, y t = sirC.toEuclideanLin (x t))
 
 /-- Definitional characterization of `Papers.arxiv_2211_11258.IsSirTrajectoryOn`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSirTrajectoryOn_iff {β γ : ℝ} {u : ℝ → EuclideanSpace ℝ (Fin 1)}
     {x : ℝ → EuclideanSpace ℝ (Fin 3)} {y : ℝ → EuclideanSpace ℝ (Fin 2)} {t₀ t₁ : ℝ} :
     IsSirTrajectoryOn β γ u x y t₀ t₁ ↔
@@ -1407,7 +1422,7 @@ private theorem sirH_toEuclideanLin_coords (x : EuclideanSpace ℝ (Fin 3)) :
   refine ⟨?_, ?_⟩ <;> simp [Matrix.toEuclideanLin, Matrix.toLpLin_apply, Matrix.mulVec,
     dotProduct, Fin.sum_univ_three]
 
-/-- **Remark 1 SIR vector-form identity**:
+/-- **Remark 2.1 SIR vector-form identity**:
 `(sirA γ) x + (sirG β) sirNonlin(sirH x, u) = sirRHS β γ x u`. -/
 theorem sir_vector_form_eq (β γ : ℝ) (x : EuclideanSpace ℝ (Fin 3))
     (u : EuclideanSpace ℝ (Fin 1)) :
@@ -1440,6 +1455,13 @@ theorem sirRHS_sum_eq_zero (β γ : ℝ) (x : EuclideanSpace ℝ (Fin 3))
   ring
 
 end SirEmbedding
+
+attribute [nolint defsWithUnderscore]
+  SidherParams.β SidherParams.γ SidherParams.ρ SidherParams.σ SidherParams.ξ
+  SidherParams.lam SidherParams.φ SidherParams.τ SidherParams.ν SidherParams.IsAdmissible
+  sidherTrueParams sidherEstParams sidherStateDomain sidherStateBox sidherControlBox sidherRHS
+  sidherA sidherG sidherH sidherC sidherNonlin IsSidherTrajectoryOn sidherBoxLipschitz
+  sidherJacobian sirRHS sirA sirG sirH sirC sirNonlin IsSirTrajectoryOn
 
 end Papers.arxiv_2211_11258
 

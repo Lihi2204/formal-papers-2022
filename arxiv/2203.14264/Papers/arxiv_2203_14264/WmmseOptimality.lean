@@ -115,8 +115,7 @@ theorem totalCovMatrix_inv_eq_sub_smul_outerProd {K : ℕ}
         have h := congrFun (congrFun hJH.eq i) j
         simpa [Matrix.conjTranspose_apply] using h.symm
       rw [hij, mul_comm]
-    rw [hrow]
-    rfl
+    rw [hrow, matVecMul_def]
   rw [hdot, hvec]
 
 /-! ### 2. Probabilistic Derivation of `userMSE` (Section III-B, Eq. (18)) -/
@@ -339,6 +338,7 @@ theorem integral_norm_combiner_receivedSignal_sub_eq_userMSE {K : ℕ}
 symbols $\mathbf{x} \sim \mathcal{CN}(\mathbf{0}, \mathbf{I}_K)$ and independent proper complex
 Gaussian additive noise vectors $\mathbf{n}_k \sim \mathcal{CN}(\mathbf{0}, \sigma^2
 \mathbf{I}_3)$ ($k = 1, \dots, K$). -/
+@[nolint defsWithUnderscore]
 noncomputable def symbolNoiseMeasure (K : ℕ) (σ : ℝ) :
     Measure ((Fin K → ℂ) × (Fin K → Fin 3 → ℂ)) :=
   (TauCeti.Probability.properComplexGaussianMeasure 0 (1 : Matrix (Fin K) (Fin K) ℂ)).prod
@@ -538,6 +538,7 @@ theorem errata_p3_planarAperture2D_counterexample :
 /-- Orthogonal 2D planar Fourier mode channels $\mathbf{G}_k(\mathbf{s}) =
 \overline{\Psi_{\mathbf{m}_k}(\mathbf{s})}\,\mathbf{I}_3$ on `(planarAperture2D 1 1,
 planarApertureMeasure 1 1)` with $\mathbf{m}_0 = (0, 0, 0)$ and $\mathbf{m}_1 = (-1, 0, 0)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def planarTwoUserGreen (k : Fin 2) (s : EuclideanSpace ℝ (Fin 3)) :
     Matrix (Fin 3) (Fin 3) ℂ :=
   star (fourierBasis3D 1 ![1, 1, 1] (![![0, 0, 0], ![-1, 0, 0]] k) s) •
@@ -553,6 +554,7 @@ theorem planarTwoUserGreen_def (k : Fin 2) (s : EuclideanSpace ℝ (Fin 3)) :
 $\bm{\theta}_k^{\mathrm{opt}}(\mathbf{s}) = \Psi_{\mathbf{m}_k}(\mathbf{s})\,\mathbf{e}_k$
 for `planarTwoUserGreen` on `(planarAperture2D 1 1, planarApertureMeasure 1 1)` with total
 power $2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def planarTwoUserOptPattern (k : Fin 2) (s : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℂ (Fin 3) :=
   fourierBasis3D 1 ![1, 1, 1] (![![0, 0, 0], ![-1, 0, 0]] k) s •
@@ -602,7 +604,6 @@ private theorem norm_alphaVec_planarTwoUserGreen_sq_le_patternPower (k : Fin 2)
       MeasureTheory.integral_sub hInt_sq (hInt_norm.const_mul (2 * m)),
       MeasureTheory.integral_const_mul, MeasureTheory.setIntegral_const, smul_eq_mul, hμS,
       patternPower_def]
-    change patternPower μ S_T (θ k) - 2 * m * m + 1 * m ^ 2 = patternPower μ S_T (θ k) - m ^ 2
     ring
   have hm_sq : m ^ 2 ≤ patternPower μ S_T (θ k) := by linarith
   have hα_eq :
@@ -708,7 +709,8 @@ theorem isPowerFeasible_and_sumRate_planarTwoUserOptPattern :
       rw [planarTwoUserGreen_def, planarTwoUserOptPattern_def, matVecMul_smul_left, matVecMul_one,
         smul_smul]
     rw [channelGainVec_def, hintegrand, integral_smul_const]
-    have hint := (hortho_set (mMode k) (hm_mem k) (mMode j) (hm_mem j))
+    have hint := (isOrthonormalModeSet_def _ _ _ _ _).mp hortho_set
+      (mMode k) (hm_mem k) (mMode j) (hm_mem j)
     change (∫ s in S_T,
         star (fourierBasis3D 1 ![1, 1, 1] (mMode k) s) *
           fourierBasis3D 1 ![1, 1, 1] (mMode j) s ∂μ) • ej = _

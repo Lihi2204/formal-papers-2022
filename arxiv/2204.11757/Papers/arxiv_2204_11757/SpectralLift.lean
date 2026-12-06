@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Brissette, Andy Huang, George
-   Slota, "Parallel coarsening of graph data with spectral guarantees", arXiv:2204.11757,
+   Slota, "Parallel coarsening of graph data with spectral guarantees", arXiv:2204.11757 (v1),
    https://arxiv.org/abs/2204.11757. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 /-!
 # Spectral Lifting, Isometric Conjugation, Weyl Perturbation, and Edge-Work Identity
 
-This module establishes the spectral linear-algebra infrastructure for `arXiv:2204.11757`
+This module establishes the spectral linear-algebra infrastructure for `arXiv:2204.11757v1`
 (`main.tex:117-120`):
 
 - **Column-orthonormal lift isometry**: `liftIsometry π` (`Qᵀ Q = 1`) and the exact matrix
@@ -369,6 +369,7 @@ variable {V Vc : Type*} [Fintype V] [Fintype Vc]
 omit [Fintype Vc] in
 /-- The column-orthonormal lift matrix `Q_π : Matrix V Vc ℝ` sending each supernode `c ∈ Vc` to
 the unit indicator vector `|fiber π c|^{-1/2} · 1_{fiber π c}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def liftIsometry (π : V → Vc) : Matrix V Vc ℝ :=
   let _ := Classical.decEq Vc
   Matrix.of fun u c ↦ if π u = c then (Real.sqrt ((fiber π c).card : ℝ))⁻¹ else 0

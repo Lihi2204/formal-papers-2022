@@ -1,0 +1,9 @@
+/paperlib/.lake/packages/TauCeti/scripts/lint-dot-notation-baseline.txt:188:TauCeti/RepresentationTheory/CharacterTable/Degree.lean	["TauCeti.Representation.character_mul_character_inv_mem_classFunction","TauCeti.Representation.finrank_mul_sum_centralCharacter_eq_card","TauCeti.Representation.finrank_dvd_card","TauCeti.FDRep.finrank_dvd_card"]
+/paperlib/.lake/packages/TauCeti/TauCeti/RepresentationTheory/CharacterTable/Table.lean:305:  simpa using (irreducibleRepresentation k i).finrank_dvd_card
+/paperlib/.lake/packages/TauCeti/TauCeti/RepresentationTheory/CharacterTable/Degree.lean:33:* `Representation.finrank_dvd_card` and `FDRep.finrank_dvd_card`: the degree of an
+/paperlib/.lake/packages/TauCeti/TauCeti/RepresentationTheory/CharacterTable/Degree.lean:80:divisibility statement `Representation.finrank_dvd_card`. -/
+/paperlib/.lake/packages/TauCeti/TauCeti/RepresentationTheory/CharacterTable/Degree.lean:118:theorem _root_.Representation.finrank_dvd_card : finrank k V ∣ Nat.card G := by
+/paperlib/.lake/packages/TauCeti/TauCeti/RepresentationTheory/CharacterTable/Degree.lean:146:theorem _root_.FDRep.finrank_dvd_card (X : FDRep k G) [_root_.Representation.IsIrreducible X.ρ] :
+/paperlib/.lake/packages/TauCeti/TauCeti/RepresentationTheory/CharacterTable/Degree.lean:148:  _root_.Representation.finrank_dvd_card X.ρ
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LocalField/TamelyRamified/Basic.lean:199:theorem IsTotallyRamified.finrank_dvd_card_residueField_sub_one [IsGalois K L]
+/paperlib/.lake/packages/TauCeti/TauCeti/NumberTheory/LocalField/Norm/Graded.lean:290:    Nat.gcd_eq_right (h.finrank_dvd_card_residueField_sub_one ht), and_self]

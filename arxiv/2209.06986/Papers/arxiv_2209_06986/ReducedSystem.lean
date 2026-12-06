@@ -13,6 +13,7 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Papers.arxiv_2209_06986.CubicPotential
+public import Papers.arxiv_2209_06986.Defs
 
 import Mathlib.Algebra.Order.Floor.Ring
 import Mathlib.Analysis.Calculus.ContDiff.Operations

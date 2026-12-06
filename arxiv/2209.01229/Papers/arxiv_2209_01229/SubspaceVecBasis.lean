@@ -55,15 +55,14 @@ example.
 Anchored to `arxiv_main.tex` (`arXiv:2209.01229v1`):
 
 - Section 4 (lines 359–361): `IsSecondOrderStationary`.
-- Section 5 (`\label{sec:implement}`, lines 400–421, `\eqref{eqn:mat_subprob}`,
-  `\eqref{eqn:b_vec_mat}`, `\eqref{eqn:vec_subprob_main}`): `matCubicSubproblemObj`,
+- Section 5 (lines 400–421, Equations (15)–(16) and (18)): `matCubicSubproblemObj`,
   `vecCubicSubproblemObj`, `matCubicSubproblemObj_eq_vecCubicSubproblemObj`,
   `isMinOn_matCubicSubproblemObj_iff`.
-- Appendix C (`\label{thm:Amat}`, Example 1, lines 1110–1205): `exists_subspaceVecBasis`,
+- Appendix C (Theorem 13, Example 1, lines 1110–1205): `exists_subspaceVecBasis`,
   `exampleSymm3BasisMatrix`, `exampleSymm3BasisMatrix_spec`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -77,6 +76,7 @@ namespace Papers.arxiv_2209_01229
 /-- Second-order $\epsilon$-stationarity of $X^* \in V$ for $F : V \to \mathbb{R}$:
 $\epsilon > 0$, $\|\nabla F(X^*)\|_F \leq \epsilon$, and
 $\langle \nabla^2 F(X^*)[H], H \rangle \geq -\sqrt{\epsilon} \|H\|_F^2$ for all $H \in V$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSecondOrderStationary {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     (F : V → ℝ) (ε : ℝ) (X_star : V) : Prop :=
   0 < ε ∧ ‖matGrad F X_star‖ ≤ ε ∧
@@ -106,6 +106,7 @@ lemma isHermitian_of_isSymm {d : ℕ} {A : Matrix (Fin d) (Fin d) ℝ}
 
 /-- Minimum eigenvalue $\lambda_{\min}(A)$ of a real symmetric $d \times d$ matrix ($d > 0$),
 extracted as the last entry of Mathlib's decreasingly sorted eigenvalue list `eigenvalues₀`. -/
+@[expose, nolint defsWithUnderscore]
 def minSymmEigenvalue {d : ℕ} [NeZero d] (A : Matrix (Fin d) (Fin d) ℝ) (hA : A.IsSymm) : ℝ :=
   (isHermitian_of_isSymm hA).eigenvalues₀
     ⟨d - 1, by simpa only [Fintype.card_fin] using Nat.sub_lt (NeZero.pos d) one_pos⟩
@@ -258,6 +259,7 @@ theorem minSymmEigenvalue_sub_le_of_norm_sub_le {d : ℕ} [NeZero d]
 
 /-- Objective function of the matrix cubic-regularized subproblem on a subspace $V$:
 $\langle G, H \rangle + \frac{1}{2}\langle \mathcal{L}(H), H \rangle + \frac{M}{6}\|H\|_F^3$. -/
+@[expose, nolint defsWithUnderscore]
 def matCubicSubproblemObj {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     (G : V) (L_op : V →ₗ[ℝ] V) (M : ℝ) (H : V) : ℝ :=
   ⟪G, H⟫_ℝ + (1 / 2) * ⟪L_op H, H⟫_ℝ + (M / 6) * ‖H‖ ^ 3
@@ -270,6 +272,7 @@ theorem matCubicSubproblemObj_def {n : ℕ} {V : Submodule ℝ (Matrix (Fin n) (
 
 /-- Objective function of the vectorized cubic-regularized subproblem on $\mathbb{R}^d$:
 $b^\top z + \frac{1}{2} z^\top A z + \frac{M}{6}\|z\|_2^3$. -/
+@[expose, nolint defsWithUnderscore]
 def vecCubicSubproblemObj {d : ℕ} (b : EuclideanSpace ℝ (Fin d))
     (A : Matrix (Fin d) (Fin d) ℝ) (M : ℝ) (z : EuclideanSpace ℝ (Fin d)) : ℝ :=
   b.ofLp ⬝ᵥ z.ofLp + (1 / 2) * (z.ofLp ⬝ᵥ (A *ᵥ z.ofLp)) + (M / 6) * ‖z‖ ^ 3
@@ -282,6 +285,7 @@ theorem vecCubicSubproblemObj_def {d : ℕ} (b : EuclideanSpace ℝ (Fin d))
 
 /-- Coordinate vector $b \in \mathbb{R}^d$ with $b_i = \langle G, E_i \rangle$ relative to an
 orthonormal basis $E$ of $V$. -/
+@[expose, nolint defsWithUnderscore]
 def basisSubproblemVec {n d : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     (E : OrthonormalBasis (Fin d) ℝ V) (G : V) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun i ↦ ⟪G, E i⟫_ℝ
@@ -293,6 +297,7 @@ theorem basisSubproblemVec_apply {n d : ℕ} {V : Submodule ℝ (Matrix (Fin n) 
 
 /-- Matrix $A \in \mathbb{R}^{d \times d}$ with $A_{ij} = \langle \mathcal{L}(E_i), E_j \rangle$
 relative to an orthonormal basis $E$ of $V$. -/
+@[expose, nolint defsWithUnderscore]
 def basisSubproblemMat {n d : ℕ} {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)}
     (E : OrthonormalBasis (Fin d) ℝ V) (L_op : V →ₗ[ℝ] V) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ ⟪L_op (E i), E j⟫_ℝ
@@ -365,6 +370,7 @@ theorem isMinOn_matCubicSubproblemObj_iff {n d : ℕ}
 
 /-- Predicate asserting that $B \in \mathbb{R}^{n^2 \times d}$ has orthonormal columns
 ($B^\top B = I_d$) and column space equal to $\mathrm{vec}(V) \subseteq \mathbb{R}^{n^2}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSubspaceVecBasis {n d : ℕ} (V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ))
     (B : Matrix (Fin n × Fin n) (Fin d) ℝ) : Prop :=
   Bᵀ * B = 1 ∧
@@ -392,6 +398,7 @@ theorem finrank_submodule_matrix_le {n : ℕ} (V : Submodule ℝ (Matrix (Fin n)
 
 /-- Given any orthonormal basis $E$ of $V$, its vectorized columns form a matrix $B$ satisfying
 `IsSubspaceVecBasis V B`. -/
+@[expose, nolint defsWithUnderscore]
 def subspaceVecBasisOfOrthonormalBasis {n d : ℕ}
     {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)} (E : OrthonormalBasis (Fin d) ℝ V) :
     Matrix (Fin n × Fin n) (Fin d) ℝ :=
@@ -443,6 +450,7 @@ theorem isSubspaceVecBasis_of_orthonormalBasis {n d : ℕ}
 
 /-- Canonical vectorized orthonormal basis matrix $B \in \mathbb{R}^{n^2 \times d}$ for
 a matrix subspace $V \subseteq \mathbb{R}^{n \times n}$ of dimension $d = \mathrm{finrank}\, V$. -/
+@[expose, nolint defsWithUnderscore]
 def subspaceVecBasis {n : ℕ} (V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)) :
     Matrix (Fin n × Fin n) (Fin (Module.finrank ℝ V)) ℝ :=
   subspaceVecBasisOfOrthonormalBasis (stdOrthonormalBasis ℝ V)
@@ -500,6 +508,7 @@ theorem IsSubspaceVecBasis.norm_sub_eq_norm_of_mulVec {n d : ℕ}
 
 /-- Orthonormal basis vectors $E_k \in V$ induced by the columns of a matrix $B$ satisfying
 `IsSubspaceVecBasis V B`. -/
+@[nolint defsWithUnderscore]
 def IsSubspaceVecBasis.orthonormalBasis {n d : ℕ}
     {V : Submodule ℝ (Matrix (Fin n) (Fin n) ℝ)} {B : Matrix (Fin n × Fin n) (Fin d) ℝ}
     (hB : IsSubspaceVecBasis V B) : OrthonormalBasis (Fin d) ℝ V := by
@@ -549,6 +558,7 @@ theorem IsSubspaceVecBasis.vec_orthonormalBasis {n d : ℕ}
 
 /-- Explicit $9 \times 6$ orthonormal basis matrix $B$ for the $6$-dimensional symmetric subspace
 $\mathcal{S}^{3 \times 3}$. -/
+@[nolint defsWithUnderscore]
 def exampleSymm3BasisMatrix : Matrix (Fin 9) (Fin 6) ℝ :=
   let s : ℝ := Real.sqrt 2 / 2
   Matrix.of ![

@@ -134,8 +134,7 @@ quadratic objective plus $\zeta \sum_{k=1}^K \|\mathbf{w}_k\|^2$.
 
 #### Source Location
 
-Section III-B.3, Eq. (26) (`CAP-MIMO-conference.tex`, lines
-387–391, ):
+Section III-B.3, Eq. (26) (`CAP-MIMO-conference.tex`, lines 387–391):
 
 $$\mathbf{w}_k^{\mathrm{opt}} = \rho_k \left(\rho_k \sum_{j=1}^K \mathbf{h}_j\mathbf{h}_j^{\mathrm{H}} + \zeta \mathbf{I}_{3N_F}\right)^{-1}\mathbf{h}_k.$$
 
@@ -208,6 +207,106 @@ Section III-B.3 (`CAP-MIMO-conference.tex`, line 379 vs. Proposition
   (`errata_modeBox_symm_finset_card_eq`, `errata_modeBox_symm_card_neq_36`, proving
   $(2\cdot 5 + 1)(2\cdot 5 + 1)(2\cdot 0 + 1) = 121 \neq \mathrm{numFourierModes}\;![5, 5, 0] = 36$).
 
+---
+
+### 5. Section III-B, Algorithm 1 (`CAP-MIMO-conference.tex`, lines 308–311): Update Order of $\bm{\rho}$ and $\bm{\psi}$
+
+#### Source Location
+
+Section III-B, Algorithm 1 (`CAP-MIMO-conference.tex`, lines 306–312):
+
+- Line 306: `Initialize ψ and θ(s);`
+- Line 308: `Update ρ by (19);`
+- Line 309: `Update ψ by (20);`
+- Line 310: `Update w by (26) and (27);`
+- Line 311: `Update θ(s) by (28);`
+
+#### Mathematical Analysis
+
+In the literal printed order of lines 308–311, updating $\bm{\rho}^{\mathrm{next}} =
+\bm{\rho}^{\mathrm{opt}}(\bm{\theta}^{\mathrm{curr}}, \bm{\psi}^{\mathrm{curr}})$ using the
+previous iteration's combiner $\bm{\psi}^{\mathrm{curr}}$, followed by $\bm{\psi}^{\mathrm{next}} =
+\bm{\psi}^{\mathrm{mmse}}(\bm{\theta}^{\mathrm{curr}})$ and updating $\bm{\theta}^{\mathrm{next}}$
+to minimize $\sum_{k=1}^K \rho_k^{\mathrm{next}} g_k(\bm{\theta})$, guarantees nondecreasing
+monotonicity of the WMMSE **surrogate** objective
+$$R_{\mathrm{sum}}'(\bm{\rho}^{\mathrm{curr}}, \bm{\psi}^{\mathrm{curr}}, \bm{\theta}^{\mathrm{curr}}) \le R_{\mathrm{sum}}'(\bm{\rho}^{\mathrm{next}}, \bm{\psi}^{\mathrm{next}}, \bm{\theta}^{\mathrm{next}}) \le R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{next}}).$$
+However, unless $\bm{\psi}^{\mathrm{curr}} = \bm{\psi}^{\mathrm{mmse}}(\bm{\theta}^{\mathrm{curr}})$,
+single-step monotonicity of the original **sum-rate** $R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{curr}})
+\le R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{next}})$ can fail in this printed order because
+$R_{\mathrm{sum}}'(\bm{\rho}^{\mathrm{next}}, \bm{\psi}^{\mathrm{next}},
+\bm{\theta}^{\mathrm{curr}})$ need not dominate $R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{curr}})$.
+Swapping lines 308 and 309 to update $\bm{\psi}^{\mathrm{next}} =
+\bm{\psi}^{\mathrm{mmse}}(\bm{\theta}^{\mathrm{curr}})$ **before** $\bm{\rho}^{\mathrm{next}} =
+\bm{\rho}^{\mathrm{opt}}(\bm{\theta}^{\mathrm{curr}}, \bm{\psi}^{\mathrm{next}})$ (the standard
+WMMSE order) yields exact equality $R_{\mathrm{sum}}'(\bm{\rho}^{\mathrm{next}},
+\bm{\psi}^{\mathrm{next}}, \bm{\theta}^{\mathrm{curr}}) = R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{curr}})$
+and guarantees single-step sum-rate monotonicity
+$R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{curr}}) \le R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{next}})$.
+
+#### Lean 4 Formalization
+
+- **Modules**: `Papers.arxiv_2203_14264.PatternDesign` and
+  `Papers.arxiv_2203_14264.LagrangeMultiplier`
+- **Literal printed order**:
+  - `wmmseObjective_le_of_printed_alternating_step` (`PatternDesign`): Proves WMMSE surrogate
+    monotonicity $R_{\mathrm{sum}}'(\bm{\rho}^{\mathrm{curr}}, \bm{\psi}^{\mathrm{curr}},
+    \bm{\theta}^{\mathrm{curr}}) \le R_{\mathrm{sum}}'(\bm{\rho}^{\mathrm{next}},
+    \bm{\psi}^{\mathrm{next}}, \bm{\theta}^{\mathrm{next}}) \le
+    R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{next}})$ under the printed $\bm{\rho}$-before-$\bm{\psi}$
+    order.
+  - `errata_alg1_printed_order_sumRate_decrease_counterexample` (`LagrangeMultiplier`): On the
+    genuine 2D planar Lebesgue aperture `(planarAperture2D 1 1, planarApertureMeasure 1 1)` with
+    $K = 2$, $N_F = 2$ (`N = ![1, 0, 0]`), $\sigma = 1$, $P_{\mathrm{T}} = 1/2$, initial
+    power-feasible pattern $\bm{\theta}^{\mathrm{curr}}$, and initial combiner
+    $\bm{\psi}^{\mathrm{curr}} = ((-2 + 2\mathrm{i})\mathbf{e}_0, 0)$, proves that updating
+    $\bm{\rho}$ before $\bm{\psi}$ and solving the exact KKT problem $\mathcal{P}_5$ ($\zeta^{\mathrm{opt}}
+    = 3/7$) yields a power-feasible iterate $\bm{\theta}^{\mathrm{next}}$ with strictly smaller
+    sum-rate $R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{next}}) = \log_2(1924/625) < \log_2 4 =
+    R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{curr}})$.
+- **Amended standard WMMSE order ($\bm{\psi}$ before $\bm{\rho}$)**:
+  - `sumRate_le_of_alternating_step`, `sumRate_le_reconstructOptPattern_of_kkt` (`PatternDesign`),
+    and `exists_algorithm1_kkt_step_planarAperture2D` (`LagrangeMultiplier`): Prove single-step
+    sum-rate monotonicity $R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{curr}}) \le
+    R_{\mathrm{sum}}(\bm{\theta}^{\mathrm{next}})$ and construct a concrete multi-user
+    continuous-aperture witness.
+
+---
+
+### 6. Section II-B Eq. (8b) and Section III-B.3 Eq. (27): Technical Totalization Guards (`MemLp 2` and $\zeta > 0$)
+
+#### Source Location
+
+- Section II-B, Eq. (8b) (`CAP-MIMO-conference.tex`, line 221):
+  $$\sum_{k=1}^K \int_{\mathcal{S}_{\mathrm{T}}} \|\bm{\theta}_k(\mathbf{s})\|^2\,\mathrm{d}\mathbf{s} \le P_{\mathrm{T}}.$$
+- Section III-B.3, Eq. (27) (`CAP-MIMO-conference.tex`, line 394):
+  $$\zeta^{\mathrm{opt}} = \min \left\{\zeta \ge 0 : \sum_{k=1}^K \|\mathbf{w}_k\|^2 \le P_{\mathrm{T}}\right\}.$$
+
+#### Mathematical Analysis & Lean 4 Formalization
+
+1. **$L^2$ square-integrability guard in `IsPowerFeasible` (`Papers.arxiv_2203_14264.SystemModel`)**:
+   In Lean/Mathlib, the Bochner integral is totalized to `0` on non-integrable functions. A naive
+   formalization of Eq. (8b) without a square-integrability requirement would spuriously accept
+   arbitrary non-$L^2$ functions whose physical transmit power is undefined or infinite.
+   `IsPowerFeasible μ S_T P_T θ` therefore enforces both `∀ k, MemLp (θ k) 2 (μ.restrict S_T)` and
+   `totalTransmitPower μ S_T θ ≤ P_T`, which holds automatically for all continuous patterns on
+   compact apertures (`isPowerFeasible_of_isCompact_continuousOn`) and all Fourier-reconstructed
+   patterns (`memLp_two_reconstructOptPattern`).
+2. **Strict positivity guard $\zeta > 0$ in `feasibleMultiplierSet` (`Papers.arxiv_2203_14264.LagrangeMultiplier`)**:
+   In Eq. (26), the optimal Fourier vector inverts $\mathbf{H}_{\mathrm{qcqp}}(\zeta) =
+   \sum_{j=1}^K \rho_j \mathbf{h}_j\mathbf{h}_j^{\mathrm{H}} + \zeta \mathbf{I}_{3N_F}$. Whenever
+   $\mathbf{H}_{\mathrm{qcqp}}(0)$ is singular—including every underdetermined configuration $K <
+   3N_F$, such as Section IV-A ($K = 8 < 3 \cdot 36 = 108$)—Mathlib's totalized `Matrix.inv`
+   evaluates $\mathbf{H}_{\mathrm{qcqp}}(0)^{-1} = \mathbf{0}$, which would falsely place $\zeta =
+   0$ in $\{\zeta \ge 0 \mid \sum_{k=1}^K \|\mathbf{w}_k^{\mathrm{opt}}(\zeta)\|^2 \le P_{\mathrm{T}}\}$
+   and collapse its infimum to `0` (`zero_mem_nonneg_totalized_multiplierSet_of_not_isUnit`).
+   Restricting `feasibleMultiplierSet` to $\zeta > 0$ guarantees positive-definite invertibility
+   across the entire feasibility set (`isUnit_wmmseQcqpMatrix_of_mem_feasibleMultiplierSet`), while
+   still yielding `optLagrangeMultiplier = 0` in the unconstrained regime
+   (`optLagrangeMultiplier_eq_zero_of_forall_pos_le`) and coinciding identically with the $\zeta \ge
+   0$ infimum whenever $\mathbf{H}_{\mathrm{qcqp}}(0)$ is invertible
+   (`optLagrangeMultiplier_eq_sInf_nonneg_of_isUnit`).
+
+
 ## Source & Attribution
 
 - **Title**: *Pattern-Division Multiplexing for Continuous-Aperture MIMO*
@@ -260,8 +359,8 @@ experimental plots outside formal theorem statements.)
      $\sigma \neq 0$), `userSINR`, `userRate_eq_logb_one_add_userSINR`, `sumRate`,
      `sumRate_le_interferenceFreeSumRate`, `patternPower`, `totalTransmitPower`, $L^2$-guarded
      power feasibility `IsPowerFeasible` (`∀ k, MemLp (θ k) 2 (μ.restrict S_T)` and
-     `totalTransmitPower μ S_T θ ≤ P_T`), `IsOriginalSumRateOptimal`, and aperture geometries
-     `apertureBox3D` and `planarAperture2D`.
+     `totalTransmitPower μ S_T θ ≤ P_T`; see `## Formalization Notes` Item 6),
+     `IsOriginalSumRateOptimal`, and aperture geometries `apertureBox3D` and `planarAperture2D`.
 
 2. **Section III-A — Pattern-Division Multiplexing and Continuous $L^2$ Aperture Fourier Theory**
    (`Papers.arxiv_2203_14264.FourierExpansion`, `Papers.arxiv_2203_14264.ApertureFourier`):
@@ -330,13 +429,19 @@ experimental plots outside formal theorem statements.)
      `## Formalization Notes` Item 3).
    - **Guarded Lagrange multiplier search and Algorithm 1 monotonicity (Eqs. (27)–(28), Algorithm
      1)**: Strictly positive feasibility set `feasibleMultiplierSet` ($\zeta > 0$, avoiding
-     singular-matrix zero inversion at $\zeta = 0$ when $K < 3N_F$), `optLagrangeMultiplier`,
-     $O(\zeta^{-2})$ decay `qcqpTotalPower_optWmmseFourierVec_le`, antitonicity and strict
-     antitonicity (`qcqpTotalPower_optWmmseFourierVec_strictAntiOn`), continuity on $(0, \infty)$
-     (`continuousOn_optWmmseFourierVec`, `continuousOn_qcqpTotalPower_optWmmseFourierVec`),
-     IVT KKT root existence and uniqueness (`exists_pos_kkt_multiplier_of_lt_power`),
-     `reconstructOptPattern`, `sumRate_le_of_alternating_step`,
-     `sumRate_le_reconstructOptPattern_of_kkt`, and `exists_algorithm1_kkt_step_planarAperture2D`.
+     singular-matrix zero inversion at $\zeta = 0$ when $K < 3N_F$ via
+     `zero_mem_nonneg_totalized_multiplierSet_of_not_isUnit` and agreeing with the $\zeta \ge 0$
+     infimum whenever `wmmseQcqpMatrix N ρ H 0` is invertible via
+     `optLagrangeMultiplier_eq_sInf_nonneg_of_isUnit`; see `## Formalization Notes` Item 6),
+     `optLagrangeMultiplier`, $O(\zeta^{-2})$ decay `qcqpTotalPower_optWmmseFourierVec_le`,
+     antitonicity and strict antitonicity (`qcqpTotalPower_optWmmseFourierVec_strictAntiOn`),
+     continuity on $(0, \infty)$ (`continuousOn_optWmmseFourierVec`,
+     `continuousOn_qcqpTotalPower_optWmmseFourierVec`), IVT KKT root existence and uniqueness
+     (`exists_pos_kkt_multiplier_of_lt_power`), `reconstructOptPattern`,
+     `wmmseObjective_le_of_printed_alternating_step`,
+     `errata_alg1_printed_order_sumRate_decrease_counterexample`,
+     `sumRate_le_of_alternating_step`, `sumRate_le_reconstructOptPattern_of_kkt`, and
+     `exists_algorithm1_kkt_step_planarAperture2D` (see `## Formalization Notes` Item 5).
    - **Continuous benchmark and Section IV-A simulation setup**: Continuous $K = 2$-user,
      $N_F = 2$-mode witness (`exists_multiUser_multiMode_capMimo_witness`), exact Section IV-A
      $K = 8$-receiver, $N_F = 36$-mode setup on `planarAperture2D 0.5 0.5` with
@@ -351,15 +456,14 @@ experimental plots outside formal theorem statements.)
 
 | Module | Paper Section(s) (`CAP-MIMO-conference.tex`) | Description |
 |:--- |:--- |:--- |
-| `Papers.arxiv_2203_14264.SystemModel` | Section II (, Eqs. (1)–(8)), Section IV-A (Eq. (29)) | 3D matrix/vector algebra, rank-1 Sylvester determinant identity, free-space dyadic Green tensor, signal decomposition, covariance $\mathbf{J}_k$, sum-rate capacity, $L^2$-guarded power constraint, and 2D/3D apertures |
-| `Papers.arxiv_2203_14264.DyadicGreen` | Section II-A (, Eq. (3)) | $C^2$ Fréchet spatial Hessian identity, closed-form dyadic Green formula, continuity off-aperture, $L^2$ and `IntegrableOn` regularity on compact apertures |
-| `Papers.arxiv_2203_14264.FourierExpansion` | Section III-A (, Lemma 1, Proposition 1, Eqs. (9)–(16)) | 1D Fourier basis, Parseval identity, boundary periodicity analysis, 3D Fourier basis, symmetric mode boxes ($N_F = (N_x+1)(N_y+1)(N_z+1)$), finite truncation, tail bounds, and convergence |
+| `Papers.arxiv_2203_14264.SystemModel` | Section II (Eqs. (1)–(8)), Section IV-A (Eq. (29)) | 3D matrix/vector algebra, rank-1 Sylvester determinant identity, free-space dyadic Green tensor, signal decomposition, covariance $\mathbf{J}_k$, sum-rate capacity, $L^2$-guarded power constraint, and 2D/3D apertures |
+| `Papers.arxiv_2203_14264.DyadicGreen` | Section II-A (Eq. (3)) | $C^2$ Fréchet spatial Hessian identity, closed-form dyadic Green formula, continuity off-aperture, $L^2$ and `IntegrableOn` regularity on compact apertures |
+| `Papers.arxiv_2203_14264.FourierExpansion` | Section III-A (Lemma 1, Proposition 1, Eqs. (9)–(16)) | 1D Fourier basis, Parseval identity, boundary periodicity analysis, 3D Fourier basis, symmetric mode boxes ($N_F = (N_x+1)(N_y+1)(N_z+1)$), finite truncation, tail bounds, and convergence |
 | `Papers.arxiv_2203_14264.ApertureFourier` | Section III-A (Corollaries 1–2, Eqs. (11)–(15)), Section IV-A | 2D Lebesgue surface measure `planarApertureMeasure`, `UnitAddTorus` $L^2$ orthonormality, Corollary 1 & Corollary 2 on `apertureBox3D` and `planarAperture2D`, and off-plane `freeSpaceGreen` $L^2$ Fourier series |
-| `Papers.arxiv_2203_14264.WmmseEquivalence` | Section III-B (, Lemma 2, Subsections III-B.1–III-B.3, Eqs. (17)–(22)) | Detection MSE, WMMSE surrogate $R_{\mathrm{sum}}'$, weight/combiner updates, $\mathcal{P}_o \leftrightarrow \mathcal{P}_1$ equivalence, and continuous pattern subproblem $\mathcal{P}_3$ |
-| `Papers.arxiv_2203_14264.WmmseOptimality` | Section III-B (, Eqs. (17)–(21)) | `PaperLib.LinearAlgebra.Matrix.Woodbury` inverse of $\mathbf{C}_k$, probabilistic MSE derivation on `TauCeti.Probability.properComplexGaussianMeasure`, continuous $\mathcal{P}_3$ refutation, and `planarAperture2D` global optimality witnesses |
-| `Papers.arxiv_2203_14264.PatternDesign` | Section III-B.3 (, , Eqs. (23)–(26), (28)), Algorithm 1 | Discrete $\mathcal{P}_4$ and vectorized $\mathcal{P}_5$ QCQP equivalence, Lagrangian completing-the-square, KKT optimality, Eq. (26) discrepancy analysis, `reconstructOptPattern`, and Algorithm 1 sum-rate monotonicity |
-| `Papers.arxiv_2203_14264.LagrangeMultiplier` | Section III-B.3 (Eqs. (26)–(27)), Algorithm 1 | Guarded ($\zeta > 0$) Lagrange multiplier feasibility set, $O(\zeta^{-2})$ decay, antitonicity, continuity, IVT KKT root existence/uniqueness, constrained Eq. (26) counterexample, and continuous Algorithm 1 step witness |
+| `Papers.arxiv_2203_14264.WmmseEquivalence` | Section III-B (Lemma 2, Subsections III-B.1–III-B.3, Eqs. (17)–(22)) | Detection MSE, WMMSE surrogate $R_{\mathrm{sum}}'$, weight/combiner updates, $\mathcal{P}_o \leftrightarrow \mathcal{P}_1$ equivalence, and continuous pattern subproblem $\mathcal{P}_3$ |
+| `Papers.arxiv_2203_14264.WmmseOptimality` | Section III-B (Eqs. (17)–(21)) | `PaperLib.LinearAlgebra.Matrix.Woodbury` inverse of $\mathbf{C}_k$, probabilistic MSE derivation on `TauCeti.Probability.properComplexGaussianMeasure`, continuous $\mathcal{P}_3$ refutation, and `planarAperture2D` global optimality witnesses |
+| `Papers.arxiv_2203_14264.PatternDesign` | Section III-B.3 (Eqs. (23)–(26), (28)), Algorithm 1 | Discrete $\mathcal{P}_4$ and vectorized $\mathcal{P}_5$ QCQP equivalence, Lagrangian completing-the-square, KKT optimality, Eq. (26) discrepancy analysis, `reconstructOptPattern`, and Algorithm 1 sum-rate/surrogate monotonicity |
+| `Papers.arxiv_2203_14264.LagrangeMultiplier` | Section III-B.3 (Eqs. (26)–(27)), Algorithm 1 | Guarded ($\zeta > 0$) Lagrange multiplier feasibility set, $O(\zeta^{-2})$ decay, antitonicity, continuity, IVT KKT root existence/uniqueness, constrained Eq. (26) counterexample, Algorithm 1 printed-order counterexample, and continuous step witness |
 | `Papers.arxiv_2203_14264.Benchmarks` | Section IV, Section IV-A | Continuous $K = 2$-user, $N_F = 2$-mode CAP-MIMO witness, Section IV-A 8-receiver $N_F = 36$ free-space model on `planarAperture2D 0.5 0.5`, and mode-index notation comparison |
-| `Papers.arxiv_2203_14264` | All sections | Umbrella module re-exporting all nine submodules |
 
 ---

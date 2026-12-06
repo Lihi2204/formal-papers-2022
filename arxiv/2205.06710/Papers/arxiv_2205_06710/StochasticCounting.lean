@@ -324,6 +324,183 @@ theorem pathwise_count_system
     exact_mod_cast hnSB_combined
   exact ⟨hm_split, hnSA_split, hbelow_bound, habove_bound, hnSB_bound⟩
 
+/-- Grid-free deterministic Finset counting system over `m` iterations, splitting progress steps
+at `τ * t_bar < T k` and step-size recovery at `T k ≤ t_bar` under `t_bar ≤ t_max` alone. -/
+theorem pathwise_count_system_gridfree
+    {τ t_bar t_max t_0 : ℝ} (hτ0 : 0 < τ) (hτ1 : τ < 1) (ht_bar : 0 < t_bar)
+    (ht_bar_le_max : t_bar ≤ t_max)
+    {T : ℕ → ℝ} {I S : ℕ → Prop} [DecidablePred I] [DecidablePred S] {m : ℕ}
+    (hT0 : T 0 = t_0)
+    (hT_pos : ∀ k < m, 0 < T k)
+    (hT_succ : ∀ k < m, T (k + 1) = if S k then min t_max (τ⁻¹ * T k) else τ * T k)
+    (h_ii_imp : ∀ k < m, T k ≤ t_bar → I k → S k) :
+    (((Finset.range m).filter (fun k ↦ T k ≤ t_bar)).card : ℝ) +
+      (((Finset.range m).filter (fun k ↦ t_bar < T k)).card : ℝ) = (m : ℝ) ∧
+    (((Finset.range m).filter (fun k ↦ I k ∧ S k ∧ τ * t_bar < T k)).card : ℝ) =
+      (((Finset.range m).filter (fun k ↦ I k ∧ S k ∧ τ * t_bar < T k ∧ T k ≤ t_bar)).card : ℝ) +
+        (((Finset.range m).filter (fun k ↦ I k ∧ S k ∧ t_bar < T k)).card : ℝ) ∧
+    (((Finset.range m).filter (fun k ↦ T k ≤ t_bar)).card : ℝ) ≤
+      (((Finset.range m).filter (fun k ↦ I k ∧ S k ∧ τ * t_bar < T k ∧ T k ≤ t_bar)).card : ℝ) +
+        (max 0 (-stepLevel τ t_bar t_0) : ℝ) +
+        2 * (((Finset.range m).filter (fun k ↦ T k ≤ t_bar ∧ ¬ I k)).card : ℝ) ∧
+    (((Finset.range m).filter (fun k ↦ t_bar < T k)).card : ℝ) ≤
+      (max 0 (stepLevel τ t_bar t_0) : ℝ) +
+        2 * (((Finset.range m).filter (fun k ↦ I k ∧ S k ∧ t_bar < T k)).card : ℝ) +
+        2 * (((Finset.range m).filter (fun k ↦ t_bar < T k ∧ ¬ I k)).card : ℝ) +
+        (((Finset.range m).filter (fun k ↦ T k ≤ t_bar)).card : ℝ) ∧
+    (((Finset.range m).filter (fun k ↦ S k ∧ ¬ (I k ∧ τ * t_bar < T k))).card : ℝ) ≤
+      (max 0 (-stepLevel τ t_bar t_0) : ℝ) +
+        (((Finset.range m).filter (fun k ↦ T k ≤ t_bar ∧ ¬ I k)).card : ℝ) +
+        (((Finset.range m).filter (fun k ↦ t_bar < T k ∧ ¬ I k)).card : ℝ) := by
+  classical
+  have ht_max_pos : 0 < t_max := lt_of_lt_of_le ht_bar ht_bar_le_max
+  have htele_max :=
+    telescoping_max_stepLevel_of_pos hτ0 hτ1 ht_bar ht_max_pos hT_pos hT_succ
+  have htele_min :=
+    telescoping_min_stepLevel_gridfree hτ0 hτ1 ht_bar ht_bar_le_max hT_pos hT_succ
+  rw [hT0] at htele_max htele_min
+  have h_le_iff : ∀ P : Prop, [Decidable P] → ∀ Q : Prop, [Decidable Q] →
+      (P ↔ Q) → (if P then (1 : ℤ) else 0) = (if Q then (1 : ℤ) else 0) := by
+    intro P _ Q _ hiff
+    by_cases hP : P
+    · simp [hP, hiff.mp hP]
+    · have hnQ : ¬ Q := fun hQ ↦ hP (hiff.mpr hQ)
+      simp [hP, hnQ]
+  have hbool : ∀ k < m,
+      ((if I k ∧ S k ∧ τ * t_bar < T k then (1 : ℤ) else 0) =
+        (if I k ∧ S k ∧ τ * t_bar < T k ∧ T k ≤ t_bar then (1 : ℤ) else 0) +
+          (if I k ∧ S k ∧ t_bar < T k then (1 : ℤ) else 0)) ∧
+      ((if T k ≤ t_bar then (1 : ℤ) else 0) ≤
+        (if I k ∧ S k ∧ τ * t_bar < T k ∧ T k ≤ t_bar then (1 : ℤ) else 0) +
+          (if S k ∧ T k ≤ τ * t_bar then (1 : ℤ) else 0) -
+          (if ¬ S k ∧ T k ≤ t_bar then (1 : ℤ) else 0) +
+          2 * (if T k ≤ t_bar ∧ ¬ I k then (1 : ℤ) else 0)) ∧
+      ((if t_bar < T k then (1 : ℤ) else 0) + (if S k then (1 : ℤ) else 0) ≤
+        2 * (if I k ∧ S k ∧ t_bar < T k then (1 : ℤ) else 0) +
+          2 * (if t_bar < T k ∧ ¬ I k then (1 : ℤ) else 0) +
+          (if T k ≤ t_bar then (1 : ℤ) else 0) +
+          (if ¬ S k ∧ t_bar < T k then (1 : ℤ) else 0)) ∧
+      ((if S k ∧ ¬ (I k ∧ τ * t_bar < T k) then (1 : ℤ) else 0) ≤
+        (if S k ∧ T k ≤ τ * t_bar then (1 : ℤ) else 0) -
+          (if ¬ S k ∧ T k ≤ t_bar then (1 : ℤ) else 0) +
+          (if T k ≤ t_bar ∧ ¬ I k then (1 : ℤ) else 0) +
+          (if t_bar < T k ∧ ¬ I k then (1 : ℤ) else 0)) := by
+    intro k hkm
+    have hb := bool_count_bound (I k) (S k) (T k ≤ τ * t_bar) (τ * t_bar < T k ∧ T k ≤ t_bar)
+      (fun hle hIk ↦ h_ii_imp k hkm
+        (hle.elim (fun h ↦ h.trans (mul_le_of_le_one_left ht_bar.le hτ1.le)) (fun h ↦ h.2)) hIk)
+      (fun h ↦ not_lt_of_ge h.1 h.2.1)
+    have hτt_le : τ * t_bar ≤ t_bar := mul_le_of_le_one_left ht_bar.le hτ1.le
+    rw [h_le_iff (T k ≤ t_bar) (T k ≤ τ * t_bar ∨ (τ * t_bar < T k ∧ T k ≤ t_bar))
+        ⟨fun h ↦ by
+          rcases le_or_gt (T k) (τ * t_bar) with h1 | h2
+          · exact Or.inl h1
+          · exact Or.inr ⟨h2, h⟩,
+         fun h ↦ h.elim (fun h1 ↦ h1.trans hτt_le) (fun h2 ↦ h2.2)⟩,
+      h_le_iff (t_bar < T k) (¬ (T k ≤ τ * t_bar) ∧ ¬ (τ * t_bar < T k ∧ T k ≤ t_bar))
+        ⟨fun h ↦ ⟨not_le.mpr (hτt_le.trans_lt h), fun h2 ↦ not_lt_of_ge h2.2 h⟩,
+         fun h ↦ lt_of_not_ge fun hle ↦ h.2 ⟨not_le.mp h.1, hle⟩⟩,
+      h_le_iff (I k ∧ S k ∧ τ * t_bar < T k) (I k ∧ S k ∧ ¬ (T k ≤ τ * t_bar))
+        (by simp [not_le]),
+      h_le_iff (I k ∧ S k ∧ t_bar < T k)
+        (I k ∧ S k ∧ ¬ (T k ≤ τ * t_bar) ∧ ¬ (τ * t_bar < T k ∧ T k ≤ t_bar))
+        ⟨fun h ↦ ⟨h.1, h.2.1, not_le.mpr (hτt_le.trans_lt h.2.2),
+            fun h2 ↦ not_lt_of_ge h2.2 h.2.2⟩,
+         fun h ↦ ⟨h.1, h.2.1, lt_of_not_ge fun hle ↦ h.2.2.2 ⟨not_le.mp h.2.2.1, hle⟩⟩⟩,
+      h_le_iff (¬ S k ∧ T k ≤ t_bar)
+        (¬ S k ∧ (T k ≤ τ * t_bar ∨ (τ * t_bar < T k ∧ T k ≤ t_bar)))
+        ⟨fun h ↦ ⟨h.1, by
+          rcases le_or_gt (T k) (τ * t_bar) with h1 | h2
+          · exact Or.inl h1
+          · exact Or.inr ⟨h2, h.2⟩⟩,
+         fun h ↦ ⟨h.1, h.2.elim (fun h1 ↦ h1.trans hτt_le) (fun h2 ↦ h2.2)⟩⟩,
+      h_le_iff (T k ≤ t_bar ∧ ¬ I k)
+        ((T k ≤ τ * t_bar ∨ (τ * t_bar < T k ∧ T k ≤ t_bar)) ∧ ¬ I k)
+        ⟨fun h ↦ ⟨by
+          rcases le_or_gt (T k) (τ * t_bar) with h1 | h2
+          · exact Or.inl h1
+          · exact Or.inr ⟨h2, h.1⟩, h.2⟩,
+         fun h ↦ ⟨h.1.elim (fun h1 ↦ h1.trans hτt_le) (fun h2 ↦ h2.2), h.2⟩⟩,
+      h_le_iff (t_bar < T k ∧ ¬ I k)
+        ((¬ (T k ≤ τ * t_bar) ∧ ¬ (τ * t_bar < T k ∧ T k ≤ t_bar)) ∧ ¬ I k)
+        ⟨fun h ↦ ⟨⟨not_le.mpr (hτt_le.trans_lt h.1), fun h2 ↦ not_lt_of_ge h2.2 h.1⟩, h.2⟩,
+         fun h ↦ ⟨lt_of_not_ge fun hle ↦ h.1.2 ⟨not_le.mp h.1.1, hle⟩, h.2⟩⟩,
+      h_le_iff (¬ S k ∧ t_bar < T k)
+        (¬ S k ∧ ¬ (T k ≤ τ * t_bar) ∧ ¬ (τ * t_bar < T k ∧ T k ≤ t_bar))
+        ⟨fun h ↦ ⟨h.1, not_le.mpr (hτt_le.trans_lt h.2), fun h2 ↦ not_lt_of_ge h2.2 h.2⟩,
+         fun h ↦ ⟨h.1, lt_of_not_ge fun hle ↦ h.2.2 ⟨not_le.mp h.2.1, hle⟩⟩⟩,
+      h_le_iff (S k ∧ ¬ (I k ∧ τ * t_bar < T k)) (S k ∧ ¬ (I k ∧ ¬ (T k ≤ τ * t_bar)))
+        (by simp [not_le])]
+    exact hb
+  have hm_split : (((Finset.range m).filter (fun k ↦ T k ≤ t_bar)).card : ℝ) +
+      (((Finset.range m).filter (fun k ↦ t_bar < T k)).card : ℝ) = (m : ℝ) := by
+    have hsum : ∑ k ∈ Finset.range m,
+        ((if T k ≤ t_bar then (1 : ℤ) else 0) + (if t_bar < T k then (1 : ℤ) else 0)) =
+        ∑ _ ∈ Finset.range m, (1 : ℤ) := by
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      by_cases hle : T k ≤ t_bar
+      · simp [hle, not_lt.mpr hle]
+      · simp [hle, lt_of_not_ge hle]
+    rw [Finset.sum_add_distrib, Finset.sum_boole, Finset.sum_boole, Finset.sum_const,
+      Finset.card_range, nsmul_eq_mul, mul_one] at hsum
+    exact_mod_cast hsum
+  have hnSA_split : (((Finset.range m).filter (fun k ↦ I k ∧ S k ∧ τ * t_bar < T k)).card : ℝ) =
+      (((Finset.range m).filter (fun k ↦ I k ∧ S k ∧ τ * t_bar < T k ∧ T k ≤ t_bar)).card : ℝ) +
+        (((Finset.range m).filter (fun k ↦ I k ∧ S k ∧ t_bar < T k)).card : ℝ) := by
+    simp only [← Finset.sum_boole, ← Finset.sum_add_distrib]
+    exact_mod_cast Finset.sum_congr rfl fun k hk ↦ (hbool k (Finset.mem_range.mp hk)).1
+  have hbelow_int : (((Finset.range m).filter (fun k ↦ T k ≤ t_bar)).card : ℤ) ≤
+      (((Finset.range m).filter (fun k ↦ I k ∧ S k ∧ τ * t_bar < T k ∧ T k ≤ t_bar)).card : ℤ) +
+        (((Finset.range m).filter (fun k ↦ S k ∧ T k ≤ τ * t_bar)).card : ℤ) -
+        (((Finset.range m).filter (fun k ↦ ¬ S k ∧ T k ≤ t_bar)).card : ℤ) +
+        2 * (((Finset.range m).filter (fun k ↦ T k ≤ t_bar ∧ ¬ I k)).card : ℤ) := by
+    simp only [← Finset.sum_boole, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib,
+      Finset.mul_sum]
+    exact Finset.sum_le_sum fun k hk ↦ (hbool k (Finset.mem_range.mp hk)).2.1
+  have hbelow_bound : (((Finset.range m).filter (fun k ↦ T k ≤ t_bar)).card : ℝ) ≤
+      (((Finset.range m).filter (fun k ↦ I k ∧ S k ∧ τ * t_bar < T k ∧ T k ≤ t_bar)).card : ℝ) +
+        (max 0 (-stepLevel τ t_bar t_0) : ℝ) +
+        2 * (((Finset.range m).filter (fun k ↦ T k ≤ t_bar ∧ ¬ I k)).card : ℝ) := by
+    exact_mod_cast show (((Finset.range m).filter (fun k ↦ T k ≤ t_bar)).card : ℤ) ≤
+        (((Finset.range m).filter (fun k ↦ I k ∧ S k ∧ τ * t_bar < T k ∧ T k ≤ t_bar)).card : ℤ) +
+          max 0 (-stepLevel τ t_bar t_0) +
+          2 * (((Finset.range m).filter (fun k ↦ T k ≤ t_bar ∧ ¬ I k)).card : ℤ) by linarith
+  have habove_int : (((Finset.range m).filter (fun k ↦ t_bar < T k)).card : ℤ) +
+      (((Finset.range m).filter (fun k ↦ S k)).card : ℤ) ≤
+      2 * (((Finset.range m).filter (fun k ↦ I k ∧ S k ∧ t_bar < T k)).card : ℤ) +
+        2 * (((Finset.range m).filter (fun k ↦ t_bar < T k ∧ ¬ I k)).card : ℤ) +
+        (((Finset.range m).filter (fun k ↦ T k ≤ t_bar)).card : ℤ) +
+        (((Finset.range m).filter (fun k ↦ ¬ S k ∧ t_bar < T k)).card : ℤ) := by
+    simp only [← Finset.sum_boole, ← Finset.sum_add_distrib, Finset.mul_sum]
+    exact Finset.sum_le_sum fun k hk ↦ (hbool k (Finset.mem_range.mp hk)).2.2.1
+  have habove_bound : (((Finset.range m).filter (fun k ↦ t_bar < T k)).card : ℝ) ≤
+      (max 0 (stepLevel τ t_bar t_0) : ℝ) +
+        2 * (((Finset.range m).filter (fun k ↦ I k ∧ S k ∧ t_bar < T k)).card : ℝ) +
+        2 * (((Finset.range m).filter (fun k ↦ t_bar < T k ∧ ¬ I k)).card : ℝ) +
+        (((Finset.range m).filter (fun k ↦ T k ≤ t_bar)).card : ℝ) := by
+    exact_mod_cast show (((Finset.range m).filter (fun k ↦ t_bar < T k)).card : ℤ) ≤
+        max 0 (stepLevel τ t_bar t_0) +
+          2 * (((Finset.range m).filter (fun k ↦ I k ∧ S k ∧ t_bar < T k)).card : ℤ) +
+          2 * (((Finset.range m).filter (fun k ↦ t_bar < T k ∧ ¬ I k)).card : ℤ) +
+          (((Finset.range m).filter (fun k ↦ T k ≤ t_bar)).card : ℤ) by linarith
+  have hnSB_int : (((Finset.range m).filter (fun k ↦ S k ∧ ¬ (I k ∧ τ * t_bar < T k))).card : ℤ) ≤
+      (((Finset.range m).filter (fun k ↦ S k ∧ T k ≤ τ * t_bar)).card : ℤ) -
+        (((Finset.range m).filter (fun k ↦ ¬ S k ∧ T k ≤ t_bar)).card : ℤ) +
+        (((Finset.range m).filter (fun k ↦ T k ≤ t_bar ∧ ¬ I k)).card : ℤ) +
+        (((Finset.range m).filter (fun k ↦ t_bar < T k ∧ ¬ I k)).card : ℤ) := by
+    simp only [← Finset.sum_boole, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    exact Finset.sum_le_sum fun k hk ↦ (hbool k (Finset.mem_range.mp hk)).2.2.2
+  have hnSB_bound : (((Finset.range m).filter (fun k ↦ S k ∧ ¬ (I k ∧ τ * t_bar < T k))).card : ℝ) ≤
+      (max 0 (-stepLevel τ t_bar t_0) : ℝ) +
+        (((Finset.range m).filter (fun k ↦ T k ≤ t_bar ∧ ¬ I k)).card : ℝ) +
+        (((Finset.range m).filter (fun k ↦ t_bar < T k ∧ ¬ I k)).card : ℝ) := by
+    exact_mod_cast show
+        (((Finset.range m).filter (fun k ↦ S k ∧ ¬ (I k ∧ τ * t_bar < T k))).card : ℤ) ≤
+          max 0 (-stepLevel τ t_bar t_0) +
+            (((Finset.range m).filter (fun k ↦ T k ≤ t_bar ∧ ¬ I k)).card : ℤ) +
+            (((Finset.range m).filter (fun k ↦ t_bar < T k ∧ ¬ I k)).card : ℤ) by linarith
+  exact ⟨hm_split, hnSA_split, hbelow_bound, habove_bound, hnSB_bound⟩
+
 /-- Pure real-scalar linear combination solving the Berahas–Cao–Scheinberg expectation system. -/
 theorem expectation_linear_algebra
     {mE aE bE saE saEqE saGtE sbE u0 d0 B htb δ γ : ℝ}

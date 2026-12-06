@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,26 +53,24 @@ policy KL divergence and policy parameters.
 
 ## Source correspondence
 
-`Tabular_Matrix.tex` (`\eqref{equ:new_NPG_1}`,
-`\eqref{equ:new_NPG_2}`, `\eqref{eq:policy_evol_MWU}`,
-`\eqref{eq:MWU_L_m}`) and
-`Appendix.tex` (`\label{subsec:MWU_app}`, `\eqref{eq:KL_UB}`, `\eqref{eq:MWU_L}`).
+`Tabular_Matrix.tex` (Eqs. (3.1), (3.2), (3.3), and (3.4)) and
+`Appendix.tex` (Section B.1, Eqs. (B.10) and (B.12)).
 
 ## Formalization Notes
 
-* In `Appendix.tex` (Section `\label{subsec:MWU_app}`), the regularized game operator is written
+* In `Appendix.tex` (Section B.1), the regularized game operator is written
   as $Mz + \tau \nabla \mathcal{H}(z)$ even though `Formulation.tex` defines Shannon entropy
   $\mathcal{H}(p) = -\sum_a p(a) \log p(a)$; the monotone regularized operator uses
   $\nabla(-\mathcal{H})(p) = \mathbf{1} + \log p$ (`negEntropyGrad`), which makes
-  `\label{lemma:MWU_a}`, and `\label{thm:Policy_conv_MWU}` hold cleanly.
-* In `Appendix.tex` (proof of `\label{thm:Para_conv_MWU}`), the step
+  Lemma B.2 and Theorem B.5 hold cleanly.
+* In `Appendix.tex` (proof of Theorem B.6), the step
   $\|Q (h^\star - h_{\nu_t})\|_2^2 \le \|Q\|_\infty^2 \|h^\star - h_{\nu_t}\|_1^2$ omits a
   dimension factor in $\ell^2$. We formalize the sharp repaired $\ell^2$ convergence theorems
   (replacing $\|Q\|_\infty^2$ with $\|Q\|_F^2$ and with $\max(|A|, |B|) \|Q\|_\infty^2$) as well
   as the exact dimension-free $\ell^\infty$ parameter convergence theorem.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology ProbabilityTheory InformationTheory GameTheory
 open scoped BigOperators Matrix Matrix.Norms.Elementwise
@@ -84,22 +82,22 @@ namespace Papers.arxiv_2210_12812
 section ModifiedNPG
 variable {A B : Type*} [Fintype A] [Fintype B]
 
-/-- One step of the modified symmetric NPG update (`Tabular_Matrix.tex` eqs.
-`\eqref{equ:new_NPG_1}`–`\eqref{equ:new_NPG_2}`):
+/-- One step of the modified symmetric NPG update (`Tabular_Matrix.tex`,
+Eqs. (3.1)–(3.2)):
 `θ_{t+1} = (1 - η τ) θ_t - η Q h_{ν_t}`, `ν_{t+1} = (1 - η τ) ν_t + η Qᵀ g_{θ_t}`. -/
-noncomputable def regNPGStep (Q : Matrix A B ℝ) (τ η : ℝ)
+@[expose] noncomputable def regNPGStep (Q : Matrix A B ℝ) (τ η : ℝ)
     (θν : (A → ℝ) × (B → ℝ)) : (A → ℝ) × (B → ℝ) :=
   ((1 - η * τ) • θν.1 - η • (Q *ᵥ softmax θν.2),
    (1 - η * τ) • θν.2 + η • (Qᵀ *ᵥ softmax θν.1))
 
 /-- Iterate sequence `(θ_t, ν_t)` of modified symmetric NPG initialized at `(θ₀, ν₀)`. -/
-noncomputable def regNPGSeq (Q : Matrix A B ℝ) (τ η : ℝ)
+@[expose] noncomputable def regNPGSeq (Q : Matrix A B ℝ) (τ η : ℝ)
     (θ₀ : A → ℝ) (ν₀ : B → ℝ) : ℕ → (A → ℝ) × (B → ℝ)
   | 0 => (θ₀, ν₀)
   | t + 1 => regNPGStep Q τ η (regNPGSeq Q τ η θ₀ ν₀ t)
 
 /-- Softmax policy pair `z_t = (g_{θ_t}, h_{ν_t})` induced by `regNPGSeq`. -/
-noncomputable def regNPGPolicy (Q : Matrix A B ℝ) (τ η : ℝ)
+@[expose] noncomputable def regNPGPolicy (Q : Matrix A B ℝ) (τ η : ℝ)
     (θ₀ : A → ℝ) (ν₀ : B → ℝ) (t : ℕ) : (A → ℝ) × (B → ℝ) :=
   (softmax (regNPGSeq Q τ η θ₀ ν₀ t).1, softmax (regNPGSeq Q τ η θ₀ ν₀ t).2)
 
@@ -150,7 +148,7 @@ private lemma softmax_affine_mwu {X : Type*} [Fintype X] [Nonempty X]
   rw [mul_div_mul_left _ _ (Real.exp_ne_zero _), softmax_apply]
 
 /-- Policy-space equivalence of modified NPG to regularized MWU for player 1
-(`Tabular_Matrix.tex` eq. `\eqref{eq:policy_evol_MWU}`):
+(`Tabular_Matrix.tex`, Eq. (3.3), lines 32–36):
 `g_{t+1}(a) = g_t(a)^{1 - η τ} exp(-η (Q h_t)_a) / Z`. -/
 theorem regNPGPolicy_succ_fst_eq_mwu [Nonempty A] (Q : Matrix A B ℝ) (τ η : ℝ)
     (θ₀ : A → ℝ) (ν₀ : B → ℝ) (t : ℕ) (a : A) :
@@ -167,7 +165,7 @@ theorem regNPGPolicy_succ_fst_eq_mwu [Nonempty A] (Q : Matrix A B ℝ) (τ η : 
   simpa only [regNPGPolicy_fst, heq, Pi.smul_apply, smul_eq_mul] using h
 
 /-- Policy-space equivalence of modified NPG to regularized MWU for player 2
-(`Tabular_Matrix.tex` eq. `\eqref{eq:policy_evol_MWU}`):
+(`Tabular_Matrix.tex`, Eq. (3.3), lines 32–36):
 `h_{t+1}(b) = h_t(b)^{1 - η τ} exp(η (Qᵀ g_t)_b) / Z`. -/
 theorem regNPGPolicy_succ_snd_eq_mwu [Nonempty B] (Q : Matrix A B ℝ) (τ η : ℝ)
     (θ₀ : A → ℝ) (ν₀ : B → ℝ) (t : ℕ) (b : B) :
@@ -180,12 +178,12 @@ theorem regNPGPolicy_succ_snd_eq_mwu [Nonempty B] (Q : Matrix A B ℝ) (τ η : 
     smul_eq_mul] using softmax_affine_mwu (1 - η * τ) (regNPGSeq Q τ η θ₀ ν₀ t).2
       (η • (Qᵀ *ᵥ (regNPGPolicy Q τ η θ₀ ν₀ t).1)) b
 
-/-- Equilibrium parameter `θ⋆ = -Q h⋆ / τ` (`Tabular_Matrix.tex` `\label{thm:con_MWU}`). -/
-noncomputable def regNPGStarTheta (Q : Matrix A B ℝ) (τ : ℝ) : A → ℝ :=
+/-- Equilibrium parameter `θ⋆ = -Q h⋆ / τ` (`Tabular_Matrix.tex`, Theorem 3.2). -/
+@[expose] noncomputable def regNPGStarTheta (Q : Matrix A B ℝ) (τ : ℝ) : A → ℝ :=
   fun a ↦ -(Q *ᵥ (entrRegMatrixSaddle Q τ).2) a / τ
 
-/-- Equilibrium parameter `ν⋆ = Qᵀ g⋆ / τ` (`Tabular_Matrix.tex` `\label{thm:con_MWU}`). -/
-noncomputable def regNPGStarNu (Q : Matrix A B ℝ) (τ : ℝ) : B → ℝ :=
+/-- Equilibrium parameter `ν⋆ = Qᵀ g⋆ / τ` (`Tabular_Matrix.tex`, Theorem 3.2). -/
+@[expose] noncomputable def regNPGStarNu (Q : Matrix A B ℝ) (τ : ℝ) : B → ℝ :=
   fun b ↦ (Qᵀ *ᵥ (entrRegMatrixSaddle Q τ).1) b / τ
 
 /-- `softmax (regNPGStarTheta Q τ) = g⋆` for `τ > 0`. -/
@@ -262,13 +260,13 @@ section MirrorDescentLemmas
 variable {A B : Type*} [Fintype A] [Fintype B]
 
 /-- Joint inner product `⟨u₁, v₁⟩ + ⟨u₂, v₂⟩` on `(A → ℝ) × (B → ℝ)`. -/
-def pairInner (u v : (A → ℝ) × (B → ℝ)) : ℝ := vecInner u.1 v.1 + vecInner u.2 v.2
+@[expose] def pairInner (u v : (A → ℝ) × (B → ℝ)) : ℝ := vecInner u.1 v.1 + vecInner u.2 v.2
 
 /-- Squared joint Euclidean norm `‖u.1‖₂² + ‖u.2‖₂²` on `(A → ℝ) × (B → ℝ)`. -/
-def pairL2NormSq (u : (A → ℝ) × (B → ℝ)) : ℝ := l2NormSq u.1 + l2NormSq u.2
+@[expose] def pairL2NormSq (u : (A → ℝ) × (B → ℝ)) : ℝ := l2NormSq u.1 + l2NormSq u.2
 
 /-- Joint Euclidean norm `√(‖u.1‖₂² + ‖u.2‖₂²)` on `(A → ℝ) × (B → ℝ)`. -/
-noncomputable def pairL2Norm (u : (A → ℝ) × (B → ℝ)) : ℝ := Real.sqrt (pairL2NormSq u)
+@[expose] noncomputable def pairL2Norm (u : (A → ℝ) × (B → ℝ)) : ℝ := Real.sqrt (pairL2NormSq u)
 
 /-- `pairL2NormSq u` is nonnegative. -/
 theorem pairL2NormSq_nonneg (u : (A → ℝ) × (B → ℝ)) : 0 ≤ pairL2NormSq u :=
@@ -327,13 +325,13 @@ theorem pairL2NormSq_sub_le_two_mul_pairKL {z₁ z₂ : (A → ℝ) × (B → �
   simp only [pairL2NormSq, Prod.fst_sub, Prod.snd_sub, pairKL_def]; linarith
 
 /-- Gradient of negative Shannon entropy `∇(-H)(p) = 1 + log p` on the positive orthant. -/
-noncomputable def negEntropyGrad (p : A → ℝ) : A → ℝ := fun a ↦ 1 + Real.log (p a)
+@[expose] noncomputable def negEntropyGrad (p : A → ℝ) : A → ℝ := fun a ↦ 1 + Real.log (p a)
 
 /-- Regularized zero-sum matrix-game monotone operator
 `F_τ(g, h) = (Q h + τ (1 + log g), -Qᵀ g + τ (1 + log h))`
-(`Appendix.tex` Section `\label{subsec:MWU_app}`, with the true negative-entropy gradient
+(`Appendix.tex`, Section B.1, with the true negative-entropy gradient
 `∇(-H)(p) = 1 + log p`). -/
-noncomputable def regGameOperator (Q : Matrix A B ℝ) (τ : ℝ)
+@[expose] noncomputable def regGameOperator (Q : Matrix A B ℝ) (τ : ℝ)
     (z : (A → ℝ) × (B → ℝ)) : (A → ℝ) × (B → ℝ) :=
   (Q *ᵥ z.2 + τ • negEntropyGrad z.1, -(Qᵀ *ᵥ z.1) + τ • negEntropyGrad z.2)
 
@@ -368,8 +366,8 @@ private lemma mirror_descent_one_player {X : Type*} [Fintype X] [Nonempty X]
   simp only [← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun x _ ↦ by ring
 
-/-- Exact three-point Mirror Descent identity for regularized MWU/NPG (`Appendix.tex`
-`\label{lemma:MWU_a}`). -/
+/-- Exact three-point Mirror Descent identity for regularized MWU/NPG (`Appendix.tex`,
+Lemma B.2). -/
 theorem lemma_MWU_a_eq [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ) (τ η : ℝ)
     (θ₀ : A → ℝ) (ν₀ : B → ℝ) (t : ℕ) {z : (A → ℝ) × (B → ℝ)}
     (hz1 : IsProbDist z.1) (hz2 : IsProbDist z.2) :
@@ -387,8 +385,8 @@ theorem lemma_MWU_a_eq [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ) (τ η : �
     Prod.snd_sub, pairKL_def] at h1 h2 ⊢
   linarith
 
-/-- **Lemma `lemma:MWU_a`**: Mirror Descent three-point inequality for regularized MWU/NPG
-(`Appendix.tex` `\label{lemma:MWU_a}`). -/
+/-- **Lemma B.2**: Mirror Descent three-point inequality for regularized MWU/NPG
+(`Appendix.tex`, Lemma B.2). -/
 theorem lemma_MWU_a [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ) (τ η : ℝ)
     (θ₀ : A → ℝ) (ν₀ : B → ℝ) (t : ℕ) {z : (A → ℝ) × (B → ℝ)}
     (hz1 : IsProbDist z.1) (hz2 : IsProbDist z.2) :
@@ -516,7 +514,7 @@ theorem pairInner_regGameOperator_saddle_eq_zero [Nonempty A] [Nonempty B]
     rw [hconst]; exact vecInner_const_sub_eq_zero _ hhS hz2
   simp only [pairInner, regGameOperator, Prod.fst_sub, Prod.snd_sub, h1, h2, add_zero]
 
-/-- Exact symmetrized-KL identity for `Appendix.tex` `\label{lemma:MWU_b}`:
+/-- Exact symmetrized-KL identity for `Appendix.tex`, Lemma B.3:
 `η ⟨F_τ(z), z⋆ - z⟩ = -η τ (KL(z ‖ z⋆) + KL(z⋆ ‖ z))`. -/
 theorem lemma_MWU_b_eq [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ)
     {τ : ℝ} (hτ : 0 < τ) (η : ℝ) {z : (A → ℝ) × (B → ℝ)}
@@ -537,8 +535,8 @@ theorem lemma_MWU_b_eq [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ)
     simp only [pairInner, Prod.fst_sub, Prod.snd_sub, vecInner_sub_left, vecInner_sub_right]; ring
   rw [hrew, hzero, zero_sub, hmon]; ring
 
-/-- **Lemma `lemma:MWU_b`**: `η ⟨F_τ(z), z⋆ - z⟩ ≤ -η τ (KL(z ‖ z⋆) + KL(z⋆ ‖ z))`
-(`Appendix.tex` `\label{lemma:MWU_b}`). -/
+/-- **Lemma B.3**: `η ⟨F_τ(z), z⋆ - z⟩ ≤ -η τ (KL(z ‖ z⋆) + KL(z⋆ ‖ z))`
+(`Appendix.tex`, Lemma B.3). -/
 theorem lemma_MWU_b [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ)
     {τ : ℝ} (hτ : 0 < τ) (η : ℝ) {z : (A → ℝ) × (B → ℝ)}
     (hz1 : IsProbDist z.1) (hz2 : IsProbDist z.2)
@@ -555,7 +553,7 @@ section BoundarySeparationAndSmoothness
 variable {A B : Type*} [Fintype A] [Fintype B]
 
 /-- Interior sub-simplex `Δ_δ = {p ∈ Δ | ∀ a, δ ≤ p a}` bounded away from the boundary by `δ`. -/
-def subSimplex (δ : ℝ) : Set (A → ℝ) := {p : A → ℝ | IsProbDist p ∧ ∀ a : A, δ ≤ p a}
+@[expose] def subSimplex (δ : ℝ) : Set (A → ℝ) := {p : A → ℝ | IsProbDist p ∧ ∀ a : A, δ ≤ p a}
 
 private lemma matrix_transpose_norm_eq (Q : Matrix A B ℝ) : ‖Qᵀ‖ = ‖Q‖ := by
   apply le_antisymm
@@ -638,7 +636,7 @@ private lemma softmax_ge_exp_neg_two_mul_norm [Nonempty A] {θ : A → ℝ} {R :
     _ ≤ Real.exp (θ a) / ∑ b : A, Real.exp (θ b) :=
         div_le_div_of_nonneg_left (Real.exp_pos _).le hden_pos hden_le
 
-/-- One-step KL upper bound for player 1 (`Appendix.tex`, proof of `\label{lemma:MWU_c}`). -/
+/-- One-step KL upper bound for player 1 (`Appendix.tex`, proof of Lemma B.4). -/
 theorem regNPG_kl_one_step_fst [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ)
     {τ η : ℝ} (hτ : 0 < τ) (hη0 : 0 ≤ η) (hητ : η * τ ≤ 1)
     (θ₀ : A → ℝ) (ν₀ : B → ℝ) (t : ℕ) :
@@ -707,7 +705,7 @@ theorem regNPG_kl_one_step_fst [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ)
       _ = 2 * ‖Q‖ := by ring
   nlinarith [mul_nonneg (sub_nonneg.mpr hητ) hkl_nn, mul_nonneg hη0 hτ.le]
 
-/-- Uniform KL upper bound (`Appendix.tex` eq. `\eqref{eq:KL_UB}`):
+/-- Uniform KL upper bound (`Appendix.tex`, Eq. (B.10)):
 `KL(g⋆ ‖ g_t) ≤ 2 log |A| + 2 ‖Q‖_∞ / τ + KL(g⋆ ‖ g_0)` for all `t`. -/
 theorem regNPG_kl_uniform_bound_fst [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ)
     {τ η : ℝ} (hτ : 0 < τ) (hη0 : 0 ≤ η) (hητ : η * τ ≤ 1)
@@ -735,7 +733,7 @@ theorem regNPG_kl_uniform_bound_fst [Nonempty A] [Nonempty B] (Q : Matrix A B �
     have h1 := mul_le_mul_of_nonneg_left ih (sub_nonneg.mpr hητ)
     nlinarith [mul_nonneg (mul_nonneg hη0 hτ.le) hkl0_nn]
 
-/-- KL-based coordinatewise lower bound (`Appendix.tex`, proof of `\label{lemma:MWU_c}`). -/
+/-- KL-based coordinatewise lower bound (`Appendix.tex`, proof of Lemma B.4). -/
 theorem regNPG_coord_ge_kl_bound_fst [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ)
     {τ η gMin : ℝ} (hτ : 0 < τ) (hη0 : 0 ≤ η) (hητ : η * τ ≤ 1)
     (hgMin_pos : 0 < gMin) (hgMin : ∀ a : A, gMin ≤ (entrRegMatrixSaddle Q τ).1 a)
@@ -772,7 +770,7 @@ theorem regNPG_coord_ge_kl_bound_fst [Nonempty A] [Nonempty B] (Q : Matrix A B �
     _ = g_t a := Real.exp_log (hgt_pos a)
 
 /-- Explicit `η`-independent uniform boundary margin `δ > 0` for regularized MWU/NPG iterates. -/
-noncomputable def regNPGDelta (Q : Matrix A B ℝ) (τ : ℝ) (θ₀ : A → ℝ) (ν₀ : B → ℝ) : ℝ :=
+@[expose] noncomputable def regNPGDelta (Q : Matrix A B ℝ) (τ : ℝ) (θ₀ : A → ℝ) (ν₀ : B → ℝ) : ℝ :=
   min (Real.exp (-2 * max ‖θ₀‖ (‖Q‖ / τ)) / (2 * (Fintype.card A : ℝ)))
     (Real.exp (-2 * max ‖ν₀‖ (‖Q‖ / τ)) / (2 * (Fintype.card B : ℝ)))
 
@@ -840,7 +838,7 @@ theorem lemma_MWU_c_main [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ) {τ : �
 
 /-- Smoothness (Lipschitz continuity) predicate for `regGameOperator Q τ` on
 `subSimplex δ × subSimplex δ` with respect to the joint Euclidean norm (`eq:MWU_L`). -/
-def IsRegGameOperatorLip (Q : Matrix A B ℝ) (τ δ L : ℝ) : Prop :=
+@[expose] def IsRegGameOperatorLip (Q : Matrix A B ℝ) (τ δ L : ℝ) : Prop :=
   ∀ z₁ z₂ : (A → ℝ) × (B → ℝ),
     z₁.1 ∈ subSimplex δ → z₁.2 ∈ subSimplex δ →
     z₂.1 ∈ subSimplex δ → z₂.2 ∈ subSimplex δ →
@@ -877,7 +875,7 @@ private lemma l2NormSq_negEntropyGrad_sub_le {X : Type*} [Fintype X] {τ δ : �
   convert hmul using 1; ring
 
 /-- Explicit Lipschitz constant `L = ‖Q‖_F + τ / δ` for `regGameOperator Q τ` on
-`subSimplex δ × subSimplex δ` (`Appendix.tex` eq. `\eqref{eq:MWU_L}`). -/
+`subSimplex δ × subSimplex δ` (`Appendix.tex`, Eq. (B.12)). -/
 theorem isRegGameOperatorLip_frob_add_div (Q : Matrix A B ℝ) {τ δ : ℝ}
     (hτ : 0 < τ) (hδ : 0 < δ) :
     IsRegGameOperatorLip Q τ δ (matrixFrobNorm Q + τ / δ) := by
@@ -948,8 +946,7 @@ private lemma two_mul_le_log_one_add_sub_log_one_sub {t : ℝ} (ht0 : 0 ≤ t) (
 
 /-- Any Lipschitz constant `L` of `regGameOperator Q τ` on `subSimplex δ × subSimplex δ` satisfies
 `2 * τ ≤ L` whenever `|A| ≥ 2`, `0 < δ < |A|⁻¹`, and `δ ≤ |B|⁻¹`. In particular, `0 < η ≤ τ / L²`
-automatically entails `η * τ ≤ 1 / 4 < 1 / 2 < 1` (`Appendix.tex` proof of
-`\label{thm:Policy_conv_MWU}`). -/
+automatically entails `η * τ ≤ 1 / 4 < 1 / 2 < 1` (`Appendix.tex`, proof of Theorem B.5). -/
 theorem two_mul_tau_le_of_isRegGameOperatorLip [Nontrivial A] [Nonempty B]
     (Q : Matrix A B ℝ) {τ δ L : ℝ} (hτ : 0 < τ) (hδ0 : 0 < δ)
     (hδA : δ < (Fintype.card A : ℝ)⁻¹) (hδB : δ ≤ (Fintype.card B : ℝ)⁻¹)
@@ -1075,7 +1072,7 @@ private lemma pairL2NormSq_sub_comm (u v : (A → ℝ) × (B → ℝ)) :
   congr 1 <;> exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- Core one-step KL contraction of regularized MWU/NPG given a smoothness constant `L ≥ 2 τ` on
-`subSimplex (regNPGDelta Q τ θ₀ ν₀)` (`Appendix.tex` proof of `\label{thm:Policy_conv_MWU}`). -/
+`subSimplex (regNPGDelta Q τ θ₀ ν₀)` (`Appendix.tex`, proof of Theorem B.5). -/
 theorem thm_Policy_conv_MWU_of_lip_ge [Nonempty A] [Nonempty B] (Q : Matrix A B ℝ)
     {τ L η : ℝ} (hτ : 0 < τ) (hL_ge : 2 * τ ≤ L)
     (θ₀ : A → ℝ) (ν₀ : B → ℝ)
@@ -1173,7 +1170,7 @@ theorem thm_Policy_conv_MWU_of_lip_ge [Nonempty A] [Nonempty B] (Q : Matrix A B 
 /-- **Theorem `thm:Policy_conv_MWU`**: for a nontrivial matrix game (`|A| ≥ 2`) and any smoothness
 constant `L` of `regGameOperator Q τ` on `subSimplex (regNPGDelta Q τ θ₀ ν₀)`, regularized MWU /
 modified NPG with `0 < η ≤ τ / L²` contracts KL divergence linearly at rate `1 - η τ / 2`
-(`Appendix.tex` `\label{thm:Policy_conv_MWU}`). -/
+(`Appendix.tex`, Theorem B.5). -/
 theorem thm_Policy_conv_MWU [Nontrivial A] [Nonempty B] (Q : Matrix A B ℝ)
     {τ L η : ℝ} (hτ : 0 < τ) (θ₀ : A → ℝ) (ν₀ : B → ℝ)
     (hL : IsRegGameOperatorLip Q τ (regNPGDelta Q τ θ₀ ν₀) L)
@@ -1224,7 +1221,7 @@ variable {A B : Type*} [Fintype A] [Fintype B]
 
 /-- Lyapunov perturbation constant `(1 + (1 - η τ)² / (η τ)) * (2 η² K KL₀)` appearing in the
 last-iterate parameter convergence theorems (`thm:Para_conv_MWU`, `thm:con_MWU`). -/
-noncomputable def mwuLyapConst (τ η K kl₀ : ℝ) : ℝ :=
+@[expose] noncomputable def mwuLyapConst (τ η K kl₀ : ℝ) : ℝ :=
   (1 + (1 - η * τ) ^ 2 / (η * τ)) * (2 * η ^ 2 * K * kl₀)
 
 /-- `mwuLyapConst` is nonnegative whenever `η, τ > 0` and `K, kl₀ ≥ 0`. -/

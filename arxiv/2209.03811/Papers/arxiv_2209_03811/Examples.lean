@@ -10,13 +10,15 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.FirstOrder.ConvexGradient
+public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Independence.InfinitePi
-public import Papers.arxiv_2209_03811.Convergence
-public import Papers.arxiv_2209_03811.Existence
+public import Papers.arxiv_2209_03811.Lyapunov
 public import TauCeti.Analysis.SpecialFunctions.Sigmoid
 
+import PaperLib.Optimization.FirstOrder.ConvexGradient
 import PaperLib.Optimization.FirstOrder.StrongSmooth
+import Papers.arxiv_2209_03811.Convergence
+import Papers.arxiv_2209_03811.Existence
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -28,46 +30,45 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Convolution
 /-!
 # Examples and Concrete DSGD-GD Stochastic Witness (`arXiv:2209.03811v1`)
 
-Formalization of `Example 1` (strategic binary logistic classification with linear user utility,
-`\label{example1}`, `\eqref{eq:log_loss}`, `\eqref{eq:perf_quad}`), the multi-agent Gaussian mean
-estimation model from Section 4 (`L631--633`), a full filtered `DSGD-GD` stochastic trajectory
-builder on `Measure.infinitePi`, and a concrete non-degenerate joint intended-domain witness
-satisfying both `dsgdGd_convergence` (`Theorem 1`) and `dsgdGd_convergence_harmonic` under
-standard Lean axioms, from Qiang Li, Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent Performative
-Prediction with Greedy Deployment and Consensus Seeking Agents* (`arXiv:2209.03811v1`, 2022-09-08).
+Formalization of `Example 1` (`main.tex:259-277`, Eq. (2) at `main.tex:261`, Eq. (3) at
+`main.tex:268`), the multi-agent Gaussian mean estimation model from Section 4 (`main.tex:631-633`),
+a full filtered `DSGD-GD` stochastic trajectory builder on `Measure.infinitePi`, and a concrete
+non-degenerate joint intended-domain witness satisfying both `dsgdGd_convergence` (`Theorem 1`)
+and `dsgdGd_convergence_harmonic` under standard Lean axioms, from Qiang Li, Chung-Yiu Yau, and
+Hoi-To Wai, *Multi-agent Performative Prediction with Greedy Deployment and Consensus Seeking
+Agents* (`arXiv:2209.03811v1`, 2022-09-08).
 
 ## Main declarations
 
-* `Example 1` (strategic logistic classification): `Papers.«arxiv-2209.03811».strategicLogLoss`,
-  `Papers.«arxiv-2209.03811».strategicLogGrad`,
-  `Papers.«arxiv-2209.03811».hasFDerivAt_strategicLogLoss`,
-  `Papers.«arxiv-2209.03811».strongConvexOn_strategicLogLoss`,
-  `Papers.«arxiv-2209.03811».norm_strategicLogGrad_sub_le`,
-  `Papers.«arxiv-2209.03811».linearUtility`, `Papers.«arxiv-2209.03811».linearUtility_sub_eq`,
-  `Papers.«arxiv-2209.03811».isMaxOn_linearUtility_iff`,
-  `Papers.«arxiv-2209.03811».strategicClassifyDist`,
-  `Papers.«arxiv-2209.03811».isEpsilonSensitive_strategicClassifyDist`,
-  `Papers.«arxiv-2209.03811».isAgentSensitive_strategicClassifyDist`.
+* `Example 1` (strategic logistic classification): `Papers.arxiv_2209_03811.strategicLogLoss`,
+  `Papers.arxiv_2209_03811.strategicLogGrad`,
+  `Papers.arxiv_2209_03811.hasFDerivAt_strategicLogLoss`,
+  `Papers.arxiv_2209_03811.strongConvexOn_strategicLogLoss`,
+  `Papers.arxiv_2209_03811.norm_strategicLogGrad_sub_le`,
+  `Papers.arxiv_2209_03811.linearUtility`, `Papers.arxiv_2209_03811.linearUtility_sub_eq`,
+  `Papers.arxiv_2209_03811.isMaxOn_linearUtility_iff`,
+  `Papers.arxiv_2209_03811.strategicClassifyDist`,
+  `Papers.arxiv_2209_03811.isEpsilonSensitive_strategicClassifyDist`,
+  `Papers.arxiv_2209_03811.isAgentSensitive_strategicClassifyDist`.
 * Multi-agent Gaussian mean estimation & trajectory builder:
-  `Papers.«arxiv-2209.03811».gaussianMeanLoss`, `Papers.«arxiv-2209.03811».gaussianMeanGrad`,
-  `Papers.«arxiv-2209.03811».gaussianMeanDist`,
-  `Papers.«arxiv-2209.03811».gaussianMean_assumptions`,
-  `Papers.«arxiv-2209.03811».gaussianMean_fixedPt_iff`,
-  `Papers.«arxiv-2209.03811».gaussianMean_not_exists_fixedPt`,
-  `Papers.«arxiv-2209.03811».gaussianMeanMeasure`,
-  `Papers.«arxiv-2209.03811».gaussianNoiseFiltration`,
-  `Papers.«arxiv-2209.03811».gaussianMeanTheta`, `Papers.«arxiv-2209.03811».gaussianMeanSample`,
-  `Papers.«arxiv-2209.03811».isDsgdGdTrajectory_gaussianMean`.
+  `Papers.arxiv_2209_03811.gaussianMeanLoss`, `Papers.arxiv_2209_03811.gaussianMeanGrad`,
+  `Papers.arxiv_2209_03811.gaussianMeanDist`,
+  `Papers.arxiv_2209_03811.gaussianMean_assumptions`,
+  `Papers.arxiv_2209_03811.gaussianMean_fixedPt_iff`,
+  `Papers.arxiv_2209_03811.gaussianMean_not_exists_fixedPt`,
+  `Papers.arxiv_2209_03811.gaussianMeanMeasure`,
+  `Papers.arxiv_2209_03811.gaussianNoiseFiltration`,
+  `Papers.arxiv_2209_03811.gaussianMeanTheta`, `Papers.arxiv_2209_03811.gaussianMeanSample`,
+  `Papers.arxiv_2209_03811.isDsgdGdTrajectory_gaussianMean`.
 * Concrete joint intended-domain witness:
-  `Papers.«arxiv-2209.03811».exists_nontrivial_dsgdGd_convergence_witness`.
+  `Papers.arxiv_2209_03811.exists_nontrivial_dsgdGd_convergence_witness`.
 
 ## Source correspondence
 
-* Section 2 (`\label{example1}`, `\eqref{eq:log_loss}`, `\eqref{eq:perf_quad}`) and Section 4
-  (`L631--633`).
+* Section 2 (`main.tex:259-277`, `Example 1`) and Section 4 (`main.tex:631-633`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function Matrix MeasureTheory Metric ProbabilityTheory Set
 open scoped ENNReal InnerProductSpace Matrix.Norms.L2Operator MeasureTheory NNReal
@@ -75,14 +76,15 @@ open scoped ENNReal InnerProductSpace Matrix.Norms.L2Operator MeasureTheory NNRe
 
 namespace Papers.arxiv_2209_03811
 
-/-! ### 1. Example 1: Strategic Binary Logistic Classification (`\label{example1}`) -/
+/-! ### 1. Example 1: Strategic Binary Logistic Classification (`main.tex:259-277`) -/
 
 section ExampleOne
 
 variable {d n : ℕ}
 
-/-- Logistic regression loss with `L²` regularization from `\eqref{eq:log_loss}`:
+/-- Logistic regression loss with `L²` regularization from Eq. (2) (`main.tex:262`):
 `ℓ(θ; (X, Y)) = log (1 + exp ⟪X, θ⟫) - Y * ⟪X, θ⟫ + (β / 2) * ‖θ‖ ^ 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def strategicLogLoss (β : ℝ) (θ : EuclideanSpace ℝ (Fin d))
     (z : EuclideanSpace ℝ (Fin d) × ℝ) : ℝ :=
   Real.log (1 + Real.exp ⟪z.1, θ⟫_ℝ) - z.2 * ⟪z.1, θ⟫_ℝ + (β / 2) * ‖θ‖ ^ 2
@@ -91,10 +93,11 @@ noncomputable def strategicLogLoss (β : ℝ) (θ : EuclideanSpace ℝ (Fin d))
 theorem strategicLogLoss_def (β : ℝ) (θ : EuclideanSpace ℝ (Fin d))
     (z : EuclideanSpace ℝ (Fin d) × ℝ) :
     strategicLogLoss β θ z =
-      Real.log (1 + Real.exp ⟪z.1, θ⟫_ℝ) - z.2 * ⟪z.1, θ⟫_ℝ + (β / 2) * ‖θ‖ ^ 2 := rfl
+      Real.log (1 + Real.exp ⟪z.1, θ⟫_ℝ) - z.2 * ⟪z.1, θ⟫_ℝ + (β / 2) * ‖θ‖ ^ 2 := by rfl
 
 /-- Gradient of `strategicLogLoss β · z` at `θ`:
 `(sigmoid ⟪z.1, θ⟫ - z.2) • z.1 + β • θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def strategicLogGrad (β : ℝ) (θ : EuclideanSpace ℝ (Fin d))
     (z : EuclideanSpace ℝ (Fin d) × ℝ) : EuclideanSpace ℝ (Fin d) :=
   (Real.sigmoid ⟪z.1, θ⟫_ℝ - z.2) • z.1 + β • θ
@@ -102,7 +105,7 @@ noncomputable def strategicLogGrad (β : ℝ) (θ : EuclideanSpace ℝ (Fin d))
 /-- Definitional unfolding of `strategicLogGrad`. -/
 theorem strategicLogGrad_def (β : ℝ) (θ : EuclideanSpace ℝ (Fin d))
     (z : EuclideanSpace ℝ (Fin d) × ℝ) :
-    strategicLogGrad β θ z = (Real.sigmoid ⟪z.1, θ⟫_ℝ - z.2) • z.1 + β • θ := rfl
+    strategicLogGrad β θ z = (Real.sigmoid ⟪z.1, θ⟫_ℝ - z.2) • z.1 + β • θ := by rfl
 
 /-- Fréchet derivative of `θ ↦ strategicLogLoss β θ z` is `innerSL ℝ (strategicLogGrad β θ z)`. -/
 theorem hasFDerivAt_strategicLogLoss (β : ℝ) (θ : EuclideanSpace ℝ (Fin d))
@@ -240,14 +243,15 @@ theorem norm_strategicLogGrad_sub_le (β R M : ℝ) {θ θ' : EuclideanSpace ℝ
   rw [hsplit]
   linarith only [hn1, hn2, hn3, ht1, ht2, ht3, ht4]
 
-/-- Strategic user utility from `\eqref{eq:perf_quad}`:
+/-- Strategic user utility from Eq. (3) (`main.tex:269`):
 `U(xhat) = ⟪θ, xhat⟫ - (2 * εi)⁻¹ * ‖xhat - x₀‖ ^ 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def linearUtility (εi : ℝ) (θ x₀ xhat : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ⟪θ, xhat⟫_ℝ - (2 * εi)⁻¹ * ‖xhat - x₀‖ ^ 2
 
 /-- Definitional unfolding of `linearUtility`. -/
 theorem linearUtility_def (εi : ℝ) (θ x₀ xhat : EuclideanSpace ℝ (Fin d)) :
-    linearUtility εi θ x₀ xhat = ⟪θ, xhat⟫_ℝ - (2 * εi)⁻¹ * ‖xhat - x₀‖ ^ 2 := rfl
+    linearUtility εi θ x₀ xhat = ⟪θ, xhat⟫_ℝ - (2 * εi)⁻¹ * ‖xhat - x₀‖ ^ 2 := by rfl
 
 /-- Exact completing-the-square identity for `linearUtility` whenever `εi ≠ 0`. -/
 theorem linearUtility_sub_eq {εi : ℝ} (hε : εi ≠ 0) (θ x₀ xhat : EuclideanSpace ℝ (Fin d)) :
@@ -262,7 +266,7 @@ theorem linearUtility_sub_eq {εi : ℝ} (hε : εi ≠ 0) (θ x₀ xhat : Eucli
   field_simp [hε]
   ring
 
-/-- Unique maximizer characterization for `\eqref{eq:perf_quad}` when `0 < εi`:
+/-- Unique maximizer characterization for Eq. (3) (`main.tex:269`) when `0 < εi`:
 `IsMaxOn (linearUtility εi θ x₀) Set.univ xhat ↔ xhat = x₀ + εi • θ`. -/
 theorem isMaxOn_linearUtility_iff {εi : ℝ} (hε : 0 < εi) (θ x₀ xhat : EuclideanSpace ℝ (Fin d)) :
     IsMaxOn (linearUtility εi θ x₀) Set.univ xhat ↔ xhat = x₀ + εi • θ := by
@@ -285,8 +289,9 @@ theorem isMaxOn_linearUtility_iff {εi : ℝ} (hε : 0 < εi) (θ x₀ xhat : Eu
     have hnn : 0 ≤ (2 * εi)⁻¹ * ‖y - (x₀ + εi • θ)‖ ^ 2 := by positivity
     linarith
 
-/-- Decision-dependent feature-shift distribution `\mathcal{D}_i(θ)` from `\eqref{eq:perf_quad}`:
+/-- Decision-dependent feature-shift distribution `\mathcal{D}_i(θ)` from Eq. (3) (`main.tex:269`):
 pushforward of the base distribution `D₀ i` under `(x, y) ↦ (x + ε i • θ, y)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def strategicClassifyDist
     (D₀ : Fin n → Measure (EuclideanSpace ℝ (Fin d) × ℝ)) (ε : Fin n → ℝ) (i : Fin n)
     (θ : EuclideanSpace ℝ (Fin d)) : Measure (EuclideanSpace ℝ (Fin d) × ℝ) :=
@@ -296,7 +301,7 @@ noncomputable def strategicClassifyDist
 theorem strategicClassifyDist_def
     (D₀ : Fin n → Measure (EuclideanSpace ℝ (Fin d) × ℝ)) (ε : Fin n → ℝ) (i : Fin n)
     (θ : EuclideanSpace ℝ (Fin d)) :
-    strategicClassifyDist D₀ ε i θ = (D₀ i).map (fun p ↦ (p.1 + ε i • θ, p.2)) := rfl
+    strategicClassifyDist D₀ ε i θ = (D₀ i).map (fun p ↦ (p.1 + ε i • θ, p.2)) := by rfl
 
 /-- When `0 ≤ ε i` and `D₀ i` is a probability measure, `strategicClassifyDist D₀ ε i` is
 `ε i`-sensitive in the `1`-Wasserstein extended distance. -/
@@ -349,6 +354,7 @@ section GaussianMeanEstimation
 
 /-- Quadratic mean-estimation loss `(μ / 2) * ‖θ - z • e₀‖ ^ 2` where `e₀ = single 0 1`.
 Taking `μ = 1` and `d = 1` recovers `(θ - z) ^ 2 / 2` from Section 4 (`L631`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianMeanLoss (d : ℕ) [NeZero d] (μ : ℝ) (θ : EuclideanSpace ℝ (Fin d))
     (z : ℝ) : ℝ :=
   (μ / 2) * ‖θ - z • EuclideanSpace.single (0 : Fin d) (1 : ℝ)‖ ^ 2
@@ -357,9 +363,10 @@ noncomputable def gaussianMeanLoss (d : ℕ) [NeZero d] (μ : ℝ) (θ : Euclide
 theorem gaussianMeanLoss_def (d : ℕ) [NeZero d] (μ : ℝ) (θ : EuclideanSpace ℝ (Fin d))
     (z : ℝ) :
     gaussianMeanLoss d μ θ z =
-      (μ / 2) * ‖θ - z • EuclideanSpace.single (0 : Fin d) (1 : ℝ)‖ ^ 2 := rfl
+      (μ / 2) * ‖θ - z • EuclideanSpace.single (0 : Fin d) (1 : ℝ)‖ ^ 2 := by rfl
 
 /-- Gradient `μ • (θ - z • e₀)` of `gaussianMeanLoss d μ · z`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianMeanGrad (d : ℕ) [NeZero d] (μ : ℝ) (θ : EuclideanSpace ℝ (Fin d))
     (z : ℝ) : EuclideanSpace ℝ (Fin d) :=
   μ • (θ - z • EuclideanSpace.single (0 : Fin d) (1 : ℝ))
@@ -368,10 +375,11 @@ noncomputable def gaussianMeanGrad (d : ℕ) [NeZero d] (μ : ℝ) (θ : Euclide
 theorem gaussianMeanGrad_def (d : ℕ) [NeZero d] (μ : ℝ) (θ : EuclideanSpace ℝ (Fin d))
     (z : ℝ) :
     gaussianMeanGrad d μ θ z =
-      μ • (θ - z • EuclideanSpace.single (0 : Fin d) (1 : ℝ)) := rfl
+      μ • (θ - z • EuclideanSpace.single (0 : Fin d) (1 : ℝ)) := by rfl
 
 /-- Decision-dependent Gaussian distribution `𝓝(zbar i + ε i * θ 0, v)` from Section 4
 (`L631`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianMeanDist (d n : ℕ) [NeZero d] (zbar ε : Fin n → ℝ) (v : ℝ≥0)
     (i : Fin n) (θ : EuclideanSpace ℝ (Fin d)) : Measure ℝ :=
   gaussianReal (zbar i + ε i * θ 0) v
@@ -379,7 +387,7 @@ noncomputable def gaussianMeanDist (d n : ℕ) [NeZero d] (zbar ε : Fin n → �
 /-- Definitional unfolding of `gaussianMeanDist`. -/
 theorem gaussianMeanDist_def (d n : ℕ) [NeZero d] (zbar ε : Fin n → ℝ) (v : ℝ≥0)
     (i : Fin n) (θ : EuclideanSpace ℝ (Fin d)) :
-    gaussianMeanDist d n zbar ε v i θ = gaussianReal (zbar i + ε i * θ 0) v := rfl
+    gaussianMeanDist d n zbar ε v i θ = gaussianReal (zbar i + ε i * θ 0) v := by rfl
 
 private lemma convexOn_finset_sum {E ι : Type*} [AddCommGroup E] [Module ℝ E]
     (s : Finset ι) {f : ι → E → ℝ} (hf : ∀ i ∈ s, ConvexOn ℝ Set.univ (f i)) :
@@ -552,6 +560,7 @@ theorem gaussianMean_assumptions {d n : ℕ} [NeZero d] [NeZero n]
         (fun x ↦ agentExpectedLoss (gaussianMeanDist d n zbar ε v)
           (gaussianMeanLoss d μ) i x θbar) := fun i ↦ by
       have hP := hprob i θbar
+      simp only [agentExpectedLoss_def]
       exact Performative.strongConvexOn_integral convex_univ hagent
         (fun x _ ↦ hloss_int i x θbar)
     rw [strongConvexOn_iff_convex]
@@ -705,13 +714,14 @@ theorem gaussianMean_not_exists_fixedPt {d n : ℕ} [NeZero d] [NeZero n]
 
 /-- Product probability measure `Measure.infinitePi` of i.i.d. `ℕ`-indexed Gaussian noise vectors
 on `ℕ → Fin n → ℝ`, with marginal `gaussianReal 0 v` at each time `t` and agent `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianMeanMeasure (n : ℕ) (v : ℝ≥0) : Measure (ℕ → Fin n → ℝ) :=
   Measure.infinitePi (fun _ : ℕ ↦ Measure.pi (fun _ : Fin n ↦ gaussianReal 0 v))
 
 /-- Definitional unfolding of `gaussianMeanMeasure`. -/
 theorem gaussianMeanMeasure_def (n : ℕ) (v : ℝ≥0) :
     gaussianMeanMeasure n v =
-      Measure.infinitePi (fun _ : ℕ ↦ Measure.pi (fun _ : Fin n ↦ gaussianReal 0 v)) := rfl
+      Measure.infinitePi (fun _ : ℕ ↦ Measure.pi (fun _ : Fin n ↦ gaussianReal 0 v)) := by rfl
 
 /-- Probability-measure instance on `gaussianMeanMeasure n v`. -/
 instance instIsProbabilityMeasureGaussianMeanMeasure (n : ℕ) (v : ℝ≥0) :
@@ -721,6 +731,7 @@ instance instIsProbabilityMeasureGaussianMeanMeasure (n : ℕ) (v : ℝ≥0) :
 
 /-- Natural filtration `ℱ t` generated by the first `t` noise coordinates `k < t` on
 `ℕ → Fin n → ℝ`. -/
+@[nolint defsWithUnderscore]
 def gaussianNoiseFiltration (n : ℕ) :
     Filtration ℕ (MeasurableSpace.pi : MeasurableSpace (ℕ → Fin n → ℝ)) where
   seq t := MeasurableSpace.comap
@@ -746,10 +757,11 @@ def gaussianNoiseFiltration (n : ℕ) :
 theorem gaussianNoiseFiltration_apply (n t : ℕ) :
     gaussianNoiseFiltration n t =
       MeasurableSpace.comap
-        (fun (ω : ℕ → Fin n → ℝ) (k : Fin t) ↦ ω k.1) MeasurableSpace.pi := rfl
+        (fun (ω : ℕ → Fin n → ℝ) (k : Fin t) ↦ ω k.1) MeasurableSpace.pi := by rfl
 
 /-- Recursive `DSGD-GD` iterate sequence `θ t i ω` driven by the i.i.d. Gaussian noise space
 `ℕ → Fin n → ℝ` for `gaussianMeanDist` and `gaussianMeanGrad`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianMeanTheta (d n : ℕ) [NeZero d]
     (W : ℕ → Matrix (Fin n) (Fin n) ℝ) (γ : ℕ → ℝ) (μ : ℝ)
     (zbar ε : Fin n → ℝ) (θ₀ : Fin n → EuclideanSpace ℝ (Fin d)) :
@@ -765,10 +777,11 @@ theorem gaussianMeanTheta_zero (d n : ℕ) [NeZero d]
     (W : ℕ → Matrix (Fin n) (Fin n) ℝ) (γ : ℕ → ℝ) (μ : ℝ)
     (zbar ε : Fin n → ℝ) (θ₀ : Fin n → EuclideanSpace ℝ (Fin d))
     (i : Fin n) (ω : ℕ → Fin n → ℝ) :
-    gaussianMeanTheta d n W γ μ zbar ε θ₀ 0 i ω = θ₀ i := rfl
+    gaussianMeanTheta d n W γ μ zbar ε θ₀ 0 i ω = θ₀ i := by rfl
 
 /-- Sample sequence `Zrv t i ω` associated with `gaussianMeanTheta`:
 `Zrv (t + 1) i ω = zbar i + ε i * θ t i ω 0 + ω t i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianMeanSample (d n : ℕ) [NeZero d]
     (W : ℕ → Matrix (Fin n) (Fin n) ℝ) (γ : ℕ → ℝ) (μ : ℝ)
     (zbar ε : Fin n → ℝ) (θ₀ : Fin n → EuclideanSpace ℝ (Fin d)) :
@@ -786,7 +799,7 @@ theorem gaussianMeanTheta_succ (d n : ℕ) [NeZero d]
       ∑ j : Fin n, W t i j • gaussianMeanTheta d n W γ μ zbar ε θ₀ t j ω -
         γ (t + 1) • gaussianMeanGrad d μ
           (gaussianMeanTheta d n W γ μ zbar ε θ₀ t i ω)
-          (gaussianMeanSample d n W γ μ zbar ε θ₀ (t + 1) i ω) := rfl
+          (gaussianMeanSample d n W γ μ zbar ε θ₀ (t + 1) i ω) := by rfl
 
 /-- Formula for `gaussianMeanSample` at `t + 1`. -/
 theorem gaussianMeanSample_succ (d n : ℕ) [NeZero d]
@@ -794,7 +807,7 @@ theorem gaussianMeanSample_succ (d n : ℕ) [NeZero d]
     (zbar ε : Fin n → ℝ) (θ₀ : Fin n → EuclideanSpace ℝ (Fin d))
     (t : ℕ) (i : Fin n) (ω : ℕ → Fin n → ℝ) :
     gaussianMeanSample d n W γ μ zbar ε θ₀ (t + 1) i ω =
-      zbar i + ε i * gaussianMeanTheta d n W γ μ zbar ε θ₀ t i ω 0 + ω t i := rfl
+      zbar i + ε i * gaussianMeanTheta d n W γ μ zbar ε θ₀ t i ω 0 + ω t i := by rfl
 
 private lemma measurable_coord_filtration (n t : ℕ) (i : Fin n) :
     Measurable[gaussianNoiseFiltration n (t + 1)] (fun ω : ℕ → Fin n → ℝ ↦ ω t i) := by
@@ -1201,29 +1214,25 @@ private lemma harmonic_ratio_lya_witness (j : ℕ) (hj : 1 ≤ j) :
     exact div_le_div_of_nonneg_right h3 hk1_pos.le
   exact hineq.trans (mul_le_mul_of_nonneg_right hcoef (by positivity))
 
-private lemma harmonic_ratio_cs_witness (j : ℕ) (hj : 1 ≤ j) :
-    (24 / (100000 + (j : ℝ))) ^ 2 ≤
+private lemma harmonic_ratio_cs_witness (j : ℕ) (_hj : 1 ≤ j) :
+    24 / (100000 + (j : ℝ)) ≤
       (1 + (1 / 2 : ℝ) / (4 - 2 * (1 / 2))) *
-        (24 / (100000 + ((j + 1 : ℕ) : ℝ))) ^ 2 := by
+        (24 / (100000 + ((j + 1 : ℕ) : ℝ))) := by
   let a₀ : ℝ := 24
   let k : ℝ := 100000 + (j : ℝ)
   have hk_big : 100000 ≤ k := by
     dsimp [k]
     linarith [Nat.cast_nonneg (α := ℝ) j]
-  have hk4 : 4 ≤ k := by linarith only [hk_big]
-  have hk_pos : 0 < k := by linarith only [hk4]
-  have hk1_pos : 0 < k + 1 := by linarith only [hk4]
+  have hk_pos : 0 < k := by linarith only [hk_big]
   have h42_pos : (0 : ℝ) < 4 - 2 * (1 / 2 : ℝ) := by norm_num
   have hrew1 : (24 / (100000 + (j : ℝ))) = a₀ / k := rfl
   have hrew2 : (24 / (100000 + ((j + 1 : ℕ) : ℝ))) = a₀ / (k + 1) := by
     simp [a₀, k, Nat.cast_succ, add_assoc]
-  rw [hrew1, hrew2, div_pow, div_pow, one_add_div h42_pos.ne', div_mul_div_comm,
-    div_le_div_iff₀ (sq_pos_of_pos hk_pos) (by positivity)]
-  have h3 : (2 * k + 1) * (4 - 2 * (1 / 2 : ℝ)) ≤ (1 / 2 : ℝ) * k ^ 2 := by
+  rw [hrew1, hrew2, one_add_div h42_pos.ne', div_mul_div_comm,
+    div_le_div_iff₀ hk_pos (by positivity)]
+  have hlin : (k + 1) * (4 - 2 * (1 / 2 : ℝ)) ≤ (4 - 2 * (1 / 2 : ℝ) + 1 / 2) * k := by
     nlinarith only [hk_big]
-  have h4 : (k + 1) ^ 2 * (4 - 2 * (1 / 2 : ℝ)) ≤ (4 - 2 * (1 / 2 : ℝ) + 1 / 2) * k ^ 2 := by
-    nlinarith only [h3]
-  nlinarith only [h4, sq_nonneg a₀]
+  nlinarith only [hlin]
 
 /-- **Concrete Non-Degenerate Intended-Domain Joint Witness (`Theorem 1` & Harmonic Rate)**:
 on the heterogeneous `2`-agent `1`-dimensional Gaussian mean estimation problem
@@ -1388,7 +1397,7 @@ theorem exists_nontrivial_dsgdGd_convergence_witness :
     rw [hμt]
     exact harmonic_ratio_lya_witness
   have hratio_cs : ∀ j ≥ 1,
-      γ j ^ 2 ≤ (1 + (1 / 2) / (4 - 2 * (1 / 2))) * γ (j + 1) ^ 2 :=
+      γ j ≤ (1 + (1 / 2) / (4 - 2 * (1 / 2))) * γ (j + 1) :=
     harmonic_ratio_cs_witness
   have h_err0 : 0 < ∫ ω, ‖avgIterate (fun i ↦ θ 0 i ω) - θps‖ ^ 2 ∂P := by
     have havg0 : ∀ ω : ℕ → Fin 2 → ℝ, avgIterate (fun i ↦ θ 0 i ω) = 0 := fun ω ↦ by

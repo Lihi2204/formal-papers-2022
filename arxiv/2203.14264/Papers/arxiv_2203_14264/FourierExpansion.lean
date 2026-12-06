@@ -103,7 +103,7 @@ standard axioms.
   without periodicity (`tsum_norm_fourierProj1D_sq`, `tsum_norm_fourierProj1D_sq_of_continuousOn`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_14264
 
@@ -116,6 +116,7 @@ open scoped Papers.arxiv_2203_14264
 /-- One-dimensional phase-centered Fourier basis function
 $\Psi_n(t) = \frac{1}{\sqrt{b - a}} \exp\!\left(\frac{\mathrm{j}2\pi n}{b - a}
 \left(t - \frac{b - a}{2}\right)\right)$ on $[a, b] \subset \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierBasis1D (a b : ℝ) (n : ℤ) (t : ℝ) : ℂ :=
   (1 / Real.sqrt (b - a)) *
     Complex.exp (Complex.I * 2 * Real.pi * (n : ℂ) / (b - a) * (t - (b - a) / 2))
@@ -123,13 +124,14 @@ noncomputable def fourierBasis1D (a b : ℝ) (n : ℤ) (t : ℝ) : ℂ :=
 theorem fourierBasis1D_def (a b : ℝ) (n : ℤ) (t : ℝ) :
     fourierBasis1D a b n t =
       (1 / Real.sqrt (b - a)) *
-        Complex.exp (Complex.I * 2 * Real.pi * (n : ℂ) / (b - a) * (t - (b - a) / 2)) :=
+        Complex.exp (Complex.I * 2 * Real.pi * (n : ℂ) / (b - a) * (t - (b - a) / 2)) := by
   rfl
 
 /-- One-dimensional Fourier projection coefficient
 $F_n = \frac{1}{\sqrt{b - a}} \int_a^b f(t)\exp\!\left(\frac{-\mathrm{j}2\pi n}{b - a}
 \left(t - \frac{b - a}{2}\right)\right)\mathrm{d}t$ of $f : \mathbb{R} \to \mathbb{C}$ on
 $[a, b]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierProj1D (a b : ℝ) (f : ℝ → ℂ) (n : ℤ) : ℂ :=
   (1 / Real.sqrt (b - a)) *
     ∫ t in a..b, f t *
@@ -139,7 +141,7 @@ theorem fourierProj1D_def (a b : ℝ) (f : ℝ → ℂ) (n : ℤ) :
     fourierProj1D a b f n =
       (1 / Real.sqrt (b - a)) *
         ∫ t in a..b, f t *
-          Complex.exp (-Complex.I * 2 * Real.pi * (n : ℂ) / (b - a) * (t - (b - a) / 2)) :=
+          Complex.exp (-Complex.I * 2 * Real.pi * (n : ℂ) / (b - a) * (t - (b - a) / 2)) := by
   rfl
 
 /-- Pointwise modulus of `fourierBasis1D`: for $a < b$, $|\Psi_n(t)| = 1 / \sqrt{b - a}$. -/
@@ -473,6 +475,7 @@ theorem errata_lemma1_nonperiodic_counterexample :
 $\Psi_{\mathbf{n}}(\mathbf{s}) = \frac{1}{\sqrt{A_{\mathrm{T}}}} \exp\!\left(\mathrm{j}2\pi
 \left(\frac{n_x}{L_x}s_x + \frac{n_y}{L_y}s_y + \frac{n_z}{L_z}s_z\right)\right)$ for spatial
 mode index $\mathbf{n} \in \mathbb{Z}^3$ and aperture coordinate $\mathbf{s} \in \mathbb{R}^3$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fourierBasis3D (A_T : ℝ) (L : Fin 3 → ℝ) (n : Fin 3 → ℤ)
     (s : EuclideanSpace ℝ (Fin 3)) : ℂ :=
   (1 / Real.sqrt A_T) *
@@ -482,7 +485,7 @@ theorem fourierBasis3D_def (A_T : ℝ) (L : Fin 3 → ℝ) (n : Fin 3 → ℤ)
     (s : EuclideanSpace ℝ (Fin 3)) :
     fourierBasis3D A_T L n s =
       (1 / Real.sqrt A_T) *
-        Complex.exp (Complex.I * 2 * Real.pi * ∑ i : Fin 3, ((n i : ℝ) / L i * s i : ℂ)) :=
+        Complex.exp (Complex.I * 2 * Real.pi * ∑ i : Fin 3, ((n i : ℝ) / L i * s i : ℂ)) := by
   rfl
 
 /-- At the zero spatial frequency $\mathbf{n} = \mathbf{0}$, the 3D Fourier basis is the constant
@@ -521,6 +524,7 @@ transmit aperture $(\mathcal{S}_{\mathrm{T}}, \mu)$:
 $\int_{\mathcal{S}_{\mathrm{T}}} \overline{\Psi_{\mathbf{m}}(\mathbf{s})}\,
 \Psi_{\mathbf{n}}(\mathbf{s})\,\mathrm{d}\mu(\mathbf{s}) = \delta_{\mathbf{m},\mathbf{n}}$ for all
 $\mathbf{m}, \mathbf{n} \in M$. -/
+@[nolint defsWithUnderscore]
 def IsOrthonormalModeSet (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3))) (A_T : ℝ) (L : Fin 3 → ℝ)
     (M : Set (Fin 3 → ℤ)) : Prop :=
@@ -576,13 +580,14 @@ private noncomputable def continuousLinearMap_matVecMulLeft (w : EuclideanSpace 
 @[simp]
 private theorem continuousLinearMap_matVecMulLeft_apply (w : EuclideanSpace ℂ (Fin 3))
     (M : Matrix (Fin 3) (Fin 3) ℂ) :
-    continuousLinearMap_matVecMulLeft w M = matVecMul M w :=
+    continuousLinearMap_matVecMulLeft w M = matVecMul M w := by
   rfl
 
 /-- Spatial Fourier transform matrix
 $\bm{\Omega}_{k,\mathbf{n}} = \int_{\mathcal{S}_{\mathrm{T}}} \mathbf{G}_k(\mathbf{s})
 \Psi_{\mathbf{n}}(\mathbf{s})\,\mathrm{d}\mu(\mathbf{s}) \in \mathbb{C}^{3 \times 3}$ of receiver
 $k$'s dyadic Green function at spatial frequency index $\mathbf{n} \in \mathbb{Z}^3$. -/
+@[nolint defsWithUnderscore]
 noncomputable def greenFourierCoeff (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3))) (A_T : ℝ) (L : Fin 3 → ℝ)
     (G_k : EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -594,7 +599,7 @@ theorem greenFourierCoeff_def (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (G_k : EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
     (n : Fin 3 → ℤ) :
     greenFourierCoeff μ S_T A_T L G_k n =
-      ∫ s in S_T, fourierBasis3D A_T L n s • G_k s ∂μ :=
+      ∫ s in S_T, fourierBasis3D A_T L n s • G_k s ∂μ := by
   rfl
 
 /-- Action of $\bm{\Omega}_{k,\mathbf{n}}$ on a coefficient vector $\mathbf{w} \in \mathbb{C}^3$
@@ -628,6 +633,7 @@ private theorem integrableOn_fourierBasis3D_smul_matVecMul
 $\bm{\theta}_k(\mathbf{s}) = \sum_{\mathbf{n} \in \mathbb{Z}^3} \Psi_{\mathbf{n}}(\mathbf{s})
 \mathbf{w}_{k,\mathbf{n}}$ synthesized from projection vectors
 $\mathbf{w}_{k,\mathbf{n}} \in \mathbb{C}^3$. -/
+@[nolint defsWithUnderscore]
 noncomputable def patternFromCoeffs (A_T : ℝ) (L : Fin 3 → ℝ)
     (w_k : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3))
     (s : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℂ (Fin 3) :=
@@ -636,7 +642,7 @@ noncomputable def patternFromCoeffs (A_T : ℝ) (L : Fin 3 → ℝ)
 theorem patternFromCoeffs_def (A_T : ℝ) (L : Fin 3 → ℝ)
     (w_k : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3))
     (s : EuclideanSpace ℝ (Fin 3)) :
-    patternFromCoeffs A_T L w_k s = ∑' n : Fin 3 → ℤ, fourierBasis3D A_T L n s • w_k n :=
+    patternFromCoeffs A_T L w_k s = ∑' n : Fin 3 → ℤ, fourierBasis3D A_T L n s • w_k n := by
   rfl
 
 /-! ### Section III-A: Finite-Item Fourier Truncation and Mode Counting -/
@@ -644,11 +650,12 @@ theorem patternFromCoeffs_def (A_T : ℝ) (L : Fin 3 → ℝ)
 /-- Symmetric 1D integer frequency index range
 $\{\lfloor -N/2 \rfloor, \dots, \lfloor N/2 \rfloor\} \subset \mathbb{Z}$ with $N + 1$ reserved
 items. -/
+@[nolint defsWithUnderscore]
 def modeRange1D (N : ℕ) : Finset ℤ :=
   Finset.Icc ⌊-(N : ℚ) / 2⌋ ⌊(N : ℚ) / 2⌋
 
 theorem modeRange1D_def (N : ℕ) :
-    modeRange1D N = Finset.Icc ⌊-(N : ℚ) / 2⌋ ⌊(N : ℚ) / 2⌋ :=
+    modeRange1D N = Finset.Icc ⌊-(N : ℚ) / 2⌋ ⌊(N : ℚ) / 2⌋ := by
   rfl
 
 @[simp, grind =]
@@ -713,11 +720,12 @@ theorem card_modeRange1D (N : ℕ) : (modeRange1D N).card = N + 1 := by
 /-- Three-dimensional Cartesian product box of reserved Fourier mode indices
 $\{\mathbf{n} \in \mathbb{Z}^3 \mid \forall i,\; \lfloor -N_i/2 \rfloor \le n_i \le
 \lfloor N_i/2 \rfloor\}$. -/
+@[nolint defsWithUnderscore]
 def modeBox3D (N : Fin 3 → ℕ) : Finset (Fin 3 → ℤ) :=
   Fintype.piFinset fun i ↦ modeRange1D (N i)
 
 theorem modeBox3D_def (N : Fin 3 → ℕ) :
-    modeBox3D N = Fintype.piFinset fun i ↦ modeRange1D (N i) :=
+    modeBox3D N = Fintype.piFinset fun i ↦ modeRange1D (N i) := by
   rfl
 
 @[simp, grind =]
@@ -737,11 +745,12 @@ theorem modeBox3D_nonempty (N : Fin 3 → ℕ) : (modeBox3D N).Nonempty :=
 
 /-- Total number of reserved 3D Fourier expansion items
 $N_F = \prod_{i \in \{x, y, z\}} (N_i + 1) = (N_x + 1)(N_y + 1)(N_z + 1)$. -/
+@[nolint defsWithUnderscore]
 def numFourierModes (N : Fin 3 → ℕ) : ℕ :=
   ∏ i : Fin 3, (N i + 1)
 
 theorem numFourierModes_def (N : Fin 3 → ℕ) :
-    numFourierModes N = ∏ i : Fin 3, (N i + 1) :=
+    numFourierModes N = ∏ i : Fin 3, (N i + 1) := by
   rfl
 
 /-- Explicit three-factor product expansion
@@ -773,6 +782,7 @@ theorem numFourierModes_sim_eq_36 : numFourierModes ![5, 5, 0] = 36 := by
 /-- Finite-item truncated 3D Fourier series pattern
 $\bm{\theta}_k(\mathbf{s}) = \sum_{\mathbf{n}}^{\mathbf{N}} \Psi_{\mathbf{n}}(\mathbf{s})
 \mathbf{w}_{k,\mathbf{n}}$ over `modeBox3D N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncatedPattern (A_T : ℝ) (L : Fin 3 → ℝ) (N : Fin 3 → ℕ)
     (w_k : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3))
     (s : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℂ (Fin 3) :=
@@ -782,7 +792,7 @@ theorem truncatedPattern_def (A_T : ℝ) (L : Fin 3 → ℝ) (N : Fin 3 → ℕ)
     (w_k : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3))
     (s : EuclideanSpace ℝ (Fin 3)) :
     truncatedPattern A_T L N w_k s =
-      ∑ n ∈ modeBox3D N, fourierBasis3D A_T L n s • w_k n :=
+      ∑ n ∈ modeBox3D N, fourierBasis3D A_T L n s • w_k n := by
   rfl
 
 /-- If the Fourier coefficient family $\mathbf{w}_k$ is supported inside `modeBox3D N`, the
@@ -797,6 +807,7 @@ theorem patternFromCoeffs_eq_truncatedPattern_of_support_subset (A_T : ℝ) (L :
 /-- Finite-item discrete channel response vector
 $\sum_{\mathbf{n}}^{\mathbf{N}} \bm{\Omega}_{k,\mathbf{n}}\mathbf{w}_{j,\mathbf{n}} \in
 \mathbb{C}^3$. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncatedChannelGain (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3))) (A_T : ℝ) (L : Fin 3 → ℝ) (N : Fin 3 → ℕ)
     (G_k : EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -808,18 +819,19 @@ theorem truncatedChannelGain_def (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (G_k : EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
     (w_j : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3)) :
     truncatedChannelGain μ S_T A_T L N G_k w_j =
-      ∑ n ∈ modeBox3D N, matVecMul (greenFourierCoeff μ S_T A_T L G_k n) (w_j n) :=
+      ∑ n ∈ modeBox3D N, matVecMul (greenFourierCoeff μ S_T A_T L G_k n) (w_j n) := by
   rfl
 
 /-- Finite-item discrete transmit power
 $\sum_{\mathbf{n}}^{\mathbf{N}} \|\mathbf{w}_{k,\mathbf{n}}\|^2$ of pattern $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncatedPower (N : Fin 3 → ℕ)
     (w_k : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3)) : ℝ :=
   ∑ n ∈ modeBox3D N, ‖w_k n‖ ^ 2
 
 theorem truncatedPower_def (N : Fin 3 → ℕ)
     (w_k : (Fin 3 → ℤ) → EuclideanSpace ℂ (Fin 3)) :
-    truncatedPower N w_k = ∑ n ∈ modeBox3D N, ‖w_k n‖ ^ 2 :=
+    truncatedPower N w_k = ∑ n ∈ modeBox3D N, ‖w_k n‖ ^ 2 := by
   rfl
 
 /-- Truncated discrete transmit power is always nonnegative. -/
@@ -1289,9 +1301,10 @@ theorem patternPower_patternFromCoeffs_eq_tsum
       Tendsto
         (fun M : ℕ ↦ patternPower μ S_T (truncatedPattern A_T L (fun _ ↦ M) w_k))
         atTop
-        (nhds (patternPower μ S_T (patternFromCoeffs A_T L w_k))) :=
-    MeasureTheory.tendsto_integral_of_dominated_convergence (fun _ ↦ C ^ 2) haes
-      (integrable_const _) hbound (Filter.Eventually.of_forall hpt)
+        (nhds (patternPower μ S_T (patternFromCoeffs A_T L w_k))) := by
+    simpa [patternPower_def] using
+      MeasureTheory.tendsto_integral_of_dominated_convergence (fun _ ↦ C ^ 2) haes
+        (integrable_const _) hbound (Filter.Eventually.of_forall hpt)
   have heq :
       (fun M : ℕ ↦ patternPower μ S_T (truncatedPattern A_T L (fun _ ↦ M) w_k)) =
         fun M : ℕ ↦ truncatedPower (fun _ ↦ M) w_k := by

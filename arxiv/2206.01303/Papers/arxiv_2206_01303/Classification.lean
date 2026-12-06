@@ -11,27 +11,30 @@ module
 -/
 
 public import Papers.arxiv_2206_01303.GCollection
-public import Papers.arxiv_2206_01303.HaarSmoothing
+public import Papers.arxiv_2206_01303.ReproducingKernel
 public import Papers.arxiv_2206_01303.TorusHardy
 
 import Mathlib.Analysis.Normed.Module.HahnBanach
+import Papers.arxiv_2206_01303.HaarSmoothing
 
 /-!
 # Classification of Closed and Weak*-Closed `G`-Invariant Subspaces
 
 This module proves the classification theorems of Samuel A. Hokamp, *Spaces of Bounded Measurable
 Functions Invariant Under a Group Action* (`arXiv:2206.01303v1`), Section 4, together with the
-uniqueness remark for `G`-collections (Remark 2.10) and concrete instantiations on the `n`-torus
-`Fin n → Circle` and `Matrix.unitaryGroup (Fin 2) ℂ`.
+uniqueness remark for `G`-collections (Remark 2.10), the reproducing-kernel `L^p(μ)` form of the
+projections `π_i` (Remark 2.12), and concrete instantiations on the `n`-torus `Fin n → Circle` and
+`Matrix.unitaryGroup (Fin 2) ℂ`.
 
 ## Main declarations
 
 - `Papers.arxiv_2206_01303.LpSpace.eq_topologicalClosure_directSumSubspaceLp_two`,
   `Papers.arxiv_2206_01303.ContinuousFn.eq_topologicalClosure_directSumSubspaceC`,
   `Papers.arxiv_2206_01303.LpSpace.eq_topologicalClosure_directSumSubspaceLp`
-  (and their existential forms): **Theorem 4.2 (`\label{main C and Lp result}`,
-  `5.1 \cite{hokampconti}`)** — every closed `G`-invariant subspace `Y` of `C(X, ℂ)` or
-  `Lp ℂ p μ` (`1 ≤ p < ∞`) equals the closure of `E_Ω` for `Ω = {i ∈ I : π_i Y ≠ 0}`.
+  (and their existential forms): **Theorem 4.2 (Theorem 5.1 of Hokamp, `arXiv:2110.12060`)** —
+  every closed `G`-invariant subspace `Y` of `C(X, ℂ)` or `Lp ℂ p μ` (`1 ≤ p < ∞`) equals
+  the closure of `E_Ω` for `Ω = {i ∈ I : π_i Y ≠ 0}` (using
+  the `L^1(μ)` reproducing-kernel extension `blockProjLp` of Remark 2.12 in the `L^p(μ)` case).
 - `Papers.arxiv_2206_01303.LpSpace` classification theorems
   `eq_weakStarClosure_directSumSubspace_of_isWeakStarClosed_isActionInvariant` and
   `exists_subset_eq_weakStarClosure_directSumSubspace`:
@@ -41,30 +44,43 @@ uniqueness remark for `G`-collections (Remark 2.10) and concrete instantiations 
   blocks of a `G`-collection (Remark 2.10).
 - `Papers.arxiv_2206_01303.ContinuousFn.isGCollection_torusCharSpan`,
   `Papers.arxiv_2206_01303.LpSpace.torusHardySubspace_eq_weakStarClosure_directSumSubspace`,
-  `Papers.arxiv_2206_01303.ContinuousFn.not_isGCollection_of_mem_unitaryTwoColSpace_e0`:
-  concrete `G`-collection and weak*-invariant Hardy-space classification on `Fin n → Circle`
-  and failure of `(*)` on `Matrix.unitaryGroup (Fin 2) ℂ`.
+  `Papers.arxiv_2206_01303.ContinuousFn.not_isGCollection_of_mem_unitaryTwoColSpace_e0`,
+  `Papers.arxiv_2206_01303.ContinuousFn.not_exists_isGCollection_unitaryTwo`:
+  concrete `G`-collection and weak*-invariant Hardy-space classification on `Fin n → Circle`, and
+  nonexistence of a `G`-collection on `Matrix.unitaryGroup (Fin 2) ℂ`.
 
 ## Source correspondence
 
-- Remark 2.10 (`main.tex:230-232`): `LpSpace.unique_block_of_isGCollection`.
-- Theorem 4.2 `\label{main C and Lp result}` (`main.tex:350-354`, `5.1 \cite{hokampconti}`):
+- Remark 2.10 (`main.tex:230-232`): `LpSpace.unique_block_of_isGCollection`,
+  `ContinuousFn.not_isGCollection_of_mem_unitaryTwoColSpace_e0`, and
+  `ContinuousFn.not_exists_isGCollection_unitaryTwo`, alongside `exists_isPreGCollection` and
+  `ContinuousFn.not_unique_isPreGCollection_unitaryTwo` in `PeterWeylPreG.lean`.
+- Theorem 4.2 (`main.tex:350-354`, Theorem 5.1 of Hokamp, `arXiv:2110.12060`):
   `LpSpace.eq_topologicalClosure_directSumSubspaceLp_two`,
   `ContinuousFn.eq_topologicalClosure_directSumSubspaceC`,
   `ContinuousFn.exists_subset_eq_topologicalClosure_directSumSubspaceC`,
   `LpSpace.eq_topologicalClosure_directSumSubspaceLp`,
   `LpSpace.exists_subset_eq_topologicalClosure_directSumSubspaceLp`.
-- Theorem 4.1 `\label{weak*-closed G inv}` (`main.tex:344-346`, proof `main.tex:368-372`):
+- Theorem 4.1 (`main.tex:344-346`, proof `main.tex:368-372`):
   `LpSpace.eq_weakStarClosure_directSumSubspace_of_isWeakStarClosed_isActionInvariant`,
   `LpSpace.exists_subset_eq_weakStarClosure_directSumSubspace`.
 - Section 1 & Section 2 examples (`main.tex:95-104`, `181-187`, `230-232`):
   `ContinuousFn.isGCollection_torusCharSpan`,
-  `LpSpace.torusHardySubspace_eq_weakStarClosure_directSumSubspace`,
-  `ContinuousFn.not_isGCollection_of_mem_unitaryTwoColSpace_e0`.
+  `LpSpace.torusHardySubspace_eq_weakStarClosure_directSumSubspace`.
 
 ## Formalization Notes
 
-None in this module.
+- Remark 2.10 states that a pre-`G`-collection lacking at most condition `(*)` exists by the
+  Peter–Weyl theorem and is "necessarily unique". While existence holds in full generality
+  (`exists_isPreGCollection`) and uniqueness holds whenever condition `(*)` is satisfied
+  (`LpSpace.unique_block_of_isGCollection`), uniqueness fails for general pre-`G`-collections
+  without `(*)`: `ContinuousFn.not_unique_isPreGCollection_unitaryTwo` (in `PeterWeylPreG.lean`)
+  exhibits two pre-`G`-collections on `Matrix.unitaryGroup (Fin 2) ℂ` with distinct ranges, and
+  `ContinuousFn.not_exists_isGCollection_unitaryTwo` shows no `G`-collection exists on `U(2)`.
+- In `LpSpace.eq_topologicalClosure_directSumSubspaceLp`, the constructive subset
+  `Ω = {i : I | ∃ f ∈ Y, blockProjLp μ H hH.toIsPreGCollection p i f ≠ 0}` uses the
+  `L^1(μ)`-extended reproducing-kernel projection `blockProjLp` of Remark 2.12 directly on
+  `f ∈ Y ⊆ Lp ℂ p μ`.
 -/
 
 public section
@@ -457,7 +473,7 @@ private theorem exists_normalized_stabilizerInvariant_mem (hH : IsGCollection G 
 
 end NormalizedStabilizerVector
 
-/-! ### Theorem 4.2 (`5.1 \cite{hokampconti}`) and Theorem 4.1 -/
+/-! ### Theorem 4.2 (Theorem 5.1 of Hokamp, `arXiv:2110.12060`) and Theorem 4.1 -/
 
 namespace LpSpace
 
@@ -469,7 +485,7 @@ variable {G X I : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [
   [MulAction.IsPretransitive G X] {μ : Measure X} [IsProbabilityMeasure μ] [μ.Regular]
   [SMulInvariantMeasure G X μ] {H : I → Submodule ℂ C(X, ℂ)}
 
-/-- **Theorem 4.2 (`\label{main C and Lp result}`, `5.1 \cite{hokampconti}`, `L^2(μ)` case)**:
+/-- **Theorem 4.2 (Theorem 5.1 of Hokamp, `arXiv:2110.12060`, `L^2(μ)` case)**:
 for any `G`-collection `H` and any norm-closed `G`-invariant subspace `Y ≤ Lp ℂ 2 μ`, `Y` equals
 the `L^2(μ)`-closure of `directSumSubspaceLp μ 2 H Ω` for `Ω = {i : I | ∃ f ∈ Y, π_i f ≠ 0}`. -/
 theorem eq_topologicalClosure_directSumSubspaceLp_two (hH : IsGCollection G μ H)
@@ -731,7 +747,7 @@ variable {G X I : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [
   [MulAction.IsPretransitive G X] {μ : Measure X} [IsProbabilityMeasure μ] [μ.Regular]
   [SMulInvariantMeasure G X μ] {H : I → Submodule ℂ C(X, ℂ)}
 
-/-- **Theorem 4.2 (`\label{main C and Lp result}`, `5.1 \cite{hokampconti}`, `C(X)` case)**:
+/-- **Theorem 4.2 (Theorem 5.1 of Hokamp, `arXiv:2110.12060`, `C(X)` case)**:
 for any `G`-collection `H` and any uniformly closed `G`-invariant subspace `Y ≤ C(X, ℂ)`, `Y`
 equals the uniform closure of `directSumSubspaceC H Ω` for
 `Ω = {i : I | ∃ f ∈ Y, π_i (toLp 2 μ ℂ f) ≠ 0}`. -/
@@ -802,18 +818,18 @@ variable {G X I : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [
   [MulAction.IsPretransitive G X] {μ : Measure X} [IsProbabilityMeasure μ] [μ.Regular]
   [SMulInvariantMeasure G X μ] {H : I → Submodule ℂ C(X, ℂ)}
 
-/-- **Theorem 4.2 (`\label{main C and Lp result}`, `5.1 \cite{hokampconti}`, `L^p(μ)` case for
+/-- **Theorem 4.2 (Theorem 5.1 of Hokamp, `arXiv:2110.12060`, `L^p(μ)` case for
 `1 ≤ p < ∞`)**: for any `G`-collection `H` and any norm-closed `G`-invariant subspace
 `Y ≤ Lp ℂ p μ`, `Y` equals the `L^p(μ)`-closure of `directSumSubspaceLp μ p H Ω` for
-`Ω = {i : I | ∃ u : C(X, ℂ), toLp p μ ℂ u ∈ Y ∧ π_i (toLp 2 μ ℂ u) ≠ 0}`. -/
+`Ω = {i : I | ∃ f ∈ Y, blockProjLp μ H hH.toIsPreGCollection p i f ≠ 0}`, where `blockProjLp`
+is the `L^1(μ)`-extended reproducing-kernel projection of Remark 2.12. -/
 theorem eq_topologicalClosure_directSumSubspaceLp (hH : IsGCollection G μ H)
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ∞)
     {Y : Submodule ℂ (Lp ℂ p μ)} (hY_closed : IsClosed (Y : Set (Lp ℂ p μ)))
     (hY_inv : IsActionInvariant G Y) :
     Y = (directSumSubspaceLp μ p H
-      {i : I | ∃ u : C(X, ℂ),
-        ContinuousMap.toLp p μ ℂ u ∈ Y ∧
-        blockProj μ H i (ContinuousMap.toLp 2 μ ℂ u) ≠ 0}).topologicalClosure := by
+      {i : I | ∃ f ∈ Y,
+        blockProjLp (G := G) μ H hH.toIsPreGCollection p i f ≠ 0}).topologicalClosure := by
   let _ : MeasurableSpace G := borel G
   have _ : BorelSpace G := ⟨rfl⟩
   let YC : Submodule ℂ C(X, ℂ) := Y.comap (ContinuousMap.toLp p μ ℂ).toLinearMap
@@ -826,13 +842,32 @@ theorem eq_topologicalClosure_directSumSubspaceLp (hH : IsGCollection G μ H)
     exact hY_inv hu α
   have hYC_eq := ContinuousFn.eq_topologicalClosure_directSumSubspaceC hH hYC_closed hYC_inv
   have hdense := topologicalClosure_inter_continuousMap_eq_self (G := G) hp μ hY_closed hY_inv
-  let Ω : Set I := {i : I | ∃ u : C(X, ℂ),
-    ContinuousMap.toLp p μ ℂ u ∈ Y ∧
-    blockProj μ H i (ContinuousMap.toLp 2 μ ℂ u) ≠ 0}
-  have hΩ_yc : {i : I | ∃ f ∈ YC,
-      blockProj μ H i (ContinuousMap.toLp 2 μ ℂ f) ≠ 0} = Ω := by
+  let Ω : Set I :=
+    {i : I | ∃ f ∈ Y, blockProjLp (G := G) μ H hH.toIsPreGCollection p i f ≠ 0}
+  have hΩ_yc : {i : I | ∃ u ∈ YC,
+      blockProj μ H i (ContinuousMap.toLp 2 μ ℂ u) ≠ 0} = Ω := by
     ext i
-    simp [Ω, YC]
+    refine ⟨?_, ?_⟩
+    · rintro ⟨u, huYC, hne⟩
+      refine ⟨ContinuousMap.toLp p μ ℂ u, huYC, ?_⟩
+      exact (blockProjLp_ne_zero_iff_blockProj_toLp_two_ne_zero
+        μ H hH.toIsPreGCollection i u).mpr hne
+    · rintro ⟨f, hfY, hne⟩
+      by_contra hnot
+      have hker : YC.map (ContinuousMap.toLp p μ ℂ).toLinearMap ≤
+          LinearMap.ker (blockProjLp (G := G) μ H hH.toIsPreGCollection p i).toLinearMap := by
+        rintro _ ⟨u, huYC, rfl⟩
+        change blockProjLp (G := G) μ H hH.toIsPreGCollection p i
+          (ContinuousMap.toLp p μ ℂ u) = 0
+        by_contra hne'
+        exact hnot ⟨u, huYC, (blockProjLp_ne_zero_iff_blockProj_toLp_two_ne_zero
+          μ H hH.toIsPreGCollection i u).mp hne'⟩
+      have hker_cl : Y ≤
+          LinearMap.ker (blockProjLp (G := G) μ H hH.toIsPreGCollection p i).toLinearMap := by
+        rw [← hdense, ← SetLike.coe_subset_coe, Submodule.topologicalClosure_coe]
+        exact closure_minimal hker
+          (blockProjLp (G := G) μ H hH.toIsPreGCollection p i).isClosed_ker
+      exact hne (hker_cl hfY)
   rw [hΩ_yc] at hYC_eq
   have hgoal : (YC.map (ContinuousMap.toLp p μ ℂ).toLinearMap).topologicalClosure =
       (directSumSubspaceLp μ p H Ω).topologicalClosure := by
@@ -857,7 +892,7 @@ theorem exists_subset_eq_topologicalClosure_directSumSubspaceLp (hH : IsGCollect
     ∃ Ω : Set I, Y = (directSumSubspaceLp μ p H Ω).topologicalClosure :=
   ⟨_, eq_topologicalClosure_directSumSubspaceLp hH hp hY_closed hY_inv⟩
 
-/-- **Theorem 4.1 (`\label{weak*-closed G inv}`, constructive index-set form)**: for any
+/-- **Theorem 4.1 (constructive index-set form)**: for any
 `G`-collection `H` and any weak*-closed `G`-invariant subspace `Y ≤ Lp ℂ ∞ μ`, `Y` equals
 `weakStarClosureSubmodule (directSumSubspaceLp μ ∞ H Ω)` for
 `Ω = {i : I | ∃ f ∈ Y, π_i (inftyToLp ℂ μ 2 f) ≠ 0}`. -/
@@ -1036,6 +1071,31 @@ theorem not_isGCollection_of_mem_unitaryTwoColSpace_e0 :
     (1 : Matrix.unitaryGroup (Fin 2) ℂ) i
   rw [hi, finrank_inf_stabilizerInvariantSubspace_unitaryTwoColSpace_e0] at h1
   omega
+
+/-- **Remark 2.10 (Nonexistence of a `G`-collection on `U(2)`)**: for any regular
+left-`U(2)`-invariant Borel probability measure `μ` on `Matrix.unitaryGroup (Fin 2) ℂ`, no
+`G`-collection exists. -/
+theorem not_exists_isGCollection_unitaryTwo :
+    let : MeasurableSpace (Matrix.unitaryGroup (Fin 2) ℂ) := borel _
+    have : BorelSpace (Matrix.unitaryGroup (Fin 2) ℂ) := ⟨rfl⟩
+    ∀ (μ : Measure (Matrix.unitaryGroup (Fin 2) ℂ)) [IsProbabilityMeasure μ] [μ.Regular]
+      [SMulInvariantMeasure (Matrix.unitaryGroup (Fin 2) ℂ) (Matrix.unitaryGroup (Fin 2) ℂ) μ]
+      {I : Type*} {H : I → Submodule ℂ C(Matrix.unitaryGroup (Fin 2) ℂ, ℂ)},
+      ¬ IsGCollection (Matrix.unitaryGroup (Fin 2) ℂ) μ H := by
+  let : MeasurableSpace (Matrix.unitaryGroup (Fin 2) ℂ) := borel _
+  have : BorelSpace (Matrix.unitaryGroup (Fin 2) ℂ) := ⟨rfl⟩
+  dsimp only
+  intro μ _ _ _ I H hG
+  have hcm := isClosed_and_isActionMinimal_unitaryTwoColSpace_e0
+  have hne : unitaryTwoColSpace ![1, 0] ≠ ⊥ := by
+    intro hbot
+    have h0 : unitaryTwoColEval ![1, 0] ![1, 0] ∈ unitaryTwoColSpace ![1, 0] := ⟨![1, 0], rfl⟩
+    rw [hbot, Submodule.mem_bot] at h0
+    have h1 := DFunLike.congr_fun h0 1
+    simp at h1
+  obtain ⟨i, hi, -⟩ :=
+    LpSpace.unique_block_of_isGCollection (G := Matrix.unitaryGroup (Fin 2) ℂ) hG hcm.1 hcm.2 hne
+  exact not_isGCollection_of_mem_unitaryTwoColSpace_e0 μ ⟨i, hi⟩ hG
 
 end ContinuousFn
 

@@ -40,44 +40,60 @@ formalized in `Papers.arxiv_2211_09700.PreyPredatorLyapunov`.
   `hasFDerivAt_preyPredatorField`, `hasFDerivAt_hmfPreyPredatorField`,
   `exists_ball_localExpDecay_of_isPointwiseHurwitzStableAt`,
   `isFuzzyMatrixStable_iff_isUniformlyAsymptoticallyStable`,
-  `IsLocallyAsymptoticallyFuzzyStable.isDynamicallyLocallyAsymptoticallyStable`.
+  `isDecoupledFuzzyMatrixStable_iff_isUniformlyAsymptoticallyStable`,
+  `IsLocallyAsymptoticallyFuzzyStable.isDynamicallyLocallyAsymptoticallyStable`,
+  `IsDecoupledLocallyAsymptoticallyFuzzyStable.isDynamicallyLocallyAsymptoticallyStable`.
 - **Boundary instability (i)–(iv) and fuzzy/crisp Hurwitz criteria + Examples 4.1–4.3 (v)–(vii)**:
   `charpoly_jacobian_eqE0`–`charpoly_jacobian_eqE3`, `boundary_equilibria_not_isHurwitzStable`,
-  `isFuzzyUnstable_boundary_equilibria`, `isHurwitzStable_jacobian_eqE4_iff`–
-  `isHurwitzStable_jacobian_eqE6_iff`, `isLocallyAsymptoticallyFuzzyStable_eqE4_iff`–
-  `isLocallyAsymptoticallyFuzzyStable_eqE6_iff`, `example4_1Coeff`–`example4_3Coeff`,
-  `example4_1_fuzzyStable_and_table1`–`example4_3_fuzzyStable_and_table3`.
+  `isFuzzyUnstable_boundary_equilibria`, `isDecoupledFuzzyUnstable_boundary_equilibria`,
+  `isHurwitzStable_jacobian_eqE4_iff`–`isHurwitzStable_jacobian_eqE6_iff`,
+  `isLocallyAsymptoticallyFuzzyStable_eqE4_iff`–`isLocallyAsymptoticallyFuzzyStable_eqE6_iff`,
+  `isDecoupledLocallyAsymptoticallyFuzzyStable_eqE4_iff`–
+  `isDecoupledLocallyAsymptoticallyFuzzyStable_eqE6_iff`, `example41Coeff`–`example43Coeff`,
+  `example4_1_fuzzyStable_and_table1`–`example4_3_fuzzyStable_and_table3`,
+  `example4_1_decoupledFuzzyStable`–`example4_3_decoupledFuzzyStable`.
 - **Interior equilibrium $E_7$ (viii), Example 4.4, and non-crisp $\widehat{E}_7$
-  witness**:
+  witnesses**:
   `det_jacobian_eqE7`, `isHurwitzStable_jacobian_eqE7_iff`,
   `isHurwitzStable_jacobian_eqE7_of_ge_one`, `isLocallyAsymptoticallyFuzzyStable_eqE7_of_ge_one`,
+  `isDecoupledLocallyAsymptoticallyFuzzyStable_eqE7_of_ge_one`,
   `stableEqE7Coeff`, `stableEqE7Coeff_isPositive_and_fuzzyStable`,
-  `erratum_eqE7_hurwitz_a1a3_counterexample`, `example4_4Coeff`,
+  `decoupledStableEqE7Coeff`, `decoupledStableEqE7Coeff_isPositive_and_decoupledFuzzyStable`,
+  `erratum_eqE7_hurwitz_a1a3_counterexample`, `example44Coeff`,
   `example4_4_hurwitzStable_core_and_lower`, `erratum_example4_4_unstable_at_upper_cut`.
 
 ## Source correspondence
 
 From `abb.tex` (`arXiv:2211.09700v1`):
-- Theorem 4.1 `\label{grlogo}` dynamical equivalences (`abb.tex:475-479`):
+- Theorem 4.1 dynamical equivalences (`abb.tex:475-479`):
   `isFuzzyMatrixStable_iff_isUniformlyAsymptoticallyStable`,
-  `IsLocallyAsymptoticallyFuzzyStable.isDynamicallyLocallyAsymptoticallyStable`.
-- Variational matrices `\label{grm}` and `\label{grm1}` (`abb.tex:482-505`):
+  `isDecoupledFuzzyMatrixStable_iff_isUniformlyAsymptoticallyStable`,
+  `IsLocallyAsymptoticallyFuzzyStable.isDynamicallyLocallyAsymptoticallyStable`,
+  `IsDecoupledLocallyAsymptoticallyFuzzyStable.isDynamicallyLocallyAsymptoticallyStable`.
+- Variational matrices (`abb.tex:482-505`):
   `hasFDerivAt_preyPredatorField`, `hasFDerivAt_hmfPreyPredatorField`.
 - Items (i)–(iv) (`abb.tex:506-514`): `charpoly_jacobian_eqE0`–`charpoly_jacobian_eqE3`,
-  `boundary_equilibria_not_isHurwitzStable`, `isFuzzyUnstable_boundary_equilibria`.
-- Item (v) and Example 4.1 `\label{grex1}` (`abb.tex:515-551`):
+  `boundary_equilibria_not_isHurwitzStable`, `isFuzzyUnstable_boundary_equilibria`,
+  `isDecoupledFuzzyUnstable_boundary_equilibria`.
+- Item (v) and Example 4.1 (`abb.tex:515-551`):
   `isHurwitzStable_jacobian_eqE4_iff`, `isLocallyAsymptoticallyFuzzyStable_eqE4_iff`,
-  `example4_1_fuzzyStable_and_table1`.
-- Item (vi) and Example 4.2 `\label{grex2}` (`abb.tex:571-608`):
+  `isDecoupledLocallyAsymptoticallyFuzzyStable_eqE4_iff`, `example4_1_fuzzyStable_and_table1`,
+  `example4_1_decoupledFuzzyStable`.
+- Item (vi) and Example 4.2 (`abb.tex:571-608`):
   `isHurwitzStable_jacobian_eqE5_iff`, `isLocallyAsymptoticallyFuzzyStable_eqE5_iff`,
-  `example4_2_fuzzyStable_and_table2`.
-- Item (vii) and Example 4.3 `\label{grex3}` (`abb.tex:629-665`):
+  `isDecoupledLocallyAsymptoticallyFuzzyStable_eqE5_iff`, `example4_2_fuzzyStable_and_table2`,
+  `example4_2_decoupledFuzzyStable`.
+- Item (vii) and Example 4.3 (`abb.tex:629-665`):
   `isHurwitzStable_jacobian_eqE6_iff`, `isLocallyAsymptoticallyFuzzyStable_eqE6_iff`,
-  `example4_3_fuzzyStable_and_table3`.
-- Item (viii) and Example 4.4 `\label{grex4}` (`abb.tex:685-733`):
+  `isDecoupledLocallyAsymptoticallyFuzzyStable_eqE6_iff`, `example4_3_fuzzyStable_and_table3`,
+  `example4_3_decoupledFuzzyStable`.
+- Item (viii) and Example 4.4 (`abb.tex:685-733`):
   `det_jacobian_eqE7`, `isHurwitzStable_jacobian_eqE7_iff`,
   `isHurwitzStable_jacobian_eqE7_of_ge_one`, `isLocallyAsymptoticallyFuzzyStable_eqE7_of_ge_one`,
-  `stableEqE7Coeff_isPositive_and_fuzzyStable`, `erratum_eqE7_hurwitz_a1a3_counterexample`,
+  `isDecoupledLocallyAsymptoticallyFuzzyStable_eqE7_of_ge_one`,
+  `stableEqE7Coeff_isPositive_and_fuzzyStable`,
+  `decoupledStableEqE7Coeff_isPositive_and_decoupledFuzzyStable`,
+  `erratum_eqE7_hurwitz_a1a3_counterexample`,
   `example4_4_hurwitzStable_core_and_lower`, `erratum_example4_4_unstable_at_upper_cut`.
 
 ## Formalization Notes
@@ -139,7 +155,7 @@ theorem hasFDerivAt_preyPredatorField (a₁ a₂ a₃ a₄ a₅ : ℝ) (x : Fin 
       simp [L, p₀, p₁, p₂, Matrix.mulVec, dotProduct, Fin.sum_univ_three]; ring
   exact (hasFDerivAt_pi.mpr hpi).congr_fderiv (ContinuousLinearMap.ext fun h ↦ by ext i; rfl)
 
-/-- HMF variational matrix (`\label{grm1}`, `abb.tex:492-504`) as Fréchet derivative of
+/-- HMF variational matrix (`abb.tex:492-504`) as Fréchet derivative of
 `hmfPreyPredatorField`. -/
 theorem hasFDerivAt_hmfPreyPredatorField (a : Fin 5 → FuzzyNumber) (α : ℝ)
     (μa : Fin 5 → ℝ) (x : Fin 3 → ℝ) :
@@ -299,7 +315,7 @@ private lemma isHurwitzStable_iff_isUniformlyAsymptoticallyStable {m : ℕ}
               rw [Real.cos_sq_add_sin_sq, mul_one]
     nlinarith
 
-/-- Theorem 4.1 (`\label{grlogo}`, linear part, `abb.tex:475-479`): a fuzzy matrix `M` is fuzzy
+/-- Theorem 4.1 (linear part, `abb.tex:475-479`): a fuzzy matrix `M` is fuzzy
 Hurwitz stable (`IsFuzzyMatrixStable M`) if and only if for every `(α, μ) ∈ [0, 1]²`, the origin
 of the specialized HMF linear ODE `y' = (hmfMatrix M α μ) y` is uniformly asymptotically stable
 (`ODE.IsUniformlyAsymptoticallyStable`). -/
@@ -313,7 +329,7 @@ theorem isFuzzyMatrixStable_iff_isUniformlyAsymptoticallyStable {m : ℕ}
   exact forall₂_congr fun α _ ↦ forall₂_congr fun μ _ ↦
     isHurwitzStable_iff_isUniformlyAsymptoticallyStable (hmfMatrix M α μ)
 
-/-- Theorem 4.1 (`\label{grlogo}`, nonlinear dynamical implication, `abb.tex:475-479`): if `xe` is
+/-- Theorem 4.1 (nonlinear dynamical implication, `abb.tex:475-479`): if `xe` is
 locally asymptotically fuzzy stable (`IsLocallyAsymptoticallyFuzzyStable a xe`), then for every
 `(α, μ) ∈ [0, 1]²`, `xe α μ` is dynamically locally asymptotically stable (both Lyapunov stable
 and locally attractive) for the HMF prey-predator ODE `hmfPreyPredatorField a α (fun _ ↦ μ)`. -/
@@ -594,162 +610,168 @@ private lemma tri_hmf_pos_bounds {l m r : ℝ} (hl : 0 < l) (hlm : l ≤ m) (hmr
     constructor <;> nlinarith [hα.1, hα.2]
   exact ⟨lt_of_lt_of_le hl hle.1, hle⟩
 
-/-- Triangular fuzzy coefficients for Example 4.1 (`\label{grex1}`, `abb.tex:518-528`). -/
-noncomputable def example4_1Coeff : Fin 5 → FuzzyNumber :=
+private lemma tri_hmf_pos_bounds_eq (a : FuzzyNumber) {l m r : ℝ} (hl : 0 < l) {hlm : l ≤ m}
+    {hmr : m ≤ r} (ha : a = FuzzyNumber.triangular l m r hlm hmr) {α μ : ℝ}
+    (hα : α ∈ Set.Icc (0 : ℝ) 1) (hμ : μ ∈ Set.Icc (0 : ℝ) 1) :
+    0 < a.hmf α μ ∧ l ≤ a.hmf α μ ∧ a.hmf α μ ≤ r := by
+  subst ha; exact tri_hmf_pos_bounds hl hlm hmr hα hμ
+
+/-- Triangular fuzzy coefficients for Example 4.1 (`abb.tex:518-528`). -/
+noncomputable def example41Coeff : Fin 5 → FuzzyNumber :=
   ![FuzzyNumber.triangular (1 / 100) (2 / 100) (3 / 100) (by norm_num) (by norm_num),
     FuzzyNumber.triangular 2 4 6 (by norm_num) (by norm_num),
     FuzzyNumber.triangular (1 / 10) (2 / 10) (3 / 10) (by norm_num) (by norm_num),
     FuzzyNumber.triangular 3 4 5 (by norm_num) (by norm_num),
     FuzzyNumber.triangular 1 2 3 (by norm_num) (by norm_num)]
 
-/-- Example 4.1 (`\label{grex1}`, `abb.tex:518-551`): $E_4$ is locally asymptotically fuzzy stable
+/-- Example 4.1 (`abb.tex:518-551`): $E_4$ is locally asymptotically fuzzy stable
 across all `(α, μ) ∈ [0, 1]²`, with exact rational Table 1 values at `(0, 0)`, `(1, μ)`,
 `(0, 1)`. -/
 theorem example4_1_fuzzyStable_and_table1 :
-    IsLocallyAsymptoticallyFuzzyStable example4_1Coeff
-      (fun α μ ↦ eqE4 ((example4_1Coeff 1).hmf α μ) ((example4_1Coeff 2).hmf α μ)
-        ((example4_1Coeff 4).hmf α μ)) ∧
-      eqE4 ((example4_1Coeff 1).hmf 0 0) ((example4_1Coeff 2).hmf 0 0)
-        ((example4_1Coeff 4).hmf 0 0) = ![0, 1 / 6, 5 / 3] ∧
-      (∀ μ : ℝ, eqE4 ((example4_1Coeff 1).hmf 1 μ) ((example4_1Coeff 2).hmf 1 μ)
-        ((example4_1Coeff 4).hmf 1 μ) = ![0, 2 / 7, 20 / 7]) ∧
-      eqE4 ((example4_1Coeff 1).hmf 0 1) ((example4_1Coeff 2).hmf 0 1)
-        ((example4_1Coeff 4).hmf 0 1) = ![0, 3 / 8, 15 / 4] := by
+    IsLocallyAsymptoticallyFuzzyStable example41Coeff
+      (fun α μ ↦ eqE4 ((example41Coeff 1).hmf α μ) ((example41Coeff 2).hmf α μ)
+        ((example41Coeff 4).hmf α μ)) ∧
+      eqE4 ((example41Coeff 1).hmf 0 0) ((example41Coeff 2).hmf 0 0)
+        ((example41Coeff 4).hmf 0 0) = ![0, 1 / 6, 5 / 3] ∧
+      (∀ μ : ℝ, eqE4 ((example41Coeff 1).hmf 1 μ) ((example41Coeff 2).hmf 1 μ)
+        ((example41Coeff 4).hmf 1 μ) = ![0, 2 / 7, 20 / 7]) ∧
+      eqE4 ((example41Coeff 1).hmf 0 1) ((example41Coeff 2).hmf 0 1)
+        ((example41Coeff 4).hmf 0 1) = ![0, 3 / 8, 15 / 4] := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [isLocallyAsymptoticallyFuzzyStable_iff]
     intro α hα μ hμ
-    obtain ⟨h0p, _, h0u⟩ : 0 < (example4_1Coeff 0).hmf α μ ∧
-      1 / 100 ≤ (example4_1Coeff 0).hmf α μ ∧ (example4_1Coeff 0).hmf α μ ≤ 3 / 100 :=
+    obtain ⟨h0p, _, h0u⟩ : 0 < (example41Coeff 0).hmf α μ ∧
+      1 / 100 ≤ (example41Coeff 0).hmf α μ ∧ (example41Coeff 0).hmf α μ ≤ 3 / 100 :=
       tri_hmf_pos_bounds (by norm_num) _ _ hα hμ
-    obtain ⟨h1p, h1l, h1u⟩ : 0 < (example4_1Coeff 1).hmf α μ ∧
-      2 ≤ (example4_1Coeff 1).hmf α μ ∧ (example4_1Coeff 1).hmf α μ ≤ 6 :=
+    obtain ⟨h1p, h1l, h1u⟩ : 0 < (example41Coeff 1).hmf α μ ∧
+      2 ≤ (example41Coeff 1).hmf α μ ∧ (example41Coeff 1).hmf α μ ≤ 6 :=
       tri_hmf_pos_bounds (by norm_num) _ _ hα hμ
-    obtain ⟨h2p, _, h2u⟩ : 0 < (example4_1Coeff 2).hmf α μ ∧
-      1 / 10 ≤ (example4_1Coeff 2).hmf α μ ∧ (example4_1Coeff 2).hmf α μ ≤ 3 / 10 :=
+    obtain ⟨h2p, _, h2u⟩ : 0 < (example41Coeff 2).hmf α μ ∧
+      1 / 10 ≤ (example41Coeff 2).hmf α μ ∧ (example41Coeff 2).hmf α μ ≤ 3 / 10 :=
       tri_hmf_pos_bounds (by norm_num) _ _ hα hμ
-    obtain ⟨h3p, _, _⟩ : 0 < (example4_1Coeff 3).hmf α μ ∧
-      3 ≤ (example4_1Coeff 3).hmf α μ ∧ (example4_1Coeff 3).hmf α μ ≤ 5 :=
+    obtain ⟨h3p, _, _⟩ : 0 < (example41Coeff 3).hmf α μ ∧
+      3 ≤ (example41Coeff 3).hmf α μ ∧ (example41Coeff 3).hmf α μ ≤ 5 :=
       tri_hmf_pos_bounds (by norm_num) _ _ hα hμ
-    obtain ⟨h4p, h4l, h4u⟩ : 0 < (example4_1Coeff 4).hmf α μ ∧
-      1 ≤ (example4_1Coeff 4).hmf α μ ∧ (example4_1Coeff 4).hmf α μ ≤ 3 :=
+    obtain ⟨h4p, h4l, h4u⟩ : 0 < (example41Coeff 4).hmf α μ ∧
+      1 ≤ (example41Coeff 4).hmf α μ ∧ (example41Coeff 4).hmf α μ ≤ 3 :=
       tri_hmf_pos_bounds (by norm_num) _ _ hα hμ
     rw [isPointwiseHurwitzStableAt_def]
     refine ⟨isPreyPredatorEquilibrium_eqE4 _ _ h1p h2p h4p,
       (isHurwitzStable_jacobian_eqE4_iff h0p h1p h2p h3p h4p).mpr ?_⟩
-    set d := (example4_1Coeff 1).hmf α μ * (example4_1Coeff 2).hmf α μ +
-      (example4_1Coeff 4).hmf α μ
+    set d := (example41Coeff 1).hmf α μ * (example41Coeff 2).hmf α μ +
+      (example41Coeff 4).hmf α μ
     have hd_pos : 0 < d := by positivity
     have hd_le : d ≤ 24 / 5 := by dsimp only [d]; nlinarith
     have hd2_le : d ^ 2 ≤ (24 / 5) ^ 2 := by nlinarith
-    have h4_sq : 1 ≤ ((example4_1Coeff 4).hmf α μ) ^ 2 := by nlinarith
+    have h4_sq : 1 ≤ ((example41Coeff 4).hmf α μ) ^ 2 := by nlinarith
     rw [lt_div_iff₀ (sq_pos_of_pos hd_pos)]; nlinarith
-  · ext c; fin_cases c <;> simp [example4_1Coeff] <;> norm_num
-  · intro μ; ext c; fin_cases c <;> simp [example4_1Coeff] <;> norm_num
-  · ext c; fin_cases c <;> simp [example4_1Coeff] <;> norm_num
+  · ext c; fin_cases c <;> simp [example41Coeff] <;> norm_num
+  · intro μ; ext c; fin_cases c <;> simp [example41Coeff] <;> norm_num
+  · ext c; fin_cases c <;> simp [example41Coeff] <;> norm_num
 
-/-- Triangular fuzzy coefficients for Example 4.2 (`\label{grex2}`, `abb.tex:575-585`). -/
-noncomputable def example4_2Coeff : Fin 5 → FuzzyNumber :=
+/-- Triangular fuzzy coefficients for Example 4.2 (`abb.tex:575-585`). -/
+noncomputable def example42Coeff : Fin 5 → FuzzyNumber :=
   ![FuzzyNumber.triangular 2 4 6 (by norm_num) (by norm_num),
     FuzzyNumber.triangular (1 / 100) (2 / 100) (3 / 100) (by norm_num) (by norm_num),
     FuzzyNumber.triangular (1 / 10) (2 / 10) (3 / 10) (by norm_num) (by norm_num),
     FuzzyNumber.triangular 1 2 3 (by norm_num) (by norm_num),
     FuzzyNumber.triangular 3 4 5 (by norm_num) (by norm_num)]
 
-/-- Example 4.2 (`\label{grex2}`, `abb.tex:575-608`): $E_5$ is locally asymptotically fuzzy stable
+/-- Example 4.2 (`abb.tex:575-608`): $E_5$ is locally asymptotically fuzzy stable
 across all `(α, μ) ∈ [0, 1]²`, with exact rational Table 2 values at `(0, 0)`, `(1, μ)`,
 `(0, 1)`. -/
 theorem example4_2_fuzzyStable_and_table2 :
-    IsLocallyAsymptoticallyFuzzyStable example4_2Coeff
-      (fun α μ ↦ eqE5 ((example4_2Coeff 0).hmf α μ) ((example4_2Coeff 2).hmf α μ)
-        ((example4_2Coeff 3).hmf α μ)) ∧
-      eqE5 ((example4_2Coeff 0).hmf 0 0) ((example4_2Coeff 2).hmf 0 0)
-        ((example4_2Coeff 3).hmf 0 0) = ![1 / 6, 0, 5 / 3] ∧
-      (∀ μ : ℝ, eqE5 ((example4_2Coeff 0).hmf 1 μ) ((example4_2Coeff 2).hmf 1 μ)
-        ((example4_2Coeff 3).hmf 1 μ) = ![2 / 7, 0, 20 / 7]) ∧
-      eqE5 ((example4_2Coeff 0).hmf 0 1) ((example4_2Coeff 2).hmf 0 1)
-        ((example4_2Coeff 3).hmf 0 1) = ![3 / 8, 0, 15 / 4] := by
+    IsLocallyAsymptoticallyFuzzyStable example42Coeff
+      (fun α μ ↦ eqE5 ((example42Coeff 0).hmf α μ) ((example42Coeff 2).hmf α μ)
+        ((example42Coeff 3).hmf α μ)) ∧
+      eqE5 ((example42Coeff 0).hmf 0 0) ((example42Coeff 2).hmf 0 0)
+        ((example42Coeff 3).hmf 0 0) = ![1 / 6, 0, 5 / 3] ∧
+      (∀ μ : ℝ, eqE5 ((example42Coeff 0).hmf 1 μ) ((example42Coeff 2).hmf 1 μ)
+        ((example42Coeff 3).hmf 1 μ) = ![2 / 7, 0, 20 / 7]) ∧
+      eqE5 ((example42Coeff 0).hmf 0 1) ((example42Coeff 2).hmf 0 1)
+        ((example42Coeff 3).hmf 0 1) = ![3 / 8, 0, 15 / 4] := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [isLocallyAsymptoticallyFuzzyStable_iff]
     intro α hα μ hμ
-    obtain ⟨h0p, h0l, h0u⟩ : 0 < (example4_2Coeff 0).hmf α μ ∧
-      2 ≤ (example4_2Coeff 0).hmf α μ ∧ (example4_2Coeff 0).hmf α μ ≤ 6 :=
+    obtain ⟨h0p, h0l, h0u⟩ : 0 < (example42Coeff 0).hmf α μ ∧
+      2 ≤ (example42Coeff 0).hmf α μ ∧ (example42Coeff 0).hmf α μ ≤ 6 :=
       tri_hmf_pos_bounds (by norm_num) _ _ hα hμ
-    obtain ⟨h1p, _, h1u⟩ : 0 < (example4_2Coeff 1).hmf α μ ∧
-      1 / 100 ≤ (example4_2Coeff 1).hmf α μ ∧ (example4_2Coeff 1).hmf α μ ≤ 3 / 100 :=
+    obtain ⟨h1p, _, h1u⟩ : 0 < (example42Coeff 1).hmf α μ ∧
+      1 / 100 ≤ (example42Coeff 1).hmf α μ ∧ (example42Coeff 1).hmf α μ ≤ 3 / 100 :=
       tri_hmf_pos_bounds (by norm_num) _ _ hα hμ
-    obtain ⟨h2p, _, h2u⟩ : 0 < (example4_2Coeff 2).hmf α μ ∧
-      1 / 10 ≤ (example4_2Coeff 2).hmf α μ ∧ (example4_2Coeff 2).hmf α μ ≤ 3 / 10 :=
+    obtain ⟨h2p, _, h2u⟩ : 0 < (example42Coeff 2).hmf α μ ∧
+      1 / 10 ≤ (example42Coeff 2).hmf α μ ∧ (example42Coeff 2).hmf α μ ≤ 3 / 10 :=
       tri_hmf_pos_bounds (by norm_num) _ _ hα hμ
-    obtain ⟨h3p, h3l, h3u⟩ : 0 < (example4_2Coeff 3).hmf α μ ∧
-      1 ≤ (example4_2Coeff 3).hmf α μ ∧ (example4_2Coeff 3).hmf α μ ≤ 3 :=
+    obtain ⟨h3p, h3l, h3u⟩ : 0 < (example42Coeff 3).hmf α μ ∧
+      1 ≤ (example42Coeff 3).hmf α μ ∧ (example42Coeff 3).hmf α μ ≤ 3 :=
       tri_hmf_pos_bounds (by norm_num) _ _ hα hμ
-    obtain ⟨h4p, _, _⟩ : 0 < (example4_2Coeff 4).hmf α μ ∧
-      3 ≤ (example4_2Coeff 4).hmf α μ ∧ (example4_2Coeff 4).hmf α μ ≤ 5 :=
+    obtain ⟨h4p, _, _⟩ : 0 < (example42Coeff 4).hmf α μ ∧
+      3 ≤ (example42Coeff 4).hmf α μ ∧ (example42Coeff 4).hmf α μ ≤ 5 :=
       tri_hmf_pos_bounds (by norm_num) _ _ hα hμ
     rw [isPointwiseHurwitzStableAt_def]
     refine ⟨isPreyPredatorEquilibrium_eqE5 _ _ h0p h2p h3p,
       (isHurwitzStable_jacobian_eqE5_iff h0p h1p h2p h3p h4p).mpr ?_⟩
-    set d := (example4_2Coeff 0).hmf α μ * (example4_2Coeff 2).hmf α μ +
-      (example4_2Coeff 3).hmf α μ
+    set d := (example42Coeff 0).hmf α μ * (example42Coeff 2).hmf α μ +
+      (example42Coeff 3).hmf α μ
     have hd_pos : 0 < d := by positivity
     have hd_le : d ≤ 24 / 5 := by dsimp only [d]; nlinarith
     have hd2_le : d ^ 2 ≤ (24 / 5) ^ 2 := by nlinarith
-    have h3_sq : 1 ≤ ((example4_2Coeff 3).hmf α μ) ^ 2 := by nlinarith
+    have h3_sq : 1 ≤ ((example42Coeff 3).hmf α μ) ^ 2 := by nlinarith
     rw [lt_div_iff₀ (sq_pos_of_pos hd_pos)]; nlinarith
-  · ext c; fin_cases c <;> simp [example4_2Coeff] <;> norm_num
-  · intro μ; ext c; fin_cases c <;> simp [example4_2Coeff] <;> norm_num
-  · ext c; fin_cases c <;> simp [example4_2Coeff] <;> norm_num
+  · ext c; fin_cases c <;> simp [example42Coeff] <;> norm_num
+  · intro μ; ext c; fin_cases c <;> simp [example42Coeff] <;> norm_num
+  · ext c; fin_cases c <;> simp [example42Coeff] <;> norm_num
 
-/-- Triangular fuzzy coefficients for Example 4.3 (`\label{grex3}`, `abb.tex:633-642`). -/
-noncomputable def example4_3Coeff : Fin 5 → FuzzyNumber :=
+/-- Triangular fuzzy coefficients for Example 4.3 (`abb.tex:633-642`). -/
+noncomputable def example43Coeff : Fin 5 → FuzzyNumber :=
   ![FuzzyNumber.triangular 3 4 5 (by norm_num) (by norm_num),
     FuzzyNumber.triangular 2 4 6 (by norm_num) (by norm_num),
     FuzzyNumber.triangular 3 4 5 (by norm_num) (by norm_num),
     FuzzyNumber.triangular 1 2 3 (by norm_num) (by norm_num),
     FuzzyNumber.triangular (1 / 100) (2 / 100) (3 / 100) (by norm_num) (by norm_num)]
 
-/-- Example 4.3 (`\label{grex3}`, `abb.tex:633-665`): $E_6$ is locally asymptotically fuzzy stable
+/-- Example 4.3 (`abb.tex:633-665`): $E_6$ is locally asymptotically fuzzy stable
 across all `(α, μ) ∈ [0, 1]²`, with exact rational Table 3 values at `(0, 0)`, `(1, μ)`,
 `(0, 1)`. -/
 theorem example4_3_fuzzyStable_and_table3 :
-    IsLocallyAsymptoticallyFuzzyStable example4_3Coeff
-      (fun α μ ↦ eqE6 ((example4_3Coeff 2).hmf α μ) ((example4_3Coeff 3).hmf α μ)
-        ((example4_3Coeff 4).hmf α μ)) ∧
-      eqE6 ((example4_3Coeff 2).hmf 0 0) ((example4_3Coeff 3).hmf 0 0)
-        ((example4_3Coeff 4).hmf 0 0) = ![1, 1, 101 / 300] ∧
-      (∀ μ : ℝ, eqE6 ((example4_3Coeff 2).hmf 1 μ) ((example4_3Coeff 3).hmf 1 μ)
-        ((example4_3Coeff 4).hmf 1 μ) = ![1, 1, 101 / 200]) ∧
-      eqE6 ((example4_3Coeff 2).hmf 0 1) ((example4_3Coeff 3).hmf 0 1)
-        ((example4_3Coeff 4).hmf 0 1) = ![1, 1, 303 / 500] := by
+    IsLocallyAsymptoticallyFuzzyStable example43Coeff
+      (fun α μ ↦ eqE6 ((example43Coeff 2).hmf α μ) ((example43Coeff 3).hmf α μ)
+        ((example43Coeff 4).hmf α μ)) ∧
+      eqE6 ((example43Coeff 2).hmf 0 0) ((example43Coeff 3).hmf 0 0)
+        ((example43Coeff 4).hmf 0 0) = ![1, 1, 101 / 300] ∧
+      (∀ μ : ℝ, eqE6 ((example43Coeff 2).hmf 1 μ) ((example43Coeff 3).hmf 1 μ)
+        ((example43Coeff 4).hmf 1 μ) = ![1, 1, 101 / 200]) ∧
+      eqE6 ((example43Coeff 2).hmf 0 1) ((example43Coeff 3).hmf 0 1)
+        ((example43Coeff 4).hmf 0 1) = ![1, 1, 303 / 500] := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [isLocallyAsymptoticallyFuzzyStable_iff]
     intro α hα μ hμ
-    obtain ⟨h0p, h0l, _⟩ : 0 < (example4_3Coeff 0).hmf α μ ∧
-      3 ≤ (example4_3Coeff 0).hmf α μ ∧ (example4_3Coeff 0).hmf α μ ≤ 5 :=
+    obtain ⟨h0p, h0l, _⟩ : 0 < (example43Coeff 0).hmf α μ ∧
+      3 ≤ (example43Coeff 0).hmf α μ ∧ (example43Coeff 0).hmf α μ ≤ 5 :=
       tri_hmf_pos_bounds (by norm_num) _ _ hα hμ
-    obtain ⟨h1p, h1l, _⟩ : 0 < (example4_3Coeff 1).hmf α μ ∧
-      2 ≤ (example4_3Coeff 1).hmf α μ ∧ (example4_3Coeff 1).hmf α μ ≤ 6 :=
+    obtain ⟨h1p, h1l, _⟩ : 0 < (example43Coeff 1).hmf α μ ∧
+      2 ≤ (example43Coeff 1).hmf α μ ∧ (example43Coeff 1).hmf α μ ≤ 6 :=
       tri_hmf_pos_bounds (by norm_num) _ _ hα hμ
-    obtain ⟨h2p, h2l, _⟩ : 0 < (example4_3Coeff 2).hmf α μ ∧
-      3 ≤ (example4_3Coeff 2).hmf α μ ∧ (example4_3Coeff 2).hmf α μ ≤ 5 :=
+    obtain ⟨h2p, h2l, _⟩ : 0 < (example43Coeff 2).hmf α μ ∧
+      3 ≤ (example43Coeff 2).hmf α μ ∧ (example43Coeff 2).hmf α μ ≤ 5 :=
       tri_hmf_pos_bounds (by norm_num) _ _ hα hμ
-    obtain ⟨h3p, _, h3u⟩ : 0 < (example4_3Coeff 3).hmf α μ ∧
-      1 ≤ (example4_3Coeff 3).hmf α μ ∧ (example4_3Coeff 3).hmf α μ ≤ 3 :=
+    obtain ⟨h3p, _, h3u⟩ : 0 < (example43Coeff 3).hmf α μ ∧
+      1 ≤ (example43Coeff 3).hmf α μ ∧ (example43Coeff 3).hmf α μ ≤ 3 :=
       tri_hmf_pos_bounds (by norm_num) _ _ hα hμ
-    obtain ⟨h4p, _, h4u⟩ : 0 < (example4_3Coeff 4).hmf α μ ∧
-      1 / 100 ≤ (example4_3Coeff 4).hmf α μ ∧ (example4_3Coeff 4).hmf α μ ≤ 3 / 100 :=
+    obtain ⟨h4p, _, h4u⟩ : 0 < (example43Coeff 4).hmf α μ ∧
+      1 / 100 ≤ (example43Coeff 4).hmf α μ ∧ (example43Coeff 4).hmf α μ ≤ 3 / 100 :=
       tri_hmf_pos_bounds (by norm_num) _ _ hα hμ
     rw [isPointwiseHurwitzStableAt_def]
     refine ⟨isPreyPredatorEquilibrium_eqE6 _ _ _ _ h2p,
       (isHurwitzStable_jacobian_eqE6_iff h0p h1p h2p h3p h4p).mpr ?_⟩
-    have hprod : 6 ≤ (example4_3Coeff 0).hmf α μ * (example4_3Coeff 1).hmf α μ := by nlinarith
-    have hsq : 9 ≤ ((example4_3Coeff 2).hmf α μ) ^ 2 := by nlinarith
-    have hsum : ((example4_3Coeff 3).hmf α μ + (example4_3Coeff 4).hmf α μ) ^ 2 ≤
+    have hprod : 6 ≤ (example43Coeff 0).hmf α μ * (example43Coeff 1).hmf α μ := by nlinarith
+    have hsq : 9 ≤ ((example43Coeff 2).hmf α μ) ^ 2 := by nlinarith
+    have hsum : ((example43Coeff 3).hmf α μ + (example43Coeff 4).hmf α μ) ^ 2 ≤
       (303 / 100) ^ 2 := by nlinarith
     rw [div_lt_iff₀ (sq_pos_of_pos h2p)]; nlinarith
-  · ext c; fin_cases c <;> simp [example4_3Coeff]; norm_num
-  · intro μ; ext c; fin_cases c <;> simp [example4_3Coeff]; norm_num
-  · ext c; fin_cases c <;> simp [example4_3Coeff]; norm_num
+  · ext c; fin_cases c <;> simp [example43Coeff]; norm_num
+  · intro μ; ext c; fin_cases c <;> simp [example43Coeff]; norm_num
+  · ext c; fin_cases c <;> simp [example43Coeff]; norm_num
 
 /-! ### Item (viii): $E_7$ Routh–Hurwitz criterion, repaired theorem, and Example 4.4 -/
 
@@ -929,8 +951,8 @@ theorem erratum_eqE7_hurwitz_a1a3_counterexample :
     eqE7_zero, eqE7_one, eqE7_two]
   rw [hprod, hdiv1, hdiv2]; norm_num
 
-/-- Triangular fuzzy coefficients for Example 4.4 (`\label{grex4}`, `abb.tex:697-706`). -/
-noncomputable def example4_4Coeff : Fin 5 → FuzzyNumber :=
+/-- Triangular fuzzy coefficients for Example 4.4 (`abb.tex:697-706`). -/
+noncomputable def example44Coeff : Fin 5 → FuzzyNumber :=
   ![FuzzyNumber.triangular 1 2 3 (by norm_num) (by norm_num),
     FuzzyNumber.triangular 2 4 6 (by norm_num) (by norm_num),
     FuzzyNumber.triangular 1 2 3 (by norm_num) (by norm_num),
@@ -956,33 +978,33 @@ private lemma sqrt_two_bounds :
 (for all `μ`) and at the lower cut `(α, μ) = (0, 0)`. -/
 theorem example4_4_hurwitzStable_core_and_lower :
     (∀ μ : ℝ, (preyPredatorJacobian
-      ((example4_4Coeff 0).hmf 1 μ) ((example4_4Coeff 1).hmf 1 μ)
-      ((example4_4Coeff 2).hmf 1 μ) ((example4_4Coeff 3).hmf 1 μ)
-      ((example4_4Coeff 4).hmf 1 μ)
-      (eqE7 ((example4_4Coeff 0).hmf 1 μ) ((example4_4Coeff 1).hmf 1 μ)
-        ((example4_4Coeff 2).hmf 1 μ) ((example4_4Coeff 3).hmf 1 μ)
-        ((example4_4Coeff 4).hmf 1 μ))).IsHurwitzStable) ∧
+      ((example44Coeff 0).hmf 1 μ) ((example44Coeff 1).hmf 1 μ)
+      ((example44Coeff 2).hmf 1 μ) ((example44Coeff 3).hmf 1 μ)
+      ((example44Coeff 4).hmf 1 μ)
+      (eqE7 ((example44Coeff 0).hmf 1 μ) ((example44Coeff 1).hmf 1 μ)
+        ((example44Coeff 2).hmf 1 μ) ((example44Coeff 3).hmf 1 μ)
+        ((example44Coeff 4).hmf 1 μ))).IsHurwitzStable) ∧
     (preyPredatorJacobian
-      ((example4_4Coeff 0).hmf 0 0) ((example4_4Coeff 1).hmf 0 0)
-      ((example4_4Coeff 2).hmf 0 0) ((example4_4Coeff 3).hmf 0 0)
-      ((example4_4Coeff 4).hmf 0 0)
-      (eqE7 ((example4_4Coeff 0).hmf 0 0) ((example4_4Coeff 1).hmf 0 0)
-        ((example4_4Coeff 2).hmf 0 0) ((example4_4Coeff 3).hmf 0 0)
-        ((example4_4Coeff 4).hmf 0 0))).IsHurwitzStable := by
+      ((example44Coeff 0).hmf 0 0) ((example44Coeff 1).hmf 0 0)
+      ((example44Coeff 2).hmf 0 0) ((example44Coeff 3).hmf 0 0)
+      ((example44Coeff 4).hmf 0 0)
+      (eqE7 ((example44Coeff 0).hmf 0 0) ((example44Coeff 1).hmf 0 0)
+        ((example44Coeff 2).hmf 0 0) ((example44Coeff 3).hmf 0 0)
+        ((example44Coeff 4).hmf 0 0))).IsHurwitzStable := by
   obtain ⟨hs2_gt, hs2_lt, hs8, _⟩ := sqrt_two_bounds
   have hs8_lt : Real.sqrt 8 < 3 := by
     rw [show (3 : ℝ) = Real.sqrt 9 by
       rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
     exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
   refine ⟨fun μ ↦ ?_, ?_⟩
-  · simp only [example4_4Coeff, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+  · simp only [example44Coeff, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
       hmf_tri_1]
     refine isHurwitzStable_jacobian_eqE7_of_ge_one
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ?_
     · rw [eqE7_zero]; norm_num; exact div_pos (by linarith) (by positivity)
     · rw [eqE7_one]; norm_num [hs8]; exact div_pos (by linarith) (by positivity)
     · norm_num; linarith
-  · simp only [example4_4Coeff, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
+  · simp only [example44Coeff, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
       hmf_tri_00]
     refine isHurwitzStable_jacobian_eqE7_of_ge_one
       (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) ?_ ?_ ?_
@@ -994,27 +1016,27 @@ theorem example4_4_hurwitzStable_core_and_lower :
 `(a₁, a₂, a₃, a₄, a₅) = (3, 6, 3, 5, 3)` yields `a₄ + a₅ = 8 < 3√18`, `det J(E_7) > 0`, and
 instability (`¬ IsLocallyAsymptoticallyFuzzyStable`). -/
 theorem erratum_example4_4_unstable_at_upper_cut :
-    let a₁ := (example4_4Coeff 0).hmf 0 1
-    let a₂ := (example4_4Coeff 1).hmf 0 1
-    let a₃ := (example4_4Coeff 2).hmf 0 1
-    let a₄ := (example4_4Coeff 3).hmf 0 1
-    let a₅ := (example4_4Coeff 4).hmf 0 1
+    let a₁ := (example44Coeff 0).hmf 0 1
+    let a₂ := (example44Coeff 1).hmf 0 1
+    let a₃ := (example44Coeff 2).hmf 0 1
+    let a₄ := (example44Coeff 3).hmf 0 1
+    let a₅ := (example44Coeff 4).hmf 0 1
     let xe := eqE7 a₁ a₂ a₃ a₄ a₅
     a₄ + a₅ < a₃ * Real.sqrt (a₁ * a₂) ∧
       0 < (preyPredatorJacobian a₁ a₂ a₃ a₄ a₅ xe).det ∧
       ¬ (preyPredatorJacobian a₁ a₂ a₃ a₄ a₅ xe).IsHurwitzStable ∧
-      ¬ IsLocallyAsymptoticallyFuzzyStable example4_4Coeff
-        (fun α μ ↦ eqE7 ((example4_4Coeff 0).hmf α μ) ((example4_4Coeff 1).hmf α μ)
-          ((example4_4Coeff 2).hmf α μ) ((example4_4Coeff 3).hmf α μ)
-          ((example4_4Coeff 4).hmf α μ)) := by
+      ¬ IsLocallyAsymptoticallyFuzzyStable example44Coeff
+        (fun α μ ↦ eqE7 ((example44Coeff 0).hmf α μ) ((example44Coeff 1).hmf α μ)
+          ((example44Coeff 2).hmf α μ) ((example44Coeff 3).hmf α μ)
+          ((example44Coeff 4).hmf α μ)) := by
   obtain ⟨hs2_gt, hs2_lt, _, hs18⟩ := sqrt_two_bounds
   have hgt8 : (8 / 3 : ℝ) < Real.sqrt 18 := by
     rw [show (8 / 3 : ℝ) = Real.sqrt (64 / 9) by
       rw [show (64 / 9 : ℝ) = (8 / 3) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
     exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-  have hev : (example4_4Coeff 0).hmf 0 1 = 3 ∧ (example4_4Coeff 1).hmf 0 1 = 6 ∧
-      (example4_4Coeff 2).hmf 0 1 = 3 ∧ (example4_4Coeff 3).hmf 0 1 = 5 ∧
-      (example4_4Coeff 4).hmf 0 1 = 3 := by simp [example4_4Coeff]
+  have hev : (example44Coeff 0).hmf 0 1 = 3 ∧ (example44Coeff 1).hmf 0 1 = 6 ∧
+      (example44Coeff 2).hmf 0 1 = 3 ∧ (example44Coeff 3).hmf 0 1 = 5 ∧
+      (example44Coeff 4).hmf 0 1 = 3 := by simp [example44Coeff]
   obtain ⟨h0, h1, h2, h3, h4⟩ := hev
   dsimp only
   rw [h0, h1, h2, h3, h4]
@@ -1153,5 +1175,303 @@ theorem stableEqE7Coeff_isPositive_and_fuzzyStable :
     have : s * s ≤ 9 := by nlinarith
     nlinarith [Real.sqrt_nonneg 2]
   linarith
+
+/-! ### Decoupled-RDM Theorem 4.1, boundary instability, $E_4$–$E_7$ criteria, and examples -/
+
+/-- Decoupled-RDM Theorem 4.1 (linear part, `abb.tex:475-479`): `IsDecoupledFuzzyMatrixStable M`
+holds iff for every `α ∈ [0, 1]` and independent entrywise RDM matrix `μM : Fin m → Fin m → [0, 1]`,
+the origin of `y' = (hmfMatrixDecoupled M α μM) y` is uniformly asymptotically stable. -/
+theorem isDecoupledFuzzyMatrixStable_iff_isUniformlyAsymptoticallyStable {m : ℕ}
+    (M : Matrix (Fin m) (Fin m) FuzzyNumber) :
+    IsDecoupledFuzzyMatrixStable M ↔
+      ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μM : Fin m → Fin m → ℝ,
+        (∀ i j, μM i j ∈ Set.Icc (0 : ℝ) 1) →
+          ODE.IsUniformlyAsymptoticallyStable
+            (LinearMap.toContinuousLinearMap (hmfMatrixDecoupled M α μM).mulVecLin) 0 0 := by
+  rw [isDecoupledFuzzyMatrixStable_def]
+  exact forall₂_congr fun _ _ ↦ forall₂_congr fun μM _ ↦
+    isHurwitzStable_iff_isUniformlyAsymptoticallyStable (hmfMatrixDecoupled M _ μM)
+
+/-- Decoupled-RDM Theorem 4.1 (nonlinear dynamical implication, `abb.tex:475-479`): if `xe` is
+decoupled locally asymptotically fuzzy stable (`IsDecoupledLocallyAsymptoticallyFuzzyStable a xe`),
+then for every `α ∈ [0, 1]` and independent `μa : Fin 5 → [0, 1]`, `xe α μa` is dynamically
+locally asymptotically stable for the HMF prey-predator ODE `hmfPreyPredatorField a α μa`. -/
+theorem IsDecoupledLocallyAsymptoticallyFuzzyStable.isDynamicallyLocallyAsymptoticallyStable
+    {a : Fin 5 → FuzzyNumber} {xe : ℝ → (Fin 5 → ℝ) → Fin 3 → ℝ}
+    (hstab : IsDecoupledLocallyAsymptoticallyFuzzyStable a xe) :
+    ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+      IsDynamicallyLocallyAsymptoticallyStable (hmfPreyPredatorField a α μa) (xe α μa) := by
+  intro α hα μa hμa
+  rw [isDynamicallyLocallyAsymptoticallyStable_def]
+  have hpt := (isDecoupledLocallyAsymptoticallyFuzzyStable_iff a xe).mp hstab α hα μa hμa
+  refine ⟨((isDecoupledLocallyAsymptoticallyFuzzyStable_def a xe).mp hstab α hα μa hμa).1,
+    fun ε hε ↦ ?_, ?_⟩
+  · obtain ⟨δ, hδ, _, _, _, _, hdec⟩ :=
+      exists_ball_localExpDecay_of_isPointwiseHurwitzStableAt hε hpt
+    refine ⟨δ, hδ.1, fun x hx_cont hx_deriv hx0 t ht ↦ ?_⟩
+    rw [hmfPreyPredatorField_def] at hx_deriv
+    exact (hdec x hx_cont hx_deriv hx0 t ht).1
+  · obtain ⟨δ₀, hδ₀, K, hK, γ, hγ, hdec⟩ :=
+      exists_ball_localExpDecay_of_isPointwiseHurwitzStableAt zero_lt_one hpt
+    refine ⟨δ₀, hδ₀.1, fun x hx_cont hx_deriv hx0 ↦ ?_⟩
+    rw [hmfPreyPredatorField_def] at hx_deriv
+    rw [tendsto_iff_norm_sub_tendsto_zero]
+    have hzero : Filter.Tendsto (fun t : ℝ ↦ K * Real.exp (-γ * t) * ‖x 0 - xe α μa‖)
+        Filter.atTop (nhds 0) := by
+      have hexp : Filter.Tendsto (fun t : ℝ ↦ Real.exp (-γ * t)) Filter.atTop (nhds 0) :=
+        Real.tendsto_exp_atBot.comp
+          (Filter.Tendsto.const_mul_atTop_of_neg (neg_lt_zero.mpr hγ) Filter.tendsto_id)
+      simpa using (hexp.const_mul K).mul_const ‖x 0 - xe α μa‖
+    refine squeeze_zero' (Filter.eventually_atTop.mpr ⟨0, fun t _ ↦ norm_nonneg _⟩)
+      (Filter.eventually_atTop.mpr ⟨0, fun t ht ↦ (hdec x hx_cont hx_deriv hx0 t ht).2⟩) hzero
+
+/-- Decoupled fuzzy instability of boundary equilibria $E_0, E_1, E_2, E_3$ (`abb.tex:507-514`)
+for any positive fuzzy parameters `a : Fin 5 → FuzzyNumber`. -/
+theorem isDecoupledFuzzyUnstable_boundary_equilibria {a : Fin 5 → FuzzyNumber}
+    (ha : ∀ k, (a k).IsPositive) :
+    IsDecoupledFuzzyUnstable a (fun _ _ ↦ eqE0) ∧
+      IsDecoupledFuzzyUnstable a (fun _ _ ↦ eqE1) ∧
+      IsDecoupledFuzzyUnstable a (fun _ _ ↦ eqE2) ∧
+      IsDecoupledFuzzyUnstable a (fun _ _ ↦ eqE3) :=
+  let h := isFuzzyUnstable_boundary_equilibria ha
+  ⟨h.1.isDecoupledFuzzyUnstable, h.2.1.isDecoupledFuzzyUnstable,
+    h.2.2.1.isDecoupledFuzzyUnstable, h.2.2.2.isDecoupledFuzzyUnstable⟩
+
+/-- (v) Decoupled-RDM general fuzzy-parameter local stability criterion for $\widehat{E}_4$. -/
+theorem isDecoupledLocallyAsymptoticallyFuzzyStable_eqE4_iff {a : Fin 5 → FuzzyNumber}
+    (ha : ∀ k, (a k).IsPositive) :
+    IsDecoupledLocallyAsymptoticallyFuzzyStable a
+        (fun α μa ↦ eqE4 ((a 1).hmf α (μa 1)) ((a 2).hmf α (μa 2)) ((a 4).hmf α (μa 4))) ↔
+      ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+        (a 0).hmf α (μa 0) < (a 1).hmf α (μa 1) * ((a 4).hmf α (μa 4)) ^ 2 /
+          ((a 1).hmf α (μa 1) * (a 2).hmf α (μa 2) + (a 4).hmf α (μa 4)) ^ 2 := by
+  rw [isDecoupledLocallyAsymptoticallyFuzzyStable_iff]
+  refine forall₂_congr fun α hα ↦ forall₂_congr fun μa hμa ↦ ?_
+  have hp : ∀ k, 0 < (a k).hmf α (μa k) := fun k ↦ (ha k).hmf_pos α (hμa k)
+  rw [isPointwiseHurwitzStableAt_def,
+    and_iff_right (isPreyPredatorEquilibrium_eqE4 _ _ (hp 1) (hp 2) (hp 4))]
+  exact isHurwitzStable_jacobian_eqE4_iff (hp 0) (hp 1) (hp 2) (hp 3) (hp 4)
+
+/-- (vi) Decoupled-RDM general fuzzy-parameter local stability criterion for $\widehat{E}_5$. -/
+theorem isDecoupledLocallyAsymptoticallyFuzzyStable_eqE5_iff {a : Fin 5 → FuzzyNumber}
+    (ha : ∀ k, (a k).IsPositive) :
+    IsDecoupledLocallyAsymptoticallyFuzzyStable a
+        (fun α μa ↦ eqE5 ((a 0).hmf α (μa 0)) ((a 2).hmf α (μa 2)) ((a 3).hmf α (μa 3))) ↔
+      ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+        (a 1).hmf α (μa 1) < (a 0).hmf α (μa 0) * ((a 3).hmf α (μa 3)) ^ 2 /
+          ((a 0).hmf α (μa 0) * (a 2).hmf α (μa 2) + (a 3).hmf α (μa 3)) ^ 2 := by
+  rw [isDecoupledLocallyAsymptoticallyFuzzyStable_iff]
+  refine forall₂_congr fun α hα ↦ forall₂_congr fun μa hμa ↦ ?_
+  have hp : ∀ k, 0 < (a k).hmf α (μa k) := fun k ↦ (ha k).hmf_pos α (hμa k)
+  rw [isPointwiseHurwitzStableAt_def,
+    and_iff_right (isPreyPredatorEquilibrium_eqE5 _ _ (hp 0) (hp 2) (hp 3))]
+  exact isHurwitzStable_jacobian_eqE5_iff (hp 0) (hp 1) (hp 2) (hp 3) (hp 4)
+
+/-- (vii) Decoupled-RDM general fuzzy-parameter local stability criterion for $\widehat{E}_6$. -/
+theorem isDecoupledLocallyAsymptoticallyFuzzyStable_eqE6_iff {a : Fin 5 → FuzzyNumber}
+    (ha : ∀ k, (a k).IsPositive) :
+    IsDecoupledLocallyAsymptoticallyFuzzyStable a
+        (fun α μa ↦ eqE6 ((a 2).hmf α (μa 2)) ((a 3).hmf α (μa 3)) ((a 4).hmf α (μa 4))) ↔
+      ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+        ((a 3).hmf α (μa 3) + (a 4).hmf α (μa 4)) ^ 2 / ((a 2).hmf α (μa 2)) ^ 2 <
+          (a 0).hmf α (μa 0) * (a 1).hmf α (μa 1) := by
+  rw [isDecoupledLocallyAsymptoticallyFuzzyStable_iff]
+  refine forall₂_congr fun α hα ↦ forall₂_congr fun μa hμa ↦ ?_
+  have hp : ∀ k, 0 < (a k).hmf α (μa k) := fun k ↦ (ha k).hmf_pos α (hμa k)
+  rw [isPointwiseHurwitzStableAt_def,
+    and_iff_right (isPreyPredatorEquilibrium_eqE6 _ _ _ _ (hp 2))]
+  exact isHurwitzStable_jacobian_eqE6_iff (hp 0) (hp 1) (hp 2) (hp 3) (hp 4)
+
+/-- Decoupled-RDM local asymptotic fuzzy stability for Example 4.1 (`abb.tex:518-551`): $E_4$ is
+Hurwitz stable across all `α ∈ [0, 1]` and all independent `μa : Fin 5 → [0, 1]`. -/
+theorem example4_1_decoupledFuzzyStable :
+    IsDecoupledLocallyAsymptoticallyFuzzyStable example41Coeff
+      (fun α μa ↦ eqE4 ((example41Coeff 1).hmf α (μa 1)) ((example41Coeff 2).hmf α (μa 2))
+        ((example41Coeff 4).hmf α (μa 4))) := by
+  rw [isDecoupledLocallyAsymptoticallyFuzzyStable_iff]; intro α hα μa hμa
+  obtain ⟨h0p, _, h0u⟩ := tri_hmf_pos_bounds_eq (example41Coeff 0) (by norm_num) rfl hα (hμa 0)
+  obtain ⟨h1p, h1l, h1u⟩ := tri_hmf_pos_bounds_eq (example41Coeff 1) (by norm_num) rfl hα (hμa 1)
+  obtain ⟨h2p, _, h2u⟩ := tri_hmf_pos_bounds_eq (example41Coeff 2) (by norm_num) rfl hα (hμa 2)
+  obtain ⟨h3p, _, _⟩ := tri_hmf_pos_bounds_eq (example41Coeff 3) (by norm_num) rfl hα (hμa 3)
+  obtain ⟨h4p, h4l, h4u⟩ := tri_hmf_pos_bounds_eq (example41Coeff 4) (by norm_num) rfl hα (hμa 4)
+  rw [isPointwiseHurwitzStableAt_def]
+  refine ⟨isPreyPredatorEquilibrium_eqE4 _ _ h1p h2p h4p,
+    (isHurwitzStable_jacobian_eqE4_iff h0p h1p h2p h3p h4p).mpr ?_⟩
+  set d := (example41Coeff 1).hmf α (μa 1) * (example41Coeff 2).hmf α (μa 2) +
+    (example41Coeff 4).hmf α (μa 4)
+  have hd_le : d ≤ 24 / 5 := by dsimp only [d]; nlinarith
+  have hd2_le : d ^ 2 ≤ (24 / 5) ^ 2 := by nlinarith [show 0 < d by positivity]
+  have h4_sq : 1 ≤ ((example41Coeff 4).hmf α (μa 4)) ^ 2 := by nlinarith
+  rw [lt_div_iff₀ (sq_pos_of_pos (by positivity))]; nlinarith
+
+/-- Decoupled-RDM local asymptotic fuzzy stability for Example 4.2 (`abb.tex:575-608`): $E_5$ is
+Hurwitz stable across all `α ∈ [0, 1]` and all independent `μa : Fin 5 → [0, 1]`. -/
+theorem example4_2_decoupledFuzzyStable :
+    IsDecoupledLocallyAsymptoticallyFuzzyStable example42Coeff
+      (fun α μa ↦ eqE5 ((example42Coeff 0).hmf α (μa 0)) ((example42Coeff 2).hmf α (μa 2))
+        ((example42Coeff 3).hmf α (μa 3))) := by
+  rw [isDecoupledLocallyAsymptoticallyFuzzyStable_iff]; intro α hα μa hμa
+  obtain ⟨h0p, h0l, h0u⟩ := tri_hmf_pos_bounds_eq (example42Coeff 0) (by norm_num) rfl hα (hμa 0)
+  obtain ⟨h1p, _, h1u⟩ := tri_hmf_pos_bounds_eq (example42Coeff 1) (by norm_num) rfl hα (hμa 1)
+  obtain ⟨h2p, _, h2u⟩ := tri_hmf_pos_bounds_eq (example42Coeff 2) (by norm_num) rfl hα (hμa 2)
+  obtain ⟨h3p, h3l, h3u⟩ := tri_hmf_pos_bounds_eq (example42Coeff 3) (by norm_num) rfl hα (hμa 3)
+  obtain ⟨h4p, _, _⟩ := tri_hmf_pos_bounds_eq (example42Coeff 4) (by norm_num) rfl hα (hμa 4)
+  rw [isPointwiseHurwitzStableAt_def]
+  refine ⟨isPreyPredatorEquilibrium_eqE5 _ _ h0p h2p h3p,
+    (isHurwitzStable_jacobian_eqE5_iff h0p h1p h2p h3p h4p).mpr ?_⟩
+  set d := (example42Coeff 0).hmf α (μa 0) * (example42Coeff 2).hmf α (μa 2) +
+    (example42Coeff 3).hmf α (μa 3)
+  have hd_le : d ≤ 24 / 5 := by dsimp only [d]; nlinarith
+  have hd2_le : d ^ 2 ≤ (24 / 5) ^ 2 := by nlinarith [show 0 < d by positivity]
+  have h3_sq : 1 ≤ ((example42Coeff 3).hmf α (μa 3)) ^ 2 := by nlinarith
+  rw [lt_div_iff₀ (sq_pos_of_pos (by positivity))]; nlinarith
+
+/-- Decoupled-RDM local asymptotic fuzzy stability for Example 4.3 (`abb.tex:633-665`): $E_6$ is
+Hurwitz stable across all `α ∈ [0, 1]` and all independent `μa : Fin 5 → [0, 1]`. -/
+theorem example4_3_decoupledFuzzyStable :
+    IsDecoupledLocallyAsymptoticallyFuzzyStable example43Coeff
+      (fun α μa ↦ eqE6 ((example43Coeff 2).hmf α (μa 2)) ((example43Coeff 3).hmf α (μa 3))
+        ((example43Coeff 4).hmf α (μa 4))) := by
+  rw [isDecoupledLocallyAsymptoticallyFuzzyStable_iff]; intro α hα μa hμa
+  obtain ⟨h0p, h0l, _⟩ := tri_hmf_pos_bounds_eq (example43Coeff 0) (by norm_num) rfl hα (hμa 0)
+  obtain ⟨h1p, h1l, _⟩ := tri_hmf_pos_bounds_eq (example43Coeff 1) (by norm_num) rfl hα (hμa 1)
+  obtain ⟨h2p, h2l, _⟩ := tri_hmf_pos_bounds_eq (example43Coeff 2) (by norm_num) rfl hα (hμa 2)
+  obtain ⟨h3p, _, h3u⟩ := tri_hmf_pos_bounds_eq (example43Coeff 3) (by norm_num) rfl hα (hμa 3)
+  obtain ⟨h4p, _, h4u⟩ := tri_hmf_pos_bounds_eq (example43Coeff 4) (by norm_num) rfl hα (hμa 4)
+  rw [isPointwiseHurwitzStableAt_def]
+  refine ⟨isPreyPredatorEquilibrium_eqE6 _ _ _ _ h2p,
+    (isHurwitzStable_jacobian_eqE6_iff h0p h1p h2p h3p h4p).mpr ?_⟩
+  have hprod : 6 ≤ (example43Coeff 0).hmf α (μa 0) * (example43Coeff 1).hmf α (μa 1) := by
+    nlinarith
+  have hsq : 9 ≤ ((example43Coeff 2).hmf α (μa 2)) ^ 2 := by nlinarith
+  have hsum : ((example43Coeff 3).hmf α (μa 3) + (example43Coeff 4).hmf α (μa 4)) ^ 2 ≤
+    (303 / 100) ^ 2 := by nlinarith
+  rw [div_lt_iff₀ (sq_pos_of_pos h2p)]; nlinarith
+
+/-- (viii) Decoupled-RDM repaired fuzzy local stability theorem for $\widehat{E}_7$:
+for positive fuzzy parameters `a` with `(a 0).upper 0 ≤ (a 1).lower 0` (ensuring
+`a₁.hmf α (μa 0) ≤ a₂.hmf α (μa 1)` for all independent RDM coordinates), `(1 : FuzzyNumber) ≤ a 2`,
+pointwise positivity of $\widehat{E}_7$, and
+`(a 2).hmf α (μa 2) * √((a 0).hmf α (μa 0) * (a 1).hmf α (μa 1)) < (a 3).hmf α (μa 3) +`
+`(a 4).hmf α (μa 4)`, $\widehat{E}_7$ is decoupled locally asymptotically fuzzy stable. -/
+theorem isDecoupledLocallyAsymptoticallyFuzzyStable_eqE7_of_ge_one {a : Fin 5 → FuzzyNumber}
+    (ha : ∀ k, (a k).IsPositive) (ha₁₂ : (a 0).upper 0 ≤ (a 1).lower 0)
+    (ha₃ : (1 : FuzzyNumber) ≤ a 2)
+    (hpos : ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) → ∀ c,
+      0 < eqE7 ((a 0).hmf α (μa 0)) ((a 1).hmf α (μa 1)) ((a 2).hmf α (μa 2))
+        ((a 3).hmf α (μa 3)) ((a 4).hmf α (μa 4)) c)
+    (hcap : ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) →
+      (a 2).hmf α (μa 2) * Real.sqrt ((a 0).hmf α (μa 0) * (a 1).hmf α (μa 1)) <
+        (a 3).hmf α (μa 3) + (a 4).hmf α (μa 4)) :
+    IsDecoupledLocallyAsymptoticallyFuzzyStable a
+      (fun α μa ↦ eqE7 ((a 0).hmf α (μa 0)) ((a 1).hmf α (μa 1)) ((a 2).hmf α (μa 2))
+        ((a 3).hmf α (μa 3)) ((a 4).hmf α (μa 4))) := by
+  rw [isDecoupledLocallyAsymptoticallyFuzzyStable_iff]; intro α hα μa hμa
+  have hp : ∀ k, 0 < (a k).hmf α (μa k) := fun k ↦ (ha k).hmf_pos α (hμa k)
+  have h12 : (a 0).hmf α (μa 0) ≤ (a 1).hmf α (μa 1) := by
+    have h0le := ((a 0).hmf_mem_Icc_of_le ⟨le_rfl, zero_le_one⟩ hα hα.1 (hμa 0)).2
+    have h1ge := ((a 1).hmf_mem_Icc_of_le ⟨le_rfl, zero_le_one⟩ hα hα.1 (hμa 1)).1
+    exact h0le.trans (ha₁₂.trans h1ge)
+  have h3 : 1 ≤ (a 2).hmf α (μa 2) := by
+    simpa [FuzzyNumber.hmf_one] using FuzzyNumber.le_iff_hmf.mp ha₃ α hα (μa 2) (hμa 2)
+  rw [isPointwiseHurwitzStableAt_def]
+  exact ⟨isPreyPredatorEquilibrium_eqE7 _ (hp 0) (hp 1) (hp 3) (hp 4),
+    isHurwitzStable_jacobian_eqE7_of_ge_one (hp 0) h12 h3 (hp 3) (hp 4)
+      (hpos α hα μa hμa 0) (hpos α hα μa hμa 1) (hcap α hα μa hμa)⟩
+
+/-- Concrete strictly positive non-crisp triangular fuzzy parameter tuple
+`![(1, 2, 3), (4, 5, 6), (1, 2, 3), (18, 19, 20), (1, 3/2, 2)]` on which $\widehat{E}_7$ is
+positive and decoupled locally asymptotically fuzzy stable across all independent
+`μa : Fin 5 → [0, 1]`. -/
+noncomputable def decoupledStableEqE7Coeff : Fin 5 → FuzzyNumber :=
+  ![FuzzyNumber.triangular 1 2 3 (by norm_num) (by norm_num),
+    FuzzyNumber.triangular 4 5 6 (by norm_num) (by norm_num),
+    FuzzyNumber.triangular 1 2 3 (by norm_num) (by norm_num),
+    FuzzyNumber.triangular 18 19 20 (by norm_num) (by norm_num),
+    FuzzyNumber.triangular 1 (3 / 2) 2 (by norm_num) (by norm_num)]
+
+/-- Core value `(decoupledStableEqE7Coeff k).hmf 1 μ` across all `μ : ℝ`. -/
+theorem decoupledStableEqE7Coeff_hmf_one (μ : ℝ) :
+    (decoupledStableEqE7Coeff 0).hmf 1 μ = 2 ∧
+      (decoupledStableEqE7Coeff 1).hmf 1 μ = 5 ∧
+      (decoupledStableEqE7Coeff 2).hmf 1 μ = 2 ∧
+      (decoupledStableEqE7Coeff 3).hmf 1 μ = 19 ∧
+      (decoupledStableEqE7Coeff 4).hmf 1 μ = 3 / 2 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [decoupledStableEqE7Coeff]
+
+/-- Intended-domain decoupled non-crisp positive fuzzy witness for $\widehat{E}_7$:
+`decoupledStableEqE7Coeff` has strictly positive non-crisp triangular components and satisfies
+pointwise $\widehat{E}_7$ positivity and `IsDecoupledLocallyAsymptoticallyFuzzyStable` across
+all `α ∈ [0, 1]` and independent `μa : Fin 5 → [0, 1]`. -/
+theorem decoupledStableEqE7Coeff_isPositive_and_decoupledFuzzyStable :
+    (∀ k, (decoupledStableEqE7Coeff k).IsPositive ∧
+      (decoupledStableEqE7Coeff k).lower 0 < (decoupledStableEqE7Coeff k).upper 0) ∧
+    (∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) → ∀ c,
+      0 < eqE7 ((decoupledStableEqE7Coeff 0).hmf α (μa 0))
+        ((decoupledStableEqE7Coeff 1).hmf α (μa 1))
+        ((decoupledStableEqE7Coeff 2).hmf α (μa 2))
+        ((decoupledStableEqE7Coeff 3).hmf α (μa 3))
+        ((decoupledStableEqE7Coeff 4).hmf α (μa 4)) c) ∧
+    IsDecoupledLocallyAsymptoticallyFuzzyStable decoupledStableEqE7Coeff
+      (fun α μa ↦ eqE7 ((decoupledStableEqE7Coeff 0).hmf α (μa 0))
+        ((decoupledStableEqE7Coeff 1).hmf α (μa 1))
+        ((decoupledStableEqE7Coeff 2).hmf α (μa 2))
+        ((decoupledStableEqE7Coeff 3).hmf α (μa 3))
+        ((decoupledStableEqE7Coeff 4).hmf α (μa 4))) := by
+  have hk : ∀ k, (decoupledStableEqE7Coeff k).IsPositive ∧
+      (decoupledStableEqE7Coeff k).lower 0 < (decoupledStableEqE7Coeff k).upper 0 := fun k ↦ by
+    fin_cases k <;>
+      exact ⟨(FuzzyNumber.isPositive_triangular_iff _ _).mpr (by norm_num),
+        by dsimp [decoupledStableEqE7Coeff]; norm_num⟩
+  have hpos : ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ μa : Fin 5 → ℝ, (∀ k, μa k ∈ Set.Icc (0 : ℝ) 1) → ∀ c,
+      0 < eqE7 ((decoupledStableEqE7Coeff 0).hmf α (μa 0))
+        ((decoupledStableEqE7Coeff 1).hmf α (μa 1)) ((decoupledStableEqE7Coeff 2).hmf α (μa 2))
+        ((decoupledStableEqE7Coeff 3).hmf α (μa 3)) ((decoupledStableEqE7Coeff 4).hmf α (μa 4))
+        c := fun α hα μa hμa c ↦ by
+    obtain ⟨h0p, h0l, h0u⟩ :=
+      tri_hmf_pos_bounds_eq (decoupledStableEqE7Coeff 0) (by norm_num) rfl hα (hμa 0)
+    obtain ⟨h1p, h1l, h1u⟩ :=
+      tri_hmf_pos_bounds_eq (decoupledStableEqE7Coeff 1) (by norm_num) rfl hα (hμa 1)
+    obtain ⟨h2p, h2l, _⟩ :=
+      tri_hmf_pos_bounds_eq (decoupledStableEqE7Coeff 2) (by norm_num) rfl hα (hμa 2)
+    obtain ⟨h3p, h3l, _⟩ :=
+      tri_hmf_pos_bounds_eq (decoupledStableEqE7Coeff 3) (by norm_num) rfl hα (hμa 3)
+    obtain ⟨h4p, h4l, h4u⟩ :=
+      tri_hmf_pos_bounds_eq (decoupledStableEqE7Coeff 4) (by norm_num) rfl hα (hμa 4)
+    refine (eqE7_pos_iff h0p h1p h2p h3p h4p).mpr ⟨?_, ?_⟩ c
+    · have hsq : Real.sqrt ((decoupledStableEqE7Coeff 0).hmf α (μa 0) /
+          (decoupledStableEqE7Coeff 1).hmf α (μa 1)) ≤ 1 := by
+        simpa using Real.sqrt_le_sqrt ((div_le_one h1p).mpr (by linarith))
+      nlinarith
+    · have hdiv : (decoupledStableEqE7Coeff 1).hmf α (μa 1) /
+          (decoupledStableEqE7Coeff 0).hmf α (μa 0) ≤ 6 := (div_le_iff₀ h0p).mpr (by nlinarith)
+      have hsq : Real.sqrt ((decoupledStableEqE7Coeff 1).hmf α (μa 1) /
+          (decoupledStableEqE7Coeff 0).hmf α (μa 0)) < 5 / 2 :=
+        (Real.sqrt_lt' (by norm_num)).mpr (by linarith)
+      nlinarith
+  have ha12 : (decoupledStableEqE7Coeff 0).upper 0 ≤ (decoupledStableEqE7Coeff 1).lower 0 := by
+    dsimp [decoupledStableEqE7Coeff]
+    rw [FuzzyNumber.triangular_upper_of_mem_Icc _ _ ⟨le_rfl, zero_le_one⟩,
+      FuzzyNumber.triangular_lower_of_mem_Icc _ _ ⟨le_rfl, zero_le_one⟩]; norm_num
+  have ha3 : (1 : FuzzyNumber) ≤ decoupledStableEqE7Coeff 2 :=
+    FuzzyNumber.le_iff_hmf.mpr fun α hα μ hμ ↦ by
+      rw [FuzzyNumber.hmf_one]
+      exact (tri_hmf_pos_bounds_eq (decoupledStableEqE7Coeff 2) (by norm_num) rfl hα hμ).2.1
+  refine ⟨hk, hpos, isDecoupledLocallyAsymptoticallyFuzzyStable_eqE7_of_ge_one
+    (fun k ↦ (hk k).1) ha12 ha3 hpos fun α hα μa hμa ↦ ?_⟩
+  obtain ⟨_, _, h0u⟩ :=
+    tri_hmf_pos_bounds_eq (decoupledStableEqE7Coeff 0) (by norm_num) rfl hα (hμa 0)
+  obtain ⟨_, _, h1u⟩ :=
+    tri_hmf_pos_bounds_eq (decoupledStableEqE7Coeff 1) (by norm_num) rfl hα (hμa 1)
+  obtain ⟨h2p, _, h2u⟩ :=
+    tri_hmf_pos_bounds_eq (decoupledStableEqE7Coeff 2) (by norm_num) rfl hα (hμa 2)
+  obtain ⟨_, h3l, _⟩ :=
+    tri_hmf_pos_bounds_eq (decoupledStableEqE7Coeff 3) (by norm_num) rfl hα (hμa 3)
+  obtain ⟨_, h4l, _⟩ :=
+    tri_hmf_pos_bounds_eq (decoupledStableEqE7Coeff 4) (by norm_num) rfl hα (hμa 4)
+  have hsq : Real.sqrt ((decoupledStableEqE7Coeff 0).hmf α (μa 0) *
+      (decoupledStableEqE7Coeff 1).hmf α (μa 1)) < 5 :=
+    (Real.sqrt_lt' (by norm_num)).mpr (by nlinarith)
+  nlinarith [h2p.le]
 
 end Papers.arxiv_2211_09700

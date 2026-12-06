@@ -74,27 +74,26 @@ matrices under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 2, Eq. `\eqref{eqn: orig_model}` and Property 2 (lines 450–498):
+- Section 2, Eq. (5) and Property 2 (`Classifying_with_Uncertain_Data_Envelopment.tex:450–498`):
   `IsFeasibleForClassification`, `IsFeasibleForClassification.mono`,
   `isFeasibleForClassification_of_le`, `exists_isFeasibleForClassification_of_rank_eq_card`,
   `exists_isFeasibleForClassification_identity`, `categoryProximity`.
 - Section 2, single-object uDEA profiles and $\hat{\sigma}({\bf\Sigma})$ (lines 500–512):
   `IsSingleObjectFeasible`, `singleObjectProximity`, `singleObjectArgmin`,
   `singleObjectArgminProd`, `sigmaHat`, `isFeasibleForClassification_sigmaHat`.
-- Section 2, Theorem 2 (`\label{thm-boundProximity}`, lines 514–559) and Section 5
-  (`\label{sec-examples}`, lines 904–909):
+- Section 2, Theorem 2 (lines 514–559) and Section 5 (lines 904–909):
   `categoryProximity_bounds_of_mem_singleObjectArgminProd`,
   `categoryProximity_bounds_single_input_output`.
-- Section 2, Corollary 1 (`\label{cor-supinfbound}`, lines 562–576):
+- Section 2, Corollary 1 (lines 562–576):
   `bddAbove_norm_sigmaHat_image`, `bddBelow_norm_sigmaHat_image`,
   `categoryProximity_sup_inf_bounds`.
-- Section 2, Corollary 2 (`\label{cor-uDeaReduction}`, lines 580–601):
+- Section 2, Corollary 2 (lines 580–601):
   `categoryProximity_eq_norm_sigmaHat`.
 
 ## Formalization Notes
 
-- In `arXiv:2209.01052v1`, Section 2, Eq. `\eqref{eqn: orig_model}` (lines 458–461), lines 502–504,
-  and Corollary 1 (`\label{cor-supinfbound}`, lines 562–576), the category and single-object
+- In `arXiv:2209.01052v1`, Section 2, Eq. (5) (lines 458–461), lines 502–504,
+  and Corollary 1 (lines 562–576), the category and single-object
   proximities are written with $\min$ and $\arg\min$. On strictly positive VRS data with tied
   maximal outputs ($X = \begin{bmatrix} 1 & 2 \end{bmatrix}$,
   $Y = \begin{bmatrix} 1 & 1 \end{bmatrix}$, $R'_i = I$), every $(\varepsilon, 0)$ with
@@ -106,10 +105,11 @@ matrices under standard Lean axioms.
   $R'_i = I$) yields an empty product $\prod_{t \in C^s} \arg\min$ together with strictly positive
   category proximity $\mathcal{P}^s \ge 1 / \sqrt{2} > 0$
   (`singleObjectArgminProd_emptyArgminPosProx_eq_empty`,
+  `one_div_sqrt_two_le_categoryProximity_emptyArgminPosProx`,
   `categoryProximity_emptyArgminPosProx_pos`). Formulating proximity with `sInf` and stating
-  `(singleObjectArgminProd X Y R').Nonempty` explicitly in `categoryProximity_sup_inf_bounds`
-  preserves all bounds of Section 2.
-- In `arXiv:2209.01052v1`, Section 4 (`\label{sec-classification}`, lines 846–848), the
+  `0 < M + N` and `(singleObjectArgminProd X Y R').Nonempty` explicitly in
+  `categoryProximity_sup_inf_bounds` preserves all bounds of Section 2.
+- In `arXiv:2209.01052v1`, Section 4 (lines 846–848), the
   initialization discussion remarks that any set with one or two elements has a proximity value
   of zero. Under input-oriented VRS DEA, a singleton category always has nominal efficiency $1$
   and proximity $0$ (`deaEfficiency_eq_one_of_subsingleton`,
@@ -163,6 +163,7 @@ private lemma norm_toLp_sum_elim_fin_one_sq (a b : ℝ) :
 /-- Nonnegative uncertainty scale vector `σ` is feasible-for-classification for the category `C`
 if `0 ≤ σ` and every object `t : C` achieves unit robust efficiency
 `robustEfficiency X Y R' t σ = 1`. -/
+@[nolint defsWithUnderscore]
 def IsFeasibleForClassification {M N : ℕ} {C : Type*} [Fintype C]
     (X : Matrix (Fin N) C ℝ) (Y : Matrix (Fin M) C ℝ)
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
@@ -266,6 +267,7 @@ theorem exists_isFeasibleForClassification_identity
 $\mathcal{P}^s = \inf \{ \|\sigma\|_2 \mid
 \text{IsFeasibleForClassification } X\; Y\; R'\; \sigma \}$
 for the category `C`. -/
+@[nolint defsWithUnderscore]
 noncomputable def categoryProximity {M N : ℕ} {C : Type*} [Fintype C]
     (X : Matrix (Fin N) C ℝ) (Y : Matrix (Fin M) C ℝ)
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
@@ -410,6 +412,7 @@ theorem categoryProximity_eq_zero_of_subsingleton
 
 /-- Nonnegative uncertainty scale vector `σ` is feasible for the single-object robust efficiency
 problem of `t : C` if `0 ≤ σ` and `robustEfficiency X Y R' t σ = 1`. -/
+@[nolint defsWithUnderscore]
 def IsSingleObjectFeasible {M N : ℕ} {C : Type*} [Fintype C]
     (X : Matrix (Fin N) C ℝ) (Y : Matrix (Fin M) C ℝ)
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
@@ -456,6 +459,7 @@ theorem IsFeasibleForClassification.isSingleObjectFeasible {M N : ℕ} {C : Type
 /-- Single-object proximity
 $\inf \{ \|\sigma\|_2 \mid \text{IsSingleObjectFeasible } X\; Y\; R'\; t\; \sigma \}$ measuring the
 infimal Euclidean norm of uncertainty needed for object `t` to reach unit robust efficiency. -/
+@[nolint defsWithUnderscore]
 noncomputable def singleObjectProximity {M N : ℕ} {C : Type*} [Fintype C]
     (X : Matrix (Fin N) C ℝ) (Y : Matrix (Fin M) C ℝ)
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
@@ -513,6 +517,7 @@ theorem singleObjectProximity_le_categoryProximity {M N : ℕ} {C : Type*} [Fint
 
 /-- Set $\arg\min \{ \|\sigma\|_2 \mid \mathcal{E}^t(\sigma) = 1,\, \sigma \ge 0 \}$ of
 minimum-norm nonnegative uncertainty vectors achieving unit robust efficiency for object `t`. -/
+@[nolint defsWithUnderscore]
 def singleObjectArgmin {M N : ℕ} {C : Type*} [Fintype C]
     (X : Matrix (Fin N) C ℝ) (Y : Matrix (Fin M) C ℝ)
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
@@ -585,6 +590,7 @@ theorem zero_mem_singleObjectArgmin_of_deaEfficiency_eq_one
 /-- Cartesian product $\prod_{t \in C} \arg\min \{ \|\sigma\|_2 \mid \mathcal{E}^t(\sigma) = 1,\,
 \sigma \ge 0 \}$ of single-object minimum-norm capable uncertainty profiles across all objects in
 `C`. -/
+@[nolint defsWithUnderscore]
 def singleObjectArgminProd {M N : ℕ} {C : Type*} [Fintype C]
     (X : Matrix (Fin N) C ℝ) (Y : Matrix (Fin M) C ℝ)
     {ρ : Fin M ⊕ Fin N → Type*} [∀ i, Fintype (ρ i)]
@@ -610,6 +616,7 @@ theorem singleObjectArgminProd_def {M N : ℕ} {C : Type*} [Fintype C]
 /-- Componentwise maximum $\hat{\sigma}({\bf\Sigma})$ with coordinates
 $\hat{\sigma}_i({\bf\Sigma}) = \max_{t \in C} \sigma^t_i$ of a family of vectors
 `σs : C → EuclideanSpace ℝ ι` over a nonempty finite index type `C`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sigmaHat {ι C : Type*} [Fintype C] [Nonempty C]
     (σs : C → EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i ↦ Finset.univ.sup' Finset.univ_nonempty (fun t ↦ σs t i)
@@ -1054,19 +1061,23 @@ theorem singleObjectArgmin_eq_empty_of_proximity_eq_zero_of_deaEfficiency_lt_one
 
 /-- Input matrix $X = \begin{bmatrix} 1 & 2 \end{bmatrix}$ for the strictly dominated two-object
 category (`C = Fin 2`, `M = 1`, `N = 1`). -/
+@[nolint defsWithUnderscore]
 def dominatedTwoObjX : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![1, 2]]
 
 /-- Output matrix $Y = \begin{bmatrix} 2 & 1 \end{bmatrix}$ for the strictly dominated two-object
 category (`C = Fin 2`, `M = 1`, `N = 1`). -/
+@[nolint defsWithUnderscore]
 def dominatedTwoObjY : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![2, 1]]
 
 /-- Optimal uncertainty vector $\sigma^{1,*} = (0, 1 / \sqrt{2})$ achieving unit robust efficiency
 with minimum Euclidean norm for the dominated object `1 : Fin 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dominatedTwoObjSigmaStar : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1) :=
   WithLp.toLp 2 (Sum.elim (fun _ : Fin 1 ↦ (0 : ℝ)) (fun _ : Fin 1 ↦ 1 / Real.sqrt 2))
 
 /-- Canonical minimum-norm profile ${\bf\Sigma} = (0, \sigma^{1,*})$ for the dominated two-object
 category. -/
+@[nolint defsWithUnderscore]
 noncomputable def dominatedTwoObjProfile : Fin 2 → EuclideanSpace ℝ (Fin 1 ⊕ Fin 1)
   | 0 => 0
   | 1 => dominatedTwoObjSigmaStar
@@ -1236,10 +1247,12 @@ theorem categoryProximity_dominatedTwoObj_pos :
 
 /-- Input matrix $X = \begin{bmatrix} 1 & 2 \end{bmatrix}$ for the tied-output two-object
 non-attainment witness. -/
+@[nolint defsWithUnderscore]
 def tiedOutputTwoObjX : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![1, 2]]
 
 /-- Output matrix $Y = \begin{bmatrix} 1 & 1 \end{bmatrix}$ for the tied-output two-object
 non-attainment witness. -/
+@[nolint defsWithUnderscore]
 def tiedOutputTwoObjY : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![1, 1]]
 
 /-- Every entry of `tiedOutputTwoObjX` and `tiedOutputTwoObjY` is strictly positive. -/
@@ -1350,10 +1363,12 @@ theorem not_isLeast_categoryProximity_tiedOutputTwoObj :
 
 /-- Input matrix $X = \begin{bmatrix} 1 & 2 & 2 \end{bmatrix}$ for the three-object witness with
 empty `singleObjectArgminProd` and strictly positive `categoryProximity`. -/
+@[nolint defsWithUnderscore]
 def emptyArgminPosProxX : Matrix (Fin 1) (Fin 3) ℝ := Matrix.of ![![1, 2, 2]]
 
 /-- Output matrix $Y = \begin{bmatrix} 2 & 2 & 1 \end{bmatrix}$ for the three-object witness with
 empty `singleObjectArgminProd` and strictly positive `categoryProximity`. -/
+@[nolint defsWithUnderscore]
 def emptyArgminPosProxY : Matrix (Fin 1) (Fin 3) ℝ := Matrix.of ![![2, 2, 1]]
 
 /-- Every entry of `emptyArgminPosProxX` and `emptyArgminPosProxY` is strictly positive. -/
@@ -1437,7 +1452,9 @@ theorem sInf_norm_sigmaHat_lt_categoryProximity_emptyArgminPosProx :
           (fun _ : Fin 1 ⊕ Fin 1 ↦ (1 : Matrix (Fin 3) (Fin 3) ℝ))) <
       categoryProximity emptyArgminPosProxX emptyArgminPosProxY
         (fun _ : Fin 1 ⊕ Fin 1 ↦ (1 : Matrix (Fin 3) (Fin 3) ℝ)) := by
-  rw [singleObjectArgminProd_emptyArgminPosProx_eq_empty, Set.image_empty, Real.sInf_empty]
+  rw [singleObjectArgminProd_emptyArgminPosProx_eq_empty, Set.image_empty, Real.sInf_def,
+    Set.neg_empty, Real.sSup_def]
+  simp only [Set.not_nonempty_empty, false_and, ↓reduceDIte, neg_zero]
   exact categoryProximity_emptyArgminPosProx_pos
 
 end Papers.arxiv_2209_01052

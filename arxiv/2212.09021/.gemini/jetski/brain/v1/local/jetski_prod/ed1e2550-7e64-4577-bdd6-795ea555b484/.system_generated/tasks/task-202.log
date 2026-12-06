@@ -1,0 +1,11 @@
+✖ [9146/9150] Building Papers.arxiv_2212_09021.CoefficientBounds (5.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2212_09021/CoefficientBounds.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2212_09021/CoefficientBounds.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2212_09021/CoefficientBounds.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2212_09021/CoefficientBounds.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2212_09021/CoefficientBounds.setup.json --json
+error: Papers/arxiv_2212_09021/CoefficientBounds.lean:721:4: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+Some required targets logged failures:
+- Papers.arxiv_2212_09021.CoefficientBounds
+error: build failed

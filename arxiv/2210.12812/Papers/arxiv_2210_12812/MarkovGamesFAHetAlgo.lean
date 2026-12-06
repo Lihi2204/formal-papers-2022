@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812v1. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,9 +16,9 @@ public import Papers.arxiv_2210_12812.MarkovGamesFAHetNash
 import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 /-!
-# Active-State Function-Approximation Algorithm 4 and Q-Contraction
+# Active-State Function-Approximation Algorithm 7 and Q-Contraction
 
-Formalization of Algorithm 4 (`alg:markov_game_func`) running inner FA ONPG exclusively on
+Formalization of Algorithm 7 running inner FA ONPG exclusively on
 active states `{s : S | Nonempty (D₁ s) ∨ Nonempty (D₂ s)}` (`Appendix.tex` lines 1536–1611),
 the inductive Q-box invariant and contraction (`faHetMGONPG_Q_bound_and_err`), and the state-varying
 parameter error decomposition (`faHetMGONPG_param_decomp`) from Pattathil, Zhang, and Ozdaglar,
@@ -30,7 +30,7 @@ parameter error decomposition (`faHetMGONPG_param_decomp`) from Pattathil, Zhang
 * `faHetActiveCount`, `one_le_faHetActiveCount`, `faHetActiveCount_eq_card`,
   `faHetActiveCount_le_card`, `card_filter_active_le_faHetActiveCount`: active-state count `D`.
 * `FAHetMGONPGState`, `faHetMGONPGStep`, `faHetMGONPGIter`, `faHetMGONPGTheta`, `faHetMGONPGNu`:
-  Algorithm 4 (`alg:markov_game_func`).
+  Algorithm 7 (`alg:markov_game_func`).
 * `faHetMGONPG_Q_bound_and_err`: inductive Q-box invariance and outer-loop contraction.
 * `faHetMGONPG_param_decomp`: per-state parameter error decomposition with `1 / τ²` and feature
   left-inverse `F` sensitivity.
@@ -44,7 +44,7 @@ open scoped BigOperators ENNReal NNReal Matrix Matrix.Norms.Elementwise
 
 namespace Papers.arxiv_2210_12812
 
-/-! ### 1. Active-state Algorithm 4 (`alg:markov_game_func`) -/
+/-! ### 1. Active-state Algorithm 7 (`alg:markov_game_func`) -/
 
 section ActiveStateAlgorithm
 
@@ -89,7 +89,7 @@ theorem card_filter_active_le_faHetActiveCount {S : Type*} [Fintype S] (D₁ D�
     _ = Nat.card {s : S // Nonempty (D₁ s) ∨ Nonempty (D₂ s)} := Nat.card_eq_fintype_card.symm
     _ ≤ faHetActiveCount S D₁ D₂ := le_max_right _ _
 
-/-- Outer-loop state `(Q, θ, ν, V)` of Algorithm 4 (`alg:markov_game_func`, `Appendix.tex` lines
+/-- Outer-loop state `(Q, θ, ν, V)` of Algorithm 7 (`alg:markov_game_func`, `Appendix.tex` lines
 1596–1611) under state-varying active/redundant action decompositions. -/
 structure FAHetMGONPGState (S A B : Type*) (D₁ D₂ : S → Type*) where
   /-- Current state-action Q-value matrix table `Q_t : S → Matrix A B ℝ`. -/
@@ -101,7 +101,7 @@ structure FAHetMGONPGState (S A B : Type*) (D₁ D₂ : S → Type*) where
   /-- Latest inner-loop state-value estimate `V : S → ℝ`. -/
   V : S → ℝ
 
-/-- One outer iteration of Algorithm 4 (`alg:markov_game_func`, `Appendix.tex` lines 1539 and
+/-- One outer iteration of Algorithm 7 (`alg:markov_game_func`, `Appendix.tex` lines 1539 and
 1596–1611): run `T_inner` steps of Algorithm 2 (`onpgFAIter`) initialized at `(0, 0)` on each
 active state `Nonempty (D₁ s) ∨ Nonempty (D₂ s)`, set parameters to `0` on inactive states (where
 policies collapse to uniform), evaluate `V' s`, and update `Q' = mgQMat G V'`. -/
@@ -147,7 +147,7 @@ theorem faHetMGONPGStep_def {S A B : Type*} {D₁ R₁ D₂ R₂ : S → Type*}
         entrRegMatrixPayoff (st.Q s) τ (hetPolicyG e₁ M₁ θ' s) (hetPolicyH e₂ M₂ ν' s)
       ⟨mgQMat G V', θ', ν', V'⟩ := rfl
 
-/-- Outer-loop iterates of Algorithm 4 (`alg:markov_game_func`), initialized at `Q_0 = 0`. -/
+/-- Outer-loop iterates of Algorithm 7 (`alg:markov_game_func`), initialized at `Q_0 = 0`. -/
 @[expose] noncomputable def faHetMGONPGIter {S A B : Type*} {D₁ R₁ D₂ R₂ : S → Type*}
     [Fintype S] [Fintype A] [Fintype B]
     [∀ s, Fintype (D₁ s)] [∀ s, Fintype (R₁ s)] [∀ s, DecidableEq (D₁ s)]
@@ -229,7 +229,7 @@ theorem faHetMGONPGTheta_apply_inactive {S A B : Type*} {D₁ R₁ D₂ R₂ : S
     (G : ZeroSumMarkovGame S A B) (τ η : ℝ) (T_inner t : ℕ) {s : S}
     (hs : ¬(Nonempty (D₁ s) ∨ Nonempty (D₂ s))) :
     faHetMGONPGTheta e₁ e₂ M₁ M₂ G τ η T_inner t s = 0 := by
-  rw [faHetMGONPGTheta, faHetMGONPGIter_succ, faHetMGONPGStep_def]
+  rw [faHetMGONPGTheta, faHetMGONPGIter_succ (G := G), faHetMGONPGStep_def]
   dsimp only
   simp only [hs, ↓reduceIte]
 
@@ -260,7 +260,7 @@ theorem faHetMGONPGNu_apply_inactive {S A B : Type*} {D₁ R₁ D₂ R₂ : S �
     (G : ZeroSumMarkovGame S A B) (τ η : ℝ) (T_inner t : ℕ) {s : S}
     (hs : ¬(Nonempty (D₁ s) ∨ Nonempty (D₂ s))) :
     faHetMGONPGNu e₁ e₂ M₁ M₂ G τ η T_inner t s = 0 := by
-  rw [faHetMGONPGNu, faHetMGONPGIter_succ, faHetMGONPGStep_def]
+  rw [faHetMGONPGNu, faHetMGONPGIter_succ (G := G), faHetMGONPGStep_def]
   dsimp only
   simp only [hs, ↓reduceIte]
 
@@ -276,7 +276,7 @@ theorem faHetMGONPGIter_succ_V {S A B : Type*} {D₁ R₁ D₂ R₂ : S → Type
       entrRegMatrixPayoff ((faHetMGONPGIter e₁ e₂ M₁ M₂ G τ η T_inner k).Q s) τ
         (hetPolicyG e₁ M₁ (faHetMGONPGTheta e₁ e₂ M₁ M₂ G τ η T_inner k) s)
         (hetPolicyH e₂ M₂ (faHetMGONPGNu e₁ e₂ M₁ M₂ G τ η T_inner k) s) := by
-  rw [faHetMGONPGIter_succ, faHetMGONPGStep_def]
+  rw [faHetMGONPGIter_succ (G := G), faHetMGONPGStep_def]
   rfl
 
 /-- Evaluation formula for the `Q` field of `faHetMGONPGIter` at step `k + 1`. -/
@@ -289,7 +289,7 @@ theorem faHetMGONPGIter_succ_Q {S A B : Type*} {D₁ R₁ D₂ R₂ : S → Type
     (G : ZeroSumMarkovGame S A B) (τ η : ℝ) (T_inner k : ℕ) :
     (faHetMGONPGIter e₁ e₂ M₁ M₂ G τ η T_inner (k + 1)).Q =
       mgQMat G (faHetMGONPGIter e₁ e₂ M₁ M₂ G τ η T_inner (k + 1)).V := by
-  rw [faHetMGONPGIter_succ, faHetMGONPGStep_def]
+  rw [faHetMGONPGIter_succ (G := G), faHetMGONPGStep_def]
 
 end ActiveStateAlgorithm
 
@@ -297,7 +297,7 @@ end ActiveStateAlgorithm
 
 section ContractionAndDecomp
 
-/-- **Inductive Q-box invariant and contraction for Algorithm 4**: assuming inner FA ONPG solves
+/-- **Inductive Q-box invariant and contraction for Algorithm 7**: assuming inner FA ONPG solves
 only the active states (`Nonempty (D₁ s) ∨ Nonempty (D₂ s)`) within `ε_v ≤ (1 - γ) * δ` (inactive
 states automatically have zero stage-value error), every outer iterate `Q_t` stays in the shifted
 box and satisfies `‖Q_t s - Q*_τ s‖ ≤ γ^t * U_opt + γ * ε_v / (1 - γ)` at all states `s`. -/

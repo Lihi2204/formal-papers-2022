@@ -10,46 +10,47 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2209_03811.Auxiliary
-public import Papers.arxiv_2209_03811.Consensus
-public import Papers.arxiv_2209_03811.Descent
+public import Papers.arxiv_2209_03811.Trajectory
 
+import Papers.arxiv_2209_03811.Auxiliary
+import Papers.arxiv_2209_03811.Consensus
+import Papers.arxiv_2209_03811.Descent
 import Papers.arxiv_2209_03811.Lyapunov
 
 /-!
 # Time-Varying Graph Extension for DSGD-GD (`arXiv:2209.03811v1`, Appendix F)
 
-Block-connected time-varying mixing (`IsBConnectedMixing`, `\label{ass: graph2}`), the
+Block-connected time-varying mixing (`IsBConnectedMixing`, Assumption `A7` at `main.tex:1288`), the
 periodic-strong-connectivity bridge via `Matrix.norm_kronIdMap_timeVaryingTransition_sub_le`
 and concrete witness `Matrix.lazyPeriodicFinThree`, block error functionals, repaired block
-descent (`Lemma 7`, `\label{lem:descent2}`) and block consensus (`Lemma 8`,
-`\label{lem: consens2}`), and the weighted block Lyapunov convergence analysis under standard
-Lean axioms, from Qiang Li, Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent Performative Prediction
-with Greedy Deployment and Consensus Seeking Agents* (`arXiv:2209.03811v1`, 2022-09-08).
+descent (`Lemma 8`, `main.tex:1304`) and block consensus (`Lemma 9`, `main.tex:1352`), and the
+weighted block Lyapunov convergence analysis under standard Lean axioms, from Qiang Li, Chung-Yiu
+Yau, and Hoi-To Wai, *Multi-agent Performative Prediction with Greedy Deployment and Consensus
+Seeking Agents* (`arXiv:2209.03811v1`, 2022-09-08).
 
 ## Main declarations
 
-* Mixing & bridge: `Papers.«arxiv-2209.03811».IsBConnectedMixing`,
-  `Papers.«arxiv-2209.03811».timeVaryingTransition_sub_completeConsensus_eq`,
-  `Papers.«arxiv-2209.03811».isBConnectedMixing_of_isPeriodicStronglyConnected`,
-  `Papers.«arxiv-2209.03811».isBConnectedMixing_lazyPeriodicFinThree`.
-* Block errors & Lemmas 7--8: `Papers.«arxiv-2209.03811».blockIterateError`,
-  `Papers.«arxiv-2209.03811».blockConsensusError`,
-  `Papers.«arxiv-2209.03811».descent_lemma_block`,
-  `Papers.«arxiv-2209.03811».consensus_lemma_block`,
-  `Papers.«arxiv-2209.03811».consensus_lemma_block_contraction`.
-* Block Lyapunov & convergence: `Papers.«arxiv-2209.03811».blockLyapSeq`,
-  `Papers.«arxiv-2209.03811».blockLyapSeq_one_step`,
-  `Papers.«arxiv-2209.03811».blockLyapSeq_unroll`,
-  `Papers.«arxiv-2209.03811».dsgdGd_timeVarying_convergence`.
+* Mixing & bridge: `Papers.arxiv_2209_03811.IsBConnectedMixing`,
+  `Papers.arxiv_2209_03811.timeVaryingTransition_sub_completeConsensus_eq`,
+  `Papers.arxiv_2209_03811.isBConnectedMixing_of_isPeriodicStronglyConnected`,
+  `Papers.arxiv_2209_03811.isBConnectedMixing_lazyPeriodicFinThree`.
+* Block errors & Lemmas 8--9: `Papers.arxiv_2209_03811.blockIterateError`,
+  `Papers.arxiv_2209_03811.blockConsensusError`,
+  `Papers.arxiv_2209_03811.descent_lemma_block`,
+  `Papers.arxiv_2209_03811.consensus_lemma_block`,
+  `Papers.arxiv_2209_03811.consensus_lemma_block_contraction`.
+* Block Lyapunov & convergence: `Papers.arxiv_2209_03811.blockLyapSeq`,
+  `Papers.arxiv_2209_03811.blockLyapSeq_one_step`,
+  `Papers.arxiv_2209_03811.blockLyapSeq_unroll`,
+  `Papers.arxiv_2209_03811.dsgdGd_timeVarying_convergence`.
 
 ## Source correspondence
 
-* Appendix F (`L1283-1528`): `\label{ass: graph2}`, `\label{lem:descent2}`,
-  `\label{lem: consens2}`, and `\eqref{eq:lyap_B}`.
+* Appendix F (`main.tex:1283-1528`): Assumption `A7` (`main.tex:1288`), `Lemma 8`
+  (`main.tex:1304`), `Lemma 9` (`main.tex:1352`), and Eq. (52) (`main.tex:1472`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Matrix MeasureTheory ProbabilityTheory Set
 open scoped ENNReal InnerProductSpace Matrix.Norms.L2Operator MeasureTheory ProbabilityTheory
@@ -61,9 +62,10 @@ namespace Papers.arxiv_2209_03811
 
 section TimeVaryingMixing
 
-/-- Assumption **A7** (`\label{ass: graph2}`, Appendix F): the sequence `W` of mixing matrices on
+/-- Assumption **A7** (`main.tex:1288`, Appendix F): the sequence `W` of mixing matrices on
 `n` agents is doubly stochastic at every step and contracts the consensus-orthogonal subspace
 uniformly over every `B`-step window `[s, s + B - 1]` with `B ≥ 1` and `ρbar ∈ (0, 1]`. -/
+@[expose, nolint defsWithUnderscore]
 def IsBConnectedMixing {n : ℕ} (W : ℕ → Matrix (Fin n) (Fin n) ℝ) (B : ℕ)
     (ρbar : ℝ) : Prop :=
   1 ≤ B ∧ (∀ s : ℕ, W s ∈ doublyStochastic ℝ (Fin n)) ∧ 0 < ρbar ∧ ρbar ≤ 1 ∧
@@ -255,6 +257,7 @@ section BlockErrors
 variable {Ω : Type*} {d n : ℕ} [MeasurableSpace Ω]
 
 /-- Block iterate error `\Tprm(m, m + B - 1) = ∑ b < B, E[‖θ̄_{m + b} - θps‖^2]` (`L1299`). -/
+@[nolint defsWithUnderscore]
 noncomputable def blockIterateError (P : Measure Ω)
     (θ : ℕ → Fin n → Ω → EuclideanSpace ℝ (Fin d)) (θps : EuclideanSpace ℝ (Fin d))
     (B m : ℕ) : ℝ :=
@@ -265,7 +268,7 @@ theorem blockIterateError_def (P : Measure Ω)
     (θ : ℕ → Fin n → Ω → EuclideanSpace ℝ (Fin d)) (θps : EuclideanSpace ℝ (Fin d))
     (B m : ℕ) :
     blockIterateError P θ θps B m =
-      ∑ b ∈ Finset.range B, ∫ ω, ‖avgIterate (fun i ↦ θ (m + b) i ω) - θps‖ ^ 2 ∂P := rfl
+      ∑ b ∈ Finset.range B, ∫ ω, ‖avgIterate (fun i ↦ θ (m + b) i ω) - θps‖ ^ 2 ∂P := by rfl
 
 /-- Nonnegativity of `blockIterateError`. -/
 theorem blockIterateError_nonneg (P : Measure Ω)
@@ -274,6 +277,7 @@ theorem blockIterateError_nonneg (P : Measure Ω)
   Finset.sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ sq_nonneg _
 
 /-- Block consensus error `\Prm(m, m + B - 1) = ∑ b < B, E[‖Θ_o^{m + b}‖^2]` (`L1299`). -/
+@[nolint defsWithUnderscore]
 noncomputable def blockConsensusError (P : Measure Ω)
     (θ : ℕ → Fin n → Ω → EuclideanSpace ℝ (Fin d)) (B m : ℕ) : ℝ :=
   ∑ b ∈ Finset.range B, ∫ ω, ‖consensusError (fun i ↦ θ (m + b) i ω)‖ ^ 2 ∂P
@@ -282,7 +286,7 @@ noncomputable def blockConsensusError (P : Measure Ω)
 theorem blockConsensusError_def (P : Measure Ω)
     (θ : ℕ → Fin n → Ω → EuclideanSpace ℝ (Fin d)) (B m : ℕ) :
     blockConsensusError P θ B m =
-      ∑ b ∈ Finset.range B, ∫ ω, ‖consensusError (fun i ↦ θ (m + b) i ω)‖ ^ 2 ∂P := rfl
+      ∑ b ∈ Finset.range B, ∫ ω, ‖consensusError (fun i ↦ θ (m + b) i ω)‖ ^ 2 ∂P := by rfl
 
 /-- Nonnegativity of `blockConsensusError`. -/
 theorem blockConsensusError_nonneg (P : Measure Ω)
@@ -334,13 +338,13 @@ private lemma effStrongConvexity_pos_of_lt {μ L δ εavg : ℝ} (hL : 0 < L) (h
 
 end BlockErrors
 
-/-! ### 3. Repaired Block Descent Lemma (`Lemma 7`, `\label{lem:descent2}`) -/
+/-! ### 3. Repaired Block Descent Lemma (`Lemma 8`, `main.tex:1304`) -/
 
 section BlockDescent
 
 variable {Ω Z : Type*} {d n : ℕ} [mΩ : MeasurableSpace Ω]
 
-/-- **Repaired Lemma 7 (`\label{lem:descent2}`, Appendix F)**:
+/-- **Repaired Lemma 8 (`main.tex:1304`, Appendix F)**:
 block iterate-error descent across consecutive `B`-step blocks `[m, m + B - 1]` and
 `[m + B, m + 2B - 1]`, with the missing factor of `B` restored on the variance term
 `2 * B^2 * σ^2 / n * γ (m + 1)^2` and step size `γ (m + 1)` replacing `γ (t + 1)`. -/
@@ -494,7 +498,7 @@ theorem descent_lemma_block [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace 
 
 end BlockDescent
 
-/-! ### 4. Repaired Block Consensus Lemma (`Lemma 8`, `\label{lem: consens2}`) -/
+/-! ### 4. Repaired Block Consensus Lemma (`Lemma 9`, `main.tex:1352`) -/
 
 section BlockConsensus
 
@@ -639,7 +643,7 @@ private lemma integral_proj_grad_norm_sq_le [NeZero n] [StandardBorelSpace Ω] [
     integral_const_mul, integral_const_mul] at hmono
   exact hmono
 
-/-- **Repaired Lemma 8 (`\label{lem: consens2}`, pre-division form)**:
+/-- **Repaired Lemma 9 (`main.tex:1352`, pre-division form)**:
 for `B`-connected time-varying mixing `IsBConnectedMixing W B ρbar`, the squared block consensus
 error satisfies the Duhamel--Cauchy--Schwarz inequality with the missing factor of `B` restored
 on all gradient-norm terms (`B^2 c₃`, `B^3 d₁`, and `B^2 d₂`). -/
@@ -749,7 +753,7 @@ theorem consensus_lemma_block [NeZero n] [StandardBorelSpace Ω] [MeasurableSpac
           (blockIterateError P θ θps B m + blockIterateError P θ θps B (m + B)) := by ring
   linarith only [hsum, halg]
 
-/-- **Repaired Lemma 8 (`\label{lem: consens2}`, divided contraction form)**:
+/-- **Repaired Lemma 9 (`main.tex:1352`, divided contraction form)**:
 when `(B^2 c₃ / ρbar) * γ (m + 1)^2 ≤ ρbar / (4 - ρbar)`, dividing `consensus_lemma_block`
 by `1 - B^2 c₃ γ (m + 1)^2 / ρbar ≥ 1 / 2` yields block contraction rate `1 - ρbar / 4` and
 scaling factor `2 / ρbar`. -/
@@ -822,15 +826,16 @@ theorem consensus_lemma_block_contraction [NeZero n] [StandardBorelSpace Ω] [Me
 
 end BlockConsensus
 
-/-! ### 5. Repaired Weighted Block Lyapunov and Convergence (`\eqref{eq:lyap_B}`) -/
+/-! ### 5. Repaired Weighted Block Lyapunov and Convergence (Eq. (52), `main.tex:1472`) -/
 
 section BlockLyapunov
 
 variable {Ω Z : Type*} {d n : ℕ} [mΩ : MeasurableSpace Ω]
 
-/-- Weighted block Lyapunov energy sequence (`\eqref{eq:lyap_B}` repaired):
+/-- Weighted block Lyapunov energy sequence (Eq. (52) at `main.tex:1472`, repaired):
 `blockLyapSeq ... m = blockIterateError ... m + (32 * B * c₁ / (n * ρbar)) * γ (m + 1) *`
 `blockConsensusError ... m`, ensuring uniform contraction of both errors for all parameters. -/
+@[nolint defsWithUnderscore]
 noncomputable def blockLyapSeq [NeZero n] (P : Measure Ω) (γ : ℕ → ℝ)
     (θ : ℕ → Fin n → Ω → EuclideanSpace ℝ (Fin d))
     (θps : EuclideanSpace ℝ (Fin d)) (L δ : ℝ) (ε : Fin n → ℝ)
@@ -848,7 +853,7 @@ theorem blockLyapSeq_def [NeZero n] (P : Measure Ω) (γ : ℕ → ℝ)
       blockIterateError P θ θps B m +
         (32 * (B : ℝ) * repairedC1 L δ (avgSensitivity ε) (maxSensitivity ε) /
             ((n : ℝ) * ρbar)) *
-          γ (m + 1) * blockConsensusError P θ B m := rfl
+          γ (m + 1) * blockConsensusError P θ B m := by rfl
 
 /-- Nonnegativity of `blockLyapSeq`. -/
 theorem blockLyapSeq_nonneg [NeZero n] (P : Measure Ω) {γ : ℕ → ℝ}
@@ -885,7 +890,7 @@ private lemma timeVaryingBlock_setup [NeZero n] {W : ℕ → Matrix (Fin n) (Fin
     repairedC1_pos hL hδ (avgSensitivity_pos hε) (maxSensitivity_pos hε).le,
     lyapC2_pos hL (maxSensitivity_pos hε).le⟩
 
-/-- **One-step block Lyapunov contraction (`\eqref{eq:lyap_B}` repaired)**:
+/-- **One-step block Lyapunov contraction (Eq. (52) at `main.tex:1472`, repaired)**:
 combining `1 * descent_lemma_block` with `(W_P + α_P) * consensus_lemma_block_contraction`
 cancels the forward consensus term and contracts `blockLyapSeq` at rate
 `1 - μtilde * γ (m + 2 * B - 1) / 2` across all parameter regimes. -/
@@ -1061,8 +1066,8 @@ theorem blockLyapSeq_one_step [NeZero n] [StandardBorelSpace Ω] [MeasurableSpac
   dsimp [μtilde, c₁, γm, γend] at hscaled hnoise_inv h2_id ⊢
   linarith only [hscaled, hnoise_inv, h2_id]
 
-/-- **Unrolled block Lyapunov contraction (`Appendix F`, `\eqref{eq:lyap_B}` unrolled)**:
-unrolling `blockLyapSeq_one_step` along `m = k * B` via `scalar_lya_unroll` and Lemma 5
+/-- **Unrolled block Lyapunov contraction (`Appendix F`, Eq. (52) at `main.tex:1472` unrolled)**:
+unrolling `blockLyapSeq_one_step` along `m = k * B` via `scalar_lya_unroll` and `Lemma 6`
 (`stepSizeProdSum_le_p1` and `stepSizeProdSum_le_linearRatio`) gives the explicit non-asymptotic
 bound at time `(t + 1) * B` for all `t : ℕ`. -/
 theorem blockLyapSeq_unroll [NeZero n] [StandardBorelSpace Ω] [MeasurableSpace Z]

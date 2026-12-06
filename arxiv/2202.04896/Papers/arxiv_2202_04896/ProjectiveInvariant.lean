@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gora Adj, Jesús-Javier Chi-Domínguez,
    Víctor Mateu, Francisco Rodríguez-Henríquez, "Faulty isogenies: a new kind of leakage",
-   arXiv:2202.04896, https://arxiv.org/abs/2202.04896. Original paper copyright (c) 2022 the
+   arXiv:2202.04896v1, https://arxiv.org/abs/2202.04896. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,6 +16,7 @@ public import TauCeti.AlgebraicGeometry.EllipticCurve.Montgomery.Basic
 public import TauCeti.AlgebraicGeometry.EllipticCurve.Montgomery.Coordinates
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Ring
 
 /-!
@@ -43,7 +44,7 @@ formula (`eq:jinvariant`).
   $2(\alpha + \beta) / (\alpha - \beta)$ associated to a projective curve coefficient
   $(\alpha : \beta) = (\tilde{A} + 2C : \tilde{A} - 2C)$.
 * `projCoeffToAffine_eq_real_imag`: expanded real/imaginary formula corresponding to
-  Equation (2) (`eqs:coeffs:three`).
+  Equation (6) (`eqs:coeffs:three`).
 * `isBaseField_projCoeffToAffine_iff`: $A \in K \iff 4(ad - bc) = 0 \iff ad = bc$.
 * `projCoeffToAffine_realPart_eq`: `lemma:curve` — when $A \in K$ and $a \neq c$,
   zeroing the imaginary parts $(a + ib : c + id) \mapsto (a : c)$ preserves the affine
@@ -85,6 +86,7 @@ open QuadraticAlgebra WeierstrassCurve TauCeti.Montgomery
 Mathlib's `QuadraticAlgebra K (-1) 0`. When `K` is a field with `[Fact (¬ IsSquare (-1 : K))]`
 (in particular `𝔽_p` for any prime `p ≡ 3 (mod 4)`), Mathlib automatically synthesizes
 `Field (QuadExt K)`. -/
+@[nolint defsWithUnderscore]
 abbrev QuadExt (K : Type*) [CommRing K] : Type _ :=
   QuadraticAlgebra K (-1) 0
 
@@ -93,6 +95,7 @@ section QuadExtBasic
 variable {K : Type*} [Field K]
 
 /-- An element `z : QuadExt K` lies in the base field `K` iff its imaginary part vanishes. -/
+@[nolint defsWithUnderscore]
 def isBaseField (z : QuadExt K) : Prop :=
   z.im = 0
 
@@ -143,6 +146,7 @@ theorem sq_add_sq_eq_zero_iff (hnsq : ¬ IsSquare (-1 : K)) {x y : K} :
     ring
 
 /-- The imaginary-part zeroing projection `(a + ib) ↦ a` as a map `QuadExt K → QuadExt K`. -/
+@[nolint defsWithUnderscore]
 def zeroImag (z : QuadExt K) : QuadExt K :=
   ⟨z.re, 0⟩
 
@@ -182,6 +186,7 @@ section ProjectiveCoeff
 
 /-- Given a projective curve coefficient `(α : β) = (Ã + 2C : Ã - 2C)` over a field `L`,
 the associated affine Montgomery `A`-coefficient is `A = Ã / C = 2(α + β) / (α - β)`. -/
+@[nolint defsWithUnderscore]
 def projCoeffToAffine {L : Type*} [Field L] (α β : L) : L :=
   2 * (α + β) / (α - β)
 
@@ -217,7 +222,7 @@ section QuadExtField
 
 variable {K : Type*} [Field K]
 
-/-- **Equation (2) (`eqs:coeffs:three`)**: for `α = a + ib` and `β = c + id` in `QuadExt K`
+/-- **Equation (6) (`eqs:coeffs:three`)**: for `α = a + ib` and `β = c + id` in `QuadExt K`
 with `α ≠ β` and `-1` not a square in `K`, the affine Montgomery `A`-coefficient is
 `((2(a² + b²) - 2(c² + d²)) + 4(ad - bc)i) / ((a - c)² + (b - d)²)`. -/
 theorem projCoeffToAffine_eq_real_imag
@@ -247,7 +252,7 @@ theorem projCoeffToAffine_eq_real_imag
     field_simp [hden]
     ring
 
-/-- **Base-field criterion (consequence of Equation (2))**: for `α = a + ib ≠ c + id = β`
+/-- **Base-field criterion (consequence of Equation (6))**: for `α = a + ib ≠ c + id = β`
 in `QuadExt K` with `2 ≠ 0` and `-1` not a square in `K`, the affine Montgomery coefficient
 `projCoeffToAffine α β` lies in the base field `K` if and only if `4(ad - bc) = 0`, equivalently
 `ad = bc`. -/

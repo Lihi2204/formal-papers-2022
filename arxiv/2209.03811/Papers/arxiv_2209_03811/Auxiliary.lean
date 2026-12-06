@@ -22,27 +22,32 @@ import Mathlib.Tactic.Ring
 /-!
 # Auxiliary Scalar Step-Size Recurrences (`arXiv:2209.03811v1`, Appendix E)
 
-Scalar step-size recurrence inequalities `\label{lem:aux}` (`Lemma 5`) and `\label{lem:aux2}`
-(`Lemma 6`) from Appendix E of Qiang Li, Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent Performative
-Prediction with Greedy Deployment and Consensus Seeking Agents* (`arXiv:2209.03811v1`, 2022-09-08).
+Scalar step-size recurrence inequalities `Lemma 6` (`main.tex:1172-1177`) and `Lemma 7`
+(`main.tex:1197-1202`), together with the two-phase exact-contraction unrolling lemma
+`stepSizeGeomSum_exact_le` used in `Theorem 1` (`main.tex:467, 480`), from Appendix E of Qiang Li,
+Chung-Yiu Yau, and Hoi-To Wai, *Multi-agent Performative Prediction with Greedy Deployment and
+Consensus Seeking Agents* (`arXiv:2209.03811v1`, 2022-09-08).
 
 ## Main declarations
 
-* `Papers.«arxiv-2209.03811».stepSizeProdSum_le_p1`: exact `\label{lem:aux}` for exponent
-  `p = 1` under `γ 1 < 2 / a` (also giving nonnegativity of the partial sums).
-* `Papers.«arxiv-2209.03811».stepSizeProdSum_le_linearRatio`: repaired `\label{lem:aux}` for all
-  `p ≥ 1` under `γ 1 ≤ 1 / a` and `(γ j)^p ≤ (1 + (a / 2) * γ (j + 1)) * (γ (j + 1))^p`.
-* `Papers.«arxiv-2209.03811».stepSizeProdSum_le_unit`: literal-ratio `\label{lem:aux}` under the
-  repaired step-size cap `γ 1 ≤ min 1 (1 / a)`.
-* `Papers.«arxiv-2209.03811».stepSizeGeomSum_le`: `\label{lem:aux2}` (`Lemma 6`) for geometric
-  decay `(1 - ρ / 2)` with `0 < ρ ≤ 1`.
+* `Papers.arxiv_2209_03811.stepSizeProdSum_le_p1`: exact `Lemma 6` (`main.tex:1172`) for exponent
+  `p = 1` under `γ 1 ≤ 2 / a` (also giving nonnegativity of the partial sums).
+* `Papers.arxiv_2209_03811.stepSizeProdSum_le_linearRatio`: repaired `Lemma 6` (`main.tex:1172`)
+  for all `p ≥ 1` under `γ 1 ≤ 1 / a` and `(γ j)^p ≤ (1 + (a / 2) * γ (j + 1)) * (γ (j + 1))^p`.
+* `Papers.arxiv_2209_03811.stepSizeProdSum_le_unit`: literal-ratio `Lemma 6` (`main.tex:1172`)
+  under the repaired step-size cap `γ 1 ≤ min 1 (1 / a)`.
+* `Papers.arxiv_2209_03811.stepSizeGeomSum_le`: `Lemma 7` (`main.tex:1197`) for geometric decay
+  `(1 - ρ / 2)` with `0 < ρ ≤ 1`.
+* `Papers.arxiv_2209_03811.stepSizeGeomSum_exact_le`: two-phase exact-contraction unrolling
+  for `(1 - ρ + γ (k + 1) ^ 2 * c₃ / ρ)` under the literal ratio `γ j ≤ (1 + ρ / (4 - 2 * ρ)) *
+  γ (j + 1)`.
 
 ## Source correspondence
 
-* Appendix E (`L1171-1217`): `\label{lem:aux}` and `\label{lem:aux2}`.
+* Appendix E (`main.tex:1171-1217`): `Lemma 6` and `Lemma 7`.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
@@ -50,7 +55,7 @@ namespace Papers.arxiv_2209_03811
 
 section StepSizeAux
 
-/-- **Lemma 5 (`\label{lem:aux}`, `p = 1`)**: if `a > 0`, `γ : ℕ → ℝ` is nonnegative and
+/-- **Lemma 6 (`main.tex:1172-1177`, `p = 1`)**: if `a > 0`, `γ : ℕ → ℝ` is nonnegative and
 non-increasing on `j ≥ 1` with `γ 1 ≤ 2 / a` and `γ j ≤ (1 + (a / 2) * γ (j + 1)) * γ (j + 1)`
 for all `j ≥ 1`, then for every `t ≥ 1`,
 `0 ≤ ∑ j ∈ Finset.Icc 1 t, γ j ^ 2 * ∏ l ∈ Finset.Icc (j + 1) t, (1 - γ l * a) ≤ (2 / a) * γ t`. -/
@@ -162,8 +167,8 @@ theorem stepSizeProdSum_le_p1 {a : ℝ} (ha : 0 < a) {γ : ℕ → ℝ}
         exact mul_le_mul_of_nonneg_right hk1_le hk1_nn
       linarith
 
-/-- **Repaired Lemma 5 (`\label{lem:aux}`, general `p ≥ 1`)**: if `a > 0`, `1 ≤ p`, `γ : ℕ → ℝ` is
-nonnegative and non-increasing on `j ≥ 1` with `γ 1 ≤ 1 / a` and
+/-- **Repaired Lemma 6 (`main.tex:1172-1177`, general `p ≥ 1`)**: if `a > 0`, `1 ≤ p`, `γ : ℕ → ℝ`
+is nonnegative and non-increasing on `j ≥ 1` with `γ 1 ≤ 1 / a` and
 `γ j ^ p ≤ (1 + (a / 2) * γ (j + 1)) * γ (j + 1) ^ p` for all `j ≥ 1`, then for all `t ≥ 1`,
 `∑ j ∈ Icc 1 t, γ j ^ (p + 1) * ∏ l ∈ Icc (j + 1) t, (1 - γ l * a) ≤ (2 / a) * γ t ^ p`. -/
 theorem stepSizeProdSum_le_linearRatio {a : ℝ} (ha : 0 < a) {p : ℕ} (hp : 1 ≤ p) {γ : ℕ → ℝ}
@@ -247,7 +252,7 @@ theorem stepSizeProdSum_le_linearRatio {a : ℝ} (ha : 0 < a) {p : ℕ} (hp : 1 
       nlinarith
     linarith
 
-/-- **Repaired Lemma 5 (`\label{lem:aux}`, literal ratio under `γ 1 ≤ min 1 (1 / a)`)**:
+/-- **Repaired Lemma 6 (`main.tex:1172-1177`, literal ratio under `γ 1 ≤ min 1 (1 / a)`)**:
 when `γ 1 ≤ min 1 (1 / a)`, the paper's `p`-power step-size ratio condition
 `γ j ^ p ≤ (1 + (a / 2) * γ (j + 1) ^ p) * γ (j + 1) ^ p` suffices for
 `stepSizeProdSum_le_linearRatio`. -/
@@ -273,7 +278,7 @@ theorem stepSizeProdSum_le_unit {a : ℝ} (ha : 0 < a) {p : ℕ} (hp : 1 ≤ p) 
     gcongr
   exact (hratio j hj).trans hlin
 
-/-- **Lemma 6 (`\label{lem:aux2}`)**: if `0 < ρ ≤ 1`, `γ : ℕ → ℝ` is nonnegative on `j ≥ 1`, and
+/-- **Lemma 7 (`main.tex:1197-1202`)**: if `0 < ρ ≤ 1`, `γ : ℕ → ℝ` is nonnegative on `j ≥ 1`, and
 `γ j ^ p ≤ (1 + ρ / (4 - 2 * ρ)) * γ (j + 1) ^ p` for all `j ≥ 1`, then for every `t : ℕ`,
 `∑ i ∈ Finset.Icc 1 (t + 1), (1 - ρ / 2) ^ (t + 1 - i) * γ i ^ p ≤ (4 / ρ) * γ (t + 1) ^ p`. -/
 theorem stepSizeGeomSum_le {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1) (p : ℕ) {γ : ℕ → ℝ}
@@ -340,6 +345,152 @@ theorem stepSizeGeomSum_le {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1) (p : ℕ
             field_simp [hρ0.ne']
             ring
     linarith
+
+/-- Two-phase exact-contraction unrolling for consensus error under the literal step-size ratio
+condition `γ j ≤ (1 + ρ / (4 - 2 * ρ)) * γ (j + 1)` (`main.tex:467`): tracking the exact one-step
+contraction factor `1 - ρ + γ (k + 1) ^ 2 * c₃ / ρ` (where `c₃ * γ 1 ^ 2 / ρ ≤ ρ / 2`) yields
+`u (t + 1) ≤ (1 - ρ / 2) ^ (t + 1) * u 0 + (4 / ρ) * C * γ (t + 1) ^ 2` without squaring the
+ratio bound. -/
+theorem stepSizeGeomSum_exact_le {ρ c₃ C : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1)
+    (hc₃ : 0 ≤ c₃) (hC : 0 ≤ C) {γ u : ℕ → ℝ}
+    (hγ_nn : ∀ j ≥ 1, 0 ≤ γ j) (hγ_anti : ∀ j ≥ 1, γ (j + 1) ≤ γ j)
+    (hγ1_c3 : c₃ * γ 1 ^ 2 / ρ ≤ ρ / 2)
+    (hratio : ∀ j ≥ 1, γ j ≤ (1 + ρ / (4 - 2 * ρ)) * γ (j + 1))
+    (hu0 : 0 ≤ u 0)
+    (hu_step : ∀ k : ℕ,
+      u (k + 1) ≤ (1 - ρ + γ (k + 1) ^ 2 * c₃ / ρ) * u k + C * γ (k + 1) ^ 2)
+    (t : ℕ) :
+    u (t + 1) ≤ (1 - ρ / 2) ^ (t + 1) * u 0 + (4 / ρ) * C * γ (t + 1) ^ 2 := by
+  let a : ℕ → ℝ := fun k ↦ 1 - ρ + γ k ^ 2 * c₃ / ρ
+  let S : ℕ → ℝ := Nat.rec 0 (fun k s ↦ a (k + 1) * s + γ (k + 1) ^ 2)
+  have hγ_le_first : ∀ k ≥ 1, γ k ≤ γ 1 := by
+    intro k hk
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
+    induction m with
+    | zero => exact le_rfl
+    | succ m ih => exact (hγ_anti (m + 1) (by omega)).trans (ih (by omega))
+  have ha_nn : ∀ k ≥ 1, 0 ≤ a k := fun k _ ↦ by
+    dsimp [a]
+    have h1 : 0 ≤ 1 - ρ := by linarith only [hρ1]
+    have h2 : 0 ≤ γ k ^ 2 * c₃ / ρ := by positivity
+    linarith only [h1, h2]
+  have ha_le : ∀ k ≥ 1, a k ≤ 1 - ρ / 2 := fun k hk ↦ by
+    dsimp [a]
+    have hsq : γ k ^ 2 ≤ γ 1 ^ 2 := pow_le_pow_left₀ (hγ_nn k hk) (hγ_le_first k hk) 2
+    have h1 : γ k ^ 2 * c₃ / ρ ≤ c₃ * γ 1 ^ 2 / ρ := by
+      have hmul := mul_le_mul_of_nonneg_right hsq hc₃
+      have hdiv := div_le_div_of_nonneg_right hmul hρ0.le
+      exact hdiv.trans_eq (by ring)
+    linarith only [h1, hγ1_c3]
+  have h1ρ2_nn : 0 ≤ 1 - ρ / 2 := by linarith only [hρ1]
+  have hS_nn : ∀ k : ℕ, 0 ≤ S k := by
+    intro k
+    induction k with
+    | zero => exact le_rfl
+    | succ k ih =>
+      change 0 ≤ a (k + 1) * S k + γ (k + 1) ^ 2
+      exact add_nonneg (mul_nonneg (ha_nn (k + 1) (by omega)) ih) (sq_nonneg _)
+  have hu_unroll : ∀ k : ℕ, u k ≤ (1 - ρ / 2) ^ k * u 0 + C * S k := by
+    intro k
+    induction k with
+    | zero =>
+      change u 0 ≤ (1 - ρ / 2) ^ 0 * u 0 + C * 0
+      simp only [pow_zero, one_mul, mul_zero, add_zero, le_refl]
+    | succ k ih =>
+      have hk1 : 1 ≤ k + 1 := by omega
+      have hstep := hu_step k
+      have ha_k := ha_nn (k + 1) hk1
+      have ha_ub := ha_le (k + 1) hk1
+      have h1 : a (k + 1) * u k ≤ a (k + 1) * ((1 - ρ / 2) ^ k * u 0 + C * S k) :=
+        mul_le_mul_of_nonneg_left ih ha_k
+      have h2 : a (k + 1) * ((1 - ρ / 2) ^ k * u 0) ≤ (1 - ρ / 2) ^ (k + 1) * u 0 := by
+        rw [pow_succ', mul_assoc]
+        exact mul_le_mul_of_nonneg_right ha_ub (mul_nonneg (pow_nonneg h1ρ2_nn k) hu0)
+      have hS_eq : S (k + 1) = a (k + 1) * S k + γ (k + 1) ^ 2 := rfl
+      rw [hS_eq]
+      linarith only [hstep, h1, h2]
+  have hS_global : ∀ k : ℕ, S k ≤ (2 / ρ) * γ 1 ^ 2 := by
+    intro k
+    induction k with
+    | zero =>
+      change (0 : ℝ) ≤ (2 / ρ) * γ 1 ^ 2
+      positivity
+    | succ k ih =>
+      have hk1 : 1 ≤ k + 1 := by omega
+      have hS_eq : S (k + 1) = a (k + 1) * S k + γ (k + 1) ^ 2 := rfl
+      have h1 : a (k + 1) * S k ≤ (1 - ρ / 2) * ((2 / ρ) * γ 1 ^ 2) :=
+        mul_le_mul (ha_le (k + 1) hk1) ih (hS_nn k) h1ρ2_nn
+      have h2 : γ (k + 1) ^ 2 ≤ γ 1 ^ 2 :=
+        pow_le_pow_left₀ (hγ_nn (k + 1) hk1) (hγ_le_first (k + 1) hk1) 2
+      have hid : (1 - ρ / 2) * ((2 / ρ) * γ 1 ^ 2) + γ 1 ^ 2 = (2 / ρ) * γ 1 ^ 2 := by
+        field_simp [hρ0.ne']; ring
+      linarith only [hS_eq, h1, h2, hid]
+  have hphase_alg : (1 - 3 * ρ / 4) * (1 + ρ / (4 - 2 * ρ)) ^ 2 ≤ 1 - ρ / 4 := by
+    have h42 : 0 < 4 - 2 * ρ := by linarith only [hρ1]
+    have h41 : 0 < 4 - ρ := by linarith only [hρ1]
+    have h1 : 1 + ρ / (4 - 2 * ρ) = (4 - ρ) / (4 - 2 * ρ) := by
+      rw [one_add_div h42.ne']
+      congr 1; ring
+    rw [h1, div_pow, mul_div_assoc', div_le_iff₀ (sq_pos_of_pos h42)]
+    have hid : (1 - 3 * ρ / 4) * (4 - ρ) ^ 2 =
+        (4 - ρ) * ((4 - 2 * ρ) ^ 2 - ρ ^ 2) / 4 := by ring
+    have hsq_nn : 0 ≤ (4 - ρ) * ρ ^ 2 := mul_nonneg h41.le (sq_nonneg ρ)
+    nlinarith only [hid, hsq_nn]
+  have hS_tight : ∀ k ≥ 1, S k ≤ (4 / ρ) * γ k ^ 2 := by
+    intro k hk
+    induction k, hk using Nat.le_induction with
+    | base =>
+      have hS1 : S 1 = γ 1 ^ 2 := by
+        change a 1 * 0 + γ 1 ^ 2 = γ 1 ^ 2
+        ring
+      have h14 : 1 ≤ 4 / ρ := by
+        rw [one_le_div hρ0]
+        linarith only [hρ1]
+      rw [hS1]
+      nlinarith only [h14, sq_nonneg (γ 1)]
+    | succ k hk ih =>
+      have hk1 : 1 ≤ k + 1 := by omega
+      rcases le_or_gt (γ 1 ^ 2) (2 * γ (k + 1) ^ 2) with hlarge | hsmall
+      · have hg := hS_global (k + 1)
+        have h1 : (2 / ρ) * γ 1 ^ 2 ≤ (2 / ρ) * (2 * γ (k + 1) ^ 2) :=
+          mul_le_mul_of_nonneg_left hlarge (by positivity)
+        have hid : (2 / ρ) * (2 * γ (k + 1) ^ 2) = (4 / ρ) * γ (k + 1) ^ 2 := by ring
+        linarith only [hg, h1, hid]
+      · have hhalf : γ (k + 1) ^ 2 ≤ (1 / 2 : ℝ) * γ 1 ^ 2 := by linarith only [hsmall]
+        have ha_tight : a (k + 1) ≤ 1 - 3 * ρ / 4 := by
+          dsimp [a]
+          have h1 : γ (k + 1) ^ 2 * c₃ / ρ ≤ (1 / 2 : ℝ) * (c₃ * γ 1 ^ 2 / ρ) := by
+            have hm := mul_le_mul_of_nonneg_right hhalf hc₃
+            have hd := div_le_div_of_nonneg_right hm hρ0.le
+            exact hd.trans_eq (by ring)
+          linarith only [h1, hγ1_c3]
+        have h42 : 0 < 4 - 2 * ρ := by linarith only [hρ1]
+        have hr_nn : 0 ≤ 1 + ρ / (4 - 2 * ρ) := by positivity
+        have hsq_ratio : γ k ^ 2 ≤ (1 + ρ / (4 - 2 * ρ)) ^ 2 * γ (k + 1) ^ 2 := by
+          have h1 := pow_le_pow_left₀ (hγ_nn k hk) (hratio k hk) 2
+          rwa [mul_pow] at h1
+        have h34_nn : 0 ≤ 1 - 3 * ρ / 4 := by linarith only [hρ1]
+        have hS_eq : S (k + 1) = a (k + 1) * S k + γ (k + 1) ^ 2 := rfl
+        have hstep1 : a (k + 1) * S k ≤ (1 - 3 * ρ / 4) * ((4 / ρ) * γ k ^ 2) :=
+          mul_le_mul ha_tight ih (hS_nn k) h34_nn
+        have hstep2 : (1 - 3 * ρ / 4) * ((4 / ρ) * γ k ^ 2) ≤
+            (1 - 3 * ρ / 4) * ((4 / ρ) * ((1 + ρ / (4 - 2 * ρ)) ^ 2 * γ (k + 1) ^ 2)) := by
+          have hc : 0 ≤ (1 - 3 * ρ / 4) * (4 / ρ) := by positivity
+          have hm := mul_le_mul_of_nonneg_left hsq_ratio hc
+          linarith only [hm]
+        have hstep3 : (1 - 3 * ρ / 4) * ((4 / ρ) * ((1 + ρ / (4 - 2 * ρ)) ^ 2 *
+              γ (k + 1) ^ 2)) ≤
+            (1 - ρ / 4) * (4 / ρ) * γ (k + 1) ^ 2 := by
+          have hm := mul_le_mul_of_nonneg_right hphase_alg
+            (by positivity : 0 ≤ (4 / ρ) * γ (k + 1) ^ 2)
+          linarith only [hm]
+        have hid : (1 - ρ / 4) * (4 / ρ) * γ (k + 1) ^ 2 + γ (k + 1) ^ 2 =
+            (4 / ρ) * γ (k + 1) ^ 2 := by
+          field_simp [hρ0.ne']; ring
+        linarith only [hS_eq, hstep1, hstep2, hstep3, hid]
+  have hu := hu_unroll (t + 1)
+  have hS := mul_le_mul_of_nonneg_left (hS_tight (t + 1) (by omega)) hC
+  linarith only [hu, hS]
 
 end StepSizeAux
 

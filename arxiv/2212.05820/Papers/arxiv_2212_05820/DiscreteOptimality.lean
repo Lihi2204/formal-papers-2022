@@ -63,7 +63,7 @@ None in the statements of Lemmas 1, 2, 4, Remark 1, and Appendix A; see
 display and Lemma 3.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -112,6 +112,7 @@ theorem mem_threePointStarSet_inter_momentPairSet_tv_cases {mP σP mQ σQ : ℝ}
     (probTvDist P Q = (mP - mQ) ^ 2 / ((σP + σQ) ^ 2 + (mP - mQ) ^ 2) ∨
       probTvDist P Q = (mP - mQ) ^ 2 / ((σP - σQ) ^ 2 + (mP - mQ) ^ 2)) ∧
     (mP - mQ) ^ 2 / ((σP + σQ) ^ 2 + (mP - mQ) ^ 2) ≤ probTvDist P Q := by
+  rw [Set.mem_inter_iff, mem_threePointStarSet_iff, mem_momentPairSet_iff] at hmem
   rcases hmem with ⟨⟨x, p, ⟨hp0, hp1⟩, rfl, rfl⟩,
     ⟨_, _, _, _, hmP, hmQ, _, _, hvP, hvQ⟩⟩
   obtain ⟨hwp_nn, hwp_sum, hwq_nn, hwq_sum⟩ := starWeights_props hp0 hp1
@@ -294,11 +295,11 @@ theorem exists_mem_threePointStarSet_inter_momentPairSet_tv_eq {mP σP mQ σQ : 
     change (1 - p) * x1 ^ 2 + 0 * x2 ^ 2 + p * x3 ^ 2 -
       ((1 - p) * x1 + 0 * x2 + p * x3) ^ 2 = σQ ^ 2
     dsimp [p, x1, x3, d, s, a]; field_simp [hd.ne', hs.ne', ha]; ring
-  refine ⟨P, Q, ⟨⟨xs, p, ⟨hp0, hp1⟩, rfl, rfl⟩,
-    isProbabilityMeasure_finiteAtomicMeasure xs hwp_nn hwp_sum,
-    isProbabilityMeasure_finiteAtomicMeasure xs hwq_nn hwq_sum,
-    memLp_finiteAtomicMeasure _ xs id 2, memLp_finiteAtomicMeasure _ xs id 2,
-    hmP, hmQ, hσP.le, hσQ.le, hvP, hvQ⟩, ?_⟩
+  refine ⟨P, Q, ⟨mem_threePointStarSet_iff.mpr ⟨xs, p, ⟨hp0, hp1⟩, rfl, rfl⟩,
+    mem_momentPairSet_iff.mpr ⟨isProbabilityMeasure_finiteAtomicMeasure xs hwp_nn hwp_sum,
+      isProbabilityMeasure_finiteAtomicMeasure xs hwq_nn hwq_sum,
+      memLp_finiteAtomicMeasure _ xs id 2, memLp_finiteAtomicMeasure _ xs id 2,
+      hmP, hmQ, hσP.le, hσQ.le, hvP, hvQ⟩⟩, ?_⟩
   exact threePointStarSet_tv_eq hp0 hp1 hx12 hx13 hx23
 
 /-- **Least total variation distance on `𝒫_3^* ∩ 𝒫[m_P, σ_P; m_Q, σ_Q]` (Lemma 1)**:
@@ -320,13 +321,14 @@ theorem isLeast_probTvDist_threePointStarSet_inter_momentPairSet {mP σP mQ σQ 
 
 /-- Denominator `v := √((σ_Q^2 - σ_P^2)^2 + 2 a^2 (σ_P^2 + σ_Q^2) + a^4)` in Lemma 2
 (`a = m_P - m_Q`). -/
+@[nolint defsWithUnderscore]
 def twoPointMomentDenom (mP σP mQ σQ : ℝ) : ℝ :=
   √((σQ ^ 2 - σP ^ 2) ^ 2 + 2 * (mP - mQ) ^ 2 * (σP ^ 2 + σQ ^ 2) + (mP - mQ) ^ 4)
 
 /-- Definitional unfolding of `twoPointMomentDenom`. -/
 lemma twoPointMomentDenom_def (mP σP mQ σQ : ℝ) :
     twoPointMomentDenom mP σP mQ σQ =
-      √((σQ ^ 2 - σP ^ 2) ^ 2 + 2 * (mP - mQ) ^ 2 * (σP ^ 2 + σQ ^ 2) + (mP - mQ) ^ 4) :=
+      √((σQ ^ 2 - σP ^ 2) ^ 2 + 2 * (mP - mQ) ^ 2 * (σP ^ 2 + σQ ^ 2) + (mP - mQ) ^ 4) := by
   rfl
 
 /-- Positivity of `twoPointMomentDenom` whenever `mP ≠ mQ`. -/
@@ -372,6 +374,7 @@ theorem mem_discretePairSet_two_inter_momentPairSet_probTvDist_eq {mP σP mQ σQ
     (hm_ne : mP ≠ mQ) {P Q : Measure ℝ}
     (hmem : (P, Q) ∈ discretePairSet 2 ∩ momentPairSet mP σP mQ σQ) :
     probTvDist P Q = (mP - mQ) ^ 2 / twoPointMomentDenom mP σP mQ σQ := by
+  rw [Set.mem_inter_iff, mem_discretePairSet_iff, mem_momentPairSet_iff] at hmem
   rcases hmem with ⟨⟨x, pvec, qvec, hp_nn, hp_sum, hq_nn, hq_sum, rfl, rfl⟩,
     ⟨_, _, _, _, hmP, hmQ, _, _, hvP, hvQ⟩⟩
   let a := mP - mQ
@@ -592,12 +595,15 @@ theorem existsUnique_mem_discretePairSet_two_inter_momentPairSet {mP σP mQ σQ 
     dsimp [q]
     rw [div_mul_div_comm, ← sq δ, div_mul_cancel₀ _ (sq_pos_of_ne_zero hδ_pos.ne').ne']
     exact hprodQ
-  refine ⟨(P0, Q0), ⟨⟨xs, ![1 - p, p], ![1 - q, q], hwp_nn, hwp_sum, hwq_nn, hwq_sum, rfl, rfl⟩,
-    isProbabilityMeasure_finiteAtomicMeasure xs hwp_nn hwp_sum,
-    isProbabilityMeasure_finiteAtomicMeasure xs hwq_nn hwq_sum,
-    memLp_finiteAtomicMeasure _ xs id 2, memLp_finiteAtomicMeasure _ xs id 2,
-    hmP0, hmQ0, hσP, hσQ, hvP0, hvQ0⟩, ?_⟩
-  rintro ⟨P', Q'⟩ ⟨⟨y, py, qy, hpy_nn, hpy_sum, hqy_nn, hqy_sum, rfl, rfl⟩,
+  refine ⟨(P0, Q0), ⟨mem_discretePairSet_iff.mpr
+      ⟨xs, ![1 - p, p], ![1 - q, q], hwp_nn, hwp_sum, hwq_nn, hwq_sum, rfl, rfl⟩,
+    mem_momentPairSet_iff.mpr ⟨isProbabilityMeasure_finiteAtomicMeasure xs hwp_nn hwp_sum,
+      isProbabilityMeasure_finiteAtomicMeasure xs hwq_nn hwq_sum,
+      memLp_finiteAtomicMeasure _ xs id 2, memLp_finiteAtomicMeasure _ xs id 2,
+      hmP0, hmQ0, hσP, hσQ, hvP0, hvQ0⟩⟩, ?_⟩
+  rintro ⟨P', Q'⟩ hmem'
+  rw [Set.mem_inter_iff, mem_discretePairSet_iff, mem_momentPairSet_iff] at hmem'
+  rcases hmem' with ⟨⟨y, py, qy, hpy_nn, hpy_sum, hqy_nn, hqy_sum, rfl, rfl⟩,
     ⟨_, _, _, _, hmP', hmQ', _, _, hvP', hvQ'⟩⟩
   let py1 := py 1
   let qy1 := qy 1
@@ -729,6 +735,7 @@ theorem twoPoint_probTvDist_gt_lowerBound_of_pos {mP σP mQ σQ : ℝ}
 /-- The six moment-constraint gradients `{∇_{p,q,x} g_k}_{k : Fin 6}` at `(x, p, q)` on
 `Fin n × Fin 3`, where `(i, 0)` corresponds to `∂/∂p_i`, `(i, 1)` to `∂/∂q_i`, and `(i, 2)` to
 `∂/∂x_i`. -/
+@[nolint defsWithUnderscore]
 def momentConstraintGrad {n : ℕ} (x p q : Fin n → ℝ) (k : Fin 6) : Fin n × Fin 3 → ℝ :=
   fun ij ↦ match k, ij.2 with
   | 0, 0 => 1
@@ -757,7 +764,7 @@ lemma momentConstraintGrad_def {n : ℕ} (x p q : Fin n → ℝ) :
       | 2, 2 => 2 * p ij.1 * x ij.1
       | 4, 2 => q ij.1
       | 5, 2 => 2 * q ij.1 * x ij.1
-      | _, _ => 0 :=
+      | _, _ => 0 := by
   rfl
 
 private lemma quad_roots_three {a b c x1 x2 x3 : ℝ}

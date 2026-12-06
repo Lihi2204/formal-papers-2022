@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher Brissette, Andy Huang, George
-   Slota, "Parallel coarsening of graph data with spectral guarantees", arXiv:2204.11757,
+   Slota, "Parallel coarsening of graph data with spectral guarantees", arXiv:2204.11757 (v1),
    https://arxiv.org/abs/2204.11757. Original paper copyright (c) 2022 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,10 +25,10 @@ import Mathlib.Tactic.Ring
 import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 /-!
-# Core Definitions for Spectral Graph Coarsening and Lifting (`arXiv:2204.11757`)
+# Core Definitions for Spectral Graph Coarsening and Lifting (`arXiv:2204.11757v1`)
 
 This module formalizes the graph-theoretic carriers and Definitions 1–2 of Brissette, Huang, and
-Slota, *"Parallel coarsening of graph data with spectral guarantees"* (`arXiv:2204.11757`,
+Slota, *"Parallel coarsening of graph data with spectral guarantees"* (`arXiv:2204.11757v1`,
 `main.tex:104-118`):
 
 - `SymmetricWeightGraph V`: symmetric, nonnegative real-weighted graphs (allowing self-loops,
@@ -65,11 +65,14 @@ structure SymmetricWeightGraph (V : Type*) where
   /-- Edge weights are symmetric. -/
   weight_symm : ∀ u v, weight u v = weight v u
 
+attribute [nolint defsWithUnderscore] SymmetricWeightGraph.weight
+
 namespace SymmetricWeightGraph
 
 variable {V W : Type*}
 
 /-- Canonical unit-weight embedding of a `SimpleGraph V` into `SymmetricWeightGraph V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ofSimpleGraph (H : SimpleGraph V) : SymmetricWeightGraph V where
   weight u v := by classical exact if H.Adj u v then 1 else 0
   weight_nonneg u v := by classical split_ifs <;> norm_num
@@ -98,14 +101,14 @@ theorem ofSimpleGraph_weight_self (H : SimpleGraph V) (u : V) :
 
 /-- Underlying loopless support simple graph whose edges are distinct vertex pairs with strictly
 positive weight. -/
+@[nolint defsWithUnderscore]
 def supportGraph (G : SymmetricWeightGraph V) : SimpleGraph V where
   Adj u v := u ≠ v ∧ 0 < G.weight u v
   symm := ⟨fun _ _ ⟨hne, hw⟩ ↦ ⟨hne.symm, by rwa [G.weight_symm]⟩⟩
   loopless := ⟨fun _ ⟨hne, _⟩ ↦ hne rfl⟩
 
 theorem supportGraph_adj (G : SymmetricWeightGraph V) (u v : V) :
-    G.supportGraph.Adj u v ↔ u ≠ v ∧ 0 < G.weight u v :=
-  Iff.rfl
+    G.supportGraph.Adj u v ↔ u ≠ v ∧ 0 < G.weight u v := by rfl
 
 @[simp]
 theorem ofSimpleGraph_supportGraph (H : SimpleGraph V) :
@@ -121,12 +124,12 @@ theorem ofSimpleGraph_supportGraph (H : SimpleGraph V) :
     exact ⟨hadj.ne, by simp [hadj]⟩
 
 /-- A symmetric weighted graph is connected when its support simple graph is connected. -/
+@[nolint defsWithUnderscore]
 def Connected (G : SymmetricWeightGraph V) : Prop :=
   G.supportGraph.Connected
 
 theorem connected_iff (G : SymmetricWeightGraph V) :
-    G.Connected ↔ G.supportGraph.Connected :=
-  Iff.rfl
+    G.Connected ↔ G.supportGraph.Connected := by rfl
 
 theorem ofSimpleGraph_connected_iff (H : SimpleGraph V) :
     (ofSimpleGraph H).Connected ↔ H.Connected := by
@@ -139,13 +142,13 @@ section FiniteGraph
 variable [Fintype V]
 
 /-- The weighted degree `d_u = ∑ v, w(u, v)` of vertex `u` (including any self-loop weight). -/
+@[nolint defsWithUnderscore]
 def weightedDegree (G : SymmetricWeightGraph V) (u : V) : ℝ :=
   ∑ v : V, G.weight u v
 
 /-- Evaluation formula for `weightedDegree`. -/
 theorem weightedDegree_eq_sum (G : SymmetricWeightGraph V) (u : V) :
-    G.weightedDegree u = ∑ v : V, G.weight u v := by
-  rfl
+    G.weightedDegree u = ∑ v : V, G.weight u v := by rfl
 
 /-- Weighted degree is always nonnegative. -/
 theorem weightedDegree_nonneg (G : SymmetricWeightGraph V) (u : V) :
@@ -169,13 +172,13 @@ theorem weight_add_weight_le_weightedDegree (G : SymmetricWeightGraph V) {u v : 
   exact hle
 
 /-- Standing hypothesis from `main.tex:104`: no vertex has degree zero. -/
+@[nolint defsWithUnderscore]
 def HasPosDegrees (G : SymmetricWeightGraph V) : Prop :=
   ∀ u : V, 0 < G.weightedDegree u
 
 /-- Pointwise characterization of `HasPosDegrees`. -/
 theorem hasPosDegrees_iff (G : SymmetricWeightGraph V) :
-    G.HasPosDegrees ↔ ∀ u : V, 0 < G.weightedDegree u :=
-  Iff.rfl
+    G.HasPosDegrees ↔ ∀ u : V, 0 < G.weightedDegree u := by rfl
 
 /-- Extract positivity of a vertex degree from `G.HasPosDegrees`. -/
 theorem HasPosDegrees.pos {G : SymmetricWeightGraph V} (h : G.HasPosDegrees) (u : V) :
@@ -206,13 +209,13 @@ theorem ofSimpleGraph_weightedDegree (H : SimpleGraph V) [DecidableRel H.Adj] (u
   simp [SimpleGraph.mem_neighborFinset]
 
 /-- Normalized adjacency row vector `w_u / d_u` of vertex `u` (`main.tex:114-117`). -/
+@[nolint defsWithUnderscore]
 noncomputable def normAdjVec (G : SymmetricWeightGraph V) (u : V) : V → ℝ :=
   fun x ↦ G.weight u x / G.weightedDegree u
 
 /-- Coordinate evaluation formula for `normAdjVec`. -/
 theorem normAdjVec_apply (G : SymmetricWeightGraph V) (u x : V) :
-    G.normAdjVec u x = G.weight u x / G.weightedDegree u := by
-  rfl
+    G.normAdjVec u x = G.weight u x / G.weightedDegree u := by rfl
 
 /-- Every entry of `normAdjVec G u` is nonnegative. -/
 theorem normAdjVec_nonneg (G : SymmetricWeightGraph V) (u x : V) :
@@ -222,45 +225,47 @@ theorem normAdjVec_nonneg (G : SymmetricWeightGraph V) (u x : V) :
 /-- For any vertex of positive degree, the entries of `normAdjVec G u` sum to `1`. -/
 theorem sum_normAdjVec (G : SymmetricWeightGraph V) {u : V} (hu : 0 < G.weightedDegree u) :
     ∑ x : V, G.normAdjVec u x = 1 := by
-  simp only [normAdjVec, ← Finset.sum_div]
+  simp only [normAdjVec, ← Finset.sum_div, ← G.weightedDegree_eq_sum]
   exact div_self hu.ne'
 
 /-- The `ℓ_1` discrepancy `‖w_u / d_u - w_v / d_v‖_1` between normalized adjacency vectors of
 vertices `u` and `v` (`main.tex:114, 123`). -/
+@[nolint defsWithUnderscore]
 noncomputable def normAdjL1Dist (G : SymmetricWeightGraph V) (u v : V) : ℝ :=
   ∑ x : V, |G.normAdjVec u x - G.normAdjVec v x|
 
 /-- Sum formula for `normAdjL1Dist`. -/
 theorem normAdjL1Dist_eq_sum (G : SymmetricWeightGraph V) (u v : V) :
-    G.normAdjL1Dist u v = ∑ x : V, |G.normAdjVec u x - G.normAdjVec v x| := by
-  rfl
+    G.normAdjL1Dist u v = ∑ x : V, |G.normAdjVec u x - G.normAdjVec v x| := by rfl
 
 /-- `normAdjL1Dist` is nonnegative. -/
 theorem normAdjL1Dist_nonneg (G : SymmetricWeightGraph V) (u v : V) :
     0 ≤ G.normAdjL1Dist u v :=
-  Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+  Finset.sum_nonneg fun x _ ↦ abs_nonneg (G.normAdjVec u x - G.normAdjVec v x)
 
 /-- `normAdjL1Dist` vanishes on identical vertices. -/
 @[simp]
 theorem normAdjL1Dist_self (G : SymmetricWeightGraph V) (u : V) :
     G.normAdjL1Dist u u = 0 := by
-  simp [normAdjL1Dist]
+  exact Finset.sum_eq_zero fun x _ ↦ by rw [sub_self (G.normAdjVec u x), abs_zero]
 
 /-- `normAdjL1Dist` is symmetric. -/
 theorem normAdjL1Dist_comm (G : SymmetricWeightGraph V) (u v : V) :
     G.normAdjL1Dist u v = G.normAdjL1Dist v u := by
-  refine Finset.sum_congr rfl fun x _ ↦ abs_sub_comm _ _
+  refine Finset.sum_congr rfl fun x _ ↦ abs_sub_comm (G.normAdjVec u x) (G.normAdjVec v x)
 
 /-- Triangle inequality for `normAdjL1Dist`. -/
 theorem normAdjL1Dist_triangle (G : SymmetricWeightGraph V) (u v w : V) :
     G.normAdjL1Dist u w ≤ G.normAdjL1Dist u v + G.normAdjL1Dist v w := by
   rw [normAdjL1Dist, normAdjL1Dist, normAdjL1Dist, ← Finset.sum_add_distrib]
-  exact Finset.sum_le_sum fun x _ ↦ abs_sub_le _ _ _
+  exact Finset.sum_le_sum fun x _ ↦
+    abs_sub_le (G.normAdjVec u x) (G.normAdjVec v x) (G.normAdjVec w x)
 
 /-- `normAdjL1Dist G u v = 0` iff `normAdjVec G u = normAdjVec G v`. -/
 theorem normAdjL1Dist_eq_zero_iff (G : SymmetricWeightGraph V) (u v : V) :
     G.normAdjL1Dist u v = 0 ↔ G.normAdjVec u = G.normAdjVec v := by
-  rw [normAdjL1Dist, Finset.sum_eq_zero_iff_of_nonneg (fun _ _ ↦ abs_nonneg _)]
+  rw [normAdjL1Dist,
+    Finset.sum_eq_zero_iff_of_nonneg (fun x _ ↦ abs_nonneg (G.normAdjVec u x - G.normAdjVec v x))]
   constructor
   · intro h
     ext x
@@ -270,14 +275,14 @@ theorem normAdjL1Dist_eq_zero_iff (G : SymmetricWeightGraph V) (u v : V) :
 
 /-- The symmetric normalized adjacency matrix `M_G = D_G^{-1/2} W_G D_G^{-1/2}`, with entry
 `(u, v)` equal to `w(u, v) / (√d_u · √d_v)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def normAdjMatrix (G : SymmetricWeightGraph V) : Matrix V V ℝ :=
   Matrix.of fun u v ↦
     G.weight u v / (Real.sqrt (G.weightedDegree u) * Real.sqrt (G.weightedDegree v))
 
 theorem normAdjMatrix_apply (G : SymmetricWeightGraph V) (u v : V) :
     G.normAdjMatrix u v =
-      G.weight u v / (Real.sqrt (G.weightedDegree u) * Real.sqrt (G.weightedDegree v)) := by
-  rfl
+      G.weight u v / (Real.sqrt (G.weightedDegree u) * Real.sqrt (G.weightedDegree v)) := by rfl
 
 /-- `G.normAdjMatrix` is symmetric. -/
 theorem isSymm_normAdjMatrix (G : SymmetricWeightGraph V) : G.normAdjMatrix.IsSymm := by
@@ -291,6 +296,7 @@ theorem isHermitian_normAdjMatrix (G : SymmetricWeightGraph V) : G.normAdjMatrix
 /-- The symmetric normalized Laplacian `ℒ(G) = D_G^{-1/2} (D_G - W_G) D_G^{-1/2}` (with the
 Moore–Penrose convention `0` at isolated vertices), which equals `I - D_G^{-1/2} W_G D_G^{-1/2}`
 whenever `G.HasPosDegrees` (`main.tex:117`). -/
+@[nolint defsWithUnderscore]
 noncomputable def normLaplacian (G : SymmetricWeightGraph V) : Matrix V V ℝ :=
   let _ := Classical.decEq V
   Matrix.diagonal (fun u ↦ if G.weightedDegree u = 0 then (0 : ℝ) else 1) - G.normAdjMatrix
@@ -303,6 +309,7 @@ theorem normLaplacian_apply [DecidableEq V] (G : SymmetricWeightGraph V) (u v : 
   classical
   unfold normLaplacian
   simp only [Matrix.sub_apply, Matrix.diagonal_apply]
+  refine congrArg (· - G.normAdjMatrix u v) ?_
   congr!
 
 /-- When all vertex degrees are strictly positive, `ℒ(G) = I - M_G`. -/
@@ -344,6 +351,7 @@ theorem ofSimpleGraph_normLaplacian [DecidableEq V] (H : SimpleGraph V) [Decidab
 
 /-- Sorted ascending eigenvalues `Λ(G) : Fin (Fintype.card V) → ℝ` of `G.normLaplacian`
 (`main.tex:117`). -/
+@[nolint defsWithUnderscore]
 noncomputable def normLapEigenvalue (G : SymmetricWeightGraph V) : Fin (Fintype.card V) → ℝ :=
   let _ := Classical.decEq V
   fun i ↦ G.isHermitian_normLaplacian.eigenvalues₀ i.rev
@@ -354,7 +362,7 @@ theorem normLapEigenvalue_apply [DecidableEq V] (G : SymmetricWeightGraph V)
     G.normLapEigenvalue i = G.isHermitian_normLaplacian.eigenvalues₀ i.rev := by
   classical
   unfold normLapEigenvalue
-  congr!
+  convert (rfl : G.isHermitian_normLaplacian.eigenvalues₀ i.rev = _)
 
 /-- `G.normLapEigenvalue` is monotone nondecreasing. -/
 theorem normLapEigenvalue_mono (G : SymmetricWeightGraph V) : Monotone G.normLapEigenvalue := by
@@ -427,6 +435,7 @@ theorem mem_range_normLapEigenvalue_iff (G : SymmetricWeightGraph V) (μ : ℝ) 
 
 /-- The `ℓ_∞` spectral distance `‖Λ(G) - Λ(H)‖_∞` between sorted normalized Laplacian eigenvalue
 vectors (`main.tex:114, 123`). -/
+@[nolint defsWithUnderscore]
 noncomputable def spectralInfDist (G H : SymmetricWeightGraph V) : ℝ :=
   ‖G.normLapEigenvalue - H.normLapEigenvalue‖
 
@@ -439,7 +448,7 @@ theorem spectralInfDist_nonneg (G H : SymmetricWeightGraph V) :
 @[simp]
 theorem spectralInfDist_self (G : SymmetricWeightGraph V) :
     spectralInfDist G G = 0 := by
-  simp [spectralInfDist]
+  rw [spectralInfDist, sub_self G.normLapEigenvalue, norm_zero]
 
 /-- `spectralInfDist` is symmetric. -/
 theorem spectralInfDist_comm (G H : SymmetricWeightGraph V) :
@@ -474,6 +483,7 @@ theorem spectralInfDist_eq_zero_iff (G H : SymmetricWeightGraph V) :
 /-! ### 3. Definition 1 (Coarsened Graph) and Definition 2 (Lift) -/
 
 /-- The fiber `{x : V | π x = c}` of a supernode `c` under a coarsening map `π : V → Vc`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fiber {Vc : Type*} (π : V → Vc) (c : Vc) : Finset V :=
   let _ := Classical.decEq Vc
   Finset.univ.filter fun x ↦ π x = c
@@ -500,6 +510,7 @@ theorem fiber_card_pos {Vc : Type*} (π : V → Vc) (u : V) :
 /-- **Definition 1** (`main.tex:105-107`): the coarsened graph `G_c` formed by merging vertices
 with the same image under `π : V → Vc` into supernodes `c ∈ Vc`, with supernode edge weights
 `w_c(c₁, c₂) = ∑_{x ∈ fiber π c₁} ∑_{y ∈ fiber π c₂} w(x, y)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coarsen (G : SymmetricWeightGraph V) {Vc : Type*} (π : V → Vc) :
     SymmetricWeightGraph Vc where
   weight c₁ c₂ := ∑ x ∈ fiber π c₁, ∑ y ∈ fiber π c₂, G.weight x y
@@ -510,8 +521,7 @@ noncomputable def coarsen (G : SymmetricWeightGraph V) {Vc : Type*} (π : V → 
     refine Finset.sum_congr rfl fun y _ ↦ Finset.sum_congr rfl fun x _ ↦ G.weight_symm x y
 
 theorem coarsen_weight (G : SymmetricWeightGraph V) {Vc : Type*} (π : V → Vc) (c₁ c₂ : Vc) :
-    (G.coarsen π).weight c₁ c₂ = ∑ x ∈ fiber π c₁, ∑ y ∈ fiber π c₂, G.weight x y := by
-  rfl
+    (G.coarsen π).weight c₁ c₂ = ∑ x ∈ fiber π c₁, ∑ y ∈ fiber π c₂, G.weight x y := by rfl
 
 /-- The weighted degree of a supernode `c` in `G.coarsen π` is the sum of the degrees of its
 constituent vertices. -/
@@ -578,6 +588,7 @@ theorem coarsen_comp (G : SymmetricWeightGraph V) {V₁ V₂ : Type*} [Fintype V
 /-- **Definition 2** (`main.tex:109-111`): the lift `Ĝ` of the coarsening `G.coarsen π` back to
 the original vertex set `V`, with weights
 `ŵ(u, v) = (∑_{x ∈ u_c} ∑_{y ∈ v_c} w(x, y)) / (|u_c| · |v_c|)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lift (G : SymmetricWeightGraph V) {Vc : Type*} (π : V → Vc) :
     SymmetricWeightGraph V where
   weight u v :=
@@ -591,8 +602,7 @@ noncomputable def lift (G : SymmetricWeightGraph V) {Vc : Type*} (π : V → Vc)
 theorem lift_weight (G : SymmetricWeightGraph V) {Vc : Type*} (π : V → Vc) (u v : V) :
     (G.lift π).weight u v =
       (G.coarsen π).weight (π u) (π v) /
-        (((fiber π (π u)).card : ℝ) * ((fiber π (π v)).card : ℝ)) := by
-  rfl
+        (((fiber π (π u)).card : ℝ) * ((fiber π (π v)).card : ℝ)) := by rfl
 
 /-- In the lifted graph `G.lift π`, every vertex `u` has degree `d_c(π u) / |fiber π (π u)|`. -/
 theorem lift_weightedDegree (G : SymmetricWeightGraph V) {Vc : Type*} [Fintype Vc]
@@ -687,6 +697,7 @@ end FiniteGraph
 section MergeQuotients
 
 /-- Equivalence relation identifying two vertices `u, v : V` into a single supernode. -/
+@[nolint defsWithUnderscore]
 def pairMergeSetoid (u v : V) : Setoid V where
   r x y := x = y ∨ (x = u ∧ y = v) ∨ (x = v ∧ y = u)
   iseqv :=
@@ -713,12 +724,14 @@ theorem pairMergeSetoid_r_iff (u v x y : V) :
   Iff.rfl
 
 /-- Computable decidability of `pairMergeSetoid`. -/
-instance instDecidableRelPairMergeSetoid [DecidableEq V] (u v : V) :
+@[nolint defsWithUnderscore]
+scoped instance instDecidableRelPairMergeSetoid [DecidableEq V] (u v : V) :
     DecidableRel (pairMergeSetoid u v).r := fun x y ↦
   decidable_of_iff (x = y ∨ (x = u ∧ y = v) ∨ (x = v ∧ y = u))
     (pairMergeSetoid_r_iff u v x y).symm
 
 /-- Canonical projection merging vertices `u` and `v` into one supernode. -/
+@[nolint defsWithUnderscore]
 def pairMergeProj (u v : V) : V → Quotient (pairMergeSetoid u v) :=
   Quotient.mk (pairMergeSetoid u v)
 
@@ -732,6 +745,7 @@ theorem pairMergeProj_eq_iff (u v x y : V) :
 
 /-- Equivalence relation generated by a list of merge pairs `merges : List (V × V)`
 (`main.tex:123`). -/
+@[nolint defsWithUnderscore]
 def mergeSetoid (merges : List (V × V)) : Setoid V where
   r := Relation.EqvGen fun x y ↦ (x, y) ∈ merges
   iseqv := Relation.EqvGen.is_equivalence _
@@ -742,6 +756,7 @@ theorem mergeSetoid_r_iff (merges : List (V × V)) (x y : V) :
   Iff.rfl
 
 /-- Canonical supernode projection for a sequence of merges `merges : List (V × V)`. -/
+@[nolint defsWithUnderscore]
 def mergeProj (merges : List (V × V)) : V → Quotient (mergeSetoid merges) :=
   Quotient.mk (mergeSetoid merges)
 
@@ -767,22 +782,22 @@ section MergeGraphs
 variable [Fintype V]
 
 /-- Coarsened graph obtained by merging the single pair of vertices `u` and `v`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coarsenPair (G : SymmetricWeightGraph V) (u v : V) :
     SymmetricWeightGraph (Quotient (pairMergeSetoid u v)) :=
   G.coarsen (pairMergeProj u v)
 
 theorem coarsenPair_eq (G : SymmetricWeightGraph V) (u v : V) :
-    G.coarsenPair u v = G.coarsen (pairMergeProj u v) := by
-  rfl
+    G.coarsenPair u v = G.coarsen (pairMergeProj u v) := by rfl
 
 /-- Lifted graph obtained by merging the single pair of vertices `u` and `v` (`main.tex:114`). -/
+@[nolint defsWithUnderscore]
 noncomputable def liftPair (G : SymmetricWeightGraph V) (u v : V) :
     SymmetricWeightGraph V :=
   G.lift (pairMergeProj u v)
 
 theorem liftPair_eq (G : SymmetricWeightGraph V) (u v : V) :
-    G.liftPair u v = G.lift (pairMergeProj u v) := by
-  rfl
+    G.liftPair u v = G.lift (pairMergeProj u v) := by rfl
 
 /-- Lifting a pairwise merge preserves strictly positive vertex degrees. -/
 theorem liftPair_hasPosDegrees {G : SymmetricWeightGraph V} {u v : V} (hpos : G.HasPosDegrees) :
@@ -804,23 +819,23 @@ theorem liftPair_comm (G : SymmetricWeightGraph V) (u v : V) :
   tauto
 
 /-- Coarsened graph obtained after performing all merges in `merges : List (V × V)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coarsenMerges (G : SymmetricWeightGraph V) (merges : List (V × V)) :
     SymmetricWeightGraph (Quotient (mergeSetoid merges)) :=
   G.coarsen (mergeProj merges)
 
 theorem coarsenMerges_eq (G : SymmetricWeightGraph V) (merges : List (V × V)) :
-    G.coarsenMerges merges = G.coarsen (mergeProj merges) := by
-  rfl
+    G.coarsenMerges merges = G.coarsen (mergeProj merges) := by rfl
 
 /-- Lifted graph obtained after performing all merges in `merges : List (V × V)`
 (`main.tex:123`). -/
+@[nolint defsWithUnderscore]
 noncomputable def liftMerges (G : SymmetricWeightGraph V) (merges : List (V × V)) :
     SymmetricWeightGraph V :=
   G.lift (mergeProj merges)
 
 theorem liftMerges_eq (G : SymmetricWeightGraph V) (merges : List (V × V)) :
-    G.liftMerges merges = G.lift (mergeProj merges) := by
-  rfl
+    G.liftMerges merges = G.lift (mergeProj merges) := by rfl
 
 /-- Lifting a sequence of merges preserves strictly positive vertex degrees. -/
 theorem liftMerges_hasPosDegrees {G : SymmetricWeightGraph V} {merges : List (V × V)}

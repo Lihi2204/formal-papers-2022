@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.InformationTheory.KullbackLeibler.Pinsker
 
 Core definitions and shared analytic lemmas for Pattathil, Zhang, and Ozdaglar, *Symmetric
 (Optimistic) Natural Policy Gradient for Multi-agent Learning with Parameter Convergence*
-(`arXiv:2210.12812`), built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
+(`arXiv:2210.12812v1`), built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Main declarations
 
@@ -46,9 +46,8 @@ Core definitions and shared analytic lemmas for Pattathil, Zhang, and Ozdaglar, 
 
 ## Source correspondence
 
-`Formulation.tex` (`\eqref{equ:zs_matrix_original}`,
-`\eqref{equ:policy_para_matrix}`, `\eqref{prob:entr_reg_matrix}`) and
-`Tabular_Matrix.tex` (`\eqref{prob:entr_reg_matrix_policy}`).
+`Formulation.tex` (Eqs. (2.1), (2.2), and (2.4)) and
+`Tabular_Matrix.tex` (Eq. (3.5)).
 
 ## Formalization Notes
 
@@ -56,7 +55,7 @@ None in this foundational definitions module; source discrepancies are documente
 `README.md#formalization-notes` and `Papers/arxiv_2210_12812/Errata.lean`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology ProbabilityTheory MeasureTheory InformationTheory GameTheory
 open scoped BigOperators ENNReal Matrix Matrix.Norms.Elementwise
@@ -207,7 +206,7 @@ section Entropy
 variable {A : Type*} [Fintype A]
 
 /-- Shannon entropy `H(p) = -∑ a, p a * log (p a) = ∑ a, Real.negMulLog (p a)`. -/
-noncomputable def shannonEntropy (p : A → ℝ) : ℝ :=
+@[expose] noncomputable def shannonEntropy (p : A → ℝ) : ℝ :=
   ∑ a : A, Real.negMulLog (p a)
 
 /-- Definitional equality for `shannonEntropy`. -/
@@ -253,7 +252,7 @@ theorem shannonEntropy_le_log_card {p : A → ℝ} (hp : IsProbDist p) :
     sub_zero]
 
 /-- Negative Shannon entropy `-H(p) = ∑ a, p a * log (p a)`. -/
-noncomputable def negShannonEntropy (p : A → ℝ) : ℝ :=
+@[expose] noncomputable def negShannonEntropy (p : A → ℝ) : ℝ :=
   -shannonEntropy p
 
 /-- Definitional equality for `negShannonEntropy`. -/
@@ -293,7 +292,7 @@ section KLAndNorms
 variable {A B ι : Type*} [Fintype A] [Fintype B] [Fintype ι]
 
 /-- Inner product `∑ a, u a * v a` on `A → ℝ`. -/
-def vecInner (u v : A → ℝ) : ℝ := ∑ a : A, u a * v a
+@[expose] def vecInner (u v : A → ℝ) : ℝ := ∑ a : A, u a * v a
 
 /-- Definitional equality for `vecInner`. -/
 theorem vecInner_def : vecInner (A := A) = fun u v ↦ ∑ a : A, u a * v a := rfl
@@ -340,7 +339,7 @@ theorem vecInner_const_sub_eq_zero (c : ℝ) {p q : A → ℝ} (hp : IsProbDist 
     hp.sum_eq_one, hq.sum_eq_one, sub_self, mul_zero]
 
 /-- Squared Euclidean ($\ell^2$) norm `∑ a, (v a)^2` on `A → ℝ`. -/
-def l2NormSq (v : A → ℝ) : ℝ := ∑ a : A, v a ^ 2
+@[expose] def l2NormSq (v : A → ℝ) : ℝ := ∑ a : A, v a ^ 2
 
 /-- Definitional equality for `l2NormSq`. -/
 theorem l2NormSq_def : l2NormSq (A := A) = fun v ↦ ∑ a : A, v a ^ 2 := rfl
@@ -527,7 +526,7 @@ theorem discreteKLDiv_eq_zero_iff {p q : A → ℝ} (hp : IsProbDist p) (hq : Is
 
 /-- Joint KL divergence `KL((p₁, q₁) ‖ (p₂, q₂)) = KL(p₁ ‖ p₂) + KL(q₁ ‖ q₂)` for a two-player
 policy pair. -/
-noncomputable def pairKL (z₁ z₂ : (A → ℝ) × (B → ℝ)) : ℝ :=
+@[expose] noncomputable def pairKL (z₁ z₂ : (A → ℝ) × (B → ℝ)) : ℝ :=
   discreteKLDiv z₁.1 z₂.1 + discreteKLDiv z₁.2 z₂.2
 
 /-- Definitional equality for `pairKL`. -/
@@ -548,7 +547,7 @@ theorem pairKL_nonneg {z₁ z₂ : (A → ℝ) × (B → ℝ)}
   simp [pairKL]
 
 /-- Multi-player profile KL divergence `∑ i, KL(z₁ i ‖ z₂ i)`. -/
-noncomputable def profileKL (z₁ z₂ : ι → A → ℝ) : ℝ :=
+@[expose] noncomputable def profileKL (z₁ z₂ : ι → A → ℝ) : ℝ :=
   ∑ i : ι, discreteKLDiv (z₁ i) (z₂ i)
 
 /-- Definitional equality for `profileKL`. -/
@@ -575,7 +574,7 @@ theorem sum_l2Dist_sq_le_two_mul_profileKL {z₁ z₂ : ι → A → ℝ}
   exact Finset.sum_le_sum fun i _ ↦ l2Dist_sq_le_two_mul_discreteKLDiv (h1 i) (h2 i) (hs i)
 
 /-- Squared Frobenius norm `∑ a, ∑ b, (Q a b)^2`. -/
-def matrixFrobSq (Q : Matrix A B ℝ) : ℝ := ∑ a : A, ∑ b : B, Q a b ^ 2
+@[expose] def matrixFrobSq (Q : Matrix A B ℝ) : ℝ := ∑ a : A, ∑ b : B, Q a b ^ 2
 
 /-- Definitional equality for `matrixFrobSq`. -/
 theorem matrixFrobSq_def (Q : Matrix A B ℝ) : matrixFrobSq Q = ∑ a : A, ∑ b : B, Q a b ^ 2 := rfl
@@ -590,7 +589,7 @@ theorem matrixFrobSq_nonneg (Q : Matrix A B ℝ) : 0 ≤ matrixFrobSq Q :=
   rfl
 
 /-- Frobenius norm `‖Q‖_F = √(∑ a, ∑ b, (Q a b)^2)`. -/
-noncomputable def matrixFrobNorm (Q : Matrix A B ℝ) : ℝ := Real.sqrt (matrixFrobSq Q)
+@[expose] noncomputable def matrixFrobNorm (Q : Matrix A B ℝ) : ℝ := Real.sqrt (matrixFrobSq Q)
 
 /-- Definitional equality for `matrixFrobNorm`. -/
 theorem matrixFrobNorm_def (Q : Matrix A B ℝ) : matrixFrobNorm Q = Real.sqrt (matrixFrobSq Q) := rfl
@@ -695,7 +694,7 @@ section RegularizedMatrixGame
 variable {A B : Type*} [Fintype A] [Fintype B]
 
 /-- Bilinear matrix-game cost `gᵀ Q h = ∑ a, ∑ b, g a * Q a b * h b`. -/
-def matrixPayoff (Q : Matrix A B ℝ) (g : A → ℝ) (h : B → ℝ) : ℝ :=
+@[expose] def matrixPayoff (Q : Matrix A B ℝ) (g : A → ℝ) (h : B → ℝ) : ℝ :=
   ∑ a : A, ∑ b : B, g a * Q a b * h b
 
 /-- Definitional equality for `matrixPayoff`. -/
@@ -716,7 +715,8 @@ theorem matrixPayoff_eq_vecInner_transpose_mulVec (Q : Matrix A B ℝ) (g : A �
   exact Finset.sum_congr rfl fun b _ ↦ Finset.sum_congr rfl fun a _ ↦ by ring
 
 /-- Entropy-regularized zero-sum matrix game payoff
-`f_τ(g, h) = gᵀ Q h - τ H(g) + τ H(h)` (`Formulation.tex` eq. `\eqref{prob:entr_reg_matrix}`). -/
+`f_τ(g, h) = gᵀ Q h - τ H(g) + τ H(h)` (`Formulation.tex`, Eq. (2.4)). -/
+@[expose]
 noncomputable def entrRegMatrixPayoff (Q : Matrix A B ℝ) (τ : ℝ) (g : A → ℝ) (h : B → ℝ) : ℝ :=
   matrixPayoff Q g h - τ * shannonEntropy g + τ * shannonEntropy h
 
@@ -748,7 +748,7 @@ theorem existsUnique_entrRegMatrixSaddle [Nonempty A] [Nonempty B] (Q : Matrix A
     continuous_negShannonEntropy.continuousOn continuous_negShannonEntropy.continuousOn
 
 /-- Canonical unique saddle point `(g*, h*)` of `entrRegMatrixPayoff Q τ`. -/
-noncomputable def entrRegMatrixSaddle (Q : Matrix A B ℝ) (τ : ℝ) : (A → ℝ) × (B → ℝ) :=
+@[expose] noncomputable def entrRegMatrixSaddle (Q : Matrix A B ℝ) (τ : ℝ) : (A → ℝ) × (B → ℝ) :=
   GameTheory.regMatrixSaddle negShannonEntropy negShannonEntropy τ Q
 
 /-- Definitional equality for `entrRegMatrixSaddle`. -/
@@ -757,7 +757,7 @@ theorem entrRegMatrixSaddle_def (Q : Matrix A B ℝ) (τ : ℝ) :
       GameTheory.regMatrixSaddle negShannonEntropy negShannonEntropy τ Q := rfl
 
 /-- Canonical minimax value of `entrRegMatrixPayoff Q τ`. -/
-noncomputable def entrRegMatrixValue (Q : Matrix A B ℝ) (τ : ℝ) : ℝ :=
+@[expose] noncomputable def entrRegMatrixValue (Q : Matrix A B ℝ) (τ : ℝ) : ℝ :=
   GameTheory.regMatrixValue negShannonEntropy negShannonEntropy τ Q
 
 /-- Definitional equality for `entrRegMatrixValue`. -/
@@ -984,7 +984,7 @@ variable {A : Type*} [Fintype A]
 
 /-- Young-inequality one-step `ℓ²` bound for `u' = (1 - r) • u + ε` (`r > 0`):
 `‖u'‖₂² ≤ (1 - r + r²) ‖u‖₂² + (1 + (1 - r)² / r) ‖ε‖₂²`
-(`Appendix.tex` eq. `\eqref{eq:call_back_para_conv}`). -/
+(`Appendix.tex`, Eq. (B.27) / Eq. (B.51)). -/
 theorem lyapunov_param_step_half {r : ℝ} (hr : 0 < r) (u ε : A → ℝ) :
     l2NormSq ((1 - r) • u + ε) ≤
       (1 - r + r ^ 2) * l2NormSq u + (1 + (1 - r) ^ 2 / r) * l2NormSq ε := by

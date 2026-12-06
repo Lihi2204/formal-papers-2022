@@ -53,7 +53,11 @@ densities from Cai, Yang, and Wang (`arXiv:2204.09787v1`).
 
 ## Formalization Notes
 
-None for this module.
+* `forwardStateDensitySet` ranges over `1 ≤ h ∧ h ≤ M.H` together with `M.initDensity`
+  (`body.tex:96-101`).
+* `obsTripleDensitySet` uses the shifted range `2 ≤ h ∧ h ≤ M.H` matching `obsTripleMix` over
+  $(\mathbf{o}_{h-1}, \mathbf{o}_h, \mathbf{o}_{h+1})$, Algorithm 1, and Lemma 3.3
+  (`appendix.tex:119`).
 -/
 
 public section

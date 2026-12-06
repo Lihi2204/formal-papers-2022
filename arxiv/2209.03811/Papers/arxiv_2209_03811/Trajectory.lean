@@ -34,32 +34,32 @@ Consensus Seeking Agents* (`arXiv:2209.03811v1`, 2022-09-08).
 
 ## Main declarations
 
-* Kronecker contraction bounds: `Papers.«arxiv-2209.03811».norm_kronIdMap_le_opNorm`,
-  `Papers.«arxiv-2209.03811».l2_opNorm_sub_completeConsensus_le_one`,
-  `Papers.«arxiv-2209.03811».consensusError_eq_kronIdMap`,
-  `Papers.«arxiv-2209.03811».norm_kronIdMap_consensusProjMatrix_le`.
-* Trajectory & recursions: `Papers.«arxiv-2209.03811».IsDsgdGdTrajectory`,
-  `Papers.«arxiv-2209.03811».avgIterate_dsgdGd`,
-  `Papers.«arxiv-2209.03811».consensusError_dsgdGd`.
+* Kronecker contraction bounds: `Papers.arxiv_2209_03811.norm_kronIdMap_le_opNorm`,
+  `Papers.arxiv_2209_03811.l2_opNorm_sub_completeConsensus_le_one`,
+  `Papers.arxiv_2209_03811.consensusError_eq_kronIdMap`,
+  `Papers.arxiv_2209_03811.norm_kronIdMap_consensusProjMatrix_le`.
+* Trajectory & recursions: `Papers.arxiv_2209_03811.IsDsgdGdTrajectory`,
+  `Papers.arxiv_2209_03811.avgIterate_dsgdGd`,
+  `Papers.arxiv_2209_03811.consensusError_dsgdGd`.
 * Conditional expectations & independence:
-  `Papers.«arxiv-2209.03811».integral_inner_eq_zero_of_indepFun`,
-  `Papers.«arxiv-2209.03811».ae_condExpKernel_eq_of_stronglyMeasurable`,
-  `Papers.«arxiv-2209.03811».ae_indepFun_condExpKernel_of_iCondIndepFun`,
-  `Papers.«arxiv-2209.03811».memLp_grad_dsgdGd`,
-  `Papers.«arxiv-2209.03811».condExp_grad_ae_eq`,
-  `Papers.«arxiv-2209.03811».condExp_sum_noise_norm_sq_ae_le`.
+  `Papers.arxiv_2209_03811.integral_inner_eq_zero_of_indepFun`,
+  `Papers.arxiv_2209_03811.ae_condExpKernel_eq_of_stronglyMeasurable`,
+  `Papers.arxiv_2209_03811.ae_indepFun_condExpKernel_of_iCondIndepFun`,
+  `Papers.arxiv_2209_03811.memLp_grad_dsgdGd`,
+  `Papers.arxiv_2209_03811.condExp_grad_ae_eq`,
+  `Papers.arxiv_2209_03811.condExp_sum_noise_norm_sq_ae_le`.
 
 ## Source correspondence
 
-* Section 2 (`\label{eq:dsgd}`), Section 3.1 (`\label{eq:dsgd_avg}`), Appendix B
-  (`\label{eq:lem3key1}`), and Appendix C (`L1004-1008`).
+* Section 2 (Eq. (5) at `main.tex:333`), Section 3.1 (Eq. (21) at `main.tex:525`), Appendix B
+  (Eq. (34) at `main.tex:899`), and Appendix C (`main.tex:1004-1008`).
 
 ## Formalization notes
 
 * None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Matrix MeasureTheory ProbabilityTheory Set
 open scoped ENNReal InnerProductSpace Matrix.Norms.L2Operator MeasureTheory ProbabilityTheory
@@ -168,9 +168,10 @@ section StochasticTrajectory
 
 variable {Ω Z : Type*} {d n : ℕ} [mΩ : MeasurableSpace Ω]
 
-/-- Predicate specifying a valid `DSGD-GD` trajectory (`\eqref{eq:dsgd}`) on a probability space
-`(Ω, ℱ, P)` for time-varying mixing matrices `W : ℕ → Matrix (Fin n) (Fin n) ℝ` and step sizes
-`γ : ℕ → ℝ` (where iteration `t → t + 1` uses `W t` and `γ (t + 1)`). -/
+/-- Predicate specifying a valid `DSGD-GD` trajectory (Eq. (5) at `main.tex:333`) on a
+probability space `(Ω, ℱ, P)` for time-varying mixing matrices `W : ℕ → Matrix (Fin n) (Fin n) ℝ`
+and step sizes `γ : ℕ → ℝ` (where iteration `t → t + 1` uses `W t` and `γ (t + 1)`). -/
+@[expose, nolint defsWithUnderscore]
 def IsDsgdGdTrajectory [StandardBorelSpace Ω] [MeasurableSpace Z]
     (P : Measure Ω) [IsFiniteMeasure P] (ℱ : Filtration ℕ mΩ)
     (W : ℕ → Matrix (Fin n) (Fin n) ℝ) (γ : ℕ → ℝ)
@@ -202,7 +203,7 @@ def IsDsgdGdTrajectory [StandardBorelSpace Ω] [MeasurableSpace Z]
       (∀ t i ω, θ (t + 1) i ω =
         ∑ j : Fin n, W t i j • θ t j ω - γ (t + 1) • g (θ t i ω) (Zrv (t + 1) i ω)) := Iff.rfl
 
-/-- Average iterate recursion `\eqref{eq:dsgd_avg}` for doubly stochastic `W t`:
+/-- Average iterate recursion Eq. (21) (`main.tex:525`) for doubly stochastic `W t`:
 `avgIterate (θ (t + 1) · ω)` equals
 `avgIterate (θ t · ω) - (γ (t + 1) / n) • ∑ i, g (θ t i ω) (Zrv (t + 1) i ω)`. -/
 theorem avgIterate_dsgdGd [StandardBorelSpace Ω] [MeasurableSpace Z]
@@ -609,7 +610,7 @@ theorem memLp_grad_dsgdGd [StandardBorelSpace Ω] [MeasurableSpace Z] [PseudoMet
   simp [noise]
 
 /-- Conditional expectation of the local stochastic gradient at step `t` equals the local expected
-gradient almost surely (`\eqref{eq:perfrisk}` + `\eqref{eq:dsgd}`). -/
+gradient almost surely (Eq. (7) at `main.tex:361` + Eq. (5) at `main.tex:333`). -/
 theorem condExp_grad_ae_eq [StandardBorelSpace Ω] [MeasurableSpace Z] [PseudoMetricSpace Z]
     [SecondCountableTopology Z] [OpensMeasurableSpace Z]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
@@ -647,7 +648,7 @@ theorem condExp_grad_ae_eq [StandardBorelSpace Ω] [MeasurableSpace Z] [PseudoMe
     expectedGrad_def]
 
 /-- Conditional second-moment bound for the sum of local stochastic gradient noises across
-conditionally independent agents (`\eqref{eq:lem3key1}`). -/
+conditionally independent agents (Eq. (34) at `main.tex:899`). -/
 theorem condExp_sum_noise_norm_sq_ae_le [StandardBorelSpace Ω] [MeasurableSpace Z]
     [PseudoMetricSpace Z] [SecondCountableTopology Z] [BorelSpace Z]
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}

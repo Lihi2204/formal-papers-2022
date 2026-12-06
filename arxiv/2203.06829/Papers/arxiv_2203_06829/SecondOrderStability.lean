@@ -41,13 +41,13 @@ $\Omega = (0, L)^2$, following Ju–Li–Qiao (`arXiv:2203.06829v2`, Section 3.2
 ## Source correspondence
 
 * `sESAV_MBP_rev1.tex`:
-  *  (lines 1441–1444):
+  * Remark 5 (lines 1441–1444):
     `savWeight_le_savWeightUpperBound_of_isSESAV2Rollout`,
     `savWeight_hat_le_savWeightUpperBound_of_isSESAV2Rollout`.
-  *  (lines 1464–1511):
+  * Lemma 5 (lines 1464–1511):
     `discreteLaplacian_sq_le_of_isSESAV2Step`, `discreteTimeDiff_l2_le_of_isSESAV2Step`,
     `sESAV2H2Bound`, `sESAV2_h2_and_timeDiff_le`, `sESAV2_hat_h2_and_timeDiff_le`.
-  *  (lines 1513–1535):
+  * Corollary 4 (lines 1513–1535):
     `sESAV2WeightLowerBound`, `sESAV2WeightLowerBound_le_savWeight`.
 
 ## Formalization Notes
@@ -56,7 +56,7 @@ None (builds on the repaired 2D MBP threshold `sESAV2TimeStepBound` from
 `Papers/arxiv_2203_06829/SecondOrderScheme.lean`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Matrix.Norms.Operator
 
@@ -337,6 +337,7 @@ private lemma sESAV2LapBound_nonneg (L T ε β κ : ℝ) (F f : ℝ → ℝ) (uI
 /-- Explicit positive constant bounding `τ⁻¹ ‖u^{n+1} - u^n‖ + ‖Δ_h u^{n+1}‖` and
 `τ⁻¹ ‖uHat^n - u^n‖ + ‖Δ_h uHat^n‖` on `0 ≤ n ≤ ⌊T / τ⌋` when `τ ≤ 1`, depending only on
 `L`, `T`, `ε`, `β`, `κ`, `C_*`, `‖f‖_{C^1[-β, β]}`, `E(u_init)`, and `‖Δ u_init‖_{L²(Ω)}`. -/
+@[expose]
 noncomputable def sESAV2H2Bound (L T ε β κ : ℝ) (F f : ℝ → ℝ) (uInit : ℝ × ℝ → ℝ) : ℝ :=
   let G := savWeightUpperBound L ε β F uInit
   let r1 := κ * G + (2 * L * G * derivSupNorm β f) ^ 2 / (2 * ε ^ 2)
@@ -607,6 +608,7 @@ $T > 0$:
 $$\widetilde{G}_* = \exp\!\bigl(-C_* - G^* |L| (\|f\|_{C[-\beta, \beta]} + 2 \kappa \max(0, \beta))
   \widetilde{M} T - G^* |L| \|f\|_{C[-\beta, \beta]} \widetilde{M}
   - L^2 \|F\|_{C[-\beta, \beta]}\bigr).$$ -/
+@[expose]
 noncomputable def sESAV2WeightLowerBound (L T ε β κ : ℝ) (F f : ℝ → ℝ) (uInit : ℝ × ℝ → ℝ) : ℝ :=
   let G := savWeightUpperBound L ε β F uInit
   let F0 := supNormIcc β f

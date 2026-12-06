@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gora Adj, Jesús-Javier Chi-Domínguez,
    Víctor Mateu, Francisco Rodríguez-Henríquez, "Faulty isogenies: a new kind of leakage",
-   arXiv:2202.04896, https://arxiv.org/abs/2202.04896. Original paper copyright (c) 2022 the
+   arXiv:2202.04896v1, https://arxiv.org/abs/2202.04896. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,6 +19,7 @@ import TauCeti.AlgebraicGeometry.EllipticCurve.Montgomery.Double
 import TauCeti.AlgebraicGeometry.EllipticCurve.Montgomery.DiffAdd
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Ring
 
 /-!
@@ -34,7 +35,7 @@ and proves that on $E : y^2 = x^3 + 6x^2 + x$ over $\mathbb{F}_{p^2}$ for every 
 $p \equiv 11 \pmod{12}$ (including every SIDH prime $p = 2^{e_2} 3^{e_3} - 1$) the four
 $3$-torsion $x$-coordinates split into exactly two in $\mathbb{F}_p$ and two in
 $\mathbb{F}_{p^2} \setminus \mathbb{F}_p$. Table 1 and the geometric trit-recovery bridge
-reside in `Papers.«arxiv-2202.04896».Table1Recovery`.
+reside in `Papers.arxiv_2202_04896.Table1Recovery`.
 
 ## Main declarations
 
@@ -92,6 +93,7 @@ variable {K : Type*} [CommRing K]
 /-- The 3-torsion polynomial `3 x⁴ + 4 A x³ + 6 x² - 1` of the Montgomery curve
 `y² = x³ + A x² + x` (`model A 1`). Its roots are the `x`-coordinates of the affine points of
 exact order `3`. -/
+@[nolint defsWithUnderscore]
 def threeTorsionEval (A x : K) : K :=
   3 * x ^ 4 + 4 * A * x ^ 3 + 6 * x ^ 2 - 1
 
@@ -104,6 +106,7 @@ theorem threeTorsionEval_def (A x : K) :
 given a Montgomery curve `y² = x³ + A x² + x` and the `x`-coordinate `xK` of a generator `K` of a
 cyclic subgroup of order `3`, the codomain Montgomery `A`-coefficient is
 `A' = (A xK - 6 xK² + 6) xK`. -/
+@[nolint defsWithUnderscore]
 def xisog3Coeff (A xK : K) : K :=
   (A * xK - 6 * xK ^ 2 + 6) * xK
 
@@ -177,6 +180,7 @@ theorem threeTorsionEval_eq_zero_of_three_nsmul_eq_zero [DecidableEq L]
 
 /-- **Montgomery 3-isogeny `x`-coordinate evaluation (`xeval3`)**:
 `x(φ(Q)) = x · ((x xK - 1) / (x - xK))²`. -/
+@[nolint defsWithUnderscore]
 def xeval3 (xK x : L) : L :=
   x * ((x * xK - 1) / (x - xK)) ^ 2
 
@@ -187,6 +191,7 @@ theorem xeval3_def (xK x : L) :
 
 /-- The `y`-coordinate rational factor of the Montgomery 3-isogeny (Costello–Hisil / Renes):
 `y' = y · xK · (x xK - 1) · (xK x² + (1 - 3 xK²) x + xK) / (x - xK)³`. -/
+@[nolint defsWithUnderscore]
 def yeval3Factor (xK x : L) : L :=
   xK * (x * xK - 1) * (xK * x ^ 2 + (1 - 3 * xK ^ 2) * x + xK) / (x - xK) ^ 3
 

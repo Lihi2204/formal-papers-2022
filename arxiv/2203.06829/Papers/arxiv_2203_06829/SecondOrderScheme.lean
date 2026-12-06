@@ -54,15 +54,15 @@ witness live in `Papers/arxiv_2203_06829/SecondOrderStability.lean`.
 ## Source correspondence
 
 * `sESAV_MBP_rev1.tex`:
-  * , ,  (lines 1285–1350):
+  * Section 3.2 (lines 1285–1350):
     `IsSESAV2Step`, `isSESAV2Step_iff_var`, `sESAV2Step`, `existsUnique_sESAV2Step`,
     `IsSESAV2Rollout`, `sESAV2Seq`, `existsUnique_isSESAV2Rollout`.
-  *  (lines 1356–1389):
+  * Theorem 3.4 (lines 1356–1389):
     `savModifiedEnergy_sub_of_isSESAV2Step`, `savModifiedEnergy_le_of_isSESAV2Step`,
     `savModifiedEnergy_antitone_of_isSESAV2Rollout`,
     `s_le_discreteAllenCahnEnergy_of_isSESAV2Rollout`,
     `sHat_le_discreteAllenCahnEnergy_of_isSESAV2Rollout`.
-  * ,  (lines 1397–1439):
+  * Theorem 3.5, Eq. (3.36) (lines 1397–1439):
     `sESAV2TimeStepBound`, `norm_uNext_le_of_isSESAV2Step_of_inv_dt_cond`,
     `norm_le_of_isSESAV2Rollout`, `norm_uHat_le_of_isSESAV2Rollout`.
 
@@ -77,7 +77,7 @@ On the two-dimensional periodic five-point mesh (`ZMod M × ZMod M`), diagonal e
 `Papers/arxiv_2203_06829/SecondOrderErratum.lean` for the compiling disproof of the unamended 1D
 bound on the 2D periodic grid.
 -/
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Matrix.Norms.Operator
 
@@ -215,6 +215,7 @@ theorem isSESAV2Step_iff_var {L ε κ τ : ℝ} {M : ℕ} [NeZero M] {F f : ℝ 
 /-- Canonical closed-form single step `((uHat, sHat), (uNext, sNext))` of the `sESAV2` scheme
 computing the half-step predictor via `sESAV1Step` with step size `τ / 2` and inverting
 `((2 / τ + κ gHat) I - ε² Δ_h)` for the Crank–Nicolson corrector. -/
+@[expose]
 noncomputable def sESAV2Step (L ε κ τ : ℝ) (M : ℕ) [NeZero M] (F f : ℝ → ℝ)
     (uCurr : ZMod M × ZMod M → ℝ) (sCurr : ℝ) :
     ((ZMod M × ZMod M → ℝ) × ℝ) × ((ZMod M × ZMod M → ℝ) × ℝ) :=
@@ -342,6 +343,7 @@ structure IsSESAV2Rollout (L ε κ τ : ℝ) (M : ℕ) [NeZero M] (F f : ℝ →
 
 /-- Canonical `sESAV2` state sequence $(u^n, s^n)$ defined recursively from `u0` via
 `sESAV2Step`. -/
+@[expose]
 noncomputable def sESAV2Seq (L ε κ τ : ℝ) (M : ℕ) [NeZero M] (F f : ℝ → ℝ)
     (u0 : ZMod M × ZMod M → ℝ) : ℕ → (ZMod M × ZMod M → ℝ) × ℝ
   | 0 => (u0, discretePotentialEnergy L M F u0)
@@ -359,6 +361,7 @@ noncomputable def sESAV2Seq (L ε κ τ : ℝ) (M : ℕ) [NeZero M] (F f : ℝ �
 
 /-- Canonical half-step predictor sequence $(\widehat{u}^{n+1/2}, \widehat{s}^{n+1/2})$ associated
 with `sESAV2Seq`. -/
+@[expose]
 noncomputable def sESAV2HatSeq (L ε κ τ : ℝ) (M : ℕ) [NeZero M] (F f : ℝ → ℝ)
     (u0 : ZMod M × ZMod M → ℝ) (n : ℕ) : (ZMod M × ZMod M → ℝ) × ℝ :=
   sESAV1Step L ε κ (τ / 2) M F f (sESAV2Seq L ε κ τ M F f u0 n).1
@@ -506,6 +509,7 @@ section DiscreteMBP
 /-- Repaired sharp CFL-type time-step threshold for the discrete maximum bound principle of
 `sESAV2` on the two-dimensional five-point periodic mesh:
 $$\tau_{\mathrm{MBP}} = \left(\frac{\kappa G^*}{2} + \frac{2 \varepsilon^2}{h^2}\right)^{-1}.$$ -/
+@[expose]
 noncomputable def sESAV2TimeStepBound (L ε β κ : ℝ) (M : ℕ) (F : ℝ → ℝ)
     (uInit : ℝ × ℝ → ℝ) : ℝ :=
   (κ * savWeightUpperBound L ε β F uInit / 2 + 2 * ε ^ 2 / (meshStep L M) ^ 2)⁻¹

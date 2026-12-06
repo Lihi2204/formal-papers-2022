@@ -6,30 +6,28 @@ This directory contains a complete Lean 4 formalization of Martin Chuaqui and Ro
 
 The notes below record discrepancies between the compiled source text (`main.tex`, `arXiv:2208.06934v1`) and the Lean 4 formalization in `Papers/arxiv_2208_06934/`, together with compiling counterexamples on the canonical polydisk carriers.
 
-### Note
-
-#### 1. Omitted `i ≠ k` condition in polydisk-automorphism Schwarzian vanishing (`main.tex` line 198)
+### 1. Omitted `i ≠ k` condition in polydisk-automorphism Schwarzian vanishing (`main.tex` line 198)
 
 * **Source location**: Section 2, display at `main.tex` line 198.
 * **Source statement**: For a polydisk automorphism $\psi = \psi_a$, the fourth equation prints
   $$S^k_{ij}\psi(z) = 0, \quad i \neq j,\; k \neq j.$$
 * **Actual behavior**: Immediately above at line 197, $S^k_{kj}\psi(z) = -\frac{1}{n+1}\frac{\psi_j''}{\psi_j'}(z_j)$ for $j \neq k$. When $i = k \neq j$ and $a_j \neq 0$, both $i \neq j$ and $k \neq j$ hold while
   $$S^k_{kj}\psi(0) = -\frac{1}{n+1}\cdot 2\,\overline{a_j} \neq 0.$$
-  Notice also that the proof text at line 203 uses the correct vanishing locus ($S^k_{ij}\psi = 0$ except when $(i,j) = (k,k)$ or $(k,j)$ or $(j,k)$). The exact fourth identity requires $i \neq j$, $k \neq j$, and $i \neq k$ (equivalently $i \neq k \land j \neq k$, matching `i ≠ j` as well).
+  Notice also that the proof text at line 203 uses the correct vanishing locus ($S^k_{ij}\psi = 0$ except when $(i,j) = (k,k)$ or $(k,j)$ or $(j,k)$). The exact fourth identity requires the additional condition $i \neq k$ (giving $i \neq j$, $k \neq j$, and $i \neq k$; combined with the second identity $S^k_{jj}\psi(z) = 0$ for $j \neq k$ at line 196, $S^k_{ij}\psi(z) = 0$ holds whenever $i \neq k$ and $j \neq k$).
 * **Counterexample and formalization**:
   * Disproof for every `2 ≤ n`: `Papers.arxiv_2208_06934.counterexample_moebius_line198` (`Papers/arxiv_2208_06934/Counterexamples.lean`), taking `a = Pi.single 1 (1 / 2) ∈ polydisk n`, `z = 0`, `k = i = 0`, `j = 1`, which gives `schwarzianCoeff (Complex.polydiscMoebius a) 0 0 1 0 = -(1 / (n + 1)) ≠ 0`.
   * Amended statement: `Papers.arxiv_2208_06934.schwarzianCoeff_polydiscMoebius_ne` (`Papers/arxiv_2208_06934/SchwarzianNorm.lean`) proves `schwarzianCoeff (Complex.polydiscMoebius a) k i j z = 0` under `i ≠ k` and `j ≠ k`.
 
-#### 2. Unstated dimension assumption `n ≥ 2` in Sections 2–4
+### 2. Unstated dimension assumption `n ≥ 2` in Sections 2–4
 
 * **Source location**: Section 2 (`main.tex` line 88 introduces $\mathbb{C}^n$ without $n > 1$, and line 99 only states $n > 1$ for the Möbius characterization $S^k_{ij} f = 0 \iff f = M$; Lemmas 2.4–2.5 at lines 286–443) and Sections 3–4 (Lemma 3.3, Corollary 3.4, Lemma 3.5, Theorem 3.6, Theorem 3.8, Corollary 3.9, Theorem 3.10, Corollary 3.11, Theorem 3.12, `(4.1)`, Theorem 4.1, and Theorem 4.2 at lines 538–940).
 * **Actual behavior**: In dimension $n = 1$, the trace-cancellation identity forces $S^1_{11} f(z) = 0$ (`schwarzianCoeff f 0 0 0 z = 0`) identically for every locally biholomorphic map $f : \mathbb{P}^1 \to \mathbb{C}$, so $\|S_f\| = 0$ for all $f$. Meanwhile the zeroth-order coefficient $P^0_{11} = S^0_{11} f$ (`schwarzianZeroCoeff f 0 0 z`) is unconstrained by `‖P‖ ≤ α`: in particular, the family $f_c(z) = (e^{cz} - 1)/c$ ($c \neq 0$) lies in $\mathcal{F}_0 \subseteq \mathcal{F}_{\alpha}$ for every $\alpha \ge 0$, with $S^0_{11} f_c = c^2 / 4$ (`schwarzianZeroCoeff (dimOneExpMap c) 0 0 z = c^2 / 4`), $J_{f_c}'(0) = c$, and $u_c(z) = \cosh(cz/2)$.
   * In Lemma 2.5 `(2.12)`–`(2.13)`, the constants $c_1(n)$ and $c_2(n)$ contain explicit $(n - 1)$ denominators.
   * For every $n = 1$ statement listed above, the stated uniform bound, compactness, non-vanishing, or finite-order conclusion fails.
 * **Counterexample and formalization**:
-  * Explicit `n = 1` disproofs for every $\alpha \ge 0$ (and $\alpha = 0$ for the small-norm regime) are formalized in `Papers/arxiv_2208_06934/Counterexamples.lean`:
+  * Explicit `n = 1` disproofs for every $\alpha \ge 0$ (and $\alpha = 0$ for the small-norm regime) are formalized in `Papers/arxiv_2208_06934/SchwarzianIntegrability.lean` (`exists_not_moebius_schwarzianCoeff_eq_zero_dim_one`) and `Papers/arxiv_2208_06934/Counterexamples.lean`:
     `counterexample_dim_one_lemma24_zeroQuad`, `counterexample_dim_one_lemma25_sliceVec`, `counterexample_dim_one_lemma33`, `counterexample_dim_one_corollary34`, `counterexample_dim_one_lemma35`, `counterexample_dim_one_theorem36`, `counterexample_dim_one_theorem38`, `counterexample_dim_one_corollary39`, `counterexample_dim_one_theorem310`, `counterexample_dim_one_corollary311`, `counterexample_dim_one_theorem312`, `counterexample_dim_one_theorem41`, and `counterexample_dim_one_theorem42`.
-  * All corresponding Section 2–4 results in `SchwarzianBounds.lean`, `Normalization.lean`, `PrintedSliceBounds.lean`, `PrintedGrowthBounds.lean`, `SmallNormSliceBounds.lean`, `SmallNormRiccati.lean`, `SmallNormDistortion.lean`, `RestrictedFamilies.lean`, and `OrderBounds.lean` include the explicit hypothesis `2 ≤ n`, while the `n`-independent bounds (`(2.7)`, `|A|` in `(2.11)`, and Lemma 3.1) are stated for all `n : ℕ`.
+  * All corresponding Section 2–4 results in `SchwarzianIntegrability.lean`, `SchwarzianBounds.lean`, `Normalization.lean`, `PrintedSliceBounds.lean`, `PrintedGrowthBounds.lean`, `SmallNormSliceBounds.lean`, `SmallNormRiccati.lean`, `SmallNormDistortion.lean`, `RestrictedFamilies.lean`, and `OrderBounds.lean` include the explicit hypothesis `2 ≤ n`, while the `n`-independent bounds (`(2.7)`, `(2.10)`, `|A|` in `(2.11)`, and Lemma 3.1) are stated for all `n : ℕ`.
 
 ### Proof Typographical Notes (True Statements Proved as Printed)
 
@@ -49,7 +47,7 @@ The following items are minor typographical slips inside proof blocks or formula
 - **Source**: https://arxiv.org/abs/2208.06934 (`arXiv:2208.06934`, `arXiv:2208.06934v1`); arXiv math.CV (2022)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -60,7 +58,6 @@ The following items are minor typographical slips inside proof blocks or formula
 
 | Module | Source Coverage |
 |:--- |:--- |
-| [Papers/arxiv_2208_06934.lean](Papers/arxiv_2208_06934/) | Top-level umbrella re-exporting all 19 leaves |
 | [Preliminaries.lean](Papers/arxiv_2208_06934/Preliminaries.lean) | Polydisk domains, complex partials, Oda Schwarzians $S^k_{ij}, S^0_{ij}$, PDE `(2.2)` |
 | [PolydiskFamilies.lean](Papers/arxiv_2208_06934/PolydiskFamilies.lean) | Montel compactness, Weierstrass convergence, Banach covering, radial Gronwall |
 | [SchwarzianIntegrability.lean](Papers/arxiv_2208_06934/SchwarzianIntegrability.lean) | Composition `(2.1)`, converse reconstruction from `(2.2)`, Oda Möbius theorem (`2 ≤ n`) |
@@ -89,5 +86,5 @@ To build and verify the complete formalization from the repository root:
 lake build
 lake exe runLinter --no-build
 lake exe module-system 'Papers.arxiv_2208_06934'
-lake exe axioms --module 'Papers.arxiv_2208_06934'
+lake exe axioms --root Papers
 ```

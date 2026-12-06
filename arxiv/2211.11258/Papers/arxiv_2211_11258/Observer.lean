@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Muhammad Umar B. Niazi, Philip E. Paré,
 and Karl H. Johansson, "Feedback Design for Devising Optimal Epidemic Control Policies",
-arXiv:2211.11258 (source file arXiv_-_01Apr23.tex, 2023-04-01; initial arXiv 2022-11-21),
+arXiv:2211.11258v2 (source file arXiv_-_01Apr23.tex, 2023-04-01; initial arXiv 2022-11-21),
 https://arxiv.org/abs/2211.11258.
 Original paper copyright (c) 2022-2023 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -23,32 +23,33 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # Robust Observer Design, SDP Feasibility, and Estimation Error Stability
 
-Formalization of Section 5 (uncertain nonlinear system `(7)`, robust observer `(8)`,
-semidefinite program `(9)`, estimation error dynamics `(11)`, and Theorem 1 `(10)` together with
-its local-domain and asymptotic convergence corollaries) from Niazi, Paré, and Johansson,
-*Feedback Design for Devising Optimal Epidemic Control Policies*
-(`arXiv:2211.11258`, source file `arXiv_-_01Apr23.tex`).
-The closed-loop feedback pipeline (Section 3 / Figure 1) and concrete non-vacuity witnesses are
-formalized in `Papers/arxiv_2211_11258/FeedbackPipeline.lean`.
+Formalization of Section 5 (uncertain nonlinear system `(10)`, robust observer `(11)`,
+semidefinite program `(12)`, estimation error dynamics `(13)`, and Theorem 5.1 together with
+its local-domain, asymptotic convergence, and counterexample results) from Niazi, Paré, and
+Johansson, *Feedback Design for Devising Optimal Epidemic Control Policies*
+(`arXiv:2211.11258v2`, source file `arXiv_-_01Apr23.tex`).
+The closed-loop feedback pipeline (Section 3 / Figure 1), concrete non-vacuity witnesses, and
+Theorem 5.1 counterexamples are formalized in `Papers/arxiv_2211_11258/FeedbackPipeline.lean`.
 
 ## Main declarations
 
-- **Uncertain system `(7)`**: `Papers.arxiv_2211_11258.IsUncertainTrajectoryOn`,
+- **Uncertain system `(10)`**: `Papers.arxiv_2211_11258.IsUncertainTrajectoryOn`,
   `Papers.arxiv_2211_11258.inducedModelUncertainty`,
   `Papers.arxiv_2211_11258.inducedMeasurementNoise`,
   `Papers.arxiv_2211_11258.isUncertainTrajectoryOn_of_isSystemTrajectoryOn`,
   `Papers.arxiv_2211_11258.inducedUncertainties_eq_zero_of_exact`,
   `Papers.arxiv_2211_11258.inducedUncertainties_fun_eq_zero_of_exact`.
-- **Observer `(8)` and error dynamics**: `Papers.arxiv_2211_11258.observerM`,
+- **Observer `(11)` and error dynamics**: `Papers.arxiv_2211_11258.observerM`,
   `Papers.arxiv_2211_11258.observerN`, `Papers.arxiv_2211_11258.observerQ`,
   `Papers.arxiv_2211_11258.IsObserverTrajectoryOn`, `Papers.arxiv_2211_11258.observerEta`,
   `Papers.arxiv_2211_11258.sub_eq_observerEta_sub`,
   `Papers.arxiv_2211_11258.mulVec_sub_observerQ_eq`,
   `Papers.arxiv_2211_11258.hasDerivWithinAt_observerEta`.
-- **SDP `(9)` and LMI bounds**: `Papers.arxiv_2211_11258.lmi1Mat`,
+- **SDP `(12)` and LMI bounds**: `Papers.arxiv_2211_11258.lmi1Mat`,
   `Papers.arxiv_2211_11258.lmi2Mat`, `Papers.arxiv_2211_11258.lmi3Mat`,
   `Papers.arxiv_2211_11258.observerJ`, `Papers.arxiv_2211_11258.observerL`,
   `Papers.arxiv_2211_11258.IsObserverSDPFeasible`, `Papers.arxiv_2211_11258.isSymm_lmi1Mat`,
+  `Papers.arxiv_2211_11258.exists_not_isSymm_lmi1Mat_unhatted`,
   `Papers.arxiv_2211_11258.isSymm_lmi2Mat`, `Papers.arxiv_2211_11258.isSymm_lmi3Mat`,
   `Papers.arxiv_2211_11258.mul_observerJ_eq`, `Papers.arxiv_2211_11258.mul_observerL_eq`,
   `Papers.arxiv_2211_11258.mul_observerM_eq`, `Papers.arxiv_2211_11258.mul_observerN_eq`,
@@ -56,27 +57,30 @@ formalized in `Papers/arxiv_2211_11258/FeedbackPipeline.lean`.
   `Papers.arxiv_2211_11258.nonneg_of_lmi3`, `Papers.arxiv_2211_11258.sq_norm_mul_le_of_lmi3`,
   `Papers.arxiv_2211_11258.opNorm_toEuclideanLin_le_sqrt_of_lmi3`,
   `Papers.arxiv_2211_11258.exists_pos_quadratic_bound_of_lmi1`.
-- **Theorem 1 and convergence corollaries**: `Papers.arxiv_2211_11258.observer_iss_error_bound`,
+- **Theorem 5.1 and convergence corollaries**:
+  `Papers.arxiv_2211_11258.observer_iss_error_bound`,
   `Papers.arxiv_2211_11258.observer_iss_error_bound_fixed_t0`,
   `Papers.arxiv_2211_11258.observer_iss_error_bound_of_isOutputLipschitzOn`,
   `Papers.arxiv_2211_11258.observer_asymptotic_convergence`.
 
 ## Source correspondence
 
-- Source file: `arXiv_-_01Apr23.tex` (`arXiv:2211.11258`).
+- Source file: `arXiv_-_01Apr23.tex` (`arXiv:2211.11258v2`).
 - Section 5:
-  -  (`(7)`): `Papers.arxiv_2211_11258.IsUncertainTrajectoryOn`,
+  - Eqs. `(10a)`–`(10b)` (`arXiv_-_01Apr23.tex:360-366`):
+    `Papers.arxiv_2211_11258.IsUncertainTrajectoryOn`,
     `Papers.arxiv_2211_11258.inducedModelUncertainty`,
     `Papers.arxiv_2211_11258.inducedMeasurementNoise`,
     `Papers.arxiv_2211_11258.isUncertainTrajectoryOn_of_isSystemTrajectoryOn`.
-  -  (`(8)`): `Papers.arxiv_2211_11258.observerM`,
+  - Eqs. `(11a)`–`(11c)` (`arXiv_-_01Apr23.tex:376-388`):
+    `Papers.arxiv_2211_11258.observerM`,
     `Papers.arxiv_2211_11258.observerN`, `Papers.arxiv_2211_11258.observerQ`,
     `Papers.arxiv_2211_11258.IsObserverTrajectoryOn`.
-  -  (`(9)`, –):
+  - Eqs. `(12a)`–`(12e)` (`arXiv_-_01Apr23.tex:392-416`):
     `Papers.arxiv_2211_11258.lmi1Mat`, `Papers.arxiv_2211_11258.lmi2Mat`,
     `Papers.arxiv_2211_11258.lmi3Mat`, `Papers.arxiv_2211_11258.observerJ`,
     `Papers.arxiv_2211_11258.observerL`, `Papers.arxiv_2211_11258.IsObserverSDPFeasible`.
-  -  (`(11)`) and Theorem 1 (, `(10)`):
+  - Eq. `(13)` (`arXiv_-_01Apr23.tex:428-440`) and Theorem 5.1 (`arXiv_-_01Apr23.tex:419-425`):
     `Papers.arxiv_2211_11258.observerEta`, `Papers.arxiv_2211_11258.sub_eq_observerEta_sub`,
     `Papers.arxiv_2211_11258.hasDerivWithinAt_observerEta`,
     `Papers.arxiv_2211_11258.observer_iss_error_bound`,
@@ -85,19 +89,25 @@ formalized in `Papers/arxiv_2211_11258/FeedbackPipeline.lean`.
 
 ## Formalization Notes
 
-1.  in `(9)` prints the `(2,1)` block as `G^\T (P - R \hat{C})^\T` instead of
-   `\hat{G}^\T (P - R \hat{C})^\T`; `Papers.arxiv_2211_11258.lmi1Mat` uses `\hat{G}` for symmetry
-   and dimension compatibility with the `(1,2)` block `(P - R \hat{C}) \hat{G}`.
-2. Theorem 1 assumes `(2)` only on `H '' \mathcal{X}`, whereas the
-   observer evaluates `f(q(t), \bar{u}(t))` outside `H '' \mathcal{X}`; Theorem 1 is proved under
-   `Papers.arxiv_2211_11258.IsGlobalFirstArgLipschitz` (plus a corollary under
+1. Eq. `(12b)` (`arXiv_-_01Apr23.tex:398-401`) prints the `(2,1)` block as `G^\T (P - R \hat{C})^\T`
+   instead of `\hat{G}^\T (P - R \hat{C})^\T` (and line 437 prints `N G \tilde{f}` instead of
+   `N \hat{G} \tilde{f}`); `Papers.arxiv_2211_11258.lmi1Mat` uses `\hat{G}` for symmetry and
+   dimension compatibility with the `(1,2)` block `(P - R \hat{C}) \hat{G}` (see
+   `Papers.arxiv_2211_11258.exists_not_isSymm_lmi1Mat_unhatted`).
+2. Theorem 5.1 assumes `(2)` only on `H '' \mathcal{X}`, whereas the observer evaluates
+   `f(q(t), \bar{u}(t))` outside `H '' \mathcal{X}`; Theorem 5.1 is proved under
+   `Papers.arxiv_2211_11258.IsGlobalFirstArgLipschitz` (plus a local-domain corollary under
    `Papers.arxiv_2211_11258.IsOutputLipschitzOn` when `x(t)` and a preimage of `q(t)` remain in
-   `X_dom`).
-3. Equation `(10)` writes `\beta(\|x(t_0) - \hat{x}(t_0)\|, t_1)` instead of `t_1 - t_0`; both
-   the uniform `t_1 - t_0` bound and the fixed-`t_0` `t_1`-argument bound are proved.
+   `X_dom`, and counterexample
+   `Papers.arxiv_2211_11258.exists_counterexample_local_lipschitz_theorem1`).
+3. Theorem 5.1 (`arXiv_-_01Apr23.tex:422-424`) writes `\beta(\|x(t_0) - \hat{x}(t_0)\|, t_1)`
+   instead of `t_1 - t_0`; both the uniform `t_1 - t_0` bound and the fixed-`t_0` `t_1`-argument
+   bound are proved (see `Papers.arxiv_2211_11258.not_uniform_beta_t1_theorem1`), together with
+   explicit regularity `ContinuousOn v (Icc t₀ t₁)` and `MemLp w ∞` for the `L^∞` endpoint
+   bounds (see `Papers.arxiv_2211_11258.exists_counterexample_discontinuous_noise_theorem1`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal InnerProductSpace Matrix
@@ -286,11 +296,11 @@ private lemma ae_affine_exp_comparison {t₀ t₁ γ c : ℝ} (ht₀₁ : t₀ <
 
 end Helpers
 
-/-! ### 2. Uncertain Nonlinear Epidemic System `(7)` -/
+/-! ### 2. Uncertain Nonlinear Epidemic System `(10)` -/
 
 section UncertainSystem
 
-/-- Trajectory of the uncertain nonlinear system `(7)`. -/
+/-- Trajectory of the uncertain nonlinear system `(10)`. -/
 def IsUncertainTrajectoryOn {nx nf nH ny nu : ℕ}
     (Ahat : Matrix (Fin nx) (Fin nx) ℝ) (Ghat : Matrix (Fin nx) (Fin nf) ℝ)
     (Chat : Matrix (Fin ny) (Fin nx) ℝ) (H : Matrix (Fin nH) (Fin nx) ℝ)
@@ -304,7 +314,7 @@ def IsUncertainTrajectoryOn {nx nf nH ny nu : ℕ}
     (∀ t ∈ Icc t₀ t₁, yBar t = Chat.toEuclideanLin (x t) + v t)
 
 /-- Definitional characterization of `Papers.arxiv_2211_11258.IsUncertainTrajectoryOn`. -/
-@[simp, grind =]
+@[grind =]
 theorem isUncertainTrajectoryOn_iff {nx nf nH ny nu : ℕ}
     {Ahat : Matrix (Fin nx) (Fin nx) ℝ} {Ghat : Matrix (Fin nx) (Fin nf) ℝ}
     {Chat : Matrix (Fin ny) (Fin nx) ℝ} {H : Matrix (Fin nH) (Fin nx) ℝ}
@@ -338,7 +348,7 @@ theorem inducedModelUncertainty_apply {nx nf nH nu : ℕ}
     (u uBar : ℝ → EuclideanSpace ℝ (Fin nu)) (x : ℝ → EuclideanSpace ℝ (Fin nx)) (t : ℝ) :
     inducedModelUncertainty A Ahat G Ghat H f u uBar x t =
       (A - Ahat).toEuclideanLin (x t) + G.toEuclideanLin (f (H.toEuclideanLin (x t)) (u t)) -
-        Ghat.toEuclideanLin (f (H.toEuclideanLin (x t)) (uBar t)) := rfl
+        Ghat.toEuclideanLin (f (H.toEuclideanLin (x t)) (uBar t)) := by rfl
 
 /-- Induced measurement noise `v(t) = (C - Chat) x(t) + δy(t)`. -/
 noncomputable def inducedMeasurementNoise {nx ny : ℕ}
@@ -351,7 +361,7 @@ noncomputable def inducedMeasurementNoise {nx ny : ℕ}
 theorem inducedMeasurementNoise_apply {nx ny : ℕ}
     (C Chat : Matrix (Fin ny) (Fin nx) ℝ) (x : ℝ → EuclideanSpace ℝ (Fin nx))
     (δy : ℝ → EuclideanSpace ℝ (Fin ny)) (t : ℝ) :
-    inducedMeasurementNoise C Chat x δy t = (C - Chat).toEuclideanLin (x t) + δy t := rfl
+    inducedMeasurementNoise C Chat x δy t = (C - Chat).toEuclideanLin (x t) + δy t := by rfl
 
 section UncertainBridge
 
@@ -362,7 +372,7 @@ variable {nx nf nH ny nu : ℕ} {A Ahat : Matrix (Fin nx) (Fin nx) ℝ}
   {u δu uBar : ℝ → EuclideanSpace ℝ (Fin nu)} {x : ℝ → EuclideanSpace ℝ (Fin nx)}
   {y δy yBar : ℝ → EuclideanSpace ℝ (Fin ny)} {t₀ t₁ : ℝ}
 
-/-- **Exact algebraic bridge from `(1)` + `(4)` to `(7)`**. -/
+/-- **Exact algebraic bridge from `(1)` + `(4)` to `(10)`**. -/
 theorem isUncertainTrajectoryOn_of_isSystemTrajectoryOn
     (hsys : IsSystemTrajectoryOn A G C H f rfl u x y t₀ t₁)
     (hdata : IsInputOutputDataOn u δu uBar y δy yBar t₀ t₁) :
@@ -398,11 +408,11 @@ end UncertainBridge
 
 end UncertainSystem
 
-/-! ### 3. Observer `(8)` and Error System -/
+/-! ### 3. Observer `(11)` and Error System -/
 
 section ObserverDynamics
 
-/-- Observer system matrix `M = Ahat - L * Chat * Ahat - J * Chat` in `(8)`. -/
+/-- Observer system matrix `M = Ahat - L * Chat * Ahat - J * Chat` in `(11)`. -/
 def observerM {nx ny : ℕ} (Ahat : Matrix (Fin nx) (Fin nx) ℝ)
     (Chat : Matrix (Fin ny) (Fin nx) ℝ) (J L : Matrix (Fin nx) (Fin ny) ℝ) :
     Matrix (Fin nx) (Fin nx) ℝ := Ahat - L * Chat * Ahat - J * Chat
@@ -410,29 +420,29 @@ def observerM {nx ny : ℕ} (Ahat : Matrix (Fin nx) (Fin nx) ℝ)
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.observerM`. -/
 theorem observerM_def {nx ny : ℕ} (Ahat : Matrix (Fin nx) (Fin nx) ℝ)
     (Chat : Matrix (Fin ny) (Fin nx) ℝ) (J L : Matrix (Fin nx) (Fin ny) ℝ) :
-    observerM Ahat Chat J L = Ahat - L * Chat * Ahat - J * Chat := rfl
+    observerM Ahat Chat J L = Ahat - L * Chat * Ahat - J * Chat := by rfl
 
 /-- Entrywise evaluation of `Papers.arxiv_2211_11258.observerM`. -/
 @[simp, grind =]
 theorem observerM_apply {nx ny : ℕ} (Ahat : Matrix (Fin nx) (Fin nx) ℝ)
     (Chat : Matrix (Fin ny) (Fin nx) ℝ) (J L : Matrix (Fin nx) (Fin ny) ℝ) (i j : Fin nx) :
-    observerM Ahat Chat J L i j = (Ahat - L * Chat * Ahat - J * Chat) i j := rfl
+    observerM Ahat Chat J L i j = (Ahat - L * Chat * Ahat - J * Chat) i j := by rfl
 
-/-- Observer injection matrix `N = 1 - L * Chat` in `(8)`. -/
+/-- Observer injection matrix `N = 1 - L * Chat` in `(11)`. -/
 def observerN {nx ny : ℕ} (Chat : Matrix (Fin ny) (Fin nx) ℝ)
     (L : Matrix (Fin nx) (Fin ny) ℝ) : Matrix (Fin nx) (Fin nx) ℝ := 1 - L * Chat
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.observerN`. -/
 theorem observerN_def {nx ny : ℕ} (Chat : Matrix (Fin ny) (Fin nx) ℝ)
-    (L : Matrix (Fin nx) (Fin ny) ℝ) : observerN Chat L = 1 - L * Chat := rfl
+    (L : Matrix (Fin nx) (Fin ny) ℝ) : observerN Chat L = 1 - L * Chat := by rfl
 
 /-- Entrywise evaluation of `Papers.arxiv_2211_11258.observerN`. -/
 @[simp, grind =]
 theorem observerN_apply {nx ny : ℕ} (Chat : Matrix (Fin ny) (Fin nx) ℝ)
     (L : Matrix (Fin nx) (Fin ny) ℝ) (i j : Fin nx) :
-    observerN Chat L i j = ((1 : Matrix (Fin nx) (Fin nx) ℝ) - L * Chat) i j := rfl
+    observerN Chat L i j = ((1 : Matrix (Fin nx) (Fin nx) ℝ) - L * Chat) i j := by rfl
 
-/-- Observer nonlinearity argument `q(t) = H xHat + K (yBar - Chat xHat)` in `(8)`. -/
+/-- Observer nonlinearity argument `q(t) = H xHat + K (yBar - Chat xHat)` in `(11)`. -/
 noncomputable def observerQ {nx nH ny : ℕ} (H : Matrix (Fin nH) (Fin nx) ℝ)
     (K : Matrix (Fin nH) (Fin ny) ℝ) (Chat : Matrix (Fin ny) (Fin nx) ℝ)
     (xHat : EuclideanSpace ℝ (Fin nx)) (yBar : EuclideanSpace ℝ (Fin ny)) :
@@ -445,9 +455,9 @@ theorem observerQ_apply {nx nH ny : ℕ} (H : Matrix (Fin nH) (Fin nx) ℝ)
     (K : Matrix (Fin nH) (Fin ny) ℝ) (Chat : Matrix (Fin ny) (Fin nx) ℝ)
     (xHat : EuclideanSpace ℝ (Fin nx)) (yBar : EuclideanSpace ℝ (Fin ny)) :
     observerQ H K Chat xHat yBar =
-      H.toEuclideanLin xHat + K.toEuclideanLin (yBar - Chat.toEuclideanLin xHat) := rfl
+      H.toEuclideanLin xHat + K.toEuclideanLin (yBar - Chat.toEuclideanLin xHat) := by rfl
 
-/-- Trajectory of the robust state observer `(8)`. -/
+/-- Trajectory of the robust state observer `(11)`. -/
 def IsObserverTrajectoryOn {nx nf nH ny nu : ℕ}
     (Ahat : Matrix (Fin nx) (Fin nx) ℝ) (Ghat : Matrix (Fin nx) (Fin nf) ℝ)
     (Chat : Matrix (Fin ny) (Fin nx) ℝ) (H : Matrix (Fin nH) (Fin nx) ℝ)
@@ -467,7 +477,7 @@ def IsObserverTrajectoryOn {nx nf nH ny nu : ℕ}
     (∀ t ∈ Icc t₀ t₁, yHat t = Chat.toEuclideanLin (xHat t))
 
 /-- Definitional characterization of `Papers.arxiv_2211_11258.IsObserverTrajectoryOn`. -/
-@[simp, grind =]
+@[grind =]
 theorem isObserverTrajectoryOn_iff {nx nf nH ny nu : ℕ}
     {Ahat : Matrix (Fin nx) (Fin nx) ℝ} {Ghat : Matrix (Fin nx) (Fin nf) ℝ}
     {Chat : Matrix (Fin ny) (Fin nx) ℝ} {H : Matrix (Fin nH) (Fin nx) ℝ}
@@ -485,7 +495,7 @@ theorem isObserverTrajectoryOn_iff {nx nf nH ny nu : ℕ}
         (∀ t ∈ Icc t₀ t₁, xHat t = z t + L.toEuclideanLin (yBar t)) ∧
         (∀ t ∈ Icc t₀ t₁, yHat t = Chat.toEuclideanLin (xHat t)) := Iff.rfl
 
-/-- Auxiliary error state `η(t) = N x(t) - z(t)` from . -/
+/-- Auxiliary error state `η(t) = N x(t) - z(t)` from Eq. `(13)`. -/
 noncomputable def observerEta {nx ny : ℕ} (Chat : Matrix (Fin ny) (Fin nx) ℝ)
     (L : Matrix (Fin nx) (Fin ny) ℝ) (x z : ℝ → EuclideanSpace ℝ (Fin nx)) (t : ℝ) :
     EuclideanSpace ℝ (Fin nx) := (observerN Chat L).toEuclideanLin (x t) - z t
@@ -494,7 +504,7 @@ noncomputable def observerEta {nx ny : ℕ} (Chat : Matrix (Fin ny) (Fin nx) ℝ
 @[simp, grind =]
 theorem observerEta_apply {nx ny : ℕ} (Chat : Matrix (Fin ny) (Fin nx) ℝ)
     (L : Matrix (Fin nx) (Fin ny) ℝ) (x z : ℝ → EuclideanSpace ℝ (Fin nx)) (t : ℝ) :
-    observerEta Chat L x z t = (observerN Chat L).toEuclideanLin (x t) - z t := rfl
+    observerEta Chat L x z t = (observerN Chat L).toEuclideanLin (x t) - z t := by rfl
 
 section ErrorDynamicsAPI
 
@@ -507,7 +517,7 @@ variable {nx nf nH ny nu : ℕ}
   {v : ℝ → EuclideanSpace ℝ (Fin ny)} {x z xHat : ℝ → EuclideanSpace ℝ (Fin nx)}
   {yBar yHat : ℝ → EuclideanSpace ℝ (Fin ny)} {t₀ t₁ : ℝ}
 
-/-- Estimation error decomposition `(11)`: `x(t) - xHat(t) = η(t) - L v(t)`. -/
+/-- Estimation error decomposition `(13)`: `x(t) - xHat(t) = η(t) - L v(t)`. -/
 theorem sub_eq_observerEta_sub
     (hunc : IsUncertainTrajectoryOn Ahat Ghat Chat H f uBar w v x yBar t₀ t₁)
     (hobs : IsObserverTrajectoryOn Ahat Ghat Chat H f J L K uBar yBar z xHat yHat t₀ t₁)
@@ -571,11 +581,11 @@ end ErrorDynamicsAPI
 
 end ObserverDynamics
 
-/-! ### 4. Semidefinite Program `(9)` and LMI Quadratic Bounds -/
+/-! ### 4. Semidefinite Program `(12)` and LMI Quadratic Bounds -/
 
 section ObserverSDP
 
-/-- First LMI block matrix in `(9)`. -/
+/-- First LMI block matrix in `(12b)`. -/
 def lmi1Mat {nx nf ny : ℕ} (Ahat : Matrix (Fin nx) (Fin nx) ℝ)
     (Ghat : Matrix (Fin nx) (Fin nf) ℝ) (Chat : Matrix (Fin ny) (Fin nx) ℝ)
     (P Q : Matrix (Fin nx) (Fin nx) ℝ) (R S : Matrix (Fin nx) (Fin ny) ℝ) :
@@ -589,7 +599,7 @@ theorem lmi1Mat_def {nx nf ny : ℕ} (Ahat : Matrix (Fin nx) (Fin nx) ℝ)
     (P Q : Matrix (Fin nx) (Fin nx) ℝ) (R S : Matrix (Fin nx) (Fin ny) ℝ) :
     lmi1Mat Ahat Ghat Chat P Q R S =
       Matrix.fromBlocks (symPart (P * Ahat - R * Chat * Ahat - S * Chat) + Q)
-        ((P - R * Chat) * Ghat) (((P - R * Chat) * Ghat)ᵀ) (-1) := rfl
+        ((P - R * Chat) * Ghat) (((P - R * Chat) * Ghat)ᵀ) (-1) := by rfl
 
 /-- Symmetry of `Papers.arxiv_2211_11258.lmi1Mat` whenever `Q` is symmetric. -/
 theorem isSymm_lmi1Mat {nx nf ny : ℕ} (Ahat : Matrix (Fin nx) (Fin nx) ℝ)
@@ -598,7 +608,18 @@ theorem isSymm_lmi1Mat {nx nf ny : ℕ} (Ahat : Matrix (Fin nx) (Fin nx) ℝ)
     (R S : Matrix (Fin nx) (Fin ny) ℝ) : (lmi1Mat Ahat Ghat Chat P Q R S).IsSymm :=
   Matrix.IsSymm.fromBlocks ((isSymm_symPart _).add hQ) rfl Matrix.isSymm_one.neg
 
-/-- Second LMI block matrix in `(9)`. -/
+/-- **Counterexample to the unhatted `(2,1)` block in Eq. `(12b)`** (`arXiv_-_01Apr23.tex:400`):
+using `Gᵀ * (P - R * Chat)ᵀ` in place of `Ghatᵀ * (P - R * Chat)ᵀ` yields a non-symmetric matrix
+when `(P - R * Chat) * G ≠ (P - R * Chat) * Ghat`. -/
+theorem exists_not_isSymm_lmi1Mat_unhatted :
+    ∃ (Ahat G Ghat Chat P Q R S : Matrix (Fin 1) (Fin 1) ℝ),
+      ¬ (Matrix.fromBlocks (symPart (P * Ahat - R * Chat * Ahat - S * Chat) + Q)
+          ((P - R * Chat) * Ghat) (Gᵀ * (P - R * Chat)ᵀ) (-1)).IsSymm := by
+  refine ⟨0, 1, 0, 0, 1, 1, 0, 0, fun h ↦ ?_⟩
+  have h12 := congrFun (congrFun h.eq (Sum.inl 0)) (Sum.inr 0)
+  norm_num at h12
+
+/-- Second LMI block matrix in `(12c)`. -/
 noncomputable def lmi2Mat {nx nH ny : ℕ} (Chat : Matrix (Fin ny) (Fin nx) ℝ)
     (H : Matrix (Fin nH) (Fin nx) ℝ) (K : Matrix (Fin nH) (Fin ny) ℝ)
     (Q : Matrix (Fin nx) (Fin nx) ℝ) (ℓ : ℝ) : Matrix (Fin nx ⊕ Fin nH) (Fin nx ⊕ Fin nH) ℝ :=
@@ -610,7 +631,7 @@ theorem lmi2Mat_def {nx nH ny : ℕ} (Chat : Matrix (Fin ny) (Fin nx) ℝ)
     (H : Matrix (Fin nH) (Fin nx) ℝ) (K : Matrix (Fin nH) (Fin ny) ℝ)
     (Q : Matrix (Fin nx) (Fin nx) ℝ) (ℓ : ℝ) :
     lmi2Mat Chat H K Q ℓ = Matrix.fromBlocks (-Q) ((H - K * Chat)ᵀ) (H - K * Chat)
-      (-(1 / ℓ ^ 2) • (1 : Matrix (Fin nH) (Fin nH) ℝ)) := rfl
+      (-(1 / ℓ ^ 2) • (1 : Matrix (Fin nH) (Fin nH) ℝ)) := by rfl
 
 /-- Symmetry of `Papers.arxiv_2211_11258.lmi2Mat` whenever `Q` is symmetric. -/
 theorem isSymm_lmi2Mat {nx nH ny : ℕ} (Chat : Matrix (Fin ny) (Fin nx) ℝ)
@@ -618,37 +639,37 @@ theorem isSymm_lmi2Mat {nx nH ny : ℕ} (Chat : Matrix (Fin ny) (Fin nx) ℝ)
     {Q : Matrix (Fin nx) (Fin nx) ℝ} (hQ : Q.IsSymm) (ℓ : ℝ) : (lmi2Mat Chat H K Q ℓ).IsSymm :=
   Matrix.IsSymm.fromBlocks hQ.neg (Matrix.transpose_transpose _) (Matrix.isSymm_one.smul _)
 
-/-- Third LMI block matrix in `(9)`. -/
+/-- Third LMI block matrix in `(12d)`. -/
 def lmi3Mat {nx ny : ℕ} (R : Matrix (Fin nx) (Fin ny) ℝ) (μ : ℝ) :
     Matrix (Fin nx ⊕ Fin ny) (Fin nx ⊕ Fin ny) ℝ :=
   Matrix.fromBlocks (-μ • (1 : Matrix (Fin nx) (Fin nx) ℝ)) R (Rᵀ) (-1)
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.lmi3Mat`. -/
 theorem lmi3Mat_def {nx ny : ℕ} (R : Matrix (Fin nx) (Fin ny) ℝ) (μ : ℝ) :
-    lmi3Mat R μ = Matrix.fromBlocks (-μ • (1 : Matrix (Fin nx) (Fin nx) ℝ)) R (Rᵀ) (-1) := rfl
+    lmi3Mat R μ = Matrix.fromBlocks (-μ • (1 : Matrix (Fin nx) (Fin nx) ℝ)) R (Rᵀ) (-1) := by rfl
 
 /-- Symmetry of `Papers.arxiv_2211_11258.lmi3Mat`. -/
 theorem isSymm_lmi3Mat {nx ny : ℕ} (R : Matrix (Fin nx) (Fin ny) ℝ) (μ : ℝ) :
     (lmi3Mat R μ).IsSymm :=
   Matrix.IsSymm.fromBlocks (Matrix.isSymm_one.smul _) rfl Matrix.isSymm_one.neg
 
-/-- Observer gain `J = P⁻¹ * S` recovered from `(P, S)` in `(9)`. -/
+/-- Observer gain `J = P⁻¹ * S` recovered from `(P, S)` in `(12)`. -/
 noncomputable def observerJ {nx ny : ℕ} (P : Matrix (Fin nx) (Fin nx) ℝ)
     (S : Matrix (Fin nx) (Fin ny) ℝ) : Matrix (Fin nx) (Fin ny) ℝ := P⁻¹ * S
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.observerJ`. -/
 theorem observerJ_def {nx ny : ℕ} (P : Matrix (Fin nx) (Fin nx) ℝ)
-    (S : Matrix (Fin nx) (Fin ny) ℝ) : observerJ P S = P⁻¹ * S := rfl
+    (S : Matrix (Fin nx) (Fin ny) ℝ) : observerJ P S = P⁻¹ * S := by rfl
 
-/-- Observer gain `L = P⁻¹ * R` recovered from `(P, R)` in `(9)`. -/
+/-- Observer gain `L = P⁻¹ * R` recovered from `(P, R)` in `(12)`. -/
 noncomputable def observerL {nx ny : ℕ} (P : Matrix (Fin nx) (Fin nx) ℝ)
     (R : Matrix (Fin nx) (Fin ny) ℝ) : Matrix (Fin nx) (Fin ny) ℝ := P⁻¹ * R
 
 /-- Definitional unfolding of `Papers.arxiv_2211_11258.observerL`. -/
 theorem observerL_def {nx ny : ℕ} (P : Matrix (Fin nx) (Fin nx) ℝ)
-    (R : Matrix (Fin nx) (Fin ny) ℝ) : observerL P R = P⁻¹ * R := rfl
+    (R : Matrix (Fin nx) (Fin ny) ℝ) : observerL P R = P⁻¹ * R := by rfl
 
-/-- Feasibility of the observer synthesis SDP `(9)`. -/
+/-- Feasibility of the observer synthesis SDP `(12)`. -/
 def IsObserverSDPFeasible {nx nf nH ny : ℕ} (Ahat : Matrix (Fin nx) (Fin nx) ℝ)
     (Ghat : Matrix (Fin nx) (Fin nf) ℝ) (Chat : Matrix (Fin ny) (Fin nx) ℝ)
     (H : Matrix (Fin nH) (Fin nx) ℝ) (ℓ : ℝ) (P Q : Matrix (Fin nx) (Fin nx) ℝ)
@@ -657,7 +678,7 @@ def IsObserverSDPFeasible {nx nf nH ny : ℕ} (Ahat : Matrix (Fin nx) (Fin nx) �
     (-lmi2Mat Chat H K Q ℓ).PosSemidef ∧ (-lmi3Mat R μ).PosSemidef
 
 /-- Definitional characterization of `Papers.arxiv_2211_11258.IsObserverSDPFeasible`. -/
-@[simp, grind =]
+@[grind =]
 theorem isObserverSDPFeasible_iff {nx nf nH ny : ℕ} {Ahat : Matrix (Fin nx) (Fin nx) ℝ}
     {Ghat : Matrix (Fin nx) (Fin nf) ℝ} {Chat : Matrix (Fin ny) (Fin nx) ℝ}
     {H : Matrix (Fin nH) (Fin nx) ℝ} {ℓ : ℝ} {P Q : Matrix (Fin nx) (Fin nx) ℝ}
@@ -837,7 +858,7 @@ theorem exists_pos_quadratic_bound_of_lmi1 {nx nf ny : ℕ}
 
 end ObserverSDP
 
-/-! ### 5. Theorem 1 ( / `(10)`) and Convergence Corollaries -/
+/-! ### 5. Theorem 5.1 (Eq. `(13)` and ISS Estimate) and Convergence Corollaries -/
 
 section Theorem1
 
@@ -1191,8 +1212,8 @@ variable {nx nf nH ny nu : ℕ}
   {P Q : Matrix (Fin nx) (Fin nx) ℝ} {R S : Matrix (Fin nx) (Fin ny) ℝ}
   {K : Matrix (Fin nH) (Fin ny) ℝ}
 
-/-- **Theorem 1 ( / `(10)`, uniform elapsed-time form)**. -/
-theorem observer_iss_error_bound (hnx : 0 < nx)
+/-- **Theorem 5.1 (`arXiv_-_01Apr23.tex:419-425`, uniform elapsed-time form)**. -/
+theorem observer_iss_error_bound
     (hfeas : IsObserverSDPFeasible Ahat Ghat Chat H ℓ P Q R S K μ)
     (hlip : IsGlobalFirstArgLipschitz f U_dom ℓ) :
     ∃ (β : ℝ → ℝ → ℝ) (α₁ α₂ : ℝ → ℝ),
@@ -1207,15 +1228,25 @@ theorem observer_iss_error_bound (hnx : 0 < nx)
           uBar yBar z xHat yHat t₀ t₁ →
         ‖x t₁ - xHat t₁‖ ≤ β ‖x t₀ - xHat t₀‖ (t₁ - t₀) +
           α₁ (signalLInfNorm w t₀ t₁) + α₂ (signalLInfNorm v t₀ t₁) := by
-  obtain ⟨C, c, c₁, c₂, hC, hc, hc₁, hc₂, hcore⟩ := observer_exp_iss_bound_core hnx hfeas
-  refine ⟨fun r s ↦ C * r * Real.exp (-c * s), fun r ↦ c₁ * r, fun r ↦ c₂ * r,
-    ODE.isClassKL_mul_exp (lt_of_lt_of_le zero_lt_one hC) hc, ODE.isClassKInf_mul_left hc₁,
-    ODE.isClassKInf_mul_left hc₂, fun ht₀₁ huBar hv hw hunc hobs ↦ ?_⟩
-  rw [isGlobalFirstArgLipschitz_iff] at hlip
-  exact hcore ht₀₁ (fun t ht ↦ hlip.2 _ _ _ (huBar t ht)) hv hw hunc hobs
+  by_cases hnx : 0 < nx
+  · obtain ⟨C, c, c₁, c₂, hC, hc, hc₁, hc₂, hcore⟩ := observer_exp_iss_bound_core hnx hfeas
+    refine ⟨fun r s ↦ C * r * Real.exp (-c * s), fun r ↦ c₁ * r, fun r ↦ c₂ * r,
+      ODE.isClassKL_mul_exp (lt_of_lt_of_le zero_lt_one hC) hc, ODE.isClassKInf_mul_left hc₁,
+      ODE.isClassKInf_mul_left hc₂, fun ht₀₁ huBar hv hw hunc hobs ↦ ?_⟩
+    rw [isGlobalFirstArgLipschitz_iff] at hlip
+    exact hcore ht₀₁ (fun t ht ↦ hlip.2 _ _ _ (huBar t ht)) hv hw hunc hobs
+  · obtain rfl := Nat.eq_zero_of_not_pos hnx
+    refine ⟨fun r s ↦ 1 * r * Real.exp (-1 * s), fun r ↦ 1 * r, fun r ↦ 1 * r,
+      ODE.isClassKL_mul_exp zero_lt_one zero_lt_one, ODE.isClassKInf_mul_left zero_lt_one,
+      ODE.isClassKInf_mul_left zero_lt_one,
+      fun {t₀ t₁} _ w v x _ xHat _ _ _ _ _ _ _ _ ↦ ?_⟩
+    rw [Subsingleton.elim (x t₁) (xHat t₁), sub_self, norm_zero]
+    have h1 := norm_nonneg (x t₀ - xHat t₀); have h2 := Real.exp_pos (-1 * (t₁ - t₀))
+    have h3 := signalLInfNorm_nonneg w t₀ t₁; have h4 := signalLInfNorm_nonneg v t₀ t₁
+    positivity
 
-/-- **Theorem 1 (fixed-`t₀` `t₁`-argument form `(10)`)**. -/
-theorem observer_iss_error_bound_fixed_t0 (hnx : 0 < nx)
+/-- **Theorem 5.1 (fixed-`t₀` `t₁`-argument form, `arXiv_-_01Apr23.tex:422-424`)**. -/
+theorem observer_iss_error_bound_fixed_t0
     (hfeas : IsObserverSDPFeasible Ahat Ghat Chat H ℓ P Q R S K μ)
     (hlip : IsGlobalFirstArgLipschitz f U_dom ℓ) (t₀ : ℝ) :
     ∃ (β : ℝ → ℝ → ℝ) (α₁ α₂ : ℝ → ℝ),
@@ -1230,26 +1261,36 @@ theorem observer_iss_error_bound_fixed_t0 (hnx : 0 < nx)
           uBar yBar z xHat yHat t₀ t₁ →
         ‖x t₁ - xHat t₁‖ ≤ β ‖x t₀ - xHat t₀‖ t₁ +
           α₁ (signalLInfNorm w t₀ t₁) + α₂ (signalLInfNorm v t₀ t₁) := by
-  obtain ⟨C, c, c₁, c₂, hC, hc, hc₁, hc₂, hcore⟩ := observer_exp_iss_bound_core hnx hfeas
-  have hC'_pos : 0 < C * Real.exp (c * t₀) :=
-    mul_pos (lt_of_lt_of_le zero_lt_one hC) (Real.exp_pos _)
-  refine ⟨fun r s ↦ (C * Real.exp (c * t₀)) * r * Real.exp (-c * s),
-    fun r ↦ c₁ * r, fun r ↦ c₂ * r, ODE.isClassKL_mul_exp hC'_pos hc,
-    ODE.isClassKInf_mul_left hc₁, ODE.isClassKInf_mul_left hc₂,
-    fun {t₁} uBar w v x z xHat yBar yHat ht₀₁ huBar hv hw hunc hobs ↦ ?_⟩
-  rw [isGlobalFirstArgLipschitz_iff] at hlip
-  have hbound := hcore ht₀₁ (fun t ht ↦ hlip.2 _ _ _ (huBar t ht)) hv hw hunc hobs
-  have hexp_eq : C * ‖x t₀ - xHat t₀‖ * Real.exp (-c * (t₁ - t₀)) =
-      (C * Real.exp (c * t₀)) * ‖x t₀ - xHat t₀‖ * Real.exp (-c * t₁) := by
-    calc C * ‖x t₀ - xHat t₀‖ * Real.exp (-c * (t₁ - t₀))
-        = C * ‖x t₀ - xHat t₀‖ * (Real.exp (c * t₀) * Real.exp (-c * t₁)) := by
-          rw [← Real.exp_add]; congr 2; ring
-      _ = (C * Real.exp (c * t₀)) * ‖x t₀ - xHat t₀‖ * Real.exp (-c * t₁) := by ring
-  simpa only [hexp_eq] using hbound
+  by_cases hnx : 0 < nx
+  · obtain ⟨C, c, c₁, c₂, hC, hc, hc₁, hc₂, hcore⟩ := observer_exp_iss_bound_core hnx hfeas
+    have hC'_pos : 0 < C * Real.exp (c * t₀) :=
+      mul_pos (lt_of_lt_of_le zero_lt_one hC) (Real.exp_pos _)
+    refine ⟨fun r s ↦ (C * Real.exp (c * t₀)) * r * Real.exp (-c * s),
+      fun r ↦ c₁ * r, fun r ↦ c₂ * r, ODE.isClassKL_mul_exp hC'_pos hc,
+      ODE.isClassKInf_mul_left hc₁, ODE.isClassKInf_mul_left hc₂,
+      fun {t₁} uBar w v x z xHat yBar yHat ht₀₁ huBar hv hw hunc hobs ↦ ?_⟩
+    rw [isGlobalFirstArgLipschitz_iff] at hlip
+    have hbound := hcore ht₀₁ (fun t ht ↦ hlip.2 _ _ _ (huBar t ht)) hv hw hunc hobs
+    have hexp_eq : C * ‖x t₀ - xHat t₀‖ * Real.exp (-c * (t₁ - t₀)) =
+        (C * Real.exp (c * t₀)) * ‖x t₀ - xHat t₀‖ * Real.exp (-c * t₁) := by
+      calc C * ‖x t₀ - xHat t₀‖ * Real.exp (-c * (t₁ - t₀))
+          = C * ‖x t₀ - xHat t₀‖ * (Real.exp (c * t₀) * Real.exp (-c * t₁)) := by
+            rw [← Real.exp_add]; congr 2; ring
+        _ = (C * Real.exp (c * t₀)) * ‖x t₀ - xHat t₀‖ * Real.exp (-c * t₁) := by ring
+    simpa only [hexp_eq] using hbound
+  · obtain rfl := Nat.eq_zero_of_not_pos hnx
+    refine ⟨fun r s ↦ 1 * r * Real.exp (-1 * s), fun r ↦ 1 * r, fun r ↦ 1 * r,
+      ODE.isClassKL_mul_exp zero_lt_one zero_lt_one, ODE.isClassKInf_mul_left zero_lt_one,
+      ODE.isClassKInf_mul_left zero_lt_one,
+      fun {t₁} _ w v x _ xHat _ _ _ _ _ _ _ _ ↦ ?_⟩
+    rw [Subsingleton.elim (x t₁) (xHat t₁), sub_self, norm_zero]
+    have h1 := norm_nonneg (x t₀ - xHat t₀); have h2 := Real.exp_pos (-1 * t₁)
+    have h3 := signalLInfNorm_nonneg w t₀ t₁; have h4 := signalLInfNorm_nonneg v t₀ t₁
+    positivity
 
-/-- **Local-domain Lipschitz corollary of Theorem 1** under `IsOutputLipschitzOn H f X_dom U_dom ℓ`.
--/
-theorem observer_iss_error_bound_of_isOutputLipschitzOn (hnx : 0 < nx)
+/-- **Local-domain Lipschitz corollary of Theorem 5.1** under
+`IsOutputLipschitzOn H f X_dom U_dom ℓ`. -/
+theorem observer_iss_error_bound_of_isOutputLipschitzOn
     {X_dom : Set (EuclideanSpace ℝ (Fin nx))}
     (hfeas : IsObserverSDPFeasible Ahat Ghat Chat H ℓ P Q R S K μ)
     (hlip : IsOutputLipschitzOn H f X_dom U_dom ℓ) :
@@ -1267,18 +1308,28 @@ theorem observer_iss_error_bound_of_isOutputLipschitzOn (hnx : 0 < nx)
           uBar yBar z xHat yHat t₀ t₁ →
         ‖x t₁ - xHat t₁‖ ≤ β ‖x t₀ - xHat t₀‖ (t₁ - t₀) +
           α₁ (signalLInfNorm w t₀ t₁) + α₂ (signalLInfNorm v t₀ t₁) := by
-  obtain ⟨C, c, c₁, c₂, hC, hc, hc₁, hc₂, hcore⟩ := observer_exp_iss_bound_core hnx hfeas
-  refine ⟨fun r s ↦ C * r * Real.exp (-c * s), fun r ↦ c₁ * r, fun r ↦ c₂ * r,
-    ODE.isClassKL_mul_exp (lt_of_lt_of_le zero_lt_one hC) hc, ODE.isClassKInf_mul_left hc₁,
-    ODE.isClassKInf_mul_left hc₂,
-    fun {t₀ t₁} uBar w v x z xHat yBar yHat ht₀₁ huBar hdom hv hw hunc hobs ↦ ?_⟩
-  rw [isOutputLipschitzOn_iff] at hlip
-  refine hcore ht₀₁ (fun t ht ↦ ?_) hv hw hunc hobs
-  obtain ⟨hx_dom, xq, hxq_dom, hq_eq⟩ := hdom t ht
-  rw [hq_eq]; exact hlip.2 (x t) hx_dom xq hxq_dom (uBar t) (huBar t ht)
+  by_cases hnx : 0 < nx
+  · obtain ⟨C, c, c₁, c₂, hC, hc, hc₁, hc₂, hcore⟩ := observer_exp_iss_bound_core hnx hfeas
+    refine ⟨fun r s ↦ C * r * Real.exp (-c * s), fun r ↦ c₁ * r, fun r ↦ c₂ * r,
+      ODE.isClassKL_mul_exp (lt_of_lt_of_le zero_lt_one hC) hc, ODE.isClassKInf_mul_left hc₁,
+      ODE.isClassKInf_mul_left hc₂,
+      fun {t₀ t₁} uBar w v x z xHat yBar yHat ht₀₁ huBar hdom hv hw hunc hobs ↦ ?_⟩
+    rw [isOutputLipschitzOn_iff] at hlip
+    refine hcore ht₀₁ (fun t ht ↦ ?_) hv hw hunc hobs
+    obtain ⟨hx_dom, xq, hxq_dom, hq_eq⟩ := hdom t ht
+    rw [hq_eq]; exact hlip.2 (x t) hx_dom xq hxq_dom (uBar t) (huBar t ht)
+  · obtain rfl := Nat.eq_zero_of_not_pos hnx
+    refine ⟨fun r s ↦ 1 * r * Real.exp (-1 * s), fun r ↦ 1 * r, fun r ↦ 1 * r,
+      ODE.isClassKL_mul_exp zero_lt_one zero_lt_one, ODE.isClassKInf_mul_left zero_lt_one,
+      ODE.isClassKInf_mul_left zero_lt_one,
+      fun {t₀ t₁} _ w v x _ xHat _ _ _ _ _ _ _ _ _ ↦ ?_⟩
+    rw [Subsingleton.elim (x t₁) (xHat t₁), sub_self, norm_zero]
+    have h1 := norm_nonneg (x t₀ - xHat t₀); have h2 := Real.exp_pos (-1 * (t₁ - t₀))
+    have h3 := signalLInfNorm_nonneg w t₀ t₁; have h4 := signalLInfNorm_nonneg v t₀ t₁
+    positivity
 
 /-- **Asymptotic convergence corollary (Section 5)** when `w = 0` and `v = 0` on `[t₀, ∞)`. -/
-theorem observer_asymptotic_convergence (hnx : 0 < nx)
+theorem observer_asymptotic_convergence
     (hfeas : IsObserverSDPFeasible Ahat Ghat Chat H ℓ P Q R S K μ)
     (hlip : IsGlobalFirstArgLipschitz f U_dom ℓ) :
     ∃ β : ℝ → ℝ → ℝ, ODE.IsClassKL β ∧
@@ -1291,34 +1342,50 @@ theorem observer_asymptotic_convergence (hnx : 0 < nx)
           uBar yBar z xHat yHat t₀ t) →
         (∀ t, t₀ ≤ t → ‖x t - xHat t‖ ≤ β ‖x t₀ - xHat t₀‖ (t - t₀)) ∧
           Tendsto (fun t ↦ x t - xHat t) atTop (𝓝 0) := by
-  obtain ⟨C, c, _c₁, _c₂, hC, hc, _, _, hcore⟩ := observer_exp_iss_bound_core hnx hfeas
-  let β : ℝ → ℝ → ℝ := fun r s ↦ C * r * Real.exp (-c * s)
-  have hβ : ODE.IsClassKL β := ODE.isClassKL_mul_exp (lt_of_lt_of_le zero_lt_one hC) hc
-  refine ⟨β, hβ, fun {t₀ uBar w v x z xHat yBar yHat} huBar hw hv hunc hobs ↦ ?_⟩
-  rw [isGlobalFirstArgLipschitz_iff] at hlip
-  have hdecay : ∀ t, t₀ ≤ t → ‖x t - xHat t‖ ≤ β ‖x t₀ - xHat t₀‖ (t - t₀) := fun t ht ↦ by
-    rcases ht.eq_or_lt with rfl | ht_lt
-    · dsimp only [β]; simp only [sub_self, mul_zero, Real.exp_zero, mul_one]
-      exact le_mul_of_one_le_left (norm_nonneg _) hC
-    · have hw0 : signalLInfNorm w t₀ t = 0 := le_antisymm
-        (signalLInfNorm_le_of_forall_mem_Icc le_rfl fun s hs ↦ by rw [hw s hs.1, norm_zero])
-        (signalLInfNorm_nonneg w t₀ t)
-      have hv0 : signalLInfNorm v t₀ t = 0 := le_antisymm
-        (signalLInfNorm_le_of_forall_mem_Icc le_rfl fun s hs ↦ by rw [hv s hs.1, norm_zero])
-        (signalLInfNorm_nonneg v t₀ t)
-      have hbound := hcore ht_lt (fun s hs ↦ hlip.2 _ _ _ (huBar s hs.1))
-        (continuousOn_const.congr fun s hs ↦ hv s hs.1)
-        (ContinuousOn.memLp_top_Icc (continuousOn_const.congr fun s hs ↦ hw s hs.1))
-        (hunc t ht_lt) (hobs t ht_lt)
-      rwa [hw0, hv0, mul_zero, mul_zero, add_zero, add_zero] at hbound
-  refine ⟨hdecay, squeeze_zero_norm'
-    (by filter_upwards [eventually_ge_atTop t₀] with t ht; exact hdecay t ht)
-    ((hβ.tendsto_right (norm_nonneg _)).comp
-      (tendsto_atTop_add_const_right atTop (-t₀) tendsto_id))⟩
+  by_cases hnx : 0 < nx
+  · obtain ⟨C, c, _c₁, _c₂, hC, hc, _, _, hcore⟩ := observer_exp_iss_bound_core hnx hfeas
+    let β : ℝ → ℝ → ℝ := fun r s ↦ C * r * Real.exp (-c * s)
+    have hβ : ODE.IsClassKL β := ODE.isClassKL_mul_exp (lt_of_lt_of_le zero_lt_one hC) hc
+    refine ⟨β, hβ, fun {t₀ uBar w v x z xHat yBar yHat} huBar hw hv hunc hobs ↦ ?_⟩
+    rw [isGlobalFirstArgLipschitz_iff] at hlip
+    have hdecay : ∀ t, t₀ ≤ t → ‖x t - xHat t‖ ≤ β ‖x t₀ - xHat t₀‖ (t - t₀) := fun t ht ↦ by
+      rcases ht.eq_or_lt with rfl | ht_lt
+      · dsimp only [β]; simp only [sub_self, mul_zero, Real.exp_zero, mul_one]
+        exact le_mul_of_one_le_left (norm_nonneg _) hC
+      · have hw0 : signalLInfNorm w t₀ t = 0 := le_antisymm
+          (signalLInfNorm_le_of_forall_mem_Icc le_rfl fun s hs ↦ by rw [hw s hs.1, norm_zero])
+          (signalLInfNorm_nonneg w t₀ t)
+        have hv0 : signalLInfNorm v t₀ t = 0 := le_antisymm
+          (signalLInfNorm_le_of_forall_mem_Icc le_rfl fun s hs ↦ by rw [hv s hs.1, norm_zero])
+          (signalLInfNorm_nonneg v t₀ t)
+        have hbound := hcore ht_lt (fun s hs ↦ hlip.2 _ _ _ (huBar s hs.1))
+          (continuousOn_const.congr fun s hs ↦ hv s hs.1)
+          (ContinuousOn.memLp_top_Icc (continuousOn_const.congr fun s hs ↦ hw s hs.1))
+          (hunc t ht_lt) (hobs t ht_lt)
+        rwa [hw0, hv0, mul_zero, mul_zero, add_zero, add_zero] at hbound
+    refine ⟨hdecay, squeeze_zero_norm'
+      (by filter_upwards [eventually_ge_atTop t₀] with t ht; exact hdecay t ht)
+      ((hβ.tendsto_right (norm_nonneg _)).comp
+        (tendsto_atTop_add_const_right atTop (-t₀) tendsto_id))⟩
+  · obtain rfl := Nat.eq_zero_of_not_pos hnx
+    refine ⟨fun r s ↦ 1 * r * Real.exp (-1 * s),
+      ODE.isClassKL_mul_exp zero_lt_one zero_lt_one,
+      fun {t₀} _ _ _ x _ xHat _ _ _ _ _ _ _ ↦ ⟨fun t _ ↦ ?_, ?_⟩⟩
+    · rw [Subsingleton.elim (x t) (xHat t), sub_self, norm_zero]
+      have h1 := norm_nonneg (x t₀ - xHat t₀); have h2 := Real.exp_pos (-1 * (t - t₀))
+      positivity
+    · have h0 : (fun t ↦ x t - xHat t) = fun _ ↦ 0 :=
+        funext fun t ↦ by rw [Subsingleton.elim (x t) (xHat t), sub_self]
+      rw [h0]; exact tendsto_const_nhds
 
 end Theorem1Statements
 
 end Theorem1
+
+attribute [nolint defsWithUnderscore]
+  IsUncertainTrajectoryOn inducedModelUncertainty inducedMeasurementNoise observerM observerN
+  observerQ IsObserverTrajectoryOn observerEta lmi1Mat lmi2Mat lmi3Mat observerJ observerL
+  IsObserverSDPFeasible
 
 end Papers.arxiv_2211_11258
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gora Adj, Jesús-Javier Chi-Domínguez,
    Víctor Mateu, Francisco Rodríguez-Henríquez, "Faulty isogenies: a new kind of leakage",
-   arXiv:2202.04896, https://arxiv.org/abs/2202.04896. Original paper copyright (c) 2022 the
+   arXiv:2202.04896v1, https://arxiv.org/abs/2202.04896. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,6 +29,7 @@ import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.MulByInt.KernelCard
 import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.PointHom.Kernel
 import TauCeti.AlgebraicGeometry.EllipticCurve.Isogeny.RelativeFrobenius.Supersingular
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Ring
 
 /-!
@@ -37,7 +38,7 @@ import Mathlib.Tactic.Ring
 This module formalizes Section 3.3 (`subsec:A6`) directly on genuine elliptic curves
 (`WeierstrassCurve.Affine`) and genuine isogenies (`TauCeti.Isogeny`,
 `WeierstrassCurve.Affine.veluIsogeny`, `TauCeti.Isogeny.dual`). Section 4 countermeasure analyses
-and explicit `veluIsogeny` constructions reside in `Papers.«arxiv-2202.04896».Countermeasures`.
+and explicit `veluIsogeny` constructions reside in `Papers.arxiv_2202_04896.Countermeasures`.
 
 Given an elliptic curve $E$ (in particular $E : y^2 = x^3 + 6x^2 + x$), a $3^{e_3}$-torsion
 basis $(P, Q)$ of $E[3^{e_3}]$, Bob's secret key $\mathrm{sk}_3$, and its known radix-3
@@ -58,7 +59,7 @@ prefix $\mathrm{sk} = \mathrm{sk}_3 \bmod 3^i$ (so $3^i \mid \mathrm{sk}_3 - \ma
    - Consequently, both $i$-th quotient curves (`K₁` and `K₂`) of Bob's $3$-isogeny chain coincide
      and are canonically isomorphic (via a unique `TauCeti.Isogeny.variableChangeIsogeny`) to $E$.
    - Pushing the remaining secret kernel through $\hat{\phi}$ recovers the $(i+1)$-th order-$3$
-     kernel point on $E$ as $P_3 + [s_i] Q_3$ for the first query (Equation (3) / `eq:instances3`)
+     kernel point on $E$ as $P_3 + [s_i] Q_3$ for the first query (Equation (9) / `eq:instances3`)
      and $P_3 + [s_i + 1] Q_3$ for the second query, where
      $P_3 = [3^{e_3 - 1 - i}](\hat{\phi}(P') + [\mathrm{sk}]\hat{\phi}(Q'))$ and
      $Q_3 = [3^{e_3 - 1}](-\hat{\phi}(T))$, and `(P_3, Q_3)` forms a genuine order-$3$ basis of
@@ -81,10 +82,10 @@ prefix $\mathrm{sk} = \mathrm{sk}_3 \bmod 3^i$ (so $3^i \mid \mathrm{sk}_3 - \ma
   $[3^{e_3 - i}]\phi(Q)$ has exact order $3^i$ and generates $\ker(\hat{\phi})$.
 * `backtrack_quotient_isomorphic_to_start`:
   **Lemma 2 (`main:lemma`)** — `K₁ = K₂`, the Vélu quotient of $E_i$ by `K₁` (and `K₂`) is
-  isomorphic over $F$ to $E$ via a unique `VariableChange F`, AND the Equation (3) pair
+  isomorphic over $F$ to $E$ via a unique `VariableChange F`, AND the Equation (9) pair
   `(P₃, Q₃)` on $E$ has exact order $3$ and is $\mathbb{Z}/3\mathbb{Z}$-linearly independent.
 * `step_kernel_eq_first`, `step_kernel_eq_second`, `step_kernel_two_eq_sub`:
-  **Equation (3) (`eq:instances3`)** — under $\hat{\phi} : E_i \to E$, the $(i+1)$-th order-$3$
+  **Equation (9) (`eq:instances3`)** — under $\hat{\phi} : E_i \to E$, the $(i+1)$-th order-$3$
   kernel point on $E$ equals $P_3 + [s_i] Q_3$ for the first forged key and $P_3 + [s_i + 1] Q_3$
   for the second forged key.
 
@@ -103,13 +104,14 @@ namespace Papers.arxiv_2202_04896
 
 open WeierstrassCurve WeierstrassCurve.Affine TauCeti TauCeti.Isogeny
 
-/-! ### Algebraic Backtracking Formulas & Equation (3) -/
+/-! ### Algebraic Backtracking Formulas & Equation (9) -/
 
 section BacktrackingAlgebra
 
 variable {G : Type*} [AddCommGroup G]
 
 /-- First forged public-key point `P' = φ(Q) + [sk] T` from Section 3.3 (`subsec:A6`). -/
+@[nolint defsWithUnderscore]
 def forgedPointP (φQ T : G) (sk : ℕ) : G :=
   φQ + sk • T
 
@@ -119,6 +121,7 @@ theorem forgedPointP_def (φQ T : G) (sk : ℕ) :
   rfl
 
 /-- Forged second basis point `Q' = -T` from Section 3.3 (`subsec:A6`). -/
+@[nolint defsWithUnderscore]
 def forgedPointQ (T : G) : G :=
   -T
 
@@ -128,6 +131,7 @@ theorem forgedPointQ_def (T : G) : forgedPointQ T = -T := by
 
 /-- Alternate forged public-key point `P'' = P' + [3^i] Q'` used when a second fault query
 is required (Section 3.3, item 2). -/
+@[nolint defsWithUnderscore]
 def forgedPointPAlt (φQ T : G) (sk i : ℕ) : G :=
   forgedPointP φQ T sk + (3 ^ i) • forgedPointQ T
 
@@ -183,7 +187,7 @@ theorem backtrack_kernel_eq_second {φQ T : G} {e₃ i sk q : ℕ}
   rw [h1]
   exact backtrack_kernel_eq_first hi hT
 
-/-- **Equation (3) (`eq:instances3`), first query**:
+/-- **Equation (9) (`eq:instances3`), first query**:
 for `i + 1 ≤ e_3`, `sk_3 = sk + s_i * 3^i + 3^{i+1} * r`, and any homomorphism `ψ : G →+ H`
 (in particular `ψ = φ̂` on points of `E_i → E`), if `[3^{e_3}] (ψ T) = 0`, then
 `[3^{e_3 - 1 - i}](ψ(P') + [sk_3] ψ(Q')) = P_3 + [s_i] Q_3`, where
@@ -212,7 +216,7 @@ theorem step_kernel_eq_first {H : Type*} [AddCommGroup H] (ψ : G →+ H)
   congr 1
   rw [← mul_nsmul', hexp1, mul_nsmul']
 
-/-- **Equation (3) (`eq:instances3`), second query**:
+/-- **Equation (9) (`eq:instances3`), second query**:
 under the same hypotheses, replacing `P'` by `P'' = P' + [3^i] Q'` shifts the trit from `s_i`
 to `s_i + 1`:
 `[3^{e_3 - 1 - i}](ψ(P'') + [sk_3] ψ(Q')) = P_3 + [s_i + 1] Q_3`. -/
@@ -236,7 +240,7 @@ theorem step_kernel_eq_second {H : Type*} [AddCommGroup H] (ψ : G →+ H)
   exact step_kernel_eq_first ψ hi hT
 
 /-- Since `[3] Q_3 = 0`, the `s_i = 2` kernel `P_3 + [2] Q_3` equals `P_3 - Q_3`, matching
-the three cases of Equation (3) (`eq:instances3`). -/
+the three cases of Equation (9) (`eq:instances3`). -/
 theorem step_kernel_two_eq_sub {P₃ Q₃ : G} (hQ3 : (3 : ℕ) • Q₃ = 0) :
     P₃ + (2 : ℕ) • Q₃ = P₃ - Q₃ := by
   have hneg : (2 : ℕ) • Q₃ = -Q₃ := by
@@ -659,7 +663,7 @@ independent from `[3^{e_3 - 1}] φ(Q)` (`[3^{e_3 - 1}] T ≠ ± [3^{e_3 - 1}] φ
    equal `φ.dual.ker`.
 2. Their Vélu quotient of `Eᵢ` is isomorphic over `F` to the starting curve `E` via a unique
    change of variables `C : VariableChange F`.
-3. The Equation (3) points on `E`:
+3. The Equation (9) points on `E`:
    `P₃ = [3^{e_3 - 1 - i}](φ̂(P') + [sk] φ̂(Q'))` and `Q₃ = [3^{e_3 - 1}] φ̂(Q')`
    satisfy `[3] P₃ = 0`, `[3] Q₃ = 0`, and `a • P₃ + b • Q₃ = 0 → a = 0 ∧ b = 0` (`a, b : Fin 3`),
    so `(P₃, Q₃)` is a genuine basis of `E[3]` ready for step `i + 1` (`Table1Recovery`). -/

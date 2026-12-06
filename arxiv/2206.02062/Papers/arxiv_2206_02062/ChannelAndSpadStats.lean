@@ -26,12 +26,11 @@ configurations) of *Performance Analysis of SPAD-Based Optical Wireless Communic
 
 ## Source correspondence
 
-`SPAD_OFDM.tex` (Section 2, lines 85–147, Eqs. (7)–(17),
-`\label{lama}`, `\label{lama2}`, `\label{alphaFSO}`, `\label{meanPQsingle}`, `\label{meanPQ}`,
-`\label{varPQ}`; Section 4, Table I, lines 408–443, `\label{table}`).
+`SPAD_OFDM.tex` (Section 2, lines 85–147, Eqs. (7)–(17);
+Section 4, Table I, lines 408–443).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -59,19 +58,21 @@ public theorem SpadReceiver.wellPosed_incidentPhotonRate_nonneg {rx : SpadReceiv
     0 ≤ incidentPhotonRate (signalCoeffCs rx.pde ζ rx.afterpulsingProb rx.crosstalkProb
       rx.photonEnergy) (noiseCoeffCn rx.dcr rx.bgPhotonRate rx.afterpulsingProb
       rx.crosstalkProb) p := by
+  rw [SpadReceiver.isWellPosed_def] at hrx
   rcases hrx with ⟨hpde0, _, hEph, hbg0, hbgRate, hdcr, hap0, _, hct0, _, _, _, _, _⟩
   rw [incidentPhotonRate_def, signalCoeffCs_def, noiseCoeffCn_def, hbgRate]
   positivity
 
 /-- FSO Gaussian-beam diffraction geometric loss $h_g = \mathrm{erf}\!\left(\frac{\sqrt{\pi}\omega}
 {2\sqrt{2}\theta L}\right)^2$ (Eq. (10)). -/
+@[nolint defsWithUnderscore]
 public def fsoGeometricLoss (ω θ L : ℝ) : ℝ :=
   (TauCeti.Real.erf (Real.sqrt Real.pi * ω / (2 * Real.sqrt 2 * θ * L))) ^ 2
 
 /-- Definitional formula for `fsoGeometricLoss`. -/
 public theorem fsoGeometricLoss_def (ω θ L : ℝ) :
     fsoGeometricLoss ω θ L =
-      (TauCeti.Real.erf (Real.sqrt Real.pi * ω / (2 * Real.sqrt 2 * θ * L))) ^ 2 := rfl
+      (TauCeti.Real.erf (Real.sqrt Real.pi * ω / (2 * Real.sqrt 2 * θ * L))) ^ 2 := by rfl
 
 /-- Nonnegativity of the FSO geometric loss factor. -/
 public theorem fsoGeometricLoss_nonneg (ω θ L : ℝ) : 0 ≤ fsoGeometricLoss ω θ L := sq_nonneg _
@@ -84,11 +85,12 @@ public theorem fsoGeometricLoss_lt_one (ω θ L : ℝ) : fsoGeometricLoss ω θ 
 
 /-- Total FSO channel loss $\zeta_{\mathrm{FSO}} = h_f h_g$ combining atmospheric turbulence fading
 $h_f$ and geometric diffraction loss $h_g$ (Eq. (10)). -/
+@[nolint defsWithUnderscore]
 public def fsoChannelLoss (hf ω θ L : ℝ) : ℝ := hf * fsoGeometricLoss ω θ L
 
 /-- Definitional formula for `fsoChannelLoss`. -/
 public theorem fsoChannelLoss_def (hf ω θ L : ℝ) :
-    fsoChannelLoss hf ω θ L = hf * fsoGeometricLoss ω θ L := rfl
+    fsoChannelLoss hf ω θ L = hf * fsoGeometricLoss ω θ L := by rfl
 
 /-- Nonnegativity of `gammaGammaPDF` on $(0, \infty)$ for $\varrho, \beta > 0$ (1-to-1 recall). -/
 public theorem gammaGammaPDF_nonneg {ρ β x : ℝ} (hρ : 0 < ρ) (hβ : 0 < β) (hx : 0 < x) :
@@ -126,30 +128,34 @@ public theorem integral_Ioi_fsoChannelLoss_mul_gammaGammaPDF
   rw [hfun, integral_const_mul, integral_Ioi_id_mul_gammaGammaPDF hρ hβ, mul_one]
 
 /-- Optical wavenumber $k_{\mathrm{w}} = 2\pi / \lambda_{\mathrm{op}}$ (Eq. (12)). -/
+@[nolint defsWithUnderscore]
 public def fsoWavenumber (lamOp : ℝ) : ℝ := 2 * Real.pi / lamOp
 
 /-- Definitional formula for `fsoWavenumber`. -/
-public theorem fsoWavenumber_def (lamOp : ℝ) : fsoWavenumber lamOp = 2 * Real.pi / lamOp := rfl
+public theorem fsoWavenumber_def (lamOp : ℝ) : fsoWavenumber lamOp = 2 * Real.pi / lamOp := by rfl
 
 /-- Spherical-wave Rytov variance $\chi^2 = 0.5 C_n^2 k_{\mathrm{w}}^{7/6} L^{11/6}$
 (Eq. (12)). -/
+@[nolint defsWithUnderscore]
 public def fsoRytovVariance (Cn2 kw L : ℝ) : ℝ :=
   (0.5 : ℝ) * Cn2 * kw ^ ((7 : ℝ) / 6) * L ^ ((11 : ℝ) / 6)
 
 /-- Definitional formula for `fsoRytovVariance`. -/
 public theorem fsoRytovVariance_def (Cn2 kw L : ℝ) :
-    fsoRytovVariance Cn2 kw L = (0.5 : ℝ) * Cn2 * kw ^ ((7 : ℝ) / 6) * L ^ ((11 : ℝ) / 6) := rfl
+    fsoRytovVariance Cn2 kw L = (0.5 : ℝ) * Cn2 * kw ^ ((7 : ℝ) / 6) * L ^ ((11 : ℝ) / 6) := by rfl
 
 /-- Normalized receiver aperture parameter $\xi^2 = k_{\mathrm{w}} \omega^2 / (4 L)$
 (Eq. (12)). -/
+@[nolint defsWithUnderscore]
 public def fsoApertureParam (kw ω L : ℝ) : ℝ := kw * ω ^ 2 / (4 * L)
 
 /-- Definitional formula for `fsoApertureParam`. -/
-public theorem fsoApertureParam_def (kw ω L : ℝ) : fsoApertureParam kw ω L = kw * ω ^ 2 / (4 * L) :=
-  rfl
+public theorem fsoApertureParam_def (kw ω L : ℝ) :
+    fsoApertureParam kw ω L = kw * ω ^ 2 / (4 * L) := by rfl
 
 /-- Large-scale turbulence parameter $\varrho$ of the aperture-averaged Gamma–Gamma model
 (Eq. (12)). -/
+@[nolint defsWithUnderscore]
 public def fsoAlpha (chiSq xiSq : ℝ) : ℝ :=
   (Real.exp ((0.49 : ℝ) * chiSq /
     (1 + (0.18 : ℝ) * xiSq + (0.56 : ℝ) * chiSq ^ ((6 : ℝ) / 5)) ^ ((7 : ℝ) / 6)) - 1)⁻¹
@@ -157,7 +163,7 @@ public def fsoAlpha (chiSq xiSq : ℝ) : ℝ :=
 /-- Definitional formula for `fsoAlpha`. -/
 public theorem fsoAlpha_def (chiSq xiSq : ℝ) :
     fsoAlpha chiSq xiSq = (Real.exp ((0.49 : ℝ) * chiSq /
-      (1 + (0.18 : ℝ) * xiSq + (0.56 : ℝ) * chiSq ^ ((6 : ℝ) / 5)) ^ ((7 : ℝ) / 6)) - 1)⁻¹ := rfl
+      (1 + (0.18 : ℝ) * xiSq + (0.56 : ℝ) * chiSq ^ ((6 : ℝ) / 5)) ^ ((7 : ℝ) / 6)) - 1)⁻¹ := by rfl
 
 /-- Positivity of `fsoAlpha` for positive Rytov variance $\chi^2 > 0$ and nonnegative aperture
 parameter $\xi^2 \ge 0$. -/
@@ -167,6 +173,7 @@ public theorem fsoAlpha_pos {chiSq xiSq : ℝ} (hchi : 0 < chiSq) (hxi : 0 ≤ x
 
 /-- Small-scale turbulence parameter $\beta$ of the aperture-averaged Gamma–Gamma model
 (Eq. (12)). -/
+@[nolint defsWithUnderscore]
 public def fsoBeta (chiSq xiSq : ℝ) : ℝ :=
   (Real.exp ((0.51 : ℝ) * chiSq * (1 + (0.69 : ℝ) * chiSq ^ ((6 : ℝ) / 5)) ^ (-(5 : ℝ) / 6) /
     (1 + (0.9 : ℝ) * xiSq + (0.62 : ℝ) * xiSq * chiSq ^ ((6 : ℝ) / 5)) ^ ((5 : ℝ) / 6)) - 1)⁻¹
@@ -176,7 +183,7 @@ public theorem fsoBeta_def (chiSq xiSq : ℝ) :
     fsoBeta chiSq xiSq = (Real.exp ((0.51 : ℝ) * chiSq *
       (1 + (0.69 : ℝ) * chiSq ^ ((6 : ℝ) / 5)) ^ (-(5 : ℝ) / 6) /
       (1 + (0.9 : ℝ) * xiSq + (0.62 : ℝ) * xiSq * chiSq ^ ((6 : ℝ) / 5)) ^ ((5 : ℝ) / 6)) - 1)⁻¹ :=
-  rfl
+  by rfl
 
 /-- Positivity of `fsoBeta` for positive Rytov variance $\chi^2 > 0$ and nonnegative aperture
 parameter $\xi^2 \ge 0$. -/
@@ -195,12 +202,13 @@ public theorem isProbabilityMeasure_gammaGammaMeasure_fso {chiSq xiSq : ℝ}
 
 /-- Line-of-sight VLC optical channel loss $\zeta_{\mathrm{VLC}} = \frac{A_{\mathrm{d}}}{L^2}
 R_o(\upsilon_{\mathrm{t}}) G(\upsilon_{\mathrm{r}}) \cos(\upsilon_{\mathrm{r}})$ (Eq. (13)). -/
+@[nolint defsWithUnderscore]
 public def vlcChannelLoss (Ad L Ro vr Gvr : ℝ) : ℝ :=
   Ad / L ^ 2 * Ro * Gvr * Real.cos vr
 
 /-- Definitional formula for `vlcChannelLoss`. -/
 public theorem vlcChannelLoss_def (Ad L Ro vr Gvr : ℝ) :
-    vlcChannelLoss Ad L Ro vr Gvr = Ad / L ^ 2 * Ro * Gvr * Real.cos vr := rfl
+    vlcChannelLoss Ad L Ro vr Gvr = Ad / L ^ 2 * Ro * Gvr * Real.cos vr := by rfl
 
 /-- Nonnegativity of `vlcChannelLoss` for nonnegative physical parameters within a hemisphere field
 of view $|\upsilon_{\mathrm{r}}| \le \pi / 2$. -/
@@ -287,7 +295,8 @@ private lemma hasDerivAt_pqArraySpadMean (lam Ts τd : ℝ) (Na : ℕ) :
     HasDerivAt (fun x ↦ pqArraySpadMean x Ts τd Na)
       (Ts * (1 - lam * τd / Na) * Real.exp (-(lam * τd / Na))) lam := by
   have hfun : (fun x ↦ pqArraySpadMean x Ts τd Na) =
-      fun x ↦ (x * Ts) * Real.exp (-(x * τd / Na)) := rfl
+      fun x ↦ (x * Ts) * Real.exp (-(x * τd / Na)) := by
+    ext x; rw [pqArraySpadMean_def]
   rw [hfun]
   have hlin : HasDerivAt (fun x : ℝ ↦ x * Ts) Ts lam := by
     simpa using (hasDerivAt_id lam).mul_const Ts
@@ -304,7 +313,8 @@ public theorem pqArraySpadMean_strictMonoOn_low {Ts τd : ℝ} (hTs : 0 < Ts) (h
   rw [Set.Ici_inter_Iic]
   have hcont : Continuous (fun lam ↦ pqArraySpadMean lam Ts τd Na) := by
     rw [show (fun lam ↦ pqArraySpadMean lam Ts τd Na) =
-        fun lam ↦ lam * Ts * Real.exp (-(lam * τd / Na)) from rfl]; fun_prop
+        fun lam ↦ lam * Ts * Real.exp (-(lam * τd / Na)) by
+      ext lam; rw [pqArraySpadMean_def]]; fun_prop
   refine strictMonoOn_of_deriv_pos (convex_Icc 0 ((Na : ℝ) / τd)) hcont.continuousOn fun x hx ↦ ?_
   rw [interior_Icc, Set.mem_Ioo] at hx; rw [(hasDerivAt_pqArraySpadMean x Ts τd Na).deriv]
   have hNaR : (0 : ℝ) < Na := Nat.cast_pos.mpr hNa
@@ -318,7 +328,8 @@ public theorem pqArraySpadMean_strictAntiOn_high {Ts τd : ℝ} (hTs : 0 < Ts) (
     StrictAntiOn (fun lam ↦ pqArraySpadMean lam Ts τd Na) (Set.Ici ((Na : ℝ) / τd)) := by
   have hcont : Continuous (fun lam ↦ pqArraySpadMean lam Ts τd Na) := by
     rw [show (fun lam ↦ pqArraySpadMean lam Ts τd Na) =
-        fun lam ↦ lam * Ts * Real.exp (-(lam * τd / Na)) from rfl]; fun_prop
+        fun lam ↦ lam * Ts * Real.exp (-(lam * τd / Na)) by
+      ext lam; rw [pqArraySpadMean_def]]; fun_prop
   have hmono : StrictMonoOn (fun lam ↦ -pqArraySpadMean lam Ts τd Na)
       (Set.Ici ((Na : ℝ) / τd)) := by
     refine strictMonoOn_of_deriv_pos (convex_Ici ((Na : ℝ) / τd)) hcont.neg.continuousOn
@@ -377,6 +388,32 @@ public theorem pqArraySpadVar_nonneg {lam Ts τd : ℝ} (hlam : 0 ≤ lam) (hτ0
     rw [pqArraySpadVar_def, hexp2]; dsimp [u]; ring]
   positivity
 
+/-- Strict positivity of the PQ-SPAD array photon-count variance for positive photon rate
+$\lambda_{\mathrm{a}} > 0$ in the operating regime $0 \le \tau_{\mathrm{d}} \le T_{\mathrm{s}}$. -/
+public theorem pqArraySpadVar_pos {lam Ts τd : ℝ} (hlam : 0 < lam) (hτ0 : 0 ≤ τd)
+    (hτTs : τd ≤ Ts) (hTs : 0 < Ts) {Na : ℕ} (hNa : 0 < Na) :
+    0 < pqArraySpadVar lam Ts τd Na := by
+  let u := lam * τd / Na
+  have hu_nn : 0 ≤ u := by positivity
+  have hu_le : u ≤ Real.exp (u - 1) := by linarith [Real.add_one_le_exp (u - 1)]
+  have hmul_le : u * Real.exp (-u) ≤ Real.exp (-1) :=
+    (mul_le_mul_of_nonneg_right hu_le (Real.exp_pos _).le).trans_eq
+      (by rw [← Real.exp_add]; congr 1; ring)
+  have h2_div_e : 2 * Real.exp (-1) < 1 := by
+    rw [Real.exp_neg, ← div_eq_mul_inv, div_lt_one (Real.exp_pos 1)]
+    linarith [Real.exp_one_gt_d9]
+  have h2_le : 2 - τd / Ts ≤ 2 := by linarith [div_nonneg hτ0 hTs.le]
+  have h2_nn : 0 ≤ 2 - τd / Ts := by linarith [(div_le_one hTs).mpr hτTs]
+  have hfactor : u * Real.exp (-u) * (2 - τd / Ts) ≤ 2 * Real.exp (-1) :=
+    (mul_le_mul hmul_le h2_le h2_nn (Real.exp_pos (-1)).le).trans_eq (by ring)
+  have hbracket : 0 < 1 - u * Real.exp (-u) * (2 - τd / Ts) := by linarith
+  have hexp2 : Real.exp (-(2 * lam * τd / Na)) = Real.exp (-u) * Real.exp (-u) := by
+    rw [← Real.exp_add]; congr 1; dsimp [u]; ring
+  rw [show pqArraySpadVar lam Ts τd Na =
+      lam * Ts * Real.exp (-u) * (1 - u * Real.exp (-u) * (2 - τd / Ts)) by
+    rw [pqArraySpadVar_def, hexp2]; dsimp [u]; ring]
+  positivity
+
 /-- Strict sub-Poisson property of the PQ-SPAD array: for $\lambda_{\mathrm{a}} > 0$ and
 $0 < \tau_{\mathrm{d}} \le T_{\mathrm{s}}$, the detected photon-count variance is strictly
 smaller than the mean. -/
@@ -403,6 +440,7 @@ section Benchmarks
 
 /-- Benchmark DCO-OFDM optical transmitter configuration with symmetric clipping at $\pm 3$,
 peak optical power $10\,\mathrm{mW}$, and $1024$ subcarriers (Table I). -/
+@[nolint defsWithUnderscore]
 public def benchmarkTransmitter : DcoOfdmTransmitter where
   pMin := 0
   pMax := 0.01
@@ -411,7 +449,7 @@ public def benchmarkTransmitter : DcoOfdmTransmitter where
   fftSize := 1024
 
 /-- Definitional expansion of `benchmarkTransmitter`. -/
-public theorem benchmarkTransmitter_def : benchmarkTransmitter = ⟨0, 0.01, -3, 3, 1024⟩ := rfl
+public theorem benchmarkTransmitter_def : benchmarkTransmitter = ⟨0, 0.01, -3, 3, 1024⟩ := by rfl
 
 /-- `benchmarkTransmitter` satisfies all physical well-posedness requirements. -/
 public theorem benchmarkTransmitter_isWellPosed : benchmarkTransmitter.IsWellPosed := by
@@ -426,13 +464,24 @@ public theorem benchmarkTransmitter_avgTxOpticalPower :
   have hsymm := avgTxOpticalPower_symm 0 0.01 (κ := 3) (by norm_num)
   rw [benchmarkTransmitter_def]; dsimp only; rw [hsymm]; norm_num
 
+/-- Exact SI 2019 photon energy $E_{\mathrm{ph}} = h c / \lambda_{\mathrm{op}}$ for Table I
+optical wavelength $\lambda_{\mathrm{op}} = 450\,\mathrm{nm}$
+($h = 6.62607015 \times 10^{-34}\,\mathrm{J\cdot s}$, $c = 299\,792\,458\,\mathrm{m/s}$). -/
+@[nolint defsWithUnderscore]
+public def benchmarkPhotonEnergy : ℝ := 6.62607015e-34 * 299792458 / 450e-9
+
+/-- Definitional formula for `benchmarkPhotonEnergy`. -/
+public theorem benchmarkPhotonEnergy_def :
+    benchmarkPhotonEnergy = 6.62607015e-34 * 299792458 / 450e-9 := by rfl
+
 /-- Benchmark PQ-SPAD array receiver configuration with $8192$ pixels, $0.35$ PDE, $10\,\mathrm{ns}$
 dead time, and $20\,\mathrm{ns}$ OFDM sample duration (Table I). -/
+@[nolint defsWithUnderscore]
 public def benchmarkSpadReceiver : SpadReceiver where
   pde := 0.35
-  photonEnergy := 4.414e-19
+  photonEnergy := benchmarkPhotonEnergy
   bgPower := 1e-8
-  bgPhotonRate := 0.35 * 1e-8 / 4.414e-19
+  bgPhotonRate := 0.35 * 1e-8 / benchmarkPhotonEnergy
   dcr := 5e5
   afterpulsingProb := 0.0075
   crosstalkProb := 0.025
@@ -443,12 +492,12 @@ public def benchmarkSpadReceiver : SpadReceiver where
 /-- Definitional expansion of `benchmarkSpadReceiver`. -/
 public theorem benchmarkSpadReceiver_def :
     benchmarkSpadReceiver =
-      ⟨0.35, 4.414e-19, 1e-8, 0.35 * 1e-8 / 4.414e-19, 5e5, 0.0075, 0.025, 2e-8, 1e-8, 8192⟩ :=
-  rfl
+      ⟨0.35, benchmarkPhotonEnergy, 1e-8, 0.35 * 1e-8 / benchmarkPhotonEnergy, 5e5, 0.0075, 0.025,
+        2e-8, 1e-8, 8192⟩ := by rfl
 
 /-- `benchmarkSpadReceiver` satisfies all physical well-posedness and consistency constraints. -/
 public theorem benchmarkSpadReceiver_isWellPosed : benchmarkSpadReceiver.IsWellPosed := by
-  rw [SpadReceiver.isWellPosed_def, benchmarkSpadReceiver_def]
+  rw [SpadReceiver.isWellPosed_def, benchmarkSpadReceiver_def, benchmarkPhotonEnergy_def]
   dsimp only
   refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, rfl, by norm_num, by norm_num,
     by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩

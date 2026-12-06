@@ -65,22 +65,22 @@ Flory–Huggins logarithmic potential with $0 < \beta < 1$).
 ## Source correspondence
 
 * `sESAV_MBP_rev1.tex`:
-  *  (lines 558–565): `SatisfiesInitMeshApprox`, `initMeshThreshold`,
+  * Eq. (3.1) (lines 558–565): `SatisfiesInitMeshApprox`, `initMeshThreshold`,
     `exists_initMeshApprox_bound`, `initMeshThreshold_pos_of_contDiffAt_Icc`,
     `satisfiesInitMeshApprox_of_meshStep_le`.
-  * , ,  (lines 590–608, 658–662):
+  * Section 3 (lines 590–608, 658–662):
     `savWeight`, `savModifiedEnergy`, `IsSemidiscreteSAVSolution`,
     `IsSemidiscreteSAVSolution.s_eq_discretePotentialEnergy`,
     `IsSemidiscreteSAVSolution.savWeight_eq_one`,
     `IsSemidiscreteSAVSolution.savModifiedEnergy_antitoneOn`.
-  * ,  (lines 618–654): `IsSESAV1Step`,
+  * Section 3.1 (lines 618–654): `IsSESAV1Step`,
     `isSESAV1Step_iff_var`, `existsUnique_sESAV1Step`, `IsSESAV1Rollout`,
     `existsUnique_isSESAV1Rollout`, `isSESAV1Step_zero_iff_esav1`.
-  * ,  (lines 666–715):
+  * Theorem 3.1 and Corollary 1 (lines 666–715):
     `savModifiedEnergy_sub_of_isSESAV1Step`, `savModifiedEnergy_le_of_isSESAV1Step`,
     `savModifiedEnergy_antitone_of_isSESAV1Rollout`,
     `s_le_discreteAllenCahnEnergy_of_isSESAV1Rollout`.
-  * ,  (lines 717–760):
+  * Theorem 3.2 and Remark 1 (lines 717–760):
     `norm_uNext_le_of_isSESAV1Step_of_inv_dt_cond`,
     `norm_le_of_isSESAV1Rollout_of_inv_dt_cond`, `norm_le_of_isSESAV1Rollout_zero_stab`,
     `norm_uNext_le_of_isSESAV1Step`, `norm_le_of_isSESAV1Rollout`.
@@ -90,7 +90,7 @@ Flory–Huggins logarithmic potential with $0 < \beta < 1$).
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Matrix.Norms.Operator
 
@@ -103,6 +103,7 @@ section InitMeshApprox
 /-- Spatial mesh-approximation condition on the nodal restriction $I_h u_{\mathrm{init}}$:
 $E_h(I_h u_{\mathrm{init}}) \le E(u_{\mathrm{init}}) + 1$ and
 $\|\Delta_h (I_h u_{\mathrm{init}})\| \le \|\Delta u_{\mathrm{init}}\|_{L^2(\Omega)} + 1$. -/
+@[expose]
 def SatisfiesInitMeshApprox (L ε : ℝ) (M : ℕ) [NeZero M]
     (F : ℝ → ℝ) (uInit : ℝ × ℝ → ℝ) : Prop :=
   discreteAllenCahnEnergy L M ε F (gridRestrict L M uInit) ≤ allenCahnEnergy L ε F uInit + 1 ∧
@@ -121,6 +122,7 @@ theorem satisfiesInitMeshApprox_def (L ε : ℝ) (M : ℕ) [NeZero M]
 $h_0 = \frac{1}{2} \sup \{\delta \in [0, L] \mid \forall M \neq 0,\,
 \mathrm{meshStep}(L, M) \le \delta \Rightarrow
 \mathrm{SatisfiesInitMeshApprox}(L, \varepsilon, M, F, u_{\mathrm{init}})\}$. -/
+@[expose]
 noncomputable def initMeshThreshold (L ε : ℝ) (F : ℝ → ℝ) (uInit : ℝ × ℝ → ℝ) : ℝ :=
   (1 / 2) * sSup {δ ∈ Set.Icc 0 L | ∀ (M : ℕ) [NeZero M],
     meshStep L M ≤ δ → SatisfiesInitMeshApprox L ε M F uInit}
@@ -392,6 +394,7 @@ end InitMeshApprox
 section SAVWeightAndSemidiscrete
 
 /-- Exponential scalar auxiliary variable weight $g(v, s) = \exp(s) / \exp(E_{1h}(v)) > 0$. -/
+@[expose]
 noncomputable def savWeight (L : ℝ) (M : ℕ) [NeZero M]
     (F : ℝ → ℝ) (v : ZMod M × ZMod M → ℝ) (s : ℝ) : ℝ :=
   Real.exp s / Real.exp (discretePotentialEnergy L M F v)
@@ -417,6 +420,7 @@ theorem savWeight_eq_exp_sub (L : ℝ) (M : ℕ) [NeZero M]
 
 /-- Discrete modified energy $\widehat{E}_h(v, s) = \frac{\varepsilon^2}{2} \|\nabla_h v\|^2 + s$.
 -/
+@[expose]
 noncomputable def savModifiedEnergy (L : ℝ) (M : ℕ) [NeZero M]
     (ε : ℝ) (v : ZMod M × ZMod M → ℝ) (s : ℝ) : ℝ :=
   (ε ^ 2 / 2) * (discreteVecL2Norm L M (discreteGrad L M v)) ^ 2 + s
@@ -680,6 +684,7 @@ theorem isSESAV1Step_iff_var {L ε κ τ : ℝ} {M : ℕ} [NeZero M] {F f : ℝ 
 
 /-- Canonical closed-form single step $(u^{n+1}, s^{n+1})$ of the `sESAV1` scheme obtained by
 inverting $(\tau^{-1} + \kappa g) I - \varepsilon^2 \Delta_h$. -/
+@[expose]
 noncomputable def sESAV1Step (L ε κ τ : ℝ) (M : ℕ) [NeZero M] (F f : ℝ → ℝ)
     (uCurr : ZMod M × ZMod M → ℝ) (sCurr : ℝ) : (ZMod M × ZMod M → ℝ) × ℝ :=
   let g := savWeight L M F uCurr sCurr
@@ -770,6 +775,7 @@ structure IsSESAV1Rollout (L ε κ τ : ℝ) (M : ℕ) [NeZero M] (F f : ℝ →
 
 /-- Canonical `sESAV1` rollout sequence $(u^n, s^n)$ defined recursively from `u0` via
 `sESAV1Step`. -/
+@[expose]
 noncomputable def sESAV1Seq (L ε κ τ : ℝ) (M : ℕ) [NeZero M] (F f : ℝ → ℝ)
     (u0 : ZMod M × ZMod M → ℝ) : ℕ → (ZMod M × ZMod M → ℝ) × ℝ
   | 0 => (u0, discretePotentialEnergy L M F u0)

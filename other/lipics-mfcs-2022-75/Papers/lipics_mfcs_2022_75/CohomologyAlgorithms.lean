@@ -1076,4 +1076,6 @@ theorem CohomKWLEquiv.to_cohomKConsistent (h : CohomKWLEquiv L k A B) :
 
 end CohomWL
 
+attribute [nolint defsWithUnderscore] compLocalHomSubpresheaf
+
 end Papers.lipics_mfcs_2022_75

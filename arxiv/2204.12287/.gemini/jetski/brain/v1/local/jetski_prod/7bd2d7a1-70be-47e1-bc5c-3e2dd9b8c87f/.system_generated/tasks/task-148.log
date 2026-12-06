@@ -1,0 +1,21 @@
+On branch master
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   Papers/arxiv_2204_12287/BeattyProgression.lean
+	modified:   Papers/arxiv_2204_12287/BeattyVonMangoldt.lean
+	modified:   Papers/arxiv_2204_12287/WellDistributedUniv.lean
+	modified:   README.md
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.gemini/
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Build completed successfully (10180 jobs).
+✔ [2/5] Built Axioms (2.3s)
+✔ [4/5] Built Axioms:c.o (1.7s)
+✔ [5/5] Built axioms:exe (1.5s)
+duplicate-declarations: checked 12 local modules and 7493 dependency modules; no duplicate declarations.
+axioms: audited 679 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","Int.maynard_dense_clusters"]

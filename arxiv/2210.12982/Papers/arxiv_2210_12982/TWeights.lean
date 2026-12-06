@@ -56,7 +56,7 @@ Markoff equation and T-Singularities* (`arXiv:2210.12982v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_12982
 
@@ -117,6 +117,7 @@ end RegularMarkoffTriple
 theorem affine_transform (T : RegularMarkoffTriple) :
     T.wE = 3 * T.rE - T.e ∧ T.wG = 3 * T.rG - T.g ∧ T.wF = 3 * T.rF - T.f := by
   have hb := T.weight_bounds
+  rw [RegularMarkoffTriple.rE_def, RegularMarkoffTriple.rG_def, RegularMarkoffTriple.rF_def] at hb
   have mkW : ∀ {a b m r : ℤ}, 0 < m → IsCoprime a m → a * r ≡ b [ZMOD m] →
       m < 3 * r → r < m - r → modInvMul a (3 * b) m = 3 * r - m :=
     fun {a b m r} hm hc hmod h1 h2 ↦ by
@@ -124,13 +125,16 @@ theorem affine_transform (T : RegularMarkoffTriple) :
       refine (eq_modInvMul_of_modEq hm hc (by omega) (by omega) (Int.modEq_iff_dvd.mpr ?_)).symm
       rw [show 3 * b - a * (3 * r - m) = 3 * (b - a * r) + m * a by ring]
       exact dvd_add (dvd_mul_of_dvd_right hmd 3) ⟨a, rfl⟩
-  refine ⟨?_, mkW T.g_pos T.isCoprime_eg (modInvMul_modEq T.g_pos T.isCoprime_eg)
-    hb.2.2.2.2.1 hb.2.1, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
   · rw [RegularMarkoffTriple.wE]
     split_ifs with h1
     · rw [RegularMarkoffTriple.rE_of_e_eq_one h1, h1]; ring
-    · exact mkW T.e_pos T.isCoprime_ef.symm (modInvMul_modEq T.e_pos T.isCoprime_ef.symm)
+    · rw [RegularMarkoffTriple.rE_def]
+      exact mkW T.e_pos T.isCoprime_ef.symm (modInvMul_modEq T.e_pos T.isCoprime_ef.symm)
         (hb.2.2.2.1.resolve_left h1) hb.1
+  · rw [RegularMarkoffTriple.rG_def]
+    exact mkW T.g_pos T.isCoprime_eg (modInvMul_modEq T.g_pos T.isCoprime_eg)
+      hb.2.2.2.2.1 hb.2.1
   · rcases eq_or_lt_of_le T.two_le_f with hf2 | hf2
     · have hf2' : T.f = 2 := hf2.symm
       have hr1 : T.rF = 1 := by have := T.rF_pos; have := T.rF_lt; omega
@@ -144,7 +148,8 @@ theorem affine_transform (T : RegularMarkoffTriple) :
       change modInvMul T.g (3 * T.e) T.f = 3 * T.rF - T.f
       exact (eq_modInvMul_of_modEq T.f_pos T.isCoprime_gf (by omega) (by omega) <| by
         rw [hf2', hr1]; exact Int.modEq_iff_dvd.mpr ⟨(3 * T.e - T.g) / 2, by omega⟩).symm
-    · exact mkW T.f_pos T.isCoprime_gf (modInvMul_modEq T.f_pos T.isCoprime_gf)
+    · rw [RegularMarkoffTriple.rF_def]
+      exact mkW T.f_pos T.isCoprime_gf (modInvMul_modEq T.f_pos T.isCoprime_gf)
         hb.2.2.2.2.2 (hb.2.2.1 hf2)
 
 /-- Linear expression `v_x = 9 s_x - 6 r_x + x` for T-coweights of a `RegularMarkoffTriple`. -/

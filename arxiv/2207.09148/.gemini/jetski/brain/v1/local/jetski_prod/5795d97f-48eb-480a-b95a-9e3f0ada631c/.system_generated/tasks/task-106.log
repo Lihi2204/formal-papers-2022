@@ -1,0 +1,15 @@
+✔ [6970/6980] Built Papers.arxiv_2207_09148.SasakiExamples (5.8s)
+✔ [6972/6980] Built Papers.arxiv_2207_09148.DaceyLattice (8.2s)
+✔ [6974/6980] Built Papers.arxiv_2207_09148.SasakiProjections (2.5s)
+✔ [6976/6980] Built Papers.arxiv_2207_09148.SasakiLattice (2.9s)
+✖ [6978/6980] Building Papers.arxiv_2207_09148.ClassicalHilbert (2.8s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2207_09148/ClassicalHilbert.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2207_09148/ClassicalHilbert.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2207_09148/ClassicalHilbert.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2207_09148/ClassicalHilbert.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2207_09148/ClassicalHilbert.setup.json --json
+error: Papers/arxiv_2207_09148/ClassicalHilbert.lean:177:26: Unknown identifier `IsVeryProperStar`
+
+Note: It is not possible to treat `IsVeryProperStar` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+error: Papers/arxiv_2207_09148/ClassicalHilbert.lean:186:27: Unknown identifier `IsVeryProperStar`
+
+Note: It is not possible to treat `IsVeryProperStar` as an implicitly bound variable here because the `autoImplicit` option is set to `false`.
+Some required targets logged failures:
+- Papers.arxiv_2207_09148.ClassicalHilbert
+error: build failed

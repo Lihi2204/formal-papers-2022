@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Geoffrey McGregor, Andy T. S. Wan,
    "Improving sampling efficacy on high dimensional distributions with thin high density regions
-   using Conservative Hamiltonian Monte Carlo", arXiv:2206.06901,
+   using Conservative Hamiltonian Monte Carlo", arXiv:2206.06901v2,
    https://arxiv.org/abs/2206.06901, DOI: https://doi.org/10.1093/pnasnexus/pgag178. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,22 +25,21 @@ Culminating integration of the symmetrized Discrete Multiplier Method (DMM) sche
 (`Papers.arxiv_2206_06901.CompressibleStationarity`) for `arXiv:2206.06901v2` (`CHMC-main.tex`
 and `SI Appendix`):
 
-1. **Exact Jacobian determinant and smoothness of `dmmMap` (`\label{JacLem}`, `\eqref{Jac}`)**:
+1. **Exact Jacobian determinant and smoothness of `dmmMap` (`SI.pdf`, Section I, Lemma 6)**:
    `det_mul_det_fderiv_dmmMap`, `det_fderiv_dmmMap`, and `contDiff_dmmMap`.
-2. **Second-order expansion in $\tau$ (`\eqref{JacExp}`) and source erratum counterexample**:
+2. **Second-order expansion in $\tau$ (`SI.pdf`, Section I, Lemma 6, p. 8) and sign note**:
    `isBigO_det_fderiv_dmmMap` proves the repaired $O(\tau^6)$ expansion with
    $\mathrm{Tr}((M^{-1} D_{\boldsymbol{Q}}\boldsymbol{F})^2 -
    (M^{-1} D_{\boldsymbol{q}}\boldsymbol{F})^2)$, while `not_jacExp_paper_sign` disproves the
-   opposite sign printed in `main.tex` lines 245 and 1026 on the $d = 1$ quartic benchmark.
-3. **Multi-step DMM stationarity and acceptance bounds (`\label{cor: CHMCStat}`,
-   `\label{sec:prac cons}`)**:
+   opposite sign on the $d = 1$ quartic benchmark.
+3. **Multi-step DMM stationarity and acceptance bounds (`CHMC-main.tex`, Corollary 1)**:
    `det_fderiv_iterate`, `ae_abs_chmcPushforwardDensity_iterate_dmmMap_sub_le`,
    `eventually_ae_abs_chmcPushforwardDensity_iterate_dmmMap_sub_le`,
    `invariant_chmcTransitionKernel_iterate_dmmMap_of_eq_det`,
    `le_chmcAcceptRate_of_energy_tol`, `le_chmcAcceptRate_gradientFree`, and
    `chmcAcceptRate_gradientFree_dmmMap_eq_one`.
-4. **Non-vacuous quartic generalized Gaussian instantiation (`\label{sec:numerics}`,
-   `\eqref{eq:CHMCQuad}`)**:
+4. **Non-vacuous quartic generalized Gaussian instantiation (`CHMC-main.tex`, Eq. at line 169;
+   `SI.pdf`, Section L, Eq. (38))**:
    `contDiff_dmmMap_one_quarticPotential`, `det_fderiv_dmmMap_one_quarticPotential`, and
    `det_fderiv_dmmMap_one_quarticPotential_pos`.
 
@@ -59,37 +58,40 @@ and `SI Appendix`):
 
 ## Source correspondence
 
-* `main.tex`:
-  * Lemma 2.4 (`\label{JacLem}`, `\label{lem:jacobian}`, `\eqref{Jac}`):
-    `det_mul_det_fderiv_dmmMap`, `det_fderiv_dmmMap`, `contDiff_dmmMap`.
-  * Lemma 2.4 (`\eqref{JacExp}`) & Appendix A.5 (lines 1016–1027):
+* `CHMC-main.tex` and `SI.pdf`:
+  * `SI.pdf` Section I, Lemma 6 (pp. 7–8, Eqs. (26)–(33)):
+    `det_mul_det_fderiv_dmmMap`, `det_fderiv_dmmMap`, `contDiff_dmmMap`,
     `isBigO_det_fderiv_dmmMap`, `not_jacExp_paper_sign`.
-  * Corollary 2.6 (`\label{cor: CHMCStat}`):
+  * `CHMC-main.tex`, Corollary 1 (lines 124–126) and `SI.pdf` Sections B–C:
     `det_fderiv_iterate`, `ae_abs_chmcPushforwardDensity_iterate_dmmMap_sub_le`,
     `eventually_ae_abs_chmcPushforwardDensity_iterate_dmmMap_sub_le`,
     `le_chmcAcceptRate_of_energy_tol`, `le_chmcClampedAcceptProb_of_energy_tol`.
-  * Section 3 (`\label{sec:prac cons}`, $J_\infty = \det J_\Psi$ and Gradient-free CHMC $J_0 = 1$):
+  * `CHMC-main.tex`, Section 1 (Exact Jacobian $J_\infty = \det J_\Psi$ and Gradient-free CHMC
+    $J_0 = 1$):
     `invariant_chmcTransitionKernel_iterate_dmmMap_of_eq_det`,
     `le_chmcAcceptRate_gradientFree`, `chmcAcceptRate_gradientFree_dmmMap_eq_one`.
-  * Section 4.1 (`\label{sec:numerics}`, `\eqref{eq:CHMCQuad}`):
+  * `CHMC-main.tex`, line 169 & `SI.pdf` Section L, Eq. (38) ($U(\boldsymbol{q}) =
+    \frac{1}{4}\sum_{i=1}^d q_i^4$):
     `contDiff_dmmMap_one_quarticPotential`, `det_fderiv_dmmMap_one_quarticPotential`,
     `det_fderiv_dmmMap_one_quarticPotential_pos`.
 
 ## Formalization notes
 
-* In the `SI Appendix` / earlier preprint Lemma 2.4 (`\eqref{JacExp}`) and Appendix A.5, the
-  $\tau^4/32$ coefficient is printed with `Tr((M⁻¹ D_q F)^2 - (M⁻¹ D_Q F)^2)`, reversing the sign
-  of `Tr(B^2 - A^2)` derived in the preceding step. Theorem `not_jacExp_paper_sign` disproves the
-  reversed sign on $d = 1, M = 1, U(q) = q^4$ at $(q, p) = (1, 1)$ (where the error is
-  $\ge 4\tau^5$ for $\tau \in (0, 1/10]$), and `isBigO_det_fderiv_dmmMap` proves the repaired
-  $O(\tau^6)$ expansion.
+* In `SI.pdf` Section I, Lemma 6 (p. 8, following Eq. (33), with $\boldsymbol{F}_{\mathrm{paper}}
+  = \frac{1}{2}\texttt{dmmForce}$ and $s = \tau^2/2$), the printed $\tau^4/8$ trace term writes
+  `Tr((M⁻¹ D_q F)^2 - (M⁻¹ D_Q F)^2)`, reversing the sign of `Tr(B^2 - A^2)` derived in the
+  preceding step. Under `dmmForce = 2 * F_paper` ($s = \tau^2/4$), the identical coefficients are
+  $\tau^2/4$ and $\tau^4/32$; `not_jacExp_paper_sign` disproves the reversed sign on
+  $d = 1, M = 1, U(q) = \frac{1}{4}q^4$ at $(q, p) = (1, 1)$ (where the error is
+  $\ge \frac{1}{4}\tau^5$ for $\tau \in (0, 1/10]$), and `isBigO_det_fderiv_dmmMap` proves the
+  repaired $O(\tau^6)$ expansion.
 * While `CHMC-main.tex` Corollary 1 specializes to $\det \mathcal{J}_{\Psi_{EP}}(z) = 1$, the
   generalized acceptance probability lower bound $\alpha(z) \ge \min(1, e^{-N\delta} J_m^N(z))$
   requires the nonnegativity guard $J_m^N(z) \ge 0$ (`0 ≤ J z` in
   `le_chmcAcceptRate_of_energy_tol` and `le_chmcClampedAcceptProb_of_energy_tol`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set ProbabilityTheory
 open scoped Asymptotics ENNReal Topology
@@ -98,12 +100,12 @@ namespace Papers.arxiv_2206_06901
 
 local notation:max "PhaseSpace[" d "]" => EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)
 
-/-! ### 1. Exact Jacobian Determinant and Smoothness of `dmmMap` (`\label{JacLem}`) -/
+/-! ### 1. Exact Jacobian Determinant and Smoothness of `dmmMap` (`SI.pdf`, Lemma 6) -/
 
 section DMMJacobian
 
 /-- Division-free polynomial determinant identity for the Fréchet derivative of `dmmMap M U τ`
-(`main.tex`, Lemma 2.4, `\eqref{Jac}`):
+(`SI.pdf`, Section I, Lemma 6):
 $$\det\!\left(I + \frac{\tau^2}{4} M^{-1} D_{\boldsymbol{Q}}\boldsymbol{F}\right)
   \det D\Psi_D(z) =
   \det\!\left(I + \frac{\tau^2}{4} M^{-1} D_{\boldsymbol{q}}\boldsymbol{F}\right).$$ -/
@@ -121,8 +123,7 @@ theorem det_mul_det_fderiv_dmmMap {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ}
   rw [← hτ]
   exact det_mul_det_fderiv_of_eventually_implicitForceStep hstep hΨ hF
 
-/-- Ratio formula for the Jacobian determinant of `dmmMap M U τ` (`main.tex`, Lemma 2.4,
-`\eqref{Jac}`):
+/-- Ratio formula for the Jacobian determinant of `dmmMap M U τ` (`SI.pdf`, Section I, Lemma 6):
 $$\det D\Psi_D(z) =
   \frac{\det\bigl(I + \frac{\tau^2}{4} M^{-1}
     D_{\boldsymbol{q}}\boldsymbol{F}(\boldsymbol{Q}, \boldsymbol{q})\bigr)}
@@ -164,13 +165,14 @@ theorem contDiff_dmmMap {k : WithTop ℕ∞} {d : ℕ} {M : Matrix (Fin d) (Fin 
 
 end DMMJacobian
 
-/-! ### 2. Second-Order Determinant Expansion (`\eqref{JacExp}`) and Source Erratum -/
+/-! ### 2. Second-Order Determinant Expansion (`SI.pdf`) and Source Note -/
 
 section DeterminantExpansionInTau
 
-/-- Repaired second-order expansion in $\tau$ (`main.tex`, Lemma 2.4, `\eqref{JacExp}`): for
-$A(\tau) = M^{-1} D_{\boldsymbol{q}}\boldsymbol{F}(\boldsymbol{Q}_\tau, \boldsymbol{q})$ and
-$B(\tau) = M^{-1} D_{\boldsymbol{Q}}\boldsymbol{F}(\boldsymbol{Q}_\tau, \boldsymbol{q})$
+/-- Repaired second-order expansion in $\tau$ (`SI.pdf`, Section I, Lemma 6, p. 8, normalized
+to `dmmForce = 2 * F_paper`):
+for $A(\tau) = M^{-1} D_{\boldsymbol{q}}\boldsymbol{F}(\boldsymbol{Q}_\tau, \boldsymbol{q})$
+and $B(\tau) = M^{-1} D_{\boldsymbol{Q}}\boldsymbol{F}(\boldsymbol{Q}_\tau, \boldsymbol{q})$
 entrywise bounded as $\tau \to 0$,
 $$\frac{\det(I + \frac{\tau^2}{4} A(\tau))}{\det(I + \frac{\tau^2}{4} B(\tau))}
   = 1 + \frac{\tau^2}{4}\mathrm{Tr}(A(\tau) - B(\tau))
@@ -216,7 +218,7 @@ private lemma contDiff_dmmForce_quarticPotential (d : ℕ) :
   have heq : Function.uncurry (dmmForce (quarticPotential d)) =
       fun pq : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ↦
         ∑ i : Fin d,
-          (2 * ((pq.1 i) ^ 2 + (pq.2 i) ^ 2) * (pq.1 i + pq.2 i)) •
+          ((1 / 2 : ℝ) * ((pq.1 i) ^ 2 + (pq.2 i) ^ 2) * (pq.1 i + pq.2 i)) •
             EuclideanSpace.single i 1 := by
     ext ⟨Q, q⟩ j
     rw [Function.uncurry_apply_pair, dmmForce_quarticPotential_apply]
@@ -254,7 +256,7 @@ private lemma quartic1D_dmm_step_spec (τ : ℝ) :
     let z₀ : PhaseSpace[1] := (WithLp.toLp 2 (fun _ : Fin 1 ↦ (1 : ℝ)),
       WithLp.toLp 2 (fun _ : Fin 1 ↦ (1 : ℝ)))
     let Q := (dmmMap (1 : Matrix (Fin 1) (Fin 1) ℝ) (quarticPotential 1) τ z₀).1 0
-    Q + (τ ^ 2 / 2) * (Q ^ 2 + 1) * (Q + 1) = 1 + τ := by
+    Q + (τ ^ 2 / 8) * (Q ^ 2 + 1) * (Q + 1) = 1 + τ := by
   intro z₀ Q
   have hstep := isDMMStep_dmmMap_one_quarticPotential 1 τ z₀
   rw [isDMMStep_one_quarticPotential_iff] at hstep
@@ -272,7 +274,7 @@ private lemma quartic1D_dmm_step_bounds {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ �
     let Q := (dmmMap (1 : Matrix (Fin 1) (Fin 1) ℝ) (quarticPotential 1) τ z₀).1 0
     (4 : ℝ) / 5 ≤ Q ∧ Q ≤ 6 / 5 ∧ τ / 2 ≤ Q - 1 := by
   intro z₀ Q
-  have heq : Q + (τ ^ 2 / 2) * (Q ^ 2 + 1) * (Q + 1) = 1 + τ := quartic1D_dmm_step_spec τ
+  have heq : Q + (τ ^ 2 / 8) * (Q ^ 2 + 1) * (Q + 1) = 1 + τ := quartic1D_dmm_step_spec τ
   have hQ_ge : (4 : ℝ) / 5 ≤ Q := by
     by_contra hlt
     push Not at hlt
@@ -280,27 +282,27 @@ private lemma quartic1D_dmm_step_bounds {τ : ℝ} (hτ0 : 0 < τ) (hτ1 : τ �
     have h2 : 0 ≤ Q + 1 := by
       by_contra hneg
       push Not at hneg
-      have hnonpos : (τ ^ 2 / 2) * (Q ^ 2 + 1) * (Q + 1) ≤ 0 :=
+      have hnonpos : (τ ^ 2 / 8) * (Q ^ 2 + 1) * (Q + 1) ≤ 0 :=
         mul_nonpos_of_nonneg_of_nonpos (by positivity) hneg.le
       linarith
     have h3 : Q ^ 2 + 1 < 4 := by nlinarith
-    have h4 : (τ ^ 2 / 2) * (Q ^ 2 + 1) * (Q + 1) ≤ (1 / 200) * 4 * (9 / 5) := by
-      have hτsq : τ ^ 2 / 2 ≤ 1 / 200 := by nlinarith
+    have h4 : (τ ^ 2 / 8) * (Q ^ 2 + 1) * (Q + 1) ≤ (1 / 800) * 4 * (9 / 5) := by
+      have hτsq : τ ^ 2 / 8 ≤ 1 / 800 := by nlinarith
       exact mul_le_mul (mul_le_mul hτsq h3.le (by positivity) (by positivity)) h1.le h2
         (by positivity)
     linarith
   have hQ_le : Q ≤ 6 / 5 := by
-    have hnonneg : 0 ≤ (τ ^ 2 / 2) * (Q ^ 2 + 1) * (Q + 1) := by
+    have hnonneg : 0 ≤ (τ ^ 2 / 8) * (Q ^ 2 + 1) * (Q + 1) := by
       have hQp1 : 0 ≤ Q + 1 := by linarith
       positivity
     linarith
   have hQ_sub : τ / 2 ≤ Q - 1 := by
     have h1 : Q + 1 ≤ 11 / 5 := by linarith
     have h2 : Q ^ 2 + 1 ≤ 61 / 25 := by nlinarith
-    have h3 : (τ ^ 2 / 2) * (Q ^ 2 + 1) * (Q + 1) ≤ (τ ^ 2 / 2) * (61 / 25) * (11 / 5) := by
+    have h3 : (τ ^ 2 / 8) * (Q ^ 2 + 1) * (Q + 1) ≤ (τ ^ 2 / 8) * (61 / 25) * (11 / 5) := by
       have hQp1 : 0 ≤ Q + 1 := by linarith
       exact mul_le_mul (mul_le_mul_of_nonneg_left h2 (by positivity)) h1 hQp1 (by positivity)
-    have h4 : (τ ^ 2 / 2) * (61 / 25) * (11 / 5) ≤ τ / 2 := by nlinarith
+    have h4 : (τ ^ 2 / 8) * (61 / 25) * (11 / 5) ≤ τ / 2 := by nlinarith
     linarith
   exact ⟨hQ_ge, hQ_le, hQ_sub⟩
 
@@ -310,25 +312,25 @@ private lemma quartic1D_partialJacobians (τ : ℝ) :
     let Q := (dmmMap (1 : Matrix (Fin 1) (Fin 1) ℝ) (quarticPotential 1) τ z₀).1 0
     partialJacobianRight (dmmForce (quarticPotential 1))
         (dmmMap (1 : Matrix (Fin 1) (Fin 1) ℝ) (quarticPotential 1) τ z₀).1 z₀.1 0 0 =
-      2 * (3 + 2 * Q + Q ^ 2) ∧
+      (1 / 2 : ℝ) * (3 + 2 * Q + Q ^ 2) ∧
     partialJacobianLeft (dmmForce (quarticPotential 1))
         (dmmMap (1 : Matrix (Fin 1) (Fin 1) ℝ) (quarticPotential 1) τ z₀).1 z₀.1 0 0 =
-      2 * (3 * Q ^ 2 + 2 * Q + 1) := by
+      (1 / 2 : ℝ) * (3 * Q ^ 2 + 2 * Q + 1) := by
   intro z₀ Q
   let Qvec := (dmmMap (1 : Matrix (Fin 1) (Fin 1) ℝ) (quarticPotential 1) τ z₀).1
   have hR_diff : DifferentiableAt ℝ (fun q' ↦ dmmForce (quarticPotential 1) Qvec q') z₀.1 :=
     differentiableAt_dmmForce_quarticPotential_right Qvec z₀.1
   have hR_has : HasDerivAt (fun t : ℝ ↦
       dmmForce (quarticPotential 1) Qvec (WithLp.toLp 2 (Function.update z₀.1.ofLp 0 t)) 0)
-      (2 * (3 + 2 * Q + Q ^ 2)) (z₀.1 0) := by
+      ((1 / 2 : ℝ) * (3 + 2 * Q + Q ^ 2)) (z₀.1 0) := by
     have hfun : (fun t : ℝ ↦
         dmmForce (quarticPotential 1) Qvec (WithLp.toLp 2 (Function.update z₀.1.ofLp 0 t)) 0) =
-        fun t : ℝ ↦ 2 * (Q ^ 2 + t ^ 2) * (Q + t) := by
+        fun t : ℝ ↦ (1 / 2 : ℝ) * (Q ^ 2 + t ^ 2) * (Q + t) := by
       ext t
       rw [dmmForce_quarticPotential_apply]
       simp [Q, Qvec]
     rw [hfun]
-    have hd := (((hasDerivAt_pow 2 (z₀.1 0)).const_add (Q ^ 2)).const_mul 2).mul
+    have hd := (((hasDerivAt_pow 2 (z₀.1 0)).const_add (Q ^ 2)).const_mul (1 / 2 : ℝ)).mul
       ((hasDerivAt_id (z₀.1 0)).const_add Q)
     convert hd using 1
     · ext t; simp [Pi.mul_apply]
@@ -338,34 +340,34 @@ private lemma quartic1D_partialJacobians (τ : ℝ) :
     differentiableAt_dmmForce_quarticPotential_left Qvec z₀.1
   have hL_has : HasDerivAt (fun t : ℝ ↦
       dmmForce (quarticPotential 1) (WithLp.toLp 2 (Function.update Qvec.ofLp 0 t)) z₀.1 0)
-      (2 * (3 * Q ^ 2 + 2 * Q + 1)) Q := by
+      ((1 / 2 : ℝ) * (3 * Q ^ 2 + 2 * Q + 1)) Q := by
     have hfun : (fun t : ℝ ↦
         dmmForce (quarticPotential 1) (WithLp.toLp 2 (Function.update Qvec.ofLp 0 t)) z₀.1 0) =
-        fun t : ℝ ↦ 2 * (t ^ 2 + 1 ^ 2) * (t + 1) := by
+        fun t : ℝ ↦ (1 / 2 : ℝ) * (t ^ 2 + 1 ^ 2) * (t + 1) := by
       ext t
       rw [dmmForce_quarticPotential_apply]
       simp [z₀]
     rw [hfun]
-    have hd := (((hasDerivAt_pow 2 Q).add_const (1 ^ 2)).const_mul 2).mul
+    have hd := (((hasDerivAt_pow 2 Q).add_const (1 ^ 2)).const_mul (1 / 2 : ℝ)).mul
       ((hasDerivAt_id Q).add_const 1)
     convert hd using 1
     · ext t; simp [Pi.mul_apply]
     · simp; ring
   have hR_eq : partialJacobianRight (dmmForce (quarticPotential 1)) Qvec z₀.1 0 0 =
-      2 * (3 + 2 * Q + Q ^ 2) := by
+      (1 / 2 : ℝ) * (3 + 2 * Q + Q ^ 2) := by
     rw [partialJacobianRight_apply hR_diff 0 0]
     exact hR_has.deriv
   have hL_eq : partialJacobianLeft (dmmForce (quarticPotential 1)) Qvec z₀.1 0 0 =
-      2 * (3 * Q ^ 2 + 2 * Q + 1) := by
+      (1 / 2 : ℝ) * (3 * Q ^ 2 + 2 * Q + 1) := by
     rw [partialJacobianLeft_apply hL_diff 0 0]
     exact hL_has.deriv
   exact ⟨hR_eq, hL_eq⟩
 
-/-- Disproof of the printed $\tau^4/32$ sign in `main.tex` line 245 (Lemma 2.4, `\eqref{JacExp}`)
-and line 1026 (Appendix A.5): for $d = 1$, $M = I$, $U(q) = q^4$, and $z_0 = (1, 1)$, the printed
-expression with $\mathrm{Tr}(A(\tau)^2 - B(\tau)^2)$ differs from
-$\det D\Psi_D(z_0)$ by at least $4\tau^5$ on $\tau \in (0, \delta)$, so the remainder is not
-$O(\tau^6)$ as $\tau \to 0$. -/
+/-- Disproof of the printed $\tau^4/32$ sign in the preprint / `SI Appendix` Jacobian expansion:
+for $d = 1$, $M = I$, $U(q) = \frac{1}{4}q^4$, and $z_0 = (1, 1)$, the printed expression with
+$\mathrm{Tr}(A(\tau)^2 - B(\tau)^2)$ differs from $\det D\Psi_D(z_0)$ by at least
+$\frac{1}{4}\tau^5$ on $\tau \in (0, \delta)$, so the remainder is not $O(\tau^6)$ as
+$\tau \to 0$. -/
 theorem not_jacExp_paper_sign :
     let z₀ : PhaseSpace[1] := (WithLp.toLp 2 (fun _ : Fin 1 ↦ (1 : ℝ)),
       WithLp.toLp 2 (fun _ : Fin 1 ↦ (1 : ℝ)))
@@ -389,25 +391,25 @@ theorem not_jacExp_paper_sign :
     change |A τ 0 0| ≤ 40 ∧ |B τ 0 0| ≤ 40
     let Q := (dmmMap M U τ z₀).1 0
     have hQ_bound : |Q| ≤ 2 := by
-      have heq : Q + (τ ^ 2 / 2) * (Q ^ 2 + 1) * (Q + 1) = 1 + τ := quartic1D_dmm_step_spec τ
+      have heq : Q + (τ ^ 2 / 8) * (Q ^ 2 + 1) * (Q + 1) = 1 + τ := quartic1D_dmm_step_spec τ
       rcases le_or_gt (-1) Q with hge | hlt
       · have hQp1 : 0 ≤ Q + 1 := by linarith
-        have hnonneg : 0 ≤ (τ ^ 2 / 2) * (Q ^ 2 + 1) * (Q + 1) := by positivity
+        have hnonneg : 0 ≤ (τ ^ 2 / 8) * (Q ^ 2 + 1) * (Q + 1) := by positivity
         rw [abs_le]
         have hτle : |τ| ≤ 1 / 10 := hτ.le
         rw [abs_le] at hτle
         constructor <;> linarith
       · exfalso
         have h1 : Q + 1 < 0 := by linarith
-        have h2 : (τ ^ 2 / 2) * (Q ^ 2 + 1) * (Q + 1) ≤ 0 :=
+        have h2 : (τ ^ 2 / 8) * (Q ^ 2 + 1) * (Q + 1) ≤ 0 :=
           mul_nonpos_of_nonneg_of_nonpos (by positivity) h1.le
         have hτle : |τ| ≤ 1 / 10 := hτ.le
         rw [abs_le] at hτle
         linarith
     obtain ⟨hA00, hB00⟩ := quartic1D_partialJacobians τ
-    have hA' : A τ 0 0 = 2 * (3 + 2 * Q + Q ^ 2) := by
+    have hA' : A τ 0 0 = (1 / 2 : ℝ) * (3 + 2 * Q + Q ^ 2) := by
       dsimp only [A, M, U]; rw [inv_one, one_mul]; exact hA00
-    have hB' : B τ 0 0 = 2 * (3 * Q ^ 2 + 2 * Q + 1) := by
+    have hB' : B τ 0 0 = (1 / 2 : ℝ) * (3 * Q ^ 2 + 2 * Q + 1) := by
       dsimp only [B, M, U]; rw [inv_one, one_mul]; exact hB00
     rw [abs_le] at hQ_bound
     rw [hA', hB']
@@ -420,7 +422,7 @@ theorem not_jacExp_paper_sign :
     ring
   obtain ⟨C, hC⟩ := hdiff.bound
   obtain ⟨δ, hδ, hδ_ball⟩ := Metric.mem_nhds_iff.mp hC
-  let τ : ℝ := min (1 / 10) (min (δ / 2) (1 / (|C| + 1)))
+  let τ : ℝ := min (1 / 10) (min (δ / 2) (1 / (4 * (|C| + 1))))
   have hτ0 : 0 < τ := by
     refine lt_min (by norm_num) (lt_min (half_pos hδ) ?_)
     positivity
@@ -428,13 +430,13 @@ theorem not_jacExp_paper_sign :
   have hτ_ball : dist τ 0 < δ := by
     rw [Real.dist_eq, sub_zero, abs_of_pos hτ0]
     exact ((min_le_right _ _).trans (min_le_left _ _)).trans_lt (half_lt_self hδ)
-  have hτ_C : |C| * τ < 1 := by
-    have hle : τ ≤ 1 / (|C| + 1) := (min_le_right _ _).trans (min_le_right _ _)
+  have hτ_C : |C| * τ < 1 / 4 := by
+    have hle : τ ≤ 1 / (4 * (|C| + 1)) := (min_le_right _ _).trans (min_le_right _ _)
     have hpos1 : 0 < |C| + 1 := by positivity
-    have hmul : |C| * τ ≤ |C| * (1 / (|C| + 1)) :=
+    have hmul : |C| * τ ≤ |C| * (1 / (4 * (|C| + 1))) :=
       mul_le_mul_of_nonneg_left hle (abs_nonneg C)
-    have hlt1 : |C| * (1 / (|C| + 1)) < 1 := by
-      rw [mul_one_div, div_lt_one hpos1]
+    have hlt1 : |C| * (1 / (4 * (|C| + 1))) < 1 / 4 := by
+      rw [mul_one_div, div_lt_div_iff₀ (by positivity) (by positivity)]
       linarith
     linarith
   have hbound :
@@ -443,41 +445,44 @@ theorem not_jacExp_paper_sign :
   obtain ⟨hQ_ge, _, hQ_sub⟩ := quartic1D_dmm_step_bounds hτ0 hτ1
   obtain ⟨hA00, hB00⟩ := quartic1D_partialJacobians τ
   let Q := (dmmMap M U τ z₀).1 0
-  have hA' : A τ 0 0 = 2 * (3 + 2 * Q + Q ^ 2) := by
+  have hA' : A τ 0 0 = (1 / 2 : ℝ) * (3 + 2 * Q + Q ^ 2) := by
     dsimp only [A, M, U]; rw [inv_one, one_mul]; exact hA00
-  have hB' : B τ 0 0 = 2 * (3 * Q ^ 2 + 2 * Q + 1) := by
+  have hB' : B τ 0 0 = (1 / 2 : ℝ) * (3 * Q ^ 2 + 2 * Q + 1) := by
     dsimp only [B, M, U]; rw [inv_one, one_mul]; exact hB00
   have htr : (A τ ^ 2 - B τ ^ 2).trace - (B τ ^ 2 - A τ ^ 2).trace =
-      -64 * (Q - 1) * (Q + 1) * (Q ^ 2 + Q + 1) := by
+      -4 * (Q - 1) * (Q + 1) * (Q ^ 2 + Q + 1) := by
     simp only [Matrix.trace_sub, Matrix.trace_fin_one, sq, Matrix.mul_apply,
       Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton, hA', hB']
     ring
   have hQm1_nonneg : 0 ≤ Q - 1 := by linarith
   have hQp1_nonneg : 0 ≤ Q + 1 := by linarith
-  have hlower : 4 * τ ^ 5 ≤
+  have hlower : (1 / 4 : ℝ) * τ ^ 5 ≤
       |(τ ^ 4 / 32) * ((A τ ^ 2 - B τ ^ 2).trace - (B τ ^ 2 - A τ ^ 2).trace)| := by
     rw [htr]
-    have hprod_nonneg : 0 ≤ 2 * τ ^ 4 * (Q - 1) * (Q + 1) * (Q ^ 2 + Q + 1) := by positivity
+    have hprod_nonneg : 0 ≤ (1 / 8 : ℝ) * τ ^ 4 * (Q - 1) * (Q + 1) * (Q ^ 2 + Q + 1) := by
+      positivity
     have habs_eq :
-        |(τ ^ 4 / 32) * (-64 * (Q - 1) * (Q + 1) * (Q ^ 2 + Q + 1))| =
-          2 * τ ^ 4 * (Q - 1) * (Q + 1) * (Q ^ 2 + Q + 1) := by
+        |(τ ^ 4 / 32) * (-4 * (Q - 1) * (Q + 1) * (Q ^ 2 + Q + 1))| =
+          (1 / 8 : ℝ) * τ ^ 4 * (Q - 1) * (Q + 1) * (Q ^ 2 + Q + 1) := by
       have hneg_eq :
-          (τ ^ 4 / 32) * (-64 * (Q - 1) * (Q + 1) * (Q ^ 2 + Q + 1)) =
-            -(2 * τ ^ 4 * (Q - 1) * (Q + 1) * (Q ^ 2 + Q + 1)) := by ring
+          (τ ^ 4 / 32) * (-4 * (Q - 1) * (Q + 1) * (Q ^ 2 + Q + 1)) =
+            -((1 / 8 : ℝ) * τ ^ 4 * (Q - 1) * (Q + 1) * (Q ^ 2 + Q + 1)) := by ring
       rw [hneg_eq, abs_neg, abs_of_nonneg hprod_nonneg]
     rw [habs_eq]
     have hQp1 : (9 : ℝ) / 5 ≤ Q + 1 := by linarith
     have hQquad : (61 : ℝ) / 25 ≤ Q ^ 2 + Q + 1 := by nlinarith
-    have h1 : 2 * τ ^ 4 * (τ / 2) ≤ 2 * τ ^ 4 * (Q - 1) :=
+    have h1 : (1 / 8 : ℝ) * τ ^ 4 * (τ / 2) ≤ (1 / 8 : ℝ) * τ ^ 4 * (Q - 1) :=
       mul_le_mul_of_nonneg_left hQ_sub (by positivity)
-    have h2 : (2 * τ ^ 4 * (τ / 2)) * (9 / 5) ≤ (2 * τ ^ 4 * (Q - 1)) * (Q + 1) :=
+    have h2 : ((1 / 8 : ℝ) * τ ^ 4 * (τ / 2)) * (9 / 5) ≤
+        ((1 / 8 : ℝ) * τ ^ 4 * (Q - 1)) * (Q + 1) :=
       mul_le_mul h1 hQp1 (by positivity) (by positivity)
-    have h3 : ((2 * τ ^ 4 * (τ / 2)) * (9 / 5)) * (61 / 25) ≤
-        ((2 * τ ^ 4 * (Q - 1)) * (Q + 1)) * (Q ^ 2 + Q + 1) :=
+    have h3 : (((1 / 8 : ℝ) * τ ^ 4 * (τ / 2)) * (9 / 5)) * (61 / 25) ≤
+        (((1 / 8 : ℝ) * τ ^ 4 * (Q - 1)) * (Q + 1)) * (Q ^ 2 + Q + 1) :=
       mul_le_mul h2 hQquad (by positivity) (by positivity)
     linarith
   have hupper :
-      |(τ ^ 4 / 32) * ((A τ ^ 2 - B τ ^ 2).trace - (B τ ^ 2 - A τ ^ 2).trace)| < 4 * τ ^ 5 := by
+      |(τ ^ 4 / 32) * ((A τ ^ 2 - B τ ^ 2).trace - (B τ ^ 2 - A τ ^ 2).trace)| <
+        (1 / 4 : ℝ) * τ ^ 5 := by
     rw [abs_pow, abs_of_pos hτ0] at hbound
     have hpow6 : τ ^ 6 = τ * τ ^ 5 := by ring
     rw [hpow6] at hbound
@@ -485,7 +490,7 @@ theorem not_jacExp_paper_sign :
       have : C ≤ |C| := le_abs_self C
       have : 0 ≤ τ * τ ^ 5 := by positivity
       nlinarith
-    have hlt4 : (|C| * τ) * τ ^ 5 < 4 * τ ^ 5 := by
+    have hlt4 : (|C| * τ) * τ ^ 5 < (1 / 4 : ℝ) * τ ^ 5 := by
       have : 0 < τ ^ 5 := by positivity
       nlinarith
     linarith
@@ -493,7 +498,7 @@ theorem not_jacExp_paper_sign :
 
 end DeterminantExpansionInTau
 
-/-! ### 3. Multi-Step DMM Stationarity and Acceptance Bounds (`\label{cor: CHMCStat}`) -/
+/-! ### 3. Multi-Step DMM Stationarity and Acceptance Bounds (`CHMC-main.tex`, Corollary 1) -/
 
 section MultiStepDMMStationarity
 
@@ -539,7 +544,7 @@ theorem det_fderiv_iterate_pos {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   exact Finset.prod_pos fun k _ ↦ hpos _
 
 /-- Almost-everywhere $O(|\tau|^{2(m+1)})$ stationarity error bound for CHMC using the $N$-step
-DMM proposal $\Psi_D^N$ (`main.tex`, Corollary 2.6, `\label{cor: CHMCStat}`). -/
+DMM proposal $\Psi_D^N$ (`CHMC-main.tex`, Corollary 1, lines 124–126). -/
 theorem ae_abs_chmcPushforwardDensity_iterate_dmmMap_sub_le {d m N : ℕ}
     {M : Matrix (Fin d) (Fin d) ℝ} {U : EuclideanSpace ℝ (Fin d) → ℝ} {τ : ℝ}
     {c : Fin m → PhaseSpace[d] → ℝ} {ε π : PhaseSpace[d] → ℝ}
@@ -563,8 +568,9 @@ theorem ae_abs_chmcPushforwardDensity_iterate_dmmMap_sub_le {d m N : ℕ}
     hπ_int hπ_bdd hπ_nonneg hπ_symm
 
 /-- Asymptotic $\tau \to 0$ stationarity error bound $O(|\tau|^{2(m+1)})$ for CHMC using the
-$N$-step DMM proposal $\Psi_D^N$ (`main.tex`, Corollary 2.6, `\label{cor: CHMCStat}`):
-positivity of $\det D(\Psi_D^N)$ holds automatically for all sufficiently small $\tau$. -/
+$N$-step DMM proposal $\Psi_D^N$ (`CHMC-main.tex`, Corollary 1, lines 124–126):
+positivity of $\det D(\Psi_D^N)$ holds automatically for all sufficiently small $\tau$ and the
+error bound holds with a uniform $\tau$-independent constant $K \ge 0$. -/
 theorem eventually_ae_abs_chmcPushforwardDensity_iterate_dmmMap_sub_le {d m N : ℕ}
     {M : Matrix (Fin d) (Fin d) ℝ} {U : EuclideanSpace ℝ (Fin d) → ℝ}
     {c : ℝ → Fin m → PhaseSpace[d] → ℝ} {ε : ℝ → PhaseSpace[d] → ℝ} {π : PhaseSpace[d] → ℝ}
@@ -581,22 +587,21 @@ theorem eventually_ae_abs_chmcPushforwardDensity_iterate_dmmMap_sub_le {d m N : 
         chmcApproxDet m 2 (c τ) τ z + ε τ z * τ ^ ((m + 1) * 2))
     (hπ_int : Integrable π volume) (hπ_bdd : MemLp π ⊤ volume)
     (hπ_nonneg : ∀ z, 0 ≤ π z) (hπ_symm : π ∘ momentumFlip = π) :
-    ∀ᶠ τ in 𝓝 0,
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ τ in 𝓝 (0 : ℝ),
       (∀ z, 0 < (fderiv ℝ ((dmmMap M U τ)^[N]) z).det) ∧
         (∀ᵐ z ∂volume, 0 ≤ chmcApproxDet m 2 (c τ) τ z) ∧
         Integrable
           (chmcPushforwardDensity ((dmmMap M U τ)^[N]) π (chmcApproxDet m 2 (c τ) τ)) volume ∧
-        MemLp (chmcStationarityConstEssSup ((dmmMap M U τ)^[N]) π (ε τ)) ⊤ volume ∧
         ∀ᵐ z' ∂volume,
           |chmcPushforwardDensity ((dmmMap M U τ)^[N]) π (chmcApproxDet m 2 (c τ) τ) z' - π z'| ≤
-            chmcStationarityConstEssSup ((dmmMap M U τ)^[N]) π (ε τ) z' * |τ| ^ ((m + 1) * 2) :=
-  eventually_ae_abs_chmcPushforwardDensity_sub_le (by omega : 1 ≤ 2)
+            K * |τ| ^ ((m + 1) * 2) :=
+  eventually_ae_abs_chmcPushforwardDensity_nat_sub_le (by omega : 1 ≤ 2)
     (huniq.mono fun _ h ↦ momentumFlip_comp_iterate_dmmMap_comp_momentumFlip_comp_iterate h N)
     (hΨ.mono fun _ h ↦ contDiff_iterate h N)
     hJΨN hc hε hbdd hdet hπ_int hπ_bdd hπ_nonneg hπ_symm
 
 /-- Exact stationarity of CHMC using the $N$-step DMM proposal $\Psi_D^N$ and the full Jacobian
-determinant $J_\infty(z) = \det D(\Psi_D^N)(z)$ (`main.tex`, Section 3, `\label{sec:prac cons}`).
+determinant $J_\infty(z) = \det D(\Psi_D^N)(z)$ (`CHMC-main.tex`, Section 1; `SI.pdf`, Section A).
 -/
 theorem invariant_chmcTransitionKernel_iterate_dmmMap_of_eq_det {d N : ℕ}
     {M : Matrix (Fin d) (Fin d) ℝ} {U : EuclideanSpace ℝ (Fin d) → ℝ} {τ : ℝ}
@@ -630,8 +635,8 @@ theorem abs_sub_iterate_le_of_step_le {α : Type*} (H : α → ℝ) (Ψ : α →
     have h1 := hstep (Ψ^[N] z)
     linarith
 
-/-- Lower bound on the CHMC acceptance rate $\alpha(z)$ (`main.tex`, Corollary 2.6,
-`\label{cor: CHMCStat}`): when $\pi(w) = e^{-H(w)}$, $H(\Psi^N(z)) - H(z) \le N\delta$, and
+/-- Lower bound on the CHMC acceptance rate $\alpha(z)$ (`CHMC-main.tex`, Corollary 1,
+lines 124–126): when $\pi(w) = e^{-H(w)}$, $H(\Psi^N(z)) - H(z) \le N\delta$, and
 $J_m^N(z) \ge 0$, we have $\min(1, e^{-N\delta} J_m^N(z)) \le \alpha(z)$. -/
 theorem le_chmcAcceptRate_of_energy_tol {Z : Type*} (H : Z → ℝ) (Ψ : Z → Z)
     (J : Z → ℝ) (N : ℕ) (δ : ℝ) (z : Z)
@@ -645,7 +650,7 @@ theorem le_chmcAcceptRate_of_energy_tol {Z : Type*} (H : Z → ℝ) (Ψ : Z → 
   exact min_le_min_left 1 (mul_le_mul_of_nonneg_right hexp hJ)
 
 /-- Clamped $[0, 1]$-valued CHMC acceptance probability lower bound under energy tolerance $\delta$
-and $J_m^N(z) \ge 0$ (`main.tex`, Corollary 2.6, `\label{cor: CHMCStat}`). -/
+and $J_m^N(z) \ge 0$ (`CHMC-main.tex`, Corollary 1, lines 124–126). -/
 theorem le_chmcClampedAcceptProb_of_energy_tol {Z : Type*} (H : Z → ℝ) (Ψ : Z → Z)
     (J : Z → ℝ) (N : ℕ) (δ : ℝ) (z : Z)
     (hH : H (Ψ^[N] z) - H z ≤ N * δ) (hJ : 0 ≤ J z) :
@@ -653,7 +658,7 @@ theorem le_chmcClampedAcceptProb_of_energy_tol {Z : Type*} (H : Z → ℝ) (Ψ :
       chmcClampedAcceptProb (Ψ^[N]) (fun w ↦ Real.exp (-H w)) J z :=
   (le_chmcAcceptRate_of_energy_tol H Ψ J N δ z hH hJ).trans (le_max_right 0 _)
 
-/-- Gradient-free CHMC ($J_0^N \equiv 1$, `main.tex`, Section 3.2) acceptance lower bound
+/-- Gradient-free CHMC ($J_0^N \equiv 1$, `CHMC-main.tex`, line 131) acceptance lower bound
 $\min(1, e^{-N\delta}) \le \alpha_{J_0}(z)$ whenever $H(\Psi^N(z)) - H(z) \le N\delta$. -/
 theorem le_chmcAcceptRate_gradientFree {Z : Type*} (H : Z → ℝ) (Ψ : Z → Z)
     (N : ℕ) (δ : ℝ) (z : Z) (hH : H (Ψ^[N] z) - H z ≤ N * δ) :
@@ -675,17 +680,18 @@ theorem chmcAcceptRate_gradientFree_dmmMap_eq_one {d N : ℕ} {M : Matrix (Fin d
 
 end MultiStepDMMStationarity
 
-/-! ### 4. Quartic Generalized Gaussian Joint Instantiation (`\label{sec:numerics}`) -/
+/-! ### 4. Quartic Generalized Gaussian Joint Instantiation (`CHMC-main.tex`, line 169) -/
 
 section QuarticJointInstantiation
 
 /-- Left partial Jacobian $D_{\boldsymbol{Q}}\boldsymbol{F}(\boldsymbol{Q}, \boldsymbol{q})$ of
-the DMM force for the quartic potential $U(\boldsymbol{q}) = \sum_i q_i^4$: diagonal matrix with
-entries $2(3 Q_i^2 + 2 Q_i q_i + q_i^2)$. -/
+the DMM force for the quartic potential $U(\boldsymbol{q}) = \frac{1}{4}\sum_i q_i^4$: diagonal
+matrix with entries $\frac{1}{2}(3 Q_i^2 + 2 Q_i q_i + q_i^2)$. -/
 theorem partialJacobianLeft_dmmForce_quarticPotential (d : ℕ)
     (Q q : EuclideanSpace ℝ (Fin d)) :
     partialJacobianLeft (dmmForce (quarticPotential d)) Q q =
-      Matrix.diagonal fun i : Fin d ↦ 2 * (3 * (Q i) ^ 2 + 2 * (Q i) * (q i) + (q i) ^ 2) := by
+      Matrix.diagonal fun i : Fin d ↦
+        (1 / 2 : ℝ) * (3 * (Q i) ^ 2 + 2 * (Q i) * (q i) + (q i) ^ 2) := by
   ext i j
   have hdiff : DifferentiableAt ℝ (fun Q' ↦ dmmForce (quarticPotential d) Q' q) Q :=
     differentiableAt_dmmForce_quarticPotential_left Q q
@@ -694,15 +700,15 @@ theorem partialJacobianLeft_dmmForce_quarticPotential (d : ℕ)
   · simp only [Matrix.diagonal_apply_eq]
     have hfun : (fun t : ℝ ↦
         dmmForce (quarticPotential d) (WithLp.toLp 2 (Function.update Q.ofLp i t)) q i) =
-        fun t : ℝ ↦ 2 * (t ^ 2 + (q i) ^ 2) * (t + q i) := by
+        fun t : ℝ ↦ (1 / 2 : ℝ) * (t ^ 2 + (q i) ^ 2) * (t + q i) := by
       ext t
       rw [dmmForce_quarticPotential_apply]
       simp
     rw [hfun]
-    have hd := (((hasDerivAt_pow 2 (Q i)).add_const ((q i) ^ 2)).const_mul 2).mul
+    have hd := (((hasDerivAt_pow 2 (Q i)).add_const ((q i) ^ 2)).const_mul (1 / 2 : ℝ)).mul
       ((hasDerivAt_id (Q i)).add_const (q i))
-    have hd' : HasDerivAt (fun t : ℝ ↦ 2 * (t ^ 2 + (q i) ^ 2) * (t + q i))
-        (2 * (3 * (Q i) ^ 2 + 2 * (Q i) * (q i) + (q i) ^ 2)) (Q i) := by
+    have hd' : HasDerivAt (fun t : ℝ ↦ (1 / 2 : ℝ) * (t ^ 2 + (q i) ^ 2) * (t + q i))
+        ((1 / 2 : ℝ) * (3 * (Q i) ^ 2 + 2 * (Q i) * (q i) + (q i) ^ 2)) (Q i) := by
       convert hd using 1
       · ext t; simp [Pi.mul_apply]
       · simp; ring
@@ -710,19 +716,20 @@ theorem partialJacobianLeft_dmmForce_quarticPotential (d : ℕ)
   · rw [Matrix.diagonal_apply_ne _ hne]
     have hfun : (fun t : ℝ ↦
         dmmForce (quarticPotential d) (WithLp.toLp 2 (Function.update Q.ofLp j t)) q i) =
-        fun _ : ℝ ↦ 2 * ((Q i) ^ 2 + (q i) ^ 2) * (Q i + q i) := by
+        fun _ : ℝ ↦ (1 / 2 : ℝ) * ((Q i) ^ 2 + (q i) ^ 2) * (Q i + q i) := by
       ext t
       rw [dmmForce_quarticPotential_apply]
       simp [hne]
     rw [hfun, deriv_const]
 
 /-- Right partial Jacobian $D_{\boldsymbol{q}}\boldsymbol{F}(\boldsymbol{Q}, \boldsymbol{q})$ of
-the DMM force for the quartic potential $U(\boldsymbol{q}) = \sum_i q_i^4$: diagonal matrix with
-entries $2(3 q_i^2 + 2 q_i Q_i + Q_i^2)$. -/
+the DMM force for the quartic potential $U(\boldsymbol{q}) = \frac{1}{4}\sum_i q_i^4$: diagonal
+matrix with entries $\frac{1}{2}(3 q_i^2 + 2 q_i Q_i + Q_i^2)$. -/
 theorem partialJacobianRight_dmmForce_quarticPotential (d : ℕ)
     (Q q : EuclideanSpace ℝ (Fin d)) :
     partialJacobianRight (dmmForce (quarticPotential d)) Q q =
-      Matrix.diagonal fun i : Fin d ↦ 2 * (3 * (q i) ^ 2 + 2 * (q i) * (Q i) + (Q i) ^ 2) := by
+      Matrix.diagonal fun i : Fin d ↦
+        (1 / 2 : ℝ) * (3 * (q i) ^ 2 + 2 * (q i) * (Q i) + (Q i) ^ 2) := by
   have hswap : (fun q' ↦ dmmForce (quarticPotential d) Q q') =
       fun q' ↦ dmmForce (quarticPotential d) q' Q :=
     funext fun q' ↦ (dmmForce_swap (quarticPotential d) Q q').symm
@@ -737,9 +744,10 @@ theorem det_one_add_smul_partialJacobianLeft_quarticPotential_pos (d : ℕ)
     0 < (1 + s • partialJacobianLeft (dmmForce (quarticPotential d)) Q q).det := by
   rw [partialJacobianLeft_dmmForce_quarticPotential]
   have hdiag : (1 : Matrix (Fin d) (Fin d) ℝ) +
-      s • Matrix.diagonal (fun i : Fin d ↦ 2 * (3 * (Q i) ^ 2 + 2 * (Q i) * (q i) + (q i) ^ 2)) =
+      s • Matrix.diagonal (fun i : Fin d ↦
+        (1 / 2 : ℝ) * (3 * (Q i) ^ 2 + 2 * (Q i) * (q i) + (q i) ^ 2)) =
       Matrix.diagonal fun i : Fin d ↦
-        1 + s * (2 * (3 * (Q i) ^ 2 + 2 * (Q i) * (q i) + (q i) ^ 2)) := by
+        1 + s * ((1 / 2 : ℝ) * (3 * (Q i) ^ 2 + 2 * (Q i) * (q i) + (q i) ^ 2)) := by
     ext i j
     rcases eq_or_ne i j with rfl | hne
     · simp
@@ -750,11 +758,11 @@ theorem det_one_add_smul_partialJacobianLeft_quarticPotential_pos (d : ℕ)
     have : 3 * (Q i) ^ 2 + 2 * (Q i) * (q i) + (q i) ^ 2 =
         (Q i + q i) ^ 2 + 2 * (Q i) ^ 2 := by ring
     rw [this]; positivity
-  have : 0 ≤ s * (2 * (3 * (Q i) ^ 2 + 2 * (Q i) * (q i) + (q i) ^ 2)) := by positivity
+  have : 0 ≤ s * ((1 / 2 : ℝ) * (3 * (Q i) ^ 2 + 2 * (Q i) * (q i) + (q i) ^ 2)) := by positivity
   linarith
 
 /-- Global $C^\infty$ smoothness of the DMM map on the quartic generalized Gaussian benchmark
-($M = I$, $U(\boldsymbol{q}) = \sum_{i=1}^d q_i^4$, `main.tex`, Section 4.1, `\eqref{eq:CHMCQuad}`)
+($M = I$, $U(\boldsymbol{q}) = \frac{1}{4}\sum_{i=1}^d q_i^4$, `CHMC-main.tex`, line 169)
 for every dimension $d \in \mathbb{N}$ and step size $\tau \in \mathbb{R}$. -/
 theorem contDiff_dmmMap_one_quarticPotential (d : ℕ) (τ : ℝ) :
     ContDiff ℝ ⊤ (dmmMap (1 : Matrix (Fin d) (Fin d) ℝ) (quarticPotential d) τ) := by
@@ -764,17 +772,17 @@ theorem contDiff_dmmMap_one_quarticPotential (d : ℕ) (τ : ℝ) :
   exact (det_one_add_smul_partialJacobianLeft_quarticPotential_pos d Q q (by positivity)).ne'
 
 /-- Exact closed-form Jacobian determinant of `dmmMap 1 (quarticPotential d) τ` at every
-$z = (\boldsymbol{q}, \boldsymbol{p}) \in \mathbb{R}^{2d}$ (`main.tex`, Section 4.1):
+$z = (\boldsymbol{q}, \boldsymbol{p}) \in \mathbb{R}^{2d}$ (`SI.pdf`, Section L, Eq. (38)):
 $$\det D\Psi_D(z) = \prod_{i=1}^d
-  \frac{1 + \frac{\tau^2}{2}(3 q_i^2 + 2 q_i Q_i + Q_i^2)}
-       {1 + \frac{\tau^2}{2}(3 Q_i^2 + 2 Q_i q_i + q_i^2)},$$
+  \frac{1 + \frac{\tau^2}{8}(3 q_i^2 + 2 q_i Q_i + Q_i^2)}
+       {1 + \frac{\tau^2}{8}(3 Q_i^2 + 2 Q_i q_i + q_i^2)},$$
 where $\boldsymbol{Q} = (\Psi_D(z))_1$. -/
 theorem det_fderiv_dmmMap_one_quarticPotential (d : ℕ) (τ : ℝ) (z : PhaseSpace[d]) :
     let Q := (dmmMap (1 : Matrix (Fin d) (Fin d) ℝ) (quarticPotential d) τ z).1
     (fderiv ℝ (dmmMap (1 : Matrix (Fin d) (Fin d) ℝ) (quarticPotential d) τ) z).det =
       ∏ i : Fin d,
-        (1 + (τ ^ 2 / 2) * (3 * (z.1 i) ^ 2 + 2 * (z.1 i) * (Q i) + (Q i) ^ 2)) /
-          (1 + (τ ^ 2 / 2) * (3 * (Q i) ^ 2 + 2 * (Q i) * (z.1 i) + (z.1 i) ^ 2)) := by
+        (1 + (τ ^ 2 / 8) * (3 * (z.1 i) ^ 2 + 2 * (z.1 i) * (Q i) + (Q i) ^ 2)) /
+          (1 + (τ ^ 2 / 8) * (3 * (Q i) ^ 2 + 2 * (Q i) * (z.1 i) + (z.1 i) ^ 2)) := by
   intro Q
   have hΨ : ContDiff ℝ ⊤ (dmmMap (1 : Matrix (Fin d) (Fin d) ℝ) (quarticPotential d) τ) :=
     contDiff_dmmMap_one_quarticPotential d τ
@@ -793,12 +801,12 @@ theorem det_fderiv_dmmMap_one_quarticPotential (d : ℕ) (τ : ℝ) (z : PhaseSp
     partialJacobianRight_dmmForce_quarticPotential, partialJacobianLeft_dmmForce_quarticPotential]
   have hnum :
       (1 + (τ ^ 2 / 4) • Matrix.diagonal (fun i : Fin d ↦
-        2 * (3 * (z.1 i) ^ 2 + 2 * (z.1 i) * (Q i) + (Q i) ^ 2))).det =
-      ∏ i : Fin d, (1 + (τ ^ 2 / 2) * (3 * (z.1 i) ^ 2 + 2 * (z.1 i) * (Q i) + (Q i) ^ 2)) := by
+        (1 / 2 : ℝ) * (3 * (z.1 i) ^ 2 + 2 * (z.1 i) * (Q i) + (Q i) ^ 2))).det =
+      ∏ i : Fin d, (1 + (τ ^ 2 / 8) * (3 * (z.1 i) ^ 2 + 2 * (z.1 i) * (Q i) + (Q i) ^ 2)) := by
     have hdiag : (1 : Matrix (Fin d) (Fin d) ℝ) + (τ ^ 2 / 4) • Matrix.diagonal (fun i : Fin d ↦
-        2 * (3 * (z.1 i) ^ 2 + 2 * (z.1 i) * (Q i) + (Q i) ^ 2)) =
+        (1 / 2 : ℝ) * (3 * (z.1 i) ^ 2 + 2 * (z.1 i) * (Q i) + (Q i) ^ 2)) =
         Matrix.diagonal fun i : Fin d ↦
-          1 + (τ ^ 2 / 2) * (3 * (z.1 i) ^ 2 + 2 * (z.1 i) * (Q i) + (Q i) ^ 2) := by
+          1 + (τ ^ 2 / 8) * (3 * (z.1 i) ^ 2 + 2 * (z.1 i) * (Q i) + (Q i) ^ 2) := by
       ext i j
       rcases eq_or_ne i j with rfl | hne
       · simp only [Matrix.add_apply, Matrix.one_apply_eq, Matrix.smul_apply,
@@ -808,12 +816,12 @@ theorem det_fderiv_dmmMap_one_quarticPotential (d : ℕ) (τ : ℝ) (z : PhaseSp
     rw [hdiag, Matrix.det_diagonal]
   have hden :
       (1 + (τ ^ 2 / 4) • Matrix.diagonal (fun i : Fin d ↦
-        2 * (3 * (Q i) ^ 2 + 2 * (Q i) * (z.1 i) + (z.1 i) ^ 2))).det =
-      ∏ i : Fin d, (1 + (τ ^ 2 / 2) * (3 * (Q i) ^ 2 + 2 * (Q i) * (z.1 i) + (z.1 i) ^ 2)) := by
+        (1 / 2 : ℝ) * (3 * (Q i) ^ 2 + 2 * (Q i) * (z.1 i) + (z.1 i) ^ 2))).det =
+      ∏ i : Fin d, (1 + (τ ^ 2 / 8) * (3 * (Q i) ^ 2 + 2 * (Q i) * (z.1 i) + (z.1 i) ^ 2)) := by
     have hdiag : (1 : Matrix (Fin d) (Fin d) ℝ) + (τ ^ 2 / 4) • Matrix.diagonal (fun i : Fin d ↦
-        2 * (3 * (Q i) ^ 2 + 2 * (Q i) * (z.1 i) + (z.1 i) ^ 2)) =
+        (1 / 2 : ℝ) * (3 * (Q i) ^ 2 + 2 * (Q i) * (z.1 i) + (z.1 i) ^ 2)) =
         Matrix.diagonal fun i : Fin d ↦
-          1 + (τ ^ 2 / 2) * (3 * (Q i) ^ 2 + 2 * (Q i) * (z.1 i) + (z.1 i) ^ 2) := by
+          1 + (τ ^ 2 / 8) * (3 * (Q i) ^ 2 + 2 * (Q i) * (z.1 i) + (z.1 i) ^ 2) := by
       ext i j
       rcases eq_or_ne i j with rfl | hne
       · simp only [Matrix.add_apply, Matrix.one_apply_eq, Matrix.smul_apply,
@@ -839,11 +847,11 @@ theorem det_fderiv_dmmMap_one_quarticPotential_pos (d : ℕ) (τ : ℝ) (z : Pha
     have : 3 * (Q i) ^ 2 + 2 * (Q i) * (z.1 i) + (z.1 i) ^ 2 =
         (Q i + z.1 i) ^ 2 + 2 * (Q i) ^ 2 := by ring
     rw [this]; positivity
-  have hnum : 0 < 1 + (τ ^ 2 / 2) * (3 * (z.1 i) ^ 2 + 2 * (z.1 i) * (Q i) + (Q i) ^ 2) := by
-    have : 0 ≤ (τ ^ 2 / 2) * (3 * (z.1 i) ^ 2 + 2 * (z.1 i) * (Q i) + (Q i) ^ 2) := by positivity
+  have hnum : 0 < 1 + (τ ^ 2 / 8) * (3 * (z.1 i) ^ 2 + 2 * (z.1 i) * (Q i) + (Q i) ^ 2) := by
+    have : 0 ≤ (τ ^ 2 / 8) * (3 * (z.1 i) ^ 2 + 2 * (z.1 i) * (Q i) + (Q i) ^ 2) := by positivity
     linarith
-  have hden : 0 < 1 + (τ ^ 2 / 2) * (3 * (Q i) ^ 2 + 2 * (Q i) * (z.1 i) + (z.1 i) ^ 2) := by
-    have : 0 ≤ (τ ^ 2 / 2) * (3 * (Q i) ^ 2 + 2 * (Q i) * (z.1 i) + (z.1 i) ^ 2) := by positivity
+  have hden : 0 < 1 + (τ ^ 2 / 8) * (3 * (Q i) ^ 2 + 2 * (Q i) * (z.1 i) + (z.1 i) ^ 2) := by
+    have : 0 ≤ (τ ^ 2 / 8) * (3 * (Q i) ^ 2 + 2 * (Q i) * (z.1 i) + (z.1 i) ^ 2) := by positivity
     linarith
   exact div_pos hnum hden
 

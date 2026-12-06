@@ -1,0 +1,6 @@
+✔ [2/5] Built Axioms (3.6s)
+✔ [4/5] Built Axioms:c.o (1.9s)
+✔ [5/5] Built axioms:exe (2.2s)
+duplicate-declarations: checked 3 local modules and 6239 dependency modules; no duplicate declarations.
+axioms: audited 242 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.FiniteFieldIncidence.murphy_petridis_pham_rudnev_stevens_nonzeroIsoscelesTriples"]

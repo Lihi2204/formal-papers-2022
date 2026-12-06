@@ -49,7 +49,7 @@ closure containment `Ȳ* ⊆ Ȳ^p ∩ L^∞(μ)` for convex sets and subspaces
 
 - Section 2 (`main.tex:121-122`): `LpSpace.IsWeakStarClosed`, `LpSpace.weakStarClosure`,
   `LpSpace.weakStarClosureSubmodule`.
-- Remark 2.1 `\label{weak* and weak Lp closure containment}` (`main.tex:124-128`):
+- Remark 2.1 (`main.tex:124-128`):
   `LpSpace.inftyToLp`, `LpSpace.continuous_weakStarLp_to_weakSpace_Lp`,
   `LpSpace.weakStarClosure_subset_preimage_closure_inftyToLp`,
   `LpSpace.weakStarClosureSubmodule_le_comap_topologicalClosure`.
@@ -78,7 +78,7 @@ section WeakStarClosure
 variable {𝕜 : Type*} [RCLike 𝕜] {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
 /-- A subset `Y ⊆ Lp 𝕜 ∞ μ` is weak*-closed if its image in `WeakStarLp 𝕜 μ` is closed. -/
-@[expose] def IsWeakStarClosed (Y : Set (Lp 𝕜 ∞ μ)) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsWeakStarClosed (Y : Set (Lp 𝕜 ∞ μ)) : Prop :=
   IsClosed (toWeakStarLp 𝕜 μ '' Y)
 
 /-- Unfolding equation for `IsWeakStarClosed`. -/
@@ -124,7 +124,8 @@ theorem IsWeakStarClosed.inter {Y₁ Y₂ : Set (Lp 𝕜 ∞ μ)} (h₁ : IsWeak
   exact IsClosed.inter h₁ h₂
 
 /-- The weak*-closure `Ȳ*` of a subset `Y ⊆ Lp 𝕜 ∞ μ`. -/
-@[expose] noncomputable def weakStarClosure (Y : Set (Lp 𝕜 ∞ μ)) : Set (Lp 𝕜 ∞ μ) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def weakStarClosure (Y : Set (Lp 𝕜 ∞ μ)) : Set (Lp 𝕜 ∞ μ) :=
   (toWeakStarLp 𝕜 μ).symm '' closure (toWeakStarLp 𝕜 μ '' Y)
 
 /-- Unfolding equation for `weakStarClosure`. -/
@@ -229,7 +230,8 @@ theorem image_weakStarClosure_subset {T : Lp 𝕜 ∞ μ → Lp 𝕜 ∞ μ}
   simpa only [LinearEquiv.symm_apply_apply, image_image] using himg
 
 /-- The weak*-closure of a `𝕜`-linear subspace `Y ≤ Lp 𝕜 ∞ μ`, bundled as a submodule. -/
-@[expose] noncomputable def weakStarClosureSubmodule (Y : Submodule 𝕜 (Lp 𝕜 ∞ μ)) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def weakStarClosureSubmodule (Y : Submodule 𝕜 (Lp 𝕜 ∞ μ)) :
     Submodule 𝕜 (Lp 𝕜 ∞ μ) :=
   (Y.map (toWeakStarLp 𝕜 μ).toLinearMap).topologicalClosure.comap (toWeakStarLp 𝕜 μ).toLinearMap
 
@@ -381,7 +383,8 @@ variable {𝕜 : Type*} [RCLike 𝕜] {α : Type*} [MeasurableSpace α]
 variable (𝕜) in
 /-- On a finite measure space, the canonical continuous linear inclusion from `Lp 𝕜 ∞ μ` into
 `Lp 𝕜 p μ` for `1 ≤ p ≤ ∞`. -/
-@[expose] noncomputable def inftyToLp (μ : Measure α) [IsFiniteMeasure μ] (p : ℝ≥0∞)
+@[expose, nolint defsWithUnderscore]
+noncomputable def inftyToLp (μ : Measure α) [IsFiniteMeasure μ] (p : ℝ≥0∞)
     [Fact (1 ≤ p)] : Lp 𝕜 ∞ μ →L[𝕜] Lp 𝕜 p μ :=
   LinearMap.mkContinuous
     { toFun := fun f ↦ ((Lp.memLp f).mono_exponent le_top).toLp f

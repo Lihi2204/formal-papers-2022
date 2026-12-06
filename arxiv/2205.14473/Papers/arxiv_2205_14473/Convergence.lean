@@ -32,7 +32,8 @@ Li Shen, Wei Liu, and Zhi-Quan Luo, *"Efficient-Adam: Communication-Efficient Di
 - **Iteration complexity under bi-directional compressors**: `compressor_complexity`.
 - **Iteration and encoding complexity for logarithmic quantization**:
   `logFloorQuantizer_complexity`, `logFloorQuantizer_trajectory_in_box`,
-  `repaired_bit_complexity_quantization`.
+  `repaired_bit_complexity_quantization`, `adamRepairedC5`, `logFloorUpperExp`,
+  `logFloorLowerExp`, `exists_logFloor_exponents`, and `bit_complexity_quantization`.
 
 ## Source correspondence
 
@@ -47,7 +48,7 @@ inherited from Lemma 7 and the clamping/bounding repairs to the logarithmic quan
 complexity corollary.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14473
 
@@ -470,15 +471,17 @@ theorem complexity_quantization {Ω : Type*} [mΩ : MeasureSpace Ω]
     (fun _ _ _ _ ↦ hQw.2.2.2 _ (Set.mem_univ _))
     hT_ge
 
-/-- Pointwise `varepsilon`-stationary predicate: `‖gradient F x‖^2 ≤ varepsilon`. -/
-def IsEpsStationary {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    (F : E → ℝ) (varepsilon : ℝ) (x : E) : Prop :=
-  ‖gradient F x‖ ^ 2 ≤ varepsilon
+/-- Pointwise `varepsilon`-stationary predicate: `F` is differentiable at `x` and
+`‖gradient F x‖^2 ≤ varepsilon`. -/
+@[expose] def IsEpsStationary {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [CompleteSpace E] (F : E → ℝ) (varepsilon : ℝ) (x : E) : Prop :=
+  DifferentiableAt ℝ F x ∧ ‖gradient F x‖ ^ 2 ≤ varepsilon
 
-@[simp, grind =]
+@[grind =]
 theorem isEpsStationary_iff {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (F : E → ℝ) (varepsilon : ℝ) (x : E) :
-    IsEpsStationary F varepsilon x ↔ ‖gradient F x‖ ^ 2 ≤ varepsilon :=
+    IsEpsStationary F varepsilon x ↔
+      DifferentiableAt ℝ F x ∧ ‖gradient F x‖ ^ 2 ≤ varepsilon :=
   Iff.rfl
 
 private lemma iter_bound_half_of_sixteen {G eps α β varepsilon ΔF : ℝ} {d T : ℕ}
@@ -948,5 +951,307 @@ theorem repaired_bit_complexity_quantization {Ω : Type*} [mΩ : MeasureSpace Ω
     exact exists_logFloorCode_eq hkK.le _
   · rw [adamServerBroadcast_def, logFloorQuantizer_apply]
     exact exists_logFloorCode_eq hkK.le _
+
+/-! ### Closed-Form Repaired Bit Complexity (`Repaired Corollary 1`) -/
+
+/-- Repaired bit-complexity expression `C₅` for zero-augmented logarithmic quantization
+(`Repaired Corollary 1`): replaces the paper's unguarded `24 * d` factor and inner `+ 1` with
+`48 * √d` and `max (5 / 2) (... + 7 / 2)` so the outer `log₂` argument is strictly positive
+and bounds `log₂((2 * (K - k).toNat + 3)^d)`. -/
+@[expose] noncomputable def adamRepairedC5 (d : ℕ) (α β θ eps L G varepsilon : ℝ) (T : ℕ) : ℝ :=
+  let γ := adamGamma β θ T
+  let u := α / Real.sqrt ((1 - γ) * θ)
+  let v := 48 * L * Real.sqrt d * Real.sqrt (G ^ 2 + eps * (d : ℝ)) *
+    adamC3 d β θ eps G T / (varepsilon * (1 - β))
+  (d : ℝ) * (1 + Real.logb 2 (max (5 / 2) (Real.logb 2 u + Real.logb 2 v + 7 / 2)))
+
+theorem adamRepairedC5_def (d : ℕ) (α β θ eps L G varepsilon : ℝ) (T : ℕ) :
+    adamRepairedC5 d α β θ eps L G varepsilon T =
+      (d : ℝ) *
+        (1 + Real.logb 2
+          (max (5 / 2)
+            (Real.logb 2 (α / Real.sqrt ((1 - adamGamma β θ T) * θ)) +
+              Real.logb 2
+                (48 * L * Real.sqrt d * Real.sqrt (G ^ 2 + eps * (d : ℝ)) *
+                  adamC3 d β θ eps G T / (varepsilon * (1 - β))) + 7 / 2))) :=
+  rfl
+
+/-- Nonnegativity of `adamRepairedC5` for all hyperparameters. -/
+theorem adamRepairedC5_nonneg (d : ℕ) (α β θ eps L G varepsilon : ℝ) (T : ℕ) :
+    0 ≤ adamRepairedC5 d α β θ eps L G varepsilon T := by
+  rw [adamRepairedC5_def]
+  have hmax : (1 : ℝ) ≤
+      max (5 / 2)
+        (Real.logb 2 (α / Real.sqrt ((1 - adamGamma β θ T) * θ)) +
+          Real.logb 2
+            (48 * L * Real.sqrt d * Real.sqrt (G ^ 2 + eps * (d : ℝ)) *
+              adamC3 d β θ eps G T / (varepsilon * (1 - β))) + 7 / 2) :=
+    le_trans (by norm_num) (le_max_left _ _)
+  have hlog : 0 ≤ Real.logb 2
+      (max (5 / 2)
+        (Real.logb 2 (α / Real.sqrt ((1 - adamGamma β θ T) * θ)) +
+          Real.logb 2
+            (48 * L * Real.sqrt d * Real.sqrt (G ^ 2 + eps * (d : ℝ)) *
+              adamC3 d β θ eps G T / (varepsilon * (1 - β))) + 7 / 2)) :=
+    Real.logb_nonneg one_lt_two hmax
+  positivity
+
+/-- Upper exponent `K = ⌈log₂(α / √((1 - γ) θ))⌉` for zero-augmented logarithmic quantization
+(`Repaired Corollary 1`). -/
+@[expose] noncomputable def logFloorUpperExp (α β θ : ℝ) (T : ℕ) : ℤ :=
+  ⌈Real.logb 2 (α / Real.sqrt ((1 - adamGamma β θ T) * θ))⌉
+
+theorem logFloorUpperExp_def (α β θ : ℝ) (T : ℕ) :
+    logFloorUpperExp α β θ T =
+      ⌈Real.logb 2 (α / Real.sqrt ((1 - adamGamma β θ T) * θ))⌉ := rfl
+
+/-- Lower exponent `k` for zero-augmented logarithmic quantization (`Repaired Corollary 1`),
+chosen so `k < logFloorUpperExp α β θ T` and the additive quantization error is at most
+`varepsilon / 2`. -/
+@[expose] noncomputable def logFloorLowerExp (d : ℕ) (α β θ eps L G varepsilon : ℝ) (T : ℕ) : ℤ :=
+  let K := logFloorUpperExp α β θ T
+  let v := 48 * L * Real.sqrt d * Real.sqrt (G ^ 2 + eps * (d : ℝ)) *
+    adamC3 d β θ eps G T / (varepsilon * (1 - β))
+  if 0 < v then min (K - 1) ⌊-Real.logb 2 v⌋ else K - 1
+
+theorem logFloorLowerExp_def (d : ℕ) (α β θ eps L G varepsilon : ℝ) (T : ℕ) :
+    logFloorLowerExp d α β θ eps L G varepsilon T =
+      let K := logFloorUpperExp α β θ T
+      let v := 48 * L * Real.sqrt d * Real.sqrt (G ^ 2 + eps * (d : ℝ)) *
+        adamC3 d β θ eps G T / (varepsilon * (1 - β))
+      if 0 < v then min (K - 1) ⌊-Real.logb 2 v⌋ else K - 1 := rfl
+
+theorem logFloorLowerExp_lt_upperExp (d : ℕ) (α β θ eps L G varepsilon : ℝ) (T : ℕ) :
+    logFloorLowerExp d α β θ eps L G varepsilon T < logFloorUpperExp α β θ T := by
+  dsimp [logFloorLowerExp]
+  split_ifs
+  · exact lt_of_le_of_lt (min_le_left _ _) (by omega)
+  · omega
+
+theorem logFloorUpperExp_pow_ge {α β θ : ℝ} {T : ℕ}
+    (hT : 0 < T) (hα : 0 < α) (hβ0 : 0 ≤ β) (hθ0 : 0 < θ) (hθ1 : θ < 1)
+    (hγ : β < 1 - θ / (T : ℝ)) :
+    α / Real.sqrt ((1 - adamGamma β θ T) * θ) ≤ (2 : ℝ) ^ (logFloorUpperExp α β θ T) := by
+  obtain ⟨_, _, _, _, _, hγ_lt1, _⟩ := adam_schedule_bounds hT hβ0 hθ0 hθ1 hγ
+  have h1mγ : 0 < 1 - adamGamma β θ T := sub_pos.mpr hγ_lt1
+  have hu_pos : 0 < α / Real.sqrt ((1 - adamGamma β θ T) * θ) := by positivity
+  rw [← Real.rpow_intCast, logFloorUpperExp]
+  calc α / Real.sqrt ((1 - adamGamma β θ T) * θ)
+      = (2 : ℝ) ^ Real.logb 2 (α / Real.sqrt ((1 - adamGamma β θ T) * θ)) :=
+        (Real.rpow_logb zero_lt_two (by norm_num) hu_pos).symm
+    _ ≤ (2 : ℝ) ^ (⌈Real.logb 2 (α / Real.sqrt ((1 - adamGamma β θ T) * θ))⌉ : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le one_le_two (Int.le_ceil _)
+
+theorem logFloorLowerExp_pow_mul_le {d : ℕ} {α β θ eps L G varepsilon : ℝ} {T : ℕ}
+    (hL : 0 ≤ L) (hβ1 : β < 1) (hvar_pos : 0 < varepsilon) :
+    (2 : ℝ) ^ (logFloorLowerExp d α β θ eps L G varepsilon T) *
+      (24 * L * Real.sqrt d * Real.sqrt (G ^ 2 + eps * (d : ℝ)) * adamC3 d β θ eps G T /
+        (1 - β)) ≤ varepsilon / 2 := by
+  have hc3_nn : 0 ≤ adamC3 d β θ eps G T := Real.sqrt_nonneg _
+  have h1mβ : 0 < 1 - β := sub_pos.mpr hβ1
+  let c : ℝ :=
+    24 * L * Real.sqrt d * Real.sqrt (G ^ 2 + eps * (d : ℝ)) * adamC3 d β θ eps G T / (1 - β)
+  let v : ℝ :=
+    48 * L * Real.sqrt d * Real.sqrt (G ^ 2 + eps * (d : ℝ)) * adamC3 d β θ eps G T /
+      (varepsilon * (1 - β))
+  have hc_nn : 0 ≤ c := by positivity
+  have hv_eq : v = 2 * c / varepsilon := by
+    dsimp [v, c]
+    field_simp [hvar_pos.ne', h1mβ.ne']
+    ring
+  dsimp [logFloorLowerExp]
+  change (2 : ℝ) ^ (if 0 < v then min (logFloorUpperExp α β θ T - 1) ⌊-Real.logb 2 v⌋
+      else logFloorUpperExp α β θ T - 1) * c ≤ varepsilon / 2
+  split_ifs with hv_pos
+  · have hk_le : ((min (logFloorUpperExp α β θ T - 1) ⌊-Real.logb 2 v⌋ : ℤ) : ℝ) ≤
+        -Real.logb 2 v :=
+      le_trans (Int.cast_le.mpr (min_le_right _ _)) (Int.floor_le _)
+    have hpow_le : (2 : ℝ) ^ (min (logFloorUpperExp α β θ T - 1) ⌊-Real.logb 2 v⌋) ≤ v⁻¹ := by
+      rw [← Real.rpow_intCast]
+      calc (2 : ℝ) ^ ((min (logFloorUpperExp α β θ T - 1) ⌊-Real.logb 2 v⌋ : ℤ) : ℝ)
+          ≤ (2 : ℝ) ^ (-Real.logb 2 v) :=
+            Real.rpow_le_rpow_of_exponent_le one_le_two hk_le
+        _ = ((2 : ℝ) ^ Real.logb 2 v)⁻¹ := Real.rpow_neg zero_le_two _
+        _ = v⁻¹ := by rw [Real.rpow_logb zero_lt_two (by norm_num) hv_pos]
+    have hmul_v : (2 : ℝ) ^ (min (logFloorUpperExp α β θ T - 1) ⌊-Real.logb 2 v⌋) * v ≤ 1 := by
+      calc (2 : ℝ) ^ (min (logFloorUpperExp α β θ T - 1) ⌊-Real.logb 2 v⌋) * v
+          ≤ v⁻¹ * v := mul_le_mul_of_nonneg_right hpow_le hv_pos.le
+        _ = 1 := inv_mul_cancel₀ hv_pos.ne'
+    have hc_eq : c = v * (varepsilon / 2) := by
+      rw [hv_eq]
+      field_simp [hvar_pos.ne']
+    rw [hc_eq, ← mul_assoc]
+    calc ((2 : ℝ) ^ (min (logFloorUpperExp α β θ T - 1) ⌊-Real.logb 2 v⌋) * v) *
+          (varepsilon / 2)
+        ≤ 1 * (varepsilon / 2) := mul_le_mul_of_nonneg_right hmul_v (by positivity)
+      _ = varepsilon / 2 := one_mul _
+  · have hv_nn : 0 ≤ v := by positivity
+    have hv_zero : v = 0 := le_antisymm (not_lt.mp hv_pos) hv_nn
+    have hc_zero : c = 0 := by
+      have hc_eq : c = v * (varepsilon / 2) := by
+        rw [hv_eq]
+        field_simp [hvar_pos.ne']
+      rw [hc_eq, hv_zero, zero_mul]
+    rw [hc_zero, mul_zero]
+    positivity
+
+theorem logb_card_logFloorCode_le_repairedC5 (d : ℕ) (α β θ eps L G varepsilon : ℝ) (T : ℕ) :
+    let k := logFloorLowerExp d α β θ eps L G varepsilon T
+    let K := logFloorUpperExp α β θ T
+    Real.logb 2 (Fintype.card (Fin d → LogFloorCode k K) : ℝ) ≤
+      adamRepairedC5 d α β θ eps L G varepsilon T := by
+  intro k K
+  let u : ℝ := α / Real.sqrt ((1 - adamGamma β θ T) * θ)
+  let v : ℝ :=
+    48 * L * Real.sqrt d * Real.sqrt (G ^ 2 + eps * (d : ℝ)) * adamC3 d β θ eps G T /
+      (varepsilon * (1 - β))
+  let M : ℝ := max (5 / 2) (Real.logb 2 u + Real.logb 2 v + 7 / 2)
+  have hM_pos : 0 < M := lt_of_lt_of_le (by norm_num) (le_max_left _ _)
+  have hkK : k < K := logFloorLowerExp_lt_upperExp d α β θ eps L G varepsilon T
+  have hdiff_pos : 0 < K - k := Int.sub_pos.mpr hkK
+  have htoNat : ((K - k).toNat : ℝ) = (K : ℝ) - (k : ℝ) := by
+    exact_mod_cast Int.toNat_of_nonneg hdiff_pos.le
+  have hcard_eq : (Fintype.card (LogFloorCode k K) : ℝ) = 2 * ((K : ℝ) - (k : ℝ)) + 3 := by
+    rw [card_logFloorCode]
+    push_cast [htoNat]
+    ring
+  have hcard_le : (Fintype.card (LogFloorCode k K) : ℝ) ≤ 2 * M := by
+    rw [hcard_eq]
+    by_cases hcase : k = K - 1
+    · have hfive : 2 * ((K : ℝ) - (k : ℝ)) + 3 = 5 := by
+        rw [hcase]
+        push_cast
+        ring
+      rw [hfive]
+      have hM_ge : (5 / 2 : ℝ) ≤ M := le_max_left _ _
+      linarith
+    · have hv_pos : 0 < v := by
+        by_contra hv_le
+        apply hcase
+        dsimp [k, logFloorLowerExp]
+        change (if 0 < v then min (K - 1) ⌊-Real.logb 2 v⌋ else K - 1) = K - 1
+        simp only [hv_le, ↓reduceIte]
+      have hk_eq : k = ⌊-Real.logb 2 v⌋ := by
+        dsimp [k, logFloorLowerExp]
+        change (if 0 < v then min (K - 1) ⌊-Real.logb 2 v⌋ else K - 1) = ⌊-Real.logb 2 v⌋
+        simp only [hv_pos, ↓reduceIte]
+        by_cases hmin : K - 1 ≤ ⌊-Real.logb 2 v⌋
+        · exfalso
+          apply hcase
+          dsimp [k, logFloorLowerExp]
+          change (if 0 < v then min (K - 1) ⌊-Real.logb 2 v⌋ else K - 1) = K - 1
+          simp only [hv_pos, ↓reduceIte, min_eq_left hmin]
+        · exact min_eq_right (le_of_not_ge hmin)
+      have hK_lt : (K : ℝ) < Real.logb 2 u + 1 := Int.ceil_lt_add_one _
+      have hk_gt : -Real.logb 2 v - 1 < (k : ℝ) := by
+        rw [hk_eq]
+        linarith [Int.lt_floor_add_one (-Real.logb 2 v)]
+      have hdiff_lt : (K : ℝ) - (k : ℝ) < Real.logb 2 u + Real.logb 2 v + 2 := by linarith
+      have hM_ge : Real.logb 2 u + Real.logb 2 v + 7 / 2 ≤ M := le_max_right _ _
+      linarith
+  have hcard_pos : (0 : ℝ) < Fintype.card (LogFloorCode k K) := by
+    rw [card_logFloorCode]
+    positivity
+  have hlog_card : Real.logb 2 (Fintype.card (LogFloorCode k K) : ℝ) ≤ 1 + Real.logb 2 M := by
+    calc Real.logb 2 (Fintype.card (LogFloorCode k K) : ℝ)
+        ≤ Real.logb 2 (2 * M) := Real.logb_le_logb_of_le one_lt_two hcard_pos hcard_le
+      _ = Real.logb 2 2 + Real.logb 2 M := Real.logb_mul (by norm_num) hM_pos.ne'
+      _ = 1 + Real.logb 2 M := by rw [Real.logb_self_eq_one one_lt_two]
+  have hfin_card : (Fintype.card (Fin d → LogFloorCode k K) : ℝ) =
+      (Fintype.card (LogFloorCode k K) : ℝ) ^ d := by
+    rw [Fintype.card_fun, Fintype.card_fin]
+    push_cast
+    rfl
+  rw [hfin_card, Real.logb, Real.log_pow, mul_div_assoc, ← Real.logb]
+  rw [adamRepairedC5_def]
+  exact mul_le_mul_of_nonneg_left hlog_card (Nat.cast_nonneg d)
+
+/-- Hyperparameter-level existence of logarithmic quantizer exponents `k < K` achieving both
+the trajectory box bound, the `varepsilon / 2` quantization error budget, and the closed-form
+bit-complexity bound `adamRepairedC5`. -/
+theorem exists_logFloor_exponents {d : ℕ} {α β θ eps L G varepsilon : ℝ} {T : ℕ}
+    (hT : 0 < T) (hα : 0 < α) (hβ0 : 0 ≤ β) (hβ1 : β < 1) (hθ0 : 0 < θ) (hθ1 : θ < 1)
+    (hγ : β < 1 - θ / (T : ℝ)) (hL : 0 ≤ L) (hvar_pos : 0 < varepsilon) :
+    ∃ k K : ℤ, k < K ∧
+      α / Real.sqrt ((1 - adamGamma β θ T) * θ) ≤ (2 : ℝ) ^ K ∧
+      (2 : ℝ) ^ k *
+        (24 * L * Real.sqrt d * Real.sqrt (G ^ 2 + eps * (d : ℝ)) * adamC3 d β θ eps G T /
+          (1 - β)) ≤ varepsilon / 2 ∧
+      Real.logb 2 (Fintype.card (Fin d → LogFloorCode k K) : ℝ) ≤
+        adamRepairedC5 d α β θ eps L G varepsilon T :=
+  ⟨logFloorLowerExp d α β θ eps L G varepsilon T, logFloorUpperExp α β θ T,
+    logFloorLowerExp_lt_upperExp d α β θ eps L G varepsilon T,
+    logFloorUpperExp_pow_ge hT hα hβ0 hθ0 hθ1 hγ,
+    logFloorLowerExp_pow_mul_le hL hβ1 hvar_pos,
+    logb_card_logFloorCode_le_repairedC5 d α β θ eps L G varepsilon T⟩
+
+/-- Closed-form bit and iteration complexity theorem for Efficient-Adam with zero-clamped
+logarithmic quantization (`Repaired Corollary 1`): with `k = logFloorLowerExp ...` and
+`K = logFloorUpperExp ...`, `k < K`, every worker and server update along the trajectory decodes
+from `LogFloorCode k K` using at most `adamRepairedC5` bits per iteration (`log₂` of the
+message alphabet `(Fin d → LogFloorCode k K)`), and the uniform-pick expected squared gradient
+norm is at most `varepsilon` once
+`T ≥ 16 (G^2 + ε d) / ((1 - β)^2 α^2 varepsilon^2) * (F(x₁) - F* + C₄)^2`. -/
+theorem bit_complexity_quantization {Ω : Type*} [mΩ : MeasureSpace Ω]
+    [IsProbabilityMeasure (volume : Measure Ω)]
+    (ℱ : Filtration ℕ mΩ.toMeasurableSpace) {d N : ℕ} [NeZero N]
+    (F : EuclideanSpace ℝ (Fin d) → ℝ)
+    (x₁ : EuclideanSpace ℝ (Fin d)) (α β θ eps L F_star varepsilon : ℝ) (T : ℕ)
+    (g : ℕ → Fin N → Ω → EuclideanSpace ℝ (Fin d))
+    {G : ℝ}
+    (hF_diff : Differentiable ℝ F)
+    (hF_lb : ∀ x, F_star ≤ F x)
+    (hL : 0 ≤ L) (hF_lip : ∀ x y, ‖gradient F x - gradient F y‖ ≤ L * ‖x - y‖)
+    (hT : 0 < T) (hα : 0 < α) (hβ0 : 0 ≤ β) (hβ1 : β < 1)
+    (hθ0 : 0 < θ) (hθ1 : θ < 1) (heps : 0 < eps)
+    (hγ : β < 1 - θ / (T : ℝ)) (hG : 0 ≤ G)
+    (hvar_pos : 0 < varepsilon)
+    (hg_meas : ∀ t < T, ∀ i, StronglyMeasurable[ℱ (t + 1)] (g t i))
+    (hg_bound : ∀ t < T, ∀ i, ∀ ω, ‖g t i ω‖ ≤ G)
+    (hg_unbiased : ∀ t < T, ∀ i,
+      volume[g t i | ℱ t] =ᵐ[volume]
+        fun ω ↦ gradient F
+          (efficientAdamRun x₁ α β θ eps T
+            (logFloorQuantizer (logFloorLowerExp d α β θ eps L G varepsilon T)
+              (logFloorUpperExp α β θ T))
+            (logFloorQuantizer (logFloorLowerExp d α β θ eps L G varepsilon T)
+              (logFloorUpperExp α β θ T))
+            (fun m i' ↦ g m i' ω) t).x)
+    (hT_ge : 16 * (G ^ 2 + eps * (d : ℝ)) / ((1 - β) ^ 2 * α ^ 2 * varepsilon ^ 2) *
+      (F x₁ - F_star + adamC4 d α β θ eps L G T) ^ 2 ≤ (T : ℝ)) :
+    let k := logFloorLowerExp d α β θ eps L G varepsilon T
+    let K := logFloorUpperExp α β θ T
+    k < K ∧
+    Fintype.card (LogFloorCode k K) = 2 * (K - k).toNat + 3 ∧
+    Real.logb 2 (Fintype.card (Fin d → LogFloorCode k K) : ℝ) ≤
+      adamRepairedC5 d α β θ eps L G varepsilon T ∧
+    (∀ t : ℕ, ∀ ω : Ω,
+      (∀ i : Fin N, ∀ j : Fin d, ∃ c : LogFloorCode k K,
+        decodeLogFloorCode k K c =
+          adamWorkerDelta x₁ α β θ eps T (logFloorQuantizer k K) (logFloorQuantizer k K)
+            (fun m i' ↦ g m i' ω) t i j) ∧
+      (∀ j : Fin d, ∃ c : LogFloorCode k K,
+        decodeLogFloorCode k K c =
+          adamServerBroadcast x₁ α β θ eps T (logFloorQuantizer k K) (logFloorQuantizer k K)
+            (fun m i' ↦ g m i' ω) t j)) ∧
+    (T : ℝ)⁻¹ * ∑ t ∈ Finset.range T,
+      ∫ ω, ‖gradient F
+        (efficientAdamRun x₁ α β θ eps T
+          (logFloorQuantizer k K) (logFloorQuantizer k K)
+          (fun m i' ↦ g m i' ω) t).x‖ ^ 2 ∂volume ≤
+      varepsilon := by
+  intro k K
+  have hkK : k < K := logFloorLowerExp_lt_upperExp d α β θ eps L G varepsilon T
+  have hK_ge : α / Real.sqrt ((1 - adamGamma β θ T) * θ) ≤ (2 : ℝ) ^ K :=
+    logFloorUpperExp_pow_ge hT hα hβ0 hθ0 hθ1 hγ
+  have hk_le : (2 : ℝ) ^ k *
+      (24 * L * Real.sqrt d * Real.sqrt (G ^ 2 + eps * (d : ℝ)) * adamC3 d β θ eps G T /
+        (1 - β)) ≤ varepsilon / 2 :=
+    logFloorLowerExp_pow_mul_le hL hβ1 hvar_pos
+  have hrep := repaired_bit_complexity_quantization ℱ F x₁ α β θ eps L F_star varepsilon T k K hkK
+    g hF_diff hF_lb hL hF_lip hT hα hβ0 hβ1 hθ0 hθ1 heps hγ hG hvar_pos
+    hg_meas hg_bound hg_unbiased hK_ge hT_ge hk_le
+  exact ⟨hkK, hrep.1, logb_card_logFloorCode_le_repairedC5 d α β θ eps L G varepsilon T,
+    hrep.2.1, hrep.2.2⟩
 
 end Papers.arxiv_2205_14473

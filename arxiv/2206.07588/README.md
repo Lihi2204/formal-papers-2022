@@ -8,16 +8,17 @@ This formalization covers all definitions, intermediate lemmas, theorems, propos
 
 - **Section 2 (`Papers.arxiv_2206_07588.Basic`)**: Spaces of finite signed measures $\mathcal{M}(X)$, zero-total-mass signed measures $\mathcal{M}_0(X)$, and finite signed Radon measures $\mathcal{M}^*(X)$; kernel mean embeddings $\Phi_k(\mu)$, kernel scores $S_k(P, x)$, maximum mean discrepancy (MMD) $\gamma_k(P, Q)$, integrally strictly positive definite kernels (**Definition 2.1**), characteristic kernels, convex mixtures of kernels (**Lemma 2.1**), and Laplace kernel profile classes $\Phi_\infty$ and $\Phi_\infty^+$.
 - **Section 3 (`Papers.arxiv_2206_07588.Hilbert`)**: Uniqueness of moment-generating functions on separable Hilbert spaces (**Lemma 3.3**), integral strict positive definiteness of Gaussian kernels with respect to $\mathcal{M}(H)$ (**Theorem 3.1**), and integral strict positive definiteness of radial kernels $\varphi(\|x - y\|^2)$ for $\varphi \in \Phi_\infty^+$ (**Corollary 3.2**).
-- **Section 4.1 (`Papers.arxiv_2206_07588.Banach`, `Papers.arxiv_2206_07588.NegativeType`, `Papers.arxiv_2206_07588.RadonFubini`)**: Uniqueness of dual characteristic functionals for finite inner-regular Borel measures on Banach spaces (Bogachev Proposition A.3.18), full support of non-degenerate centered Radon Gaussian measures on $B'$, integral strict positive definiteness of covariance kernels $\varphi(\langle A(x - y), x - y \rangle)$ with respect to $\mathcal{M}^*(B)$ (**Theorem 4.1**), and characteristicness of radial Laplace kernels $\varphi(\rho(x, y))$ on nonempty separable metric spaces of strong negative type (**Theorem 4.2**).
+- **Section 4.1 (`Papers.arxiv_2206_07588.Banach`, `Papers.arxiv_2206_07588.NegativeType`, `Papers.arxiv_2206_07588.RadonFubini`)**: Uniqueness of dual characteristic functionals for finite inner-regular Borel measures on Banach spaces (Bogachev Proposition A.3.18), full support of non-degenerate centered Radon Gaussian measures on $B'$, integral strict positive definiteness of covariance kernels $\varphi(\langle A(x - y), x - y \rangle)$ with respect to $\mathcal{M}^*(B)$ (**Theorem 4.1**), and characteristicness of radial Laplace kernels $\varphi(\rho(x, y))$ on separable Borel metric spaces of strong negative type (**Theorem 4.2**).
 - **Section 4.2 (`Papers.arxiv_2206_07588.Lp`, `Papers.arxiv_2206_07588.LpLaplace`)**: Integral-transformed kernels $k_2(f, g) = \varphi(\iint k_1(x, y)(f(x) - g(x))(f(y) - g(y))\,d\lambda(y)\,d\lambda(x))$ on separable $L^p(\lambda)$ for $1 < p < \infty$ (**Corollary 4.3**), conditional negative definiteness of $\|f - g\|_{L^p}^p$, negative type of $L^p(\lambda)$ for $1 \le p \le 2$, strong negative type of $L^p(\lambda)$ for $1 < p \le 2$, and characteristicness of radial Laplace kernels $\varphi(\|f - g\|_{L^p})$ on separable $L^p(\lambda)$ (**Corollary 4.4**).
-- **Section 5 (`Papers.arxiv_2206_07588.Measures`, `Papers.arxiv_2206_07588.WeakConvergenceKME`, `Papers.arxiv_2206_07588.WeakEmbeddingLCH`)**: Weak continuity of kernel mean embeddings (Simon-Gabriel & Schölkopf 2018, Lemma 10), topological embedding of Radon probability measures on locally compact Hausdorff spaces via $C_0$-kernels (Simon-Gabriel et al. 2020, Theorem 7), integral strict positive definiteness of kernels induced by injective measurable maps from Polish spaces into separable Hilbert spaces (**Proposition 5.2**), deep kernels on $\mathcal{M}_1(X)$ and $\mathcal{M}_+(X)$ (**Theorem 5.1**), Fourier-feature $L^2(\lambda)$ kernels on $\mathcal{M}_1(\mathbb{R}^d)$ (**Proposition 5.3**), Monge-Wasserstein kernels on $\mathcal{M}_1(K)$ (**Example 5.1**), translation-invariant kernels via characteristic functions (**Example 5.2**), and radial kernels on sets of measures (**Example 5.3**).
+- **Section 5 (`Papers.arxiv_2206_07588.Measures`, `Papers.arxiv_2206_07588.WeakConvergenceKME`, `Papers.arxiv_2206_07588.WeakEmbeddingLCH`, `Papers.arxiv_2206_07588.TranslationInvariantKernels`, `Papers.arxiv_2206_07588.RadialProfileKernels`)**: Weak continuity of kernel mean embeddings (Simon-Gabriel & Schölkopf 2018, Lemma 10), topological embedding of Radon probability measures on locally compact Hausdorff spaces via $C_0$-kernels (Simon-Gabriel et al. 2020, Theorem 7), integral strict positive definiteness of kernels induced by injective measurable maps from Polish spaces into separable Hilbert spaces (**Proposition 5.2**), deep kernels on $\mathcal{M}_1(X)$ and $\mathcal{M}_+(X)$ (**Theorem 5.1**), Fourier-feature $L^2(\lambda)$ kernels on $\mathcal{M}_1(\mathbb{R}^d)$ (**Proposition 5.3**), Monge-Wasserstein kernels on $\mathcal{M}_1(K)$ (**Example 5.1**), translation-invariant kernels via characteristic functions (**Example 5.2**), and radial kernels on sets of measures (**Example 5.3**).
 
 ### Formulation Notes
 
-1. **Theorem 4.2 (`strongNegativeTypeKernel_isCharacteristic`)**: The formalization assumes `[Nonempty X]` (to select an anchor point $z_0 \in X$ for the associated distance kernel) and `[TopologicalSpace.SeparableSpace X]` (for Bochner measurability of the Kolmogorov feature map), along with `[OpensMeasurableSpace X]`.
+1. **Theorem 4.2 (`strongNegativeTypeKernel_isCharacteristic`, `strongNegativeTypeKernel_posSemidef`)**: Following Lyons (2013), `strongNegativeTypeKernel_isCharacteristic` assumes `[TopologicalSpace.SeparableSpace X]` and `[OpensMeasurableSpace X]` for joint measurability of $\rho$ and Bochner measurability of Kolmogorov feature maps; the empty-space case holds vacuously without `[Nonempty X]`, and `strongNegativeTypeKernel_posSemidef` requires only `IsNegativeTypeMetric X`.
 2. **Corollary 4.4 (`lpRadialLaplaceKernel_isCharacteristic`)**: Both negative type (`lp_isNegativeTypeMetric`, $1 \le p \le 2$) and strong negative type (`lp_isStrongNegativeTypeMetric`, $1 < p \le 2$, via Schoenberg's isometric embedding of $(L^p(\lambda), \|\cdot\|_{L^p}^{p/2})$ into a Hilbert space and Gaussian kernel strict positive definiteness) are proved unconditionally, yielding `lpRadialLaplaceKernel_isCharacteristic` for every separable $L^p(\lambda)$ with $1 < p \le 2$.
-3. **Theorem 5.1 (`deepMeasureKernel_isIntegrallyStrictlyPosDef_prob`, `deepMeasureKernel_isIntegrallyStrictlyPosDef_finite`)**: As documented in `## Formalization Notes`, on non-compact locally compact Hausdorff spaces $X$, metrization of weak convergence of Radon probability measures by $\Phi_{k_1}$ (Simon-Gabriel et al. 2020, Theorem 7) requires $k_1(y, \cdot) \in C_0(X)$ for every $y \in X$. We formalize the topological embedding (`kernelMeanEmbedding_prob_isEmbedding_lch`) on general locally compact Hausdorff spaces under `∀ y, Tendsto (fun x ↦ k₁ y x) (cocompact X) (𝓝 0)`, prove Part 1 (`deepMeasureKernel_isIntegrallyStrictlyPosDef_prob`) on second-countable locally compact Hausdorff Borel spaces (`[SecondCountableTopology X]`) under this $C_0(X)$ condition, derive the Polish-space corollary (`deepMeasureKernel_isIntegrallyStrictlyPosDef_prob_of_polish`) without $C_0(X)$, and formalize Part 2 (`deepMeasureKernel_isIntegrallyStrictlyPosDef_finite`) for Polish spaces.
-4. **Example 5.2 (`translationInvariantKernel_isIntegrallyStrictlyPosDef`)**: As documented in `## Formalization Notes`, the set $\mathcal{F}_d = \{\hat{\mu} : \mu \in \mathcal{M}_1(\mathbb{R}^d)\}$ is not closed in $L^2(\lambda)$ for arbitrary full-support probability measures $\lambda$ (such as purely atomic measures with dense support). We prove both the conditional result under `IsClosed (CharacteristicFunctionSet d lam)` (`translationInvariantKernel_isIntegrallyStrictlyPosDef_of_isClosed`) and the unconditional amended result (`translationInvariantKernel_isIntegrallyStrictlyPosDef`) for probability measures on $\mathcal{F}_d$ equipped with the topology of compact convergence.
+3. **Theorem 5.1 (`deepMeasureKernel_isIntegrallyStrictlyPosDef_prob`, `deepMeasureKernel_isIntegrallyStrictlyPosDef_finite`)**: As documented in `## Formalization Notes`, on non-compact locally compact Hausdorff spaces $X$, metrization of weak convergence of Radon probability measures by $\Phi_{k_1}$ (Simon-Gabriel et al. 2020, Theorem 7) requires $k_1(y, \cdot) \in C_0(X)$ for every $y \in X$. We formalize the topological embedding (`kernelMeanEmbedding_prob_isEmbedding_lch`) on general locally compact Hausdorff Borel spaces under `hc₀ : ∀ y, Tendsto (fun x ↦ k₁ y x) (cocompact X) (𝓝 0)`, prove Part 1 (`deepMeasureKernel_isIntegrallyStrictlyPosDef_prob`) directly under `[TopologicalSpace.SeparableSpace hk₁_psd.KolmogorovSpace]` and `hc₀` (matching the source separable-RKHS hypothesis directly), derive the Polish-space corollary (`deepMeasureKernel_isIntegrallyStrictlyPosDef_prob_of_polish`) without `hc₀`, and formalize Part 2 (`deepMeasureKernel_isIntegrallyStrictlyPosDef_finite`) for Polish spaces.
+4. **Example 5.2 (`Papers.arxiv_2206_07588.TranslationInvariantKernels`)**: As documented in `## Formalization Notes`, the set $\mathcal{F}_d = \{\hat{\mu} : \mu \in \mathcal{M}_1(\mathbb{R}^d)\}$ is never closed in $L^2(\lambda; \mathbb{C})$ for $d \ge 1$ and any full-support probability measure $\lambda$ on $\mathbb{R}^d$ (`not_isClosed_characteristicFunctionSet`). We construct the concrete subspace `CharacteristicFunctionSpace d` $\subseteq C(\mathbb{R}^d, \mathbb{C})$ endowed with the topology of compact convergence (`ContinuousMap.compactOpen`), prove Lévy's homeomorphism $\mathcal{M}_1(\mathbb{R}^d) \simeqₜ \mathcal{F}_d$ (`characteristicFunctionSpaceHomeomorph`), prove `translationInvariantKernel_isIntegrallyStrictlyPosDef` directly on `CharacteristicFunctionSpace d` for every full-support probability measure $\lambda$ on $\mathbb{R}^d$, and preserve `translationInvariantKernel_isIntegrallyStrictlyPosDef_of_isClosed` for probability measures $\lambda$ (such as $\delta_0$, or $d = 0$) whose $L^2(\lambda)$-image is closed.
+5. **Example 5.3 (`Papers.arxiv_2206_07588.RadialProfileKernels`)**: Similarly, the set $\Phi_\infty = \{\mathcal{L}(\nu) : \nu \in \mathcal{M}_+([0, \infty))\}$ is never closed in $L^2(\lambda; \mathbb{R})$ for any full-support probability measure $\lambda$ on $[0, \infty)$ (`not_isClosed_laplaceKernelProfileSet`). We construct `LaplaceKernelProfileSpace` $\subseteq C([0, \infty), \mathbb{R})$ under `ContinuousMap.compactOpen`, prove the homeomorphism $\mathcal{M}_+([0, \infty)) \simeqₜ \Phi_\infty$ (`laplaceKernelProfileSpaceHomeomorph`) via Stone–Weierstrass on `OnePoint ℝ≥0`, prove `radialKernelProfileSet_isIntegrallyStrictlyPosDef` directly on `LaplaceKernelProfileSpace`, preserve `radialKernelProfileSet_isIntegrallyStrictlyPosDef_of_isClosed` for probability measures $\lambda$ (such as $\delta_0$) whose $L^2(\lambda)$-image is closed, and prove `radialKernelSpace_isIntegrallyStrictlyPosDef` for arbitrary closed subsets $\mathcal{L} \subseteq L^2(\lambda; \mathbb{R})$.
 
 ## Module & Declaration Map
 
@@ -35,97 +36,26 @@ This formalization covers all definitions, intermediate lemmas, theorems, propos
 | Section 5, Theorem 5.1 | `Papers.arxiv_2206_07588.Measures`, `WeakConvergenceKME`, `WeakEmbeddingLCH` | `continuous_kernelMeanEmbedding_prob`, `continuous_kernelMeanEmbedding_finite`, `c0_span_dense_of_ispd`, `kernelMeanEmbedding_prob_isEmbedding_lch`, `deepMeasureKernel`, `deepMeasureKernel_isIntegrallyStrictlyPosDef_prob`, `deepMeasureKernel_isIntegrallyStrictlyPosDef_prob_of_polish`, `deepMeasureKernel_isIntegrallyStrictlyPosDef_finite` |
 | Section 5, Proposition 5.2 | `Papers.arxiv_2206_07588.Measures` | `polishHilbertMapKernel_isIntegrallyStrictlyPosDef` |
 | Section 5, Proposition 5.3 | `Papers.arxiv_2206_07588.Measures` | `fourierL2Embed`, `fourierL2Kernel`, `fourierL2Kernel_isIntegrallyStrictlyPosDef` |
-| Section 5, Examples 5.1–5.3 | `Papers.arxiv_2206_07588.Measures` | `mongeWassersteinKernel_isIntegrallyStrictlyPosDef`, `CharacteristicFunctionSet`, `translationInvariantKernel_isIntegrallyStrictlyPosDef_of_isClosed`, `translationInvariantKernel_isIntegrallyStrictlyPosDef`, `LaplaceKernelProfileSet`, `radialKernelProfileSet_isIntegrallyStrictlyPosDef_of_isClosed`, `radialKernelProfileSet_isIntegrallyStrictlyPosDef`, `radialKernelSpace_isIntegrallyStrictlyPosDef` |
+| Section 5, Example 5.1 | `Papers.arxiv_2206_07588.Measures` | `mongeWassersteinKernel_isIntegrallyStrictlyPosDef` |
+| Section 5, Example 5.2 | `Papers.arxiv_2206_07588.TranslationInvariantKernels` | `CharacteristicFunctionSet`, `not_isClosed_characteristicFunctionSet`, `charFunContinuous`, `CharacteristicFunctionSpace`, `characteristicFunctionSpaceHomeomorph`, `translationInvariantKernel_isIntegrallyStrictlyPosDef`, `translationInvariantKernel_isIntegrallyStrictlyPosDef_of_isClosed` |
+| Section 5, Example 5.3 | `Papers.arxiv_2206_07588.RadialProfileKernels` | `laplaceL2Embed`, `LaplaceKernelProfileSet`, `not_isClosed_laplaceKernelProfileSet`, `laplaceContinuous`, `LaplaceKernelProfileSpace`, `laplaceKernelProfileSpaceHomeomorph`, `radialKernelProfileSet_isIntegrallyStrictlyPosDef`, `radialKernelProfileSet_isIntegrallyStrictlyPosDef_of_isClosed`, `radialKernelSpace_isIntegrallyStrictlyPosDef` |
 
 ## Formalization Notes
 
-### 1. Non-Closedness of $\mathcal{F}_d$ in $L^2(\lambda)$ for Purely Atomic Full-Support $\lambda$ (Section 5, Example 5.2)
+### 1. Non-Closedness of $\mathcal{F}_d$ and $\Phi_\infty$ in $L^2(\lambda)$ (Section 5, Examples 5.2–5.3)
 
-- **Source Location**: Section 5, Example 5.2, `CharKernelsNonStandard.tex`, line 540 (`arXiv:2206.07588v1`).
-- **Source Statement**: For an arbitrary probability measure $\lambda$ on $\mathbb{R}^d$ with full support ($\operatorname{supp}(\lambda) = \mathbb{R}^d$), Example 5.2 states that the set $\mathcal{F}_d = \{\hat{\mu} : \mu \in \mathcal{M}_1(\mathbb{R}^d)\}$ of characteristic functions of probability measures on $\mathbb{R}^d$ is a closed subset of $L^2(\lambda)$, and that convergence in $L^2(\lambda)$, compact convergence, and pointwise convergence coincide on $\mathcal{F}_d$.
-- **Note**: While $\mathcal{F}_d$ is closed in $L^2(\lambda)$ whenever $\lambda$ has a strictly positive density with respect to Lebesgue measure (since $L^2(\lambda)$-convergence then forces local $L^1$-convergence, yielding an a.e. limit that agrees with a continuous positive-definite function by Bochner's theorem), $\mathcal{F}_d$ need not be closed in $L^2(\lambda)$ when $\lambda$ is a purely atomic probability measure with full support.
-  - Take $d = 1$ and $\lambda = \sum_{k=0}^\infty 2^{-(k+1)} \delta_{q_k} \in \mathcal{M}_1(\mathbb{R})$, where $q_0 = 2\pi$, $q_1 = 1$, and $\{q_k\}_{k \ge 2}$ enumerates $\mathbb{Q}$. Because $\mathbb{Q}$ is dense in $\mathbb{R}$, $\operatorname{supp}(\lambda) = \mathbb{R}$.
-  - Since $\pi$ is irrational, by Kronecker's theorem there is a sequence of integers $M_n \in \mathbb{Z}$ with $M_n \to \infty$ such that $e^{i M_n} \to -1$, whereas $e^{i (2\pi) M_n} = 1$ for all $n$.
-  - Setting $\mu_n = \delta_{M_n} \in \mathcal{M}_1(\mathbb{R})$, we have $|\widehat{\mu_n}(s)| = |e^{i M_n s}| = 1$ everywhere. Passing to a diagonal subsequence so that $(e^{i M_n q_k})_{n \ge 0}$ converges for every $k \ge 0$, dominated convergence in $L^2(\lambda)$ yields an $L^2(\lambda)$-limit $g \in L^2(\lambda)$ with $g(2\pi) = 1$ and $g(1) = -1$.
-  - However, no probability measure $\mu \in \mathcal{M}_1(\mathbb{R})$ satisfies $\hat{\mu}(2\pi) = 1$ and $\hat{\mu}(1) = -1$:
-    - $\operatorname{Re} \hat{\mu}(2\pi) = \int_{\mathbb{R}} \cos(2\pi x)\,d\mu(x) = 1$ with $\cos(2\pi x) \le 1$ forces $\cos(2\pi x) = 1$ for $\mu$-a.e. $x \in \mathbb{R}$, hence $x \in \mathbb{Z}$ for $\mu$-a.e. $x$.
-    - $\operatorname{Re} \hat{\mu}(1) = \int_{\mathbb{R}} \cos(x)\,d\mu(x) = -1$ with $\cos(x) \ge -1$ forces $\cos(x) = -1$ for $\mu$-a.e. $x \in \mathbb{R}$, hence $x \in (2\mathbb{Z} + 1)\pi$ for $\mu$-a.e. $x$.
-    - Because $\mathbb{Z} \cap (2\mathbb{Z} + 1)\pi = \emptyset$ (as $\pi \notin \mathbb{Q}$), this forces $\mu(\mathbb{R}) = 0$, contradicting $\mu \in \mathcal{M}_1(\mathbb{R})$.
+- **Source Location**: Section 5, Examples 5.2–5.3, `CharKernelsNonStandard.tex`, lines 538–551 (`arXiv:2206.07588v1`).
+- **Source Statement**: For an arbitrary probability measure $\lambda$ with full support, Examples 5.2 and 5.3 state that the set $\mathcal{F}_d = \{\hat{\mu} : \mu \in \mathcal{M}_1(\mathbb{R}^d)\}$ of characteristic functions is a closed subset of $L^2(\lambda; \mathbb{C})$ (on which $L^2(\lambda)$, compact, and pointwise convergence coincide), and analogously that $\Phi_\infty = \{\mathcal{L}(\nu) : \nu \in \mathcal{M}_+([0, \infty))\}$ is a closed subset of $L^2(\lambda; \mathbb{R})$.
+- **Note**: In fact, neither $\mathcal{F}_d$ (for $d \ge 1$) nor $\Phi_\infty$ is closed in $L^2(\lambda)$ for **any** full-support probability measure $\lambda$:
+  - **Example 5.2 (`not_isClosed_characteristicFunctionSet`)**: Let $e_0$ be the first coordinate basis vector of $\mathbb{R}^d$ ($d \ge 1$) and let $\mu_n$ be the pushforward of $\mathcal{N}(0, n + 1)$ along $t \mapsto t e_0$. Then $\widehat{\mu_n}(s) = e^{-(n+1) s_0^2 / 2} \to \mathbf{1}_{\{s_0 = 0\}}$ in $L^2(\lambda; \mathbb{C})$. If $\lambda(\{s_0 = 0\}) = 0$, the $L^2(\lambda)$-limit is $0$, which agrees $\lambda$-a.e. with no characteristic function $\hat{\mu}$ (since $\hat{\mu}(0) = 1$ and $\hat{\mu}$ is continuous with full support of $\lambda$); if $\lambda(\{s_0 = 0\}) > 0$, no continuous function can equal $1$ on $\{s_0 = 0\}$ and $0$ $\lambda$-a.e. on $\{s_0 \ne 0\}$ under full support.
+  - **Example 5.3 (`not_isClosed_laplaceKernelProfileSet`)**: For $\lambda$ on $[0, \infty)$ with full support, if $\lambda(\{0\}) = 0$ then taking finite sums $\nu_N = \sum_{k=0}^{N-1} \delta_{b_k}$ with $\|e^{-b_k (\cdot)}\|_{L^2(\lambda)} \le 2^{-k}$ produces a Cauchy sequence in $L^2(\lambda; \mathbb{R})$ whose limit $g$ satisfies $g \ge \sum_{k < M} e^{-b_k (\cdot)}$ a.e. for every $M$, contradicting $g \in \Phi_\infty$ (which is bounded by the finite total mass of any representing measure near $0$); if $\lambda(\{0\}) > 0$, then $e^{-n t} \to \mathbf{1}_{\{0\}}(t)$ in $L^2(\lambda; \mathbb{R})$, which agrees $\lambda$-a.e. with no continuous Laplace transform.
 
-#### Lean Verification of the Obstruction
+#### Sharp Amended Statements
 
-On any genuine `μ : ProbabilityMeasure ℝ`, the values `charFun (μ : Measure ℝ) (2 * Real.pi) = 1` and `charFun (μ : Measure ℝ) 1 = -1` are mutually inconsistent:
-
-```lean
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.NumberTheory.Real.Irrational
-
-open MeasureTheory
-
-theorem no_probMeasure_charFun_two_pi_one_and_one_neg_one
-    (μ : ProbabilityMeasure ℝ)
-    (h2pi : charFun (μ : Measure ℝ) (2 * Real.pi) = 1)
-    (h1 : charFun (μ : Measure ℝ) 1 = -1) : False := by
-  have hint_cos (t : ℝ) : Integrable (fun x : ℝ ↦ Real.cos (t * x)) (μ : Measure ℝ) :=
-    Integrable.of_bound (by fun_prop) 1 (ae_of_all _ fun x ↦ by
-      rw [Real.norm_eq_abs]; exact Real.abs_cos_le_one _)
-  have hre (t : ℝ) : (charFun (μ : Measure ℝ) t).re =
-      ∫ x : ℝ, Real.cos (t * x) ∂(μ : Measure ℝ) := by
-    rw [charFun_apply_real, integral_re]
-    · refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-      have hcast : ((x : ℂ) * (t : ℂ) * Complex.I) = ((t * x : ℝ) : ℂ) * Complex.I := by
-        push_cast; ring
-      rw [hcast, Complex.exp_ofReal_mul_I_re]
-    · refine Integrable.mono' (integrable_const (1 : ℝ)) (by fun_prop) (ae_of_all _ fun x ↦ ?_)
-      have hcast : ((x : ℂ) * (t : ℂ) * Complex.I) = ((t * x : ℝ) : ℂ) * Complex.I := by
-        push_cast; ring
-      rw [hcast, Complex.norm_exp_ofReal_mul_I]
-  have hcos2pi : ∫ x : ℝ, (1 - Real.cos (2 * Real.pi * x)) ∂(μ : Measure ℝ) = 0 := by
-    rw [integral_sub (integrable_const 1) (hint_cos (2 * Real.pi)), integral_const,
-      probReal_univ, one_smul, ← hre (2 * Real.pi), h2pi]
-    simp
-  have hcos1 : ∫ x : ℝ, (1 + Real.cos (1 * x)) ∂(μ : Measure ℝ) = 0 := by
-    rw [integral_add (integrable_const 1) (hint_cos 1), integral_const,
-      probReal_univ, one_smul, ← hre 1, h1]
-    simp
-  have hae2pi : ∀ᵐ x ∂(μ : Measure ℝ), Real.cos (2 * Real.pi * x) = 1 := by
-    have h := (integral_eq_zero_iff_of_nonneg_ae
-      (ae_of_all _ fun x ↦ sub_nonneg.mpr (Real.cos_le_one _))
-      ((integrable_const 1).sub (hint_cos (2 * Real.pi)))).mp hcos2pi
-    filter_upwards [h] with x hx
-    linarith
-  have hae1 : ∀ᵐ x ∂(μ : Measure ℝ), Real.cos x = -1 := by
-    have h := (integral_eq_zero_iff_of_nonneg_ae
-      (ae_of_all _ fun x ↦ by linarith [Real.neg_one_le_cos (1 * x)])
-      ((integrable_const 1).add (hint_cos 1))).mp hcos1
-    filter_upwards [h] with x hx
-    simp only [Pi.add_apply, Pi.zero_apply, one_mul] at hx
-    linarith
-  have hempty : ∀ᵐ _ ∂(μ : Measure ℝ), False := by
-    filter_upwards [hae2pi, hae1] with x hx2pi hx1
-    obtain ⟨k, hk⟩ := Real.cos_eq_one_iff.mp hx2pi
-    have hcos_neg : Real.cos (x - Real.pi) = 1 := by
-      rw [Real.cos_sub_pi, hx1, neg_neg]
-    obtain ⟨m, hm⟩ := Real.cos_eq_one_iff.mp hcos_neg
-    have hpi_rat : Real.pi * ((2 * (k : ℝ)) - (2 * (m : ℝ) + 1)) = (x : ℝ) - x := by
-      linarith
-    have hne : (2 * (k : ℝ)) - (2 * (m : ℝ) + 1) ≠ 0 := by
-      exact_mod_cast (by omega : 2 * (k : ℤ) - (2 * m + 1) ≠ 0)
-    have hpi0 : Real.pi = 0 := (mul_eq_zero.mp (by linarith)).resolve_right hne
-    exact Real.pi_ne_zero hpi0
-  have huniv0 : (μ : Measure ℝ) Set.univ = 0 := by
-    rw [← Measure.ae_iff] at hempty
-    simpa using hempty
-  exact absurd huniv0 (by simp)
-```
-
-#### Sharp Amended Statement
-
-In [`Measures.lean`](Papers/arxiv_2206_07588/Measures.lean), we formalize both:
-1. `translationInvariantKernel_isIntegrallyStrictlyPosDef_of_isClosed`: when `IsClosed (CharacteristicFunctionSet d lam)` holds (e.g., when $\lambda$ has a strictly positive Lebesgue density), the restricted $L^2(\lambda)$ radial kernel is integrally strictly positive definite with respect to $\mathcal{M}(\mathcal{F}_d)$ under the $L^2(\lambda)$ topology.
-2. `translationInvariantKernel_isIntegrallyStrictlyPosDef`: unconditionally for every full-support probability measure $\lambda$ on $\mathbb{R}^d$, the kernel $k(\hat{\mu}, \hat{\nu}) = \varphi(\|\hat{\mu} - \hat{\nu}\|_{L^2(\lambda)}^2)$ is integrally strictly positive definite with respect to $\mathcal{M}(\mathcal{F}_d)$ when $\mathcal{F}_d$ is equipped with the topology of compact convergence (equivalently pointwise convergence, on which $\mathcal{F}_d$ is closed by Bochner's / Lévy's continuity theorem).
+In [`TranslationInvariantKernels.lean`](Papers/arxiv_2206_07588/TranslationInvariantKernels.lean) and [`RadialProfileKernels.lean`](Papers/arxiv_2206_07588/RadialProfileKernels.lean), we formalize:
+1. Unconditional disproofs `not_isClosed_characteristicFunctionSet` (for all $d \ge 1$ and every full-support $\lambda$ on $\mathbb{R}^d$) and `not_isClosed_laplaceKernelProfileSet` (for every full-support $\lambda$ on $[0, \infty)$).
+2. Concrete compact-convergence spaces `CharacteristicFunctionSpace d` $\subseteq C(\mathbb{R}^d, \mathbb{C})$ and `LaplaceKernelProfileSpace` $\subseteq C([0, \infty), \mathbb{R})$ equipped with `ContinuousMap.compactOpen`, together with homeomorphisms `characteristicFunctionSpaceHomeomorph : ProbabilityMeasure (EuclideanSpace ℝ (Fin d)) ≃ₜ CharacteristicFunctionSpace d` (via Lévy's continuity theorem) and `laplaceKernelProfileSpaceHomeomorph : FiniteMeasure ℝ≥0 ≃ₜ LaplaceKernelProfileSpace` (via Stone–Weierstrass on `OnePoint ℝ≥0`).
+3. Amended integral strict positive definiteness theorems directly on those concrete compact-convergence spaces: `translationInvariantKernel_isIntegrallyStrictlyPosDef` on `CharacteristicFunctionSpace d` and `radialKernelProfileSet_isIntegrallyStrictlyPosDef` on `LaplaceKernelProfileSpace`, together with non-vacuous closed-$L^2(\lambda)$ versions `translationInvariantKernel_isIntegrallyStrictlyPosDef_of_isClosed` and `radialKernelProfileSet_isIntegrallyStrictlyPosDef_of_isClosed` (omitting full support so $\lambda = \delta_0$ is a valid closed witness) and `radialKernelSpace_isIntegrallyStrictlyPosDef` for arbitrary closed subsets $\mathcal{L} \subseteq L^2(\lambda; \mathbb{R})$.
 
 ### 2. Vanishing-at-Infinity Hypothesis on Non-Compact Locally Compact Hausdorff Spaces (Section 5, Theorem 5.1 Part 1)
 
@@ -139,7 +69,7 @@ In [`Measures.lean`](Papers/arxiv_2206_07588/Measures.lean), we formalize both:
 #### Sharp Amended Statement
 
 In [`WeakEmbeddingLCH.lean`](Papers/arxiv_2206_07588/WeakEmbeddingLCH.lean) and [`Measures.lean`](Papers/arxiv_2206_07588/Measures.lean):
-1. `kernelMeanEmbedding_prob_isEmbedding_lch` proves that $\Phi_{k_1}$ is a topological embedding on the space of Radon probability measures for every locally compact Hausdorff space $X$ under the $C_0$-kernel hypothesis `∀ y : X, Tendsto (fun x ↦ k₁ y x) (cocompact X) (𝓝 0)` (which holds automatically when $X$ is compact), and `deepMeasureKernel_isIntegrallyStrictlyPosDef_prob` proves that $k_2$ is integrally strictly positive definite with respect to $\mathcal{M}(\mathcal{M}_1(X))$ for every second-countable locally compact Hausdorff Borel space $X$ (`[SecondCountableTopology X]`) under the same $C_0$-kernel hypothesis.
+1. `kernelMeanEmbedding_prob_isEmbedding_lch` proves that $\Phi_{k_1}$ is a topological embedding on the space of Radon probability measures for every locally compact Hausdorff space $X$ under the $C_0$-kernel hypothesis `∀ y : X, Tendsto (fun x ↦ k₁ y x) (cocompact X) (𝓝 0)` (which holds automatically when $X$ is compact), and `deepMeasureKernel_isIntegrallyStrictlyPosDef_prob` proves that $k_2$ is integrally strictly positive definite with respect to $\mathcal{M}(\mathcal{M}_1(X))$ for every locally compact Hausdorff Borel space $X$ with `[TopologicalSpace.SeparableSpace hk₁_psd.KolmogorovSpace]` under the same $C_0$-kernel hypothesis.
 2. `deepMeasureKernel_isIntegrallyStrictlyPosDef_prob_of_polish` derives the Polish-space case of Theorem 5.1 Part 1 without requiring $k_1(y, \cdot) \in C_0(X)$.
 
 ## Source & Attribution

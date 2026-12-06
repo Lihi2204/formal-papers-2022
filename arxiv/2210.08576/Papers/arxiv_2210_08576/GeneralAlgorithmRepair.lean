@@ -21,8 +21,8 @@ import Mathlib.Tactic.Ring
 # Disagreement-Set Realizability, Counterexamples to Algorithm 1, and Maximality Repair
 
 This module formalizes the disagreement-set realizability predicate, counterexamples to
-Algorithm 1 (including the four-label unnumbered example and three- and four-label
-depth-cutoff counterexamples), and the exact Maximality repair for Carranza Alarcón and Nguyen,
+Algorithm 1 (including the four-label Example 3 and three- and four-label depth-cutoff
+counterexamples), and the exact Maximality repair for Carranza Alarcón and Nguyen,
 *"Skeptical inferences in multi-label ranking with sets of probabilities"* (`arXiv:2210.08576v1`),
 in Lean with standard axioms.
 
@@ -37,25 +37,29 @@ in Lean with standard axioms.
   `Papers.arxiv_2210_08576.fin3_fullReversal_not_in_checkDisagreementSets`,
   `Papers.arxiv_2210_08576.exists_fin3_alg1_depth_cutoff_counterexample`,
   `Papers.arxiv_2210_08576.fin3_exists_checkDisagreementSets_pos_of_not_maximal`,
-  `Papers.arxiv_2210_08576.exists_alg1_depth_cutoff_counterexample`: counterexamples showing
+  `Papers.arxiv_2210_08576.exists_alg1_depth_cutoff_counterexample`,
+  `Papers.arxiv_2210_08576.exists_maximalPref_not_mem_maximalSet`,
+  `Papers.arxiv_2210_08576.exists_not_maximalPref_mem_maximalSet`: counterexamples showing
   that `checkDisagreementSets` produces non-realizable preference sets (such as
   $\{(0, 1), (1, 2)\}$ for $m = 3$ and $\{(1, 0), (2, 1), (3, 2)\}$ for $m = 4$) while omitting
   disagreement sets of size greater than $m - 1$ (such as full reversals of size $3$ at $m = 3$
-  and size $6$ at $m = 4$).
+  and size $6$ at $m = 4$), and that Algorithm 1's update rule (`∪ σ_*` on positive infimum,
+  and excluding pairs on non-positive infimum) is inverted relative to `maximalSet`.
 
 ## Source correspondence
 
 Source file: `mlc_ranking_credal.tex`:
 
-- Unnumbered four-label Example (`mlc_ranking_credal.tex:371-384`):
+- Example 3 (`mlc_ranking_credal.tex:371-384`):
   `fin4_exa_nonRealizable_in_checkDisagreementSets`.
-- Algorithm `\label{alg:ranking}` repair and counterexamples: `IsRealizableDisagreement`,
-  `repairedMaximalSet`, `repairedMaximalSet_eq_maximalSet`,
-  `fin3_nonRealizable_in_checkDisagreementSets`,
+- Algorithm 1 (`mlc_ranking_credal.tex:396-456`) and Example 4 (`mlc_ranking_credal.tex:604`)
+  repair and counterexamples: `IsRealizableDisagreement`, `repairedMaximalSet`,
+  `repairedMaximalSet_eq_maximalSet`, `fin3_nonRealizable_in_checkDisagreementSets`,
   `fin3_fullReversal_not_in_checkDisagreementSets`,
   `exists_fin3_alg1_depth_cutoff_counterexample`,
   `fin3_exists_checkDisagreementSets_pos_of_not_maximal`,
-  `exists_alg1_depth_cutoff_counterexample`.
+  `exists_alg1_depth_cutoff_counterexample`, `exists_maximalPref_not_mem_maximalSet`,
+  `exists_not_maximalPref_mem_maximalSet`.
 
 ## Formalization Notes
 
@@ -69,11 +73,19 @@ Source file: `mlc_ranking_credal.tex`:
    while non-transitive opposite-free subsets such as $\{(0, 1), (1, 2)\}$ at $m = 3$ and
    $\{(1, 0), (2, 1), (3, 2)\}$ at $m = 4$ are generated despite not being realizable as
    `disagreementSet σ₁ σ₂` (`fin3_nonRealizable_in_checkDisagreementSets`,
-   `fin4_exa_nonRealizable_in_checkDisagreementSets`). Quantifying over all pairs `(σ₁, σ₂)` (or
-   all realizable disagreement sets) yields `repairedMaximalSet_eq_maximalSet`.
+   `fin4_exa_nonRealizable_in_checkDisagreementSets`).
+2. **Maximality update inversion (`mlc_ranking_credal.tex:420-421,604`)**:
+   Algorithm 1 inserts $\sigma_*$ into $\hat{\mathbb{R}}^M_{\ell_R, \mathcal{P}}$ when the
+   infimum over a disagreement set is strictly positive (and Example 4 treats a negative infimum
+   as excluding the pair's rankings from $\hat{\mathbb{R}}^M_{\ell_R, \mathcal{P}}$), whereas
+   Proposition 1 tests strict dominance $\sigma_1 \sqsupset_{\ell_R, \mathcal{P}} \sigma_2$,
+   which eliminates $\sigma_2$ rather than certifying $\sigma_1$
+   (`exists_maximalPref_not_mem_maximalSet`, `exists_not_maximalPref_mem_maximalSet`).
+   Quantifying over all pairs `(σ₁, σ₂)` (or all realizable disagreement sets) yields
+   `repairedMaximalSet_eq_maximalSet`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_08576
 
@@ -84,7 +96,7 @@ open scoped BigOperators
 /-- A set $D$ of ordered label pairs is a realizable disagreement set when $D =
 \mathscr{I}_{\sigma_1 \neq \sigma_2}$ for some pair of complete rankings $\sigma_1, \sigma_2$.
 -/
-def IsRealizableDisagreement {m : ℕ} (D : Finset (Fin m × Fin m)) : Prop :=
+@[expose] def IsRealizableDisagreement {m : ℕ} (D : Finset (Fin m × Fin m)) : Prop :=
   ∃ σ₁ σ₂ : Ranking m, D = disagreementSet σ₁ σ₂
 
 /-- Unfolding formula for `IsRealizableDisagreement`. -/
@@ -92,14 +104,14 @@ lemma isRealizableDisagreement_def {m : ℕ} (D : Finset (Fin m × Fin m)) :
     IsRealizableDisagreement D = (∃ σ₁ σ₂ : Ranking m, D = disagreementSet σ₁ σ₂) := rfl
 
 /-- Characterization of `IsRealizableDisagreement`. -/
-@[simp, grind =]
+@[grind =]
 lemma isRealizableDisagreement_iff {m : ℕ} (D : Finset (Fin m × Fin m)) :
     IsRealizableDisagreement D ↔ ∃ σ₁ σ₂ : Ranking m, D = disagreementSet σ₁ σ₂ := Iff.rfl
 
 /-- Repaired Maximality prediction set over a probability set $\mathscr{P}$ under ranking loss,
 quantifying directly over all pairs of complete rankings $(\sigma_1, \sigma_2)$ rather than the
 truncated non-realizable candidate family `checkDisagreementSets m`. -/
-def repairedMaximalSet {m : ℕ} (Pset : Set (LabelVec m → ℝ)) : Set (Ranking m) :=
+@[expose] def repairedMaximalSet {m : ℕ} (Pset : Set (LabelVec m → ℝ)) : Set (Ranking m) :=
   {σ₂ | ∀ σ₁ : Ranking m,
     ¬ (0 < sInf ((fun P ↦ ∑ p ∈ disagreementSet σ₁ σ₂,
       (marginalProb P p.1 - marginalProb P p.2)) '' Pset))}
@@ -650,5 +662,130 @@ theorem exists_alg1_depth_cutoff_counterexample :
       have hr : (0 : ℝ) < -2 * (D₁.card : ℝ) + 3 * (D₂.card : ℝ) + (D₃.card : ℝ) := by linarith
       exact_mod_cast hr
     omega
+
+/-- Counterexample to Algorithm 1's Maximality update (`mlc_ranking_credal.tex:420-421`): on a
+nontrivial convex credal set `Pset = segment ℝ P₀ P₁` over `LabelVec 3`, `σ₁` strictly dominates
+`σ₂` under `MaximalPref rankLoss Pset`, yet `σ₁` itself is dominated by `Equiv.refl (Fin 3)` and
+does not belong to `maximalSet rankLoss Pset`. -/
+theorem exists_maximalPref_not_mem_maximalSet :
+    ∃ (Pset : Set (LabelVec 3 → ℝ)) (σ₁ σ₂ : Ranking 3),
+      IsCredalSet Pset ∧
+      MaximalPref rankLoss Pset σ₁ σ₂ ∧
+      σ₁ ∉ maximalSet rankLoss Pset := by
+  let y₀ : LabelVec 3 := fun _ ↦ false
+  let y₁ : LabelVec 3 := fun k ↦ decide (k = 0)
+  let y₂ : LabelVec 3 := fun k ↦ decide (k = 1)
+  let y₃ : LabelVec 3 := fun _ ↦ true
+  let P₀ : LabelVec 3 → ℝ :=
+    (1 / 4 : ℝ) • Pi.single y₀ 1 + (1 / 2 : ℝ) • Pi.single y₁ 1 +
+      (1 / 4 : ℝ) • Pi.single y₂ 1 + (0 : ℝ) • Pi.single y₃ 1
+  let P₁ : LabelVec 3 → ℝ :=
+    (1 / 6 : ℝ) • Pi.single y₀ 1 + (1 / 2 : ℝ) • Pi.single y₁ 1 +
+      (1 / 3 : ℝ) • Pi.single y₂ 1 + (0 : ℝ) • Pi.single y₃ 1
+  have h₀ : ProbabilityTheory.IsProbDist P₀ :=
+    isProbDist_comb4 (ProbabilityTheory.isProbDist_pi_single y₀)
+      (ProbabilityTheory.isProbDist_pi_single y₁)
+      (ProbabilityTheory.isProbDist_pi_single y₂)
+      (ProbabilityTheory.isProbDist_pi_single y₃)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have h₁ : ProbabilityTheory.IsProbDist P₁ :=
+    isProbDist_comb4 (ProbabilityTheory.isProbDist_pi_single y₀)
+      (ProbabilityTheory.isProbDist_pi_single y₁)
+      (ProbabilityTheory.isProbDist_pi_single y₂)
+      (ProbabilityTheory.isProbDist_pi_single y₃)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have hP0_val : ∀ i : Fin 3, marginalProb P₀ i =
+      if i = 0 then (1 / 2 : ℝ) else if i = 1 then 1 / 4 else 0 := by
+    intro i
+    simp only [P₀, marginalProb_add, marginalProb_smul, marginalProb_pi_single]
+    fin_cases i <;> norm_num [y₀, y₁, y₂, y₃]
+  have hP1_val : ∀ i : Fin 3, marginalProb P₁ i =
+      if i = 0 then (1 / 2 : ℝ) else if i = 1 then 1 / 3 else 0 := by
+    intro i
+    simp only [P₁, marginalProb_add, marginalProb_smul, marginalProb_pi_single]
+    fin_cases i <;> norm_num [y₀, y₁, y₂, y₃]
+  let Pset : Set (LabelVec 3 → ℝ) := segment ℝ P₀ P₁
+  let σ₀ : Ranking 3 := Equiv.refl (Fin 3)
+  let σ₁ : Ranking 3 := Equiv.swap (0 : Fin 3) 1
+  let σ₂ : Ranking 3 := reverseRanking (Equiv.refl (Fin 3))
+  refine ⟨Pset, σ₁, σ₂, isCredalSet_segment h₀ h₁, ?_, ?_⟩
+  · rw [maximalPref_rankLoss_iff]
+    have hdis : disagreementSet σ₁ σ₂ = {(0, 2), (1, 2)} := by decide
+    have hc₀ : (∑ p ∈ disagreementSet σ₁ σ₂, (marginalProb P₀ p.1 - marginalProb P₀ p.2)) =
+        3 / 4 := by
+      rw [hdis]; simp only [hP0_val]; norm_num
+    have hc₁ : (∑ p ∈ disagreementSet σ₁ σ₂, (marginalProb P₁ p.1 - marginalProb P₁ p.2)) =
+        5 / 6 := by
+      rw [hdis]; simp only [hP1_val]; norm_num
+    rw [sInf_segment_disagreement_eq P₀ P₁ _ hc₀ hc₁]; norm_num
+  · rw [mem_maximalSet_iff]
+    push Not
+    refine ⟨σ₀, ?_⟩
+    rw [maximalPref_rankLoss_iff]
+    have hdis : disagreementSet σ₀ σ₁ = {(0, 1)} := by decide
+    have hc₀ : (∑ p ∈ disagreementSet σ₀ σ₁, (marginalProb P₀ p.1 - marginalProb P₀ p.2)) =
+        1 / 4 := by
+      rw [hdis]; simp only [hP0_val]; norm_num
+    have hc₁ : (∑ p ∈ disagreementSet σ₀ σ₁, (marginalProb P₁ p.1 - marginalProb P₁ p.2)) =
+        1 / 6 := by
+      rw [hdis]; simp only [hP1_val]; norm_num
+    rw [sInf_segment_disagreement_eq P₀ P₁ _ hc₀ hc₁]; norm_num
+
+/-- Counterexample showing that failure of strict dominance (`¬ MaximalPref rankLoss Pset σ₁ σ₂`,
+as treated in Example 4 at `mlc_ranking_credal.tex:604`) does not exclude `σ₁` or `σ₂` from
+`maximalSet rankLoss Pset`: on a nontrivial convex credal set `segment ℝ P₀ P₁` over `LabelVec 3`,
+two distinct rankings `σ₁` and `σ₂` fail `MaximalPref` yet both belong to `maximalSet`. -/
+theorem exists_not_maximalPref_mem_maximalSet :
+    ∃ (Pset : Set (LabelVec 3 → ℝ)) (σ₁ σ₂ : Ranking 3),
+      IsCredalSet Pset ∧
+      σ₁ ≠ σ₂ ∧
+      ¬ MaximalPref rankLoss Pset σ₁ σ₂ ∧
+      σ₁ ∈ maximalSet rankLoss Pset ∧
+      σ₂ ∈ maximalSet rankLoss Pset := by
+  let y₀ : LabelVec 3 := fun _ ↦ false
+  let y₁ : LabelVec 3 := fun _ ↦ true
+  let P₀ : LabelVec 3 → ℝ :=
+    (1 / 2 : ℝ) • Pi.single y₀ 1 + (1 / 2 : ℝ) • Pi.single y₁ 1 +
+      (0 : ℝ) • Pi.single y₀ 1 + (0 : ℝ) • Pi.single y₁ 1
+  let P₁ : LabelVec 3 → ℝ :=
+    (1 / 3 : ℝ) • Pi.single y₀ 1 + (2 / 3 : ℝ) • Pi.single y₁ 1 +
+      (0 : ℝ) • Pi.single y₀ 1 + (0 : ℝ) • Pi.single y₁ 1
+  have h₀ : ProbabilityTheory.IsProbDist P₀ :=
+    isProbDist_comb4 (ProbabilityTheory.isProbDist_pi_single y₀)
+      (ProbabilityTheory.isProbDist_pi_single y₁)
+      (ProbabilityTheory.isProbDist_pi_single y₀)
+      (ProbabilityTheory.isProbDist_pi_single y₁)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have h₁ : ProbabilityTheory.IsProbDist P₁ :=
+    isProbDist_comb4 (ProbabilityTheory.isProbDist_pi_single y₀)
+      (ProbabilityTheory.isProbDist_pi_single y₁)
+      (ProbabilityTheory.isProbDist_pi_single y₀)
+      (ProbabilityTheory.isProbDist_pi_single y₁)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  have hP0_val : ∀ i : Fin 3, marginalProb P₀ i = 1 / 2 := by
+    intro i
+    simp only [P₀, marginalProb_add, marginalProb_smul, marginalProb_pi_single]
+    fin_cases i <;> norm_num [y₀, y₁]
+  have hP1_val : ∀ i : Fin 3, marginalProb P₁ i = 2 / 3 := by
+    intro i
+    simp only [P₁, marginalProb_add, marginalProb_smul, marginalProb_pi_single]
+    fin_cases i <;> norm_num [y₀, y₁]
+  let Pset : Set (LabelVec 3 → ℝ) := segment ℝ P₀ P₁
+  let σ₁ : Ranking 3 := Equiv.refl (Fin 3)
+  let σ₂ : Ranking 3 := Equiv.swap (0 : Fin 3) 1
+  have hnot_pref : ∀ τ₁ τ₂ : Ranking 3, ¬ MaximalPref rankLoss Pset τ₁ τ₂ := by
+    intro τ₁ τ₂
+    rw [maximalPref_rankLoss_iff]
+    have hc₀ : (∑ p ∈ disagreementSet τ₁ τ₂, (marginalProb P₀ p.1 - marginalProb P₀ p.2)) = 0 :=
+      Finset.sum_eq_zero fun p _ ↦ by rw [hP0_val p.1, hP0_val p.2, sub_self]
+    have hc₁ : (∑ p ∈ disagreementSet τ₁ τ₂, (marginalProb P₁ p.1 - marginalProb P₁ p.2)) = 0 :=
+      Finset.sum_eq_zero fun p _ ↦ by rw [hP1_val p.1, hP1_val p.2, sub_self]
+    rw [sInf_segment_disagreement_eq P₀ P₁ _ hc₀ hc₁]
+    norm_num
+  refine ⟨Pset, σ₁, σ₂, isCredalSet_segment h₀ h₁, by decide, hnot_pref σ₁ σ₂, ?_, ?_⟩
+  · rw [mem_maximalSet_iff]; exact fun τ ↦ hnot_pref τ σ₁
+  · rw [mem_maximalSet_iff]; exact fun τ ↦ hnot_pref τ σ₂
+
+attribute [nolint defsWithUnderscore] IsRealizableDisagreement repairedMaximalSet
 
 end Papers.arxiv_2210_08576

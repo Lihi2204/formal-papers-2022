@@ -1,0 +1,34 @@
+✖ [7236/7264] Building Papers.arxiv_2209_04932.PolyParts (5.4s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2209_04932/PolyParts.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2209_04932/PolyParts.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2209_04932/PolyParts.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2209_04932/PolyParts.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2209_04932/PolyParts.setup.json --json
+error: Papers/arxiv_2209_04932/PolyParts.lean:855:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✖ [7238/7264] Building Papers.arxiv_2209_04932.QuadraticForm (6.4s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2209_04932/QuadraticForm.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2209_04932/QuadraticForm.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2209_04932/QuadraticForm.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2209_04932/QuadraticForm.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2209_04932/QuadraticForm.setup.json --json
+error: Papers/arxiv_2209_04932/QuadraticForm.lean:557:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✔ [7242/7264] Built Papers.arxiv_2209_04932.LinearBilinear (20s)
+✔ [7248/7264] Built Papers.arxiv_2209_04932.Surjectivity (4.7s)
+✔ [7250/7264] Built Papers.arxiv_2209_04932.SumsetDensity (6.8s)
+✔ [7252/7264] Built Papers.arxiv_2209_04932.Errata (8.4s)
+✖ [7254/7264] Building Papers.arxiv_2209_04932.MultilinearEquidistribution (5.1s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2209_04932/MultilinearEquidistribution.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2209_04932/MultilinearEquidistribution.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2209_04932/MultilinearEquidistribution.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2209_04932/MultilinearEquidistribution.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2209_04932/MultilinearEquidistribution.setup.json --json
+error: Papers/arxiv_2209_04932/MultilinearEquidistribution.lean:192:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2209_04932/MultilinearEquidistribution.lean:195:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✔ [7258/7264] Built Papers.arxiv_2209_04932.MultiAlphabetMixing (5.6s)
+✖ [7260/7264] Building Papers.arxiv_2209_04932.MultiAlphabet (6.7s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2209_04932/MultiAlphabet.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2209_04932/MultiAlphabet.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2209_04932/MultiAlphabet.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2209_04932/MultiAlphabet.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2209_04932/MultiAlphabet.setup.json --json
+error: Papers/arxiv_2209_04932/MultiAlphabet.lean:536:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+Some required targets logged failures:
+- Papers.arxiv_2209_04932.PolyParts
+- Papers.arxiv_2209_04932.QuadraticForm
+- Papers.arxiv_2209_04932.MultilinearEquidistribution
+- Papers.arxiv_2209_04932.MultiAlphabet
+error: build failed

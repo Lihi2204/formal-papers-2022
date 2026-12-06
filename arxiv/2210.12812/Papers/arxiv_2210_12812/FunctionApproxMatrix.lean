@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sarath Pattathil, Kaiqing Zhang, Asuman
    Ozdaglar, "Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with
-   Parameter Convergence", arXiv:2210.12812, https://arxiv.org/abs/2210.12812. Original paper
+   Parameter Convergence", arXiv:2210.12812v1, https://arxiv.org/abs/2210.12812. Original paper
    copyright (c) 2022 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,20 +19,20 @@ public import Papers.arxiv_2210_12812.TabularMatrixONPG
 
 Formalization of Section 4 and Appendix C of Pattathil, Zhang, and Ozdaglar, *Symmetric
 (Optimistic) Natural Policy Gradient for Multi-agent Learning with Parameter Convergence*
-(`arXiv:2210.12812`).
+(`arXiv:2210.12812v1`).
 
 ## Main declarations
 
 * `featureMatrix`, `logLinearPolicy`, `IsEpsInClassMatrixNE`, `IsInClassMatrixNE`,
   `IsRegInClassMatrixNE`: log-linear softmax policy parameterization under Assumption 4.1
-  (`Φ = [M | 0]` with invertible `M`) and `ε`-in-class Nash equilibrium (Definition 4.1).
+  (`Φ = [M | 0]` with invertible `M`) and `ε`-in-class Nash equilibrium (Definition 4.3).
 * `tildeDelta`, `tildeDeltaPos`, `convex_tildeDelta`, `isCompact_tildeDelta`,
   `lemma_char_func_approx_range`, `lemma_char_func_approx_closure`,
   `lemma_char_func_approx_saddle_equiv`: exact characterization of the realizable log-linear policy
-  class and equivalence to the constrained minimax problem (Lemma 4.2).
+  class and equivalence to the constrained minimax problem (Lemma 4.4).
 * `psiMatrix`, `psiMatrix_transpose`, `psiMatrix_mul_self`, `psiMatrix_mulVec_of_mem_tildeDelta`,
   `norm_psi_mul_Q_mul_psi_le`, `thm_Nash_char_func_approx`: existence, uniqueness in policy space,
-  softmax characterization, and full-simplex equivalence via `Ψᵀ Q Ψ` (Theorem 4.3).
+  softmax characterization, and full-simplex equivalence via `Ψᵀ Q Ψ` (Theorem 4.5).
 * `pTildeMatrix`, `leftInvBlock`, `pinv_featureMatrix_eq_leftInvBlock`,
   `leftInvBlock_mul_psiMatrix_transpose`, `onpgFAStep`, `onpgFAIter`,
   `onpgFA_policy_eq_tabular_psi`: Algorithm 2 (Optimistic NPG with linear function approximation)
@@ -40,10 +40,10 @@ Formalization of Section 4 and Appendix C of Pattathil, Zhang, and Ozdaglar, *Sy
 * `onpgFALimitTheta`, `onpgFALimitNu`, `logLinearPolicy_onpgFALimit_eq`,
   `prop_algo_lin_func_approx_kl`, `prop_algo_lin_func_approx_frob`,
   `prop_algo_lin_func_approx_linf`: policy KL and last-iterate parameter convergence of Algorithm 2
-  (Proposition 4.4, with the exact feature-inverse factor repaired).
+  (Proposition 4.6, with the exact feature-inverse factor repaired).
 * `cor_fa_matrix_connect_unreg`, `cor_fa_matrix_connect_unreg_log`: reduction and explicit
   logarithmic iteration complexity for an `ε`-in-class Nash equilibrium of the unregularized
-  matrix game under linear function approximation (Corollary 4.5).
+  matrix game under linear function approximation (Corollary 4.7).
 
 ## Source correspondence
 
@@ -55,8 +55,8 @@ Formalization of Section 4 and Appendix C of Pattathil, Zhang, and Ozdaglar, *Sy
 
 ## Formalization Notes
 
-Proposition 4.4 (`FA_Matrix.tex` lines 166–173; `Appendix.tex` lines 593–627) asserts that
-Algorithm 2 inherits the exact parameter convergence constant `C` of Theorem 3.3, omitting the norm
+Proposition 4.6 (`FA_Matrix.tex` lines 166–173; `Appendix.tex` lines 593–627) asserts that
+Algorithm 2 inherits the exact parameter convergence constant `C` of Theorem 3.4, omitting the norm
 of the feature-matrix left-inverse operator `[(Mᵀ)⁻¹ | 0] P̃`. Scaling `M ↦ c M` scales
 `‖θ_t - θ*‖²` by `c⁻²`, so the convergence constant necessarily depends on `[(Mᵀ)⁻¹ | 0] P̃ Q`. We
 prove the sharp repaired `ℓ²` and `ℓ∞` bounds (`prop_algo_lin_func_approx_frob`,
@@ -64,7 +64,7 @@ prove the sharp repaired `ℓ²` and `ℓ∞` bounds (`prop_algo_lin_func_approx
 `‖[(Mᵀ)⁻¹ | 0] P̃ Q‖`. See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology ProbabilityTheory MeasureTheory InformationTheory GameTheory
 open scoped BigOperators ENNReal Matrix Matrix.Norms.Elementwise
@@ -80,7 +80,7 @@ variable [Fintype D] [Fintype D₁] [Fintype R₁] [Fintype D₂] [Fintype R₂]
 /-- Feature matrix `Φ = [M | 0] ∈ ℝ^{D × (D ⊕ R)}` of Assumption 4.1 (`ass:full_rank`,
 `FA_Matrix.tex` lines 36–39), where the action space `D ⊕ R` splits into `|D|` essential actions
 and `|R|` redundant actions. -/
-def featureMatrix (M : Matrix D D ℝ) : Matrix D (D ⊕ R) ℝ :=
+@[expose] def featureMatrix (M : Matrix D D ℝ) : Matrix D (D ⊕ R) ℝ :=
   Matrix.of fun i a ↦ match a with
     | Sum.inl j => M i j
     | Sum.inr _ => 0
@@ -117,18 +117,18 @@ variable [Fintype R]
 
 /-- Log-linear softmax policy `g_θ = softmax (Φᵀ *ᵥ θ)` under feature matrix `Φ = [M | 0]`
 (`FA_Matrix.tex` line 20). -/
-noncomputable def logLinearPolicy (M : Matrix D D ℝ) (θ : D → ℝ) : D ⊕ R → ℝ :=
+@[expose] noncomputable def logLinearPolicy (M : Matrix D D ℝ) (θ : D → ℝ) : D ⊕ R → ℝ :=
   softmax ((featureMatrix (R := R) M)ᵀ *ᵥ θ)
 
 /-- Definitional equality for `logLinearPolicy`. -/
 theorem logLinearPolicy_def (M : Matrix D D ℝ) (θ : D → ℝ) :
     logLinearPolicy (R := R) M θ = softmax ((featureMatrix (R := R) M)ᵀ *ᵥ θ) := rfl
 
-/-- Definition 4.1 (`def:para_eps_NE_FA_matrix`, `FA_Matrix.tex` lines 69–75):
+/-- Definition 4.3 (`def:para_eps_NE_FA_matrix`, `FA_Matrix.tex` lines 69–75):
 `(θ̃, ν̃)` is an `ε`-in-class Nash equilibrium of the unregularized matrix game `Q` under
 log-linear function approximation iff
 `g_{θ̃}ᵀ Q h_ν - ε ≤ g_{θ̃}ᵀ Q h_{ν̃} ≤ g_θᵀ Q h_{ν̃} + ε` for all `θ ∈ ℝ^{D₁}`, `ν ∈ ℝ^{D₂}`. -/
-def IsEpsInClassMatrixNE (M₁ : Matrix D₁ D₁ ℝ) (M₂ : Matrix D₂ D₂ ℝ)
+@[expose] def IsEpsInClassMatrixNE (M₁ : Matrix D₁ D₁ ℝ) (M₂ : Matrix D₂ D₂ ℝ)
     (Q : Matrix (D₁ ⊕ R₁) (D₂ ⊕ R₂) ℝ) (ε : ℝ) (θTilde : D₁ → ℝ) (νTilde : D₂ → ℝ) : Prop :=
   ∀ (θ : D₁ → ℝ) (ν : D₂ → ℝ),
     matrixPayoff Q (logLinearPolicy (R := R₁) M₁ θTilde) (logLinearPolicy (R := R₂) M₂ ν) - ε ≤
@@ -137,14 +137,14 @@ def IsEpsInClassMatrixNE (M₁ : Matrix D₁ D₁ ℝ) (M₂ : Matrix D₂ D₂ 
         matrixPayoff Q (logLinearPolicy (R := R₁) M₁ θ) (logLinearPolicy (R := R₂) M₂ νTilde) + ε
 
 /-- Exact (`ε = 0`) in-class Nash equilibrium of the unregularized matrix game (`FA_Matrix.tex`
-Definition 4.1). -/
-def IsInClassMatrixNE (M₁ : Matrix D₁ D₁ ℝ) (M₂ : Matrix D₂ D₂ ℝ)
+Definition 4.3). -/
+@[expose] def IsInClassMatrixNE (M₁ : Matrix D₁ D₁ ℝ) (M₂ : Matrix D₂ D₂ ℝ)
     (Q : Matrix (D₁ ⊕ R₁) (D₂ ⊕ R₂) ℝ) (θStar : D₁ → ℝ) (νStar : D₂ → ℝ) : Prop :=
   IsEpsInClassMatrixNE (R₁ := R₁) (R₂ := R₂) M₁ M₂ Q 0 θStar νStar
 
 /-- In-class Nash equilibrium of the entropy-regularized matrix game with function approximation
-(`FA_Matrix.tex` eq. `\eqref{eq:func_approx_reg}`). -/
-def IsRegInClassMatrixNE (M₁ : Matrix D₁ D₁ ℝ) (M₂ : Matrix D₂ D₂ ℝ)
+(`FA_Matrix.tex`, Eq. (4.3)). -/
+@[expose] def IsRegInClassMatrixNE (M₁ : Matrix D₁ D₁ ℝ) (M₂ : Matrix D₂ D₂ ℝ)
     (Q : Matrix (D₁ ⊕ R₁) (D₂ ⊕ R₂) ℝ) (τ : ℝ) (θStar : D₁ → ℝ) (νStar : D₂ → ℝ) : Prop :=
   ∀ (θ : D₁ → ℝ) (ν : D₂ → ℝ),
     entrRegMatrixPayoff Q τ (logLinearPolicy (R := R₁) M₁ θStar) (logLinearPolicy (R := R₂) M₂ ν) ≤
@@ -157,22 +157,22 @@ def IsRegInClassMatrixNE (M₁ : Matrix D₁ D₁ ℝ) (M₂ : Matrix D₂ D₂ 
 
 end Setup
 
-/-! ### 2. Lemma 4.2: Characterization of the realizable policy set `Δ̃` -/
+/-! ### 2. Lemma 4.4: Characterization of the realizable policy set `Δ̃` -/
 
 /-- Constrained simplex `Δ̃ = {μ ∈ Δ(D ⊕ R) | ∀ r₁ r₂, μ (inr r₁) = μ (inr r₂)}`
-(`FA_Matrix.tex` eq. `\eqref{eq:Delta_tilde_def}`). -/
-def tildeDelta (D R : Type*) [Fintype D] [Fintype R] : Set (D ⊕ R → ℝ) :=
+(`FA_Matrix.tex`, Eq. (4.5)). -/
+@[expose] def tildeDelta (D R : Type*) [Fintype D] [Fintype R] : Set (D ⊕ R → ℝ) :=
   {μ | IsProbDist μ ∧ ∀ r₁ r₂ : R, μ (Sum.inr r₁) = μ (Sum.inr r₂)}
 
 /-- Strictly positive relative interior `Δ̃₊ = {μ ∈ Δ̃ | ∀ a, 0 < μ a}` of `tildeDelta`. -/
-def tildeDeltaPos (D R : Type*) [Fintype D] [Fintype R] : Set (D ⊕ R → ℝ) :=
+@[expose] def tildeDeltaPos (D R : Type*) [Fintype D] [Fintype R] : Set (D ⊕ R → ℝ) :=
   {μ | μ ∈ tildeDelta D R ∧ ∀ a : D ⊕ R, 0 < μ a}
 
 section RealizableClass
 variable {D R D₁ R₁ D₂ R₂ : Type*}
 variable [Fintype D] [Fintype R] [Fintype D₁] [Fintype R₁] [Fintype D₂] [Fintype R₂]
 
-/-- `tildeDelta D R` is convex (`FA_Matrix.tex` Lemma 4.2). -/
+/-- `tildeDelta D R` is convex (`FA_Matrix.tex` Lemma 4.4). -/
 theorem convex_tildeDelta : Convex ℝ (tildeDelta D R) := by
   intro μ₁ hμ₁ μ₂ hμ₂ a b ha hb hab
   refine ⟨GameTheory.convex_isProbDist hμ₁.1 hμ₂.1 ha hb hab, fun r₁ r₂ ↦ ?_⟩
@@ -202,7 +202,7 @@ theorem logLinearPolicy_mem_tildeDeltaPos [Nonempty R] (M : Matrix D D ℝ) (θ 
   refine ⟨⟨isProbDist_softmax _, fun r₁ r₂ ↦ ?_⟩, softmax_pos _⟩
   simp [logLinearPolicy_def, softmax_apply]
 
-/-- **Lemma 4.2 (`lemma:char_func_approx`, exact finite-parameter image)**: under Assumption 4.1
+/-- **Lemma 4.4 (`lemma:char_func_approx`, exact finite-parameter image)**: under Assumption 4.1
 (`IsUnit M.det`) with `[Nonempty R]`, the finite-parameter log-linear policy class
 `Set.range (logLinearPolicy M)` equals the strictly positive relative interior
 `tildeDeltaPos D R`. -/
@@ -232,7 +232,7 @@ theorem lemma_char_func_approx_range [DecidableEq D] [Nonempty R] {M : Matrix D 
         simp only [featureMatrix_transpose_mulVec_inr, heq r r₀]; ring
     rw [logLinearPolicy_def, hvec, softmax_add_const, softmax_log_eq hprob hpos]
 
-/-- **Lemma 4.2 (`lemma:char_func_approx`, closure)**: under Assumption 4.1 (`IsUnit M.det`) with
+/-- **Lemma 4.4 (`lemma:char_func_approx`, closure)**: under Assumption 4.1 (`IsUnit M.det`) with
 `[Nonempty R]`, the closure of `Set.range (logLinearPolicy M)` is the entire compact convex set
 `tildeDelta D R`. -/
 theorem lemma_char_func_approx_closure [DecidableEq D] [Nonempty R] {M : Matrix D D ℝ}
@@ -302,7 +302,7 @@ private lemma continuous_entrRegMatrixPayoff_right (Q : Matrix (D₁ ⊕ R₁) (
       continuous_const.mul (continuous_apply b)
   exact (h1.sub continuous_const).add (continuous_const.mul continuous_shannonEntropy)
 
-/-- **Lemma 4.2 (`lemma:char_func_approx`, saddle-point equivalence)**: under Assumption 4.1,
+/-- **Lemma 4.4 (`lemma:char_func_approx`, saddle-point equivalence)**: under Assumption 4.1,
 `(θ*, ν*)` is a regularized in-class NE (`IsRegInClassMatrixNE M₁ M₂ Q τ θ* ν*`) iff
 `(logLinearPolicy M₁ θ*, logLinearPolicy M₂ ν*)` is a saddle point of `entrRegMatrixPayoff Q τ`
 on `tildeDelta D₁ R₁ × tildeDelta D₂ R₂`. -/
@@ -349,11 +349,11 @@ theorem lemma_char_func_approx_saddle_equiv [DecidableEq D₁] [DecidableEq D₂
 
 end RealizableClass
 
-/-! ### 3. Theorem 4.3: Invariant projector `Ψ` and in-class NE characterization -/
+/-! ### 3. Theorem 4.5: Invariant projector `Ψ` and in-class NE characterization -/
 
-/-- Invariant averaging matrix `Ψ ∈ ℝ^{(D ⊕ R) × (D ⊕ R)}` (`FA_Matrix.tex` eq.
-`\eqref{eq:psi_def}`): identity on `D × D`, uniform `(1 / |R|)` on `R × R`, and `0` elsewhere. -/
-noncomputable def psiMatrix (D R : Type*) [Fintype R] [DecidableEq D] :
+/-- Invariant averaging matrix `Ψ ∈ ℝ^{(D ⊕ R) × (D ⊕ R)}` (`FA_Matrix.tex`, Eq. (4.7)):
+identity on `D × D`, uniform `(1 / |R|)` on `R × R`, and `0` elsewhere. -/
+@[expose] noncomputable def psiMatrix (D R : Type*) [Fintype R] [DecidableEq D] :
     Matrix (D ⊕ R) (D ⊕ R) ℝ :=
   Matrix.of fun a b ↦ match a, b with
     | Sum.inl i, Sum.inl j => if i = j then 1 else 0
@@ -473,7 +473,7 @@ theorem norm_psi_mul_Q_mul_psi_le [DecidableEq D₁] [DecidableEq D₂]
   rw [hentry]
   exact GameTheory.abs_bilin_le_norm Q (isProbDist_psiMatrix_row a) (isProbDist_psiMatrix_row b)
 
-/-- **Theorem 4.3 (`thm:Nash_char_func_approx`, `FA_Matrix.tex` lines 105–126)**:
+/-- **Theorem 4.5 (`thm:Nash_char_func_approx`, `FA_Matrix.tex` lines 105–126)**:
 under Assumption 4.1 (`IsUnit M₁.det`, `IsUnit M₂.det`) with `[Nonempty R₁] [Nonempty R₂]` and
 `τ > 0`, let `Q̃ := Ψ₁ᵀ * Q * Ψ₂` and `(g*, h*) := entrRegMatrixSaddle Q̃ τ` be the unique full-
 simplex saddle point of `entrRegMatrixPayoff Q̃ τ`. Then:
@@ -596,11 +596,11 @@ theorem thm_Nash_char_func_approx [DecidableEq D₁] [DecidableEq D₂]
 
 end NashCharacterization
 
-/-! ### 4. Algorithm 2 (FA ONPG), Proposition 4.4, and Corollary 4.5 -/
+/-! ### 4. Algorithm 2 (FA ONPG), Proposition 4.6, and Corollary 4.7 -/
 
 /-- Centering projection matrix `P̃ ∈ ℝ^{(D ⊕ R) × (D ⊕ R)}` (`FA_Matrix.tex` lines 157–161):
 top-left `I_D`, top-right `-(1 / |R|) · 1`, bottom rows `0`. -/
-noncomputable def pTildeMatrix (D R : Type*) [Fintype R] [DecidableEq D] :
+@[expose] noncomputable def pTildeMatrix (D R : Type*) [Fintype R] [DecidableEq D] :
     Matrix (D ⊕ R) (D ⊕ R) ℝ :=
   Matrix.of fun a b ↦ match a, b with
     | Sum.inl i, Sum.inl j => if i = j then 1 else 0
@@ -613,7 +613,7 @@ variable [Fintype D] [Fintype R] [Fintype D₁] [Fintype R₁] [Fintype D₂] [F
 
 /-- Left-inverse block matrix `[(Mᵀ)⁻¹ | 0] ∈ ℝ^{D × (D ⊕ R)}` (`FA_Matrix.tex` line 153,
 `Appendix.tex` line 614). -/
-noncomputable def leftInvBlock [DecidableEq D] (M : Matrix D D ℝ) : Matrix D (D ⊕ R) ℝ :=
+@[expose] noncomputable def leftInvBlock [DecidableEq D] (M : Matrix D D ℝ) : Matrix D (D ⊕ R) ℝ :=
   Matrix.of fun i a ↦ match a with
     | Sum.inl j => (Mᵀ)⁻¹ i j
     | Sum.inr _ => 0
@@ -688,7 +688,7 @@ theorem featureMatrix_transpose_mulVec_leftInvBlock_pTilde [DecidableEq D]
 θ_{t+1} = (1 - η τ) θ_t - η [(M₁ᵀ)⁻¹ | 0] P̃₁ Q h_{ν̄_{t+1}},
 ν_{t+1} = (1 - η τ) ν_t + η [(M₂ᵀ)⁻¹ | 0] P̃₂ Qᵀ g_{θ̄_{t+1}}.
 ``` -/
-noncomputable def onpgFAStep [DecidableEq D₁] [DecidableEq D₂]
+@[expose] noncomputable def onpgFAStep [DecidableEq D₁] [DecidableEq D₂]
     (M₁ : Matrix D₁ D₁ ℝ) (M₂ : Matrix D₂ D₂ ℝ)
     (Q : Matrix (D₁ ⊕ R₁) (D₂ ⊕ R₂) ℝ) (η τ : ℝ) (s : ONPGState D₁ D₂) : ONPGState D₁ D₂ :=
   let A₁ := leftInvBlock (R := R₁) M₁ * pTildeMatrix D₁ R₁ * Q
@@ -701,7 +701,7 @@ noncomputable def onpgFAStep [DecidableEq D₁] [DecidableEq D₂]
 
 /-- Iterates of Algorithm 2 initialized with `θ̄₀ = θ₀` and `ν̄₀ = ν₀`
 (`alg:optimistic_npg_func`, `Appendix.tex` lines 468–481). -/
-noncomputable def onpgFAIter [DecidableEq D₁] [DecidableEq D₂]
+@[expose] noncomputable def onpgFAIter [DecidableEq D₁] [DecidableEq D₂]
     (M₁ : Matrix D₁ D₁ ℝ) (M₂ : Matrix D₂ D₂ ℝ)
     (Q : Matrix (D₁ ⊕ R₁) (D₂ ⊕ R₂) ℝ) (η τ : ℝ) (θ₀ : D₁ → ℝ) (ν₀ : D₂ → ℝ) :
     ℕ → ONPGState D₁ D₂
@@ -710,13 +710,14 @@ noncomputable def onpgFAIter [DecidableEq D₁] [DecidableEq D₂]
       (onpgFAIter M₁ M₂ Q η τ θ₀ ν₀ t)
 
 /-- Main policy pair `(logLinearPolicy M₁ s.θ, logLinearPolicy M₂ s.ν)` of Algorithm 2. -/
+@[expose]
 noncomputable def onpgFAPolicy (M₁ : Matrix D₁ D₁ ℝ) (M₂ : Matrix D₂ D₂ ℝ) (s : ONPGState D₁ D₂) :
     (D₁ ⊕ R₁ → ℝ) × (D₂ ⊕ R₂ → ℝ) :=
   (logLinearPolicy (R := R₁) M₁ s.θ, logLinearPolicy (R := R₂) M₂ s.ν)
 
 /-- Optimistic policy pair `(logLinearPolicy M₁ s.θBar, logLinearPolicy M₂ s.νBar)` of
 Algorithm 2. -/
-noncomputable def onpgFABarPolicy (M₁ : Matrix D₁ D₁ ℝ) (M₂ : Matrix D₂ D₂ ℝ)
+@[expose] noncomputable def onpgFABarPolicy (M₁ : Matrix D₁ D₁ ℝ) (M₂ : Matrix D₂ D₂ ℝ)
     (s : ONPGState D₁ D₂) : (D₁ ⊕ R₁ → ℝ) × (D₂ ⊕ R₂ → ℝ) :=
   (logLinearPolicy (R := R₁) M₁ s.θBar, logLinearPolicy (R := R₂) M₂ s.νBar)
 
@@ -864,9 +865,9 @@ theorem onpgFA_policy_eq_tabular_psi [DecidableEq D₁] [DecidableEq D₂]
     · exact congrFun ((softmax_eq_iff_exists_const).mpr h2) a
     · exact congrFun ((softmax_eq_iff_exists_const).mpr h4) a
 
-/-- Canonical limit parameter `θ* = -(1/τ) [(M₁ᵀ)⁻¹ | 0] P̃₁ Q h*` of Player 1 in Proposition 4.4
+/-- Canonical limit parameter `θ* = -(1/τ) [(M₁ᵀ)⁻¹ | 0] P̃₁ Q h*` of Player 1 in Proposition 4.6
 (`FA_Matrix.tex` line 171). -/
-noncomputable def onpgFALimitTheta [DecidableEq D₁] (M₁ : Matrix D₁ D₁ ℝ)
+@[expose] noncomputable def onpgFALimitTheta [DecidableEq D₁] (M₁ : Matrix D₁ D₁ ℝ)
     (Q : Matrix (D₁ ⊕ R₁) (D₂ ⊕ R₂) ℝ) (τ : ℝ) (hStar : D₂ ⊕ R₂ → ℝ) : D₁ → ℝ :=
   fun i ↦ -((leftInvBlock (R := R₁) M₁ * pTildeMatrix D₁ R₁ * Q) *ᵥ hStar) i / τ
 
@@ -876,9 +877,9 @@ theorem onpgFALimitTheta_apply [DecidableEq D₁] (M₁ : Matrix D₁ D₁ ℝ)
     onpgFALimitTheta (R₁ := R₁) (R₂ := R₂) M₁ Q τ hStar i =
       -((leftInvBlock (R := R₁) M₁ * pTildeMatrix D₁ R₁ * Q) *ᵥ hStar) i / τ := rfl
 
-/-- Canonical limit parameter `ν* = (1/τ) [(M₂ᵀ)⁻¹ | 0] P̃₂ Qᵀ g*` of Player 2 in Proposition 4.4
+/-- Canonical limit parameter `ν* = (1/τ) [(M₂ᵀ)⁻¹ | 0] P̃₂ Qᵀ g*` of Player 2 in Proposition 4.6
 (`FA_Matrix.tex` line 171). -/
-noncomputable def onpgFALimitNu [DecidableEq D₂] (M₂ : Matrix D₂ D₂ ℝ)
+@[expose] noncomputable def onpgFALimitNu [DecidableEq D₂] (M₂ : Matrix D₂ D₂ ℝ)
     (Q : Matrix (D₁ ⊕ R₁) (D₂ ⊕ R₂) ℝ) (τ : ℝ) (gStar : D₁ ⊕ R₁ → ℝ) : D₂ → ℝ :=
   fun j ↦ ((leftInvBlock (R := R₂) M₂ * pTildeMatrix D₂ R₂ * Qᵀ) *ᵥ gStar) j / τ
 
@@ -888,7 +889,7 @@ theorem onpgFALimitNu_apply [DecidableEq D₂] (M₂ : Matrix D₂ D₂ ℝ)
     onpgFALimitNu (R₁ := R₁) (R₂ := R₂) M₂ Q τ gStar j =
       ((leftInvBlock (R := R₂) M₂ * pTildeMatrix D₂ R₂ * Qᵀ) *ᵥ gStar) j / τ := rfl
 
-/-- The canonical limit parameters `(θ*, ν*)` of Proposition 4.4 realize the unique regularized
+/-- The canonical limit parameters `(θ*, ν*)` of Proposition 4.6 realize the unique regularized
 in-class NE policy pair `(g*, h*) = entrRegMatrixSaddle (Ψ₁ᵀ Q Ψ₂) τ` and form an in-class NE. -/
 theorem logLinearPolicy_onpgFALimit_eq [DecidableEq D₁] [DecidableEq D₂]
     [Nonempty R₁] [Nonempty R₂] {M₁ : Matrix D₁ D₁ ℝ} {M₂ : Matrix D₂ D₂ ℝ}
@@ -959,7 +960,7 @@ theorem logLinearPolicy_onpgFALimit_eq [DecidableEq D₁] [DecidableEq D₂]
   have hne' := (lemma_char_func_approx_saddle_equiv hM₁ hM₂ Q τ θ₀ ν₀).mp hne₀
   rwa [hg0, hh0] at hne'
 
-/-- **Proposition 4.4 (`eq:lemma:algo_lin_func_approx`, policy KL convergence)**:
+/-- **Proposition 4.6 (`eq:lemma:algo_lin_func_approx`, policy KL convergence)**:
 under Assumption 4.1 and stepsize `0 < η`, `2 * η * (τ + ‖Q‖) ≤ 1`, `4 * η * ‖Q‖ ≤ 1`, the
 policies of Algorithm 2 satisfy the exact linear KL decay
 `max { pairKL z* z_t, (1/2) pairKL z* z̄_{t+1} } ≤ (1 - η τ)^t pairKL z* z₀`. -/
@@ -1026,7 +1027,7 @@ theorem onpgFA_param_error_recursion [DecidableEq D₁] [DecidableEq D₂]
     field_simp [hτ]
     ring
 
-/-- **Proposition 4.4 (`eq:lemma:algo_lin_func_approx`, repaired `ℓ²` Frobenius form)**:
+/-- **Proposition 4.6 (`eq:lemma:algo_lin_func_approx`, repaired `ℓ²` Frobenius form)**:
 under Assumption 4.1 (`IsUnit M₁.det`, `IsUnit M₂.det`) and stepsize `0 < η`,
 `2 * η * (τ + ‖Q‖) ≤ 1`, `4 * η * ‖Q‖ ≤ 1`, Algorithm 2 converges linearly in last-iterate `ℓ²`
 parameter distance to `(θ*, ν*)` with feature-scaled constant
@@ -1157,7 +1158,7 @@ theorem prop_algo_lin_func_approx_frob [DecidableEq D₁] [DecidableEq D₂]
   rw [hV0_eq] at hdec
   exact hdec
 
-/-- **Proposition 4.4 (`eq:lemma:algo_lin_func_approx`, repaired `ℓ∞` form)**:
+/-- **Proposition 4.6 (`eq:lemma:algo_lin_func_approx`, repaired `ℓ∞` form)**:
 measuring parameter error in the sup norm `‖·‖` yields linear last-iterate parameter convergence
 with feature-scaled constant
 `K_∞ = max (‖[(M₁ᵀ)⁻¹ | 0] P̃₁ Q‖²) (‖[(M₂ᵀ)⁻¹ | 0] P̃₂ Qᵀ‖²)`. -/
@@ -1318,7 +1319,7 @@ private lemma isEpsInClassMatrixNE_of_tab_psi [DecidableEq D₁] [DecidableEq D�
       (logLinearPolicy_mem_tildeDeltaPos M₂ νT).1] at h1
   exact h1
 
-/-- **Corollary 4.5 (FA Matrix Corollary, `FA_Matrix.tex` lines 182–194)**:
+/-- **Corollary 4.7 (FA Matrix Corollary, `FA_Matrix.tex` lines 182–194)**:
 setting `τ = ε / (8 * log n)` where `n = max(|D₁ ⊕ R₁|, |D₂ ⊕ R₂|) ≥ 2` and running Algorithm 2
 for `T` iterations satisfying
 `2 * ‖Q‖ * √((1 - η τ)^T * pairKL z* z₀) ≤ ε / 2` (which holds for
@@ -1369,7 +1370,7 @@ theorem cor_fa_matrix_connect_unreg [DecidableEq D₁] [DecidableEq D₂]
     hstep1' hstep2' hT').1
   exact isEpsInClassMatrixNE_of_tab_psi (congrArg Prod.fst hcT) (congrArg Prod.snd hcT) htab
 
-/-- **Corollary 4.5 (FA Matrix Corollary, explicit iteration bound, `FA_Matrix.tex` lines
+/-- **Corollary 4.7 (FA Matrix Corollary, explicit iteration bound, `FA_Matrix.tex` lines
 182–194)**: setting `τ = ε / (8 * log n)` with `n = max(|D₁ ⊕ R₁|, |D₂ ⊕ R₂|) ≥ 2`, there exists
 `T₀ ≤ (8 * log n / (η * ε)) * log (max 1 (16 * ‖Q‖² * kl₀ / ε²)) + 1` such that for all `T ≥ T₀`,
 the Algorithm 2 output `(θ_T, ν_T)` is an `ε`-in-class Nash equilibrium (`IsEpsInClassMatrixNE`)

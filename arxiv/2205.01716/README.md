@@ -34,12 +34,12 @@ All mathematical results in Sections 1–2.6 are formalized unconditionally in
 
 | Module | Contents |
 | --- | --- |
-| `Papers/arxiv_2205_01716.lean` | Umbrella module re-exporting all submodules |
 | `Papers/arxiv_2205_01716/Defs.lean` | Plane `Point2`, UDC definitions, scaling remark (`main.tex:127`), $\sqrt{2}$-grid geometry, Algorithm 6 (`FastCover`) |
-| `Papers/arxiv_2205_01716/Approximation.lean` | Grid-point case analysis, `7`-approximation, `7n`-point tightness (`Theorem 1`), `BLMS-2017` observation (`main.tex:309`), formalization note witnesses |
-| `Papers/arxiv_2205_01716/Complexity.lean` | Dynamic doubling multiply-shift hash table (`O(n)` expected time, `O(s)` extra space), `CslibFrontier` WordRAM `ChainedHash` instantiation, deterministic matrix remark (`main.tex:441`) |
+| `Papers/arxiv_2205_01716/Approximation.lean` | Grid-point case analysis, `7`-approximation, `7n`-point tightness (`Theorem 1`), `BLMS-2017` (with left-to-right sort) observation (`main.tex:309`), formalization note witnesses |
+| `Papers/arxiv_2205_01716/Complexity.lean` | Dynamic doubling multiply-shift hash table (`O(n)` expected time, `O(s)` extra space), `CslibFrontier` WordRAM `ChainedHash` instantiation, deterministic Aho–Hopcroft–Ullman matrix remark (`main.tex:441`) |
 | `Papers/arxiv_2205_01716/Heuristics.lean` | Heuristic 1 (`FastCover+`, Algorithm 7) and Heuristic 2 (`FastCover++`, Algorithm 8) soundness, monotonicity, `7`-approximation, strict-improvement witnesses |
-| `Papers/arxiv_2205_01716/HeuristicsComplexity.lean` | Expected `O(n)` time (`≤ 71 * n`) and `O(s)` extra space (`≤ 3 * s + 1`) analysis of Algorithm 8 (`FastCover++`, `main.tex:540`) |
+| `Papers/arxiv_2205_01716/DynHashMap.lean` | Dynamic doubling multiply-shift key-value hash map (`DynHashMap`), 1-neighborhood cell encoding (`cellSetNeighborhood`), expected lookup and bucket-enumeration bounds |
+| `Papers/arxiv_2205_01716/HeuristicsComplexity.lean` | Expected `O(n)` time (`≤ 109 * n` for `P ≠ []`, `≤ 2` for `P = []`) and `O(s)` extra space (`≤ 3 * s + 1`) analysis of Algorithm 8 (`FastCover++`, `main.tex:540, 626`) on `DynHashMap` |
 | `Papers/arxiv_2205_01716/Main.lean` | Unified headline `theorem_1_fastCover`, `heuristics_summary`, and unconditional non-degenerate joint-hypothesis witnesses |
 
 ## Theorem-to-Source Mapping
@@ -47,16 +47,16 @@ All mathematical results in Sections 1–2.6 are formalized unconditionally in
 | Source Location (`main.tex`) | Paper Statement | Lean Declaration (`Papers.arxiv_2205_01716.*`) |
 | --- | --- | --- |
 | §1 (`main.tex:127`) | Radius-`r` disk cover reduces to unit disk cover by coordinate scaling | `isRadiusDiskCover_iff_scaled` |
-| §2.4 (`main.tex:309-326`) | Pairwise distance `> 2` implies `OPT = n` and `BLMS-2017` emits `4 * OPT` disks | `blms2017_far_points_four_opt` |
+| §2.4 (`main.tex:309-326`) | Pairwise distance `> 2` implies `OPT = n` and `BLMS-2017` (with left-to-right sort) emits `4 * OPT` disks | `blms2017_far_points_four_opt` |
 | §2.6 (`main.tex:361-368`) | Every grid cell is covered by its unique circumscribing unit grid-disk | `gridCellSet_subset_gridDisk`, `gridDisk_unique_circumscribing` |
 | §2.6 (`main.tex:386-388`) | **Theorem 1** (unified): `FastCover` is a `7`-approx, `O(n)` expected time, `O(s)` extra space, tight on `7n` points | `theorem_1_fastCover` |
 | §2.6 (`main.tex:393-416`) | Any unit disk contains `1`, `2`, or `4` grid points and hits `≤ 7` grid cells (`≤ 6` when containing `1` or `4`) | `card_diskGridPoints_mem`, `card_diskHitCells_le_seven`, `card_diskHitCells_le_six_of_one_gridPoint`, `card_diskHitCells_eq_six_of_four_gridPoints` |
-| §2.6 (`main.tex:386, 418-422`) | **Theorem 1 (7-approx)**: `IsUnitDiskCover P (fastCover P)` and `\|fastCover P\| ≤ 7 * OPT` | `fastCover_seven_approx` |
+| §2.6 (`main.tex:386, 390-416`) | **Theorem 1 (7-approx)**: `IsUnitDiskCover P (fastCover P)` and `\|fastCover P\| ≤ 7 * OPT` | `fastCover_seven_approx` |
 | §2.6 (`main.tex:387, 424-427`) | **Theorem 1 (Complexity)**: `O(n)` expected time (`≤ 11 * n`) and `O(s)` extra space (`≤ 3 * s + 1`) on dynamic multiply-shift hashing; WordRAM `ChainedHash` (`≤ 16 + 146 * n` instructions, `≤ 5 * s + 8` words) | `fastCoverDynRun_correct`, `fastCoverDynRun_space_le`, `fastCoverDynRun_expected_time_le`, `fastCover_wordRAM_expected_time_space` |
 | §2.6 (`main.tex:387, 434-438`) | **Theorem 1 (Tightness)**: For every `n`, a `7n`-point set with `OPT = n` and `\|fastCover P\| = 7 * OPT` | `tightGadget_props`, `fastCover_tight` |
-| §2.6 (`main.tex:441`) | **Remark**: Worst-case `O(n)` deterministic time (`n + s ≤ 2 * n`) via a known bounding-box matrix | `fastCoverMatrixRun_correct_and_time` |
+| §2.6 (`main.tex:441`) | **Remark**: Worst-case `O(n)` deterministic time (`≤ 1 + 2 * n + 2 * s ≤ 1 + 4 * n`) via Aho–Hopcroft–Ullman tracking on an uninitialized bounding-box matrix | `fastCoverMatrixRun_correct_and_time` |
 | §2.6 (`main.tex:449-529`) | **Heuristic 1 (`FastCover+`, Alg 7)**: Coordinate filters, validity, `\|FastCover+\| ≤ \|FastCover\|`, `7`-approx, strict improvement witness | `mem_gridDisk_east_imp`, `mem_gridDisk_west_imp`, `mem_gridDisk_north_imp`, `mem_gridDisk_south_imp`, `notMem_cardinal_gridDisks_of_mem_innerSquareInterior`, `fastCoverPlus_seven_approx`, `fastCoverPlus_card_le_fastCover`, `fastCoverPlus_strictly_improves_witness` |
-| §2.6 (`main.tex:477-599`) | **Heuristic 2 (`FastCover++`, Alg 8)**: Bounding-box coalescing, validity, `\|FastCover++\| ≤ \|FastCover+\| ≤ \|FastCover\|`, `7`-approx, strict improvement witness, `O(n)` expected time (`≤ 71 * n`) & `O(s)` extra space (`≤ 3 * s + 1`) | `BoundingBox.union_covers_of_diagLen_le_two`, `fastCoverPlusPlus_seven_approx`, `fastCoverPlusPlus_card_le_fastCoverPlus`, `fastCoverPlusPlus_strictly_improves_witness`, `fastCoverPPDynRun_expected_time_le`, `heuristics_summary` |
+| §2.6 (`main.tex:477-599`) | **Heuristic 2 (`FastCover++`, Alg 8)**: Bounding-box coalescing, validity, `\|FastCover++\| ≤ \|FastCover+\| ≤ \|FastCover\|`, `7`-approx, strict improvement witness, `O(n)` expected time (`≤ 109 * n` for `P ≠ []`, `≤ 2` for `P = []`) & `O(s)` extra space (`≤ 3 * s + 1`) on `DynHashMap` | `BoundingBox.union_covers_of_diagLen_le_two`, `fastCoverPlusPlus_seven_approx`, `fastCoverPlusPlus_card_le_fastCoverPlus`, `fastCoverPlusPlus_strictly_improves_witness`, `fastCoverPPDynRun_expected_time_le`, `heuristics_summary` |
 
 ## Upstream Dependencies
 
@@ -69,8 +69,8 @@ All mathematical results in Sections 1–2.6 are formalized unconditionally in
 ## Formalization Notes
 
 Two intermediate steps in the proof sketch of Theorem 1 in `arXiv:2205.01716` are false as stated
-under all standing hypotheses; Theorem 1 itself remains true unconditionally, and both points are
-accompanied by formal counterexamples and repaired proofs:
+under all standing hypotheses (Theorem 1 itself remains true unconditionally, and both points are
+accompanied by formal counterexamples and repaired proofs), and one auxiliary remark is made explicit:
 
 1. **Single-grid-point case in the proof of Theorem 1 (`main.tex:406`, `arXiv:2205.01716`)**:
    The proof asserts that when an optimal unit disk contains exactly one grid point $p(i, j)$, it
@@ -92,3 +92,12 @@ accompanied by formal counterexamples and repaired proofs:
    Shifting copies instead by grid-aligned multiples $(3\sqrt{2}, 0)$ preserves both cell
    alignment and center separation $3\sqrt{2} > 2$, proving the $7n$-point tightness claim of
    Theorem 1 unconditionally for all $n \in \mathbb{N}$ (`fastCover_tight`, `theorem_1_fastCover`).
+
+3. **Matrix initialization in the known-bounding-box remark (`main.tex:441`, `arXiv:2205.01716`)**:
+   Naively zero-initializing a $\mathrm{width} \times \mathrm{height}$ matrix costs
+   $\Theta(\mathrm{width} \cdot \mathrm{height})$ steps, which can exceed $O(n)$ on sparse
+   pointsets with large bounding boxes. Using Aho–Hopcroft–Ullman constant-time tracking over
+   arbitrary uninitialized `initStamp` and `initBack` arrays (charging $1$ step to initialize the
+   scalar counter `count := 0`), `fastCoverMatrixRun_correct_and_time` proves genuine $O(n)$
+   worst-case deterministic time ($\le 1 + 2n + 2s \le 1 + 4n$) for every bounding box.
+

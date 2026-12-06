@@ -96,7 +96,7 @@ MIMO" (`arXiv:2203.14264v1`), under standard Lean axioms.
   `errata_p3_max_vs_min_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_14264
 
@@ -110,6 +110,7 @@ $E_k = \left|1 - \langle \bm{\psi}_k, \mathbf{g}_{k,k} \rangle_{\mathbb{C}}\righ
 \sum_{j \neq k} \left|\langle \bm{\psi}_k, \mathbf{g}_{k,j} \rangle_{\mathbb{C}}\right|^2 +
 \sigma^2 \|\bm{\psi}_k\|^2$ of the decoded symbol
 $\hat{x}_k = \bm{\psi}_k^{\mathrm{H}}\mathbf{y}_k$ at receiver $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def userMSE {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -127,7 +128,7 @@ theorem userMSE_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     userMSE μ S_T G θ σ ψ k =
       ‖(1 : ℂ) - ⟪ψ k, channelGainVec μ S_T (G k) (θ k)⟫_ℂ‖ ^ 2 +
         (∑ j ∈ Finset.univ.erase k, ‖⟪ψ k, channelGainVec μ S_T (G k) (θ j)⟫_ℂ‖ ^ 2) +
-        σ ^ 2 * ‖ψ k‖ ^ 2 :=
+        σ ^ 2 * ‖ψ k‖ ^ 2 := by
   rfl
 
 /-- Commutativity of the combiner inner product with the aperture integral:
@@ -142,8 +143,9 @@ theorem inner_channelGainVec_eq_setIntegral (μ : Measure (EuclideanSpace ℝ (F
     (ψ_k : EuclideanSpace ℂ (Fin 3))
     (hf : IntegrableOn (fun s ↦ matVecMul (G_k s) (θ_j s)) S_T μ) :
     ⟪ψ_k, channelGainVec μ S_T G_k θ_j⟫_ℂ =
-      ∫ s in S_T, ⟪ψ_k, matVecMul (G_k s) (θ_j s)⟫_ℂ ∂μ :=
-  ((innerSL ℂ ψ_k).integral_comp_comm hf).symm
+      ∫ s in S_T, ⟪ψ_k, matVecMul (G_k s) (θ_j s)⟫_ℂ ∂μ := by
+  rw [channelGainVec_def]
+  exact ((innerSL ℂ ψ_k).integral_comp_comm hf).symm
 
 /-- The mean-square error $E_k$ is always nonnegative. -/
 theorem userMSE_nonneg {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
@@ -183,6 +185,7 @@ theorem userMSE_pos {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
 /-- WMMSE reformulated objective function
 $R_{\mathrm{sum}}' = \sum_{k=1}^K \log_2 \rho_k - \frac{1}{\ln 2}\sum_{k=1}^K \rho_k E_k +
 \frac{K}{\ln 2}$ for problem $\mathcal{P}_1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def wmmseObjective {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -200,7 +203,7 @@ theorem wmmseObjective_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     wmmseObjective μ S_T G θ σ ρ ψ =
       (∑ k : Fin K, Real.logb 2 (ρ k)) -
         (1 / Real.log 2) * (∑ k : Fin K, ρ k * userMSE μ S_T G θ σ ψ k) +
-        (K : ℝ) / Real.log 2 :=
+        (K : ℝ) / Real.log 2 := by
   rfl
 
 /-- Per-user additive decomposition of `wmmseObjective`. -/
@@ -224,6 +227,7 @@ theorem wmmseObjective_eq_sum {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3
 
 /-- Optimal WMMSE weight $\rho_k^{\mathrm{opt}} = E_k^{-1}$ for receiver $k$ with fixed combiners
 $\bm{\psi}$ and patterns $\bm{\theta}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def optWeight {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -236,7 +240,7 @@ theorem optWeight_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
     (σ : ℝ) (ψ : Fin K → EuclideanSpace ℂ (Fin 3)) (k : Fin K) :
-    optWeight μ S_T G θ σ ψ k = (userMSE μ S_T G θ σ ψ k)⁻¹ :=
+    optWeight μ S_T G θ σ ψ k = (userMSE μ S_T G θ σ ψ k)⁻¹ := by
   rfl
 
 /-- For $\sigma \neq 0$, the optimal weight $\rho_k^{\mathrm{opt}} = E_k^{-1}$ is strictly
@@ -259,13 +263,13 @@ theorem optWeight_mul_userMSE {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3
   inv_mul_cancel₀ (ne_of_gt (userMSE_pos μ S_T G θ hσ ψ k))
 
 /-- Derivative of the single-user WMMSE weight objective
-$\rho \mapsto \log_2 \rho - (\rho E - 1) / \ln 2$ at $\rho \neq 0$. -/
-theorem hasDerivAt_wmmseTerm (E : ℝ) {r : ℝ} (hr : r ≠ 0) :
+$\rho \mapsto \log_2 \rho - (\rho E - 1) / \ln 2$ at $\rho > 0$. -/
+theorem hasDerivAt_wmmseTerm (E : ℝ) {r : ℝ} (hr : 0 < r) :
     HasDerivAt (fun x : ℝ ↦ Real.logb 2 x - (x * E - 1) / Real.log 2)
       ((r⁻¹ - E) / Real.log 2) r := by
   have h1 : HasDerivAt (fun x : ℝ ↦ Real.logb 2 x) (r⁻¹ / Real.log 2) r := by
     unfold Real.logb
-    exact (Real.hasDerivAt_log hr).div_const (Real.log 2)
+    exact (Real.hasDerivAt_log hr.ne').div_const (Real.log 2)
   have h2 : HasDerivAt (fun x : ℝ ↦ (x * E - 1) / Real.log 2) (E / Real.log 2) r := by
     have hlin : HasDerivAt (fun x : ℝ ↦ x * E - 1) E r := by
       simpa using ((hasDerivAt_id r).mul_const E).sub_const 1
@@ -273,9 +277,10 @@ theorem hasDerivAt_wmmseTerm (E : ℝ) {r : ℝ} (hr : r ≠ 0) :
   rw [sub_div]
   exact h1.sub h2
 
-/-- First-order stationarity characterization for the single-user WMMSE weight update:
-the derivative $(\rho^{-1} - E) / \ln 2$ vanishes if and only if $\rho = E^{-1}$. -/
-theorem hasDerivAt_wmmseTerm_eq_zero (E r : ℝ) :
+/-- First-order stationarity characterization for the single-user WMMSE weight update: for
+$E > 0$ and $\rho > 0$, the derivative $(\rho^{-1} - E) / \ln 2$ vanishes if and only if
+$\rho = E^{-1}$. -/
+theorem hasDerivAt_wmmseTerm_eq_zero (E r : ℝ) (_hE : 0 < E) (_hr : 0 < r) :
     (r⁻¹ - E) / Real.log 2 = 0 ↔ r = E⁻¹ := by
   have hlog2 : Real.log 2 ≠ 0 := ne_of_gt (Real.log_pos (by norm_num))
   rw [div_eq_zero_iff, or_iff_left hlog2, sub_eq_zero, inv_eq_iff_eq_inv]
@@ -380,6 +385,7 @@ theorem wmmseObjective_eq_optWeight_iff {K : ℕ} (μ : Measure (EuclideanSpace 
 /-- Total received signal-plus-interference-plus-noise covariance matrix
 $\sum_{j=1}^K \mathbf{g}_{k,j}\mathbf{g}_{k,j}^{\mathrm{H}} + \sigma^2 \mathbf{I}_3 \in
 \mathbb{C}^{3 \times 3}$ at receiver $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def totalCovMatrix {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -397,7 +403,7 @@ theorem totalCovMatrix_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     totalCovMatrix μ S_T G θ σ k =
       (∑ j : Fin K,
         outerProd (channelGainVec μ S_T (G k) (θ j)) (channelGainVec μ S_T (G k) (θ j))) +
-        ((σ : ℂ) ^ 2) • (1 : Matrix (Fin 3) (Fin 3) ℂ) :=
+        ((σ : ℂ) ^ 2) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
   rfl
 
 /-- Decomposition of the total received covariance matrix into the interference-plus-noise
@@ -490,6 +496,7 @@ theorem isHermitian_inv_totalCovMatrix {K : ℕ} (μ : Measure (EuclideanSpace �
 /-- Weighted total covariance matrix
 $\mathbf{A}_k = \rho_k \sum_{j=1}^K \mathbf{g}_{k,j}\mathbf{g}_{k,j}^{\mathrm{H}} +
 \rho_k \sigma^2 \mathbf{I}_3$ at receiver $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def combinerMatrix {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -502,12 +509,13 @@ theorem combinerMatrix_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
     (σ : ℝ) (ρ : Fin K → ℝ) (k : Fin K) :
-    combinerMatrix μ S_T G θ σ ρ k = (ρ k : ℂ) • totalCovMatrix μ S_T G θ σ k :=
+    combinerMatrix μ S_T G θ σ ρ k = (ρ k : ℂ) • totalCovMatrix μ S_T G θ σ k := by
   rfl
 
 /-- Weighted desired effective channel vector
 $\rho_k \int_{\mathcal{S}_{\mathrm{T}}} \mathbf{G}_k(\mathbf{s})\bm{\theta}_k(\mathbf{s})
 \,\mathrm{d}\mathbf{s}$ at receiver $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedAlphaVec {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -520,11 +528,12 @@ theorem weightedAlphaVec_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
     (ρ : Fin K → ℝ) (k : Fin K) :
-    weightedAlphaVec μ S_T G θ ρ k = (ρ k : ℂ) • alphaVec μ S_T G θ k :=
+    weightedAlphaVec μ S_T G θ ρ k = (ρ k : ℂ) • alphaVec μ S_T G θ k := by
   rfl
 
 /-- Optimal WMMSE combiner $\bm{\psi}_k^{\mathrm{opt}} = \mathbf{A}_k^{-1}\bm{\alpha}_k$ at
 receiver $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def optCombiner {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -538,12 +547,13 @@ theorem optCombiner_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
     (σ : ℝ) (ρ : Fin K → ℝ) (k : Fin K) :
     optCombiner μ S_T G θ σ ρ k =
-      matVecMul (combinerMatrix μ S_T G θ σ ρ k)⁻¹ (weightedAlphaVec μ S_T G θ ρ k) :=
+      matVecMul (combinerMatrix μ S_T G θ σ ρ k)⁻¹ (weightedAlphaVec μ S_T G θ ρ k) := by
   rfl
 
 /-- Weight-independent linear MMSE combiner
 $(\sum_{j=1}^K \mathbf{g}_{k,j}\mathbf{g}_{k,j}^{\mathrm{H}} + \sigma^2 \mathbf{I}_3)^{-1}
 \mathbf{g}_{k,k}$ at receiver $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def mmseCombiner {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -557,7 +567,7 @@ theorem mmseCombiner_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
     (σ : ℝ) (k : Fin K) :
     mmseCombiner μ S_T G θ σ k =
-      matVecMul (totalCovMatrix μ S_T G θ σ k)⁻¹ (alphaVec μ S_T G θ k) :=
+      matVecMul (totalCovMatrix μ S_T G θ σ k)⁻¹ (alphaVec μ S_T G θ k) := by
   rfl
 
 private theorem inv_smul_matrix (c : ℂ) (M : Matrix (Fin 3) (Fin 3) ℂ) :
@@ -1002,6 +1012,7 @@ strictly positive weights $\bm{\rho}_{\mathrm{opt}} \in \mathbb{R}_{+}^K$, satis
 power constraint $P_{\mathrm{T}}$, and achieves at least the WMMSE objective $R_{\mathrm{sum}}'$ of
 every positive weight vector $\bm{\rho} \in \mathbb{R}_{+}^K$, combiner $\bm{\psi}$, and
 power-feasible pattern family $\bm{\theta}$. -/
+@[nolint defsWithUnderscore]
 def IsWmmseOptimal {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -1045,6 +1056,7 @@ theorem isOriginalSumRateOptimal_iff_isWmmseOptimal {K : ℕ}
       IsWmmseOptimal μ S_T G σ P_T
         (optWeight μ S_T G θ_opt σ (mmseCombiner μ S_T G θ_opt σ))
         (mmseCombiner μ S_T G θ_opt σ) θ_opt := by
+  rw [isOriginalSumRateOptimal_iff]
   constructor
   · rintro ⟨hfeas, hmax⟩
     refine ⟨optWeight_pos μ S_T G θ_opt hσ (mmseCombiner μ S_T G θ_opt σ), hfeas, ?_⟩
@@ -1086,7 +1098,8 @@ theorem isWmmseOptimal_imp_isOriginalSumRateOptimal_and_eq {K : ℕ}
   have heq : wmmseObjective μ S_T G θ_opt σ ρ_opt ψ_opt = sumRate μ S_T G θ_opt σ :=
     le_antisymm hle1 hle2
   have hpair := (wmmseObjective_eq_sumRate_iff μ S_T G θ_opt hσ ρ_opt hρ_opt ψ_opt).mp heq
-  refine ⟨⟨hfeas, fun θ hθ ↦ ?_⟩, hpair.1, hpair.2⟩
+  refine ⟨(isOriginalSumRateOptimal_iff μ S_T G σ P_T θ_opt).mpr ⟨hfeas, fun θ hθ ↦ ?_⟩,
+    hpair.1, hpair.2⟩
   rw [← wmmseObjective_mmse_eq_sumRate μ S_T G θ hσ, ← heq]
   exact hmax (optWeight μ S_T G θ σ (mmseCombiner μ S_T G θ σ))
     (mmseCombiner μ S_T G θ σ) θ
@@ -1098,6 +1111,7 @@ theorem isWmmseOptimal_imp_isOriginalSumRateOptimal_and_eq {K : ℕ}
 $g_k(\bm{\theta}) = \sum_{j=1}^K \left|\langle \bm{\psi}_k, \mathbf{g}_{k,j}
 \rangle_{\mathbb{C}}\right|^2 - 2\,\mathrm{Re}\langle \bm{\psi}_k, \mathbf{g}_{k,k}
 \rangle_{\mathbb{C}}$ for receiver $k$ in subproblem $\mathcal{P}_3$. -/
+@[nolint defsWithUnderscore]
 noncomputable def patternSubObjG {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -1115,7 +1129,7 @@ theorem patternSubObjG_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (k : Fin K) :
     patternSubObjG μ S_T G ψ θ k =
       (∑ j : Fin K, ‖⟪ψ k, channelGainVec μ S_T (G k) (θ j)⟫_ℂ‖ ^ 2) -
-        2 * (⟪ψ k, channelGainVec μ S_T (G k) (θ k)⟫_ℂ).re :=
+        2 * (⟪ψ k, channelGainVec μ S_T (G k) (θ k)⟫_ℂ).re := by
   rfl
 
 /-- Exact decomposition of receiver $k$'s mean-square error $E_k$ into pattern-independent terms
@@ -1190,6 +1204,7 @@ theorem wmmseObjective_lt_wmmseObjective_iff_sum_patternSubObjG_lt {K : ℕ}
 /-- Repaired optimality predicate for the continuous pattern subproblem $\mathcal{P}_3$
 (minimizing $\sum_{k=1}^K \rho_k g_k(\bm{\theta})$ subject to the transmit power constraint
 $P_{\mathrm{T}}$). -/
+@[nolint defsWithUnderscore]
 def IsPatternSubproblemOptimal {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -1229,6 +1244,7 @@ theorem isPatternSubproblemOptimal_iff_max_wmmseObjective {K : ℕ}
 
 /-- Literal maximization predicate for $\sum_{k=1}^K \rho_k g_k(\bm{\theta})$ subject to the
 transmit power budget $P_{\mathrm{T}}$. -/
+@[nolint defsWithUnderscore]
 def IsPatternSubproblemLiteralMax {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)

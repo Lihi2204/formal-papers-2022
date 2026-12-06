@@ -36,7 +36,9 @@ bipartite graphs $K_{a, n-a}$ and wheel graphs $W(n)$.
   `Connected.genReciprocalDistEigenvalues_zero_last_neg`,
   `abs_genReciprocalDistEigenvalues_sub_le`, `continuous_genReciprocalDistEigenvalues`,
   `Connected.exists_posSemidef_threshold_forall`, `Connected.exists_posSemidef_threshold`,
-  `Connected.exists_posSemidef_threshold_mem_Icc`.
+  `Connected.exists_posSemidef_threshold_mem_Icc`,
+  `posSemidef_genReciprocalDistMatrix_of_subsingleton`,
+  `posSemidef_genReciprocalDistMatrix_fin_one_errata`.
 - **Reciprocal transmission regular graphs**:
   `genReciprocalDistMatrix_of_regular`,
   `Connected.posSemidef_genReciprocalDistMatrix_iff_of_regular`,
@@ -63,10 +65,13 @@ and Theorem 3.12 (L468–495).
 
 ## Formalization Notes
 
-None in Lines 434–496. (Note: for $n = 1$ vertex, $RD_0(K_1) = 0$ is positive semidefinite, so
-`Connected.not_posSemidef_genReciprocalDistMatrix_zero` and the unconstrained real
-characterization in Proposition 3.10 carry `[Nontrivial V]`; a `[Nonempty V]` version of
-Proposition 3.10 for `0 ≤ α` is also provided.)
+- **Trivial one-vertex graph $K_1$ in Problem 3.9 and Proposition 3.10 (L434–446)**:
+  For $n = 1$ vertex, $RD_\alpha(K_1) = 0$ is positive semidefinite for all $\alpha \in \mathbb{R}$,
+  so $\lambda_{\min}(RD_0(K_1)) = 0$ (not $< 0$), $\alpha_0 = 0 \notin (0, 1/2]$, and the regular
+  threshold formula $-\lambda_{\min}(RD(G)) / (k - \lambda_{\min}(RD(G)))$ has denominator $0$
+  (`posSemidef_genReciprocalDistMatrix_fin_one_errata`). Accordingly, Problem 3.9 and
+  Proposition 3.10 require $n \ge 2$ (`[Nontrivial V]`), while the one-vertex case is recorded
+  directly in `posSemidef_genReciprocalDistMatrix_of_subsingleton`.
 -/
 
 public section
@@ -244,6 +249,38 @@ theorem Connected.exists_posSemidef_threshold_mem_Icc [Nontrivial V] {G : Simple
   let ⟨α₀, hpos, hhalf, hiff⟩ := Connected.exists_posSemidef_threshold_forall hG
   ⟨α₀, hpos, hhalf, fun α hα ↦ (hiff α).trans ⟨fun h ↦ ⟨h, hα.2⟩, fun h ↦ h.1⟩⟩
 
+/-- On any subsingleton vertex type (`|V| ≤ 1`), `RD_α(G) = 0` is positive semidefinite for all
+`α : ℝ`. -/
+theorem posSemidef_genReciprocalDistMatrix_of_subsingleton [Subsingleton V] (α : ℝ)
+    (G : SimpleGraph V) : (genReciprocalDistMatrix α G).PosSemidef := by
+  have h0 : genReciprocalDistMatrix α G = 0 := by
+    ext u v
+    rw [Subsingleton.elim v u, genReciprocalDistMatrix_apply_self,
+      reciprocalTransmission_eq_zero_of_subsingleton G u, mul_zero, Matrix.zero_apply]
+  rw [h0]
+  exact Matrix.PosSemidef.zero
+
+/-- **One-vertex boundary witness for Problem 3.9 and Proposition 3.10**: on `K_1`
+(`⊥ : SimpleGraph (Fin 1)`), the graph is connected and `0`-reciprocal transmission regular, yet
+`RD_α(K_1) = 0` is positive semidefinite for every `α : ℝ` (so `λ_min(RD(K_1)) = 0` is not
+strictly negative and no positive threshold `α₀ ∈ (0, 1 / 2]` exists). -/
+theorem posSemidef_genReciprocalDistMatrix_fin_one_errata :
+    let G : SimpleGraph (Fin 1) := ⊥
+    G.Connected ∧
+      IsReciprocalTransmissionRegular G 0 ∧
+      (∀ α : ℝ, (genReciprocalDistMatrix α G).PosSemidef) ∧
+      ¬ ∃ α₀ : ℝ, 0 < α₀ ∧ α₀ ≤ 1 / 2 ∧
+        ∀ α ∈ Set.Icc (0 : ℝ) 1, (genReciprocalDistMatrix α G).PosSemidef ↔ α₀ ≤ α := by
+  intro G
+  refine ⟨⟨fun u v ↦ by rw [Subsingleton.elim u v]⟩,
+    (isReciprocalTransmissionRegular_iff G 0).mpr
+      fun v ↦ reciprocalTransmission_eq_zero_of_subsingleton G v,
+    fun α ↦ posSemidef_genReciprocalDistMatrix_of_subsingleton α G, ?_⟩
+  rintro ⟨α₀, hpos, _, hiff⟩
+  have h0 := (hiff 0 ⟨le_rfl, zero_le_one⟩).mp
+    (posSemidef_genReciprocalDistMatrix_of_subsingleton 0 G)
+  linarith
+
 end GeneralThresholds
 
 /-! ### 2. Thresholds for Reciprocal Transmission Regular Graphs -/
@@ -350,32 +387,15 @@ theorem Connected.posSemidef_threshold_of_regular_le_half [Nontrivial V] {G : Si
   (Connected.posSemidef_genReciprocalDistMatrix_iff_of_regular hG hreg (1 / 2)).mp
     (posSemidef_genReciprocalDistMatrix_of_half_le (le_refl (1 / 2 : ℝ)) G)
 
-/-- `[Nonempty V]` version of `Connected.posSemidef_genReciprocalDistMatrix_iff_of_regular` for
-`0 ≤ α` (including the one-vertex graph where `k = 0` and `λ_min = 0`). -/
-theorem Connected.posSemidef_genReciprocalDistMatrix_iff_of_regular_of_nonneg [Nonempty V]
+/-- Nonnegative-`α` specialization of `Connected.posSemidef_genReciprocalDistMatrix_iff_of_regular`
+for connected `k`-reciprocal transmission regular graphs on at least two vertices. -/
+theorem Connected.posSemidef_genReciprocalDistMatrix_iff_of_regular_of_nonneg [Nontrivial V]
     {G : SimpleGraph V} (hG : G.Connected) {k : ℝ} (hreg : IsReciprocalTransmissionRegular G k)
-    {α : ℝ} (hα : 0 ≤ α) :
+    {α : ℝ} (_hα : 0 ≤ α) :
     let lamMin := genReciprocalDistEigenvalues 0 G
       ⟨Fintype.card V - 1, Nat.sub_lt Fintype.card_pos Nat.one_pos⟩
-    (genReciprocalDistMatrix α G).PosSemidef ↔ (-lamMin) / (k - lamMin) ≤ α := by
-  intro lamMin
-  rcases subsingleton_or_nontrivial V with hsub | hnt
-  · obtain ⟨v₀⟩ := hG.nonempty
-    have hk0 : k = 0 := by
-      rw [← (isReciprocalTransmissionRegular_iff G k).mp hreg v₀]
-      exact reciprocalTransmission_eq_zero_of_subsingleton G v₀
-    have hmat0 : ∀ β : ℝ, genReciprocalDistMatrix β G = 0 := fun β ↦ by
-      ext u v; rw [Subsingleton.elim v u, genReciprocalDistMatrix_apply_self,
-        reciprocalTransmission_eq_zero_of_subsingleton G u, mul_zero, Matrix.zero_apply]
-    have hlam0 : lamMin = 0 := by
-      have heig := (posSemidef_genReciprocalDistMatrix_iff_eigenvalues_nonneg 0 G).mp
-        (by rw [hmat0 0]; exact Matrix.PosSemidef.zero)
-      have htr : ∑ i : Fin (Fintype.card V), genReciprocalDistEigenvalues 0 G i = 0 := by
-        rw [sum_genReciprocalDistEigenvalues, mul_zero, zero_mul]
-      exact (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ heig i).mp htr _ (Finset.mem_univ _)
-    rw [show (-lamMin) / (k - lamMin) = 0 by simp [hk0, hlam0], hmat0 α]
-    exact iff_of_true Matrix.PosSemidef.zero hα
-  · exact Connected.posSemidef_genReciprocalDistMatrix_iff_of_regular hG hreg α
+    (genReciprocalDistMatrix α G).PosSemidef ↔ (-lamMin) / (k - lamMin) ≤ α :=
+  Connected.posSemidef_genReciprocalDistMatrix_iff_of_regular hG hreg α
 
 /-- Interval characterization of positive semidefiniteness for a connected `k`-reciprocal
 transmission regular graph on at least two vertices (`α ≤ 1`). -/

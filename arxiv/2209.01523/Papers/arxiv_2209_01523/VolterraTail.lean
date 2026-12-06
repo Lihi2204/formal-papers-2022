@@ -21,8 +21,8 @@ import Mathlib.Topology.MetricSpace.Contracting
 
 Monotonicity, tail integral estimates, and uniform Banach-contraction existence of the
 decaying generalized-Airy Volterra family for $\mathrm{P}_{\mathrm{II}}(\mu)$, for
-Holroyd and Joshi (`arXiv:2209.01523v1`), under standard Lean axioms (`arXiv:2209.01523` , ;
-errata: None).
+Holroyd and Joshi (`arXiv:2209.01523v1`), under standard Lean axioms (Lemma 4.4, Eq. (4.1),
+`main.tex:325-334`).
 -/
 
 public section

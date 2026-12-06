@@ -22,14 +22,14 @@ Explicit, machine-checked counterexamples witnessing the three statement discrep
 *A Restricted SVD Type CUR Decomposition for Matrix Triplets* (`arXiv:2204.02113v5`,
 `RSVD_CUR.tex`), under standard Lean axioms:
 
-1. `errata_L144_cur_spectral_not_minimal` (`RSVD_CUR.tex` L144): Stewart's middle matrix
+1. `errata_L144_cur_spectral_not_minimal` (`RSVD_CUR.tex` L153): Stewart's middle matrix
    `M_* = (Cᵀ C)⁻¹ Cᵀ A Rᵀ (R Rᵀ)⁻¹ = C⁺ A R⁺` minimizes the Frobenius norm `‖A - C M R‖_F`,
    not the spectral norm `Matrix.spectralNorm (A - C * M * R)`.
-2. `errata_L420_B_first_bound_false` (`RSVD_CUR.tex` L420, Theorem 1): the claimed first
+2. `errata_L420_B_first_bound_false` (`RSVD_CUR.tex` L402, Theorem 3.3): the claimed first
    upper bound `η_{p_B} * ‖T_{Z₂₂}‖ + η_s * ‖\widehat{T}_Z‖` for `‖B - C_B M_B R_B‖` swaps
    `‖T_{Z₂₂}‖` and `‖\widehat{T}_Z‖` and fails even on a full-rank RSVD satisfying every
    hypothesis.
-3. `errata_L421_G_first_bound_false` (`RSVD_CUR.tex` L421, Theorem 1): the claimed first
+3. `errata_L421_G_first_bound_false` (`RSVD_CUR.tex` L403, Theorem 3.3): the claimed first
    upper bound `γ_{k+1} * (η_p * ‖\widehat{T}_W‖ + η_{s_G} * ‖T_{W₂₂}‖)` for
    `‖G - C_G M_G R_G‖` swaps `‖\widehat{T}_W‖` and `‖T_{W₂₂}‖` and fails even on a full-rank
    RSVD satisfying every hypothesis.
@@ -303,12 +303,9 @@ theorem errata_L420_B_first_bound_false :
     simp [Z, QZ, TZ, Matrix.det_fin_two]
   have hW_unit : IsUnit W := by
     simp [W, QW, TW]
-  have hDA_qd : IsQuasiDiagonal DA := (isQuasiDiagonal_def _).mpr fun i j hij ↦ by
-    simp [DA, Fin.val_ne_iff.mp hij]
-  have hDB_qd : IsQuasiDiagonal DB := (isQuasiDiagonal_def _).mpr fun i j hij ↦ by
-    simp [DB, Fin.val_ne_iff.mp hij]
-  have hDG_qd : IsQuasiDiagonal DG := (isQuasiDiagonal_def _).mpr fun i j hij ↦ by
-    simp [DG, Fin.val_ne_iff.mp hij]
+  have hDA_qd : IsQuasiDiagonal DA := (isMainDiagonal_diagonal _).isQuasiDiagonal
+  have hDB_qd : IsQuasiDiagonal DB := (isMainDiagonal_diagonal _).isQuasiDiagonal
+  have hDG_qd : IsQuasiDiagonal DG := (isMainDiagonal_diagonal _).isQuasiDiagonal
   have hR_valid : R.IsRestrictedSVD A B G :=
     (R.isRestrictedSVD_def A B G).mpr
       ⟨hU_orth, hV_orth, hZ_unit, hW_unit, hDA_qd, hDB_qd, hDG_qd, rfl, rfl, rfl⟩
@@ -501,12 +498,9 @@ theorem errata_L421_G_first_bound_false :
   have hW_unit : IsUnit W := by
     apply isUnit_of_det_ne_zero
     simp [W, QW, TW, Matrix.det_fin_two]
-  have hDA_qd : IsQuasiDiagonal DA := (isQuasiDiagonal_def _).mpr fun i j hij ↦ by
-    simp [DA, Fin.val_ne_iff.mp hij]
-  have hDB_qd : IsQuasiDiagonal DB := (isQuasiDiagonal_def _).mpr fun i j hij ↦ by
-    simp [DB, Fin.val_ne_iff.mp hij]
-  have hDG_qd : IsQuasiDiagonal DG := (isQuasiDiagonal_def _).mpr fun i j hij ↦ by
-    simp [DG, Fin.val_ne_iff.mp hij]
+  have hDA_qd : IsQuasiDiagonal DA := (isMainDiagonal_diagonal _).isQuasiDiagonal
+  have hDB_qd : IsQuasiDiagonal DB := (isMainDiagonal_diagonal _).isQuasiDiagonal
+  have hDG_qd : IsQuasiDiagonal DG := (isMainDiagonal_diagonal _).isQuasiDiagonal
   have hR_valid : R.IsRestrictedSVD A B G :=
     (R.isRestrictedSVD_def A B G).mpr
       ⟨hU_orth, hV_orth, hZ_unit, hW_unit, hDA_qd, hDB_qd, hDG_qd, rfl, rfl, rfl⟩

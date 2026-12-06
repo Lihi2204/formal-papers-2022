@@ -14,7 +14,9 @@ module
 public import Papers.arxiv_2204_09787.EstEq
 public import Papers.arxiv_2204_09787.Projection
 public import Papers.arxiv_2204_09787.LinearBridge
-public import Papers.arxiv_2204_09787.HilbertPinelis
+public import Mathlib.Probability.Martingale.Basic
+
+import Papers.arxiv_2204_09787.HilbertPinelis
 
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -25,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 This module formalizes the empirical observation-triple distribution $\hat{\mathcal{D}}^k_{h,a,a'}$,
 empirical minimax risk $L^k(\theta)$, confidence set $\Theta_k$, the online interaction carrier
 `Algorithm1Run` for Algorithm 1, and the RKHS-valued martingale concentration proof
-of `Lemma \ref{event-lemma}`, from Cai, Yang, and Wang (`arXiv:2204.09787v1`), under standard Lean
+of Lemma E.2, from Cai, Yang, and Wang (`arXiv:2204.09787v1`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -39,12 +41,12 @@ axioms.
   `EpisodicPOMDP.obsTripleMix_mixingPi_eq`: online run structure and uniform mixing density.
 * `EpisodicPOMDP.rkhsMartingale`, `EpisodicPOMDP.martingale_rkhsMartingale`,
   `EpisodicPOMDP.norm_rkhsMartingale_step_le`, `EpisodicPOMDP.rkhs_concentration_single`,
-  `EpisodicPOMDP.goodEvent`, `EpisodicPOMDP.lemma_event`: RKHS martingale and `event-lemma`.
+  `EpisodicPOMDP.goodEvent`, `EpisodicPOMDP.lemma_event`: RKHS martingale and Lemma E.2.
 
 ## Source correspondence
 
 * `body.tex` §3.3;
-  `appendix.tex` §E.2 (`Lemma \ref{event-lemma}`, ) & §F.3.
+  `appendix.tex` §E.2 (Lemma E.2) & §F.2.
 * Note (`appendix.tex:1343-1358`): we index the RKHS martingale from $\mathcal{M}_0 = 0$ and
   apply Pinelis's inequality with deterministic step bounds
   $\|\mathcal{M}_{i+1} - \mathcal{M}_i\| \le 2/k$ (see `PinelisCounterexample.lean` for why
@@ -296,7 +298,7 @@ private lemma abs_integral_projS_fOp_sub_le (A1 : M.HasLinearApprox ds do_)
     (integral_mono (integrable_mul_of_bdd hf_meas hf_bdd hdiff_int).abs hdiff_int.abs fun x ↦ ?_)
   rw [abs_mul]; exact mul_le_of_le_one_left (abs_nonneg _) (hf_bdd x)
 
-/-- Empirical minimax risk $L(\theta)$ (`\eqref{risk}`). -/
+/-- Empirical minimax risk $L(\theta)$ (`(3.23)`). -/
 def empiricalRisk (A1 : M.HasLinearApprox ds do_) (A2 : M.HasInvertibleEmission A1)
     (A3 : M.HasRKHSKernel A1) (Dhat : ℕ → A → A → Measure (O × O × O)) (θ : Θ) : ℝ :=
   ⨆ f : {f : O × O × O → ℝ // Measurable f ∧ ∀ y, |f y| ≤ 1},
@@ -313,7 +315,7 @@ theorem empiricalRisk_def (A1 : M.HasLinearApprox ds do_) (A2 : M.HasInvertibleE
   rfl
 
 /-- Confidence set $\Theta_k = \{\theta \in \Theta : L^k(\theta) \le \beta \cdot k^{-1/2}\}$
-(`\eqref{csdef}`). -/
+(`(3.22)`). -/
 def confidenceSet (A1 : M.HasLinearApprox ds do_) (A2 : M.HasInvertibleEmission A1)
     (A3 : M.HasRKHSKernel A1) (Dhat : ℕ → A → A → Measure (O × O × O)) (β : ℝ) (k : ℕ) : Set Θ :=
   {θ : Θ | M.empiricalRisk A1 A2 A3 Dhat θ ≤ β * (k : ℝ) ^ (-(1 / 2 : ℝ))}
@@ -557,7 +559,7 @@ section Algorithm1
 
 variable {S O A Θ : Type*} [MeasurableSpace S] [MeasurableSpace O] [MeasurableSpace A]
 
-/-- Online run of **Algorithm 1** (, `body.tex:438-530`) over $K \ge 1$ iterations
+/-- Online run of **Algorithm 1** (`body.tex:438-530`) over $K \ge 1$ iterations
 with confidence level $\beta > 0$ on a filtered probability space $(\Omega, \mathcal{F},
 \mathbb{P}, \{\mathcal{U}_j\}_{j \ge 0})$. -/
 structure Algorithm1Run [Fintype A] [Nonempty A]
@@ -603,7 +605,7 @@ structure Algorithm1Run [Fintype A] [Nonempty A]
     ∀ (g : O × O × O → ℝ), Measurable g → (∃ C, ∀ y, |g y| ≤ C) →
       ∫ ω in s, g (sample i h a a' ω) ∂ℙ =
         ∫ ω in s, (∫ y, g y ∂(M.obsTripleMeasure M.thetaStar (pi i ω).toMixing h a a')) ∂ℙ
-  /-- Optimistic planning rule (`\eqref{pistar}`): whenever $\Theta_k \neq \emptyset$,
+  /-- Optimistic planning rule (`(3.24)`): whenever $\Theta_k \neq \emptyset$,
   $(\theta_k, \pi_k) \in \arg\max_{\theta \in \Theta_k, \pi \in \Pi} J(\theta, \pi)$. -/
   optimistic : ∀ k ∈ Finset.Icc 1 K, ∀ ω,
     (M.confidenceSet A1 A2 A3 (fun h a a' ↦ empTripleMeasure sample k h a a' ω) β k).Nonempty →
@@ -660,7 +662,7 @@ theorem Algorithm1Run.confidenceSet_def (run : M.Algorithm1Run A1 A2 A3 Ω) (k :
       M.confidenceSet A1 A2 A3 (fun h a a' ↦ run.empTripleMeasure k h a a' ω) run.β k := by rfl
 
 /-- Uniform mixing policy $\overline{\pi}_k = \mathrm{mixing}\{\pi_0, \dots, \pi_{k-1}\}$
-for $k \ge 1$ (`\eqref{mixpolicy}`; defaults to $\pi_0$ at $k = 0$). -/
+for $k \ge 1$ (`(3.21)`; defaults to $\pi_0$ at $k = 0$). -/
 def Algorithm1Run.mixingPi (run : M.Algorithm1Run A1 A2 A3 Ω) (k : ℕ) (ω : Ω) :
     MixingPolicy O A :=
   if hk : 0 < k then uniformMixingPolicy hk (fun i : Fin k ↦ run.pi i.1 ω)
@@ -673,7 +675,7 @@ theorem Algorithm1Run.mixingPi_of_pos (run : M.Algorithm1Run A1 A2 A3 Ω)
   simp [Algorithm1Run.mixingPi, hk]
 
 /-- Density decomposition of $\rho^{\theta^*, \overline{\pi}_k}_{h, a, a'}$ as the empirical
-average of $\rho^{\theta^*, \pi_i}_{h, a, a'}$ for $i = 0, \dots, k - 1$ (`\eqref{mixpolicy}`,
+average of $\rho^{\theta^*, \pi_i}_{h, a, a'}$ for $i = 0, \dots, k - 1$ (`(3.21)`,
 `appendix.tex:1379`). -/
 theorem obsTripleMix_mixingPi_eq (run : M.Algorithm1Run A1 A2 A3 Ω)
     {k : ℕ} (hk : 0 < k) (h : ℕ) (a a' : A) (ω : Ω) (x : O × O × O) :
@@ -684,7 +686,7 @@ theorem obsTripleMix_mixingPi_eq (run : M.Algorithm1Run A1 A2 A3 Ω)
 
 end Algorithm1API
 
-/-! ### RKHS Martingale and `Lemma \ref{event-lemma}` -/
+/-! ### RKHS Martingale and Lemma E.2 -/
 
 section RKHSHelpers
 
@@ -887,7 +889,7 @@ private lemma embedK_obsTripleMix_mixingPi (run : M.Algorithm1Run A1 A2 A3 Ω)
     rw [← M.muO3_def]; exact M.integrable_obsTripleMix A1 h2 hle a a' (run.pi i ω).toMixing
 
 /-- At stopping time $j = k$, the RKHS martingale equals $\mathbb{K}\hat{\mathcal{D}}^k_{h, a, a'}
-- \mathbb{K}\rho^{\theta^*, \overline{\pi}_k}_{h, a, a'}$ (`\eqref{9121132}`). -/
+- \mathbb{K}\rho^{\theta^*, \overline{\pi}_k}_{h, a, a'}$ (`(F.15)`). -/
 theorem rkhsMartingale_eval_self (run : M.Algorithm1Run A1 A2 A3 Ω)
     {k h : ℕ} (hk : 0 < k) (hh : h ∈ Finset.Icc 2 M.H) (a a' : A) (ω : Ω) :
     rkhsMartingale run k h a a' k ω =
@@ -1020,7 +1022,7 @@ theorem martingale_rkhsMartingale (run : M.Algorithm1Run A1 A2 A3 Ω)
         rw [rkhsMartingale_def, rkhsMartingale_def, Nat.min_eq_right (hge.trans (Nat.le_succ j)),
           Nat.min_eq_right hge]]
 
-/-- Single-tuple RKHS concentration bound (`\eqref{9121132}`): for `0 < δ < 1`,
+/-- Single-tuple RKHS concentration bound (`(F.15)`): for `0 < δ < 1`,
 `k ∈ Icc 1 K`, `h ∈ Icc 2 M.H`, and `a, a' : A`. -/
 theorem rkhs_concentration_single (run : M.Algorithm1Run A1 A2 A3 Ω)
     {δ : ℝ} (hδ_pos : 0 < δ) (hδ_lt : δ < 1)
@@ -1068,7 +1070,7 @@ theorem rkhs_concentration_single (run : M.Algorithm1Run A1 A2 A3 Ω)
   simpa only [N_tot, ε, mul_assoc] using
     ((measureReal_mono hsub (measure_ne_top run.ℙ _)).trans hpin).trans_eq hexp_eq
 
-/-- High-probability concentration event $\mathcal{G}(\delta)$ (`Lemma \ref{event-lemma}`,
+/-- High-probability concentration event $\mathcal{G}(\delta)$ (Lemma E.2,
 `appendix.tex:938-946`). -/
 def goodEvent (run : M.Algorithm1Run A1 A2 A3 Ω) (δ : ℝ) : Set Ω :=
   {ω | ∀ k ∈ Finset.Icc 1 run.K, ∀ h ∈ Finset.Icc 2 M.H, ∀ a a' : A,
@@ -1169,7 +1171,7 @@ theorem measurableSet_goodEvent (run : M.Algorithm1Run A1 A2 A3 Ω) (δ : ℝ) :
         ((A1.measurable_φ j).comp measurable_snd)
   exact measurableSet_le hjoint.stronglyMeasurable.integral_prod_right'.measurable measurable_const
 
-/-- **High-probability $L^1$ concentration event (`Lemma \ref{event-lemma}`,
+/-- **High-probability $L^1$ concentration event (Lemma E.2,
 `appendix.tex:938-946`)**:
 for every $\delta > 0$, the event `goodEvent run δ` holds with probability at least $1 - \delta$. -/
 theorem lemma_event (run : M.Algorithm1Run A1 A2 A3 Ω) {δ : ℝ} (hδ : 0 < δ) :

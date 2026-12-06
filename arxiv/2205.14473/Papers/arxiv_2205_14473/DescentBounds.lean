@@ -18,13 +18,13 @@ import Mathlib.Algebra.Order.Chebyshev
 # Efficient-Adam: Cumulative Drift and Uniform-Pick Bounds (`arXiv:2205.14473v1`)
 
 Geometric drift recursion unrolling, cumulative virtual-descent drift bound
-(`sum_adamNotationMt_le`, Repaired Lemma `\ref{Mtmulbit}`), and uniform-pick expected
-squared gradient norm bound (`expected_grad_norm_sq_uniform_le`, Lemma `\ref{multitau}`)
+(`sum_adamNotationMt_le`, Repaired Lemma 7), and uniform-pick expected
+squared gradient norm bound (`expected_grad_norm_sq_uniform_le`, Lemma 8)
 for Congliang Chen, Li Shen, Wei Liu, and Zhi-Quan Luo, *"Efficient-Adam: Communication-Efficient
 Distributed Adam"* (`arXiv:2205.14473v1`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2205_14473
 

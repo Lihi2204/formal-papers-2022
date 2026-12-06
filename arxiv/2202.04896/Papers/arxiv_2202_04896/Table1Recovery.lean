@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gora Adj, Jesús-Javier Chi-Domínguez,
    Víctor Mateu, Francisco Rodríguez-Henríquez, "Faulty isogenies: a new kind of leakage",
-   arXiv:2202.04896, https://arxiv.org/abs/2202.04896. Original paper copyright (c) 2022 the
+   arXiv:2202.04896v1, https://arxiv.org/abs/2202.04896. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,6 +16,7 @@ public import Mathlib.Data.Rat.Defs
 public import Papers.arxiv_2202_04896.Montgomery3Isogeny
 public import Papers.arxiv_2202_04896.ProjectiveInvariant
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -79,7 +80,10 @@ inductive Table1Row : Type
   | qOut_pSubOut
   deriving DecidableEq
 
+attribute [nolint defsWithUnderscore] instDecidableEqTable1Row
+
 /-- Equivalence between `Table1Row` and `Fin 6`. -/
+@[nolint defsWithUnderscore]
 def table1RowEquivFin6 : Table1Row ≃ Fin 6 where
   toFun
     | .qIn_pIn => 0
@@ -99,16 +103,19 @@ def table1RowEquivFin6 : Table1Row ≃ Fin 6 where
   right_inv i := by fin_cases i <;> rfl
 
 /-- `Fintype` instance on `Table1Row`. -/
+@[nolint defsWithUnderscore]
 instance : Fintype Table1Row :=
   Fintype.ofEquiv (Fin 6) table1RowEquivFin6.symm
 
 /-- Whether the point `Q₃` has `x`-coordinate in `𝔽_p` for a given row of Table 1. -/
+@[nolint defsWithUnderscore]
 def Table1Row.qInBase : Table1Row → Bool
   | .qIn_pIn | .qIn_pAddIn | .qIn_pSubIn => true
   | .qOut_pOut | .qOut_pAddOut | .qOut_pSubOut => false
 
 /-- Whether the candidate kernel `P₃ + [s] Q₃` (`s ∈ Fin 3`) has `x`-coordinate in `𝔽_p`
 for a given row of Table 1 (first query `(P₃, Q₃, P₃ - Q₃)`). -/
+@[nolint defsWithUnderscore]
 def Table1Row.firstQuery (row : Table1Row) (s : Fin 3) : Bool :=
   match row, s with
   | .qIn_pIn, 0 => true
@@ -164,11 +171,13 @@ theorem existsUnique_table1Row_of_two_in_base (bQ b0 b1 b2 : Bool)
 
 /-- Second query `(P₃ + Q₃, Q₃, P₃)`: when Bob runs with `P₃' = P₃ + Q₃`, the kernel is
 `P₃' + [s] Q₃ = P₃ + [s + 1 mod 3] Q₃`. -/
+@[nolint defsWithUnderscore]
 def Table1Row.secondQuery (row : Table1Row) (s : Fin 3) : Bool :=
   row.firstQuery (s + 1)
 
 /-- The unique trit in `{0, 1, 2}` whose `𝔽_p`-membership value is distinct from the other two
 in the given row of Table 1. -/
+@[nolint defsWithUnderscore]
 def Table1Row.uniqueTrit : Table1Row → Fin 3
   | .qIn_pIn | .qOut_pOut => 0
   | .qIn_pAddIn | .qOut_pAddOut => 1
@@ -176,11 +185,13 @@ def Table1Row.uniqueTrit : Table1Row → Fin 3
 
 /-- The oracle answer (`Bool`) that uniquely identifies `row.uniqueTrit` on the first query
 (corresponding to `c_b = 1` in Algorithm 2). -/
+@[nolint defsWithUnderscore]
 def Table1Row.uniqueBit (row : Table1Row) : Bool :=
   row.firstQuery row.uniqueTrit
 
 /-- Count `c_b` of elements in `{P₃, P₃ + Q₃, P₃ - Q₃}` with `𝔽_p`-membership equal to `b`
 (lines 6–7 of Algorithm 2). -/
+@[nolint defsWithUnderscore]
 def Table1Row.countBit (row : Table1Row) (b : Bool) : ℕ :=
   (if row.firstQuery 0 == b then 1 else 0) +
   (if row.firstQuery 1 == b then 1 else 0) +
@@ -197,6 +208,7 @@ oracle answer `b' = secondQuery row s`:
 * if `countBit row b = 1`, return `row.uniqueTrit` (1 query);
 * else if `countBit row b' = 1`, return `row.uniqueTrit - 1` (2 queries, as `s + 1 = uniqueTrit`);
 * else return `row.uniqueTrit + 1` (the remaining trit by elimination, 2 queries). -/
+@[nolint defsWithUnderscore]
 def recoverTrit (row : Table1Row) (b b' : Bool) : Fin 3 :=
   if row.countBit b = 1 then
     row.uniqueTrit
@@ -215,6 +227,7 @@ theorem recoverTrit_def (row : Table1Row) (b b' : Bool) :
 
 /-- Number of oracle queries used by `recoverTrit` in Table 1 for row `row` and secret trit `s`:
 `1` if `countBit row (row.firstQuery s) = 1`, and `2` otherwise. -/
+@[nolint defsWithUnderscore]
 def table1QueryCount (row : Table1Row) (s : Fin 3) : ℕ :=
   if row.countBit (row.firstQuery s) = 1 then 1 else 2
 

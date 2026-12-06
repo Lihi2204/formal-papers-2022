@@ -198,6 +198,61 @@ theorem heuristic1Assign_spec (H : Finset (ℤ × ℤ)) (p : Point2) :
   · exact ⟨hS.2.2, fun h ↦ False.elim h, fun _ ↦ hS.2.1⟩
   · exact ⟨mem_gridDisk_gridCell p, fun _ ↦ ⟨rfl, h0⟩, fun h ↦ False.elim h⟩
 
+/-- When `gridCell p ∈ H`, `heuristic1Assign H p` returns `(gridCell p, false)`. -/
+theorem heuristic1Assign_of_mem {H : Finset (ℤ × ℤ)} {p : Point2} (hc : gridCell p ∈ H) :
+    heuristic1Assign H p = (gridCell p, false) := by
+  classical
+  dsimp only [heuristic1Assign]
+  simp [hc]
+
+/-- When `gridCell p ∉ H`, `heuristic1Assign H p` selects the first matching guarded cardinal
+neighbor in `[E, W, N, S]` via `List.find?`, or returns `(gridCell p, true)`. -/
+theorem heuristic1Assign_of_notMem {H : Finset (ℤ × ℤ)} {p : Point2} (hc : gridCell p ∉ H)
+    (pred : (ℤ × ℤ) → Bool) (hpred : ∀ d, pred d = true ↔ d ∈ H ∧ p ∈ gridDisk d) :
+    let c := gridCell p
+    let branches : List ((ℤ × ℤ) × Bool) :=
+      [ ((c.1 + 1, c.2), decide (Real.sqrt 2 * ((c.1 : ℝ) + 3 / 2) - 1 ≤ p 0)),
+        ((c.1 - 1, c.2), decide (p 0 ≤ Real.sqrt 2 * ((c.1 : ℝ) - 1 / 2) + 1)),
+        ((c.1, c.2 + 1), decide (Real.sqrt 2 * ((c.2 : ℝ) + 3 / 2) - 1 ≤ p 1)),
+        ((c.1, c.2 - 1), decide (p 1 ≤ Real.sqrt 2 * ((c.2 : ℝ) - 1 / 2) + 1)) ]
+    heuristic1Assign H p =
+      match branches.find? (fun x ↦ x.2 && pred x.1) with
+      | some (d, _) => (d, false)
+      | none => (c, true) := by
+  classical
+  dsimp only [heuristic1Assign]
+  simp only [hc, ↓reduceIte]
+  split_ifs with hE hW hN hS
+  · rw [List.find?_cons_of_pos
+      (by simp only [Bool.and_eq_true, decide_eq_true_eq, hpred]; exact hE)]
+  · rw [List.find?_cons_of_neg
+        (by simp only [Bool.and_eq_true, decide_eq_true_eq, hpred]; exact hE),
+      List.find?_cons_of_pos
+        (by simp only [Bool.and_eq_true, decide_eq_true_eq, hpred]; exact hW)]
+  · rw [List.find?_cons_of_neg
+        (by simp only [Bool.and_eq_true, decide_eq_true_eq, hpred]; exact hE),
+      List.find?_cons_of_neg
+        (by simp only [Bool.and_eq_true, decide_eq_true_eq, hpred]; exact hW),
+      List.find?_cons_of_pos
+        (by simp only [Bool.and_eq_true, decide_eq_true_eq, hpred]; exact hN)]
+  · rw [List.find?_cons_of_neg
+        (by simp only [Bool.and_eq_true, decide_eq_true_eq, hpred]; exact hE),
+      List.find?_cons_of_neg
+        (by simp only [Bool.and_eq_true, decide_eq_true_eq, hpred]; exact hW),
+      List.find?_cons_of_neg
+        (by simp only [Bool.and_eq_true, decide_eq_true_eq, hpred]; exact hN),
+      List.find?_cons_of_pos
+        (by simp only [Bool.and_eq_true, decide_eq_true_eq, hpred]; exact hS)]
+  · rw [List.find?_cons_of_neg
+        (by simp only [Bool.and_eq_true, decide_eq_true_eq, hpred]; exact hE),
+      List.find?_cons_of_neg
+        (by simp only [Bool.and_eq_true, decide_eq_true_eq, hpred]; exact hW),
+      List.find?_cons_of_neg
+        (by simp only [Bool.and_eq_true, decide_eq_true_eq, hpred]; exact hN),
+      List.find?_cons_of_neg
+        (by simp only [Bool.and_eq_true, decide_eq_true_eq, hpred]; exact hS),
+      List.find?_nil]
+
 /-- The set of grid-disk cells placed by Algorithm 7 (`FastCover+`, `main.tex:489-529`). -/
 noncomputable def fastCoverPlusCells (P : List Point2) : Finset (ℤ × ℤ) :=
   P.foldl (fun H p ↦
@@ -208,6 +263,12 @@ noncomputable def fastCoverPlusCells (P : List Point2) : Finset (ℤ × ℤ) :=
 noncomputable def fastCoverPlus (P : List Point2) : Finset Point2 := by
   classical
   exact (fastCoverPlusCells P).image gridDiskCenter
+
+/-- `FastCover+` places the grid-disks centered at `fastCoverPlusCells P`. -/
+theorem fastCoverPlus_eq_image (P : List Point2) :
+    fastCoverPlus P = (fastCoverPlusCells P).image gridDiskCenter := by
+  classical
+  rfl
 
 private lemma fastCoverPlusCells_foldl_inv (P : List Point2) (H0 : Finset (ℤ × ℤ)) :
     let Hf := P.foldl (fun H p ↦
@@ -601,6 +662,16 @@ theorem fastCoverPPPhase1Step_cells (st : FastCoverPPPhase1State) (p : Point2) :
       if res.2 then insert res.1 st.cells else st.cells := by
   rfl
 
+/-- Equation for the bounding-box map after one Phase-1 step of `FastCover++`. -/
+theorem fastCoverPPPhase1Step_boxOf (st : FastCoverPPPhase1State) (p : Point2) :
+    (fastCoverPPPhase1Step st p).boxOf =
+      let res := heuristic1Assign st.cells p
+      let newBox := match st.boxOf res.1 with
+        | none => BoundingBox.singleton p
+        | some B => B.insert p
+      Function.update st.boxOf res.1 (some newBox) := by
+  rfl
+
 /-- Unfolding equation for `fastCoverPPPhase1`. -/
 theorem fastCoverPPPhase1_eq_foldl (P : List Point2) :
     fastCoverPPPhase1 P = P.foldl fastCoverPPPhase1Step { cells := ∅, boxOf := fun _ ↦ none } := by
@@ -647,7 +718,9 @@ theorem canCoalesceWith_eq_true_iff (boxOf : ℤ × ℤ → Option BoundingBox)
       | some Bd => (Bc.union Bd).diagLen ≤ 2 := by
   classical
   dsimp only [canCoalesceWith]
-  exact decide_eq_true_iff
+  exact @decide_eq_true_iff
+    (d ∈ active ∧ match boxOf d with | none => False | some Bd => (Bc.union Bd).diagLen ≤ 2)
+    _
 
 /-- Phase 2 coalescing step (`main.tex:586-591`): given an active cell set `active`, accumulated
 coalesced centers `coalesced`, and candidate cell `c`, try to coalesce `c` with the first active
@@ -1061,5 +1134,14 @@ theorem fastCoverPlusPlus_strictly_improves_witness :
     obtain ⟨c, hc, _⟩ := (isUnitDiskCover_iff _ _).mp hcov p1 hp1_in
     exact Finset.one_le_card.mpr ⟨c, hc⟩
   exact ⟨le_antisymm hpp_le_one hpp_ge_one, hfcPlusCard, hfcCard⟩
+
+attribute [nolint defsWithUnderscore]
+  innerSquareMargin innerSquareInterior heuristic1Assign fastCoverPlusCells
+  fastCoverPlus BoundingBox.minX BoundingBox.maxX BoundingBox.minY
+  BoundingBox.maxY BoundingBox.mem BoundingBox.singleton BoundingBox.insert
+  BoundingBox.union BoundingBox.center BoundingBox.diagLen adjacentCells
+  FastCoverPPPhase1State.cells FastCoverPPPhase1State.boxOf
+  fastCoverPPPhase1Step fastCoverPPPhase1 canCoalesceWith
+  fastCoverPPCoalesceStep fastCoverPlusPlusWithOrder fastCoverPlusPlus
 
 end Papers.arxiv_2205_01716

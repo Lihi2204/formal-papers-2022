@@ -58,9 +58,8 @@ Rakshith B. R. and B. J. Manjunatha, *Reciprocal distance energy of complete mul
 
 - Section 1, line 92 ($CS(n, k)$ and $T(n, k)$): `completeSplitGraph`,
   `completeSplitGraphIsoCompleteMultipartite`, `turanGraphIsoCompleteMultipartite`.
-- Lemma 3.1 (`\label{bo}`, lines 290–292): `cauchy_interlacing_eigenvalues₀`.
-- Lemma 3.2 (`\label{lemma5}`,
-  lines 293–334): `reciprocalDistanceSpectralRadius_completeBipartiteFin`,
+- Lemma 3.1 (lines 290–292): `cauchy_interlacing_eigenvalues₀`.
+- Lemma 3.2 (lines 293–334): `reciprocalDistanceSpectralRadius_completeBipartiteFin`,
   `reciprocalDistanceSpectralRadius_lt_of_balance`,
   `reciprocalDistanceSpectralRadius_lt_of_adj_balance`.
 - Theorem 3.3 (lines 335–347):
@@ -75,7 +74,7 @@ Rakshith B. R. and B. J. Manjunatha, *Reciprocal distance energy of complete mul
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -88,6 +87,7 @@ section CompleteSplitAndTuran
 /-- The **complete split graph** $CS(n, k)$ on `Fin n`, formed by taking a clique of size `k` on
 `{u : Fin n | u.val < k}` and joining each of its vertices to the independent set
 `{u : Fin n | k ≤ u.val}` of `n - k` vertices. -/
+@[nolint defsWithUnderscore]
 def completeSplitGraph (n k : ℕ) : SimpleGraph (Fin n) where
   Adj u v := u ≠ v ∧ (u.val < k ∨ v.val < k)
   symm := by refine ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
@@ -99,14 +99,15 @@ theorem completeSplitGraph_def (n k : ℕ) :
       { Adj := fun u v : Fin n ↦ u ≠ v ∧ (u.val < k ∨ v.val < k)
         symm := by refine ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
         loopless := by refine ⟨fun _ h ↦ h.1 rfl⟩ } :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem completeSplitGraph_adj {n k : ℕ} {u v : Fin n} :
     (completeSplitGraph n k).Adj u v ↔ u ≠ v ∧ (u.val < k ∨ v.val < k) :=
-  Iff.rfl
+  by exact Iff.rfl
 
 /-- Decidable adjacency instance for `completeSplitGraph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelCompleteSplitGraphAdj (n k : ℕ) :
     DecidableRel (completeSplitGraph n k).Adj :=
   fun u v ↦ inferInstanceAs (Decidable (u ≠ v ∧ (u.val < k ∨ v.val < k)))
@@ -181,6 +182,7 @@ private lemma sigma_fin_ext {ι : Type*} {F : ι → ℕ} {x y : Σ i : ι, Fin 
 /-- Canonical graph isomorphism $CS(n, k - 1) \cong K_{n - (k - 1), 1, \dots, 1}$ for `1 ≤ k` and
 `k ≤ n`, placing the independent set of size `n - (k - 1)` in part `0` and the `k - 1` clique
 vertices in parts `1, ..., k - 1`. -/
+@[nolint defsWithUnderscore]
 def completeSplitGraphIsoCompleteMultipartite {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
     completeSplitGraph n (k - 1) ≃g
       SimpleGraph.completeMultipartiteGraphFin
@@ -242,6 +244,7 @@ def completeSplitGraphIsoCompleteMultipartite {n k : ℕ} (hk : 1 ≤ k) (hkn : 
 
 /-- Canonical graph isomorphism between the Turán graph $T(n, k)$ (`1 ≤ k`) and the complete
 $k$-partite graph with `n % k` parts of size `n / k + 1` and `k - n % k` parts of size `n / k`. -/
+@[nolint defsWithUnderscore]
 def turanGraphIsoCompleteMultipartite {n k : ℕ} (hk : 1 ≤ k) :
     SimpleGraph.turanGraph n k ≃g
       SimpleGraph.completeMultipartiteGraphFin
@@ -302,6 +305,7 @@ private lemma exists_fin_equiv_of_list_perm {α : Type*} {l₁ l₂ : List α} (
 
 /-- Constructive isomorphism between `completeMultipartiteGraphFin p` and
 `completeMultipartiteGraphFin q` induced by a permutation `σ` with `p i = q (σ i)`. -/
+@[nolint defsWithUnderscore]
 def completeMultipartiteGraphFinIsoOfPerm {k : ℕ} {p q : Fin k → ℕ} (σ : Equiv.Perm (Fin k))
     (hσ : ∀ i, p i = q (σ i)) :
     SimpleGraph.completeMultipartiteGraphFin p ≃g SimpleGraph.completeMultipartiteGraphFin q where

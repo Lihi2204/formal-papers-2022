@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 /-!
 # Negative Type and Characteristic Radial Laplace Kernels on $L^p(\lambda)$ Spaces
 
-This module completes Section 4.2 (`\label{cor:LpLaplace}`, Corollary 4.4) of Ziegel,
+This module completes Section 4.2 (Corollary 4.4) of Ziegel,
 Ginsbourger, and Dümbgen (arXiv:2206.07588v1):
 
 - **Negative type of $L^p(\lambda)$ for $1 \le p \le 2$**: `lp_isNegativeTypeMetric` (via Bernstein
@@ -37,11 +37,11 @@ Ginsbourger, and Dümbgen (arXiv:2206.07588v1):
   identity $r^s = \frac{s}{\Gamma(1-s)} \int_0^\infty (1 - e^{-u r}) u^{-1-s}\,du$, Tonelli's
   theorem, Schoenberg's isometric embedding of $(L^p(\lambda), \|\cdot\|_{L^p}^{p/2})$ into a
   separable Hilbert space, and integral strict positive definiteness of the Gaussian kernel.
-- **Characteristic radial Laplace kernels on separable $L^p(\lambda)$** (`\label{cor:LpLaplace}`,
-  Corollary 4.4): `lpRadialLaplaceKernel_posSemidef` and `lpRadialLaplaceKernel_isCharacteristic`.
+- **Characteristic radial Laplace kernels on separable $L^p(\lambda)$** (Corollary 4.4):
+  `lpRadialLaplaceKernel_posSemidef` and `lpRadialLaplaceKernel_isCharacteristic`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 open scoped ENNReal NNReal Topology RealInnerProductSpace
@@ -978,11 +978,10 @@ theorem lp_isStrongNegativeTypeMetric {X : Type*} [MeasurableSpace X]
   exact (eq_zero_iff_posPart_eq_negPart μ).mpr hPQ
 
 /-- Positive semidefiniteness of radial Laplace kernels $k(f, g) = \varphi(\|f - g\|_{L^p})$ on
-separable $L^p(\lambda)$ for $1 \le p \le 2$ and $\varphi \in \Phi_\infty$. -/
+$L^p(\lambda)$ for $1 \le p \le 2$ and $\varphi \in \Phi_\infty$. -/
 theorem lpRadialLaplaceKernel_posSemidef {X : Type*} [MeasurableSpace X]
     (lam : Measure X) {p : ℝ} (hp1 : 1 ≤ p) (hp2 : p ≤ 2)
     [Fact (1 ≤ ENNReal.ofReal p)]
-    [TopologicalSpace.SeparableSpace (Lp ℝ (ENNReal.ofReal p) lam)]
     {φ : ℝ → ℝ} (hφ : IsLaplaceKernelProfile φ) :
     Matrix.PosSemidef (fun f g : Lp ℝ (ENNReal.ofReal p) lam ↦ φ (dist f g)) := by
   let _ : MeasurableSpace (Lp ℝ (ENNReal.ofReal p) lam) := borel _

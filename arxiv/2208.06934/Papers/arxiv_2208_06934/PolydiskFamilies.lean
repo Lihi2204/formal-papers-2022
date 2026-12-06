@@ -29,8 +29,6 @@ import Mathlib.Topology.MetricSpace.Contracting
 import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 import TauCeti.Analysis.Complex.UniformLimit
 
-import all Papers.arxiv_2208_06934.Preliminaries
-
 /-!
 # Analytical Infrastructure for Holomorphic Families on the Polydisk
 
@@ -604,7 +602,8 @@ theorem exists_mem_closedBall_eq_of_norm_fderiv_sub_id_le_euclidNorm {n : ℕ} {
     ((norm_le_euclidNorm w).trans hw.le)
 
 /-- Explicit uniform covering radius `min (r₀ / 4) (r₀ ^ 2 / (64 * M + 2)) / 2`. -/
-@[expose] def uniformCoveringRadius (r₀ M : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def uniformCoveringRadius (r₀ M : ℝ) : ℝ :=
   min (r₀ / 4) (r₀ ^ 2 / (64 * M + 2)) / 2
 
 lemma uniformCoveringRadius_def (r₀ M : ℝ) :
@@ -716,7 +715,8 @@ theorem exists_euclidBall_subset_image_of_uniform_bound {n : ℕ} {r₀ M : ℝ}
 
 /-- Explicit Gronwall exponent `K(n, ρ, M₁, M₀) ≥ 0` bounding `‖u‖² + ∑ j, ‖∂_j u‖²` along
 radial segments in `Metric.ball 0 ρ` for solutions of `SchwarzianPDE`. -/
-@[expose] def pdeGronwallConst (n : ℕ) (ρ M₁ M₀ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def pdeGronwallConst (n : ℕ) (ρ M₁ M₀ : ℝ) : ℝ :=
   ρ * ((n : ℝ) + 1 + 2 * (n : ℝ) ^ 2 * M₁ + (n : ℝ) * ((n : ℝ) + 1) * M₀)
 
 lemma pdeGronwallConst_def (n : ℕ) (ρ M₁ M₀ : ℝ) :

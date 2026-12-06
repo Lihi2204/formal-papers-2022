@@ -16,7 +16,6 @@ public import Papers.arxiv_2208_06934.MoebiusNormalization
 public import Papers.arxiv_2208_06934.Preliminaries
 public import Papers.arxiv_2208_06934.SchwarzianNorm
 
-import all Papers.arxiv_2208_06934.Preliminaries
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul

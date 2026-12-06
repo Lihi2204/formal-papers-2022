@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruigang Wang, Armaghan Zafar, Ian R.
    Manchester, "Model Predictive Control of Spreading Processes via Sparse Resource Allocation",
-   arXiv:2210.15798, https://arxiv.org/abs/2210.15798. Original paper copyright (c) 2022 the
+   arXiv:2210.15798v1, https://arxiv.org/abs/2210.15798. Original paper copyright (c) 2022 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,11 +19,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Closed-Loop Recursive Feasibility and Asymptotic Stability of Sparse MPC
 
-This module formalizes closed-loop MPC execution, recursive feasibility, and Theorem 1
-(`theory.tex:62, 88-95`, `proof.tex:160-206`) of Wang, Zafar, and Manchester (`arXiv:2210.15798`):
+This module formalizes closed-loop MPC execution, recursive feasibility, and Theorem 9
+(`theory.tex:62, 88-95`, `proof.tex:160-206`) of Wang, Zafar, and Manchester
+(`arXiv:2210.15798v1`):
 
 ## Main declarations
-- `initial_relaxedOcp_feasible`: feasibility of `eq:dp` at `k = 0` via the stationary resolvent
+- `initial_relaxedOcp_feasible`: feasibility of Eq. (12) at `k = 0` via the stationary resolvent
   priority vector `C (I - \alpha A_{\mathrm{prev}})^{-1}`.
 - `recursive_feasibility_step`: one-step shifted schedule preserving `IsRelaxedOcpFeasible`.
 - `ClosedLoopMpcRun`, `IsClosedLoopMpcRun`: closed-loop receding-horizon MPC rollout.
@@ -42,19 +43,19 @@ This module formalizes closed-loop MPC execution, recursive feasibility, and The
   stationary resolvent identification at `(\underline{\beta}, \overline{\delta})`, one-step
   strict decrease of `\bar{R}_\epsilon`, and discrete Lyapunov inequality for `\bar{R}` inside
   `\mathcal{A}`.
-- `thm1_recursive_feasibility_and_stability`: Theorem 1, establishing
+- `thm1_recursive_feasibility_and_stability`: Theorem 9, establishing
   recursive feasibility at all `k`, arrival at `(\underline{\beta}, \overline{\delta}) \in
   \mathcal{A}` for `k \ge \lceil \Gamma(\overline{A}, \underline{A}) / \overline{\Gamma} \rceil`,
   and unconditional strict decrease of both `\bar{R}_\epsilon` and `riskBound` (`\bar{R}`).
 
 ## Source correspondence
-- `theory.tex` (, , , line 62).
-- `proof.tex` (, lines 160--206).
+- `theory.tex` (Section III-B, lines 62, 88--95, and Section III-C, lines 127--144).
+- `proof.tex` (Section IV, lines 160--206).
 
 ## Formalization Notes
 - In `theory.tex:89` and `proof.tex:200-201`, the Lyapunov step compares `\bar{R}(x(k))` with
   `\bar{R}(x(k+1))` using the optimal solution of the `\epsilon`-regularized objective
-  `\bar{R}_\epsilon(p, x) = p(0) x + \epsilon \sum_i p_i(0)` (`eq:dp`). For arbitrary steps
+  `\bar{R}_\epsilon(p, x) = p(0) x + \epsilon \sum_i p_i(0)` (Eq. (12)). For arbitrary steps
   inside `\mathcal{A}`, `\bar{R}_\epsilon` decreases strictly unconditionally while `\bar{R}`
   decreases strictly whenever `\sum_i p^*_i(0|k+1) \le \sum_i p^*_i(0|k)`
   (`closedLoop_lyapunov_decrease_of_stabilizing`, `Papers/arxiv_2210_15798/Errata.lean`).
@@ -69,6 +70,11 @@ This module formalizes closed-loop MPC execution, recursive feasibility, and The
   `K = \lceil \Gamma(\overline{A}, \underline{A}) / \overline{\Gamma} \rceil` guarantees
   `A^*(0|k) = \underline{A} \in \mathcal{A}` for all `k \ge K` (`closedLoop_eq_low_of_ge`,
   `closedLoop_mem_stabilizingSet_of_ge`).
+- `gammaM_eq_sInf_ecp` characterizes `\Gamma_M` as the infimum of the ECP objective
+  (`theory.tex:128-136`) over all `\epsilon_2 > 0`, while `gammaM_le_of_isGammaMEcpFeasible`
+  upper-bounds `\Gamma_M` at any fixed `\epsilon_2 > 0`; `closedLoop_eq_low_of_ge`,
+  `closedLoop_mem_stabilizingSet_of_ge`, and `thm1_recursive_feasibility_and_stability` assume
+  only nonnegative resource weights `0 ≤ W i j` on `{i = j} ∪ E`.
 -/
 
 public section
@@ -81,7 +87,7 @@ section RecursiveFeasibility
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Initial feasibility of the relaxed OCP (`eq:dp`, `proof.tex:162`) at `k = 0`: the constant
+/-- Initial feasibility of the relaxed OCP (Eq. (12), `proof.tex:162`) at `k = 0`: the constant
 control schedule `(\beta_{\mathrm{prev}}, \delta_{\mathrm{prev}})` together with the stationary
 priority vector `p(\ell) = C (I - \alpha A_{\mathrm{prev}})^{-1}` is `IsRelaxedOcpFeasible`. -/
 theorem initial_relaxedOcp_feasible {E : Finset (ι × ι)}
@@ -265,9 +271,14 @@ structure ClosedLoopMpcRun (ι : Type*) where
   /-- Receding-horizon recovery rate plan `\delta(·|k)` solved at time step `k`. -/
   δ : ℕ → ℕ → ι → ℝ
 
+attribute [nolint defsWithUnderscore]
+  ClosedLoopMpcRun.x ClosedLoopMpcRun.p ClosedLoopMpcRun.β ClosedLoopMpcRun.δ
+
 /-- Closed-loop MPC rollout predicate (`theory.tex:62`): at each step `k`, `(p(·|k), \beta(·|k),
-\delta(·|k))` solves the relaxed OCP `eq:dp` given `x(k)` and previous rates `(β(0|k-1), δ(0|k-1))`,
-and the first-step rates `(β(0|k), δ(0|k))` advance `x(k)` to `x(k+1)` via `nlStep`. -/
+\delta(·|k))` solves the relaxed OCP Eq. (12) given `x(k)` and previous rates
+`(β(0|k-1), δ(0|k-1))`, and the first-step rates `(β(0|k), δ(0|k))` advance `x(k)` to `x(k+1)`
+via `nlStep`. -/
+@[nolint defsWithUnderscore]
 def IsClosedLoopMpcRun (E : Finset (ι × ι)) (h : ℝ) (W : ι → ι → ℝ)
     (Δ_bar : ι → ℝ) (β_low : ι → ι → ℝ) (δ_high : ι → ℝ) (c : ι → ℝ) (α ε Γ_bar : ℝ) (L : ℕ)
     (β_init : ι → ι → ℝ) (δ_init : ι → ℝ) (x₀ : ι → ℝ) (run : ClosedLoopMpcRun ι) : Prop :=
@@ -335,7 +346,7 @@ section Theorem1Stability
 
 variable {ι : Type*} [Fintype ι]
 
-/-- Any optimal priority vector sequence `p^*` of `eq:dp` is bounded elementwise at `ℓ = 0` by the
+/-- Any optimal priority vector sequence `p^*` of Eq. (12) is bounded elementwise at `ℓ = 0` by the
 stationary resolvent priority vector `C (I - \alpha A^*(0|k))^{-1}`. -/
 lemma opt_p0_le_resolvent [DecidableEq ι] {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠ e.2)
     {h : ℝ} {W : ι → ι → ℝ} {β_low β_high : ι → ι → ℝ} {δ_low δ_high Δ_bar : ι → ℝ}
@@ -460,7 +471,7 @@ lemma opt_p0_le_resolvent [DecidableEq ι] {E : Finset (ι × ι)} (hE : ∀ e �
       linarith
   simpa using hback (L - 1) le_rfl
 
-/-- Weak monotonicity `p^*(1|k) \le p^*(0|k)` along any globally optimal solution of `eq:dp`. -/
+/-- Weak monotonicity `p^*(1|k) \le p^*(0|k)` along any globally optimal solution of Eq. (12). -/
 lemma opt_p1_le_p0 {E : Finset (ι × ι)}
     {h : ℝ} {W : ι → ι → ℝ} {β_low β_high : ι → ι → ℝ} {δ_low δ_high Δ_bar : ι → ℝ}
     (hb : IsValidRateBounds E h β_low β_high δ_low δ_high Δ_bar)
@@ -558,6 +569,7 @@ lemma closedLoop_cumulative_cost_eq {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e
 
 /-- Minimum resource `\Gamma_M = \inf_{A \in \mathcal{A}} \Gamma(\overline{A}, A)` required to
 enter the stabilizing rate set `\mathcal{A}` (`theory.tex:89, 94`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gammaM (E : Finset (ι × ι)) (W : ι → ι → ℝ) (Δ_bar : ι → ℝ)
     (β_low β_high : ι → ι → ℝ) (δ_low δ_high : ι → ℝ) (c : ι → ℝ) : ℝ :=
   sInf {r : ℝ | ∃ (β_A : ι → ι → ℝ) (δ_A : ι → ℝ),
@@ -573,7 +585,8 @@ lemma gammaM_def (E : Finset (ι × ι)) (W : ι → ι → ℝ) (Δ_bar : ι �
           r = resourceCost E W Δ_bar β_high δ_low β_A δ_A} := by rfl
 
 /-- Stabilization step threshold `K = \lceil \Gamma_M / \overline{\Gamma} \rceil` from
-Theorem 1 (`theory.tex:89`). -/
+Theorem 9 (`theory.tex:89`). -/
+@[nolint defsWithUnderscore]
 noncomputable def stabilizationStep (E : Finset (ι × ι)) (W : ι → ι → ℝ) (Δ_bar : ι → ℝ)
     (β_low β_high : ι → ι → ℝ) (δ_low δ_high : ι → ℝ) (c : ι → ℝ) (Γ_bar : ℝ) : ℕ :=
   Nat.ceil (gammaM E W Δ_bar β_low β_high δ_low δ_high c / Γ_bar)
@@ -662,7 +675,7 @@ theorem gammaM_le_of_isGammaMEcpFeasible {E : Finset (ι × ι)} (hE : ∀ e ∈
   exact csInf_le (gammaM_set_bddBelow hb hW c) ⟨res.1, res.2, hmem_stab, hcost_eq.symm⟩
 
 /-- Exact characterization of `\Gamma_M` as the infimum of the `\Gamma_M` exponential cone program
-(`eq:Gamma-M-1`--`eq:Gamma-M-2`, `theory.tex:127-144`) over positive slacks `0 < \varepsilon_2`. -/
+(Eqs. (20a)--(20b), `theory.tex:127-144`) over positive slacks `0 < \varepsilon_2`. -/
 theorem gammaM_eq_sInf_ecp {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠ e.2)
     {h : ℝ} {W : ι → ι → ℝ} {β_low β_high : ι → ι → ℝ} {δ_low δ_high Δ_bar : ι → ℝ}
     (hb : IsValidRateBounds E h β_low β_high δ_low δ_high Δ_bar)
@@ -711,7 +724,7 @@ theorem stabilizationStep_le_ceil_resourceCost {E : Finset (ι × ι)}
 closed-loop applied rate pair `(run.β k 0, run.δ k 0)` reaches the lower rate bound
 `(\underline{\beta}, \overline{\delta})` (`proof.tex:192-196`). -/
 theorem closedLoop_eq_low_of_ge {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠ e.2)
-    {h : ℝ} {W : ι → ι → ℝ} (hW : ∀ i j : ι, (i = j ∨ (i, j) ∈ E) → 0 < W i j)
+    {h : ℝ} {W : ι → ι → ℝ} (hW : ∀ i j : ι, (i = j ∨ (i, j) ∈ E) → 0 ≤ W i j)
     {β_low β_high : ι → ι → ℝ} {δ_low δ_high Δ_bar : ι → ℝ}
     (hb : IsValidRateBounds E h β_low β_high δ_low δ_high Δ_bar)
     {c : ι → ℝ} (hc : ∀ i, 0 < c i) {α ε Γ_bar : ℝ}
@@ -722,7 +735,6 @@ theorem closedLoop_eq_low_of_ge {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 �
     {k : ℕ} (hk : Nat.ceil (resourceCost E W Δ_bar β_high δ_low β_low δ_high / Γ_bar) ≤ k) :
     run.β k 0 = β_low ∧ run.δ k 0 = δ_high := by
   have hinit := isAdmissibleRate_high hb
-  have hW_nn : ∀ i j : ι, (i = j ∨ (i, j) ∈ E) → 0 ≤ W i j := fun i j h ↦ (hW i j h).le
   have hstep_props := closedLoopMpcRun_mem_unitCube_and_admissible hE hb hinit hx₀ hrun
   have htot_lt : resourceCost E W Δ_bar β_high δ_low β_low δ_high < ((k + 1 : ℕ) : ℝ) * Γ_bar := by
     have hceil := Nat.le_ceil (resourceCost E W Δ_bar β_high δ_low β_low δ_high / Γ_bar)
@@ -843,7 +855,7 @@ theorem closedLoop_eq_low_of_ge {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 �
       (fun i ↦ lt_of_le_of_lt (hadm_k.2.2 i).2 (hb.2.2.2.1 i).2.2.1)
       (fun i ↦ (hb.2.2.2.1 i).2.2.1)
     have hrem_nn : 0 ≤ resourceCost E W Δ_bar (run.β k 0) (run.δ k 0) β_low δ_high :=
-      resourceCost_nonneg_of_support hW_nn
+      resourceCost_nonneg_of_support hW
         (fun e he ↦ ⟨(hb.2.1 e he).1, (hadm_k.1 e he).1⟩)
         (fun i ↦ ⟨(hadm_k.2.2 i).2, (hb.2.2.2.1 i).2.2.1⟩)
     linarith
@@ -852,7 +864,7 @@ theorem closedLoop_eq_low_of_ge {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 �
 \overline{\Gamma} \rceil`, the closed-loop applied rate pair `(run.β k 0, run.δ k 0)` belongs to
 the stabilizing set `\mathcal{A}` (`proof.tex:192-196`). -/
 theorem closedLoop_mem_stabilizingSet_of_ge {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠ e.2)
-    {h : ℝ} {W : ι → ι → ℝ} (hW : ∀ i j : ι, (i = j ∨ (i, j) ∈ E) → 0 < W i j)
+    {h : ℝ} {W : ι → ι → ℝ} (hW : ∀ i j : ι, (i = j ∨ (i, j) ∈ E) → 0 ≤ W i j)
     {β_low β_high : ι → ι → ℝ} {δ_low δ_high Δ_bar : ι → ℝ}
     (hb : IsValidRateBounds E h β_low β_high δ_low δ_high Δ_bar)
     {c : ι → ℝ} (hc : ∀ i, 0 < c i) {α ε Γ_bar : ℝ}
@@ -1145,11 +1157,11 @@ theorem closedLoop_lyapunov_decrease_of_stabilizing {E : Finset (ι × ι)}
   rw [regRiskBound_eq_riskBound_add, regRiskBound_eq_riskBound_add] at hreg_lt
   linarith
 
-/-- **Theorem 1** (`theory.tex:88-91`, , `proof.tex:160-206`):
-1. Under Assumption 1 (`SatisfiesAssumption1`), the relaxed optimal control problem `eq:dp` is
+/-- **Theorem 9** (`theory.tex:88-91`, `proof.tex:160-206`):
+1. Under Assumption 5 (`SatisfiesAssumption1`), the relaxed optimal control problem Eq. (12) is
    recursively feasible at every closed-loop time step `k \in \mathbb{N}` via the one-step shifted
    policy;
-2. Under Assumption 2 (`SatisfiesAssumption2`), once `k \ge \lceil \Gamma(\overline{A},
+2. Under Assumption 7 (`SatisfiesAssumption2`), once `k \ge \lceil \Gamma(\overline{A},
    \underline{A}) / \overline{\Gamma} \rceil`, the applied rate pair reaches
    `(\underline{\beta}, \overline{\delta}) \in \mathcal{A}` and for every nonzero state
    `x(k) \gneqq 0` both the regularized objective `\bar{R}_\epsilon` and the unregularized risk
@@ -1157,7 +1169,7 @@ theorem closedLoop_lyapunov_decrease_of_stabilizing {E : Finset (ι × ι)}
    \bar{R}_\epsilon(p(\cdot|k), x(k))` and `\bar{R}(p(\cdot|k+1), x(k+1)) <
    \bar{R}(p(\cdot|k), x(k))`). -/
 theorem thm1_recursive_feasibility_and_stability {E : Finset (ι × ι)} (hE : ∀ e ∈ E, e.1 ≠ e.2)
-    {h : ℝ} {W : ι → ι → ℝ} (hW : ∀ i j : ι, (i = j ∨ (i, j) ∈ E) → 0 < W i j)
+    {h : ℝ} {W : ι → ι → ℝ} (hW : ∀ i j : ι, (i = j ∨ (i, j) ∈ E) → 0 ≤ W i j)
     {β_low β_high : ι → ι → ℝ} {δ_low δ_high Δ_bar : ι → ℝ}
     (hb : IsValidRateBounds E h β_low β_high δ_low δ_high Δ_bar)
     {c : ι → ℝ} (hc : ∀ i, 0 < c i) {α ε Γ_bar : ℝ}

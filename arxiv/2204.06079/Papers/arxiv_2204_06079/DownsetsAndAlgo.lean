@@ -768,8 +768,7 @@ def SymbolicBuchi.GraphEdge {I O Q : Type*} (A : SymbolicBuchi I O Q) (p q : Q) 
 
 /-- Characterization of `GraphEdge`. -/
 theorem SymbolicBuchi.graphEdge_iff {I O Q : Type*} (A : SymbolicBuchi I O Q) {p q : Q} :
-    A.GraphEdge p q ↔ ∃ y : IOExpr I O, (p, y, q) ∈ A.transitions ∧ y.Nonempty := by
-  rfl
+    A.GraphEdge p q ↔ ∃ y : IOExpr I O, (p, y, q) ∈ A.transitions ∧ y.Nonempty := by rfl
 
 /-- Reflexive-transitive reachability in the underlying graph of `A`. -/
 def SymbolicBuchi.Reachable {I O Q : Type*} (A : SymbolicBuchi I O Q) (p q : Q) : Prop :=
@@ -799,37 +798,24 @@ theorem SymbolicBuchi.restrictReachable_language {I O Q : Type*} (A : SymbolicBu
   change (∃ ss, A.restrictReachable.toBuchi.Run ws ss ∧
       ∃ᶠ k in Filter.atTop, ss k ∈ A.restrictReachable.toBuchi.accept) ↔
     (∃ ss, A.toBuchi.Run ws ss ∧ ∃ᶠ k in Filter.atTop, ss k ∈ A.toBuchi.accept)
-  simp only [SymbolicBuchi.toBuchi_accept]
-  constructor
-  · rintro ⟨ss, hrun, hinf⟩
-    refine ⟨ss.map Subtype.val, ⟨?_, ?_⟩, ?_⟩
+  simp only [SymbolicBuchi.toBuchi_accept]; constructor
+  · rintro ⟨ss, hrun, hinf⟩; refine ⟨ss.map Subtype.val, ⟨?_, fun n ↦ ?_⟩, hinf⟩
     · have h0 := hrun.start
       simp only [SymbolicBuchi.toBuchi_start, Set.mem_singleton_iff] at h0 ⊢
       exact congrArg Subtype.val h0
-    · intro n
-      rcases A.restrictReachable.toBuchi_tr_iff.mp (hrun.trans n) with ⟨y, htr, hwy⟩
+    · rcases A.restrictReachable.toBuchi_tr_iff.mp (hrun.trans n) with ⟨y, htr, hwy⟩
       exact A.toBuchi_tr_iff.mpr ⟨y, htr, hwy⟩
-    · exact hinf
   · rintro ⟨ss, hrun, hinf⟩
-    have h0 : ss 0 = A.init := by
-      have hs := hrun.start
-      rw [SymbolicBuchi.toBuchi_start] at hs
-      exact Set.mem_singleton_iff.mp hs
-    have hreach : ∀ n, A.Reachable A.init (ss n) := by
-      intro n
+    have h0 : ss 0 = A.init := Set.mem_singleton_iff.mp (by simpa using hrun.start)
+    have hreach : ∀ n, A.Reachable A.init (ss n) := fun n ↦ by
       induction n with
-      | zero =>
-        rw [h0]
-        exact Relation.ReflTransGen.refl
+      | zero => rw [h0]; exact .refl
       | succ m ih =>
         rcases A.toBuchi_tr_iff.mp (hrun.trans m) with ⟨y, htr, hwy⟩
-        exact Relation.ReflTransGen.tail ih ⟨y, htr, ⟨ws m, hwy⟩⟩
-    let ss' : ωSequence {r : Q // A.Reachable A.init r} := ⟨fun n ↦ ⟨ss n, hreach n⟩⟩
-    refine ⟨ss', ⟨?_, ?_⟩, hinf⟩
-    · simp only [SymbolicBuchi.toBuchi_start, Set.mem_singleton_iff]
-      exact Subtype.ext h0
-    · intro n
-      rcases A.toBuchi_tr_iff.mp (hrun.trans n) with ⟨y, htr, hwy⟩
+        exact .tail ih ⟨y, htr, ⟨ws m, hwy⟩⟩
+    refine ⟨⟨fun n ↦ ⟨ss n, hreach n⟩⟩, ⟨?_, fun n ↦ ?_⟩, hinf⟩
+    · simp only [SymbolicBuchi.toBuchi_start, Set.mem_singleton_iff]; exact Subtype.ext h0
+    · rcases A.toBuchi_tr_iff.mp (hrun.trans n) with ⟨y, htr, hwy⟩
       exact A.restrictReachable.toBuchi_tr_iff.mpr ⟨y, htr, hwy⟩
 
 /-- Removing states unreachable from `q₀` preserves `BackwardRealizability` for every `k`. -/
@@ -839,80 +825,187 @@ theorem SymbolicBuchi.restrictReachable_backwardRealizability {I O Q : Type*}
   let R := {q : Q // A.Reachable A.init q}
   let res : Vec Q k → Vec R k := fun v p ↦ v p.1
   let extVec : Vec R k → Vec Q k := by
-    classical
-    exact fun v q ↦ if h : A.Reachable A.init q then v ⟨q, h⟩ else ⊥
-  have hres_mono : Monotone res := fun _ _ h p ↦ h p.1
-  have hext_mono : Monotone extVec := by
-    classical
-    intro u v huv q
-    by_cases hq : A.Reachable A.init q
-    · simp only [extVec, hq, ↓reduceDIte]
-      exact huv ⟨q, hq⟩
-    · simp only [extVec, hq, ↓reduceDIte]
-      exact le_rfl
-  have hioact_sub : ∀ (x : IOExpr I O) (p : R) (q : Q),
-      (p.1, q) ∈ A.ioact x →
+    classical exact fun v q ↦ if h : A.Reachable A.init q then v ⟨q, h⟩ else ⊥
+  have hioact_sub : ∀ (x : IOExpr I O) (p : R) (q : Q), (p.1, q) ∈ A.ioact x →
       ∃ hq : A.Reachable A.init q, (p, ⟨q, hq⟩) ∈ A.restrictReachable.ioact x := by
-    intro x p q hpq
-    rcases A.mem_ioact_iff.mp hpq with ⟨y, htr, hc⟩
+    intro x p q hpq; rcases A.mem_ioact_iff.mp hpq with ⟨y, htr, hc⟩
     rcases compatible_iff.mp hc with ⟨w, hwx, hwy⟩
-    have hq : A.Reachable A.init q := Relation.ReflTransGen.tail p.2 ⟨y, htr, ⟨w, hwy⟩⟩
-    exact ⟨hq, A.restrictReachable.mem_ioact_iff.mpr ⟨y, htr, compatible_iff.mpr ⟨w, hwx, hwy⟩⟩⟩
-  have hioact_lift : ∀ (x : IOExpr I O) (p q : R),
-      (p, q) ∈ A.restrictReachable.ioact x → (p.1, q.1) ∈ A.ioact x := by
-    intro x p q hpq
-    rcases A.restrictReachable.mem_ioact_iff.mp hpq with ⟨y, htr, hc⟩
-    exact A.mem_ioact_iff.mpr ⟨y, htr, hc⟩
+    exact ⟨.tail p.2 ⟨y, htr, ⟨w, hwy⟩⟩,
+      A.restrictReachable.mem_ioact_iff.mpr ⟨y, htr, compatible_iff.mpr ⟨w, hwx, hwy⟩⟩⟩
   rw [A.restrictReachable.backwardRealizability_iff, A.backwardRealizability_iff]
   refine and_congr_right fun _ ↦ ⟨?_, ?_⟩
   · rintro ⟨v, hv, hv0⟩
     let T : LowerSet (Vec Q k) :=
-      lowerClosure (extVec '' (A.restrictReachable.cpreStar (safeSet R k) : Set (Vec R k)))
+      lowerClosure (extVec '' (A.restrictReachable.cpreStar (safeSet R k) : _))
     have hT_le : T ≤ A.cpreStar (safeSet Q k) := by
-      refine A.le_cpreStar (by rw [safeSet_eq_top]; exact le_top) fun i hi ↦ ?_
-      intro u hu
+      refine A.le_cpreStar (by rw [safeSet_eq_top]; exact le_top) fun i hi u hu ↦ ?_
       rcases mem_lowerClosure.mp hu with ⟨_, ⟨w, hwS, rfl⟩, huw⟩
-      have hw' :
-          w ∈ A.restrictReachable.cpreDown i (A.restrictReachable.cpreStar (safeSet R k)) := by
-        rw [A.restrictReachable.cpreDown_cpreStar_eq _ hi]
-        exact hwS
-      rcases A.restrictReachable.mem_cpreDown_iff.mp hw' with ⟨_, x, hxp, hix, w', hw'S, hww'⟩
+      rw [← A.restrictReachable.cpreDown_cpreStar_eq _ hi] at hwS
+      rcases A.restrictReachable.mem_cpreDown_iff.mp hwS with ⟨_, x, hxp, hix, w', hw'S, hww'⟩
       refine A.mem_cpreDown_iff.mpr ⟨hu, x, hxp, hix, extVec w',
-        subset_lowerClosure ⟨w', hw'S, rfl⟩, le_trans huw ?_⟩
-      classical
-      intro p
-      by_cases hp : A.Reachable A.init p
-      · simp only [extVec, hp, ↓reduceDIte]
-        rw [A.bwdVec_eq_bwdAction, A.le_bwdAction_iff]
-        intro q hpq
-        rcases hioact_sub x ⟨p, hp⟩ q hpq with ⟨hq, hpq'⟩
-        simp only [hq, ↓reduceDIte]
-        rw [A.restrictReachable.bwdVec_eq_bwdAction] at hww'
-        have hstep := (A.restrictReachable.le_bwdAction_iff.mp (hww' ⟨p, hp⟩)) ⟨q, hq⟩ hpq'
-        exact hstep
-      · simp only [extVec, hp, ↓reduceDIte]
-        exact bot_le
+        subset_lowerClosure ⟨w', hw'S, rfl⟩, le_trans huw fun p ↦ ?_⟩
+      classical by_cases hp : A.Reachable A.init p
+      · simp only [extVec, hp, ↓reduceDIte]; rw [A.bwdVec_eq_bwdAction, A.le_bwdAction_iff]
+        intro q hpq; rcases hioact_sub x ⟨p, hp⟩ q hpq with ⟨hq, hpq'⟩
+        simp only [hq, ↓reduceDIte]; rw [A.restrictReachable.bwdVec_eq_bwdAction] at hww'
+        exact (A.restrictReachable.le_bwdAction_iff.mp (hww' ⟨p, hp⟩)) ⟨q, hq⟩ hpq'
+      · simp only [extVec, hp, ↓reduceDIte]; exact bot_le
     refine ⟨extVec v, hT_le (subset_lowerClosure ⟨v, hv, rfl⟩), ?_⟩
-    classical
-    have hinit : A.Reachable A.init A.init := Relation.ReflTransGen.refl
+    classical have hinit : A.Reachable A.init A.init := .refl
     simpa [extVec, hinit, SymbolicBuchi.restrictReachable] using hv0
   · rintro ⟨v, hv, hv0⟩
-    let T : LowerSet (Vec R k) := lowerClosure (res '' (A.cpreStar (safeSet Q k) : Set (Vec Q k)))
+    let T : LowerSet (Vec R k) := lowerClosure (res '' (A.cpreStar (safeSet Q k) : _))
     have hT_le : T ≤ A.restrictReachable.cpreStar (safeSet R k) := by
-      refine A.restrictReachable.le_cpreStar (by rw [safeSet_eq_top]; exact le_top) fun i hi ↦ ?_
-      intro u hu
+      refine A.restrictReachable.le_cpreStar (by rw [safeSet_eq_top]; exact le_top)
+        fun i hi u hu ↦ ?_
       rcases mem_lowerClosure.mp hu with ⟨_, ⟨w, hwS, rfl⟩, huw⟩
-      have hw' : w ∈ A.cpreDown i (A.cpreStar (safeSet Q k)) := by
-        rw [A.cpreDown_cpreStar_eq _ hi]
-        exact hwS
-      rcases A.mem_cpreDown_iff.mp hw' with ⟨_, x, hxp, hix, w', hw'S, hww'⟩
+      rw [← A.cpreDown_cpreStar_eq _ hi] at hwS
+      rcases A.mem_cpreDown_iff.mp hwS with ⟨_, x, hxp, hix, w', hw'S, hww'⟩
       refine A.restrictReachable.mem_cpreDown_iff.mpr ⟨hu, x, hxp, hix, res w',
-        subset_lowerClosure ⟨w', hw'S, rfl⟩, le_trans huw ?_⟩
-      intro p
+        subset_lowerClosure ⟨w', hw'S, rfl⟩, le_trans huw fun p ↦ ?_⟩
       rw [A.restrictReachable.bwdVec_eq_bwdAction, A.restrictReachable.le_bwdAction_iff]
-      intro q hpq
+      intro q hpq; rcases A.restrictReachable.mem_ioact_iff.mp hpq with ⟨y, htr, hc⟩
       rw [A.bwdVec_eq_bwdAction] at hww'
-      exact (A.le_bwdAction_iff.mp (hww' p.1)) q.1 (hioact_lift x p q hpq)
+      exact (A.le_bwdAction_iff.mp (hww' p.1)) q.1 (A.mem_ioact_iff.mpr ⟨y, htr, hc⟩)
+    exact ⟨res v, hT_le (subset_lowerClosure ⟨v, hv, rfl⟩), hv0⟩
+
+/-- A state `q` can reach some Büchi state (`main.tex:291, 321-326`). -/
+def SymbolicBuchi.CanReachBuchi {I O Q : Type*} (A : SymbolicBuchi I O Q) (q : Q) : Prop :=
+  ∃ b ∈ A.buchi, A.Reachable q b
+
+/-- Characterization of `CanReachBuchi`. -/
+theorem SymbolicBuchi.canReachBuchi_iff {I O Q : Type*} (A : SymbolicBuchi I O Q) {q : Q} :
+    A.CanReachBuchi q ↔ ∃ b ∈ A.buchi, A.Reachable q b := by rfl
+
+/-- If `A.init` cannot reach any Büchi state, the Büchi language of `A` is empty. -/
+theorem SymbolicBuchi.language_eq_empty_of_not_canReachBuchi {I O Q : Type*}
+    (A : SymbolicBuchi I O Q) (hnot : ¬ A.CanReachBuchi A.init) :
+    (ωAcceptor.language A.toBuchi).toSet = ∅ := by
+  ext ws; simp only [Set.mem_empty_iff_false, iff_false]; rintro ⟨ss, hrun, hinf⟩
+  rw [SymbolicBuchi.toBuchi_accept, Filter.frequently_atTop] at hinf
+  rcases hinf 0 with ⟨n, _, hnB⟩
+  have h0 : ss 0 = A.init := Set.mem_singleton_iff.mp (by simpa using hrun.start)
+  have hreach : ∀ m, A.Reachable A.init (ss m) := fun m ↦ by
+    induction m with
+    | zero => rw [h0]; exact .refl
+    | succ k ih =>
+      rcases A.toBuchi_tr_iff.mp (hrun.trans k) with ⟨y, htr, hwy⟩
+      exact .tail ih ⟨y, htr, ⟨ws k, hwy⟩⟩
+  exact hnot ⟨ss n, hnB, hreach n⟩
+
+/-- If `A.init` cannot reach any Büchi state, `A.BackwardRealizability k` holds for all `k > 0`. -/
+theorem SymbolicBuchi.backwardRealizability_of_not_canReachBuchi {I O Q : Type*}
+    (A : SymbolicBuchi I O Q) (hnot : ¬ A.CanReachBuchi A.init) {k : ℕ} (hk : 0 < k) :
+    A.BackwardRealizability k := by
+  classical
+  let v₀ : Vec Q k := fun q ↦ if A.CanReachBuchi q then ⊥ else ⊤
+  have hT_le : lowerClosure {v₀} ≤ A.cpreStar (safeSet Q k) := by
+    refine A.le_cpreStar (by rw [safeSet_eq_top]; exact le_top) fun i hi u hu ↦ ?_
+    rcases isPureInput_iff.mp hi with ⟨α, rfl⟩
+    let x : IOExpr I O := {(α, fun _ ↦ false)}
+    have hv0_le : v₀ ≤ A.bwdVec v₀ x := fun p ↦ by
+      by_cases hp : A.CanReachBuchi p
+      · simp only [v₀, hp, ↓reduceIte]; exact bot_le
+      · simp only [v₀, hp, ↓reduceIte]; rw [A.bwdVec_eq_bwdAction, A.le_bwdAction_iff]
+        intro q hpq; rcases A.mem_ioact_iff.mp hpq with ⟨y, htr, hc⟩
+        rcases compatible_iff.mp hc with ⟨w, _, hwy⟩
+        have hedge : A.GraphEdge p q := ⟨y, htr, ⟨w, hwy⟩⟩
+        have hq : ¬ A.CanReachBuchi q := fun ⟨b, hb, h⟩ ↦ hp ⟨b, hb, .head hedge h⟩
+        have hqB : q ∉ A.buchi := fun h ↦ hp ⟨q, h, .single hedge⟩
+        simp [hq, hqB]
+    rcases mem_lowerClosure.mp hu with ⟨_, rfl, huv₀⟩
+    exact A.mem_cpreDown_iff.mpr ⟨hu, x, isPureIO_iff.mpr ⟨(α, fun _ ↦ false), rfl⟩,
+      inputCompatibleIO_singleton.mpr (Set.mem_singleton α), v₀, subset_lowerClosure rfl,
+      le_trans huv₀ hv0_le⟩
+  rw [A.backwardRealizability_iff]
+  exact ⟨hk, v₀, hT_le (subset_lowerClosure rfl), by simp [v₀, hnot, BoundedVal.top_val]⟩
+
+/-- Dead-state removal preprocessing (`main.tex:291, 321-326`): restrict `A` to states that can
+reach at least one Büchi state. -/
+def SymbolicBuchi.restrictCanReachBuchi {I O Q : Type*} (A : SymbolicBuchi I O Q)
+    (hinit : A.CanReachBuchi A.init) : SymbolicBuchi I O {q : Q // A.CanReachBuchi q} where
+  init := ⟨A.init, hinit⟩
+  transitions := {t | (t.1.1, t.2.1, t.2.2.1) ∈ A.transitions}
+  buchi := {q | q.1 ∈ A.buchi}
+
+/-- Removing states unable to reach any Büchi state preserves the Büchi language. -/
+theorem SymbolicBuchi.restrictCanReachBuchi_language {I O Q : Type*} (A : SymbolicBuchi I O Q)
+    (hinit : A.CanReachBuchi A.init) :
+    ωAcceptor.language (A.restrictCanReachBuchi hinit).toBuchi = ωAcceptor.language A.toBuchi := by
+  ext ws
+  change (∃ ss, (A.restrictCanReachBuchi hinit).toBuchi.Run ws ss ∧
+      ∃ᶠ k in Filter.atTop, ss k ∈ (A.restrictCanReachBuchi hinit).toBuchi.accept) ↔
+    (∃ ss, A.toBuchi.Run ws ss ∧ ∃ᶠ k in Filter.atTop, ss k ∈ A.toBuchi.accept)
+  simp only [SymbolicBuchi.toBuchi_accept]; constructor
+  · rintro ⟨ss, hrun, hinf⟩; refine ⟨ss.map Subtype.val, ⟨?_, fun n ↦ ?_⟩, hinf⟩
+    · have h0 := hrun.start
+      simp only [SymbolicBuchi.toBuchi_start, Set.mem_singleton_iff] at h0 ⊢
+      exact congrArg Subtype.val h0
+    · rcases (A.restrictCanReachBuchi hinit).toBuchi_tr_iff.mp (hrun.trans n) with ⟨y, htr, hwy⟩
+      exact A.toBuchi_tr_iff.mpr ⟨y, htr, hwy⟩
+  · rintro ⟨ss, hrun, hinf⟩
+    have h0 : ss 0 = A.init := Set.mem_singleton_iff.mp (by simpa using hrun.start)
+    have hreach : ∀ n m, n ≤ m → A.Reachable (ss n) (ss m) := fun n m hnm ↦ by
+      obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hnm
+      induction d with
+      | zero => rw [Nat.add_zero]; exact .refl
+      | succ k ih =>
+        rcases A.toBuchi_tr_iff.mp (hrun.trans (n + k)) with ⟨y, htr, hwy⟩
+        exact .tail (ih (by omega)) (by simpa [Nat.add_assoc] using ⟨y, htr, ⟨ws (n + k), hwy⟩⟩)
+    have hcan : ∀ n, A.CanReachBuchi (ss n) := fun n ↦
+      let ⟨m, hnm, hmB⟩ := (Filter.frequently_atTop.mp hinf) n; ⟨ss m, hmB, hreach n m hnm⟩
+    refine ⟨⟨fun n ↦ ⟨ss n, hcan n⟩⟩, ⟨?_, fun n ↦ ?_⟩, hinf⟩
+    · simp only [SymbolicBuchi.toBuchi_start, Set.mem_singleton_iff,
+        SymbolicBuchi.restrictCanReachBuchi]; exact Subtype.ext h0
+    · rcases A.toBuchi_tr_iff.mp (hrun.trans n) with ⟨y, htr, hwy⟩
+      exact (A.restrictCanReachBuchi hinit).toBuchi_tr_iff.mpr ⟨y, htr, hwy⟩
+
+/-- Removing states unable to reach any Büchi state preserves `BackwardRealizability`. -/
+theorem SymbolicBuchi.restrictCanReachBuchi_backwardRealizability {I O Q : Type*}
+    (A : SymbolicBuchi I O Q) (hinit : A.CanReachBuchi A.init) (k : ℕ) :
+    (A.restrictCanReachBuchi hinit).BackwardRealizability k ↔ A.BackwardRealizability k := by
+  let A' := A.restrictCanReachBuchi hinit; let R := {q : Q // A.CanReachBuchi q}
+  let res : Vec Q k → Vec R k := fun v p ↦ v p.1
+  let extVec : Vec R k → Vec Q k := by
+    classical exact fun v q ↦ if h : A.CanReachBuchi q then v ⟨q, h⟩ else ⊤
+  rw [A'.backwardRealizability_iff, A.backwardRealizability_iff]
+  refine and_congr_right fun _ ↦ ⟨?_, ?_⟩
+  · rintro ⟨v, hv, hv0⟩
+    let T : LowerSet (Vec Q k) := lowerClosure (extVec '' (A'.cpreStar (safeSet R k) : _))
+    have hT_le : T ≤ A.cpreStar (safeSet Q k) := by
+      refine A.le_cpreStar (by rw [safeSet_eq_top]; exact le_top) fun i hi u hu ↦ ?_
+      rcases mem_lowerClosure.mp hu with ⟨_, ⟨w, hwS, rfl⟩, huw⟩
+      rw [← A'.cpreDown_cpreStar_eq _ hi] at hwS
+      rcases A'.mem_cpreDown_iff.mp hwS with ⟨_, x, hxp, hix, w', hw'S, hww'⟩
+      refine A.mem_cpreDown_iff.mpr ⟨hu, x, hxp, hix, extVec w',
+        subset_lowerClosure ⟨w', hw'S, rfl⟩, le_trans huw fun p ↦ ?_⟩
+      classical rw [A.bwdVec_eq_bwdAction, A.le_bwdAction_iff]; intro q hpq
+      rcases A.mem_ioact_iff.mp hpq with ⟨y, htr, hc⟩
+      rcases compatible_iff.mp hc with ⟨z, _, hzy⟩
+      have hedge : A.GraphEdge p q := ⟨y, htr, ⟨z, hzy⟩⟩
+      by_cases hp : A.CanReachBuchi p
+      · simp only [extVec, hp, ↓reduceDIte]
+        by_cases hq : A.CanReachBuchi q
+        · simp only [hq, ↓reduceDIte]; rw [A'.bwdVec_eq_bwdAction] at hww'
+          exact (A'.le_bwdAction_iff.mp (hww' ⟨p, hp⟩)) ⟨q, hq⟩
+            (A'.mem_ioact_iff.mpr ⟨y, htr, hc⟩)
+        · have hqB : q ∉ A.buchi := fun hqb ↦ hq ⟨q, hqb, .refl⟩; simp [hq, hqB]
+      · have hq : ¬ A.CanReachBuchi q := fun ⟨b, hb, h⟩ ↦ hp ⟨b, hb, .head hedge h⟩
+        have hqB : q ∉ A.buchi := fun h ↦ hp ⟨q, h, .single hedge⟩; simp [extVec, hp, hq, hqB]
+    refine ⟨extVec v, hT_le (subset_lowerClosure ⟨v, hv, rfl⟩), ?_⟩
+    classical simpa [extVec, hinit, A', SymbolicBuchi.restrictCanReachBuchi] using hv0
+  · rintro ⟨v, hv, hv0⟩
+    let T : LowerSet (Vec R k) := lowerClosure (res '' (A.cpreStar (safeSet Q k) : _))
+    have hT_le : T ≤ A'.cpreStar (safeSet R k) := by
+      refine A'.le_cpreStar (by rw [safeSet_eq_top]; exact le_top) fun i hi u hu ↦ ?_
+      rcases mem_lowerClosure.mp hu with ⟨_, ⟨w, hwS, rfl⟩, huw⟩
+      rw [← A.cpreDown_cpreStar_eq _ hi] at hwS
+      rcases A.mem_cpreDown_iff.mp hwS with ⟨_, x, hxp, hix, w', hw'S, hww'⟩
+      refine A'.mem_cpreDown_iff.mpr ⟨hu, x, hxp, hix, res w',
+        subset_lowerClosure ⟨w', hw'S, rfl⟩, le_trans huw fun p ↦ ?_⟩
+      rw [A'.bwdVec_eq_bwdAction, A'.le_bwdAction_iff]; intro q hpq
+      rcases A'.mem_ioact_iff.mp hpq with ⟨y, htr, hc⟩; rw [A.bwdVec_eq_bwdAction] at hww'
+      exact (A.le_bwdAction_iff.mp (hww' p.1)) q.1 (A.mem_ioact_iff.mpr ⟨y, htr, hc⟩)
     exact ⟨res v, hT_le (subset_lowerClosure ⟨v, hv, rfl⟩), hv0⟩
 
 /-- Automaton obtained by retaining only Büchi states that lie in a nontrivial SCC
@@ -972,8 +1065,8 @@ Büchi state of `A.trimNonSCCBuchi`. -/
 theorem SymbolicBuchi.isBoundedState_iff_not_reachable_from_trimBuchi {I O Q : Type*}
     (A : SymbolicBuchi I O Q) (q : Q) :
     A.IsBoundedState q ↔ ¬ ∃ b ∈ A.trimNonSCCBuchi.buchi, A.Reachable b q := by
-  simp only [SymbolicBuchi.IsBoundedState, SymbolicBuchi.trimNonSCCBuchi, Set.mem_ofPred_eq,
-    and_assoc]
+  change (¬ ∃ b ∈ A.buchi, A.InNontrivialSCC b ∧ A.Reachable b q) ↔ _
+  simp only [SymbolicBuchi.trimNonSCCBuchi, Set.mem_ofPred_eq, and_assoc]
 
 /-- Boolean clamp of a bounded value to `{-1, 0}` (`main.tex:220-224`). -/
 def boolClamp {k : ℕ} (x : BoundedVal k) : BoundedVal k :=
@@ -1056,8 +1149,7 @@ def SymbolicBuchi.IsBooleanStateSet {I O Q : Type*} (A : SymbolicBuchi I O Q) (U
 /-- Characterization of `IsBooleanStateSet`. -/
 theorem SymbolicBuchi.isBooleanStateSet_iff {I O Q : Type*} (A : SymbolicBuchi I O Q) {U : Set Q} :
     A.IsBooleanStateSet U ↔
-      (∀ q ∈ U, q ∉ A.buchi) ∧ (∀ p q, A.GraphEdge p q → q ∈ U → p ∈ U) := by
-  rfl
+      (∀ q ∈ U, q ∉ A.buchi) ∧ (∀ p q, A.GraphEdge p q → q ∈ U → p ∈ U) := by rfl
 
 /-- States unreachable from `A.buchi` form a boolean-eligible state set (and for
 `A.trimNonSCCBuchi`, this set is precisely `{q | A.IsBoundedState q}`). -/
@@ -1255,9 +1347,8 @@ theorem SymbolicBuchi.backwardRealizability_iff_split {I O Q : Type*} (A : Symbo
 
 /-- Counterexample showing that for a fixed bound `k = 1`, treating all bounded states
 (`main.tex:331-333`) as boolean without first trimming transient (non-SCC) Büchi states can
-change the fixed-`k` answer: `A.BackwardRealizability 1` is false while booleanizing bounded
-states turns `SplitBackwardRealizability A {q | A.IsBoundedState q} 1` false or — on the dual
-case with a single transient Büchi state — turns a true instance false. -/
+change the fixed-`k` answer: `A.BackwardRealizability 1` holds whereas booleanizing all bounded
+states makes `A.SplitBackwardRealizability {q | A.IsBoundedState q} 1` false. -/
 theorem exists_bounded_booleanize_changes_fixed_k :
     ∃ (A : SymbolicBuchi Unit Empty (Fin 3)),
       A.IsBoundedState 0 ∧ A.IsBoundedState 1 ∧ A.IsBoundedState 2 ∧
@@ -1371,5 +1462,15 @@ theorem exists_bounded_booleanize_changes_fixed_k :
     omega
   rw [hfalse] at hle0
   exact Bool.false_ne_true (le_antisymm (Bool.false_le true) hle0)
+
+attribute [nolint defsWithUnderscore]
+  SplitVec SplitVec.toVec SymbolicBuchi.CanReachBuchi SymbolicBuchi.GraphEdge
+  SymbolicBuchi.InNontrivialSCC SymbolicBuchi.IsBooleanStateSet SymbolicBuchi.IsBoundedState
+  SymbolicBuchi.Reachable SymbolicBuchi.SplitBackwardRealizability SymbolicBuchi.bwdSplit
+  SymbolicBuchi.cpreSplit SymbolicBuchi.cpreSplitStar SymbolicBuchi.cpreSweep
+  SymbolicBuchi.criticalPickerFixpoint SymbolicBuchi.restrictCanReachBuchi
+  SymbolicBuchi.restrictReachable SymbolicBuchi.roundRobinFixpoint
+  SymbolicBuchi.trimNonSCCBuchi Vec.toSplit boolClamp boolProject downsetCard maxElements
+  vecSum
 
 end Papers.arxiv_2204_06079

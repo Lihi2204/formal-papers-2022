@@ -99,10 +99,14 @@ Multiplexing for Continuous-Aperture MIMO" (`arXiv:2203.14264v1`), under standar
 
 ## Formalization Notes
 
-None in Section II.
+- **Section II-B, Eq. (8b)**: `IsPowerFeasible` requires square-integrability
+  `∀ k, MemLp (θ k) 2 (μ.restrict S_T)` in addition to `totalTransmitPower μ S_T θ ≤ P_T`,
+  ruling out Mathlib's totalized zero Bochner integral on non-$L^2$ patterns while holding
+  automatically for compact continuous patterns (`isPowerFeasible_of_isCompact_continuousOn`) and
+  reconstructed Fourier patterns (`memLp_two_reconstructOptPattern`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2203_14264
 
@@ -111,6 +115,7 @@ open scoped ComplexOrder InnerProductSpace Matrix.Norms.Elementwise
 
 /-- Scoped `ContinuousENorm` on $3 \times 3$ complex matrices aligned with
 `instTopologicalSpaceMatrix` and `Matrix.Norms.Elementwise`. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instContinuousENormMatrixFinThree :
     ContinuousENorm (Matrix (Fin 3) (Fin 3) ℂ) :=
   inferInstanceAs (ContinuousENorm (Fin 3 → Fin 3 → ℂ))
@@ -119,19 +124,20 @@ noncomputable scoped instance instContinuousENormMatrixFinThree :
 
 /-- Action of a $3 \times 3$ complex matrix on a 3D complex Euclidean vector
 $\mathbf{M}\mathbf{v} \in \mathbb{C}^3$. -/
+@[nolint defsWithUnderscore]
 def matVecMul (M : Matrix (Fin 3) (Fin 3) ℂ) (v : EuclideanSpace ℂ (Fin 3)) :
     EuclideanSpace ℂ (Fin 3) :=
   WithLp.toLp 2 (M *ᵥ v.ofLp)
 
 theorem matVecMul_def (M : Matrix (Fin 3) (Fin 3) ℂ) (v : EuclideanSpace ℂ (Fin 3)) :
-    matVecMul M v = WithLp.toLp 2 (M *ᵥ v.ofLp) :=
+    matVecMul M v = WithLp.toLp 2 (M *ᵥ v.ofLp) := by
   rfl
 
 /-- Component evaluation of `matVecMul`. -/
 @[simp, grind =]
 theorem matVecMul_apply (M : Matrix (Fin 3) (Fin 3) ℂ) (v : EuclideanSpace ℂ (Fin 3))
     (i : Fin 3) :
-    matVecMul M v i = (M *ᵥ v.ofLp) i :=
+    matVecMul M v i = (M *ᵥ v.ofLp) i := by
   rfl
 
 @[simp]
@@ -222,13 +228,21 @@ theorem inner_matVecMul_right (M : Matrix (Fin 3) (Fin 3) ℂ)
   rw [inner_matVecMul_left, conjTranspose_conjTranspose]
 
 /-- Linear map packaging of `matVecMul M`. -/
+@[nolint defsWithUnderscore]
 def linearMap_matVecMul (M : Matrix (Fin 3) (Fin 3) ℂ) :
     EuclideanSpace ℂ (Fin 3) →ₗ[ℂ] EuclideanSpace ℂ (Fin 3) where
   toFun := matVecMul M
   map_add' := matVecMul_add M
   map_smul' := matVecMul_smul M
 
+@[simp]
+theorem linearMap_matVecMul_apply (M : Matrix (Fin 3) (Fin 3) ℂ)
+    (v : EuclideanSpace ℂ (Fin 3)) :
+    linearMap_matVecMul M v = matVecMul M v := by
+  rfl
+
 /-- Continuous linear map packaging of `matVecMul M` on `EuclideanSpace ℂ (Fin 3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def continuousLinearMap_matVecMul (M : Matrix (Fin 3) (Fin 3) ℂ) :
     EuclideanSpace ℂ (Fin 3) →L[ℂ] EuclideanSpace ℂ (Fin 3) :=
   { linearMap_matVecMul M with
@@ -237,7 +251,7 @@ noncomputable def continuousLinearMap_matVecMul (M : Matrix (Fin 3) (Fin 3) ℂ)
 @[simp]
 theorem continuousLinearMap_matVecMul_apply (M : Matrix (Fin 3) (Fin 3) ℂ)
     (v : EuclideanSpace ℂ (Fin 3)) :
-    continuousLinearMap_matVecMul M v = matVecMul M v :=
+    continuousLinearMap_matVecMul M v = matVecMul M v := by
   rfl
 
 /-- Matrix-vector multiplication `matVecMul M` is continuous. -/
@@ -261,18 +275,19 @@ theorem setIntegral_matVecMul {α : Type*} [MeasurableSpace α] (μ : Measure α
 
 /-- Rank-one outer product $\mathbf{u}\mathbf{v}^{\mathrm{H}} \in \mathbb{C}^{3 \times 3}$ of two
 3D complex Euclidean vectors. -/
+@[nolint defsWithUnderscore]
 def outerProd (u v : EuclideanSpace ℂ (Fin 3)) : Matrix (Fin 3) (Fin 3) ℂ :=
   Matrix.vecMulVec u.ofLp (star v.ofLp)
 
 theorem outerProd_def (u v : EuclideanSpace ℂ (Fin 3)) :
-    outerProd u v = Matrix.vecMulVec u.ofLp (star v.ofLp) :=
+    outerProd u v = Matrix.vecMulVec u.ofLp (star v.ofLp) := by
   rfl
 
 /-- Entrywise evaluation of `outerProd`: $(\mathbf{u}\mathbf{v}^{\mathrm{H}})_{i,j} =
 u_i \overline{v_j}$. -/
 @[simp, grind =]
 theorem outerProd_apply (u v : EuclideanSpace ℂ (Fin 3)) (i j : Fin 3) :
-    outerProd u v i j = u i * star (v j) :=
+    outerProd u v i j = u i * star (v j) := by
   rfl
 
 @[simp]
@@ -382,6 +397,7 @@ theorem det_one_add_outerProd_self_mul_of_isHermitian {M : Matrix (Fin 3) (Fin 3
 
 /-- Information-carrying current distribution $\mathbf{j}(\mathbf{s}) = \sum_{k=1}^K x_k
 \bm{\theta}_k(\mathbf{s})$ on the CAP-MIMO transmit aperture. -/
+@[nolint defsWithUnderscore]
 def currentDist {K : ℕ} (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
     (x : Fin K → ℂ) (s : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℂ (Fin 3) :=
   ∑ k : Fin K, x k • θ k s
@@ -389,7 +405,7 @@ def currentDist {K : ℕ} (θ : Fin K → EuclideanSpace ℝ (Fin 3) → Euclide
 theorem currentDist_def {K : ℕ}
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
     (x : Fin K → ℂ) (s : EuclideanSpace ℝ (Fin 3)) :
-    currentDist θ x s = ∑ k : Fin K, x k • θ k s :=
+    currentDist θ x s = ∑ k : Fin K, x k • θ k s := by
   rfl
 
 /-- Componentwise evaluation of `currentDist`. -/
@@ -422,6 +438,7 @@ theorem currentDist_smul {K : ℕ}
 /-- Radiated electric field $\mathbf{e}(\mathbf{r}) = \int_{\mathcal{S}_{\mathrm{T}}}
 \mathbf{G}(\mathbf{r}, \mathbf{s})\mathbf{j}(\mathbf{s})\,\mathrm{d}\mathbf{s}$ at spatial
 point $\mathbf{r} \in \mathbb{R}^3$. -/
+@[nolint defsWithUnderscore]
 noncomputable def electricField (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -434,17 +451,18 @@ theorem electricField_def (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (G : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
     (j : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
     (r : EuclideanSpace ℝ (Fin 3)) :
-    electricField μ S_T G j r = ∫ s in S_T, matVecMul (G r s) (j s) ∂μ :=
+    electricField μ S_T G j r = ∫ s in S_T, matVecMul (G r s) (j s) ∂μ := by
   rfl
 
 /-- Scalar spherical Helmholtz wave kernel
 $g_{\kappa}(\mathbf{r}, \mathbf{s}) = \frac{e^{\mathrm{j}\kappa\|\mathbf{r}-\mathbf{s}\|}}
 {\|\mathbf{r}-\mathbf{s}\|}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def helmholtzWave (κ : ℝ) (r s : EuclideanSpace ℝ (Fin 3)) : ℂ :=
   Complex.exp (Complex.I * (κ : ℂ) * (‖r - s‖ : ℂ)) / (‖r - s‖ : ℂ)
 
 theorem helmholtzWave_def (κ : ℝ) (r s : EuclideanSpace ℝ (Fin 3)) :
-    helmholtzWave κ r s = Complex.exp (Complex.I * (κ : ℂ) * (‖r - s‖ : ℂ)) / (‖r - s‖ : ℂ) :=
+    helmholtzWave κ r s = Complex.exp (Complex.I * (κ : ℂ) * (‖r - s‖ : ℂ)) / (‖r - s‖ : ℂ) := by
   rfl
 
 /-- The scalar spherical Helmholtz wave kernel is symmetric in $\mathbf{r}$ and $\mathbf{s}$. -/
@@ -458,23 +476,25 @@ theorem helmholtzWave_translate (κ : ℝ) (r s d : EuclideanSpace ℝ (Fin 3)) 
   simp only [helmholtzWave, add_sub_add_right_eq_sub]
 
 /-- Standard basis vector $\mathbf{e}_i \in \mathbb{R}^3$. -/
+@[nolint defsWithUnderscore]
 noncomputable def spatialBasisVec (i : Fin 3) : EuclideanSpace ℝ (Fin 3) :=
   EuclideanSpace.single i (1 : ℝ)
 
 theorem spatialBasisVec_def (i : Fin 3) :
-    spatialBasisVec i = EuclideanSpace.single i (1 : ℝ) :=
+    spatialBasisVec i = EuclideanSpace.single i (1 : ℝ) := by
   rfl
 
 /-- Second directional derivative $\left.\frac{\mathrm{d}^2}{\mathrm{d}t^2}\right|_{t=0}
 \phi(\mathbf{r} + t\mathbf{v})$ of a complex scalar field $\phi : \mathbb{R}^3 \to \mathbb{C}$
 at $\mathbf{r}$ along direction $\mathbf{v} \in \mathbb{R}^3$. -/
+@[nolint defsWithUnderscore]
 noncomputable def secondDirDeriv (φ : EuclideanSpace ℝ (Fin 3) → ℂ)
     (r v : EuclideanSpace ℝ (Fin 3)) : ℂ :=
   deriv (deriv (fun t : ℝ ↦ φ (r + t • v))) 0
 
 theorem secondDirDeriv_def (φ : EuclideanSpace ℝ (Fin 3) → ℂ)
     (r v : EuclideanSpace ℝ (Fin 3)) :
-    secondDirDeriv φ r v = deriv (deriv (fun t : ℝ ↦ φ (r + t • v))) 0 :=
+    secondDirDeriv φ r v = deriv (deriv (fun t : ℝ ↦ φ (r + t • v))) 0 := by
   rfl
 
 private theorem deriv_comp_neg_zero (g : ℝ → ℂ) :
@@ -502,6 +522,7 @@ theorem secondDirDeriv_neg (φ : EuclideanSpace ℝ (Fin 3) → ℂ)
 /-- Spatial Hessian operator $(\nabla_{\mathbf{r}}\nabla_{\mathbf{r}}^{\mathrm{T}}\phi)(\mathbf{r})
 \in \mathbb{C}^{3 \times 3}$ of a complex scalar field $\phi : \mathbb{R}^3 \to \mathbb{C}$,
 defined via directional second derivatives along $\mathbf{e}_i \pm \mathbf{e}_j$. -/
+@[nolint defsWithUnderscore]
 noncomputable def spatialHessian (φ : EuclideanSpace ℝ (Fin 3) → ℂ)
     (r : EuclideanSpace ℝ (Fin 3)) : Matrix (Fin 3) (Fin 3) ℂ :=
   Matrix.of fun i j ↦
@@ -515,7 +536,7 @@ theorem spatialHessian_apply (φ : EuclideanSpace ℝ (Fin 3) → ℂ)
     spatialHessian φ r i j =
       ((4 : ℂ)⁻¹) *
         (secondDirDeriv φ r (spatialBasisVec i + spatialBasisVec j) -
-          secondDirDeriv φ r (spatialBasisVec i - spatialBasisVec j)) :=
+          secondDirDeriv φ r (spatialBasisVec i - spatialBasisVec j)) := by
   rfl
 
 /-- The spatial Hessian matrix $\nabla_{\mathbf{r}}\nabla_{\mathbf{r}}^{\mathrm{T}}\phi(\mathbf{r})$
@@ -534,6 +555,7 @@ $\mathbf{G}(\mathbf{r}, \mathbf{s}) = \frac{\mathrm{j}\kappa Z_0}{4\pi}\left(
 \frac{1}{\kappa^2}\nabla_{\mathbf{r}}\nabla_{\mathbf{r}}^{\mathrm{T}}
 \frac{e^{\mathrm{j}\kappa\|\mathbf{r}-\mathbf{s}\|}}{\|\mathbf{r}-\mathbf{s}\|}\right)$
 in an unbounded homogeneous medium. -/
+@[nolint defsWithUnderscore]
 noncomputable def freeSpaceGreen (κ Z₀ : ℝ) (r s : EuclideanSpace ℝ (Fin 3)) :
     Matrix (Fin 3) (Fin 3) ℂ :=
   ((Complex.I * (κ : ℂ) * (Z₀ : ℂ)) / (4 * (Real.pi : ℂ))) •
@@ -544,7 +566,7 @@ theorem freeSpaceGreen_def (κ Z₀ : ℝ) (r s : EuclideanSpace ℝ (Fin 3)) :
     freeSpaceGreen κ Z₀ r s =
       ((Complex.I * (κ : ℂ) * (Z₀ : ℂ)) / (4 * (Real.pi : ℂ))) •
         (helmholtzWave κ r s • (1 : Matrix (Fin 3) (Fin 3) ℂ) +
-          (((κ : ℂ) ^ 2)⁻¹) • spatialHessian (fun x ↦ helmholtzWave κ x s) r) :=
+          (((κ : ℂ) ^ 2)⁻¹) • spatialHessian (fun x ↦ helmholtzWave κ x s) r) := by
   rfl
 
 /-- The free-space dyadic Green function is symmetric:
@@ -610,6 +632,7 @@ theorem freeSpaceGreen_translate (κ Z₀ : ℝ) (r s d : EuclideanSpace ℝ (Fi
 /-- Effective channel response vector $\int_{\mathcal{S}_{\mathrm{T}}} \mathbf{G}_k(\mathbf{s})
 \bm{\theta}_j(\mathbf{s})\,\mathrm{d}\mathbf{s} \in \mathbb{C}^3$ from transmit pattern $j$
 to receiver $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def channelGainVec (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G_k : EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -621,11 +644,12 @@ theorem channelGainVec_def (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G_k : EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
     (θ_j : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3)) :
-    channelGainVec μ S_T G_k θ_j = ∫ s in S_T, matVecMul (G_k s) (θ_j s) ∂μ :=
+    channelGainVec μ S_T G_k θ_j = ∫ s in S_T, matVecMul (G_k s) (θ_j s) ∂μ := by
   rfl
 
 /-- Desired signal component $x_k \int_{\mathcal{S}_{\mathrm{T}}} \mathbf{G}_k(\mathbf{s})
 \bm{\theta}_k(\mathbf{s})\,\mathrm{d}\mathbf{s}$ at receiver $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def desiredSignal {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -638,11 +662,12 @@ theorem desiredSignal_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
     (x : Fin K → ℂ) (k : Fin K) :
-    desiredSignal μ S_T G θ x k = x k • channelGainVec μ S_T (G k) (θ k) :=
+    desiredSignal μ S_T G θ x k = x k • channelGainVec μ S_T (G k) (θ k) := by
   rfl
 
 /-- Inter-receiver interference component $\sum_{j \neq k} x_j \int_{\mathcal{S}_{\mathrm{T}}}
 \mathbf{G}_k(\mathbf{s})\bm{\theta}_j(\mathbf{s})\,\mathrm{d}\mathbf{s}$ at receiver $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def interferenceSignal {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -656,11 +681,12 @@ theorem interferenceSignal_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
     (x : Fin K → ℂ) (k : Fin K) :
     interferenceSignal μ S_T G θ x k =
-      ∑ j ∈ Finset.univ.erase k, x j • channelGainVec μ S_T (G k) (θ j) :=
+      ∑ j ∈ Finset.univ.erase k, x j • channelGainVec μ S_T (G k) (θ j) := by
   rfl
 
 /-- Total received electromagnetic wave vector $\mathbf{y}_k = \mathbf{e}_k + \mathbf{n}_k$
 at receiver $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def receivedSignal {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -675,7 +701,7 @@ theorem receivedSignal_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
     (x : Fin K → ℂ) (n : Fin K → EuclideanSpace ℂ (Fin 3)) (k : Fin K) :
     receivedSignal μ S_T G θ x n k =
-      (∫ s in S_T, matVecMul (G k s) (currentDist θ x s) ∂μ) + n k :=
+      (∫ s in S_T, matVecMul (G k s) (currentDist θ x s) ∂μ) + n k := by
   rfl
 
 /-- Decomposition of the received electromagnetic signal $\mathbf{y}_k$ into desired signal,
@@ -712,6 +738,7 @@ theorem receivedSignal_eq_desired_add_interference_add_noise {K : ℕ}
 /-- Desired effective channel vector $\bm{\alpha}_k = \int_{\mathcal{S}_{\mathrm{T}}}
 \mathbf{G}_k(\mathbf{s})\bm{\theta}_k(\mathbf{s})\,\mathrm{d}\mathbf{s} \in \mathbb{C}^3$
 for receiver $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaVec {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -724,12 +751,13 @@ theorem alphaVec_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
     (k : Fin K) :
-    alphaVec μ S_T G θ k = channelGainVec μ S_T (G k) (θ k) :=
+    alphaVec μ S_T G θ k = channelGainVec μ S_T (G k) (θ k) := by
   rfl
 
 /-- Interference-plus-noise covariance matrix
 $\mathbf{J}_k = \sum_{j \neq k} \mathbf{g}_{k,j}\mathbf{g}_{k,j}^{\mathrm{H}} +
 \sigma^2 \mathbf{I}_3 \in \mathbb{C}^{3 \times 3}$ at receiver $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def interferenceNoiseCov {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -747,7 +775,7 @@ theorem interferenceNoiseCov_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fi
     interferenceNoiseCov μ S_T G θ σ k =
       (∑ j ∈ Finset.univ.erase k,
         outerProd (channelGainVec μ S_T (G k) (θ j)) (channelGainVec μ S_T (G k) (θ j))) +
-        ((σ : ℂ) ^ 2) • (1 : Matrix (Fin 3) (Fin 3) ℂ) :=
+        ((σ : ℂ) ^ 2) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
   rfl
 
 private theorem posSemidef_sum_outerProd {K : ℕ}
@@ -846,6 +874,7 @@ theorem isHermitian_inv_interferenceNoiseCov {K : ℕ} (μ : Measure (EuclideanS
 /-- Signal-to-interference-plus-noise ratio (SINR) quadratic form
 $\mathrm{SINR}_k = \mathrm{Re}\langle \bm{\alpha}_k, \mathbf{J}_k^{-1}\bm{\alpha}_k
 \rangle_{\mathbb{C}} = \bm{\alpha}_k^{\mathrm{H}}\mathbf{J}_k^{-1}\bm{\alpha}_k$ of receiver $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def userSINR {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -861,7 +890,7 @@ theorem userSINR_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (σ : ℝ) (k : Fin K) :
     userSINR μ S_T G θ σ k =
       (⟪alphaVec μ S_T G θ k,
-        matVecMul (interferenceNoiseCov μ S_T G θ σ k)⁻¹ (alphaVec μ S_T G θ k)⟫_ℂ).re :=
+        matVecMul (interferenceNoiseCov μ S_T G θ σ k)⁻¹ (alphaVec μ S_T G θ k)⟫_ℂ).re := by
   rfl
 
 /-- The Hermitian quadratic form $\langle \bm{\alpha}_k, \mathbf{J}_k^{-1}\bm{\alpha}_k
@@ -943,6 +972,7 @@ theorem norm_det_rateMatrix_eq_one_add_userSINR {K : ℕ} (μ : Measure (Euclide
 
 /-- Achievable rate $R_k = \log_2 \left|\det(\mathbf{I}_3 +
 \bm{\alpha}_k\bm{\alpha}_k^{\mathrm{H}}\mathbf{J}_k^{-1})\right|$ of receiver $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def userRate {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -960,10 +990,11 @@ theorem userRate_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     userRate μ S_T G θ σ k =
       Real.logb 2 ‖((1 : Matrix (Fin 3) (Fin 3) ℂ) +
         outerProd (alphaVec μ S_T G θ k) (alphaVec μ S_T G θ k) *
-          (interferenceNoiseCov μ S_T G θ σ k)⁻¹).det‖ :=
+          (interferenceNoiseCov μ S_T G θ σ k)⁻¹).det‖ := by
   rfl
 
 /-- Total downlink sum-rate $R_{\mathrm{sum}} = \sum_{k=1}^K R_k$ across all $K$ receivers. -/
+@[nolint defsWithUnderscore]
 noncomputable def sumRate {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -976,7 +1007,7 @@ theorem sumRate_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
     (σ : ℝ) :
-    sumRate μ S_T G θ σ = ∑ k : Fin K, userRate μ S_T G θ σ k :=
+    sumRate μ S_T G θ σ = ∑ k : Fin K, userRate μ S_T G θ σ k := by
   rfl
 
 /-- For $\sigma \neq 0$, receiver $k$'s rate simplifies to
@@ -1010,6 +1041,7 @@ theorem sumRate_nonneg {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
 
 /-- Interference-free achievable rate $\log_2(1 + \|\bm{\alpha}_k\|^2 / \sigma^2)$ of receiver $k$
 when all inter-receiver interference is eliminated. -/
+@[nolint defsWithUnderscore]
 noncomputable def interferenceFreeUserRate {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -1023,11 +1055,12 @@ theorem interferenceFreeUserRate_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
     (σ : ℝ) (k : Fin K) :
     interferenceFreeUserRate μ S_T G θ σ k =
-      Real.logb 2 (1 + ‖alphaVec μ S_T G θ k‖ ^ 2 / σ ^ 2) :=
+      Real.logb 2 (1 + ‖alphaVec μ S_T G θ k‖ ^ 2 / σ ^ 2) := by
   rfl
 
 /-- Interference-free sum-rate upper bound $\sum_{k=1}^K \log_2(1 + \|\bm{\alpha}_k\|^2 / \sigma^2)$
 across all $K$ receivers. -/
+@[nolint defsWithUnderscore]
 noncomputable def interferenceFreeSumRate {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -1041,7 +1074,7 @@ theorem interferenceFreeSumRate_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ 
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3))
     (σ : ℝ) :
     interferenceFreeSumRate μ S_T G θ σ =
-      ∑ k : Fin K, interferenceFreeUserRate μ S_T G θ σ k :=
+      ∑ k : Fin K, interferenceFreeUserRate μ S_T G θ σ k := by
   rfl
 
 /-- When all interfering patterns $j \neq k$ produce zero channel response at receiver $k$,
@@ -1175,6 +1208,7 @@ theorem sumRate_le_interferenceFreeSumRate {K : ℕ} (μ : Measure (EuclideanSpa
 
 /-- Transmit pattern power $\int_{\mathcal{S}_{\mathrm{T}}} \|\bm{\theta}_k(\mathbf{s})\|^2
 \,\mathrm{d}\mathbf{s}$ of pattern $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def patternPower (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (θ_k : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3)) : ℝ :=
@@ -1183,7 +1217,7 @@ noncomputable def patternPower (μ : Measure (EuclideanSpace ℝ (Fin 3)))
 theorem patternPower_def (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (θ_k : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3)) :
-    patternPower μ S_T θ_k = ∫ s in S_T, ‖θ_k s‖ ^ 2 ∂μ :=
+    patternPower μ S_T θ_k = ∫ s in S_T, ‖θ_k s‖ ^ 2 ∂μ := by
   rfl
 
 /-- Pattern power is always nonnegative. -/
@@ -1196,6 +1230,7 @@ theorem patternPower_nonneg (μ : Measure (EuclideanSpace ℝ (Fin 3)))
 
 /-- Total CAP-MIMO transmit power $\sum_{k=1}^K \int_{\mathcal{S}_{\mathrm{T}}}
 \|\bm{\theta}_k(\mathbf{s})\|^2\,\mathrm{d}\mathbf{s}$ across all $K$ patterns. -/
+@[nolint defsWithUnderscore]
 noncomputable def totalTransmitPower {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3)) : ℝ :=
@@ -1204,7 +1239,7 @@ noncomputable def totalTransmitPower {K : ℕ} (μ : Measure (EuclideanSpace ℝ
 theorem totalTransmitPower_def {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3)) :
-    totalTransmitPower μ S_T θ = ∑ k : Fin K, patternPower μ S_T (θ k) :=
+    totalTransmitPower μ S_T θ = ∑ k : Fin K, patternPower μ S_T (θ k) := by
   rfl
 
 /-- Total transmit power is always nonnegative. -/
@@ -1218,6 +1253,7 @@ theorem totalTransmitPower_nonneg {K : ℕ} (μ : Measure (EuclideanSpace ℝ (F
 $k$ and $\sum_{k=1}^K \int_{\mathcal{S}_{\mathrm{T}}} \|\bm{\theta}_k(\mathbf{s})\|^2\,
 \mathrm{d}\mu(\mathbf{s}) \le P_{\mathrm{T}}$, ruling out totalized zero-integral
 non-$L^2$ patterns. -/
+@[nolint defsWithUnderscore]
 def IsPowerFeasible {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3))) (P_T : ℝ)
     (θ : Fin K → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℂ (Fin 3)) : Prop :=
@@ -1382,6 +1418,7 @@ theorem integrableOn_matVecMul_of_memLp_two
 /-- Optimality predicate for the original CAP-MIMO sum-rate maximization problem $\mathcal{P}_o$:
 $\bm{\theta}_{\mathrm{opt}}$ satisfies the transmit power budget $P_{\mathrm{T}}$ and achieves at
 least the sum-rate of any power-feasible pattern family $\bm{\theta}$. -/
+@[nolint defsWithUnderscore]
 def IsOriginalSumRateOptimal {K : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin 3)))
     (S_T : Set (EuclideanSpace ℝ (Fin 3)))
     (G : Fin K → EuclideanSpace ℝ (Fin 3) → Matrix (Fin 3) (Fin 3) ℂ)
@@ -1405,6 +1442,7 @@ theorem isOriginalSumRateOptimal_iff {K : ℕ} (μ : Measure (EuclideanSpace ℝ
 
 /-- Centered 3D rectangular bounding box
 $\{\mathbf{s} \in \mathbb{R}^3 \mid \forall i \in \{x, y, z\},\; |s_i| \le L_i / 2\}$. -/
+@[nolint defsWithUnderscore]
 def apertureBox3D (L : Fin 3 → ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
   {s | ∀ i : Fin 3, |s i| ≤ L i / 2}
 
@@ -1416,6 +1454,7 @@ theorem mem_apertureBox3D_iff (L : Fin 3 → ℝ) (s : EuclideanSpace ℝ (Fin 3
 /-- Centered 2D planar transmit aperture deployed on the $xy$-plane:
 $\mathcal{S}_{\mathrm{T}} = \{(s_x, s_y, s_z) \in \mathbb{R}^3 \mid
 |s_x| \le L_x / 2,\; |s_y| \le L_y / 2,\; s_z = 0\}$. -/
+@[nolint defsWithUnderscore]
 def planarAperture2D (L_x L_y : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
   {s | |s 0| ≤ L_x / 2 ∧ |s 1| ≤ L_y / 2 ∧ s 2 = 0}
 

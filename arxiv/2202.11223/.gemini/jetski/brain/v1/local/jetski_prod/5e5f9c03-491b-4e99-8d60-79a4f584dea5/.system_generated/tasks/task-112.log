@@ -1,0 +1,59 @@
+ℹ [9358/9390] Replayed PaperLib.Probability.BrownianMotion.ExponentialFunctional.NegativeMoments
+info: PaperLib/Probability/BrownianMotion/ExponentialFunctional/NegativeMoments.lean:590:14: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/Probability/BrownianMotion/ExponentialFunctional/NegativeMoments.lean:657:65: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [9362/9390] Built Papers.arxiv_2202_11223.PreliminariesFeynmanKac (6.2s)
+✔ [9364/9390] Built Papers.arxiv_2202_11223.SimplexPropagator (8.0s)
+✔ [9366/9390] Built Papers.arxiv_2202_11223.PeriodicHomogenization (7.5s)
+✖ [9368/9390] Building Papers.arxiv_2202_11223.MajdaStochastic (8.9s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2202_11223/MajdaStochastic.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2202_11223/MajdaStochastic.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2202_11223/MajdaStochastic.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2202_11223/MajdaStochastic.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2202_11223/MajdaStochastic.setup.json --json
+error: Papers/arxiv_2202_11223/MajdaStochastic.lean:75:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+ℹ [9370/9390] Built Papers.arxiv_2202_11223.RandomStrainFlow (9.9s)
+info: Papers/arxiv_2202_11223/RandomStrainFlow.lean:744:13: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: Papers/arxiv_2202_11223/RandomStrainFlow.lean:1148:13: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: Papers/arxiv_2202_11223/RandomStrainFlow.lean:1173:69: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✖ [9372/9390] Building Papers.arxiv_2202_11223.ClusterContraction (8.8s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2202_11223/ClusterContraction.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2202_11223/ClusterContraction.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2202_11223/ClusterContraction.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2202_11223/ClusterContraction.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2202_11223/ClusterContraction.setup.json --json
+error: Papers/arxiv_2202_11223/ClusterContraction.lean:55:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+✔ [9376/9390] Built Papers.arxiv_2202_11223.RandomStrainMoments (4.0s)
+✔ [9378/9390] Built Papers.arxiv_2202_11223.OrnsteinUhlenbeckLimit (15s)
+✔ [9382/9390] Built Papers.arxiv_2202_11223.HomogenizationHierarchy (9.7s)
+✔ [9384/9390] Built Papers.arxiv_2202_11223.OrnsteinUhlenbeckPerturbation (7.5s)
+✖ [9388/9390] Building Papers.arxiv_2202_11223.PeriodicHomogenizationNPoint (7.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2202_11223/PeriodicHomogenizationNPoint.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2202_11223/PeriodicHomogenizationNPoint.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2202_11223/PeriodicHomogenizationNPoint.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2202_11223/PeriodicHomogenizationNPoint.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2202_11223/PeriodicHomogenizationNPoint.setup.json --json
+error: Papers/arxiv_2202_11223/PeriodicHomogenizationNPoint.lean:70:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+Some required targets logged failures:
+- Papers.arxiv_2202_11223.MajdaStochastic
+- Papers.arxiv_2202_11223.ClusterContraction
+- Papers.arxiv_2202_11223.PeriodicHomogenizationNPoint
+error: build failed

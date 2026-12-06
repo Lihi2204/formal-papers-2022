@@ -11,7 +11,6 @@ module
 -/
 
 public import Papers.arxiv_2206_07588.Basic
-public import Papers.arxiv_2206_07588.RadonFubini
 public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 public import Mathlib.Analysis.Normed.Module.Dual
 public import Mathlib.Analysis.Normed.Module.DoubleDual
@@ -24,12 +23,13 @@ import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
 import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Topology.Metrizable.Basic
+import Papers.arxiv_2206_07588.RadonFubini
 import TauCeti.MeasureTheory.Integral.Bind
 
 /-!
 # Characteristic Kernels on Banach Spaces
 
-This module formalizes the first half of Section 4.1 (`\label{sec:Banach}`, Theorem 4.1) of
+This module formalizes the first half of Section 4.1 (Theorem 4.1) of
 Ziegel, Ginsbourger, and Dümbgen (arXiv:2206.07588v1):
 
 - **Radon measure determinacy via dual characteristic functions** (Bogachev Proposition A.3.18):
@@ -44,7 +44,7 @@ Ziegel, Ginsbourger, and Dümbgen (arXiv:2206.07588v1):
   Radon Gaussian measure on $B'$ and $\varphi \in \Phi_\infty^+$.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter
 open scoped ComplexOrder ENNReal NNReal Topology
@@ -601,12 +601,14 @@ theorem IsNondegCenteredRadonGaussian.fullSupport
 
 /-- Gaussian-type covariance kernel $k_A(x, y) = \exp(-\langle A(x - y), x - y \rangle / 2)$ on a
 Banach space $B$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def banachGaussianKernel
     (A : StrongDual ℝ (StrongDual ℝ B) →L[ℝ] StrongDual ℝ B) (x y : B) : ℝ :=
   Real.exp (-((A (NormedSpace.inclusionInDoubleDual ℝ B (x - y))) (x - y)) / 2)
 
 /-- General $\Phi_\infty^+$ covariance kernel:
 $k(x, y) = \varphi(\langle A(x - y), x - y \rangle)$ on a Banach space $B$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def banachCovarianceKernel
     (A : StrongDual ℝ (StrongDual ℝ B) →L[ℝ] StrongDual ℝ B) (φ : ℝ → ℝ) (x y : B) : ℝ :=
   φ ((A (NormedSpace.inclusionInDoubleDual ℝ B (x - y))) (x - y))

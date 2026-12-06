@@ -84,7 +84,7 @@ Group Action* (`arXiv:2206.01303v1`):
 
 ## Source correspondence
 
-- Definition 2.9 `\label{G-col def1}` (`main.tex:199-213`): concrete abelian homogeneous-space
+- Definition 2.9 (`main.tex:199-213`): concrete abelian homogeneous-space
   realization on `G = X = Fin n → Circle` via `ContinuousFn.torusChar`,
   `ContinuousFn.torusCharSpan`, `ContinuousFn.finrank_torusCharSpan`,
   `ContinuousFn.isClosed_torusCharSpan`, `ContinuousFn.isActionMinimal_torusCharSpan`,
@@ -97,8 +97,8 @@ Group Action* (`arXiv:2206.01303v1`):
   `ContinuousFn.unitaryTwoColSpace_e0_ne_ones`,
   `ContinuousFn.exists_integral_mul_star_ne_zero_unitaryTwoColSpace`, and
   `ContinuousFn.two_le_finrank_inf_stabilizerInvariantSubspace_unitaryTwoColSpace_e0`.
-- Section 3 (`main.tex:299-317`), Theorem 4.1 `\label{weak*-closed G inv}` (`main.tex:344-346`),
-  and Remark 4.5 `\label{main remark E}` (`main.tex:364-366`): concrete weak*-closed invariant
+- Section 3 (`main.tex:299-317`), Theorem 4.1 (`main.tex:344-346`),
+  and Remark 4.5 (`main.tex:364-366`): concrete weak*-closed invariant
   subspace `LpSpace.torusHardySubspace` characterized by vanishing Fourier modes outside
   `ℤ_+^n`, together with `LpSpace.isWeakStarClosed_torusHardySubspace`,
   `LpSpace.isActionInvariant_torusHardySubspace`,
@@ -132,7 +132,8 @@ section TorusChar
 
 /-- Trigonometric character monomial `z ↦ ∏ i : Fin n, (z i : ℂ) ^ (k i)` on the `n`-torus
 `Fin n → Circle`. -/
-@[expose] noncomputable def torusChar {n : ℕ} (k : Fin n → ℤ) : C(Fin n → Circle, ℂ) where
+@[expose, nolint defsWithUnderscore]
+noncomputable def torusChar {n : ℕ} (k : Fin n → ℤ) : C(Fin n → Circle, ℂ) where
   toFun z := ∏ i : Fin n, (z i : ℂ) ^ k i
   continuous_toFun := by
     have hstep : ∀ s : Finset (Fin n),
@@ -203,7 +204,7 @@ theorem precompSMul_torusChar {n : ℕ} (k : Fin n → ℤ) (α : Fin n → Circ
 
 /-- The `1`-dimensional subspace `ℂ ∙ torusChar k` of `C(Fin n → Circle, ℂ)` spanned by the `k`-th
 trigonometric character. -/
-@[expose] noncomputable def torusCharSpan {n : ℕ} (k : Fin n → ℤ) :
+@[expose, nolint defsWithUnderscore] noncomputable def torusCharSpan {n : ℕ} (k : Fin n → ℤ) :
     Submodule ℂ C(Fin n → Circle, ℂ) :=
   Submodule.span ℂ {torusChar k}
 
@@ -431,7 +432,8 @@ private theorem integral_mul_star_torusChar_eq_pairing {n : ℕ}
 /-- The bounded Hardy subspace `H^∞(𝕋^n)` of `Lp ℂ ∞ μ` on the `n`-torus `Fin n → Circle`,
 consisting of all `f ∈ Lp ℂ ∞ μ` whose Fourier integrals against `torusChar k` vanish whenever `k`
 has a negative coordinate. -/
-@[expose] noncomputable def torusHardySubspace (n : ℕ) (μ : Measure (Fin n → Circle))
+@[expose, nolint defsWithUnderscore]
+noncomputable def torusHardySubspace (n : ℕ) (μ : Measure (Fin n → Circle))
     [IsFiniteMeasure μ] : Submodule ℂ (Lp ℂ ∞ μ) where
   carrier := {f : Lp ℂ ∞ μ | ∀ k : Fin n → ℤ, (∃ j : Fin n, k j < 0) →
     ∫ z, f z * starRingEnd ℂ (ContinuousFn.torusChar k z) ∂μ = 0}
@@ -598,7 +600,7 @@ section UnitaryTwoColSpace
 /-- For a fixed vector `v : Fin 2 → ℂ`, the `ℂ`-linear map sending `w : Fin 2 → ℂ` to the
 matrix-coefficient function `U ↦ w_0 (U_{00} v_0 + U_{01} v_1) + w_1 (U_{10} v_0 + U_{11} v_1)` in
 `C(Matrix.unitaryGroup (Fin 2) ℂ, ℂ)`. -/
-@[expose] def unitaryTwoColEval (v : Fin 2 → ℂ) :
+@[expose, nolint defsWithUnderscore] def unitaryTwoColEval (v : Fin 2 → ℂ) :
     (Fin 2 → ℂ) →ₗ[ℂ] C(Matrix.unitaryGroup (Fin 2) ℂ, ℂ) where
   toFun w :=
     ⟨fun U : Matrix.unitaryGroup (Fin 2) ℂ ↦
@@ -631,7 +633,7 @@ theorem unitaryTwoColEval_apply (v w : Fin 2 → ℂ) (U : Matrix.unitaryGroup (
 
 /-- Left-invariant subspace of `C(Matrix.unitaryGroup (Fin 2) ℂ, ℂ)` spanned by the coordinates of
 `U ↦ U v` for `v : Fin 2 → ℂ`. -/
-@[expose] noncomputable def unitaryTwoColSpace (v : Fin 2 → ℂ) :
+@[expose, nolint defsWithUnderscore] noncomputable def unitaryTwoColSpace (v : Fin 2 → ℂ) :
     Submodule ℂ C(Matrix.unitaryGroup (Fin 2) ℂ, ℂ) :=
   LinearMap.range (unitaryTwoColEval v)
 

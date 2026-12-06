@@ -1157,13 +1157,14 @@ theorem exists_clearEval_finset (n : ℕ) (F : Finset (PolyAmbient (n + 1))) :
     exact IsPosPoly.finset_sum hsupp_ne _ fun j hj ↦
       (hw_pos p hp j hj hp_pos).nsmul (pow_pos k.pos j)
 
-/-- Above an explicit threshold `R₀ : ℕ+`, scaling `v₀` avoids any finite `Avoid` set and
-makes `p ↦ evalFrac p ((k : ℕ) • v₀.1)` injective on a finite set `P`. -/
-theorem exists_scale_avoid_evalFrac_inj (n : ℕ) (P : Finset (PolyAmbient (n + 1)))
+/-- Above an explicit threshold `R₀ : ℕ+`, scaling `v₀` avoids any finite `Avoid` set,
+makes `p ↦ evalFrac p ((k : ℕ) • v₀.1)` injective on a finite set `P`, and avoids `1`. -/
+theorem exists_scale_avoid_evalFrac_inj_ne_one (n : ℕ) (P : Finset (PolyAmbient (n + 1)))
     (Avoid : Finset (PolyAmbient n)) (v₀ : PolySpace n) :
     ∃ R₀ : ℕ+, ∀ k : ℕ+, R₀ ≤ k →
       ((k : ℕ) • v₀.1) ∉ Avoid ∧
-      Set.InjOn (fun p ↦ evalFrac p ((k : ℕ) • v₀.1)) (P : Set (PolyAmbient (n + 1))) := by
+      Set.InjOn (fun p ↦ evalFrac p ((k : ℕ) • v₀.1)) (P : Set (PolyAmbient (n + 1))) ∧
+      ∀ p ∈ P, evalFrac p ((k : ℕ) • v₀.1) ≠ 1 := by
   classical
   have hscale_inj : Function.Injective (fun k : ℕ+ ↦ ((k : ℕ) • v₀.1)) := by
     intro k₁ k₂ hk
@@ -1199,14 +1200,33 @@ theorem exists_scale_avoid_evalFrac_inj (n : ℕ) (P : Finset (PolyAmbient (n + 
     refine ((toPoly pq.1 - toPoly pq.2).roots.toFinset.finite_toSet).preimage ?_
     intro k₁ _ k₂ _ hk
     exact hscale_inj (ambientToFrac_injective n hk)
+  have hfin_one : ∀ p ∈ P, ({k : ℕ+ | evalFrac p ((k : ℕ) • v₀.1) = 1}).Finite := by
+    intro p _
+    have hne : toPoly p - 1 ≠ 0 := by
+      intro h0
+      have hcoeff := congrArg (fun r : Polynomial (PolyFrac n) ↦ r.coeff 0) h0
+      simp [coeff_zero_toPoly] at hcoeff
+    have hsub : {k : ℕ+ | evalFrac p ((k : ℕ) • v₀.1) = 1} ⊆
+        (fun k : ℕ+ ↦ ambientToFrac n ((k : ℕ) • v₀.1)) ⁻¹'
+          ((toPoly p - 1).roots.toFinset : Set (PolyFrac n)) := by
+      intro k hk
+      simp only [Set.mem_preimage, Finset.mem_coe, Multiset.mem_toFinset, Polynomial.mem_roots hne,
+        Polynomial.IsRoot, Polynomial.eval_sub, Polynomial.eval_one]
+      exact sub_eq_zero.mpr (Set.mem_ofPred_eq.mp hk)
+    refine Set.Finite.subset ?_ hsub
+    refine ((toPoly p - 1).roots.toFinset.finite_toSet).preimage ?_
+    intro k₁ _ k₂ _ hk
+    exact hscale_inj (ambientToFrac_injective n hk)
   let badRoots : Finset ℕ+ := badPair.biUnion fun pq ↦
     if h : pq ∈ badPair then (hfin_pair pq h).toFinset else ∅
-  let allBad : Finset ℕ+ := insert 1 (badAvoid ∪ badRoots)
+  let badOnes : Finset ℕ+ := P.biUnion fun p ↦
+    if h : p ∈ P then (hfin_one p h).toFinset else ∅
+  let allBad : Finset ℕ+ := insert 1 (badAvoid ∪ badRoots ∪ badOnes)
   let R₀ : ℕ+ := ⟨allBad.sup (fun x : ℕ+ ↦ (x : ℕ)) + 1, Nat.succ_pos _⟩
-  refine ⟨R₀, fun k hk ↦ ⟨?_, ?_⟩⟩
+  refine ⟨R₀, fun k hk ↦ ⟨?_, ?_, ?_⟩⟩
   · intro hmem
     have hkb : k ∈ allBad := Finset.mem_insert_of_mem
-      (Finset.mem_union_left _ (Finset.mem_preimage.mpr hmem))
+      (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_preimage.mpr hmem)))
     have hle : (k : ℕ) ≤ allBad.sup (fun x : ℕ+ ↦ (x : ℕ)) :=
       Finset.le_sup (f := fun x : ℕ+ ↦ (x : ℕ)) hkb
     have hk' : (R₀ : ℕ) ≤ (k : ℕ) := hk
@@ -1217,7 +1237,7 @@ theorem exists_scale_avoid_evalFrac_inj (n : ℕ) (P : Finset (PolyAmbient (n + 
     have hpair : (p₁, p₂) ∈ badPair :=
       Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hp₁, hp₂⟩, hne⟩
     have hkb : k ∈ allBad := by
-      refine Finset.mem_insert_of_mem (Finset.mem_union_right _ ?_)
+      refine Finset.mem_insert_of_mem (Finset.mem_union_left _ (Finset.mem_union_right _ ?_))
       refine Finset.mem_biUnion.mpr ⟨(p₁, p₂), hpair, ?_⟩
       simp only [hpair, ↓reduceDIte]
       exact (hfin_pair (p₁, p₂) hpair).mem_toFinset.mpr heq
@@ -1226,6 +1246,27 @@ theorem exists_scale_avoid_evalFrac_inj (n : ℕ) (P : Finset (PolyAmbient (n + 
     have hk' : (R₀ : ℕ) ≤ (k : ℕ) := hk
     have hR : (R₀ : ℕ) = allBad.sup (fun x : ℕ+ ↦ (x : ℕ)) + 1 := rfl
     omega
+  · intro p hp heq
+    have hkb : k ∈ allBad := by
+      refine Finset.mem_insert_of_mem (Finset.mem_union_right _ ?_)
+      refine Finset.mem_biUnion.mpr ⟨p, hp, ?_⟩
+      simp only [hp, ↓reduceDIte]
+      exact (hfin_one p hp).mem_toFinset.mpr heq
+    have hle : (k : ℕ) ≤ allBad.sup (fun x : ℕ+ ↦ (x : ℕ)) :=
+      Finset.le_sup (f := fun x : ℕ+ ↦ (x : ℕ)) hkb
+    have hk' : (R₀ : ℕ) ≤ (k : ℕ) := hk
+    have hR : (R₀ : ℕ) = allBad.sup (fun x : ℕ+ ↦ (x : ℕ)) + 1 := rfl
+    omega
+
+/-- Above an explicit threshold `R₀ : ℕ+`, scaling `v₀` avoids any finite `Avoid` set and
+makes `p ↦ evalFrac p ((k : ℕ) • v₀.1)` injective on a finite set `P`. -/
+theorem exists_scale_avoid_evalFrac_inj (n : ℕ) (P : Finset (PolyAmbient (n + 1)))
+    (Avoid : Finset (PolyAmbient n)) (v₀ : PolySpace n) :
+    ∃ R₀ : ℕ+, ∀ k : ℕ+, R₀ ≤ k →
+      ((k : ℕ) • v₀.1) ∉ Avoid ∧
+      Set.InjOn (fun p ↦ evalFrac p ((k : ℕ) • v₀.1)) (P : Set (PolyAmbient (n + 1))) := by
+  obtain ⟨R₀, hR₀⟩ := exists_scale_avoid_evalFrac_inj_ne_one n P Avoid v₀
+  exact ⟨R₀, fun k hk ↦ ⟨(hR₀ k hk).1, (hR₀ k hk).2.1⟩⟩
 
 /-! ### 5. Trees over finite alphabets -/
 

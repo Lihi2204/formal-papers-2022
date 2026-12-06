@@ -44,15 +44,15 @@ application* by Abha Tripathi, S. P. Tiwari, and J. Kavikumar), stated on canoni
 
 From `abb.tex` (`arXiv:2211.09700v1`):
 - Unlabelled Definition (`abb.tex:85-87`): `hmfComp`.
-- `\label{grgrpol}` (`abb.tex:116-118`) and `\label{grroot}` (`abb.tex:120-122`):
+- Definition 2.7 (`abb.tex:116-118`) and Definition 2.8 (`abb.tex:120-122`):
   `grFuzzyPolyAt`, `grFuzzyPolyEval`, `IsFuzzyRoot`, `IsDecoupledFuzzyRoot`.
-- `\label{grgrft}` (`abb.tex:161-164`) and `\label{grr3}` (`abb.tex:171-174`):
+- Definition 3.1 (`abb.tex:161-164`) and Remark 3.1 (`abb.tex:171-174`):
   `grFTransformComp`, `grFTransform`, `grFTransformComp_hmf`, `grFTransformComp_ofReal`.
-- `\label{grgrift}` (`abb.tex:269-272`) and unlabelled Remark (`abb.tex:273-276`):
+- Definition 3.2 (`abb.tex:269-272`) and Remark 3.2 (`abb.tex:273-276`):
   `invGrFTransform`, `invGrFTransform_hmf`, `invGrFTransform_ofReal`.
-- `\label{gr1}`–`\label{gr2a}` (`abb.tex:358-387`), equilibria (`abb.tex:404-458`), and
-  `\label{grm}`–`\label{grm1}` (`abb.tex:483-504`): `preyPredatorField`, `hmfPreyPredatorField`,
-  `eqE0`–`eqE7`, `preyPredatorJacobian`, `hmfPreyPredatorJacobian`.
+- Equations (1)–(3) (`abb.tex:358-387`), equilibria (`abb.tex:404-458`), and variational
+  matrices (`abb.tex:483-504`): `preyPredatorField`, `hmfPreyPredatorField`, `eqE0`–`eqE7`,
+  `preyPredatorJacobian`, `hmfPreyPredatorJacobian`.
 -/
 
 public section

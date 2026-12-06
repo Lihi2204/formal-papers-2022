@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2210.12812"
-  description: "Lean 4 formalization of \"Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with Parameter Convergence\" (arXiv:2210.12812)."
+  description: "Lean 4 formalization of \"Symmetric (Optimistic) Natural Policy Gradient for Multi-agent Learning with Parameter Convergence\" (arXiv:2210.12812v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -41,9 +41,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

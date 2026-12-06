@@ -1,0 +1,32 @@
+ℹ [8871/9037] Replayed PaperLib.NumberTheory.ExplicitPrimeAbundancy.WeylExpSums
+info: PaperLib/NumberTheory/ExplicitPrimeAbundancy/WeylExpSums.lean:91:19: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ℹ [8873/9037] Replayed PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaZeroFree
+info: PaperLib/NumberTheory/ExplicitPrimeAbundancy/ZetaZeroFree.lean:84:15: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/ExplicitPrimeAbundancy/ZetaZeroFree.lean:101:54: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/NumberTheory/ExplicitPrimeAbundancy/ZetaZeroFree.lean:242:49: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Build completed successfully (10516 jobs).
+duplicate-declarations: checked 4 local modules and 7669 dependency modules; no duplicate declarations.
+axioms: audited 180 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.NumberTheory.Sieve.bakerHarman_mikawa_brunTitchmarsh_on_average"]
+[«arxiv-2208-11316»/Papers_arxiv_2208_11316:default] Axiom audit: 4825 declarations checked; axioms used: [_private.PaperLib.NumberTheory.Sieve.MikawaEquidistribution.0.PaperLib.NumberTheory.Sieve.bakerHarman_mikawa_brunTitchmarsh_on_average.megatheoremAx, Quot.sound, Classical.choice, propext]
+-- Linting passed for «arxiv-2208-11316»/Papers_arxiv_2208_11316:default.

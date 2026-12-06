@@ -67,10 +67,10 @@ axioms.
 Source file: `mlc_ranking_credal.tex` and
 `eg_improb_loss_tree.tex`:
 
-- Equation `\label{eq:partial_ham_loss}`: `weightedPartialHammingLoss`,
+- Equation (16) (`mlc_ranking_credal.tex:487-490`): `weightedPartialHammingLoss`,
   `weightedPartialHammingLoss_def`, `weightedPartialHammingLoss_apply`,
   `weightedPartialHammingLoss_zero`.
-- Proposition `\label{prop:ranktohamming}` (Equation `\label{eq:ranktohamming}`):
+- Proposition 2 (`mlc_ranking_credal.tex:492-520`, Eq. (17)):
   `disagreementLeftSet`, `disagreementRightSet`, `disagreementLeftWeight`,
   `disagreementRightWeight`, `sum_disagreement_eq_expected_weightedPartialHamming_sub`,
   `inf_disagreement_eq_inf_weightedPartialHamming_sub`,
@@ -78,8 +78,8 @@ Source file: `mlc_ranking_credal.tex` and
 - Imprecise probabilistic tree model and law of iterated lower expectation:
   `ImpreciseProbTree`, `ImpreciseProbTree.Valid`, `iptCredalSet`, `isProbSet_iptCredalSet`,
   `isCredalSet_iptCredalSet`, `iptLowerExp`, `iptLowerExp_eq_lowerExp`.
-- Example `\label{ex:ranking}` and Figure `\label{fig:imprecisetree}` (Equation
-  `\label{eq:exranksols}`): `exaIPT`, `exaIPT00`, `exaIPT01`, `exaIPT10`, `exaIPT11`, `exaIPT0`,
+- Example 4 and Figure 2 (`mlc_ranking_credal.tex:523-605`, `eg_improb_loss_tree.tex:1-159`,
+  Eq. (20)): `exaIPT`, `exaIPT00`, `exaIPT01`, `exaIPT10`, `exaIPT11`, `exaIPT0`,
   `exaIPT1`, `exaIPT_valid`, `exaTreePair1Fst`, `exaTreePair1Snd`, `exaTreePair2Fst`,
   `exaTreePair2Snd`, `exaLossDiff`, `exaLeafValues`, `exaIPT00_lowerExp`, `exaIPT01_lowerExp`,
   `exaIPT10_lowerExp`, `exaIPT11_lowerExp`, `exaIPT0_lowerExp`, `exaIPT1_lowerExp`,
@@ -88,15 +88,15 @@ Source file: `mlc_ranking_credal.tex` and
 
 ## Formalization Notes
 
-In Example `\label{ex:ranking}` (`mlc_ranking_credal.tex` lines 588–602), the prose writes
+In Example 4 (`mlc_ranking_credal.tex:588-602`), the prose writes
 $\bm{w}^{\mathcal{U}^i} = (1, 0, 0)$ instead of $(2, 0, 0)$ (whereas the defining multiplicity
 formula, table values, and tree differences use $w_0 = 2$), the last four rows of the binary
 vector table repeat $(0,0,0), (0,0,1), (0,1,0), (0,1,1)$ in place of $(1,0,0), (1,0,1),
-(1,1,0), (1,1,1)$, and Figure `\label{fig:imprecisetree}` rounds the depth-2 node lower
+(1,1,0), (1,1,1)$, and Figure 2 (`eg_improb_loss_tree.tex:130,132`) rounds the depth-2 node lower
 expectations $-1.392$ and $0.7596$ to two decimal places ($-1.39$ and $0.76$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2210_08576
 
@@ -108,7 +108,7 @@ open scoped BigOperators
 \sum_{i \in \mathcal{U}} w_i \mathbbm{1}_{a_i \neq y_i}$ between a binary vector $\bm{a}$
 restricted to index subset $\mathcal{U} \subseteq \mathrm{Fin}\,m$ and an observation $\bm{y}$,
 weighted by $\bm{w} : \mathrm{Fin}\,m \to \mathbb{R}$. -/
-def weightedPartialHammingLoss {m : ℕ} (U : Finset (Fin m)) (w : Fin m → ℝ)
+@[expose] def weightedPartialHammingLoss {m : ℕ} (U : Finset (Fin m)) (w : Fin m → ℝ)
     (a y : LabelVec m) : ℝ :=
   ∑ i ∈ U, w i * if a i ≠ y i then 1 else 0
 
@@ -138,7 +138,7 @@ lemma weightedPartialHammingLoss_zero {m : ℕ} (U : Finset (Fin m)) (w : Fin m 
 /-- Left projection $\mathcal{U}^i =
 \{ i \mid \exists j, (i, j) \in \mathscr{I}_{\sigma_1 \neq \sigma_2} \}$ of the disagreement
 set of two rankings $\sigma_1$ and $\sigma_2$. -/
-def disagreementLeftSet {m : ℕ} (σ₁ σ₂ : Ranking m) : Finset (Fin m) :=
+@[expose] def disagreementLeftSet {m : ℕ} (σ₁ σ₂ : Ranking m) : Finset (Fin m) :=
   (disagreementSet σ₁ σ₂).image Prod.fst
 
 /-- Unfolding formula for `disagreementLeftSet`. -/
@@ -149,7 +149,7 @@ lemma disagreementLeftSet_def {m : ℕ} (σ₁ σ₂ : Ranking m) :
 /-- Right projection $\mathcal{U}^j =
 \{ j \mid \exists i, (i, j) \in \mathscr{I}_{\sigma_1 \neq \sigma_2} \}$ of the disagreement
 set of two rankings $\sigma_1$ and $\sigma_2$. -/
-def disagreementRightSet {m : ℕ} (σ₁ σ₂ : Ranking m) : Finset (Fin m) :=
+@[expose] def disagreementRightSet {m : ℕ} (σ₁ σ₂ : Ranking m) : Finset (Fin m) :=
   (disagreementSet σ₁ σ₂).image Prod.snd
 
 /-- Unfolding formula for `disagreementRightSet`. -/
@@ -160,7 +160,7 @@ lemma disagreementRightSet_def {m : ℕ} (σ₁ σ₂ : Ranking m) :
 /-- Left multiplicity weight $w^{\mathcal{U}^i}_i =
 \#\{ (i, \cdot) \in \mathscr{I}_{\sigma_1 \neq \sigma_2} \}$ counting how many times label $i$
 appears as the preferred label in `disagreementSet σ₁ σ₂`. -/
-def disagreementLeftWeight {m : ℕ} (σ₁ σ₂ : Ranking m) (i : Fin m) : ℝ :=
+@[expose] def disagreementLeftWeight {m : ℕ} (σ₁ σ₂ : Ranking m) (i : Fin m) : ℝ :=
   ((disagreementSet σ₁ σ₂).filter (fun p ↦ p.1 = i)).card
 
 /-- Unfolding formula for `disagreementLeftWeight`. -/
@@ -172,7 +172,7 @@ lemma disagreementLeftWeight_def {m : ℕ} (σ₁ σ₂ : Ranking m) (i : Fin m)
 /-- Right multiplicity weight $w^{\mathcal{U}^j}_j =
 \#\{ (\cdot, j) \in \mathscr{I}_{\sigma_1 \neq \sigma_2} \}$ counting how many times label $j$
 appears as the dispreferred label in `disagreementSet σ₁ σ₂`. -/
-def disagreementRightWeight {m : ℕ} (σ₁ σ₂ : Ranking m) (j : Fin m) : ℝ :=
+@[expose] def disagreementRightWeight {m : ℕ} (σ₁ σ₂ : Ranking m) (j : Fin m) : ℝ :=
   ((disagreementSet σ₁ σ₂).filter (fun p ↦ p.2 = j)).card
 
 /-- Unfolding formula for `disagreementRightWeight`. -/
@@ -305,7 +305,7 @@ inductive ImpreciseProbTree : ℕ → Type
 /-- Validity predicate on an `ImpreciseProbTree m`, requiring every conditional lower/upper
 probability bound $[\mathrm{lo}, \mathrm{hi}]$ to satisfy $0 \le \mathrm{lo} \le \mathrm{hi} \le 1$.
 -/
-def ImpreciseProbTree.Valid : {m : ℕ} → ImpreciseProbTree m → Prop
+@[expose] def ImpreciseProbTree.Valid : {m : ℕ} → ImpreciseProbTree m → Prop
   | 0, .leaf => True
   | _ + 1, .node lo hi left right =>
       0 ≤ lo ∧ lo ≤ hi ∧ hi ≤ 1 ∧ left.Valid ∧ right.Valid
@@ -324,7 +324,7 @@ lemma ImpreciseProbTree.valid_leaf : (ImpreciseProbTree.leaf).Valid :=
   trivial
 
 /-- Node validity characterization for `ImpreciseProbTree.Valid`. -/
-@[simp, grind =]
+@[grind =]
 lemma ImpreciseProbTree.valid_node_iff {k : ℕ} (lo hi : ℝ)
     (left right : ImpreciseProbTree k) :
     (ImpreciseProbTree.node lo hi left right).Valid ↔
@@ -333,7 +333,7 @@ lemma ImpreciseProbTree.valid_node_iff {k : ℕ} (lo hi : ℝ)
 
 /-- Credal set $\mathscr{P}_{\mathcal{T}} \subseteq (\mathscr{Y} \to \mathbb{R})$ of all joint
 probability distributions compatible with an imprecise probabilistic tree $\mathcal{T}$. -/
-def iptCredalSet : {m : ℕ} → ImpreciseProbTree m → Set (LabelVec m → ℝ)
+@[expose] def iptCredalSet : {m : ℕ} → ImpreciseProbTree m → Set (LabelVec m → ℝ)
   | 0, .leaf => {P | P (fun i ↦ Fin.elim0 i) = 1}
   | _ + 1, .node lo hi left right =>
       {P | ∃ p ∈ Set.Icc lo hi, ∃ P₀ ∈ iptCredalSet left, ∃ P₁ ∈ iptCredalSet right,
@@ -560,7 +560,7 @@ theorem isCredalSet_iptCredalSet {m : ℕ} {tree : ImpreciseProbTree m}
 `node lo hi left right`, it recursively computes the conditional lower expectations $v_0, v_1$
 on the `false` and `true` branches and minimizes $p v_0 + (1 - p) v_1$ over the interval
 endpoints $p \in \{\mathrm{lo}, \mathrm{hi}\}$. -/
-def iptLowerExp : {m : ℕ} → ImpreciseProbTree m → (LabelVec m → ℝ) → ℝ
+@[expose] def iptLowerExp : {m : ℕ} → ImpreciseProbTree m → (LabelVec m → ℝ) → ℝ
   | 0, .leaf, f => f (fun i ↦ Fin.elim0 i)
   | _ + 1, .node lo hi left right, f =>
       let v₀ := iptLowerExp left (fun y' ↦ f (Fin.cons false y'))
@@ -739,37 +739,37 @@ theorem iptLowerExp_eq_lowerExp {m : ℕ} {tree : ImpreciseProbTree m}
 
 /-- Subtree of the three-label imprecise probabilistic tree conditioned on
 $(Y_0, Y_1) = (0, 0)$, with conditional interval $[7/100, 37/100]$. -/
-noncomputable def exaIPT00 : ImpreciseProbTree 1 :=
+@[expose] noncomputable def exaIPT00 : ImpreciseProbTree 1 :=
   .node (7 / 100) (37 / 100) .leaf .leaf
 
 /-- Subtree of the three-label imprecise probabilistic tree conditioned on
 $(Y_0, Y_1) = (0, 1)$, with conditional interval $[37/100, 67/100]$. -/
-noncomputable def exaIPT01 : ImpreciseProbTree 1 :=
+@[expose] noncomputable def exaIPT01 : ImpreciseProbTree 1 :=
   .node (37 / 100) (67 / 100) .leaf .leaf
 
 /-- Subtree of the three-label imprecise probabilistic tree conditioned on
 $(Y_0, Y_1) = (1, 0)$, with conditional interval $[44/100, 74/100]$. -/
-noncomputable def exaIPT10 : ImpreciseProbTree 1 :=
+@[expose] noncomputable def exaIPT10 : ImpreciseProbTree 1 :=
   .node (44 / 100) (74 / 100) .leaf .leaf
 
 /-- Subtree of the three-label imprecise probabilistic tree conditioned on
 $(Y_0, Y_1) = (1, 1)$, with conditional interval $[63/100, 93/100]$. -/
-noncomputable def exaIPT11 : ImpreciseProbTree 1 :=
+@[expose] noncomputable def exaIPT11 : ImpreciseProbTree 1 :=
   .node (63 / 100) (93 / 100) .leaf .leaf
 
 /-- Subtree of the three-label imprecise probabilistic tree conditioned on $Y_0 = 0$, with
 conditional interval $[34/100, 64/100]$. -/
-noncomputable def exaIPT0 : ImpreciseProbTree 2 :=
+@[expose] noncomputable def exaIPT0 : ImpreciseProbTree 2 :=
   .node (34 / 100) (64 / 100) exaIPT00 exaIPT01
 
 /-- Subtree of the three-label imprecise probabilistic tree conditioned on $Y_0 = 1$, with
 conditional interval $[16/100, 46/100]$. -/
-noncomputable def exaIPT1 : ImpreciseProbTree 2 :=
+@[expose] noncomputable def exaIPT1 : ImpreciseProbTree 2 :=
   .node (16 / 100) (46 / 100) exaIPT10 exaIPT11
 
 /-- Three-label imprecise probabilistic tree `exaIPT : ImpreciseProbTree 3` over
 $\mathscr{Y} = \{0, 1\}^3$ with root interval $[67/100, 96/100]$. -/
-noncomputable def exaIPT : ImpreciseProbTree 3 :=
+@[expose] noncomputable def exaIPT : ImpreciseProbTree 3 :=
   .node (67 / 100) (96 / 100) exaIPT0 exaIPT1
 
 /-- The three-label imprecise probabilistic tree `exaIPT` satisfies `ImpreciseProbTree.Valid`
@@ -780,19 +780,19 @@ theorem exaIPT_valid : exaIPT.Valid := by
   norm_num
 
 /-- First ranking of the first three-label comparison pair: $0 \succ 1 \succ 2$. -/
-def exaTreePair1Fst : Ranking 3 :=
+@[expose] def exaTreePair1Fst : Ranking 3 :=
   Equiv.refl (Fin 3)
 
 /-- Second ranking of the first three-label comparison pair: $1 \succ 2 \succ 0$. -/
-def exaTreePair1Snd : Ranking 3 :=
+@[expose] def exaTreePair1Snd : Ranking 3 :=
   (Equiv.swap (1 : Fin 3) 2).trans (Equiv.swap (0 : Fin 3) 1)
 
 /-- First ranking of the second three-label comparison pair: $0 \succ 2 \succ 1$. -/
-def exaTreePair2Fst : Ranking 3 :=
+@[expose] def exaTreePair2Fst : Ranking 3 :=
   Equiv.swap (1 : Fin 3) 2
 
 /-- Second ranking of the second three-label comparison pair: $2 \succ 1 \succ 0$. -/
-def exaTreePair2Snd : Ranking 3 :=
+@[expose] def exaTreePair2Snd : Ranking 3 :=
   Equiv.swap (0 : Fin 3) 2
 
 /-- Disagreement set $\{(0, 1), (0, 2)\}$ for the first ranking pair
@@ -865,7 +865,7 @@ lemma disagreementRightWeight_two_of_eq_exa {σ₁ σ₂ : Ranking 3}
 $\ell_{H\bm{w}}^*(\bm{0}_{\mathcal{U}^i}, \bm{y}) -
 \ell_{H\bm{w}}^*(\bm{0}_{\mathcal{U}^j}, \bm{y})$
 for the disagreement set $\{(0, 1), (0, 2)\}$ on $\mathscr{Y} = \{0, 1\}^3$. -/
-noncomputable def exaLossDiff (y : LabelVec 3) : ℝ :=
+@[expose] noncomputable def exaLossDiff (y : LabelVec 3) : ℝ :=
   weightedPartialHammingLoss (disagreementLeftSet exaTreePair1Fst exaTreePair1Snd)
     (disagreementLeftWeight exaTreePair1Fst exaTreePair1Snd) (fun _ ↦ false) y -
   weightedPartialHammingLoss (disagreementRightSet exaTreePair1Fst exaTreePair1Snd)
@@ -887,7 +887,7 @@ lemma exaLossDiff_apply (y : LabelVec 3) :
     disagreementRightWeight_two_of_eq_exa exaTreePair1_disagreement]
 
 /-- Explicit three-bit binary label vector constructor `(b₀, b₁, b₂) : LabelVec 3`. -/
-def exaVec3 (b₀ b₁ b₂ : Bool) : LabelVec 3 :=
+@[expose] def exaVec3 (b₀ b₁ b₂ : Bool) : LabelVec 3 :=
   Fin.cons b₀ (Fin.cons b₁ (Fin.cons b₂ (fun i ↦ Fin.elim0 i)))
 
 private lemma exaLossDiff_vec3 (b₀ b₁ b₂ : Bool) :
@@ -931,7 +931,7 @@ private lemma exaLossDiff_111 : exaLossDiff (exaVec3 true true true) = 0 := by
 
 /-- List of the 8 leaf values of `exaLossDiff` across $\mathscr{Y} = \{0, 1\}^3$ in lexicographic
 order $(0,0,0)$ through $(1,1,1)$. -/
-noncomputable def exaLeafValues : List ℝ :=
+@[expose] noncomputable def exaLeafValues : List ℝ :=
   [ exaLossDiff (exaVec3 false false false),
     exaLossDiff (exaVec3 false false true),
     exaLossDiff (exaVec3 false true false),
@@ -1064,5 +1064,11 @@ Maximality for the credal set of `exaIPT`. -/
 theorem not_maximalPref_exaTreePair2 :
     ¬ MaximalPref rankLoss (iptCredalSet exaIPT) exaTreePair2Fst exaTreePair2Snd :=
   not_maximalPref_exaIPT_of_disagreementSet_eq exaTreePair2_disagreement
+
+attribute [nolint defsWithUnderscore] weightedPartialHammingLoss disagreementLeftSet
+  disagreementRightSet disagreementLeftWeight disagreementRightWeight ImpreciseProbTree.Valid
+  iptCredalSet iptLowerExp exaIPT00 exaIPT01 exaIPT10 exaIPT11 exaIPT0 exaIPT1 exaIPT
+  exaTreePair1Fst exaTreePair1Snd exaTreePair2Fst exaTreePair2Snd exaLossDiff exaVec3
+  exaLeafValues
 
 end Papers.arxiv_2210_08576
